@@ -50,7 +50,7 @@ export const CORPUS_MODELS: CorpusModel[] = [
     kind: 'equipe',
     useCase: 'second_cerveau',
     label: 'Assistant',
-    tagline: 'Interroge vos documents internes, réservé à votre équipe.',
+    tagline: 'Retrouve vos documents, notes et enregistrements, pour vous ou votre équipe.',
     features: [
       'Notes vocales et enregistrements transcrits, interrogeables',
       'Actions à faire relevées en tâches, avec rappel',

@@ -162,7 +162,7 @@ export default function CreateCorpusDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-corpus-title"
-        className="w-full max-w-3xl rounded-2xl p-6 shadow-2xl sm:p-8"
+        className={`w-full rounded-2xl p-6 shadow-2xl sm:p-8 ${model ? 'max-w-2xl' : 'max-w-3xl lg:max-w-6xl'}`}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -191,7 +191,7 @@ export default function CreateCorpusDialog({
         </div>
 
         {!model ? (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {CORPUS_MODELS.map((m) => {
               const allowed = m.allowedPlans === null || m.allowedPlans.includes(plan);
               return (
@@ -229,7 +229,7 @@ export default function CreateCorpusDialog({
               );
             })}
             {CORPUS_MODELS.some((m) => m.allowedPlans && !m.allowedPlans.includes(plan)) && (
-              <p className="text-xs text-slate-500 sm:col-span-2">
+              <p className="text-xs text-slate-500 sm:col-span-2 lg:col-span-4">
                 Besoin d&apos;un modèle grisé ?{' '}
                 <Link href="/dashboard/plan" className="font-medium text-brand-700 hover:text-brand-800">
                   Comparer les paliers
