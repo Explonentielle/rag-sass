@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkDocumentCap } from '@/lib/documentCaps';
 import { waitUntil } from '@vercel/functions';
 import { createClient } from '@/lib/supabase/server';
 import { processUrlDocument } from '@/lib/ingest';
@@ -49,6 +50,9 @@ export async function POST(request: Request) {
       logWarn('upload_url.chatbot_not_found', { userId: user.id, chatbotId, error: chatbotError?.message });
       return NextResponse.json({ error: 'Chatbot introuvable.' }, { status: 404 });
     }
+
+    const cap = await checkDocumentCap(supabase, chatbot.organization_id);
+    if (!cap.ok) return NextResponse.json({ error: cap.error }, { status: 403 });
 
     // The URL itself is stored as the filename (shown in the documents
     // table and cited as the source in chat answers) — more useful here

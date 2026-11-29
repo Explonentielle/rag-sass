@@ -6,6 +6,7 @@ import SubscribeButton from '@/components/SubscribeButton';
 import ManageBillingButton from '@/components/ManageBillingButton';
 import { Card, Badge } from '@/components/ui/Card';
 import {
+  PLAN_DOCUMENT_LIMITS,
   PLAN_FEATURES,
   PLAN_LABELS,
   PLAN_LIMITS,
@@ -86,6 +87,7 @@ export default async function PlanPage({ searchParams }: { searchParams: { check
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {PLAN_ORDER.map((p) => {
           const limit = PLAN_LIMITS[p];
+          const documentLimit = PLAN_DOCUMENT_LIMITS[p];
           const isCurrent = org.plan === p;
           return (
             <Card key={p} className={`flex flex-col gap-4 p-5 ${isCurrent ? 'ring-2 ring-brand-500' : ''}`}>
@@ -103,6 +105,11 @@ export default async function PlanPage({ searchParams }: { searchParams: { check
                 </p>
                 <p className="mt-1 text-sm font-medium text-slate-700">
                   {limit === null ? 'Crédits sur devis' : `${limit.toLocaleString('fr-FR')} crédits / mois`}
+                </p>
+                <p className="text-xs text-slate-500">
+                  {documentLimit === null
+                    ? 'Documents sans limite'
+                    : `Jusqu'à ${documentLimit.toLocaleString('fr-FR')} documents`}
                 </p>
               </div>
               <ul className="space-y-1.5 text-sm text-slate-600">

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkDocumentCap } from '@/lib/documentCaps';
 import { waitUntil } from '@vercel/functions';
 import { v4 as uuidv4 } from 'uuid';
 import { createClient } from '@/lib/supabase/server';
@@ -61,6 +62,9 @@ export async function POST(request: Request, { params }: { params: { id: string 
       { status: 400 }
     );
   }
+
+  const cap = await checkDocumentCap(supabase, chatbot.organization_id, fileIds.length);
+  if (!cap.ok) return NextResponse.json({ error: cap.error }, { status: 403 });
 
   let accessToken: string;
   try {

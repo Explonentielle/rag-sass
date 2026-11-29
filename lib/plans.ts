@@ -198,3 +198,16 @@ export const OVERAGE_MODE_LABELS: Record<OrgOverageMode, string> = {
 
 /** Ordre d'affichage des paliers, du gratuit au sur-mesure. */
 export const PLAN_ORDER: OrgPlan[] = ['free', 'solo', 'pro', 'pme', 'metier'];
+
+/**
+ * Nombre maximal de documents par organisation, tous corpus confondus
+ * (docs/roadmap.md item 81). Volontairement large : un garde-fou contre
+ * l'abus, pas un argument de vente. null = sans plafond.
+ */
+export const PLAN_DOCUMENT_LIMITS: Record<OrgPlan, number | null> = {
+  free: 25,
+  solo: 200,
+  pro: 1000,
+  pme: null,
+  metier: null,
+};

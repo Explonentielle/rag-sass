@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkDocumentCap } from '@/lib/documentCaps';
 import { reportDbError } from '@/lib/reportError';
 import { File } from 'node:buffer';
 import { v4 as uuidv4 } from 'uuid';
@@ -116,6 +117,9 @@ export async function POST(request: Request) {
     // (seen in prod with an accented filename: "Invalid key"), so the raw
     // file.name can't be used directly here. The original name is kept
     // as-is in the `filename` column below for display.
+    const cap = await checkDocumentCap(supabase, chatbot.organization_id);
+    if (!cap.ok) return NextResponse.json({ error: cap.error }, { status: 403 });
+
     const storagePath = `${chatbot.organization_id}/${chatbot.id}/${uuidv4()}-${sanitizeFilenameForPath(file.name)}`;
     const buffer = Buffer.from(await file.arrayBuffer());
 

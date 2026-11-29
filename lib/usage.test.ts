@@ -1,39 +1,31 @@
 // Tests pour lib/usage.ts, checkQuota uniquement (docs/roadmap.md items
-// 17/36) — getMonthlyMessageCount est un simple select compté, pas
-// retesté ici séparément. Le client Supabase est un faux objet
-// chainable + thenable (même esprit qu'un mock de requête Supabase
-// classique), pas le vrai SDK.
+// 17/36/81). Le quota se compte en crédits, lus par la fonction SQL
+// org_usage_totals : le faux client Supabase ne simule que cet appel rpc.
 
 import { describe, it, expect } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
 import { checkQuota } from './usage';
 
-function fakeSupabaseWithCount(count: number): SupabaseClient<Database> {
-  const chain = {
-    eq: () => chain,
-    gte: () => chain,
-    then: (resolve: (v: { count: number; error: null }) => void) =>
-      resolve({ count, error: null }),
-  };
+function fakeSupabaseWithCredits(credits: number): SupabaseClient<Database> {
   return {
-    from: () => ({ select: () => chain }),
+    rpc: async () => ({ data: [{ credits, transcription_seconds: 0 }], error: null }),
   } as unknown as SupabaseClient<Database>;
 }
 
 describe('checkQuota', () => {
   it('blocks in "block" mode once the plan limit is reached', async () => {
-    const supabase = fakeSupabaseWithCount(400);
+    const supabase = fakeSupabaseWithCredits(400);
     const result = await checkQuota(supabase, {
       organizationId: 'org-1',
       plan: 'solo',
       overageMode: 'block',
     });
-    expect(result).toEqual({ blocked: true, messagesThisMonth: 400 });
+    expect(result).toEqual({ blocked: true, creditsThisMonth: 400 });
   });
 
   it('does not block in "block" mode below the plan limit', async () => {
-    const supabase = fakeSupabaseWithCount(399);
+    const supabase = fakeSupabaseWithCredits(399);
     const result = await checkQuota(supabase, {
       organizationId: 'org-1',
       plan: 'solo',
@@ -43,7 +35,7 @@ describe('checkQuota', () => {
   });
 
   it('never blocks in "auto_bill" mode even far above the limit', async () => {
-    const supabase = fakeSupabaseWithCount(10_000);
+    const supabase = fakeSupabaseWithCredits(10_000);
     const result = await checkQuota(supabase, {
       organizationId: 'org-1',
       plan: 'solo',
@@ -53,7 +45,7 @@ describe('checkQuota', () => {
   });
 
   it('never blocks a "metier" org (null limit, sur devis) in "block" mode', async () => {
-    const supabase = fakeSupabaseWithCount(1_000_000);
+    const supabase = fakeSupabaseWithCredits(1_000_000);
     const result = await checkQuota(supabase, {
       organizationId: 'org-1',
       plan: 'metier',
@@ -63,12 +55,12 @@ describe('checkQuota', () => {
   });
 
   it('blocks a "free" org at its own (lower) limit in "block" mode', async () => {
-    const supabase = fakeSupabaseWithCount(30);
+    const supabase = fakeSupabaseWithCredits(30);
     const result = await checkQuota(supabase, {
       organizationId: 'org-1',
       plan: 'free',
       overageMode: 'block',
     });
-    expect(result).toEqual({ blocked: true, messagesThisMonth: 30 });
+    expect(result).toEqual({ blocked: true, creditsThisMonth: 30 });
   });
 });
