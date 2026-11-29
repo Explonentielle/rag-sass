@@ -314,7 +314,10 @@ export default function Sidebar({
 
       {!rail && <OrgSwitcher orgs={orgs} currentOrgId={currentOrgId} />}
 
-      <nav aria-label="Navigation principale" className="flex flex-1 flex-col overflow-y-auto px-3 py-4">
+      <nav
+        aria-label="Navigation principale"
+        className="flex flex-1 flex-col overflow-y-auto px-3 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         <ul className="space-y-1">{MAIN_ITEMS(overdueTasks).map(renderItem)}</ul>
         <ul className="mt-auto space-y-1 border-t border-white/10 pt-4">{BOTTOM_ITEMS.map(renderItem)}</ul>
       </nav>
