@@ -1,11 +1,5 @@
 // Même repère « document à coin plié » que la landing (app/page.tsx, LogoMark).
-export function Logo({
-  className = '',
-  tone = 'default',
-}: {
-  className?: string;
-  tone?: 'default' | 'inverted';
-}) {
+export function Logo({ className = '' }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2.5 font-display font-extrabold tracking-tight ${className}`}>
       <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-md shadow-brand-500/30">
@@ -14,10 +8,7 @@ export function Logo({
           <path d="M15 2 L20 7 H15 Z" className="fill-brass-400" />
         </svg>
       </span>
-      <span>
-        Corpus
-        <span className={tone === 'inverted' ? 'text-brass-300' : 'text-brand-600'}>.ai</span>
-      </span>
+      <span>Corpus.ai</span>
     </span>
   );
 }
