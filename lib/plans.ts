@@ -10,28 +10,43 @@ import type { OrgPlan, OrgOverageMode } from '@/types/database';
  * breaks the build. See docs/roadmap.md item 17.
  */
 
-// 'free' (docs/roadmap.md item 34): the real default for any org with no
-// Stripe subscription, deliberately much lower than Solo's 400, so
-// paying for Solo actually buys something.
-//
-// Solo/PME recalibrated 2026-11-05 (item 56): a token-budget estimate
-// against gpt-5.6-luna's public pricing ($0.20/1M in, $1.20/1M out) and
-// text-embedding-3-small ($0.02/1M) puts the OpenAI cost of one grounded
-// chat message (query rewrite + embedding + rerank over 15 candidate
-// chunks + final answer) at roughly 0.003€, dominated by rerankChunks
-// sending the full 15-chunk candidate pool to the model. At these
-// quotas that's ~9€/month of OpenAI cost on PME (49€) and under 2€ on
-// Solo (9€), comfortable margin on both. PME's quota/price ratio is
-// deliberately higher than Solo's, not just the same ratio scaled up,
-// since token cost isn't the constraint: it makes PME look like the
-// better deal and nudges Solo orgs to upgrade. This is an estimate
-// from code constants and public pricing, not a measurement off real
-// OpenAI billing (see item 35, still open for that).
+// Quotas mensuels en crédits (docs/roadmap.md item 81). 1 crédit ≈ une
+// question courante : lib/credits.ts convertit les tokens réellement
+// consommés en crédits. Une question longue (gros documents, long
+// historique) en coûte plusieurs ; l'analyse ou l'indexation d'un document
+// aussi. Grille décidée le 2026-11-29 (étude « Business plan, modèle
+// économique et paliers d'hébergement »).
 export const PLAN_LIMITS: Record<OrgPlan, number | null> = {
   free: 30,
   solo: 400,
+  pro: 1000,
   pme: 3000,
-  metier: null, // "sur devis", no fixed quota to compare against
+  metier: null, // sur devis, pas de quota fixe
+};
+
+/**
+ * Plafond quotidien de crédits consommés par le widget public d'une
+ * organisation gratuite : un seul visiteur curieux ne doit pas vider le
+ * quota du mois en une journée. null = pas de plafond quotidien.
+ */
+export const PLAN_DAILY_PUBLIC_LIMITS: Record<OrgPlan, number | null> = {
+  free: 5,
+  solo: null,
+  pro: null,
+  pme: null,
+  metier: null,
+};
+
+/** Questions par visiteur du widget public et par jour, tous paliers (anti-abus). */
+export const VISITOR_DAILY_QUESTION_LIMIT = 40;
+
+/** Minutes de transcription de réunions incluses par mois. null = sans plafond. */
+export const PLAN_TRANSCRIPTION_MINUTES: Record<OrgPlan, number | null> = {
+  free: 0,
+  solo: 0,
+  pro: 0,
+  pme: 300,
+  metier: null,
 };
 
 // Entitlement caps (docs/roadmap.md item 56), enforced at creation time
@@ -41,6 +56,7 @@ export const PLAN_LIMITS: Record<OrgPlan, number | null> = {
 export const PLAN_CHATBOT_LIMITS: Record<OrgPlan, number | null> = {
   free: 1,
   solo: 1,
+  pro: 3,
   pme: null,
   metier: null,
 };
@@ -48,6 +64,7 @@ export const PLAN_CHATBOT_LIMITS: Record<OrgPlan, number | null> = {
 export const PLAN_MEMBER_LIMITS: Record<OrgPlan, number | null> = {
   free: 1,
   solo: 1,
+  pro: 2,
   pme: null,
   metier: null,
 };
@@ -55,30 +72,55 @@ export const PLAN_MEMBER_LIMITS: Record<OrgPlan, number | null> = {
 export const PLAN_LABELS: Record<OrgPlan, string> = {
   free: 'Gratuit',
   solo: 'Solo',
+  pro: 'Pro',
   pme: 'PME',
   metier: 'Métier',
 };
 
-// Display only (matches app/page.tsx's Pricing section). The actual
-// amount charged lives in Stripe itself (STRIPE_PRICE_SOLO/PME).
-export const PLAN_PRICE_LABELS: Record<'solo' | 'pme', string> = {
-  solo: '9€ / mois',
-  pme: '49€ / mois',
+// Affichage uniquement, prix HT. Le montant réellement débité est celui
+// configuré dans Stripe (STRIPE_PRICE_SOLO/PRO/PME).
+export const PLAN_PRICE_LABELS: Record<'solo' | 'pro' | 'pme', string> = {
+  solo: '9 € HT / mois',
+  pro: '19 € HT / mois',
+  pme: '49 € HT / mois',
 };
 
-// Reuses app/page.tsx's Pricing section copy so the dashboard and the
-// public landing page never describe a plan differently.
+export const PLAN_PRICES: Record<OrgPlan, string> = {
+  free: '0 €',
+  solo: '9 €',
+  pro: '19 €',
+  pme: '49 €',
+  metier: 'Dès 199 €',
+};
+
+export const PLAN_TAGLINES: Record<OrgPlan, string> = {
+  free: 'Pour découvrir, sans engagement',
+  solo: 'Un indépendant, un assistant',
+  pro: 'Un professionnel, plusieurs usages',
+  pme: 'Une équipe, tous les outils',
+  metier: 'Volumes élevés, besoins spécifiques',
+};
+
+// Source unique des contenus de paliers : la landing (app/page.tsx) et le
+// dashboard les lisent ici pour ne jamais décrire un palier différemment.
 export const PLAN_FEATURES: Record<OrgPlan, string[]> = {
-  free: ['1 assistant, idéal pour tester', 'Widget intégrable sur votre site', 'Historique de conversation limité'],
-  solo: ['1 assistant, avec ou sans documents', 'Widget intégrable sur votre site', 'Historique de conversation conservé'],
-  pme: [
-    'Assistants illimités',
-    'Formats étendus : CSV, Excel, multi-documents',
-    "Membres d'équipe multiples",
-    'Analyseur de documents (IA)',
-    'Transcription de réunions (IA)',
+  free: ['1 assistant', 'Widget intégrable, avec la mention « Propulsé par »', '5 questions par jour depuis le widget'],
+  solo: ['1 assistant, avec ou sans documents', 'Widget intégrable sur votre site', 'Connecteur Google Drive', 'Historique conservé'],
+  pro: [
+    '3 assistants',
+    "Jusqu'à 2 membres",
+    'Analyseur de documents et export CSV',
+    'Widget sans mention « Propulsé par »',
+    'Connecteur Google Drive',
   ],
-  metier: ['Fonctionnalités de la feuille de route en priorité', 'Accompagnement à la mise en place', 'Facturation adaptée au volume réel'],
+  pme: [
+    'Assistants et membres illimités',
+    '300 minutes de transcription de réunions',
+    'Indexation assistée par IA',
+    'Lecture des fichiers envoyés par les visiteurs',
+    'Envoi des prospects vers votre CRM',
+  ],
+  metier: ['Volume et intégrations sur mesure', 'Accompagnement à la mise en place', 'Option hébergement en France'],
 };
 
 /**
@@ -97,7 +139,7 @@ export const AI_INDEXING_ALLOWED_PLANS: OrgPlan[] = ['pme', 'metier'];
  * (real per-document LLM cost). Enforced at creation time in
  * app/api/chatbots/route.ts.
  */
-export const PAPERWORK_DIGITIZER_ALLOWED_PLANS: OrgPlan[] = ['pme', 'metier'];
+export const PAPERWORK_DIGITIZER_ALLOWED_PLANS: OrgPlan[] = ['pro', 'pme', 'metier'];
 
 /**
  * Plans entitled to the meeting audio recorder (docs/roadmap.md item 46),
@@ -138,20 +180,21 @@ export const WIDGET_BRANDING_PLANS: OrgPlan[] = ['free', 'solo'];
  * 80) : disponibles dès le palier Solo. Un connecteur coûteux (WhatsApp)
  * pourra avoir son propre palier plus tard.
  */
-export const CONNECTORS_ALLOWED_PLANS: OrgPlan[] = ['solo', 'pme', 'metier'];
+export const CONNECTORS_ALLOWED_PLANS: OrgPlan[] = ['solo', 'pro', 'pme', 'metier'];
 
 /**
- * Overage billing (docs/roadmap.md items 17/36). Messages per block and
- * price per block once a plan's included quota is exceeded in
- * `overage_mode: 'auto_bill'` (see lib/usage.ts checkQuota, lib/stripe.ts
- * chargeOverage). PLACEHOLDER business values, explicitly not final
- * (the user hasn't settled on an exact amount yet). Confirm real numbers
- * before enabling auto_bill against a live (non-test) Stripe account.
+ * Dépassement (docs/roadmap.md items 17/36/81) : crédits par tranche et prix
+ * par tranche une fois le quota inclus dépassé, en overage_mode 'auto_bill'
+ * (lib/usage.ts checkQuota, lib/stripe.ts chargeOverage). 2 € les 100
+ * crédits, aligné sur la landing (décision du 2026-11-29).
  */
 export const OVERAGE_BLOCK_SIZE = 100;
-export const OVERAGE_CHARGE_CENTS = 500;
+export const OVERAGE_CHARGE_CENTS = 200;
 
 export const OVERAGE_MODE_LABELS: Record<OrgOverageMode, string> = {
   block: 'Bloquer au quota',
   auto_bill: 'Débit automatique',
 };
+
+/** Ordre d'affichage des paliers, du gratuit au sur-mesure. */
+export const PLAN_ORDER: OrgPlan[] = ['free', 'solo', 'pro', 'pme', 'metier'];

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PROMPT_TEMPLATES } from '@/lib/prompts';
-import { PLAN_LABELS } from '@/lib/plans';
+import { PLAN_LABELS, PLAN_ORDER } from '@/lib/plans';
 import { CORPUS_MODELS, DOCUMENT_FORMAT_LABELS, type CorpusModel, type CorpusModelId } from '@/lib/corpusModels';
 import { describeFailedResponse } from '@/lib/userErrors';
 import { Button } from '@/components/ui/Button';
@@ -47,7 +47,7 @@ const selectClass =
   'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500';
 
 function lowestPlanLabel(plans: OrgPlan[]): string {
-  const order: OrgPlan[] = ['free', 'solo', 'pme', 'metier'];
+  const order = PLAN_ORDER;
   const lowest = order.find((p) => plans.includes(p));
   return lowest ? PLAN_LABELS[lowest] : '';
 }

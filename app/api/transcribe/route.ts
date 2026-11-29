@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { transcribeAudio } from '@/lib/openai';
 import { logWarn } from '@/lib/logger';
+import { getCurrentOrg } from '@/lib/org';
+import { recordUsageEvent } from '@/lib/usage';
+import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
 
 // Marge sous la limite de 25 Mo de l'API Whisper, même raisonnement que
 // MAX_AUDIO_BYTES dans lib/extract.ts, mais une dictée de question est
@@ -37,7 +40,12 @@ export async function POST(request: Request) {
 
   try {
     const buffer = Buffer.from(await file.arrayBuffer());
-    const text = await transcribeAudio(buffer, 'dictation.webm');
+    const { text, usage } = await withUsageMeter(async () => ({
+      text: await transcribeAudio(buffer, 'dictation.webm'),
+      usage: currentUsage(),
+    }));
+    const org = await getCurrentOrg();
+    if (org) await recordUsageEvent({ organizationId: org.id, chatbotId: null, kind: 'dictation', usage });
     return NextResponse.json({ text });
   } catch (err) {
     logWarn('transcribe.failed', { userId: user.id, error: err instanceof Error ? err.message : String(err) });

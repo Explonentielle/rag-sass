@@ -3,8 +3,9 @@ import { createClient } from '@/lib/supabase/server';
 import { getStripeClient, createCheckoutSession } from '@/lib/stripe';
 import { logError } from '@/lib/logger';
 
-const PRICE_ENV_BY_PLAN: Record<'solo' | 'pme', string | undefined> = {
+const PRICE_ENV_BY_PLAN: Record<'solo' | 'pro' | 'pme', string | undefined> = {
   solo: process.env.STRIPE_PRICE_SOLO,
+  pro: process.env.STRIPE_PRICE_PRO,
   pme: process.env.STRIPE_PRICE_PME,
 };
 
@@ -21,9 +22,9 @@ export async function POST(request: Request) {
   const organizationId: string | undefined = body?.organizationId;
   const plan: string | undefined = body?.plan;
 
-  if (!organizationId || (plan !== 'solo' && plan !== 'pme')) {
+  if (!organizationId || (plan !== 'solo' && plan !== 'pro' && plan !== 'pme')) {
     return NextResponse.json(
-      { error: 'organizationId et plan (solo ou pme) sont requis.' },
+      { error: 'organizationId et plan (solo, pro ou pme) sont requis.' },
       { status: 400 }
     );
   }

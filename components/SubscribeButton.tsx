@@ -9,7 +9,7 @@ export default function SubscribeButton({
   label,
 }: {
   organizationId: string;
-  plan: 'solo' | 'pme';
+  plan: 'solo' | 'pro' | 'pme';
   label: string;
 }) {
   const [loading, setLoading] = useState(false);

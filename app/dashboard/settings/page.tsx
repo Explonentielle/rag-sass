@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
@@ -6,116 +7,161 @@ import ChangePasswordForm from '@/components/ChangePasswordForm';
 import ChangeEmailForm from '@/components/ChangeEmailForm';
 import TeamMembers from '@/components/TeamMembers';
 import DeleteOrgSection from '@/components/DeleteOrgSection';
+import UsageGauge from '@/components/UsageGauge';
 import { Badge, Card } from '@/components/ui/Card';
 import PageSections from '@/components/PageSections';
-import { PLAN_LABELS } from '@/lib/plans';
+import { PLAN_FEATURES, PLAN_LABELS, PLAN_MEMBER_LIMITS } from '@/lib/plans';
+import { getMonthlyUsage } from '@/lib/usage';
+
+const ROLE_LABELS: Record<string, string> = {
+  owner: 'Propriétaire',
+  admin: 'Administrateur',
+  member: 'Membre',
+};
+
+function SectionTitle({ title, description }: { title: string; description?: string }) {
+  return (
+    <div>
+      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+      {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
+    </div>
+  );
+}
 
 export default async function SettingsPage() {
   const org = await getCurrentOrg();
   if (!org) notFound();
 
   const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [
+    {
+      data: { user },
+    },
+    { data: billing },
+    usage,
+  ] = await Promise.all([
+    supabase.auth.getUser(),
+    // Not part of CurrentOrg (lib/org.ts) on purpose: these billing fields
+    // are only needed on this page.
+    supabase.from('organizations').select('overage_mode, stripe_customer_id').eq('id', org.id).single(),
+    getMonthlyUsage(supabase, org.id),
+  ]);
 
-  // Not part of CurrentOrg (lib/org.ts) on purpose, these billing fields
-  // are only needed on this one page, no reason to widen a type read by
-  // every dashboard page for it.
-  const { data: billing } = await supabase
-    .from('organizations')
-    .select('overage_mode, stripe_customer_id')
-    .eq('id', org.id)
-    .single();
-
-  const roleLabels: Record<string, string> = {
-    owner: 'Propriétaire',
-    admin: 'Administrateur',
-    member: 'Membre',
-  };
+  const canManage = org.role === 'owner' || org.role === 'admin';
+  const memberLimit = PLAN_MEMBER_LIMITS[org.plan];
 
   const pageSections = [
     { id: 'organisation', label: 'Organisation' },
     { id: 'membres', label: 'Membres' },
-    { id: 'compte', label: 'Compte' },
-    { id: 'email', label: 'Email' },
-    { id: 'mot-de-passe', label: 'Mot de passe' },
-    ...(org.role === 'owner' ? [{ id: 'danger', label: 'Zone dangereuse' }] : []),
+    { id: 'compte', label: 'Mon compte' },
+    ...(org.role === 'owner' ? [{ id: 'danger', label: 'Zone de danger' }] : []),
   ];
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="space-y-10">
       <PageSections sections={pageSections} />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Paramètres</h1>
-        <p className="mt-1 text-sm text-slate-500">Organisation et compte</p>
+
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Paramètres</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {org.name} · palier {PLAN_LABELS[org.plan]} · vous êtes {ROLE_LABELS[org.role].toLowerCase()}
+          </p>
+        </div>
       </div>
 
-      <section id="organisation" className="scroll-mt-6 space-y-3">
-        <h2 className="font-semibold text-slate-900">Organisation</h2>
-        {org.role === 'owner' || org.role === 'admin' ? (
-          <Card className="p-6">
-            <OrgSettingsForm
-              orgId={org.id}
-              initialName={org.name}
-              initialPlan={org.plan}
-              initialOverageMode={billing?.overage_mode ?? 'block'}
-              hasStripeCustomer={Boolean(billing?.stripe_customer_id)}
-            />
+      <section id="organisation" className="scroll-mt-6 grid gap-6 lg:grid-cols-3">
+        <div className="space-y-4 lg:col-span-2">
+          <SectionTitle title="Organisation" description="Nom affiché et comportement au-delà du quota mensuel." />
+          {canManage ? (
+            <Card className="p-6">
+              <OrgSettingsForm
+                orgId={org.id}
+                initialName={org.name}
+                initialOverageMode={billing?.overage_mode ?? 'block'}
+                hasStripeCustomer={Boolean(billing?.stripe_customer_id)}
+              />
+            </Card>
+          ) : (
+            <Card className="divide-y divide-slate-100 text-sm">
+              <div className="flex items-center justify-between gap-3 px-6 py-4">
+                <span className="text-slate-500">Nom</span>
+                <span className="min-w-0 truncate font-medium text-slate-900">{org.name}</span>
+              </div>
+              <p className="px-6 py-3 text-xs text-slate-500">Modifiable par les propriétaires et administrateurs.</p>
+            </Card>
+          )}
+        </div>
+
+        <div className="space-y-4">
+          <SectionTitle title="Abonnement" description="Consommation du mois en cours." />
+          <UsageGauge
+            plan={org.plan}
+            credits={usage.credits}
+            transcriptionMinutes={usage.transcriptionMinutes}
+            overageMode={billing?.overage_mode ?? 'block'}
+          />
+          <Card className="p-5">
+            <p className="text-sm font-medium text-slate-900">Inclus dans le palier {PLAN_LABELS[org.plan]}</p>
+            <ul className="mt-2 space-y-1.5 text-sm text-slate-600">
+              {PLAN_FEATURES[org.plan].map((f) => (
+                <li key={f} className="flex gap-2">
+                  <span className="text-brand-600" aria-hidden>
+                    ✓
+                  </span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="/dashboard/plan"
+              className="mt-4 inline-block text-sm font-medium text-brand-700 hover:text-brand-800"
+            >
+              Comparer les paliers et gérer l&apos;abonnement →
+            </Link>
           </Card>
-        ) : (
-          <Card className="divide-y divide-slate-100">
-            <div className="flex items-center justify-between gap-3 px-6 py-4 text-sm">
-              <span className="flex-shrink-0 text-slate-500">Nom</span>
-              <span className="min-w-0 truncate font-medium text-slate-900">{org.name}</span>
+        </div>
+      </section>
+
+      <section id="membres" className="scroll-mt-6 space-y-4">
+        <SectionTitle
+          title="Membres"
+          description={
+            memberLimit === null
+              ? 'Invitez votre équipe : chaque membre accède aux corpus et aux tâches de l’organisation.'
+              : `Votre palier permet ${memberLimit} membre${memberLimit > 1 ? 's' : ''}. Passez à un palier supérieur pour en inviter davantage.`
+          }
+        />
+        {user && <TeamMembers organizationId={org.id} currentUserId={user.id} currentUserRole={org.role} />}
+      </section>
+
+      <section id="compte" className="scroll-mt-6 space-y-4">
+        <SectionTitle title="Mon compte" description="Vos identifiants de connexion, propres à vous." />
+        <div className="grid gap-6 lg:grid-cols-3">
+          <Card className="divide-y divide-slate-100 text-sm">
+            <div className="flex items-center justify-between gap-3 px-5 py-4">
+              <span className="flex-shrink-0 text-slate-500">Email</span>
+              <span className="min-w-0 truncate font-medium text-slate-900">{user?.email}</span>
             </div>
-            <div className="flex items-center justify-between px-6 py-4 text-sm">
-              <span className="text-slate-500">Plan</span>
-              <span className="font-medium text-slate-900">{PLAN_LABELS[org.plan]}</span>
+            <div className="flex items-center justify-between px-5 py-4">
+              <span className="text-slate-500">Rôle</span>
+              <Badge tone="blue">{ROLE_LABELS[org.role]}</Badge>
             </div>
-            <p className="px-6 py-3 text-xs text-slate-400">
-              Réservé aux propriétaires et administrateurs.
-            </p>
           </Card>
-        )}
-      </section>
-
-      <section id="membres" className="scroll-mt-6 space-y-3">
-        <h2 className="font-semibold text-slate-900">Membres</h2>
-        {user && (
-          <TeamMembers organizationId={org.id} currentUserId={user.id} currentUserRole={org.role} />
-        )}
-      </section>
-
-      <section id="compte" className="scroll-mt-6 space-y-3">
-        <h2 className="font-semibold text-slate-900">Compte</h2>
-        <Card className="divide-y divide-slate-100">
-          <div className="flex items-center justify-between gap-3 px-6 py-4 text-sm">
-            <span className="flex-shrink-0 text-slate-500">Email</span>
-            <span className="min-w-0 truncate font-medium text-slate-900">{user?.email}</span>
-          </div>
-          <div className="flex items-center justify-between px-6 py-4 text-sm">
-            <span className="text-slate-500">Rôle</span>
-            <Badge tone="blue">{roleLabels[org.role]}</Badge>
-          </div>
-        </Card>
-      </section>
-
-      <section id="email" className="scroll-mt-6 space-y-3">
-        <h2 className="font-semibold text-slate-900">Email</h2>
-        <Card className="p-6">{user?.email && <ChangeEmailForm currentEmail={user.email} />}</Card>
-      </section>
-
-      <section id="mot-de-passe" className="scroll-mt-6 space-y-3">
-        <h2 className="font-semibold text-slate-900">Mot de passe</h2>
-        <Card className="p-6">
-          <ChangePasswordForm />
-        </Card>
+          <Card className="p-5">
+            <p className="mb-3 text-sm font-medium text-slate-900">Changer d&apos;email</p>
+            {user?.email && <ChangeEmailForm currentEmail={user.email} />}
+          </Card>
+          <Card className="p-5">
+            <p className="mb-3 text-sm font-medium text-slate-900">Changer de mot de passe</p>
+            <ChangePasswordForm />
+          </Card>
+        </div>
       </section>
 
       {org.role === 'owner' && (
-        <section id="danger" className="scroll-mt-6 space-y-3">
-          <h2 className="font-semibold text-slate-900">Zone dangereuse</h2>
+        <section id="danger" className="scroll-mt-6 space-y-4">
+          <SectionTitle title="Zone de danger" />
           <DeleteOrgSection orgId={org.id} orgName={org.name} />
         </section>
       )}

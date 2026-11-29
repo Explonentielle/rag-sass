@@ -81,6 +81,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 76 | Produit | Un seul outil « Corpus » (nom provisoire) : modèles de départ, page de réglages à onglets, capacités activables, règle public/privé | Élevé | 🔄 En cours : phase 1 (interface unifiée) |
 | 77 | Navigation | Barre latérale repensée pour un seul outil : groupes repliables, mode réduit, Paramètres et Aide regroupés | Moyen | 📝 Plan proposé (2026-11-29) |
 | 78 | Intégrations | Connecteurs : Google (Agenda, Drive, Gmail) via MCP, puis WhatsApp, Microsoft, CRM ; page « Connecteurs » | Élevé | 📝 Plan proposé (2026-11-29) |
+| 81 | Pricing | Quotas en crédits liés aux tokens, palier Pro à 19 €, limites du widget public en base, quota de minutes de transcription, alertes 80/100 % | Moyen-élevé | ✅ Fait (2026-11-29), migration 0038 à appliquer |
 
 ---
 
@@ -4057,3 +4058,49 @@ visite sur la page Documentation (`?visite=1`).
   supprimé signalé sur le document.
 - Guide de configuration Google Cloud : `docs/deployment.md` §8.
 - Pas testé en conditions réelles : nécessite le projet Google Cloud.
+
+---
+
+### 81. Crédits, palier Pro et protection du widget : ✅ Fait (2026-11-29, migration `0038`)
+
+**Origine** : étude « Business plan, modèle économique et paliers
+d'hébergement » (2026-11-29). Retenu : le quota en crédits liés aux tokens
+réels plutôt qu'en messages, une jauge et des alertes, le plafonnement de ce
+qui ne l'était pas (analyse et indexation de documents, transcription), la
+limite par visiteur stockée en base, le palier Pro à 19 €, les prix HT, le
+dépassement à 2 € les 100. Corrigé par rapport à l'étude : ses coûts étaient
+calculés avec des modèles Claude alors que l'app tourne sur OpenAI
+(`gpt-5.6-luna`), et elle oubliait l'indexation assistée par IA.
+
+**Fait** :
+- `lib/credits.ts` (+ tests) : 1 crédit = 20 000 tokens pondérés, la sortie
+  comptant 6 fois l'entrée (rapport de prix de `gpt-5.6-luna`) ; une
+  question coûte au moins 1 crédit. Constante à recalibrer avec les vraies
+  valeurs de `usage_events`.
+- `lib/usageMeter.ts` : compteur par action (AsyncLocalStorage) alimenté par
+  chaque appel au modèle dans `lib/openai.ts` (réponse en streaming
+  comprise, via `stream_options.include_usage`) et par la durée des
+  transcriptions.
+- `lib/usage.ts` : quota en crédits (`org_usage_totals`), enregistrement des
+  actions (`recordUsageEvent`), emails à 80 % et 100 % (une fois par mois,
+  `usage_alerts`), limites du widget public en base (40 questions par
+  visiteur et par jour ; 5 crédits par jour en Gratuit), minutes de
+  transcription restantes.
+- Actions comptées : questions (chat et widget), ingestion de documents
+  (analyse, indexation assistée, relevé de tâches, transcription en
+  minutes), analyse des tâches dictées ou écrites, dictée (minutes, sans
+  crédit).
+- Palier Pro (`lib/plans.ts`, Stripe `STRIPE_PRICE_PRO`) : 1 000 crédits,
+  3 corpus, 2 membres, analyseur de documents, widget sans mention.
+- Jauge (`components/UsageGauge.tsx`) sur l'accueil et dans les Paramètres ;
+  page Abonnement, landing (tarifs lus dans `lib/plans.ts`), CGU et FAQ
+  passés aux crédits et aux prix HT ; page Paramètres refaite (deux
+  colonnes, encart Abonnement).
+- Cron de dépassement en crédits ; `OVERAGE_CHARGE_CENTS` passé à 200.
+
+**Non fait** : plafonds de documents par palier (10 en Solo, 50 en Pro selon
+l'étude), abonnement annuel, option « Souverain ».
+
+**Point ouvert** : les tests de `checkQuota` (`lib/usage.test.ts`) simulent
+l'ancien comptage par messages et échouent ; à revoir avec l'utilisateur
+avant de les modifier (règle du projet).

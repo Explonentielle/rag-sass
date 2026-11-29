@@ -6,7 +6,8 @@ export type DocumentStatus = 'pending' | 'processing' | 'indexed' | 'error';
 export type OrgRole = 'owner' | 'admin' | 'member';
 export type MessageRole = 'user' | 'assistant';
 export type MessageFeedback = 1 | -1;
-export type OrgPlan = 'free' | 'solo' | 'pme' | 'metier';
+export type OrgPlan = 'free' | 'solo' | 'pro' | 'pme' | 'metier';
+export type UsageKind = 'question' | 'document' | 'tasks' | 'transcription' | 'dictation';
 export type OrgOverageMode = 'block' | 'auto_bill';
 export type SourceRefreshFrequency = 'off' | 'daily' | 'weekly';
 export type FileExtractionStatus = 'ok' | 'empty' | 'failed';
@@ -459,6 +460,49 @@ export interface Database {
           created_at?: string;
         };
       };
+      usage_events: {
+        Row: {
+          id: string;
+          organization_id: string;
+          chatbot_id: string | null;
+          kind: UsageKind;
+          input_tokens: number;
+          output_tokens: number;
+          audio_seconds: number;
+          credits: number;
+          visitor_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          chatbot_id?: string | null;
+          kind: UsageKind;
+          input_tokens?: number;
+          output_tokens?: number;
+          audio_seconds?: number;
+          credits?: number;
+          visitor_id?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          organization_id?: string;
+          chatbot_id?: string | null;
+          kind?: UsageKind;
+          input_tokens?: number;
+          output_tokens?: number;
+          audio_seconds?: number;
+          credits?: number;
+          visitor_id?: string | null;
+          created_at?: string;
+        };
+      };
+      usage_alerts: {
+        Row: { organization_id: string; period_start: string; threshold: number; sent_at: string };
+        Insert: { organization_id: string; period_start: string; threshold: number; sent_at?: string };
+        Update: { organization_id?: string; period_start?: string; threshold?: number; sent_at?: string };
+      };
       connector_interests: {
         Row: { id: string; organization_id: string; user_id: string | null; connector: string; created_at: string };
         Insert: { id?: string; organization_id: string; user_id?: string | null; connector: string; created_at?: string };
@@ -498,6 +542,10 @@ export interface Database {
       };
     };
     Functions: {
+      org_usage_totals: {
+        Args: { p_organization_id: string; p_since: string };
+        Returns: { credits: number; transcription_seconds: number }[];
+      };
       create_organization: {
         Args: { org_name: string };
         Returns: Database['public']['Tables']['organizations']['Row'];

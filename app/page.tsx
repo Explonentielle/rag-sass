@@ -1,6 +1,14 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import styles from './landing.module.css';
+import {
+  PLAN_FEATURES,
+  PLAN_LABELS,
+  PLAN_LIMITS,
+  PLAN_ORDER,
+  PLAN_PRICES,
+  PLAN_TAGLINES,
+} from '@/lib/plans';
 
 function CheckIcon() {
   return (
@@ -404,105 +412,61 @@ function Catalogue() {
 }
 
 function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
-  const plans = [
-    {
-      name: 'Gratuit',
-      who: 'Pour tester sans engagement',
-      price: '0€',
-      per: '',
-      included: '30 messages inclus / mois',
-      features: ['1 assistant, idéal pour tester', 'Widget intégrable sur votre site', 'Historique de conversation limité'],
-      cta: 'Commencer gratuitement',
-      featured: false,
-    },
-    {
-      name: 'Solo',
-      who: 'Indépendant, un seul assistant',
-      price: '9€',
-      per: '/ mois',
-      included: '400 messages inclus',
-      features: ['1 assistant, avec ou sans documents', 'Widget intégrable sur votre site', 'Historique de conversation conservé'],
-      cta: 'Commencer gratuitement',
-      featured: false,
-    },
-    {
-      name: 'PME',
-      who: 'Plusieurs assistants, équipe partagée',
-      price: '49€',
-      per: '/ mois',
-      included: '3 000 messages inclus · +2€ / 100 au-delà',
-      features: [
-        'Assistants illimités',
-        'Formats étendus : CSV, Excel, multi-documents',
-        "Membres d'équipe multiples",
-        'Analyseur de documents (IA)',
-        'Transcription de réunions (IA)',
-      ],
-      cta: 'Commencer gratuitement',
-      featured: true,
-    },
-    {
-      name: 'Métier',
-      who: 'Besoins spécifiques, volumes élevés',
-      price: 'Sur devis',
-      per: '',
-      included: 'Volume et intégrations à définir',
-      features: ['Fonctionnalités de la feuille de route en priorité', 'Accompagnement à la mise en place', 'Facturation adaptée au volume réel'],
-      cta: 'Nous contacter',
-      featured: false,
-    },
-  ];
-
+  // Paliers lus dans lib/plans.ts : le dashboard et la landing décrivent
+  // toujours les mêmes offres.
   return (
     <section id="tarifs" className={styles.pricing}>
       <div className={styles.wrap}>
         <div className={`${styles.sectionHead} ${styles.sectionHeadCenter}`}>
           <span className={styles.sectionLabel}>Tarifs</span>
-          <h2>Un forfait, un dépassement à la tranche</h2>
-          <p className={styles.dek}>Tarifs indicatifs pour la phase pilote, susceptibles d&apos;évoluer.</p>
+          <h2>Des crédits inclus chaque mois, sans surprise</h2>
+          <p className={styles.dek}>
+            1 crédit correspond à une question courante. Les questions sur de longs documents et
+            l&apos;analyse de documents en consomment davantage. Prix HT, sans engagement.
+          </p>
         </div>
         <div className={styles.priceGrid}>
-          {plans.map((plan) => (
-            <div
-              key={plan.name}
-              className={`${styles.priceCard} ${plan.featured ? styles.priceCardFeatured : ''}`}
-            >
-              {plan.featured && <span className={styles.priceBadge}>Le plus choisi</span>}
-              <h3>{plan.name}</h3>
-              <p className={styles.priceWho}>{plan.who}</p>
-              <div className={styles.amount}>
-                {plan.price}
-                {plan.per && <span className={styles.per}> {plan.per}</span>}
+          {PLAN_ORDER.map((plan) => {
+            const featured = plan === 'pro';
+            const limit = PLAN_LIMITS[plan];
+            const paid = plan !== 'free' && plan !== 'metier';
+            const ctaClass = `${styles.btn} ${styles.priceCta} ${featured ? styles.btnLight : styles.btnGhost}`;
+            return (
+              <div key={plan} className={`${styles.priceCard} ${featured ? styles.priceCardFeatured : ''}`}>
+                {featured && <span className={styles.priceBadge}>Le plus équilibré</span>}
+                <h3>{PLAN_LABELS[plan]}</h3>
+                <p className={styles.priceWho}>{PLAN_TAGLINES[plan]}</p>
+                <div className={styles.amount}>
+                  {PLAN_PRICES[plan]}
+                  {paid && <span className={styles.per}> HT / mois</span>}
+                </div>
+                <p className={styles.included}>
+                  {limit === null
+                    ? 'Crédits et intégrations sur devis'
+                    : `${limit.toLocaleString('fr-FR')} crédits par mois${plan === 'free' ? ', 5 par jour sur le widget' : ''}`}
+                </p>
+                <ul className={styles.checkList}>
+                  {PLAN_FEATURES[plan].map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+                {plan === 'metier' ? (
+                  <a href="https://wa.me/33744847992" target="_blank" rel="noopener noreferrer" className={ctaClass}>
+                    Nous contacter
+                  </a>
+                ) : (
+                  <Link href={isLoggedIn ? '/dashboard/plan' : '/signup'} className={ctaClass}>
+                    {plan === 'free' ? 'Commencer gratuitement' : `Choisir ${PLAN_LABELS[plan]}`}
+                  </Link>
+                )}
               </div>
-              <p className={styles.included}>{plan.included}</p>
-              <ul className={styles.checkList}>
-                {plan.features.map((f) => (
-                  <li key={f}>{f}</li>
-                ))}
-              </ul>
-              {plan.name === 'Métier' ? (
-                <a
-                  href="https://wa.me/33744847992"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${styles.btn} ${styles.priceCta} ${styles.btnGhost}`}
-                >
-                  {plan.cta}
-                </a>
-              ) : (
-                <Link
-                  href={isLoggedIn ? '/dashboard' : '/signup'}
-                  className={`${styles.btn} ${styles.priceCta} ${plan.featured ? styles.btnLight : styles.btnGhost}`}
-                >
-                  {plan.cta}
-                </Link>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
         <p className={styles.priceNote}>
-          Toute capacité issue de la feuille de route se facturera strictement à l&apos;usage
-          une fois construite, jamais incluse par avance dans un forfait fixe.
+          Au-delà de votre quota, choisissez : vos assistants s&apos;arrêtent jusqu&apos;au mois suivant, ou
+          continuent et les crédits supplémentaires sont facturés 2 € HT les 100. Une jauge et des alertes à 80 %
+          et 100 % vous préviennent avant.
         </p>
       </div>
     </section>
@@ -582,8 +546,8 @@ function Faq() {
     },
     { q: 'Puis-je annuler à tout moment ?', a: 'Oui, sans engagement ni préavis.' },
     {
-      q: 'Que se passe-t-il si je dépasse mon quota de messages ?',
-      a: "Le forfait Gratuit inclut 30 messages/mois, Solo 400, PME 3 000. Au-delà, la tranche supplémentaire de 100 messages est facturée 2€ plutôt que de couper le service (sur Solo et PME).",
+      q: 'Comment fonctionnent les crédits ?',
+      a: "Chaque palier inclut des crédits par mois : 30 en Gratuit, 400 en Solo, 1 000 en Pro, 3 000 en PME. Une question courante coûte 1 crédit ; une question sur de longs documents, l'analyse ou l'indexation d'un document en coûtent davantage. Une jauge et des alertes à 80 % et 100 % vous préviennent. Au-delà, vous choisissez entre l'arrêt jusqu'au mois suivant et 2 € HT les 100 crédits supplémentaires.",
     },
     {
       q: 'Puis-je modifier un assistant après sa création ?',

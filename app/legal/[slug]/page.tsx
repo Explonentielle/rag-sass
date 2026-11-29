@@ -119,17 +119,22 @@ function CGU() {
             <tr className="border-b border-slate-100">
               <td className="py-1.5 pr-3">Gratuit</td>
               <td className="py-1.5 pr-3">0 €</td>
-              <td className="py-1.5">30 messages / mois</td>
+              <td className="py-1.5">30 crédits / mois, dont 5 par jour au plus via le widget public</td>
             </tr>
             <tr className="border-b border-slate-100">
               <td className="py-1.5 pr-3">Solo</td>
               <td className="py-1.5 pr-3">9 € / mois</td>
-              <td className="py-1.5">400 messages / mois</td>
+              <td className="py-1.5">400 crédits / mois</td>
+            </tr>
+            <tr className="border-b border-slate-100">
+              <td className="py-1.5 pr-3">Pro</td>
+              <td className="py-1.5 pr-3">19 € / mois</td>
+              <td className="py-1.5">1 000 crédits / mois</td>
             </tr>
             <tr className="border-b border-slate-100">
               <td className="py-1.5 pr-3">PME</td>
               <td className="py-1.5 pr-3">49 € / mois</td>
-              <td className="py-1.5">3 000 messages / mois, +2 € par tranche de 100 au-delà</td>
+              <td className="py-1.5">3 000 crédits / mois, 300 minutes de transcription</td>
             </tr>
             <tr>
               <td className="py-1.5 pr-3">Métier</td>
@@ -139,6 +144,14 @@ function CGU() {
           </tbody>
         </table>
         <p>
+          Un crédit correspond à une question courante posée à un assistant. Une question
+          s'appuyant sur de longs documents, l'analyse ou l'indexation assistée d'un document
+          consomment un nombre de crédits proportionnel au volume de texte traité. La
+          consommation est visible à tout moment dans l'espace du Client. Au-delà du quota
+          mensuel, le Client choisit entre la suspension des réponses jusqu'au mois suivant et
+          la facturation des crédits supplémentaires, 2 € HT par tranche de 100.
+        </p>
+        <p>
           Ces tarifs sont indicatifs pour la phase pilote et susceptibles d'évoluer. Toute
           modification de tarif applicable à un abonnement en cours sera communiquée au Client
           avec un préavis raisonnable avant son entrée en vigueur.
@@ -147,7 +160,7 @@ function CGU() {
 
       <Section title="4. Paiement">
         <p>
-          Le paiement des offres Solo et PME s'effectue par carte bancaire via Stripe, prestataire
+          Le paiement des offres Solo, Pro et PME s'effectue par carte bancaire via Stripe, prestataire
           de paiement tiers. L'abonnement donne lieu à un prélèvement mensuel automatique et
           récurrent tant qu'il n'a pas été résilié. Le Client peut activer, dans ses paramètres, le
           débit automatique des messages consommés au-delà de son quota inclus, sur le moyen de

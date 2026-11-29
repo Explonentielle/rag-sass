@@ -13,6 +13,8 @@ import {
 import { hashText } from '@/lib/sourceRefreshRules';
 import { reportError } from '@/lib/reportError';
 import { logInfo, logWarn } from '@/lib/logger';
+import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
+import { recordUsageEvent } from '@/lib/usage';
 import { isValidDueDate, todayInParis } from '@/lib/taskDates';
 import { DEFAULT_REMINDER_MINUTES, TASK_TITLE_MAX } from '@/lib/taskInput';
 
@@ -41,7 +43,39 @@ interface ResolvedChunks {
  * (pending -> processing -> indexed|error) and all the logging/error
  * handling, so neither caller has to duplicate it.
  */
+// Mesure la consommation de toute l'ingestion (transcription, indexation
+// assistée, extraction de champs ou de tâches) et l'enregistre en crédits et
+// en minutes (docs/roadmap.md item 81), que l'ingestion réussisse ou non :
+// les appels au modèle ont été faits dans les deux cas.
 async function runIngestion(
+  supabase: SupabaseClient<Database>,
+  ctx: IngestionContext,
+  getChunks: () => Promise<ResolvedChunks>
+): Promise<{ status: 'indexed' | 'error'; errorMessage?: string; chunkCount?: number }> {
+  return withUsageMeter(async () => {
+    const result = await runIngestionUnmetered(supabase, ctx, getChunks);
+    const usage = currentUsage();
+    if (usage?.audioSeconds) {
+      await recordUsageEvent({
+        organizationId: ctx.organizationId,
+        chatbotId: ctx.chatbotId,
+        kind: 'transcription',
+        usage: { inputTokens: 0, outputTokens: 0, audioSeconds: usage.audioSeconds },
+      });
+    }
+    if (usage && (usage.inputTokens > 0 || usage.outputTokens > 0)) {
+      await recordUsageEvent({
+        organizationId: ctx.organizationId,
+        chatbotId: ctx.chatbotId,
+        kind: 'document',
+        usage: { ...usage, audioSeconds: 0 },
+      });
+    }
+    return result;
+  });
+}
+
+async function runIngestionUnmetered(
   supabase: SupabaseClient<Database>,
   ctx: IngestionContext,
   getChunks: () => Promise<ResolvedChunks>

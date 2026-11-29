@@ -13,7 +13,8 @@ import { reportDbError, reportError } from '@/lib/reportError';
 import { checkPublicChatRateLimit, checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/feedback';
 import { createLeadWebhookNotifier, resolveWebhookTarget } from '@/lib/leadWebhook';
-import { checkQuota } from '@/lib/usage';
+import { checkPublicLimits, checkQuota, recordUsageEvent } from '@/lib/usage';
+import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
 import { getAccessibleChatbot, isValidVisitorId } from '@/lib/publicChatAccess';
 import {
   loadConversationAttachments,
@@ -224,8 +225,24 @@ export async function POST(request: Request) {
   if (blocked) {
     logWarn('public-chat.quota_blocked', { chatbotId: chatbot.id });
     return new Response(
-      "Ce chatbot a atteint son quota de messages pour ce mois. Merci de réessayer plus tard.",
+      "Ce chatbot a atteint son quota pour ce mois. Merci de réessayer plus tard.",
       { status: 402 }
+    );
+  }
+
+  const limits = await checkPublicLimits({
+    organizationId: chatbot.organization_id,
+    chatbotId: chatbot.id,
+    visitorId,
+    plan: chatbot.plan,
+  });
+  if (!limits.allowed) {
+    logWarn('public-chat.daily_limit', { chatbotId: chatbot.id, reason: limits.reason });
+    return new Response(
+      limits.reason === 'visitor_daily'
+        ? "Vous avez atteint le nombre de questions possibles aujourd'hui. Revenez demain, ou contactez-nous directement."
+        : "Ce chatbot a atteint son nombre de réponses pour aujourd'hui. Revenez demain, ou contactez-nous directement.",
+      { status: 429 }
     );
   }
 
@@ -246,144 +263,155 @@ export async function POST(request: Request) {
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream({
-    async start(controller) {
-      try {
-        const conversationId =
-          requestedConversationId ??
-          (await createConversation(admin, { chatbotId: chatbot.id, visitorId }));
-        controller.enqueue(encoder.encode(sseEvent('conversation', { conversationId })));
+    start(controller) {
+      // Compte les tokens de tous les appels au modèle de cette question
+      // (docs/roadmap.md item 81).
+      return withUsageMeter(async () => {
+        try {
+          const conversationId =
+            requestedConversationId ??
+            (await createConversation(admin, { chatbotId: chatbot.id, visitorId }));
+          controller.enqueue(encoder.encode(sseEvent('conversation', { conversationId })));
 
-        const history = requestedConversationId
-          ? toChatTurns(await loadHistory(admin, conversationId))
-          : [];
+          const history = requestedConversationId
+            ? toChatTurns(await loadHistory(admin, conversationId))
+            : [];
 
-        // Prompt-only chatbots (docs/roadmap.md item 23) skip retrieval
-        // entirely — see the matching comment in app/api/chat/route.ts.
-        let chunks: Awaited<ReturnType<typeof hybridSearch>> = [];
-        let isSmallTalk = false;
-        if (chatbot.use_documents) {
-          const rewritten = await rewriteQuery(question);
-          const { semanticQuery, keywordQuery } = rewritten;
-          isSmallTalk = rewritten.isSmallTalk;
-          // Real progress for widgets that show steps instead of rotating
-          // messages (docs/roadmap.md item 51).
-          controller.enqueue(encoder.encode(sseEvent('status', { step: 'searching', topic: keywordQuery })));
-          const queryEmbedding = await embedText(semanticQuery);
+          // Prompt-only chatbots (docs/roadmap.md item 23) skip retrieval
+          // entirely — see the matching comment in app/api/chat/route.ts.
+          let chunks: Awaited<ReturnType<typeof hybridSearch>> = [];
+          let isSmallTalk = false;
+          if (chatbot.use_documents) {
+            const rewritten = await rewriteQuery(question);
+            const { semanticQuery, keywordQuery } = rewritten;
+            isSmallTalk = rewritten.isSmallTalk;
+            // Real progress for widgets that show steps instead of rotating
+            // messages (docs/roadmap.md item 51).
+            controller.enqueue(encoder.encode(sseEvent('status', { step: 'searching', topic: keywordQuery })));
+            const queryEmbedding = await embedText(semanticQuery);
 
-          chunks = await hybridSearch({
+            chunks = await hybridSearch({
+              organizationId: chatbot.organization_id,
+              chatbotId: chatbot.id,
+              queryText: keywordQuery,
+              queryEmbedding,
+            });
+            chunks = await rerankChunks(question, chunks);
+          }
+
+          const sources = Array.from(
+            new Map(chunks.map((c) => [c.document_id, c.document_filename])).values()
+          );
+          controller.enqueue(encoder.encode(sseEvent('sources', { sources })));
+
+          const notifyEmail = chatbot.allow_email_tool ? chatbot.notification_email : null;
+          const leadQualificationEmail = chatbot.allow_lead_qualification ? chatbot.notification_email : null;
+          // Outgoing webhook (docs/roadmap.md item 62) — real visitors only: the
+          // dashboard test chat (app/api/chat/route.ts) never fires it, so a
+          // team member trying the lead flow doesn't push fake leads into a CRM.
+          const notifyWebhook = createLeadWebhookNotifier(
+            resolveWebhookTarget(chatbot.lead_webhook_url, chatbot.lead_webhook_secret),
+            { chatbot: { id: chatbot.id, name: chatbot.name }, conversationId },
+            { ...logCtx, conversationId }
+          );
+          const combinedTools = [
+            ...(notifyEmail
+              ? [
+                  createNotifyOwnerOfLeadTool(
+                    notifyEmail,
+                    { ...logCtx, conversationId },
+                    chatbot.allow_visitor_uploads
+                      ? () => loadConversationAttachments(admin, conversationId)
+                      : undefined,
+                    notifyWebhook
+                  ),
+                ]
+              : []),
+            ...(leadQualificationEmail
+              ? [createLeadQualificationTool(leadQualificationEmail, { ...logCtx, conversationId }, notifyWebhook)]
+              : []),
+          ];
+          const tools = combinedTools.length ? combinedTools : undefined;
+
+          const toolsNote = [
+            notifyEmail ? NOTIFY_OWNER_PROMPT_NOTE : null,
+            leadQualificationEmail
+              ? buildLeadQualificationPromptNote(chatbot.lead_qualification_criteria, chatbot.meeting_link)
+              : null,
+          ]
+            .filter(Boolean)
+            .join('\n\n');
+
+          // Files the visitor sent, read for the model (docs/roadmap.md item 63).
+          // A brand-new conversation can't have any yet.
+          const readsFiles = chatbot.allow_visitor_uploads && chatbot.analyze_visitor_files;
+          const fileEntries =
+            readsFiles && requestedConversationId ? await loadConversationFileContents(admin, conversationId) : [];
+          const fileContextBlock = buildFileContextBlock(fileEntries);
+          const hasReadableFile = fileEntries.some(hasReadableText);
+
+          const filesNote = !chatbot.allow_visitor_uploads
+            ? undefined
+            : readsFiles
+              ? [VISITOR_FILE_ANALYSIS_PROMPT_NOTE, fileContextBlock].filter(Boolean).join('\n\n')
+              : VISITOR_FILE_PROMPT_NOTE;
+
+          const systemPrompt = buildSystemPrompt({
+            systemPromptTemplate: chatbot.system_prompt_template,
+            contextChunks: chunks,
+            useDocuments: chatbot.use_documents,
+            toolsNote: toolsNote || undefined,
+            filesNote,
+          });
+
+          controller.enqueue(encoder.encode(sseEvent('status', { step: 'writing' })));
+          let answer = '';
+          const gen = streamAnswer({ systemPrompt, history, question, tools });
+          let step = await gen.next();
+          while (!step.done) {
+            answer += step.value;
+            controller.enqueue(encoder.encode(sseEvent('token', { text: step.value })));
+            step = await gen.next();
+          }
+          const { truncated } = step.value;
+
+          const { assistantMessageId } = await appendTurn(admin, conversationId, {
+            question,
+            answer,
+            sources,
+            // A question about the visitor's own file is answered from that file,
+            // not from the documents: it isn't a gap in the knowledge base.
+            // "Bonjour" or "merci" find nothing in the documents and shouldn't:
+            // not a gap in the knowledge base either (see rewriteQuery).
+            noContext: chatbot.use_documents && chunks.length === 0 && !hasReadableFile && !isSmallTalk,
+          });
+
+          if (truncated) {
+            controller.enqueue(encoder.encode(sseEvent('truncated', {})));
+            logWarn('public-chat.answer_truncated', logCtx);
+          }
+          controller.enqueue(encoder.encode(sseEvent('done', { messageId: assistantMessageId })));
+          await recordUsageEvent({
             organizationId: chatbot.organization_id,
             chatbotId: chatbot.id,
-            queryText: keywordQuery,
-            queryEmbedding,
+            kind: 'question',
+            usage: currentUsage(),
+            visitorId,
           });
-          chunks = await rerankChunks(question, chunks);
+          logInfo('public-chat.success', {
+            ...logCtx,
+            chunkCount: chunks.length,
+            sourceCount: sources.length,
+          });
+        } catch (err) {
+          // Never the raw exception text (a Postgres or OpenAI message) — the
+          // visitor gets a plain sentence plus a reference found in the logs.
+          const { message } = reportError('public-chat.failed', err, logCtx);
+          controller.enqueue(encoder.encode(sseEvent('error', { message })));
+        } finally {
+          controller.close();
         }
-
-        const sources = Array.from(
-          new Map(chunks.map((c) => [c.document_id, c.document_filename])).values()
-        );
-        controller.enqueue(encoder.encode(sseEvent('sources', { sources })));
-
-        const notifyEmail = chatbot.allow_email_tool ? chatbot.notification_email : null;
-        const leadQualificationEmail = chatbot.allow_lead_qualification ? chatbot.notification_email : null;
-        // Outgoing webhook (docs/roadmap.md item 62) — real visitors only: the
-        // dashboard test chat (app/api/chat/route.ts) never fires it, so a
-        // team member trying the lead flow doesn't push fake leads into a CRM.
-        const notifyWebhook = createLeadWebhookNotifier(
-          resolveWebhookTarget(chatbot.lead_webhook_url, chatbot.lead_webhook_secret),
-          { chatbot: { id: chatbot.id, name: chatbot.name }, conversationId },
-          { ...logCtx, conversationId }
-        );
-        const combinedTools = [
-          ...(notifyEmail
-            ? [
-                createNotifyOwnerOfLeadTool(
-                  notifyEmail,
-                  { ...logCtx, conversationId },
-                  chatbot.allow_visitor_uploads
-                    ? () => loadConversationAttachments(admin, conversationId)
-                    : undefined,
-                  notifyWebhook
-                ),
-              ]
-            : []),
-          ...(leadQualificationEmail
-            ? [createLeadQualificationTool(leadQualificationEmail, { ...logCtx, conversationId }, notifyWebhook)]
-            : []),
-        ];
-        const tools = combinedTools.length ? combinedTools : undefined;
-
-        const toolsNote = [
-          notifyEmail ? NOTIFY_OWNER_PROMPT_NOTE : null,
-          leadQualificationEmail
-            ? buildLeadQualificationPromptNote(chatbot.lead_qualification_criteria, chatbot.meeting_link)
-            : null,
-        ]
-          .filter(Boolean)
-          .join('\n\n');
-
-        // Files the visitor sent, read for the model (docs/roadmap.md item 63).
-        // A brand-new conversation can't have any yet.
-        const readsFiles = chatbot.allow_visitor_uploads && chatbot.analyze_visitor_files;
-        const fileEntries =
-          readsFiles && requestedConversationId ? await loadConversationFileContents(admin, conversationId) : [];
-        const fileContextBlock = buildFileContextBlock(fileEntries);
-        const hasReadableFile = fileEntries.some(hasReadableText);
-
-        const filesNote = !chatbot.allow_visitor_uploads
-          ? undefined
-          : readsFiles
-            ? [VISITOR_FILE_ANALYSIS_PROMPT_NOTE, fileContextBlock].filter(Boolean).join('\n\n')
-            : VISITOR_FILE_PROMPT_NOTE;
-
-        const systemPrompt = buildSystemPrompt({
-          systemPromptTemplate: chatbot.system_prompt_template,
-          contextChunks: chunks,
-          useDocuments: chatbot.use_documents,
-          toolsNote: toolsNote || undefined,
-          filesNote,
-        });
-
-        controller.enqueue(encoder.encode(sseEvent('status', { step: 'writing' })));
-        let answer = '';
-        const gen = streamAnswer({ systemPrompt, history, question, tools });
-        let step = await gen.next();
-        while (!step.done) {
-          answer += step.value;
-          controller.enqueue(encoder.encode(sseEvent('token', { text: step.value })));
-          step = await gen.next();
-        }
-        const { truncated } = step.value;
-
-        const { assistantMessageId } = await appendTurn(admin, conversationId, {
-          question,
-          answer,
-          sources,
-          // A question about the visitor's own file is answered from that file,
-          // not from the documents: it isn't a gap in the knowledge base.
-          // "Bonjour" or "merci" find nothing in the documents and shouldn't:
-          // not a gap in the knowledge base either (see rewriteQuery).
-          noContext: chatbot.use_documents && chunks.length === 0 && !hasReadableFile && !isSmallTalk,
-        });
-
-        if (truncated) {
-          controller.enqueue(encoder.encode(sseEvent('truncated', {})));
-          logWarn('public-chat.answer_truncated', logCtx);
-        }
-        controller.enqueue(encoder.encode(sseEvent('done', { messageId: assistantMessageId })));
-        logInfo('public-chat.success', {
-          ...logCtx,
-          chunkCount: chunks.length,
-          sourceCount: sources.length,
-        });
-      } catch (err) {
-        // Never the raw exception text (a Postgres or OpenAI message) — the
-        // visitor gets a plain sentence plus a reference found in the logs.
-        const { message } = reportError('public-chat.failed', err, logCtx);
-        controller.enqueue(encoder.encode(sseEvent('error', { message })));
-      } finally {
-        controller.close();
-      }
+      });
     },
   });
 

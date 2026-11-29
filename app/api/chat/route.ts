@@ -13,7 +13,8 @@ import { buildSystemPrompt } from '@/lib/prompts';
 import { logInfo, logWarn } from '@/lib/logger';
 import { reportDbError, reportError } from '@/lib/reportError';
 import { checkRateLimit } from '@/lib/rateLimit';
-import { checkQuota } from '@/lib/usage';
+import { checkQuota, recordUsageEvent } from '@/lib/usage';
+import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
 import {
   createConversation,
   listConversations,
@@ -199,7 +200,7 @@ export async function POST(request: Request) {
   if (blocked) {
     logWarn('chat.quota_blocked', { userId: user.id, chatbotId: chatbot.id });
     return new Response(
-      'Quota de messages atteint pour ce mois. Passez à un palier supérieur ou activez le débit automatique dans Paramètres > Organisation.',
+      'Quota de crédits atteint pour ce mois. Passez à un palier supérieur ou activez le débit automatique dans Paramètres > Organisation.',
       { status: 402 }
     );
   }
@@ -221,110 +222,120 @@ export async function POST(request: Request) {
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream({
-    async start(controller) {
-      try {
-        const conversationId =
-          requestedConversationId ??
-          (await createConversation(supabase, { chatbotId: chatbot.id, userId: user.id }));
-        // Tell the client which conversation this reply belongs to — it
-        // needs this to keep sending follow-ups to the same thread,
-        // especially the first message of a brand new one.
-        controller.enqueue(encoder.encode(sseEvent('conversation', { conversationId })));
+    start(controller) {
+      // Compte les tokens de tous les appels au modèle de cette question
+      // (docs/roadmap.md item 81).
+      return withUsageMeter(async () => {
+        try {
+          const conversationId =
+            requestedConversationId ??
+            (await createConversation(supabase, { chatbotId: chatbot.id, userId: user.id }));
+          // Tell the client which conversation this reply belongs to — it
+          // needs this to keep sending follow-ups to the same thread,
+          // especially the first message of a brand new one.
+          controller.enqueue(encoder.encode(sseEvent('conversation', { conversationId })));
 
-        const history = requestedConversationId
-          ? toChatTurns(await loadHistory(supabase, conversationId))
-          : [];
+          const history = requestedConversationId
+            ? toChatTurns(await loadHistory(supabase, conversationId))
+            : [];
 
-        // Prompt-only chatbots (docs/roadmap.md item 23) skip retrieval
-        // entirely — no documents to search, and forcing the "answer only
-        // from documents" instruction with zero chunks would make the model
-        // refuse every question instead of using what's in the prompt.
-        let chunks: Awaited<ReturnType<typeof hybridSearch>> = [];
-        let isSmallTalk = false;
-        if (chatbot.use_documents) {
-          const rewritten = await rewriteQuery(question);
-          const { semanticQuery, keywordQuery } = rewritten;
-          isSmallTalk = rewritten.isSmallTalk;
-          // Real progress for widgets that show steps instead of rotating
-          // messages (docs/roadmap.md item 51).
-          controller.enqueue(encoder.encode(sseEvent('status', { step: 'searching', topic: keywordQuery })));
-          const queryEmbedding = await embedText(semanticQuery);
+          // Prompt-only chatbots (docs/roadmap.md item 23) skip retrieval
+          // entirely — no documents to search, and forcing the "answer only
+          // from documents" instruction with zero chunks would make the model
+          // refuse every question instead of using what's in the prompt.
+          let chunks: Awaited<ReturnType<typeof hybridSearch>> = [];
+          let isSmallTalk = false;
+          if (chatbot.use_documents) {
+            const rewritten = await rewriteQuery(question);
+            const { semanticQuery, keywordQuery } = rewritten;
+            isSmallTalk = rewritten.isSmallTalk;
+            // Real progress for widgets that show steps instead of rotating
+            // messages (docs/roadmap.md item 51).
+            controller.enqueue(encoder.encode(sseEvent('status', { step: 'searching', topic: keywordQuery })));
+            const queryEmbedding = await embedText(semanticQuery);
 
-          chunks = await hybridSearch({
+            chunks = await hybridSearch({
+              organizationId: chatbot.organization_id,
+              chatbotId: chatbot.id,
+              queryText: keywordQuery,
+              queryEmbedding,
+            });
+            chunks = await rerankChunks(question, chunks);
+          }
+
+          const sources = Array.from(
+            new Map(chunks.map((c) => [c.document_id, c.document_filename])).values()
+          );
+          controller.enqueue(encoder.encode(sseEvent('sources', { sources })));
+
+          const notifyEmail = chatbot.allow_email_tool ? chatbot.notification_email : null;
+          const leadQualificationEmail = chatbot.allow_lead_qualification ? chatbot.notification_email : null;
+          const combinedTools = [
+            ...(notifyEmail ? [createNotifyOwnerOfLeadTool(notifyEmail, { ...logCtx, conversationId })] : []),
+            ...(leadQualificationEmail
+              ? [createLeadQualificationTool(leadQualificationEmail, { ...logCtx, conversationId })]
+              : []),
+          ];
+          const tools = combinedTools.length ? combinedTools : undefined;
+
+          const toolsNote = [
+            notifyEmail ? NOTIFY_OWNER_PROMPT_NOTE : null,
+            leadQualificationEmail
+              ? buildLeadQualificationPromptNote(chatbot.lead_qualification_criteria, chatbot.meeting_link)
+              : null,
+          ]
+            .filter(Boolean)
+            .join('\n\n');
+
+          const systemPrompt = buildSystemPrompt({
+            systemPromptTemplate: chatbot.system_prompt_template,
+            contextChunks: chunks,
+            useDocuments: chatbot.use_documents,
+            toolsNote: toolsNote || undefined,
+          });
+
+          controller.enqueue(encoder.encode(sseEvent('status', { step: 'writing' })));
+          let answer = '';
+          const gen = streamAnswer({ systemPrompt, history, question, tools });
+          let step = await gen.next();
+          while (!step.done) {
+            answer += step.value;
+            controller.enqueue(encoder.encode(sseEvent('token', { text: step.value })));
+            step = await gen.next();
+          }
+          const { truncated } = step.value;
+
+          const { assistantMessageId } = await appendTurn(supabase, conversationId, {
+            question,
+            answer,
+            sources,
+            noContext: chatbot.use_documents && chunks.length === 0 && !isSmallTalk,
+          });
+
+          if (truncated) {
+            controller.enqueue(encoder.encode(sseEvent('truncated', {})));
+            logWarn('chat.answer_truncated', logCtx);
+          }
+          controller.enqueue(encoder.encode(sseEvent('done', { messageId: assistantMessageId })));
+          await recordUsageEvent({
             organizationId: chatbot.organization_id,
             chatbotId: chatbot.id,
-            queryText: keywordQuery,
-            queryEmbedding,
+            kind: 'question',
+            usage: currentUsage(),
           });
-          chunks = await rerankChunks(question, chunks);
+          logInfo('chat.success', {
+            ...logCtx,
+            chunkCount: chunks.length,
+            sourceCount: sources.length,
+          });
+        } catch (err) {
+          // Never the raw exception text — see lib/userErrors.ts.
+          const { message } = reportError('chat.failed', err, logCtx);
+          controller.enqueue(encoder.encode(sseEvent('error', { message })));
+        } finally {
+          controller.close();
         }
-
-        const sources = Array.from(
-          new Map(chunks.map((c) => [c.document_id, c.document_filename])).values()
-        );
-        controller.enqueue(encoder.encode(sseEvent('sources', { sources })));
-
-        const notifyEmail = chatbot.allow_email_tool ? chatbot.notification_email : null;
-        const leadQualificationEmail = chatbot.allow_lead_qualification ? chatbot.notification_email : null;
-        const combinedTools = [
-          ...(notifyEmail ? [createNotifyOwnerOfLeadTool(notifyEmail, { ...logCtx, conversationId })] : []),
-          ...(leadQualificationEmail
-            ? [createLeadQualificationTool(leadQualificationEmail, { ...logCtx, conversationId })]
-            : []),
-        ];
-        const tools = combinedTools.length ? combinedTools : undefined;
-
-        const toolsNote = [
-          notifyEmail ? NOTIFY_OWNER_PROMPT_NOTE : null,
-          leadQualificationEmail
-            ? buildLeadQualificationPromptNote(chatbot.lead_qualification_criteria, chatbot.meeting_link)
-            : null,
-        ]
-          .filter(Boolean)
-          .join('\n\n');
-
-        const systemPrompt = buildSystemPrompt({
-          systemPromptTemplate: chatbot.system_prompt_template,
-          contextChunks: chunks,
-          useDocuments: chatbot.use_documents,
-          toolsNote: toolsNote || undefined,
-        });
-
-        controller.enqueue(encoder.encode(sseEvent('status', { step: 'writing' })));
-        let answer = '';
-        const gen = streamAnswer({ systemPrompt, history, question, tools });
-        let step = await gen.next();
-        while (!step.done) {
-          answer += step.value;
-          controller.enqueue(encoder.encode(sseEvent('token', { text: step.value })));
-          step = await gen.next();
-        }
-        const { truncated } = step.value;
-
-        const { assistantMessageId } = await appendTurn(supabase, conversationId, {
-          question,
-          answer,
-          sources,
-          noContext: chatbot.use_documents && chunks.length === 0 && !isSmallTalk,
-        });
-
-        if (truncated) {
-          controller.enqueue(encoder.encode(sseEvent('truncated', {})));
-          logWarn('chat.answer_truncated', logCtx);
-        }
-        controller.enqueue(encoder.encode(sseEvent('done', { messageId: assistantMessageId })));
-        logInfo('chat.success', {
-          ...logCtx,
-          chunkCount: chunks.length,
-          sourceCount: sources.length,
-        });
-      } catch (err) {
-        // Never the raw exception text — see lib/userErrors.ts.
-        const { message } = reportError('chat.failed', err, logCtx);
-        controller.enqueue(encoder.encode(sseEvent('error', { message })));
-      } finally {
-        controller.close();
-      }
+      });
     },
   });
 

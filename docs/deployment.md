@@ -130,6 +130,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 35 | `0035_tasks_v2.sql` | Sans effet si déjà appliquée (`if not exists`, `drop ... if exists` avant recréation) |
 | 36 | `0036_corpus_capabilities.sql` | Sans effet si déjà appliquée (colonne créée une seule fois, `add column if not exists`) |
 | 37 | `0037_connectors.sql` | Sans effet si déjà appliquée (`if not exists`, `drop ... if exists` avant recréation) |
+| 38 | `0038_credits.sql` | Sans effet si déjà appliquée (`if not exists`, `create or replace`, contrainte de palier recréée) |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au
@@ -306,7 +307,7 @@ reçoit la ligne attendue, avant d'envisager un abonnement live.
 | `NEXT_PUBLIC_SUPPORT_CHATBOT_ID` | Optionnel — voir `docs/integration.md` |
 | `STRIPE_SECRET_KEY` | Optionnel (étape 4) — Stripe Dashboard → Developers → API keys |
 | `STRIPE_WEBHOOK_SECRET` | Optionnel (étape 4) — généré à la création du webhook |
-| `STRIPE_PRICE_SOLO` / `_PME` / `_METIER` | Optionnel (étape 4) — ids `price_...` de chaque plan |
+| `STRIPE_PRICE_SOLO` / `_PRO` / `_PME` / `_METIER` | Optionnel (étape 4) — ids `price_...` de chaque plan |
 
 **État réel de `RESEND_API_KEY`/`RESEND_FROM_EMAIL` en prod (2026-11-27)** :
 configurées sur Vercel, mais sans domaine vérifié sur Resend. En mode

@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/server';
 import { detectFileType } from '@/lib/extract';
 import { processDocument } from '@/lib/ingest';
 import { logWarn, logError } from '@/lib/logger';
+import { remainingTranscriptionMinutes } from '@/lib/usage';
 import { sanitizeFilenameForPath } from '@/lib/visitorFileRules';
 import { AUDIO_TRANSCRIPTION_ALLOWED_PLANS } from '@/lib/plans';
 import type { OrgPlan } from '@/types/database';
@@ -95,6 +96,16 @@ export async function POST(request: Request) {
       if (!plan || !AUDIO_TRANSCRIPTION_ALLOWED_PLANS.includes(plan)) {
         return NextResponse.json(
           { error: 'La transcription de réunions nécessite le plan PME ou Métier.' },
+          { status: 403 }
+        );
+      }
+      // Quota de minutes du mois (docs/roadmap.md item 81). La durée exacte
+      // n'est connue qu'après transcription : on refuse seulement quand le
+      // quota est déjà épuisé.
+      const remaining = await remainingTranscriptionMinutes(supabase, chatbot.organization_id, plan);
+      if (remaining !== null && remaining <= 0) {
+        return NextResponse.json(
+          { error: 'Les minutes de transcription incluses ce mois-ci sont épuisées. Elles se renouvellent le 1er du mois.' },
           { status: 403 }
         );
       }

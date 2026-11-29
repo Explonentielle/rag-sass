@@ -1,5 +1,6 @@
 import OpenAI, { toFile } from 'openai';
 import { logWarn } from '@/lib/logger';
+import { recordAudioSeconds, recordTokenUsage } from '@/lib/usageMeter';
 import type { DocumentFormat } from '@/types/database';
 import { normalizeTaskInputs, TASK_TEXT_MAX, type TaskInput } from '@/lib/taskInput';
 
@@ -109,6 +110,7 @@ export async function* streamAnswer(params: {
     const stream = await openai.chat.completions.create({
       model: model || DEFAULT_CHAT_MODEL,
       stream: true,
+      stream_options: { include_usage: true },
       messages,
       ...(toolDefs && round === 0 ? { tools: toolDefs } : {}),
       // gpt-5.6-luna rejects tool calls combined with its default reasoning
@@ -126,6 +128,7 @@ export async function* streamAnswer(params: {
     const toolCalls = new Map<number, ToolCallAccumulator>();
 
     for await (const chunk of stream) {
+      if (chunk.usage) recordTokenUsage(chunk.usage);
       const delta = chunk.choices[0]?.delta;
       if (delta?.content) yield delta.content;
       if (delta?.tool_calls) {
@@ -234,6 +237,7 @@ export async function rewriteQuery(question: string): Promise<RewrittenQuery> {
         { role: 'user', content: question },
       ],
     });
+    recordTokenUsage(response.usage);
 
     const raw = response.choices[0]?.message?.content;
     if (!raw) throw new Error('Réponse vide');
@@ -332,6 +336,7 @@ export async function rerankChunks<T extends RerankableChunk>(
         { role: 'user', content: `Question : ${question}\n\nExtraits :\n\n${numbered}` },
       ],
     });
+    recordTokenUsage(response.usage);
 
     const raw = response.choices[0]?.message?.content;
     if (!raw) throw new Error('Réponse vide');
@@ -427,6 +432,7 @@ async function structureOneBatch(text: string): Promise<string[] | null> {
         { role: 'user', content: text },
       ],
     });
+    recordTokenUsage(response.usage);
 
     const raw = response.choices[0]?.message?.content;
     if (!raw) throw new Error('Réponse vide');
@@ -495,7 +501,9 @@ export async function transcribeAudio(buffer: Buffer, filename: string): Promise
     file,
     model: TRANSCRIBE_MODEL,
     language: 'fr',
+    response_format: 'verbose_json',
   });
+  recordAudioSeconds(Math.ceil(response.duration ?? 0));
   return response.text;
 }
 
@@ -629,6 +637,7 @@ export async function extractDocumentFields(
         { role: 'user', content: text },
       ],
     });
+    recordTokenUsage(response.usage);
 
     const raw = response.choices[0]?.message?.content;
     if (!raw) throw new Error('Réponse vide');
@@ -729,6 +738,7 @@ export async function extractTasksFromText(
         { role: 'user', content: `Date de référence : ${referenceDate}\n\nTranscription :\n${text}` },
       ],
     });
+    recordTokenUsage(response.usage);
 
     const raw = response.choices[0]?.message?.content;
     if (!raw) throw new Error('Réponse vide');
@@ -826,6 +836,7 @@ export async function parseTasksFromText(
         },
       ],
     });
+    recordTokenUsage(response.usage);
 
     const raw = response.choices[0]?.message?.content;
     if (!raw) throw new Error('Réponse vide');

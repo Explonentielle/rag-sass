@@ -41,19 +41,26 @@ function isActive(pathname: string, href: string, exact?: boolean): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function readStoredGroups(): string[] {
+// État choisi par l'utilisateur pour chaque groupe (ouvert ou fermé). Sans
+// choix enregistré, un groupe est ouvert s'il contient la page courante.
+type GroupState = Record<string, boolean>;
+
+function readStoredGroups(): GroupState {
   try {
     const raw = window.localStorage.getItem(GROUPS_STORAGE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
+    return Object.fromEntries(
+      Object.entries(parsed).filter((entry): entry is [string, boolean] => typeof entry[1] === 'boolean')
+    );
   } catch {
-    return [];
+    return {};
   }
 }
 
-function storeGroups(ids: string[]) {
+function storeGroups(state: GroupState) {
   try {
-    window.localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(ids));
+    window.localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(state));
   } catch {
     // Stockage indisponible (navigation privée...) : l'état reste en mémoire.
   }
@@ -128,17 +135,15 @@ export default function Sidebar({
   // Le rail ne s'applique pas au tiroir mobile, toujours affiché en entier.
   const rail = collapsed && !open;
 
-  const [openGroups, setOpenGroups] = useState<string[]>([]);
+  const [groupState, setGroupState] = useState<GroupState>({});
   useEffect(() => {
-    setOpenGroups(readStoredGroups());
+    setGroupState(readStoredGroups());
   }, []);
 
-  function toggleGroup(id: string) {
-    setOpenGroups((current) => {
-      const next = current.includes(id) ? current.filter((g) => g !== id) : [...current, id];
-      storeGroups(next);
-      return next;
-    });
+  function toggleGroup(id: string, currentlyExpanded: boolean) {
+    const next = { ...groupState, [id]: !currentlyExpanded };
+    setGroupState(next);
+    storeGroups(next);
   }
 
   // Une entrée enfant est active sur son adresse ; « Revoir la visite
@@ -151,8 +156,7 @@ export default function Sidebar({
     const active = hasChildren
       ? children.some((c) => c.href && leafActive(c.href))
       : isActive(pathname, item.href, item.exact);
-    // Le groupe de la page courante reste ouvert.
-    const expanded = hasChildren && !rail && (active || openGroups.includes(item.id));
+    const expanded = hasChildren && !rail && (groupState[item.id] ?? active);
     const hasBadge = !!item.badge && item.badge > 0;
     const railLabel = `${item.label}${hasBadge ? `, ${item.badge} en retard` : ''}`;
 
@@ -196,7 +200,7 @@ export default function Sidebar({
     return (
       <li key={item.id}>
         {hasChildren && !rail ? (
-          <button type="button" onClick={() => toggleGroup(item.id)} aria-expanded={expanded} className={rowClass}>
+          <button type="button" onClick={() => toggleGroup(item.id, expanded)} aria-expanded={expanded} className={rowClass}>
             {content}
           </button>
         ) : (

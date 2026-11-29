@@ -4,6 +4,9 @@ import { parseTasksFromText } from '@/lib/openai';
 import { TASK_TEXT_MAX } from '@/lib/taskInput';
 import { TASK_TIME_ZONE, todayInParis } from '@/lib/taskDates';
 import { logWarn } from '@/lib/logger';
+import { getCurrentOrg } from '@/lib/org';
+import { recordUsageEvent } from '@/lib/usage';
+import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
 
 // Transforme un texte écrit ou dicté en tâches à relire avant
 // enregistrement. N'écrit rien en base.
@@ -36,7 +39,14 @@ export async function POST(request: Request) {
     minute: '2-digit',
   }).format(now);
 
-  const tasks = await parseTasksFromText(text, { date: todayInParis(now), weekday, time });
+  const org = await getCurrentOrg();
+  const { tasks, usage } = await withUsageMeter(async () => ({
+    tasks: await parseTasksFromText(text, { date: todayInParis(now), weekday, time }),
+    usage: currentUsage(),
+  }));
+  if (org) {
+    await recordUsageEvent({ organizationId: org.id, chatbotId: null, kind: 'tasks', usage });
+  }
   if (tasks === null) {
     logWarn('task.parse_failed', { userId: user.id });
     // L'analyse a échoué : on propose le texte tel quel comme titre, pour

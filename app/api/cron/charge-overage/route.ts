@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { getStripeClient, chargeOverage } from '@/lib/stripe';
-import { getMonthlyMessageCount, startOfCurrentMonthDate } from '@/lib/usage';
+import { getMonthlyUsage, startOfCurrentMonthDate } from '@/lib/usage';
 import { PLAN_LIMITS, OVERAGE_BLOCK_SIZE, OVERAGE_CHARGE_CENTS } from '@/lib/plans';
 import { logInfo, logWarn, logError } from '@/lib/logger';
 import type { OrgPlan } from '@/types/database';
@@ -57,8 +57,8 @@ export async function GET(request: Request) {
         continue;
       }
 
-      const messagesThisMonth = await getMonthlyMessageCount(admin, org.id);
-      const blocksOver = Math.floor(Math.max(0, messagesThisMonth - limit) / OVERAGE_BLOCK_SIZE);
+      const { credits: creditsThisMonth } = await getMonthlyUsage(admin, org.id);
+      const blocksOver = Math.floor(Math.max(0, creditsThisMonth - limit) / OVERAGE_BLOCK_SIZE);
       if (blocksOver === 0) {
         results.skipped += 1;
         continue;

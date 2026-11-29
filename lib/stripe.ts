@@ -24,7 +24,7 @@ export function getStripeClient(): Stripe {
  * Maps a Stripe Price id to one of our plan labels (docs/roadmap.md item
  * 17) — env-var driven rather than hardcoded, so creating the actual
  * Stripe products/prices (dashboard-only, no code) is the only step left
- * once this is deployed: set STRIPE_PRICE_SOLO/PME/METIER and the mapping
+ * once this is deployed: set STRIPE_PRICE_SOLO/PRO/PME/METIER and the mapping
  * just works. Returns null for a price that isn't one of ours (ignored by
  * the webhook rather than treated as an error — could be an unrelated
  * Stripe object in the same account).
@@ -34,6 +34,7 @@ export function planForPriceId(priceId: string): OrgPlan | null {
 
   const entries: [string | undefined, OrgPlan][] = [
     [process.env.STRIPE_PRICE_SOLO, 'solo'],
+    [process.env.STRIPE_PRICE_PRO, 'pro'],
     [process.env.STRIPE_PRICE_PME, 'pme'],
     [process.env.STRIPE_PRICE_METIER, 'metier'],
   ];

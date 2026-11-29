@@ -9,7 +9,8 @@ import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import { Card } from '@/components/ui/Card';
 import { IconBadge, ICONS } from '@/components/icons';
 import { PROMPT_TEMPLATES } from '@/lib/prompts';
-import { getMonthlyMessageCount, startOfCurrentMonthDate } from '@/lib/usage';
+import { getMonthlyUsage, startOfCurrentMonthDate } from '@/lib/usage';
+import UsageGauge from '@/components/UsageGauge';
 import { PLAN_LABELS, PLAN_LIMITS } from '@/lib/plans';
 import { logQueryError } from '@/lib/supabaseResult';
 import type { DocumentStatus, OrgPlan, OrgOverageMode } from '@/types/database';
@@ -36,7 +37,7 @@ export default async function DashboardPage() {
     chatbotsResult,
     documentsResult,
     customTemplatesResult,
-    messagesThisMonth,
+    monthlyUsage,
     overageResult,
     orgBillingResult,
   ] = await Promise.all([
@@ -55,7 +56,7 @@ export default async function DashboardPage() {
       .select('id, label, template')
       .eq('organization_id', org.id)
       .order('created_at', { ascending: false }),
-    getMonthlyMessageCount(supabase, org.id),
+    getMonthlyUsage(supabase, org.id),
     supabase
       .from('overage_charges')
       .select('amount_cents')
@@ -124,11 +125,13 @@ export default async function DashboardPage() {
         <StatCard icon={ICONS.alert} tone="red" label="Erreurs" value={stats.errors} />
       </div>
 
-      <UsageCard
+      <UsageGauge
         plan={org.plan}
-        messagesThisMonth={messagesThisMonth}
+        credits={monthlyUsage.credits}
+        transcriptionMinutes={monthlyUsage.transcriptionMinutes}
         overageMode={overageMode}
         overageChargedCents={overageChargedCents}
+        compact
       />
 
       <section className="space-y-3">
@@ -224,68 +227,6 @@ export default async function DashboardPage() {
 
       {showOnboarding && <OnboardingTour organizationId={org.id} />}
     </div>
-  );
-}
-
-function UsageCard({
-  plan,
-  messagesThisMonth,
-  overageMode,
-  overageChargedCents,
-}: {
-  plan: OrgPlan;
-  messagesThisMonth: number;
-  overageMode: OrgOverageMode;
-  overageChargedCents: number;
-}) {
-  const limit = PLAN_LIMITS[plan];
-  const ratio = limit ? Math.min(messagesThisMonth / limit, 1) : 0;
-  const over = limit !== null && messagesThisMonth > limit;
-
-  return (
-    <Card className="p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
-            Messages ce mois-ci
-          </span>
-          <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">
-            Plan {PLAN_LABELS[plan]}
-          </span>
-        </div>
-        <Link href="/dashboard/plan" className="text-xs font-medium text-brand-700 hover:text-brand-800">
-          Changer de plan →
-        </Link>
-      </div>
-      <p className="mt-2 text-2xl font-semibold text-slate-900">
-        {messagesThisMonth}
-        {limit !== null && <span className="text-base font-normal text-slate-400"> / {limit}</span>}
-      </p>
-      {limit !== null ? (
-        <>
-          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-            <div
-              className={`h-full rounded-full ${over ? 'bg-red-500' : 'bg-brand-600'}`}
-              style={{ width: `${Math.max(ratio * 100, over ? 100 : 2)}%` }}
-            />
-          </div>
-          {over && (
-            <p className="mt-2 text-xs text-red-600">
-              {overageMode === 'block'
-                ? 'Quota dépassé : le chat est bloqué jusqu\'au mois prochain, ou passez à un palier supérieur.'
-                : 'Quota dépassé : le chat continue, le dépassement est facturé automatiquement.'}
-            </p>
-          )}
-          {overageChargedCents > 0 && (
-            <p className="mt-1 text-xs text-slate-400">
-              Débité ce mois-ci pour le dépassement : {(overageChargedCents / 100).toFixed(2)} €
-            </p>
-          )}
-        </>
-      ) : (
-        <p className="mt-2 text-xs text-slate-400">Plan Métier : volume sur devis, pas de limite fixe.</p>
-      )}
-    </Card>
   );
 }
 
