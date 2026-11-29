@@ -8,9 +8,9 @@ describe('getPromptTemplate', () => {
   it('finds a known template by id', () => {
     // `?.` (optional chaining) : si getPromptTemplate renvoyait undefined,
     // `?.label` renverrait undefined au lieu de planter — utile ici car on
-    // veut que le test échoue proprement (label !== 'Closer / vente')
+    // veut que le test échoue proprement (label !== 'Appui commercial')
     // plutôt qu'avec une erreur "Cannot read property of undefined".
-    expect(getPromptTemplate('closer-vente')?.label).toBe('Closer / vente');
+    expect(getPromptTemplate('assistant-commercial')?.label).toBe('Appui commercial');
   });
 
   it('returns undefined for an unknown id', () => {

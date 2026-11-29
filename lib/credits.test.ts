@@ -2,20 +2,21 @@ import { describe, it, expect } from 'vitest';
 import { creditsForTokens, crossedThresholds, usagePercent } from '@/lib/credits';
 
 describe('creditsForTokens', () => {
-  it('charges a typical question 1 credit', () => {
-    expect(creditsForTokens(12_000, 700, 'question')).toBe(1);
+  it('charges a typical question about 0.4 credit', () => {
+    expect(creditsForTokens(12_000, 700, 'question')).toBe(0.41);
   });
 
-  it('charges a long question several credits', () => {
-    expect(creditsForTokens(50_000, 1_000, 'question')).toBe(3);
+  it('charges a long question more than a credit', () => {
+    expect(creditsForTokens(50_000, 1_000, 'question')).toBe(1.4);
   });
 
-  it('never charges a question less than 1 credit, even without model call', () => {
-    expect(creditsForTokens(0, 0, 'question')).toBe(1);
+  it('never charges a question less than 0.1 credit, even without model call', () => {
+    expect(creditsForTokens(0, 0, 'question')).toBe(0.1);
   });
 
   it('weights output tokens six times input tokens', () => {
-    expect(creditsForTokens(0, 3_400, 'document')).toBe(2);
+    expect(creditsForTokens(0, 3_400, 'document')).toBe(creditsForTokens(20_400, 0, 'document'));
+    expect(creditsForTokens(0, 3_400, 'document')).toBe(0.51);
   });
 
   it('charges nothing for a document processed without the model', () => {

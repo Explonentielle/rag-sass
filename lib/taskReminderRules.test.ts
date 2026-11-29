@@ -103,11 +103,11 @@ describe('buildReminderEmail', () => {
       [task({ id: 'b', title: 'Relancer Martin', dueDate: '2026-11-19', dueTime: null, chatbotName: 'Réunions' })],
       NOW
     );
-    expect(subject).toBe('Rappel : 2 tâches à traiter');
+    expect(subject).toBe('Rappel : 2 actions à traiter');
     expect(body).toMatch(/À faire :[\s\S]*En retard :\n- Relancer Martin \(hier\) · Réunions/);
   });
 
   it('counts overdue tasks when there is no reminder', () => {
-    expect(buildReminderEmail([], [task({}), task({ id: 'b' })], NOW).subject).toBe('2 tâches en retard');
+    expect(buildReminderEmail([], [task({}), task({ id: 'b' })], NOW).subject).toBe('2 actions en retard');
   });
 });

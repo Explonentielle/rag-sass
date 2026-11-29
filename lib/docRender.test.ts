@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { PDFDocument } from 'pdf-lib';
 import { exportFilename, renderDocx, renderPdf } from '@/lib/docRender';
 
 const SAMPLE = `# Compte rendu\n\nRéunion du **lundi** : budget validé à 12 000 €, « priorité » au devis.\n\n- Relancer le fournisseur\n- Préparer l’offre…\n1. Envoyer\n\n---\n\nFin 🚀`;
@@ -13,7 +14,8 @@ describe('renderPdf', () => {
   it('paginates long content', async () => {
     const long = Array.from({ length: 200 }, (_, i) => `- Ligne numéro ${i} avec un peu de texte`).join('\n');
     const buffer = await renderPdf('Long', long);
-    expect(buffer.toString('latin1')).toMatch(/\/Count [2-9]/);
+    const pdf = await PDFDocument.load(buffer);
+    expect(pdf.getPageCount()).toBeGreaterThan(1);
   });
 });
 
