@@ -75,10 +75,10 @@ export default function TaskCaptureSettings({
           className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500 disabled:opacity-50"
         />
         <span>
-          <span className="block text-sm font-medium text-slate-900">Relever les actions des réunions enregistrées</span>
+          <span className="block text-sm font-medium text-slate-900">Relever les actions des enregistrements vocaux</span>
           <span className="block text-xs text-slate-500">
-            Les engagements explicites (qui fait quoi, pour quand) sont ajoutés à la page Tâches. Les réunions déjà
-            enregistrées ne sont pas relues.
+            Les engagements explicites (qui fait quoi, pour quand) sont ajoutés à la page Tâches. Les enregistrements
+            existants ne sont pas relus.
           </span>
         </span>
       </label>
@@ -100,7 +100,7 @@ export default function TaskCaptureSettings({
         </div>
         <p className="text-xs text-slate-500">
           Reçoit les rappels des tâches issues de ce corpus. Laissée vide, chaque rappel part à la personne qui a
-          enregistré la réunion.
+          fait l’enregistrement.
         </p>
       </form>
       {notice && <p className="text-xs text-emerald-700">{notice}</p>}

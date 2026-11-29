@@ -9,7 +9,7 @@ const OPTIONS: { value: CorpusVisibility; title: string; body: string }[] = [
   {
     value: 'private',
     title: 'Privé',
-    body: "Réservé aux membres de votre organisation. Idéal pour des documents internes et des réunions.",
+    body: "Réservé aux membres de votre organisation. Idéal pour des documents internes et des enregistrements vocaux.",
   },
   {
     value: 'public',

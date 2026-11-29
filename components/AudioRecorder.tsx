@@ -104,7 +104,7 @@ export default function AudioRecorder({ chatbotId, allowed }: { chatbotId: strin
 
     setUploading(true);
     const ext = extensionForMimeType(mimeType);
-    const name = `Réunion ${new Date().toLocaleString('fr-FR').replace(/[/:]/g, '-')}.${ext}`;
+    const name = `Enregistrement ${new Date().toLocaleString('fr-FR').replace(/[/:]/g, '-')}.${ext}`;
     const file = new File([blob], name, { type: mimeType });
 
     const result = await uploadDocumentFile(chatbotId, file);
@@ -134,7 +134,7 @@ export default function AudioRecorder({ chatbotId, allowed }: { chatbotId: strin
           </>
         ) : (
           <Button variant="secondary" size="sm" onClick={handleStart} disabled={!allowed || uploading}>
-            {uploading ? 'Envoi en cours...' : '+ Enregistrer une réunion'}
+            {uploading ? 'Envoi en cours...' : '+ Enregistrement vocal'}
           </Button>
         )}
       </div>

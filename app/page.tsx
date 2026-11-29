@@ -157,7 +157,7 @@ function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
             <span className={styles.accent}>nourri de vos documents</span>
           </h1>
           <p className={styles.heroLede}>
-            Corpus.ai réunit vos documents, vos réunions et vos tâches dans un assistant qui répond,
+            Corpus.ai réunit vos documents, vos notes vocales et vos tâches dans un assistant qui répond,
             analyse et vous rappelle l&apos;essentiel. Il renseigne vos clients sur votre site, retrouve
             une information interne en quelques secondes et relève les données de vos factures et
             contrats. Chaque réponse cite sa source.
@@ -235,12 +235,12 @@ function HowItWorks() {
     {
       k: '02',
       title: 'Ajoutez vos contenus',
-      body: "Fichiers, documents scannés, pages de votre site, réunions enregistrées. Rien à préparer : l'assistant s'en charge en quelques minutes.",
+      body: "Fichiers, documents scannés, pages de votre site, notes vocales et enregistrements. Rien à préparer : l'assistant s'en charge en quelques minutes.",
     },
     {
       k: '03',
       title: 'Laissez-le travailler',
-      body: 'Il répond à vos clients, retrouve vos informations, relève les données de vos pièces et transforme vos réunions en tâches avec rappel.',
+      body: 'Il répond à vos clients, retrouve vos informations, relève les données de vos pièces et transforme vos enregistrements en tâches avec rappel.',
     },
   ];
   return (
@@ -278,11 +278,11 @@ function Features() {
       ],
     },
     {
-      title: 'Pour votre équipe',
+      title: 'Pour vous et votre équipe',
       Icon: ShieldIcon,
       points: [
-        'Procédures, notes et réunions enregistrées, interrogeables en langage naturel.',
-        'Les décisions prises en réunion deviennent des tâches, avec un rappel par email à l’échéance.',
+        'Procédures, notes et enregistrements vocaux, interrogeables en langage naturel.',
+        'Les actions mentionnées dans un enregistrement deviennent des tâches, avec un rappel par email à l’échéance.',
         "Réservé à votre organisation : rien n'est accessible depuis l'extérieur.",
       ],
     },
@@ -353,7 +353,7 @@ function Catalogue() {
   // dédiée plus tard, pas ici.
   const available: CatalogueEntry[] = [
     { title: 'Tous vos formats', body: 'PDF, y compris scannés, images, Word, Excel, CSV, pages web et enregistrements audio : tout devient consultable.', who: 'Tous les assistants' },
-    { title: 'Réunions transcrites', body: 'Enregistrez une réunion depuis le navigateur : elle est transcrite, interrogeable, et ses décisions rejoignent vos tâches.', who: 'Équipes, dirigeants' },
+    { title: 'Notes vocales transcrites', body: 'Enregistrez une idée, un appel ou une réunion depuis le navigateur : c’est transcrit, interrogeable, et les actions rejoignent vos tâches.', who: 'Indépendants, équipes' },
     { title: 'Tâches et rappels', body: 'Écrivez ou dictez ce que vous avez à faire : échéance, heure et rappel par email sont repérés pour vous.', who: 'Indépendants, équipes' },
     { title: 'Extraction et export CSV', body: 'Les informations clés de chaque facture, devis ou contrat sont relevées et exportables vers votre tableur.', who: 'Administratif, comptabilité' },
     { title: 'Qualification des prospects', body: 'Le chatbot de votre site repère les demandes sérieuses et vous les transmet, avec un lien de rendez-vous si besoin.', who: 'Commerce, services' },
@@ -638,7 +638,7 @@ function Footer() {
               <LogoMark />
               Corpus.ai
             </span>
-            <p>L&apos;assistant de travail des professionnels : vos documents, vos réunions et vos tâches, au même endroit.</p>
+            <p>L&apos;assistant de travail des professionnels : vos documents, vos notes vocales et vos tâches, au même endroit.</p>
           </div>
           <div className={styles.footerCol}>
             <span className={styles.footerColTitle}>Navigation</span>

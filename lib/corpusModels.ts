@@ -49,11 +49,11 @@ export const CORPUS_MODELS: CorpusModel[] = [
     id: 'equipe',
     kind: 'equipe',
     useCase: 'second_cerveau',
-    label: "Assistant d'équipe",
+    label: 'Assistant',
     tagline: 'Interroge vos documents internes, réservé à votre équipe.',
     features: [
-      'Réunions enregistrées, transcrites et interrogeables',
-      'Actions décidées relevées en tâches',
+      'Notes vocales et enregistrements transcrits, interrogeables',
+      'Actions à faire relevées en tâches, avec rappel',
       "Jamais accessible depuis l'extérieur",
     ],
     allowedPlans: null,
@@ -91,7 +91,7 @@ export const CORPUS_MODELS: CorpusModel[] = [
 
 export const KIND_LABELS: Record<CorpusKind, string> = {
   site: 'Site web',
-  equipe: 'Équipe',
+  equipe: 'Assistant',
   analyse: 'Analyse de documents',
 };
 

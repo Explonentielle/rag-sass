@@ -148,7 +148,7 @@ export default async function TasksPage({ searchParams }: { searchParams: { vue?
             <p className="font-medium text-slate-800">Rien en attente</p>
             <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
               Décrivez une tâche dans le champ ci-dessus, ou dictez-en plusieurs à la suite. Les actions décidées
-              dans les réunions enregistrées sur vos corpus privés arrivent aussi ici.
+              dans vos enregistrements vocaux arrivent aussi ici.
             </p>
           </div>
         ) : (

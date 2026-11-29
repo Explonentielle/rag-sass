@@ -54,7 +54,7 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
     <div className="space-y-10">
       <TabSection
         title="Ajouter des connaissances"
-        description="Fichiers (PDF, Word, tableurs...), pages de votre site ou enregistrements de réunion : tout ce qui est ajouté ici sert de base aux réponses."
+        description="Fichiers (PDF, Word, tableurs...), pages de votre site ou enregistrements vocaux : tout ce qui est ajouté ici sert de base aux réponses."
       >
         <Card className="space-y-4 p-5">
           <UrlUploader chatbotId={chatbot.id} />

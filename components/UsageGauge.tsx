@@ -93,7 +93,7 @@ export default function UsageGauge({
       {minutesIncluded !== 0 && (
         <div className="mt-4 border-t border-slate-100 pt-4">
           <div className="flex items-baseline justify-between gap-2 text-sm">
-            <span className="text-slate-600">Transcription de réunions</span>
+            <span className="text-slate-600">Transcription audio</span>
             <span className="tabular-nums text-slate-900">
               {transcriptionMinutes} min{minutesIncluded !== null ? ` / ${minutesIncluded}` : ''}
             </span>

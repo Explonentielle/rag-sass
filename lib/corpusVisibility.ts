@@ -46,7 +46,7 @@ export function planVisibilityChange(
     const n = current.audioDocuments;
     return {
       ok: false,
-      error: `Ce corpus contient ${n} enregistrement${n > 1 ? 's' : ''} de réunion, qui ne doi${n > 1 ? 'vent' : 't'} pas être accessible${n > 1 ? 's' : ''} aux visiteurs. Supprimez-l${n > 1 ? 'es' : 'e'} ou créez un corpus séparé pour votre site.`,
+      error: `Ce corpus contient ${n} enregistrement${n > 1 ? 's' : ''} audio, qui ne doi${n > 1 ? 'vent' : 't'} pas être accessible${n > 1 ? 's' : ''} aux visiteurs. Supprimez-l${n > 1 ? 'es' : 'e'} ou créez un corpus séparé pour votre site.`,
     };
   }
   return { ok: true, update: { use_case: 'site_widget', is_public: false } };

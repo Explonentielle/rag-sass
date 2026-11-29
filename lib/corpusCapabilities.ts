@@ -116,15 +116,15 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
     caps.push(
       {
         id: 'transcription',
-        label: 'Enregistrement de réunions',
-        description: 'Enregistrez une réunion depuis le navigateur : elle est transcrite et devient interrogeable.',
+        label: 'Enregistrements vocaux',
+        description: 'Enregistrez une note vocale, un appel ou une réunion depuis le navigateur : c’est transcrit et devient interrogeable.',
         status: gated(plan, AUDIO_TRANSCRIPTION_ALLOWED_PLANS, true),
         tab: 'connaissances',
       },
       {
         id: 'tasks',
-        label: 'Tâches issues des réunions',
-        description: 'Les actions décidées dans une réunion enregistrée rejoignent votre liste de tâches, avec rappel par email.',
+        label: 'Tâches issues des enregistrements',
+        description: 'Les actions mentionnées dans un enregistrement vocal rejoignent votre liste de tâches, avec rappel par email.',
         status: c.allow_task_creation ? 'active' : 'inactive',
         tab: null,
       }
