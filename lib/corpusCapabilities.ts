@@ -1,4 +1,4 @@
-import type { CalendarProvider, ChatbotUseCase, OrgPlan, SourceRefreshFrequency } from '@/types/database';
+import type { CalendarBooking, CalendarProvider, ChatbotUseCase, OrgPlan, SourceRefreshFrequency } from '@/types/database';
 import { corpusKind, type CorpusTab } from '@/lib/corpusModels';
 import {
   AI_INDEXING_ALLOWED_PLANS,
@@ -35,6 +35,8 @@ export interface CapabilityInput {
   allow_visitor_uploads: boolean;
   analyze_visitor_files: boolean;
   calendar_provider: CalendarProvider | null;
+  /** « request » par défaut : demande transmise au propriétaire. */
+  calendar_booking?: CalendarBooking;
   generated_auto_memory: boolean;
   allow_document_generation: boolean;
   generated_auto_email: string | null;
@@ -128,6 +130,14 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
         description: 'Les actions mentionnées dans un enregistrement vocal rejoignent votre page Actions, avec rappel par email.',
         status: c.allow_task_creation ? 'active' : 'inactive',
         tab: null,
+      },
+      {
+        id: 'calendar',
+        label: 'Agenda',
+        description:
+          'L’assistant consulte vos disponibilités et, si le compte l’autorise, crée des rendez-vous à votre demande, après confirmation.',
+        status: gated(plan, CONNECTORS_ALLOWED_PLANS, !!c.calendar_provider),
+        tab: null,
       }
     );
   }
@@ -151,7 +161,10 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
       {
         id: 'calendar',
         label: 'Agenda et rendez-vous',
-        description: 'Le chatbot vérifie vos disponibilités et vous transmet les demandes de rendez-vous, sans rien réserver.',
+        description:
+          c.calendar_booking === 'book'
+            ? 'Le chatbot vérifie vos disponibilités et réserve les rendez-vous directement dans votre agenda.'
+            : 'Le chatbot vérifie vos disponibilités et vous transmet les demandes de rendez-vous, que vous confirmez.',
         status: gated(plan, CONNECTORS_ALLOWED_PLANS, !!c.calendar_provider),
         tab: null,
       },

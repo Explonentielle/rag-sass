@@ -20,6 +20,9 @@ export interface TaskRowData {
   status: TaskStatus;
   /** Corpus d'où vient la tâche (réunion enregistrée), s'il y en a un. */
   sourceName: string | null;
+  /** Déjà ajoutée à l'agenda connecté (docs/roadmap.md item 83). */
+  inCalendar: boolean;
+  calendarEventUrl: string | null;
 }
 
 function toDraft(task: TaskRowData): TaskDraft {
@@ -48,7 +51,7 @@ function Meta({ icon, children, tone = 'muted' }: { icon: React.ReactNode; child
   );
 }
 
-export default function TaskRow({ task }: { task: TaskRowData }) {
+export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; calendarLabel: string | null }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -90,6 +93,23 @@ export default function TaskRow({ task }: { task: TaskRowData }) {
       return;
     }
     if (await send('PATCH', payload)) setEditing(false);
+  }
+
+  async function addToCalendar() {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/tasks/${task.id}/calendar`, { method: 'POST' });
+      if (!res.ok) {
+        setError(describeFailedResponse(res.status, await res.text().catch(() => '')));
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError('Impossible de contacter le serveur. Vérifiez votre connexion et réessayez.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleDelete() {
@@ -155,7 +175,7 @@ export default function TaskRow({ task }: { task: TaskRowData }) {
         {task.description && !done && (
           <p className="mt-0.5 line-clamp-2 whitespace-pre-line break-words text-sm text-slate-500">{task.description}</p>
         )}
-        {(task.dueDate || reminder || task.sourceName || (task.priority === 'high' && !done)) && (
+        {(task.dueDate || reminder || task.sourceName || task.inCalendar || (task.priority === 'high' && !done)) && (
           <p className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1 text-xs">
             {task.dueDate && (
               <Meta icon={<CalendarIcon />} tone={overdue ? 'danger' : dueToday ? 'accent' : 'muted'}>
@@ -170,12 +190,36 @@ export default function TaskRow({ task }: { task: TaskRowData }) {
             )}
             {reminder && <Meta icon={<BellIcon />}>{reminder.replace('Rappel : ', '')}</Meta>}
             {task.sourceName && <Meta icon={<SourceIcon />}>{task.sourceName}</Meta>}
+            {task.inCalendar &&
+              (task.calendarEventUrl ? (
+                <a href={task.calendarEventUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                  <Meta icon={<CalendarIcon />} tone="accent">
+                    Dans l&apos;agenda
+                  </Meta>
+                </a>
+              ) : (
+                <Meta icon={<CalendarIcon />} tone="accent">
+                  Dans l&apos;agenda
+                </Meta>
+              ))}
           </p>
         )}
         {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
       </div>
 
       <div className="flex flex-shrink-0 items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+        {!done && task.dueDate && !task.inCalendar && calendarLabel && (
+          <button
+            type="button"
+            onClick={() => void addToCalendar()}
+            disabled={loading}
+            aria-label={`Ajouter « ${task.title} » à ${calendarLabel}`}
+            title={`Ajouter à ${calendarLabel}`}
+            className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
+          >
+            <CalendarIcon className="h-4 w-4" />
+          </button>
+        )}
         {!done && (
           <button
             type="button"

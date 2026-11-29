@@ -9,9 +9,11 @@ import {
   exchangeCode,
   fetchAccountLabel,
   getProviderConfig,
+  grantedPermissions,
   isConnectionProvider,
   isPermanentToken,
 } from '@/lib/oauthProviders';
+import { normalizePermissions } from '@/lib/connectorPermissions';
 import { appOrigin, checkConnectorAccess, oauthStateCookie } from '@/lib/connectorAccess';
 import { logError, logInfo, logWarn } from '@/lib/logger';
 
@@ -51,7 +53,8 @@ export async function GET(request: Request, { params }: { params: { provider: st
   if (!config) return done('indisponible');
 
   const stored = cookies().get(oauthStateCookie(provider))?.value ?? '';
-  const [nonce, organizationId] = stored.split('.');
+  const [nonce, organizationId, requestedList] = stored.split('.');
+  const requested = normalizePermissions(provider, (requestedList ?? '').split(','));
   const state = url.searchParams.get('state') ?? '';
   const code = url.searchParams.get('code');
   if (!nonce || !organizationId || !code || !sameToken(nonce, state)) {
@@ -70,6 +73,8 @@ export async function GET(request: Request, { params }: { params: { provider: st
       return done('erreur');
     }
     const accountEmail = await fetchAccountLabel(provider, tokens);
+    const permissions = grantedPermissions(provider, tokens.scopes, requested);
+    if (permissions.length === 0) return done('aucun-droit');
 
     // Pas de révocation de l'ancien jeton en cas de reconnexion : pour un même
     // compte, révoquer peut annuler toute l'autorisation, y compris le jeton
@@ -82,6 +87,7 @@ export async function GET(request: Request, { params }: { params: { provider: st
           provider,
           account_email: accountEmail,
           scopes: tokens.scopes,
+          permissions,
           refresh_token: encryptText(secret),
           created_by: user.id,
         },
@@ -89,8 +95,9 @@ export async function GET(request: Request, { params }: { params: { provider: st
       );
     if (error) throw new Error(error.message);
 
-    logInfo('connector_connect.connected', { provider, orgId: organizationId });
-    return done('connecte');
+    logInfo('connector_connect.connected', { provider, orgId: organizationId, permissions });
+    // Le fournisseur peut accorder moins que demandé (cases décochées sur son écran).
+    return done(permissions.length < requested.length ? 'partiel' : 'connecte');
   } catch (err) {
     logError('connector_connect.failed', {
       provider,

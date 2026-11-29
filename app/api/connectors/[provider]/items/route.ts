@@ -31,7 +31,7 @@ export async function GET(request: Request, { params }: { params: { provider: st
   const query = url.searchParams.get('q')?.trim().slice(0, 200) || null;
 
   try {
-    const token = await getAccessToken(getAdminClient(), access.org.id, provider);
+    const token = await getAccessToken(getAdminClient(), access.org.id, provider, 'files_read');
     const items = await listItems(provider, token, { folderId, query });
     // Dossiers d'abord, puis par nom.
     items.sort((a, b) => (a.kind === 'folder') === (b.kind === 'folder') ? a.name.localeCompare(b.name, 'fr') : a.kind === 'folder' ? -1 : 1);

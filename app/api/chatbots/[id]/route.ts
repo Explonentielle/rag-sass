@@ -70,6 +70,12 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   const calendarSuggestSlots: boolean | undefined =
     typeof body?.calendarSuggestSlots === 'boolean' ? body.calendarSuggestSlots : undefined;
   const meetingDurationInput: unknown = body?.meetingDurationMinutes;
+  // Demande transmise ou réservation directe (docs/roadmap.md item 83).
+  const calendarBookingInput: unknown = body?.calendarBooking;
+  if (calendarBookingInput !== undefined && calendarBookingInput !== 'request' && calendarBookingInput !== 'book') {
+    return NextResponse.json({ error: 'Mode de rendez-vous inconnu.' }, { status: 400 });
+  }
+  const calendarBooking = calendarBookingInput as 'request' | 'book' | undefined;
 
   // Envoi automatique des documents générés (docs/roadmap.md item 74).
   let generatedAutoEmail: string | null | undefined;
@@ -302,6 +308,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     generatedAutoEmail === undefined &&
     calendarProvider === undefined &&
     calendarSuggestSlots === undefined &&
+    calendarBooking === undefined &&
     meetingDurationMinutes === undefined
   ) {
     return NextResponse.json({ error: 'Rien à mettre à jour.' }, { status: 400 });
@@ -440,6 +447,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
       ...(generatedAutoEmail !== undefined ? { generated_auto_email: generatedAutoEmail } : {}),
       ...(calendarProvider !== undefined ? { calendar_provider: calendarProvider } : {}),
       ...(calendarSuggestSlots !== undefined ? { calendar_suggest_slots: calendarSuggestSlots } : {}),
+      ...(calendarBooking !== undefined ? { calendar_booking: calendarBooking } : {}),
       ...(meetingDurationMinutes !== undefined ? { meeting_duration_minutes: meetingDurationMinutes } : {}),
       ...(systemPromptTemplate !== undefined ? { system_prompt_template: systemPromptTemplate } : {}),
       ...(name ? { name } : {}),

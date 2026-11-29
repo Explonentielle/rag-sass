@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/Card';
 import TaskCaptureSettings from '@/components/TaskCaptureSettings';
 import GeneratedDocSettings from '@/components/GeneratedDocSettings';
 import CalendarSettings from '@/components/CalendarSettings';
-import { hasCalendarScope, listConnections } from '@/lib/connections';
+import { listConnections } from '@/lib/connections';
 import { SLOT_SUGGESTION_ALLOWED_PLANS } from '@/lib/plans';
 import type { CalendarProvider } from '@/types/database';
 import { listCapabilities, type CapabilityStatus } from '@/lib/corpusCapabilities';
@@ -25,8 +25,12 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
 
   const capabilities = listCapabilities(chatbot, plan);
   const connections = await listConnections(supabase, chatbot.organization_id);
-  const calendars = connections
-    .filter((c) => (c.provider === 'google' || c.provider === 'microsoft') && hasCalendarScope(c.provider, c.scopes))
+  const calendarConnections = connections.filter(
+    (c) => (c.provider === 'google' || c.provider === 'microsoft') && c.permissions.includes('calendar_read')
+  );
+  const calendars = calendarConnections.map((c) => c.provider as CalendarProvider);
+  const writableCalendars = calendarConnections
+    .filter((c) => c.permissions.includes('calendar_write'))
     .map((c) => c.provider as CalendarProvider);
   const inlineSettings = new Set(['tasks', 'generated_docs', 'calendar']);
   const tabLabels = new Map(corpusTabs(corpusKind(chatbot.use_case)).map((t) => [t.id, t.label]));
@@ -76,8 +80,11 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
                 <div className="mt-4">
                   <CalendarSettings
                     chatbotId={chatbot.id}
+                    mode={corpusKind(chatbot.use_case) === 'site' ? 'site' : 'private'}
                     available={calendars}
+                    writable={writableCalendars}
                     initialProvider={chatbot.calendar_provider}
+                    initialBooking={chatbot.calendar_booking}
                     initialDuration={chatbot.meeting_duration_minutes}
                     initialSuggest={chatbot.calendar_suggest_slots}
                     suggestAllowed={!!plan && SLOT_SUGGESTION_ALLOWED_PLANS.includes(plan)}

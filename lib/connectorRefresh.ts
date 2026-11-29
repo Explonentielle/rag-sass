@@ -50,7 +50,7 @@ export async function refreshConnectorDocuments(
     const key = `${orgId}:${provider}`;
     if (!tokens.has(key)) {
       try {
-        tokens.set(key, await getAccessToken(admin, orgId, provider));
+        tokens.set(key, await getAccessToken(admin, orgId, provider, 'files_read'));
       } catch (err) {
         tokens.set(key, null);
         logWarn('connector_refresh.no_token', { orgId, provider, error: err instanceof Error ? err.message : String(err) });

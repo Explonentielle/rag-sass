@@ -1,8 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ConnectionProvider, Database } from '@/types/database';
+import type { ConnectionProvider, ConnectorPermission, Database } from '@/types/database';
 import { decryptText, encryptText } from '@/lib/crypto';
 import { getProviderConfig, isPermanentToken, providerLabel, refreshAccessToken, revokeToken } from '@/lib/oauthProviders';
 import { UserFacingError } from '@/lib/userErrors';
+import { permissionLabel } from '@/lib/connectorPermissions';
 import { logWarn } from '@/lib/logger';
 
 // Comptes connectés d'une organisation (docs/roadmap.md item 80). Le jeton
@@ -15,20 +16,34 @@ export function reconnectMessage(provider: ConnectionProvider): string {
   return `La connexion à ${providerLabel(provider)} a expiré ou a été retirée. Reconnectez le compte depuis la page Connecteurs.`;
 }
 
-/** Jeton d'accès frais pour un fournisseur connecté à l'organisation. */
-export async function getAccessToken(admin: Client, organizationId: string, provider: ConnectionProvider): Promise<string> {
+/**
+ * Jeton d'accès frais pour un fournisseur connecté à l'organisation, refusé si
+ * l'administrateur n'a pas autorisé `permission` pour ce compte (page
+ * Connecteurs, docs/roadmap.md item 83).
+ */
+export async function getAccessToken(
+  admin: Client,
+  organizationId: string,
+  provider: ConnectionProvider,
+  permission: ConnectorPermission
+): Promise<string> {
   const config = getProviderConfig(provider);
   if (!config) throw new UserFacingError(`La connexion à ${providerLabel(provider)} n'est pas encore disponible.`);
 
   const { data: connection, error } = await admin
     .from('connections')
-    .select('id, refresh_token')
+    .select('id, refresh_token, permissions')
     .eq('organization_id', organizationId)
     .eq('provider', provider)
     .maybeSingle();
   if (error) throw new Error(`connections lookup failed: ${error.message}`);
   if (!connection) {
     throw new UserFacingError(`Aucun compte ${providerLabel(provider)} connecté. Connectez-en un depuis la page Connecteurs.`);
+  }
+  if (!connection.permissions.includes(permission)) {
+    throw new UserFacingError(
+      `Le droit « ${permissionLabel(provider, permission)} » n'est pas autorisé pour le compte ${providerLabel(provider)}. Un administrateur peut l'ajouter depuis la page Connecteurs.`
+    );
   }
 
   const secret = decryptText(connection.refresh_token);
@@ -64,7 +79,8 @@ export async function disconnect(admin: Client, organizationId: string, provider
   try {
     const secret = decryptText(connection.refresh_token);
     if (provider === 'dropbox') {
-      const access = await getAccessToken(admin, organizationId, provider);
+      const config = getProviderConfig(provider);
+      const access = config ? (await refreshAccessToken(config, secret)).accessToken : '';
       await revokeToken(provider, access);
     } else {
       await revokeToken(provider, secret);
@@ -77,20 +93,38 @@ export async function disconnect(admin: Client, organizationId: string, provider
   if (error) throw new Error(`connections delete failed: ${error.message}`);
 }
 
-/** Fournisseurs connectés, avec leurs droits, pour l'organisation. */
-export async function listConnections(
-  supabase: Client,
-  organizationId: string
-): Promise<{ provider: ConnectionProvider; accountEmail: string | null; scopes: string[] }[]> {
-  const { data } = await supabase
-    .from('connections')
-    .select('provider, account_email, scopes')
-    .eq('organization_id', organizationId);
-  return (data ?? []).map((c) => ({ provider: c.provider, accountEmail: c.account_email, scopes: c.scopes ?? [] }));
+export interface ConnectionSummary {
+  provider: ConnectionProvider;
+  accountEmail: string | null;
+  permissions: ConnectorPermission[];
 }
 
-export function hasCalendarScope(provider: ConnectionProvider, scopes: string[]): boolean {
-  if (provider === 'google') return scopes.some((s) => s.includes('calendar'));
-  if (provider === 'microsoft') return scopes.some((s) => s.toLowerCase().includes('calendars.read'));
-  return false;
+/** Fournisseurs connectés, avec les droits autorisés, pour l'organisation. */
+export async function listConnections(supabase: Client, organizationId: string): Promise<ConnectionSummary[]> {
+  const { data } = await supabase
+    .from('connections')
+    .select('provider, account_email, permissions')
+    .eq('organization_id', organizationId);
+  return (data ?? []).map((c) => ({ provider: c.provider, accountEmail: c.account_email, permissions: c.permissions ?? [] }));
+}
+
+/** Retire des droits sans repasser par le fournisseur (en ajouter demande une nouvelle autorisation). */
+export async function restrictPermissions(
+  admin: Client,
+  organizationId: string,
+  provider: ConnectionProvider,
+  permissions: ConnectorPermission[]
+): Promise<ConnectorPermission[]> {
+  const { data: connection } = await admin
+    .from('connections')
+    .select('id, permissions')
+    .eq('organization_id', organizationId)
+    .eq('provider', provider)
+    .maybeSingle();
+  if (!connection) throw new UserFacingError(`Aucun compte ${providerLabel(provider)} connecté.`);
+  const next = connection.permissions.filter((p: ConnectorPermission) => permissions.includes(p));
+  if (next.length === 0) throw new UserFacingError('Gardez au moins un droit, ou déconnectez le compte.');
+  const { error } = await admin.from('connections').update({ permissions: next }).eq('id', connection.id);
+  if (error) throw new Error(`connections update failed: ${error.message}`);
+  return next;
 }

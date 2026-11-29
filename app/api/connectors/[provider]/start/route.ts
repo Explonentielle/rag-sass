@@ -1,15 +1,16 @@
 import { randomBytes } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { buildAuthUrl, connectorRedirectUri, getProviderConfig, isConnectionProvider, type ConnectorFeature } from '@/lib/oauthProviders';
+import { buildAuthUrl, connectorRedirectUri, getProviderConfig, isConnectionProvider } from '@/lib/oauthProviders';
+import { normalizePermissions } from '@/lib/connectorPermissions';
 import { appOrigin, checkConnectorAccess, oauthStateCookie } from '@/lib/connectorAccess';
 
 export const dynamic = 'force-dynamic';
 
 // Démarre la connexion d'un compte (Google, Microsoft, Notion, Dropbox) :
 // redirige vers l'écran de consentement du fournisseur, qui renverra sur
-// /api/connectors/[provider]/callback. `?features=files,calendar` précise
-// les droits demandés (Google, Microsoft).
+// /api/connectors/[provider]/callback. `?permissions=files_read,calendar_read`
+// donne les droits choisis par l'administrateur (docs/roadmap.md item 83).
 export async function GET(request: Request, { params }: { params: { provider: string } }) {
   const origin = appOrigin(request);
   const provider = params.provider;
@@ -30,16 +31,16 @@ export async function GET(request: Request, { params }: { params: { provider: st
   const access = await checkConnectorAccess({ manage: true });
   if (!access.ok) return back(access.status === 403 ? 'interdit' : 'erreur');
 
-  const requested = (new URL(request.url).searchParams.get('features') ?? 'files').split(',');
-  const features = requested.filter((f): f is ConnectorFeature => f === 'files' || f === 'calendar');
+  const permissions = normalizePermissions(provider, (new URL(request.url).searchParams.get('permissions') ?? '').split(','));
+  if (permissions.length === 0) return back('aucun-droit');
 
   // Jeton anti-falsification relu au retour : lie la réponse du fournisseur à
   // cette demande, à cette organisation et aux droits demandés.
   const nonce = randomBytes(24).toString('hex');
   const response = NextResponse.redirect(
-    buildAuthUrl(config, connectorRedirectUri(origin, provider), nonce, features.length ? features : ['files'])
+    buildAuthUrl(config, connectorRedirectUri(origin, provider), nonce, permissions)
   );
-  response.cookies.set(oauthStateCookie(provider), `${nonce}.${access.org.id}`, {
+  response.cookies.set(oauthStateCookie(provider), `${nonce}.${access.org.id}.${permissions.join(',')}`, {
     httpOnly: true,
     secure: origin.startsWith('https://'),
     sameSite: 'lax',

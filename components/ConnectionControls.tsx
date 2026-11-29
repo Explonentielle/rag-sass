@@ -2,35 +2,84 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Toggle from '@/components/Toggle';
 import { describeFailedResponse } from '@/lib/userErrors';
+import { PROVIDER_PERMISSIONS, normalizePermissions } from '@/lib/connectorPermissions';
+import type { ConnectionProvider, ConnectorPermission } from '@/types/database';
 
-// Connexion ou déconnexion d'un compte externe pour l'organisation. Un même
-// compte peut servir à plusieurs connecteurs (Google Drive et Google Agenda) :
-// « Autoriser » ajoute les droits manquants sans déconnecter.
+// Connexion d'un compte externe et choix de ses droits (docs/roadmap.md item
+// 83). Retirer un droit s'applique tout de suite ; en ajouter un repasse par
+// l'écran d'autorisation du fournisseur.
 export default function ConnectionControls({
   provider,
-  features,
+  granted,
   accountLabel,
-  hasFeature,
   canManage,
 }: {
-  provider: string;
-  features: string[];
+  provider: ConnectionProvider;
+  /** Droits autorisés pour le compte connecté (vide si aucun compte). */
+  granted: ConnectorPermission[];
   /** Compte connecté, null si aucun. */
   accountLabel: string | null;
-  /** Le compte connecté couvre déjà les droits de ce connecteur. */
-  hasFeature: boolean;
   canManage: boolean;
 }) {
   const router = useRouter();
+  const options = PROVIDER_PERMISSIONS[provider];
+  const connected = accountLabel !== null;
+  const [selected, setSelected] = useState<ConnectorPermission[]>(
+    connected ? granted : options.filter((o) => o.id === 'files_read' || o.id === 'calendar_read').map((o) => o.id)
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const startHref = `/api/connectors/${provider}/start?features=${features.join(',')}`;
+
+  const normalized = normalizePermissions(provider, selected);
+  const adds = normalized.filter((p) => !granted.includes(p));
+  const removes = granted.filter((p) => !normalized.includes(p));
+  const changed = adds.length > 0 || removes.length > 0;
+
+  function toggle(permission: ConnectorPermission, on: boolean) {
+    setError(null);
+    setSelected((current) => {
+      const next = on ? [...current, permission] : current.filter((p) => p !== permission);
+      // Pas de rendez-vous sans consulter les disponibilités.
+      if (!on && permission === 'calendar_read') return next.filter((p) => p !== 'calendar_write');
+      return normalizePermissions(provider, next);
+    });
+  }
+
+  async function apply() {
+    if (normalized.length === 0) {
+      setError(connected ? 'Gardez au moins un droit, ou déconnectez le compte.' : 'Choisissez au moins un droit.');
+      return;
+    }
+    if (!connected || adds.length > 0) {
+      window.location.href = `/api/connectors/${provider}/start?permissions=${normalized.join(',')}`;
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/connectors/${provider}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ permissions: normalized }),
+      });
+      if (!res.ok) {
+        setError(describeFailedResponse(res.status, await res.text().catch(() => '')));
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError('Impossible de contacter le serveur.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function disconnect() {
     if (
       !confirm(
-        'Déconnecter ce compte ? Les documents déjà importés restent dans vos corpus mais ne sont plus mis à jour, et l’agenda n’est plus consulté.'
+        'Déconnecter ce compte ? Les documents déjà importés restent dans vos corpus mais ne sont plus mis à jour, et l’agenda n’est plus utilisé.'
       )
     ) {
       return;
@@ -53,19 +102,20 @@ export default function ConnectionControls({
 
   if (!canManage) {
     return (
-      <p className="text-xs text-slate-500">
-        {accountLabel && hasFeature
-          ? `Connecté : ${accountLabel}`
-          : 'Un administrateur de votre organisation peut le connecter.'}
-      </p>
+      <div className="space-y-1 text-xs text-slate-500">
+        <p>{connected ? `Connecté : ${accountLabel}` : 'Un administrateur de votre organisation peut le connecter.'}</p>
+        {connected && (
+          <p>Autorisé : {options.filter((o) => granted.includes(o.id)).map((o) => o.label.toLowerCase()).join(', ') || 'rien'}.</p>
+        )}
+      </div>
     );
   }
 
   return (
-    <div className="space-y-1.5">
-      {accountLabel && hasFeature ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-sm text-slate-700">
+    <div className="space-y-4">
+      {connected && (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span className="min-w-0 truncate text-sm text-slate-700">
             Connecté : <span className="font-medium">{accountLabel}</span>
           </span>
           <button
@@ -77,13 +127,37 @@ export default function ConnectionControls({
             Déconnecter
           </button>
         </div>
-      ) : (
-        <a
-          href={startHref}
-          className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white hover:bg-slate-800"
-        >
-          {accountLabel ? `Autoriser avec ${accountLabel}` : 'Connecter'}
-        </a>
+      )}
+
+      <fieldset className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+        <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">Droits</legend>
+        {options.map((option) => (
+          <Toggle
+            key={option.id}
+            id={`perm-${provider}-${option.id}`}
+            label={option.label}
+            description={option.description}
+            checked={normalized.includes(option.id)}
+            disabled={busy}
+            onChange={(on) => toggle(option.id, on)}
+          />
+        ))}
+      </fieldset>
+
+      {(!connected || changed) && (
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            onClick={() => void apply()}
+            disabled={busy}
+            className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+          >
+            {!connected ? 'Connecter' : adds.length > 0 ? 'Autoriser les nouveaux droits' : 'Enregistrer les droits'}
+          </button>
+          {connected && adds.length > 0 && (
+            <p className="text-xs text-slate-500">Vous allez confirmer les nouveaux droits sur l’écran du fournisseur.</p>
+          )}
+        </div>
       )}
       {error && <p className="text-xs text-red-600">{error}</p>}
     </div>

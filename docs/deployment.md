@@ -135,6 +135,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 40 | `0040_digitizer_planning_format.sql` | Sans effet si déjà appliquée (`drop constraint if exists` avant recréation) |
 | 41 | `0041_document_generation_toggle.sql` | Sans effet si déjà appliquée (`add column if not exists`) |
 | 42 | `0042_fractional_credits.sql` | Sans effet si déjà appliquée (conversion de type idempotente, fonction recréée) |
+| 43 | `0043_connector_permissions.sql` | Sans effet si déjà appliquée (`if not exists`, droits des comptes déjà connectés repris une seule fois) |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au
@@ -381,11 +382,19 @@ Drive, Gmail).
      (`/legal/confidentialite`) ;
    - **accès (scopes)** : `openid`, `.../auth/userinfo.email`,
      `.../auth/drive.file`.
-   - pour Google Agenda (demandes de rendez-vous), ajouter aussi
-     `.../auth/calendar.freebusy` et activer **Google Calendar API**. Ce
-     droit est « sensible » : en production, Google demande une
+   - pour Google Agenda, ajouter aussi `.../auth/calendar.freebusy`
+     (disponibilités) et `.../auth/calendar.events` (création de
+     rendez-vous : réservation directe du chatbot, actions ajoutées à
+     l'agenda, demandes à l'assistant), et activer **Google Calendar API**.
+     Ces droits sont « sensibles » : en production, Google demande une
      vérification de l'application (quelques semaines, gratuite). En mode
-     test, il fonctionne tout de suite pour les comptes déclarés.
+     test, ils fonctionnent tout de suite pour les comptes déclarés.
+   - `drive.file` couvre à la fois l'import des fichiers choisis et
+     l'enregistrement des documents générés (dossier « Corpus.ai ») : rien
+     à ajouter pour l'écriture dans Drive.
+   - Chaque administrateur choisit ensuite, page Connecteurs, les droits
+     réellement demandés pour son compte (docs/roadmap.md item 83) : seuls
+     ceux-là apparaissent sur l'écran de consentement.
 4. **Mode test ou production** :
    - **Test** (tout de suite) : ajouter à la main les comptes Google
      autorisés (« Utilisateurs test », 100 au maximum). Limite : Google
@@ -437,7 +446,11 @@ s'y connecter.
    **valeur** (affichée une seule fois) → `MICROSOFT_CLIENT_SECRET`.
    L'« ID d'application (client) » → `MICROSOFT_CLIENT_ID`.
 5. « Autorisations d'API » → Microsoft Graph → autorisations déléguées :
-   `offline_access`, `User.Read`, `Files.Read`, `Calendars.Read`.
+   `offline_access`, `User.Read`, `Files.Read`, `Files.ReadWrite`,
+   `Calendars.Read`, `Calendars.ReadWrite`. Les versions « ReadWrite »
+   servent à enregistrer les documents générés dans OneDrive et à créer des
+   rendez-vous Outlook ; elles ne sont demandées que si l'administrateur
+   coche ces droits page Connecteurs.
    Aucune n'exige le consentement d'un administrateur pour un compte
    personnel ; dans une entreprise, l'administrateur Microsoft 365 du
    client peut devoir approuver l'application une fois.
@@ -454,8 +467,12 @@ s'y connecter.
    espace). Renseigner nom, site web, liens vers la politique de
    confidentialité et les CGU (`/legal/confidentialite`, `/legal/cgu`).
 3. URI de redirection : `https://<adresse de l'app>/api/connectors/notion/callback`.
-4. Capacités : **Lire le contenu** uniquement (pas d'écriture, pas de
-   commentaires ; « informations utilisateur » sans email suffit).
+4. Capacités : **Lire le contenu** et **Insérer du contenu** (création de
+   pages à partir des documents générés). Pas de mise à jour ni de
+   commentaires ; « informations utilisateur » sans email suffit. Notion ne
+   permet pas de choisir ces capacités compte par compte : le droit
+   « Créer des pages Notion » coché ou non page Connecteurs est appliqué
+   par l'application elle-même.
 5. Copier l'**ID client OAuth** → `NOTION_CLIENT_ID` et le **secret client
    OAuth** → `NOTION_CLIENT_SECRET`.
 
@@ -471,7 +488,10 @@ l'application : seules celles-ci apparaissent à l'import.
    fichiers existants de l'utilisateur ; « App folder » ne verrait qu'un
    dossier dédié). Nom : `Corpus.ai` (unique sur Dropbox).
 3. Onglet « Permissions » : cocher `account_info.read`,
-   `files.metadata.read`, `files.content.read`, puis « Submit ».
+   `files.metadata.read`, `files.content.read` et
+   `files.content.write` (enregistrement des documents générés dans un
+   dossier « Corpus.ai »), puis « Submit ». L'écriture n'est demandée à
+   l'utilisateur que si l'administrateur coche ce droit page Connecteurs.
 4. Onglet « Settings » : « Redirect URIs » →
    `https://<adresse de l'app>/api/connectors/dropbox/callback`. Copier
    **App key** → `DROPBOX_APP_KEY` et **App secret** → `DROPBOX_APP_SECRET`.

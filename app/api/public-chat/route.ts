@@ -321,6 +321,7 @@ export async function POST(request: Request) {
           const calendarSettings = {
             durationMinutes: chatbot.meeting_duration_minutes,
             suggestSlots: chatbot.calendar_suggest_slots && SLOT_SUGGESTION_ALLOWED_PLANS.includes(chatbot.plan),
+            booking: chatbot.calendar_booking,
           };
           const calendarTools =
             calendarEnabled && chatbot.calendar_provider

@@ -17,6 +17,9 @@ import { reportDbError, reportError } from '@/lib/reportError';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { checkQuota, recordUsageEvent } from '@/lib/usage';
 import { createGeneratedDocument } from '@/lib/generatedDocuments';
+import { buildAssistantCalendarPromptNote, createAssistantCalendarTools } from '@/lib/calendarTools';
+import { listConnections } from '@/lib/connections';
+import { CONNECTORS_ALLOWED_PLANS } from '@/lib/plans';
 import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
 import {
   createConversation,
@@ -184,7 +187,7 @@ export async function POST(request: Request) {
   const { data: chatbot, error: chatbotError } = await supabase
     .from('chatbots')
     .select(
-      'id, organization_id, use_case, allow_document_generation, system_prompt_template, use_documents, allow_email_tool, notification_email, allow_lead_qualification, lead_qualification_criteria, meeting_link, organizations!inner(plan, overage_mode)'
+      'id, organization_id, use_case, allow_document_generation, calendar_provider, system_prompt_template, use_documents, allow_email_tool, notification_email, allow_lead_qualification, lead_qualification_criteria, meeting_link, organizations!inner(plan, overage_mode)'
     )
     .eq('id', chatbotId)
     .single();
@@ -274,6 +277,16 @@ export async function POST(request: Request) {
           const notifyEmail = chatbot.allow_email_tool ? chatbot.notification_email : null;
           const leadQualificationEmail = chatbot.allow_lead_qualification ? chatbot.notification_email : null;
           const canGenerateDocuments = chatbot.use_case !== 'site_widget' && chatbot.allow_document_generation;
+          // Agenda d'un assistant privé (docs/roadmap.md item 83) : lecture, et
+          // création d'événements si l'administrateur l'a autorisée.
+          const calendarProvider =
+            chatbot.use_case !== 'site_widget' && CONNECTORS_ALLOWED_PLANS.includes(org.plan) ? chatbot.calendar_provider : null;
+          const calendarConnection = calendarProvider
+            ? (await listConnections(supabase, chatbot.organization_id)).find(
+                (c) => c.provider === calendarProvider && c.permissions.includes('calendar_read')
+              )
+            : undefined;
+          const calendarCanWrite = !!calendarConnection?.permissions.includes('calendar_write');
           const combinedTools = [
             ...(notifyEmail ? [createNotifyOwnerOfLeadTool(notifyEmail, { ...logCtx, conversationId })] : []),
             ...(leadQualificationEmail
@@ -296,6 +309,15 @@ export async function POST(request: Request) {
                   ),
                 ]
               : []),
+            ...(calendarProvider && calendarConnection
+              ? createAssistantCalendarTools({
+                  admin: getAdminClient(),
+                  organizationId: chatbot.organization_id,
+                  provider: calendarProvider,
+                  canWrite: calendarCanWrite,
+                  logCtx: { ...logCtx, conversationId },
+                })
+              : []),
           ];
           const tools = combinedTools.length ? combinedTools : undefined;
 
@@ -305,6 +327,7 @@ export async function POST(request: Request) {
               ? buildLeadQualificationPromptNote(chatbot.lead_qualification_criteria, chatbot.meeting_link)
               : null,
             canGenerateDocuments ? GENERATE_DOCUMENT_PROMPT_NOTE : null,
+            calendarConnection ? buildAssistantCalendarPromptNote(calendarCanWrite, new Date()) : null,
           ]
             .filter(Boolean)
             .join('\n\n');

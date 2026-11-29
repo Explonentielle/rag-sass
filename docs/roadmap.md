@@ -83,6 +83,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 78 | Intégrations | Connecteurs : Google (Agenda, Drive, Gmail) via MCP, puis WhatsApp, Microsoft, CRM ; page « Connecteurs » | Élevé | 📝 Plan proposé (2026-11-29) |
 | 81 | Pricing | Quotas en crédits liés aux tokens, palier Pro à 19 €, limites du widget public en base, quota de minutes de transcription, alertes 80/100 % | Moyen-élevé | ✅ Fait (2026-11-29), migration 0038 à appliquer |
 | 82 | Catalogue | Documents générés (item 74) et connecteurs Microsoft 365, Notion, Dropbox, agendas Google et Outlook (item 80) | Élevé | ✅ Fait (2026-11-29), migration 0039 à appliquer, comptes développeur à créer |
+| 83 | Intégrations | Écriture et droits par connecteur : rendez-vous créés dans Google Agenda ou Outlook (chatbot, actions, assistant), documents enregistrés dans Drive, OneDrive, Dropbox ou Notion, modèles Notion pour la rédaction | Élevé | ✅ Fait (2026-11-29), migration 0043 à appliquer, droits à ajouter chez les fournisseurs |
 
 ---
 
@@ -4218,3 +4219,40 @@ vocal d'un corpus. Des barres suivent le niveau réel du micro (Web Audio,
 analyse seule, rien n'est rejoué), avec un chrono et l'alerte « Aucun son
 capté » après 2,5 s de silence. Pendant la dictée, l'indicateur remplace le
 champ de saisie et le bouton devient un carré rouge pour arrêter.
+
+
+### 83. Écriture et droits par connecteur : ✅ Fait (2026-11-29, migration `0043`)
+
+**Droits par compte** (`lib/connectorPermissions.ts`, `connections.permissions`) : pour chaque
+compte connecté, l'administrateur coche ce qu'il permet (importer, enregistrer,
+consulter les disponibilités, créer des rendez-vous). Seuls les droits cochés sont
+demandés au fournisseur ; ceux qu'il accorde réellement sont recoupés au retour
+(`grantedPermissions`), et `getAccessToken` refuse tout usage d'un droit non
+autorisé. Retirer un droit s'applique sans repasser par le fournisseur ; en
+ajouter un relance l'autorisation. Notion fixe ses capacités dans l'intégration :
+le droit « Créer des pages » y est appliqué par l'application seule.
+
+**Agenda** : `createCalendarEvent` (Google `calendar.events`, Graph
+`Calendars.ReadWrite`).
+- Chatbot de site : réglage « Quand un visiteur choisit un créneau » (demande
+  transmise par défaut, ou réservation directe avec invitation du visiteur ; en cas
+  d'échec, retour à la demande transmise).
+- Actions : bouton « Ajouter à l'agenda » sur une action datée (30 minutes à
+  l'heure, ou journée entière).
+- Assistant privé : capacité Agenda, outils `calendar_day` et
+  `create_calendar_event` (confirmation explicite avant création).
+
+**Documents générés** : enregistrement en PDF ou Word dans un dossier « Corpus.ai »
+de Drive, OneDrive ou Dropbox, ou en page Notion (sous une page ou dans une base,
+API Notion `2025-09-03`), historique dans `generated_documents.exports`.
+
+**Modèles Notion** : une page Notion (ou un modèle de base, par son lien) sert de
+structure à la rédaction d'un document. L'application native d'un modèle de base
+par l'API (`template` à la création de page) n'est pas utilisée : Notion
+l'applique en arrière-plan sans garantie d'ordre avec le contenu ajouté, et
+seulement aux pages créées dans une base.
+
+**À faire côté fournisseurs** (docs/deployment.md §8 à 11) : Google
+`calendar.events` (droit sensible, vérification avant ouverture au public),
+Microsoft `Files.ReadWrite` et `Calendars.ReadWrite`, Notion « Insérer du
+contenu », Dropbox `files.content.write`.

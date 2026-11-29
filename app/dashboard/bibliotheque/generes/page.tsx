@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import GeneratedDocComposer from '@/components/GeneratedDocComposer';
+import { listConnections } from '@/lib/connections';
+import { CONNECTORS_ALLOWED_PLANS } from '@/lib/plans';
 import { logQueryError } from '@/lib/supabaseResult';
 import type { GeneratedDocumentOrigin } from '@/types/database';
 
@@ -33,6 +35,9 @@ export default async function GeneratedDocumentsPage() {
   ]);
   const docs = logQueryError('generated_docs_page.list_failed', { orgId: org.id }, docsResult.data, docsResult.error) ?? [];
   const corpora = corporaResult.data ?? [];
+  const notionModels =
+    CONNECTORS_ALLOWED_PLANS.includes(org.plan) &&
+    (await listConnections(supabase, org.id)).some((c) => c.provider === 'notion' && c.permissions.includes('files_read'));
 
   return (
     <div className="space-y-8">
@@ -40,11 +45,12 @@ export default async function GeneratedDocumentsPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Documents générés</h1>
         <p className="mt-1 text-sm text-slate-500">
           Comptes rendus, courriers, synthèses ou plans d’actions rédigés par vos assistants. Téléchargez-les en PDF
-          ou en Word, envoyez-les par email, ou ajoutez-les à la mémoire d&apos;un corpus.
+          ou en Word, envoyez-les par email, enregistrez-les dans Drive, OneDrive, Dropbox ou Notion, ou ajoutez-les à la
+          mémoire d&apos;un corpus.
         </p>
       </div>
 
-      <GeneratedDocComposer corpora={corpora} />
+      <GeneratedDocComposer corpora={corpora} notionModels={notionModels} />
 
       {docs.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 px-6 py-12 text-center">

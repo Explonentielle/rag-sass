@@ -261,7 +261,7 @@ export default async function DocsPage({ searchParams }: { searchParams: { visit
                 <p>Onglet Leads et intégrations : le chatbot pose quelques questions aux visiteurs intéressés, note le prospect (chaud, tiède, froid) et vous prévient par email. Lien de prise de rendez-vous facultatif.</p>
               </Item>
               <Item title="Rendez-vous avec votre agenda">
-                <p>Onglet Capacités, une fois Google Agenda ou Outlook connecté : le chatbot vérifie qu’un créneau est libre et vous transmet la demande par email et dans vos actions. Il ne réserve jamais. Il propose lui-même des créneaux seulement si l’option est activée (palier PME). En semaine, de 9h à 18h.</p>
+                <p>Onglet Capacités, une fois Google Agenda ou Outlook connecté : le chatbot vérifie qu’un créneau est libre, puis vous transmet la demande (par email et dans vos actions) ou, si vous l’avez choisi et que le compte l’autorise, réserve directement dans votre agenda et invite le visiteur. Il propose lui-même des créneaux seulement si l’option est activée (palier PME). En semaine, de 9h à 18h.</p>
               </Item>
             </div>
             <Item title="Webhook vers votre CRM (palier PME)">
@@ -307,10 +307,10 @@ function isValid(secret, timestamp, rawBody, header) {
           <Section id="documents-generes" title="Documents générés" intro="Bibliothèque, Documents générés.">
             <div className="grid gap-4 md:grid-cols-2">
               <Item title="Créer un document">
-                <p>Décrivez-le (avec un corpus comme source si besoin), partez de vos actions en cours, ou demandez-le dans le chat d’un assistant : il rédige d’abord le texte, puis propose de l’enregistrer.</p>
+                <p>Décrivez-le (avec un corpus comme source si besoin), partez de vos actions en cours, ou demandez-le dans le chat d’un assistant : il rédige d’abord le texte, puis propose de l’enregistrer. Avec Notion connecté, choisissez une page comme modèle : le document en reprend les sections.</p>
               </Item>
               <Item title="Exporter et envoyer">
-                <p>Téléchargement en PDF ou Word ; envoi par email maintenant ou à une date planifiée, à 5 destinataires au plus.</p>
+                <p>Téléchargement en PDF ou Word ; envoi par email maintenant ou à une date planifiée, à 5 destinataires au plus ; enregistrement dans Google Drive, OneDrive ou Dropbox (dossier « Corpus.ai »), ou en page Notion.</p>
               </Item>
               <Item title="Mémoire d’un corpus">
                 <p>Ajouté à la mémoire, le document devient une source du corpus, mise à jour quand vous le modifiez.</p>
@@ -321,15 +321,24 @@ function isValid(secret, timestamp, rawBody, header) {
             </div>
           </Section>
 
-          <Section id="connecteurs" title="Connecteurs" intro="Page Connecteurs, à partir du palier Solo. Un compte connecté sert à toute l’organisation.">
+          <Section id="connecteurs" title="Connecteurs" intro="Page Connecteurs, à partir du palier Solo. Un compte connecté sert à toute l’organisation ; pour chacun, un administrateur choisit ses droits.">
             <div className="grid gap-4 md:grid-cols-2">
               <Item title="Fichiers">
-                <p>Google Drive, OneDrive, Dropbox et pages Notion : importez depuis l’onglet Connaissances. Les originaux sont relus chaque jour et ré-indexés quand ils changent. Seuls les fichiers ou pages que vous choisissez sont accessibles.</p>
+                <p>Google Drive, OneDrive, Dropbox et pages Notion : importez depuis l’onglet Connaissances. Les originaux sont relus chaque jour et ré-indexés quand ils changent. Seuls les fichiers ou pages que vous choisissez sont accessibles.</p>
+              </Item>
+              <Item title="Enregistrer">
+                <p>Avec le droit « Enregistrer », vos documents générés vont dans un dossier « Corpus.ai » de Drive, OneDrive ou Dropbox, ou deviennent des pages Notion dans la page ou la base de votre choix.</p>
               </Item>
               <Item title="Agendas">
-                <p>Google Agenda et Outlook : seuls les horaires occupés sont lus, jamais le contenu de vos rendez-vous.</p>
+                <p>Google Agenda et Outlook : « Consulter les disponibilités » lit seulement les horaires occupés, jamais le contenu de vos rendez-vous.</p>
+              </Item>
+              <Item title="Rendez-vous">
+                <p>Avec « Créer des rendez-vous » : le chatbot de site peut réserver directement, une action datée s’ajoute à l’agenda d’un clic, et l’assistant crée un événement à votre demande, après confirmation.</p>
               </Item>
             </div>
+            <p className="text-sm text-slate-600">
+              Retirer un droit s’applique tout de suite ; en ajouter un vous renvoie vers l’écran du fournisseur pour le confirmer.
+            </p>
             <p className="text-sm text-slate-600">
               Déconnecter un compte révoque l’accès : les documents déjà importés restent, mais ne sont plus mis à jour.
             </p>

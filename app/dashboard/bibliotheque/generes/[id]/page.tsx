@@ -5,6 +5,9 @@ import { getCurrentOrg } from '@/lib/org';
 import GeneratedDocView from '@/components/GeneratedDocView';
 import GeneratedDocActions from '@/components/GeneratedDocActions';
 import DeleteGeneratedDocButton from '@/components/DeleteGeneratedDocButton';
+import type { SaveDestination } from '@/components/GeneratedDocSaveCard';
+import { listConnections } from '@/lib/connections';
+import { CONNECTORS_ALLOWED_PLANS } from '@/lib/plans';
 
 export default async function GeneratedDocumentPage({ params }: { params: { id: string } }) {
   const org = await getCurrentOrg();
@@ -13,12 +16,12 @@ export default async function GeneratedDocumentPage({ params }: { params: { id: 
   const supabase = createClient();
   const { data: doc } = await supabase
     .from('generated_documents')
-    .select('id, title, content, created_at, memory_document_id, chatbot_id')
+    .select('id, title, content, created_at, memory_document_id, chatbot_id, exports')
     .eq('id', params.id)
     .maybeSingle();
   if (!doc) notFound();
 
-  const [corporaResult, emailsResult, memoryResult, userResult] = await Promise.all([
+  const [corporaResult, emailsResult, memoryResult, userResult, connections] = await Promise.all([
     supabase.from('chatbots').select('id, name').eq('organization_id', org.id).order('name'),
     supabase
       .from('scheduled_emails')
@@ -30,7 +33,12 @@ export default async function GeneratedDocumentPage({ params }: { params: { id: 
       ? supabase.from('documents').select('chatbot_id').eq('id', doc.memory_document_id).maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.auth.getUser(),
+    CONNECTORS_ALLOWED_PLANS.includes(org.plan) ? listConnections(supabase, org.id) : Promise.resolve([]),
   ]);
+  // Ordre d'affichage des destinations : fichiers d'abord, Notion ensuite.
+  const saveDestinations = (['google', 'microsoft', 'dropbox', 'notion'] as SaveDestination[]).filter((p) =>
+    connections.some((c) => c.provider === p && c.permissions.includes('files_write'))
+  );
 
   return (
     <div className="space-y-6">
@@ -67,6 +75,9 @@ export default async function GeneratedDocumentPage({ params }: { params: { id: 
           corpora={corporaResult.data ?? []}
           memoryCorpusId={memoryResult.data?.chatbot_id ?? null}
           defaultRecipient={userResult.data.user?.email ?? null}
+          saveDestinations={saveDestinations}
+          exports={doc.exports ?? []}
+          canManageConnectors={org.role !== 'member'}
           emails={(emailsResult.data ?? []).map((e) => ({
             id: e.id,
             recipients: e.recipients,

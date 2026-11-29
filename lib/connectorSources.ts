@@ -214,7 +214,7 @@ interface NotionBlock {
 const MAX_NOTION_BLOCKS = 1500;
 
 /** Texte d'une page Notion, en Markdown simple (titres, listes, paragraphes). */
-async function notionPageMarkdown(token: string, pageId: string): Promise<string> {
+export async function notionPageMarkdown(token: string, pageId: string): Promise<string> {
   const lines: string[] = [];
   let count = 0;
 

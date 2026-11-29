@@ -7,6 +7,8 @@ import TaskComposer from '@/components/TaskComposer';
 import TasksToDocumentButton from '@/components/TasksToDocumentButton';
 import { logQueryError } from '@/lib/supabaseResult';
 import { isTaskOverdue, normalizeTime, todayInParis } from '@/lib/taskDates';
+import { listConnections } from '@/lib/connections';
+import { CONNECTORS_ALLOWED_PLANS } from '@/lib/plans';
 
 // Ordre d'affichage : échéance (date puis heure, sans heure en fin de
 // journée), priorité haute d'abord à échéance égale.
@@ -18,7 +20,17 @@ function compareTasks(a: TaskRowData, b: TaskRowData): number {
   return 0;
 }
 
-function TaskGroup({ title, tone, tasks }: { title: string; tone?: 'danger'; tasks: TaskRowData[] }) {
+function TaskGroup({
+  title,
+  tone,
+  tasks,
+  calendarLabel,
+}: {
+  title: string;
+  tone?: 'danger';
+  tasks: TaskRowData[];
+  calendarLabel: string | null;
+}) {
   if (tasks.length === 0) return null;
   return (
     <section aria-label={title} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -34,7 +46,7 @@ function TaskGroup({ title, tone, tasks }: { title: string; tone?: 'danger'; tas
       </h2>
       <ul className="divide-y divide-slate-100">
         {tasks.map((t) => (
-          <TaskRow key={t.id} task={t} />
+          <TaskRow key={t.id} task={t} calendarLabel={calendarLabel} />
         ))}
       </ul>
     </section>
@@ -63,7 +75,7 @@ export default async function TasksPage({ searchParams }: { searchParams: { vue?
 
   const { data: tasksData, error: tasksError } = await supabase
     .from('tasks')
-    .select('id, title, description, due_date, due_time, priority, remind_before_minutes, status, chatbots(name)')
+    .select('id, title, description, due_date, due_time, priority, remind_before_minutes, status, calendar_event_id, calendar_event_url, chatbots(name)')
     .eq('organization_id', org.id)
     .order('created_at', { ascending: false });
   const rows = logQueryError('tasks_page.tasks_failed', { orgId: org.id }, tasksData, tasksError) ?? [];
@@ -80,8 +92,22 @@ export default async function TasksPage({ searchParams }: { searchParams: { vue?
       remindBeforeMinutes: t.remind_before_minutes,
       status: t.status,
       sourceName: chatbot?.name ?? null,
+      inCalendar: !!t.calendar_event_id,
+      calendarEventUrl: t.calendar_event_url,
     };
   });
+
+  // Agenda où ajouter une action datée : le premier compte qui autorise la création de rendez-vous.
+  const writableCalendar = CONNECTORS_ALLOWED_PLANS.includes(org.plan)
+    ? (await listConnections(supabase, org.id)).find(
+        (c) => (c.provider === 'google' || c.provider === 'microsoft') && c.permissions.includes('calendar_write')
+      )
+    : undefined;
+  const calendarLabel = writableCalendar
+    ? writableCalendar.provider === 'google'
+      ? 'Google Agenda'
+      : 'l’agenda Outlook'
+    : null;
 
   const today = todayInParis();
   const pending = tasks.filter((t) => t.status === 'pending').sort(compareTasks);
@@ -141,7 +167,7 @@ export default async function TasksPage({ searchParams }: { searchParams: { vue?
               Aucune action terminée pour l&apos;instant.
             </p>
           ) : (
-            <TaskGroup title="Terminées" tasks={done} />
+            <TaskGroup title="Terminées" tasks={done} calendarLabel={null} />
           )
         ) : pending.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 px-6 py-12 text-center">
@@ -153,10 +179,10 @@ export default async function TasksPage({ searchParams }: { searchParams: { vue?
           </div>
         ) : (
           <div className="space-y-5">
-            <TaskGroup title="En retard" tone="danger" tasks={overdue} />
-            <TaskGroup title="Aujourd'hui" tasks={dueToday} />
-            <TaskGroup title="À venir" tasks={upcoming} />
-            <TaskGroup title="Sans échéance" tasks={undated} />
+            <TaskGroup title="En retard" tone="danger" tasks={overdue} calendarLabel={calendarLabel} />
+            <TaskGroup title="Aujourd'hui" tasks={dueToday} calendarLabel={calendarLabel} />
+            <TaskGroup title="À venir" tasks={upcoming} calendarLabel={calendarLabel} />
+            <TaskGroup title="Sans échéance" tasks={undated} calendarLabel={calendarLabel} />
           </div>
         )}
       </div>

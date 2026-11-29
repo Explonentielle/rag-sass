@@ -22,6 +22,14 @@ export type TaskPriority = 'normal' | 'high';
 export type DocumentSourceProvider = 'google_drive' | 'onedrive' | 'dropbox' | 'notion' | 'generated';
 export type ConnectionProvider = 'google' | 'microsoft' | 'notion' | 'dropbox';
 export type CalendarProvider = 'google' | 'microsoft';
+export type ConnectorPermission = 'files_read' | 'files_write' | 'calendar_read' | 'calendar_write';
+export type CalendarBooking = 'request' | 'book';
+export interface GeneratedDocumentExport {
+  provider: ConnectionProvider;
+  url: string | null;
+  label: string;
+  at: string;
+}
 export type GeneratedDocumentOrigin = 'manual' | 'chat' | 'tasks';
 export type ScheduledEmailStatus = 'scheduled' | 'sending' | 'sent' | 'failed' | 'cancelled';
 export type DocumentExportFormat = 'pdf' | 'docx';
@@ -139,6 +147,7 @@ export interface Database {
           generated_auto_email: string | null;
           calendar_provider: CalendarProvider | null;
           calendar_suggest_slots: boolean;
+          calendar_booking: CalendarBooking;
           meeting_duration_minutes: number;
           created_at: string;
         };
@@ -176,6 +185,7 @@ export interface Database {
           generated_auto_email?: string | null;
           calendar_provider?: CalendarProvider | null;
           calendar_suggest_slots?: boolean;
+          calendar_booking?: CalendarBooking;
           meeting_duration_minutes?: number;
           created_at?: string;
         };
@@ -213,6 +223,7 @@ export interface Database {
           generated_auto_email?: string | null;
           calendar_provider?: CalendarProvider | null;
           calendar_suggest_slots?: boolean;
+          calendar_booking?: CalendarBooking;
           meeting_duration_minutes?: number;
           created_at?: string;
         };
@@ -444,6 +455,8 @@ export interface Database {
           priority: TaskPriority;
           remind_before_minutes: number | null;
           reminder_sent_at: string | null;
+          calendar_event_id: string | null;
+          calendar_event_url: string | null;
           overdue_notified_on: string | null;
           status: TaskStatus;
           created_at: string;
@@ -461,6 +474,8 @@ export interface Database {
           priority?: TaskPriority;
           remind_before_minutes?: number | null;
           reminder_sent_at?: string | null;
+          calendar_event_id?: string | null;
+          calendar_event_url?: string | null;
           overdue_notified_on?: string | null;
           status?: TaskStatus;
           created_at?: string;
@@ -478,6 +493,8 @@ export interface Database {
           priority?: TaskPriority;
           remind_before_minutes?: number | null;
           reminder_sent_at?: string | null;
+          calendar_event_id?: string | null;
+          calendar_event_url?: string | null;
           overdue_notified_on?: string | null;
           status?: TaskStatus;
           created_at?: string;
@@ -493,6 +510,7 @@ export interface Database {
           content: string;
           origin: GeneratedDocumentOrigin;
           memory_document_id: string | null;
+          exports: GeneratedDocumentExport[];
           created_at: string;
           updated_at: string;
         };
@@ -505,6 +523,7 @@ export interface Database {
           content: string;
           origin?: GeneratedDocumentOrigin;
           memory_document_id?: string | null;
+          exports?: GeneratedDocumentExport[];
           created_at?: string;
           updated_at?: string;
         };
@@ -517,6 +536,7 @@ export interface Database {
           content?: string;
           origin?: GeneratedDocumentOrigin;
           memory_document_id?: string | null;
+          exports?: GeneratedDocumentExport[];
           created_at?: string;
           updated_at?: string;
         };
@@ -623,6 +643,7 @@ export interface Database {
           provider: ConnectionProvider;
           account_email: string | null;
           scopes: string[];
+          permissions: ConnectorPermission[];
           refresh_token: string;
           created_by: string | null;
           created_at: string;
@@ -633,6 +654,7 @@ export interface Database {
           provider: ConnectionProvider;
           account_email?: string | null;
           scopes?: string[];
+          permissions?: ConnectorPermission[];
           refresh_token: string;
           created_by?: string | null;
           created_at?: string;
@@ -643,6 +665,7 @@ export interface Database {
           provider?: ConnectionProvider;
           account_email?: string | null;
           scopes?: string[];
+          permissions?: ConnectorPermission[];
           refresh_token?: string;
           created_by?: string | null;
           created_at?: string;

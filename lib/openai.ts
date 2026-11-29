@@ -873,11 +873,16 @@ Règles :
 - Réponds avec un titre court (title) et le document complet (content) en Markdown simple : titres (#, ##), paragraphes, listes à puces ou numérotées, **gras**. Pas de tableau, pas d'image, pas de bloc de code.
 - Ne répète pas le titre en tête du contenu.
 - Appuie-toi d'abord sur les extraits de documents fournis ; n'invente ni chiffre, ni nom, ni date qui n'y figure pas. Si une information nécessaire manque, laisse un emplacement clair entre crochets, par exemple [date à compléter].
-- Ton sobre et professionnel, phrases courtes, aucune formule creuse.`;
+- Ton sobre et professionnel, phrases courtes, aucune formule creuse.
+- Si un modèle est fourni, reprends sa structure (titres, sections, rubriques, ordre) et remplis-la avec le contenu demandé ; ne recopie pas les textes d'exemple du modèle.`;
+
+const MAX_MODEL_CHARS = 8000;
 
 export async function draftDocument(
   request: string,
-  contextChunks: { content: string; document_filename: string }[]
+  contextChunks: { content: string; document_filename: string }[],
+  /** Modèle à suivre (page Notion convertie en Markdown), docs/roadmap.md item 83. */
+  model?: string | null
 ): Promise<{ title: string; content: string } | null> {
   const context = contextChunks.length
     ? contextChunks.map((c, i) => `[Extrait ${i + 1} : ${c.document_filename}]\n${c.content}`).join('\n\n---\n\n')
@@ -903,7 +908,12 @@ export async function draftDocument(
       },
       messages: [
         { role: 'system', content: DOCUMENT_DRAFT_SYSTEM_PROMPT },
-        { role: 'user', content: `Extraits de documents :\n${context}\n\nDemande :\n${request.slice(0, 4000)}` },
+        {
+          role: 'user',
+          content: `Extraits de documents :\n${context}\n\n${
+            model?.trim() ? `Modèle à suivre :\n${model.trim().slice(0, MAX_MODEL_CHARS)}\n\n` : ''
+          }Demande :\n${request.slice(0, 4000)}`,
+        },
       ],
     });
     recordTokenUsage(response.usage);

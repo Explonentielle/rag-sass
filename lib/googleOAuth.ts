@@ -13,5 +13,5 @@ export function getGoogleConfig() {
 }
 
 export function getGoogleAccessToken(admin: SupabaseClient<Database>, organizationId: string): Promise<string> {
-  return getAccessToken(admin, organizationId, 'google');
+  return getAccessToken(admin, organizationId, 'google', 'files_read');
 }

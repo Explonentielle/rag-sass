@@ -11,12 +11,26 @@ const EXAMPLES = [
   'Procédure d’accueil d’un nouveau salarié, en étapes numérotées',
 ];
 
+const fieldClass =
+  'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500';
+
 // Création d'un document : rédigé à partir d'une demande (et des documents
-// d'un corpus si l'un est choisi), ou à partir de la liste de tâches.
-export default function GeneratedDocComposer({ corpora }: { corpora: { id: string; name: string }[] }) {
+// d'un corpus si l'un est choisi, en suivant un modèle Notion si l'un est
+// donné), ou à partir de la liste des actions.
+export default function GeneratedDocComposer({
+  corpora,
+  notionModels,
+}: {
+  corpora: { id: string; name: string }[];
+  /** Notion connecté avec le droit d'import : ses pages peuvent servir de modèles (docs/roadmap.md item 83). */
+  notionModels: boolean;
+}) {
   const router = useRouter();
   const [prompt, setPrompt] = useState('');
   const [chatbotId, setChatbotId] = useState('');
+  const [notionModel, setNotionModel] = useState('');
+  const [notionPages, setNotionPages] = useState<{ id: string; name: string }[] | null>(null);
+  const [pagesError, setPagesError] = useState<string | null>(null);
   const [busy, setBusy] = useState<'prompt' | 'tasks' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,12 +56,29 @@ export default function GeneratedDocComposer({ corpora }: { corpora: { id: strin
     }
   }
 
+  async function loadNotionPages() {
+    setPagesError(null);
+    try {
+      const res = await fetch('/api/connectors/notion/items');
+      if (!res.ok) {
+        setPagesError(describeFailedResponse(res.status, await res.text().catch(() => '')));
+        return;
+      }
+      const body = (await res.json()) as { items: { id: string; name: string }[] };
+      setNotionPages(body.items);
+    } catch {
+      setPagesError('Impossible de charger vos pages Notion.');
+    }
+  }
+
   return (
     <section aria-label="Nouveau document" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (prompt.trim()) void create({ mode: 'prompt', prompt, chatbotId: chatbotId || null }, 'prompt');
+          if (prompt.trim()) {
+            void create({ mode: 'prompt', prompt, chatbotId: chatbotId || null, notionModel: notionModel.trim() || null }, 'prompt');
+          }
         }}
         className="space-y-3"
       >
@@ -64,6 +95,49 @@ export default function GeneratedDocComposer({ corpora }: { corpora: { id: strin
           placeholder={`Ex. : ${EXAMPLES[0]}`}
           className="w-full resize-y rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-60"
         />
+        {notionModels && (
+          <div className="space-y-1">
+            <label htmlFor="doc-notion-model" className="text-xs font-medium text-slate-600">
+              Suivre un modèle Notion (facultatif)
+            </label>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              {notionPages && notionPages.length > 0 ? (
+                <select
+                  id="doc-notion-model"
+                  value={notionModel}
+                  disabled={busy !== null}
+                  onChange={(e) => setNotionModel(e.target.value)}
+                  className={fieldClass}
+                >
+                  <option value="">Aucun modèle</option>
+                  {notionPages.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  id="doc-notion-model"
+                  value={notionModel}
+                  disabled={busy !== null}
+                  onChange={(e) => setNotionModel(e.target.value)}
+                  placeholder="Lien d’une page ou d’un modèle Notion"
+                  className={fieldClass}
+                />
+              )}
+              {notionPages === null && (
+                <Button type="button" variant="secondary" size="sm" disabled={busy !== null} onClick={() => void loadNotionPages()}>
+                  Choisir parmi mes pages
+                </Button>
+              )}
+            </div>
+            <p className="text-xs text-slate-500">
+              Le document reprend les sections du modèle. Pour un modèle de base Notion, ouvrez-le et collez son lien.
+            </p>
+            {pagesError && <p className="text-xs text-red-600">{pagesError}</p>}
+          </div>
+        )}
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-[14rem] flex-1 space-y-1">
             <label htmlFor="doc-corpus" className="text-xs font-medium text-slate-600">

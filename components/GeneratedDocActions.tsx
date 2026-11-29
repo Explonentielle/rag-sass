@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { describeFailedResponse } from '@/lib/userErrors';
-import type { ScheduledEmailStatus } from '@/types/database';
+import GeneratedDocSaveCard, { type SaveDestination } from '@/components/GeneratedDocSaveCard';
+import type { GeneratedDocumentExport, ScheduledEmailStatus } from '@/types/database';
 
 interface EmailRow {
   id: string;
@@ -46,6 +47,9 @@ export default function GeneratedDocActions({
   memoryCorpusId,
   emails,
   defaultRecipient,
+  saveDestinations,
+  exports,
+  canManageConnectors,
 }: {
   id: string;
   title: string;
@@ -53,6 +57,9 @@ export default function GeneratedDocActions({
   memoryCorpusId: string | null;
   emails: EmailRow[];
   defaultRecipient: string | null;
+  saveDestinations: SaveDestination[];
+  exports: GeneratedDocumentExport[];
+  canManageConnectors: boolean;
 }) {
   const router = useRouter();
   const [memoryTarget, setMemoryTarget] = useState(memoryCorpusId ?? corpora[0]?.id ?? '');
@@ -166,6 +173,13 @@ export default function GeneratedDocActions({
           </a>
         </div>
       </Card>
+
+      <GeneratedDocSaveCard
+        id={id}
+        destinations={saveDestinations}
+        exports={exports}
+        canManageConnectors={canManageConnectors}
+      />
 
       <Card className="p-5">
         <p className="text-sm font-semibold text-slate-900">Mémoire d&apos;un corpus</p>

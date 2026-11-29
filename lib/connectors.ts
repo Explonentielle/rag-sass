@@ -13,61 +13,49 @@ export interface ConnectorDef {
   status: ConnectorStatus;
   /** Compte à connecter, pour les connecteurs branchables. */
   provider?: ConnectionProvider;
-  /** Droits demandés à la connexion. */
-  features?: ('files' | 'calendar')[];
   /** Où s'en servir une fois connecté. */
   usage?: string;
 }
 
 export const CONNECTORS: ConnectorDef[] = [
   {
-    id: 'google_drive',
-    name: 'Google Drive',
-    description: 'Importez des fichiers Drive dans un corpus. Ils sont relus chaque jour et mis à jour quand ils changent.',
+    id: 'google',
+    name: 'Google Drive et Agenda',
+    description:
+      'Importez des fichiers Drive, enregistrez-y vos documents générés, et laissez vos chatbots consulter votre agenda ou y créer des rendez-vous.',
     category: 'Documents',
     status: 'beta',
     provider: 'google',
-    features: ['files'],
-    usage: 'Onglet Connaissances d’un corpus',
-  },
-  {
-    id: 'google_calendar',
-    name: 'Google Agenda',
-    description:
-      'Votre chatbot de site vérifie vos disponibilités et transmet les demandes de rendez-vous, sans rien réserver à votre place.',
-    category: 'Agenda',
-    status: 'beta',
-    provider: 'google',
-    features: ['files', 'calendar'],
-    usage: 'Onglet Capacités d’un chatbot de site',
+    usage: 'Connaissances et Capacités d’un corpus, documents générés, Actions',
   },
   {
     id: 'microsoft',
     name: 'Microsoft 365',
-    description: 'Fichiers OneDrive à importer dans un corpus, et agenda Outlook pour les demandes de rendez-vous.',
+    description:
+      'Fichiers OneDrive à importer ou pour enregistrer vos documents, agenda Outlook pour les disponibilités et les rendez-vous.',
     category: 'Documents',
     status: 'beta',
     provider: 'microsoft',
-    features: ['files', 'calendar'],
-    usage: 'Onglets Connaissances et Capacités',
+    usage: 'Connaissances et Capacités d’un corpus, documents générés, Actions',
   },
   {
     id: 'notion',
     name: 'Notion',
-    description: 'Vos pages Notion comme source de connaissances, relues chaque jour. Vous choisissez les pages partagées.',
+    description:
+      'Vos pages Notion comme source de connaissances ou comme modèles de rédaction, et vos documents générés publiés en pages Notion.',
     category: 'Documents',
     status: 'beta',
     provider: 'notion',
-    usage: 'Onglet Connaissances d’un corpus',
+    usage: 'Connaissances d’un corpus, documents générés',
   },
   {
     id: 'dropbox',
     name: 'Dropbox',
-    description: 'Importez des fichiers Dropbox dans un corpus. Ils sont relus chaque jour et mis à jour quand ils changent.',
+    description: 'Importez des fichiers Dropbox dans un corpus, mis à jour chaque jour, et enregistrez-y vos documents générés.',
     category: 'Documents',
     status: 'beta',
     provider: 'dropbox',
-    usage: 'Onglet Connaissances d’un corpus',
+    usage: 'Connaissances d’un corpus, documents générés',
   },
   {
     id: 'webhook',

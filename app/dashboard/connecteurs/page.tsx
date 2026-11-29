@@ -8,9 +8,8 @@ import ConnectionControls from '@/components/ConnectionControls';
 import { CONNECTORS, CONNECTOR_STATUS_LABELS, type ConnectorDef, type ConnectorStatus } from '@/lib/connectors';
 import { CONNECTORS_ALLOWED_PLANS } from '@/lib/plans';
 import { getProviderConfig, isConnectionProvider, providerLabel } from '@/lib/oauthProviders';
-import { hasCalendarScope, listConnections } from '@/lib/connections';
+import { listConnections } from '@/lib/connections';
 import { logQueryError } from '@/lib/supabaseResult';
-import type { ConnectionProvider } from '@/types/database';
 
 const STATUS_STYLES: Record<ConnectorStatus, string> = {
   available: 'border-emerald-200 bg-emerald-50 text-emerald-700',
@@ -20,17 +19,17 @@ const STATUS_STYLES: Record<ConnectorStatus, string> = {
 };
 
 const NOTICES: Record<string, { tone: 'ok' | 'error'; text: (label: string) => string }> = {
-  connecte: { tone: 'ok', text: (l) => `Compte ${l} connecté.` },
+  connecte: { tone: 'ok', text: (l) => `Compte ${l} connecté, avec les droits choisis.` },
+  partiel: {
+    tone: 'error',
+    text: (l) => `Compte ${l} connecté, mais certains droits ont été décochés sur l’écran de ${l}. Vérifiez les droits ci-dessous.`,
+  },
+  'aucun-droit': { tone: 'error', text: () => 'Choisissez au moins un droit avant de connecter le compte.' },
   annule: { tone: 'error', text: (l) => `Connexion annulée sur l’écran de ${l}.` },
   interdit: { tone: 'error', text: () => 'Seuls les administrateurs peuvent connecter un compte, à partir du palier Solo.' },
   indisponible: { tone: 'error', text: (l) => `La connexion à ${l} n'est pas encore activée sur cette installation.` },
   erreur: { tone: 'error', text: (l) => `La connexion à ${l} a échoué. Réessayez dans un instant.` },
 };
-
-function coversFeatures(def: ConnectorDef, provider: ConnectionProvider, scopes: string[]): boolean {
-  if (!def.features?.includes('calendar')) return true;
-  return hasCalendarScope(provider, scopes);
-}
 
 export default async function ConnectorsPage({
   searchParams,
@@ -67,8 +66,9 @@ export default async function ConnectorsPage({
       <div className="max-w-2xl">
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Connecteurs</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Branchez vos outils pour que vos corpus travaillent avec vos fichiers et votre agenda. Un compte connecté sert
-          à toute l&apos;organisation ; vous choisissez ensuite, corpus par corpus, ce qu&apos;il utilise.
+          Branchez vos outils pour que vos corpus travaillent avec vos fichiers et votre agenda. Pour chaque compte, vous
+          choisissez ce qu&apos;il permet : importer, enregistrer, consulter l&apos;agenda ou y créer des rendez-vous. Un
+          compte connecté sert à toute l&apos;organisation.
         </p>
       </div>
 
@@ -117,10 +117,10 @@ export default async function ConnectorsPage({
                     {c.provider ? (
                       !planAllowed ? null : configured ? (
                         <ConnectionControls
+                          key={connection?.permissions.join(',') ?? 'none'}
                           provider={c.provider}
-                          features={c.features ?? ['files']}
+                          granted={connection?.permissions ?? []}
                           accountLabel={connection?.accountEmail ?? (connection ? providerLabel(c.provider) : null)}
-                          hasFeature={!!connection && coversFeatures(c, c.provider, connection.scopes)}
                           canManage={canManage}
                         />
                       ) : (

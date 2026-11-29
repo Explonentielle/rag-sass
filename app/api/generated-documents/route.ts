@@ -8,6 +8,10 @@ import { formatDue, isTaskOverdue, normalizeTime } from '@/lib/taskDates';
 import { checkQuota, recordUsageEvent } from '@/lib/usage';
 import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
 import { reportError } from '@/lib/reportError';
+import { getAdminClient } from '@/lib/supabase/admin';
+import { getAccessToken } from '@/lib/connections';
+import { notionPageMarkdown } from '@/lib/connectorSources';
+import { parseNotionId } from '@/lib/notionIds';
 
 export const maxDuration = 120;
 
@@ -77,6 +81,21 @@ export async function POST(request: Request) {
       chatbotId = chatbot.id;
     }
 
+    // Modèle Notion facultatif (page ou modèle de base) : sa structure guide la rédaction.
+    let model: string | null = null;
+    if (typeof body?.notionModel === 'string' && body.notionModel.trim()) {
+      const pageId = parseNotionId(body.notionModel);
+      if (!pageId) return NextResponse.json({ error: 'Lien ou identifiant de modèle Notion illisible.' }, { status: 400 });
+      const token = await getAccessToken(getAdminClient(), org.id, 'notion', 'files_read');
+      model = await notionPageMarkdown(token, pageId);
+      if (!model) {
+        return NextResponse.json(
+          { error: 'Ce modèle Notion est vide ou n’est pas partagé avec Corpus.ai.' },
+          { status: 400 }
+        );
+      }
+    }
+
     const { draft, usage } = await withUsageMeter(async () => {
       const chunks = chatbotId
         ? await hybridSearch({
@@ -87,7 +106,7 @@ export async function POST(request: Request) {
             maxChunks: 12,
           })
         : [];
-      return { draft: await draftDocument(prompt, chunks), usage: currentUsage() };
+      return { draft: await draftDocument(prompt, chunks, model), usage: currentUsage() };
     });
     await recordUsageEvent({ organizationId: org.id, chatbotId, kind: 'document', usage });
     if (!draft) {

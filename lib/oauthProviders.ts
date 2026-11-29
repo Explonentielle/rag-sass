@@ -1,10 +1,8 @@
-import type { ConnectionProvider } from '@/types/database';
+import type { ConnectionProvider, ConnectorPermission } from '@/types/database';
 
 // Fournisseurs de connexion OAuth (docs/roadmap.md item 80) : Google,
 // Microsoft, Notion, Dropbox. Appels HTTP directs, sans SDK. Serveur
 // uniquement.
-
-export type ConnectorFeature = 'files' | 'calendar';
 
 export interface ProviderConfig {
   id: ConnectionProvider;
@@ -23,7 +21,9 @@ interface ProviderDef {
   tokenAuth: 'body' | 'basic';
   /** Corps de la requête de jeton en JSON (Notion) plutôt qu'en formulaire. */
   tokenJson?: boolean;
-  scopes: (features: ConnectorFeature[]) => string[];
+  scopes: (permissions: ConnectorPermission[]) => string[];
+  /** Droits réellement accordés, d'après les droits renvoyés avec le jeton. */
+  granted: (scopes: string[], requested: ConnectorPermission[]) => ConnectorPermission[];
   extraAuthParams: Record<string, string>;
   /** Le jeton d'accès n'expire pas : il est stocké à la place d'un jeton de renouvellement (Notion). */
   permanentAccessToken?: boolean;
@@ -38,15 +38,30 @@ const PROVIDERS: Record<ConnectionProvider, ProviderDef> = {
     authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
     tokenUrl: 'https://oauth2.googleapis.com/token',
     tokenAuth: 'body',
-    // drive.file : seulement les fichiers choisis par l'utilisateur (droit non
-    // sensible). calendar.freebusy : créneaux occupés, sans le détail des
-    // événements, demandé seulement si l'agenda est connecté.
-    scopes: (features) => [
+    // drive.file : seulement les fichiers choisis par l'utilisateur ou créés
+    // par l'application (droit non sensible), pour importer comme pour
+    // enregistrer. calendar.freebusy : créneaux occupés, sans le détail des
+    // événements. calendar.events : création de rendez-vous (droit sensible,
+    // vérification de l'application par Google avant l'ouverture au public).
+    scopes: (permissions) => [
       'openid',
       'email',
-      ...(features.includes('files') ? ['https://www.googleapis.com/auth/drive.file'] : []),
-      ...(features.includes('calendar') ? ['https://www.googleapis.com/auth/calendar.freebusy'] : []),
+      ...(permissions.includes('files_read') || permissions.includes('files_write')
+        ? ['https://www.googleapis.com/auth/drive.file']
+        : []),
+      ...(permissions.includes('calendar_read') ? ['https://www.googleapis.com/auth/calendar.freebusy'] : []),
+      ...(permissions.includes('calendar_write') ? ['https://www.googleapis.com/auth/calendar.events'] : []),
     ],
+    granted: (scopes, requested) => {
+      const has = (suffix: string) => scopes.some((s) => s.endsWith(suffix));
+      return requested.filter((p) =>
+        p === 'files_read' || p === 'files_write'
+          ? has('/auth/drive.file')
+          : p === 'calendar_read'
+            ? has('/auth/calendar.freebusy') || has('/auth/calendar.events')
+            : has('/auth/calendar.events')
+      );
+    },
     extraAuthParams: { access_type: 'offline', prompt: 'consent', include_granted_scopes: 'true' },
     revokeUrl: (token) => `https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(token)}`,
   },
@@ -57,12 +72,29 @@ const PROVIDERS: Record<ConnectionProvider, ProviderDef> = {
     authUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
     tokenUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
     tokenAuth: 'body',
-    scopes: (features) => [
+    scopes: (permissions) => [
       'offline_access',
       'User.Read',
-      ...(features.includes('files') ? ['Files.Read'] : []),
-      ...(features.includes('calendar') ? ['Calendars.Read'] : []),
+      ...(permissions.includes('files_write') ? ['Files.ReadWrite'] : permissions.includes('files_read') ? ['Files.Read'] : []),
+      ...(permissions.includes('calendar_write')
+        ? ['Calendars.ReadWrite']
+        : permissions.includes('calendar_read')
+          ? ['Calendars.Read']
+          : []),
     ],
+    granted: (scopes, requested) => {
+      const lower = scopes.map((s) => s.toLowerCase());
+      const has = (name: string) => lower.some((s) => s === name || s.endsWith(`/${name}`));
+      return requested.filter((p) =>
+        p === 'files_read'
+          ? has('files.read') || has('files.readwrite')
+          : p === 'files_write'
+            ? has('files.readwrite')
+            : p === 'calendar_read'
+              ? has('calendars.read') || has('calendars.readwrite')
+              : has('calendars.readwrite')
+      );
+    },
     extraAuthParams: { response_mode: 'query', prompt: 'select_account' },
   },
   notion: {
@@ -73,8 +105,11 @@ const PROVIDERS: Record<ConnectionProvider, ProviderDef> = {
     tokenUrl: 'https://api.notion.com/v1/oauth/token',
     tokenAuth: 'basic',
     tokenJson: true,
-    // Les pages accessibles sont choisies par l'utilisateur sur l'écran de Notion.
+    // Les pages accessibles sont choisies par l'utilisateur sur l'écran de
+    // Notion ; lire et écrire sont des capacités fixées dans l'intégration,
+    // les droits choisis ici restent donc appliqués par Corpus.ai.
     scopes: () => [],
+    granted: (_scopes, requested) => requested,
     extraAuthParams: { owner: 'user' },
     permanentAccessToken: true,
   },
@@ -85,7 +120,14 @@ const PROVIDERS: Record<ConnectionProvider, ProviderDef> = {
     authUrl: 'https://www.dropbox.com/oauth2/authorize',
     tokenUrl: 'https://api.dropboxapi.com/oauth2/token',
     tokenAuth: 'body',
-    scopes: () => ['account_info.read', 'files.metadata.read', 'files.content.read'],
+    scopes: (permissions) => [
+      'account_info.read',
+      'files.metadata.read',
+      'files.content.read',
+      ...(permissions.includes('files_write') ? ['files.content.write'] : []),
+    ],
+    granted: (scopes, requested) =>
+      requested.filter((p) => (p === 'files_write' ? scopes.includes('files.content.write') : scopes.includes('files.content.read'))),
     extraAuthParams: { token_access_type: 'offline' },
     revokeUrl: () => 'https://api.dropboxapi.com/2/auth/token/revoke',
   },
@@ -119,10 +161,10 @@ export function buildAuthUrl(
   config: ProviderConfig,
   redirectUri: string,
   state: string,
-  features: ConnectorFeature[]
+  permissions: ConnectorPermission[]
 ): string {
   const def = PROVIDERS[config.id];
-  const scopes = def.scopes(features);
+  const scopes = def.scopes(permissions);
   const params = new URLSearchParams({
     client_id: config.clientId,
     redirect_uri: redirectUri,
@@ -172,6 +214,19 @@ async function postToken(config: ProviderConfig, body: Record<string, string>): 
     scopes: scope ? scope.split(/[ ,]+/).filter(Boolean) : [],
     raw: json,
   };
+}
+
+/**
+ * Droits accordés par le fournisseur parmi ceux demandés. Sans liste de
+ * droits dans la réponse (rare), on s'en tient à ceux demandés : le
+ * fournisseur refusera de toute façon un appel non autorisé.
+ */
+export function grantedPermissions(
+  provider: ConnectionProvider,
+  scopes: string[],
+  requested: ConnectorPermission[]
+): ConnectorPermission[] {
+  return scopes.length ? PROVIDERS[provider].granted(scopes, requested) : requested;
 }
 
 export function exchangeCode(config: ProviderConfig, code: string, redirectUri: string): Promise<TokenSet> {

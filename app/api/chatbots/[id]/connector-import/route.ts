@@ -75,7 +75,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
 
   let token: string;
   try {
-    token = await getAccessToken(getAdminClient(), chatbot.organization_id, SOURCE_CONNECTION[source]);
+    token = await getAccessToken(getAdminClient(), chatbot.organization_id, SOURCE_CONNECTION[source], 'files_read');
   } catch (err) {
     const { message } = reportError('connector_import.token_failed', err, { chatbotId: chatbot.id, source });
     return NextResponse.json({ error: message }, { status: 400 });

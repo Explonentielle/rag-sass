@@ -23,7 +23,7 @@ export async function GET(_request: Request, { params }: { params: { provider: s
   if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status });
 
   try {
-    const accessToken = await getAccessToken(getAdminClient(), access.org.id, 'google');
+    const accessToken = await getAccessToken(getAdminClient(), access.org.id, 'google', 'files_read');
     return NextResponse.json({ accessToken }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     const { message } = reportError('connector.token_failed', err, { orgId: access.org.id });
