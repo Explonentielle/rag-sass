@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Card';
 import { describeFailedResponse } from '@/lib/userErrors';
+import Toggle from '@/components/Toggle';
 
 // Réglages des tâches d'un corpus : création à partir des réunions
 // enregistrées, et adresse qui reçoit les rappels de ces tâches.
@@ -66,22 +67,14 @@ export default function TaskCaptureSettings({
 
   return (
     <div className="space-y-4 border-t border-slate-100 pt-4">
-      <label className="flex items-start gap-3">
-        <input
-          type="checkbox"
-          checked={enabled}
-          disabled={saving}
-          onChange={(e) => void toggle(e.target.checked)}
-          className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500 disabled:opacity-50"
-        />
-        <span>
-          <span className="block text-sm font-medium text-slate-900">Relever les actions des enregistrements vocaux</span>
-          <span className="block text-xs text-slate-500">
-            Les engagements explicites (qui fait quoi, pour quand) sont ajoutés à la page Tâches. Les enregistrements
-            existants ne sont pas relus.
-          </span>
-        </span>
-      </label>
+      <Toggle
+        id={`task-capture-${chatbotId}`}
+        label="Relever les actions des enregistrements vocaux"
+        description="Les engagements explicites (qui fait quoi, pour quand) sont ajoutés à la page Tâches. Les enregistrements existants ne sont pas relus."
+        checked={enabled}
+        disabled={saving}
+        onChange={(next) => void toggle(next)}
+      />
 
       <form onSubmit={saveEmail} className="space-y-1.5">
         <Label htmlFor={`task-email-${chatbotId}`}>Adresse des rappels</Label>

@@ -4166,3 +4166,18 @@ production, d'interventions). Champs extraits : période, personnes ou
 équipes, lieux ou missions, répartition des créneaux, échéances, volume
 horaire, absences, points d'attention (chevauchements, trous de
 couverture, surcharges). Migration `0040_digitizer_planning_format.sql`.
+
+**Ajustements du 2026-11-29 (suite des items 76 et 82)** :
+- « Assistant d'équipe » devient « Assistant » ; « réunions enregistrées »
+  devient « notes vocales et enregistrements » partout dans l'interface et
+  sur la landing, pour toucher aussi les indépendants.
+- Templates de comportement refaits (`lib/prompts.ts`) : 8 templates
+  rattachés aux modèles de départ (Accueil et informations, Conseil et
+  vente, Support client, Fiche express sans documents, Assistant personnel,
+  Référent interne de l'équipe, Appui commercial, Analyse de pièces) à la
+  place des 6 templates par métier ; la fenêtre de création ne propose que
+  ceux du modèle choisi. Les corpus existants gardent leur texte.
+- Documents générés : interrupteur par corpus (`allow_document_generation`,
+  migration `0041`), automatismes (mémoire, email) présentés en
+  interrupteurs ; composant `components/Toggle.tsx` repris pour les tâches et
+  les créneaux proposés.

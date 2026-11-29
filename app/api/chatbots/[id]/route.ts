@@ -61,6 +61,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     typeof body?.allowTaskCreation === 'boolean' ? body.allowTaskCreation : undefined;
   const taskReminderEmailInput: unknown = body?.taskReminderEmail;
   const visibilityInput: unknown = body?.visibility;
+  const allowDocumentGeneration: boolean | undefined =
+    typeof body?.allowDocumentGeneration === 'boolean' ? body.allowDocumentGeneration : undefined;
   const generatedAutoMemory: boolean | undefined =
     typeof body?.generatedAutoMemory === 'boolean' ? body.generatedAutoMemory : undefined;
   const generatedAutoEmailInput: unknown = body?.generatedAutoEmail;
@@ -296,6 +298,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     taskReminderEmail === undefined &&
     visibility === undefined &&
     generatedAutoMemory === undefined &&
+    allowDocumentGeneration === undefined &&
     generatedAutoEmail === undefined &&
     calendarProvider === undefined &&
     calendarSuggestSlots === undefined &&
@@ -433,6 +436,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
       ...(allowTaskCreation !== undefined ? { allow_task_creation: allowTaskCreation } : {}),
       ...(taskReminderEmail !== undefined ? { task_reminder_email: taskReminderEmail } : {}),
       ...(generatedAutoMemory !== undefined ? { generated_auto_memory: generatedAutoMemory } : {}),
+      ...(allowDocumentGeneration !== undefined ? { allow_document_generation: allowDocumentGeneration } : {}),
       ...(generatedAutoEmail !== undefined ? { generated_auto_email: generatedAutoEmail } : {}),
       ...(calendarProvider !== undefined ? { calendar_provider: calendarProvider } : {}),
       ...(calendarSuggestSlots !== undefined ? { calendar_suggest_slots: calendarSuggestSlots } : {}),

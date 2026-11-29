@@ -62,11 +62,17 @@ export async function POST(request: Request) {
     if (typeof body?.chatbotId === 'string' && body.chatbotId) {
       const { data: chatbot } = await supabase
         .from('chatbots')
-        .select('id, organization_id')
+        .select('id, organization_id, allow_document_generation')
         .eq('id', body.chatbotId)
         .single();
       if (!chatbot || chatbot.organization_id !== org.id) {
         return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
+      }
+      if (!chatbot.allow_document_generation) {
+        return NextResponse.json(
+          { error: 'La création de documents est désactivée pour ce corpus (onglet Capacités).' },
+          { status: 403 }
+        );
       }
       chatbotId = chatbot.id;
     }

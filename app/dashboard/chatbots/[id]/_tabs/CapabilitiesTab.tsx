@@ -66,6 +66,7 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
                 <div className="mt-4">
                   <GeneratedDocSettings
                     chatbotId={chatbot.id}
+                    initialEnabled={chatbot.allow_document_generation}
                     initialAutoMemory={chatbot.generated_auto_memory}
                     initialAutoEmail={chatbot.generated_auto_email}
                   />

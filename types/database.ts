@@ -135,6 +135,7 @@ export interface Database {
           allow_task_creation: boolean;
           task_reminder_email: string | null;
           generated_auto_memory: boolean;
+          allow_document_generation: boolean;
           generated_auto_email: string | null;
           calendar_provider: CalendarProvider | null;
           calendar_suggest_slots: boolean;
@@ -171,6 +172,7 @@ export interface Database {
           allow_task_creation?: boolean;
           task_reminder_email?: string | null;
           generated_auto_memory?: boolean;
+          allow_document_generation?: boolean;
           generated_auto_email?: string | null;
           calendar_provider?: CalendarProvider | null;
           calendar_suggest_slots?: boolean;
@@ -207,6 +209,7 @@ export interface Database {
           allow_task_creation?: boolean;
           task_reminder_email?: string | null;
           generated_auto_memory?: boolean;
+          allow_document_generation?: boolean;
           generated_auto_email?: string | null;
           calendar_provider?: CalendarProvider | null;
           calendar_suggest_slots?: boolean;

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { PROMPT_TEMPLATES } from '@/lib/prompts';
+import { defaultTemplateForModel, PROMPT_TEMPLATES, templatesForModel } from '@/lib/prompts';
 import { PLAN_LABELS, PLAN_ORDER } from '@/lib/plans';
 import { CORPUS_MODELS, DOCUMENT_FORMAT_LABELS, type CorpusModel, type CorpusModelId } from '@/lib/corpusModels';
 import { describeFailedResponse } from '@/lib/userErrors';
@@ -199,7 +199,10 @@ export default function CreateCorpusDialog({
                   key={m.id}
                   type="button"
                   disabled={!allowed}
-                  onClick={() => setModel(m)}
+                  onClick={() => {
+                    setModel(m);
+                    setTemplateKey(`default:${defaultTemplateForModel(m.id).id}`);
+                  }}
                   className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-brand-500 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-slate-200 disabled:hover:shadow-none sm:p-5"
                 >
                   <span className="flex items-center gap-3">
@@ -290,8 +293,8 @@ export default function CreateCorpusDialog({
                     onChange={(e) => setTemplateKey(e.target.value)}
                     className={selectClass}
                   >
-                    <optgroup label="Modèles proposés">
-                      {PROMPT_TEMPLATES.map((t) => (
+                    <optgroup label="Proposés pour ce modèle">
+                      {templatesForModel(model.id).map((t) => (
                         <option key={t.id} value={`default:${t.id}`}>
                           {t.label}
                         </option>
@@ -307,7 +310,11 @@ export default function CreateCorpusDialog({
                       </optgroup>
                     )}
                   </select>
-                  <p className="text-xs text-slate-500">Le texte complet reste modifiable dans l&apos;onglet Comportement.</p>
+                  <p className="text-xs text-slate-500">
+                    {PROMPT_TEMPLATES.find((t) => `default:${t.id}` === templateKey)?.description ??
+                      'Votre template enregistré.'}{' '}
+                    Le texte complet reste modifiable dans l&apos;onglet Comportement.
+                  </p>
                 </div>
 
                 <label className="flex items-start gap-3 rounded-md border border-slate-200 bg-slate-50 px-4 py-3">

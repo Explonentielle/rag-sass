@@ -14,6 +14,7 @@ const base: CapabilityInput = {
   analyze_visitor_files: false,
   calendar_provider: null,
   generated_auto_memory: false,
+  allow_document_generation: true,
   generated_auto_email: null,
 };
 

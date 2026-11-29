@@ -97,6 +97,7 @@ export default async function TemplatesPage() {
                 </IconBadge>
                 <h3 className="font-semibold text-slate-900">{t.label}</h3>
               </div>
+              <p className="mt-2 text-sm text-slate-500">{t.description}</p>
               <pre className="mt-3 whitespace-pre-wrap break-words rounded-md bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-600">
                 {t.template}
               </pre>

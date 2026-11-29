@@ -3,30 +3,37 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
-import { Input, Label } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Card';
+import Toggle from '@/components/Toggle';
 import { describeFailedResponse } from '@/lib/userErrors';
 
-// Réglages automatiques des documents générés à partir d'un corpus :
-// ajout à sa mémoire et envoi par email, désactivés par défaut.
+// Documents générés pour un corpus : la fonction elle-même (marche/arrêt),
+// puis deux automatismes facultatifs, ajout à la mémoire et envoi par email.
 export default function GeneratedDocSettings({
   chatbotId,
+  initialEnabled,
   initialAutoMemory,
   initialAutoEmail,
 }: {
   chatbotId: string;
+  initialEnabled: boolean;
   initialAutoMemory: boolean;
   initialAutoEmail: string | null;
 }) {
   const router = useRouter();
+  const [enabled, setEnabled] = useState(initialEnabled);
   const [autoMemory, setAutoMemory] = useState(initialAutoMemory);
+  const [autoEmailOn, setAutoEmailOn] = useState(!!initialAutoEmail);
   const [email, setEmail] = useState(initialAutoEmail ?? '');
   const [savedEmail, setSavedEmail] = useState(initialAutoEmail ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   async function patch(payload: Record<string, unknown>): Promise<boolean> {
     setSaving(true);
     setError(null);
+    setNotice(null);
     try {
       const res = await fetch(`/api/chatbots/${chatbotId}`, {
         method: 'PATCH',
@@ -47,51 +54,90 @@ export default function GeneratedDocSettings({
     }
   }
 
+  async function toggleAutoEmail(next: boolean) {
+    if (next) {
+      // L'envoi ne s'active vraiment qu'une fois l'adresse enregistrée.
+      setAutoEmailOn(true);
+      return;
+    }
+    if (!savedEmail || (await patch({ generatedAutoEmail: null }))) {
+      setAutoEmailOn(false);
+      setEmail('');
+      setSavedEmail('');
+    }
+  }
+
+  async function saveEmail(e: React.FormEvent) {
+    e.preventDefault();
+    const value = email.trim();
+    if (!value) return;
+    if (await patch({ generatedAutoEmail: value })) {
+      setSavedEmail(value);
+      setNotice('Envoi automatique activé.');
+    }
+  }
+
   return (
     <div className="space-y-4 border-t border-slate-100 pt-4">
-      <label className="flex items-start gap-3">
-        <input
-          type="checkbox"
-          checked={autoMemory}
-          disabled={saving}
-          onChange={async (e) => {
-            if (await patch({ generatedAutoMemory: e.target.checked })) setAutoMemory(e.target.checked);
-          }}
-          className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500"
-        />
-        <span>
-          <span className="block text-sm font-medium text-slate-900">Ajouter automatiquement à la mémoire de ce corpus</span>
-          <span className="block text-xs text-slate-500">
-            Chaque document généré à partir de ce corpus devient l&apos;une de ses sources. Sinon, ajoutez-les un par un
-            depuis la Bibliothèque.
-          </span>
-        </span>
-      </label>
-
-      <form
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const value = email.trim();
-          if (await patch({ generatedAutoEmail: value || null })) setSavedEmail(value);
+      <Toggle
+        id={`docgen-enabled-${chatbotId}`}
+        label="Création de documents"
+        description="Depuis le chat de ce corpus, et en le choisissant comme source dans Bibliothèque > Documents générés."
+        checked={enabled}
+        disabled={saving}
+        onChange={async (next) => {
+          if (await patch({ allowDocumentGeneration: next })) setEnabled(next);
         }}
-        className="space-y-1.5"
-      >
-        <Label htmlFor={`auto-email-${chatbotId}`}>Envoyer automatiquement chaque nouveau document à</Label>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Input
-            id={`auto-email-${chatbotId}`}
-            type="email"
-            value={email}
+      />
+
+      {enabled && (
+        <div className="space-y-4 rounded-lg border border-slate-200 bg-slate-50/60 p-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Automatismes, facultatifs</p>
+          <Toggle
+            id={`docgen-memory-${chatbotId}`}
+            label="Ajouter à la mémoire du corpus"
+            description="Chaque nouveau document devient une source du corpus. Sinon, ajoutez-les un par un depuis la Bibliothèque."
+            checked={autoMemory}
             disabled={saving}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Laisser vide pour ne rien envoyer"
+            onChange={async (next) => {
+              if (await patch({ generatedAutoMemory: next })) setAutoMemory(next);
+            }}
           />
-          <Button type="submit" variant="secondary" disabled={saving || email.trim() === savedEmail}>
-            Enregistrer
-          </Button>
+          <div className="space-y-2">
+            <Toggle
+              id={`docgen-email-${chatbotId}`}
+              label="Envoyer par email à la création"
+              description="Le document part en PDF dès qu’il est créé."
+              checked={autoEmailOn}
+              disabled={saving}
+              onChange={(next) => void toggleAutoEmail(next)}
+            />
+            {autoEmailOn && (
+              <form onSubmit={saveEmail} className="flex flex-col gap-2 sm:flex-row">
+                <label htmlFor={`docgen-email-to-${chatbotId}`} className="sr-only">
+                  Adresse de destination
+                </label>
+                <Input
+                  id={`docgen-email-to-${chatbotId}`}
+                  type="email"
+                  required
+                  value={email}
+                  disabled={saving}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="adresse@exemple.fr"
+                />
+                <Button type="submit" variant="secondary" disabled={saving || !email.trim() || email.trim() === savedEmail}>
+                  Enregistrer
+                </Button>
+              </form>
+            )}
+            {autoEmailOn && !savedEmail && (
+              <p className="text-xs text-amber-700">Renseignez l’adresse pour activer l’envoi.</p>
+            )}
+          </div>
         </div>
-        <p className="text-xs text-slate-500">Le document part en PDF dès sa création. Vous pouvez aussi l&apos;envoyer à la main.</p>
-      </form>
+      )}
+      {notice && <p className="text-xs text-emerald-700">{notice}</p>}
       {error && <p className="text-sm text-red-600">{error}</p>}
     </div>
   );

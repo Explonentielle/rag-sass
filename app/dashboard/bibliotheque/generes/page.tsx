@@ -24,7 +24,12 @@ export default async function GeneratedDocumentsPage() {
       .eq('organization_id', org.id)
       .order('created_at', { ascending: false })
       .limit(200),
-    supabase.from('chatbots').select('id, name').eq('organization_id', org.id).order('name'),
+    supabase
+      .from('chatbots')
+      .select('id, name')
+      .eq('organization_id', org.id)
+      .eq('allow_document_generation', true)
+      .order('name'),
   ]);
   const docs = logQueryError('generated_docs_page.list_failed', { orgId: org.id }, docsResult.data, docsResult.error) ?? [];
   const corpora = corporaResult.data ?? [];

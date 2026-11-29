@@ -184,7 +184,7 @@ export async function POST(request: Request) {
   const { data: chatbot, error: chatbotError } = await supabase
     .from('chatbots')
     .select(
-      'id, organization_id, use_case, system_prompt_template, use_documents, allow_email_tool, notification_email, allow_lead_qualification, lead_qualification_criteria, meeting_link, organizations!inner(plan, overage_mode)'
+      'id, organization_id, use_case, allow_document_generation, system_prompt_template, use_documents, allow_email_tool, notification_email, allow_lead_qualification, lead_qualification_criteria, meeting_link, organizations!inner(plan, overage_mode)'
     )
     .eq('id', chatbotId)
     .single();
@@ -273,7 +273,7 @@ export async function POST(request: Request) {
 
           const notifyEmail = chatbot.allow_email_tool ? chatbot.notification_email : null;
           const leadQualificationEmail = chatbot.allow_lead_qualification ? chatbot.notification_email : null;
-          const canGenerateDocuments = chatbot.use_case !== 'site_widget';
+          const canGenerateDocuments = chatbot.use_case !== 'site_widget' && chatbot.allow_document_generation;
           const combinedTools = [
             ...(notifyEmail ? [createNotifyOwnerOfLeadTool(notifyEmail, { ...logCtx, conversationId })] : []),
             ...(leadQualificationEmail

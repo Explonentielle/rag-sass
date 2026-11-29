@@ -36,6 +36,7 @@ export interface CapabilityInput {
   analyze_visitor_files: boolean;
   calendar_provider: CalendarProvider | null;
   generated_auto_memory: boolean;
+  allow_document_generation: boolean;
   generated_auto_email: string | null;
 }
 
@@ -74,7 +75,7 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
       kind === 'site'
         ? 'Ce corpus peut servir de source aux documents rédigés depuis la Bibliothèque.'
         : 'Depuis le chat, demandez un compte rendu, un courrier ou une synthèse : il est enregistré dans la Bibliothèque.',
-    status: c.generated_auto_memory || c.generated_auto_email ? 'active' : 'inactive',
+    status: c.allow_document_generation ? 'active' : 'inactive',
     tab: null,
   });
 

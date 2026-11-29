@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { describeFailedResponse } from '@/lib/userErrors';
+import Toggle from '@/components/Toggle';
 import type { CalendarProvider } from '@/types/database';
 
 const PROVIDER_LABELS: Record<CalendarProvider, string> = { google: 'Google Agenda', microsoft: 'Agenda Outlook' };
@@ -121,25 +122,20 @@ export default function CalendarSettings({
         </div>
       </div>
 
-      <label className={`flex items-start gap-3 ${suggestAllowed ? '' : 'opacity-60'}`}>
-        <input
-          type="checkbox"
-          checked={suggest}
-          disabled={saving || !suggestAllowed || !provider}
-          onChange={async (e) => {
-            if (await patch({ calendarSuggestSlots: e.target.checked })) setSuggest(e.target.checked);
-          }}
-          className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500"
-        />
-        <span>
-          <span className="block text-sm font-medium text-slate-900">Le chatbot propose des créneaux libres</span>
-          <span className="block text-xs text-slate-500">
-            {suggestAllowed
-              ? 'Sinon, il vérifie seulement le créneau demandé par le visiteur.'
-              : 'Disponible à partir du palier PME. Sans cette option, le chatbot vérifie le créneau demandé par le visiteur.'}
-          </span>
-        </span>
-      </label>
+      <Toggle
+        id={`calendar-suggest-${chatbotId}`}
+        label="Le chatbot propose des créneaux libres"
+        description={
+          suggestAllowed
+            ? 'Sinon, il vérifie seulement le créneau demandé par le visiteur.'
+            : 'Disponible à partir du palier PME. Sans cette option, le chatbot vérifie le créneau demandé par le visiteur.'
+        }
+        checked={suggest}
+        disabled={saving || !suggestAllowed || !provider}
+        onChange={async (next) => {
+          if (await patch({ calendarSuggestSlots: next })) setSuggest(next);
+        }}
+      />
 
       <p className="text-xs text-slate-500">
         Le chatbot ne réserve jamais : chaque demande vous est transmise par email

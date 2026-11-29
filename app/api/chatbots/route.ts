@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { reportDbError } from '@/lib/reportError';
 import { createClient } from '@/lib/supabase/server';
-import { PROMPT_TEMPLATES } from '@/lib/prompts';
+import { defaultTemplateForModel } from '@/lib/prompts';
 import { PLAN_CHATBOT_LIMITS, PLAN_LABELS, PAPERWORK_DIGITIZER_ALLOWED_PLANS } from '@/lib/plans';
 import type { ChatbotUseCase, DocumentFormat, OrgPlan } from '@/types/database';
 
@@ -114,7 +114,11 @@ export async function POST(request: Request) {
     .insert({
       organization_id: organizationId,
       name,
-      system_prompt_template: systemPromptTemplate || PROMPT_TEMPLATES[0].template,
+      system_prompt_template:
+        systemPromptTemplate ||
+        defaultTemplateForModel(
+          useCase === 'paperwork_digitizer' ? 'analyse' : useCase === 'second_cerveau' ? 'equipe' : 'site'
+        ).template,
       use_documents: useDocuments,
       use_case: useCase,
       document_format: useCase === 'paperwork_digitizer' ? documentFormat : null,
