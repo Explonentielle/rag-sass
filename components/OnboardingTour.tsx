@@ -13,7 +13,7 @@ import type { DocumentStatus } from '@/types/database';
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 5 * 60 * 1000; // matches the upload route's maxDuration
-const TOTAL_STEPS = 6;
+const TOTAL_STEPS = 7;
 
 export interface OnboardingChatbot {
   id: string;
@@ -156,21 +156,26 @@ export default function OnboardingTour({
 
   if (!open) return null;
 
+  // Adresse réelle de l'application pour le code d'intégration.
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://votre-domaine.com';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <Card className="w-full max-w-md p-6">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-[2px]">
+      <div className="flex min-h-full items-center justify-center px-4 py-8 sm:py-12">
+      <Card role="dialog" aria-modal="true" aria-label="Visite guidée" className="w-full max-w-lg rounded-2xl p-6 shadow-2xl sm:p-8">
         {step === 0 && (
           <InfoStep icon={ICONS.bolt} title="Bienvenue sur Corpus.ai">
-            Transformez vos documents en chatbot IA en quelques clics. Voici comment un chatbot se
-            crée, se configure et s'intègre sur votre site, en quelques minutes.
+            Votre assistant de travail, nourri de vos documents. En quelques minutes, nous allons créer un
+            premier corpus, lui donner un document, le tester et l'intégrer à votre site.
           </InfoStep>
         )}
 
         {step === 1 && (
-          <InfoStep icon={ICONS.chat} title="Deux façons de l'utiliser">
-            Chatbots : un widget à embarquer sur votre site pour vos visiteurs. Assistant interne :
-            pour vous ou votre équipe, sur vos propres documents, sans diffusion publique. On
-            continue avec un chatbot classique, le plus courant.
+          <InfoStep icon={ICONS.index} title="Un outil, trois usages">
+            Chaque corpus réunit des documents et la façon d'y répondre : un chatbot pour votre site, un
+            assistant pour vous ou votre équipe (documents, notes vocales, tâches), ou un analyseur qui relève
+            les informations de vos factures, devis, contrats et plannings. Pour cette visite, on crée un
+            chatbot de site, le plus courant.
           </InfoStep>
         )}
 
@@ -179,10 +184,10 @@ export default function OnboardingTour({
             <IconBadge spacing="mb-4">{ICONS.chat}</IconBadge>
             <h2 className="text-lg font-semibold text-slate-900">
               {chatbotId
-                ? 'Chatbot prêt'
+                ? 'Corpus prêt'
                 : existingChatbots.length > 0
-                  ? 'Choisissez un chatbot'
-                  : 'Créez votre premier chatbot'}
+                  ? 'Choisissez un chatbot de site'
+                  : 'Créez votre premier corpus'}
             </h2>
             {chatbotId ? (
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -191,7 +196,7 @@ export default function OnboardingTour({
             ) : existingChatbots.length > 0 ? (
               <div className="mt-4 space-y-3">
                 <p className="text-sm leading-relaxed text-slate-600">
-                  On continue la démo avec l'un de vos chatbots existants :
+                  On continue avec l'un de vos chatbots de site existants :
                 </p>
                 <select
                   value={selectedExistingId}
@@ -211,12 +216,12 @@ export default function OnboardingTour({
             ) : (
               <form onSubmit={handleCreate} className="mt-4 space-y-3">
                 <div className="space-y-1.5">
-                  <Label>Nom du chatbot</Label>
+                  <Label>Nom du corpus</Label>
                   <Input
                     type="text"
                     required
                     autoFocus
-                    placeholder="Ex. Support client"
+                    placeholder="Ex. : Accueil du site"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                   />
@@ -235,8 +240,9 @@ export default function OnboardingTour({
             <IconBadge spacing="mb-4">{ICONS.document}</IconBadge>
             <h2 className="text-lg font-semibold text-slate-900">Ajoutez un document</h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Vos visiteurs pourront poser des questions dessus. Étape facultative, vous pourrez en
-              ajouter d'autres plus tard depuis la page du chatbot.
+              Une brochure, une FAQ, une grille tarifaire : vos visiteurs pourront poser des questions dessus.
+              Étape facultative ; vous pourrez ajouter d'autres fichiers, des pages de votre site ou importer
+              depuis Google Drive, OneDrive, Dropbox ou Notion dans l'onglet Connaissances.
             </p>
             <div className="mt-4">
               <Button
@@ -274,7 +280,7 @@ export default function OnboardingTour({
         {step === 4 && chatbotId && (
           <div>
             <IconBadge spacing="mb-4">{ICONS.chat}</IconBadge>
-            <h2 className="text-lg font-semibold text-slate-900">Testez votre chatbot</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Testez les réponses</h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
               Posez-lui une question, comme le feraient vos visiteurs.
             </p>
@@ -294,20 +300,46 @@ export default function OnboardingTour({
             </p>
             <pre className="mt-3 overflow-x-auto rounded-md bg-slate-900 p-3 text-xs leading-relaxed text-slate-100">
 {`<script
-  src="https://votre-domaine.com/widget.js"
+  src="${origin}/widget.js"
   data-chatbot-id="${chatbotId}"
 ></script>`}
             </pre>
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              D'autres options (couleur, iframe brute...) sont dans Documentation. L'équipe, le
-              palier tarifaire et la facturation se gèrent depuis Paramètres &gt; Organisation, à
-              tout moment.
+              Pensez à publier le widget et à indiquer vos sites autorisés dans l'onglet Widget. Couleur,
+              cadre intégré et autres options : Aide, Documentation.
             </p>
-            <p className="mt-2 text-xs text-slate-400">
-              Besoin de plus (assistants illimités, indexation IA, membres d'équipe) ?{' '}
-              <Link href="/dashboard/plan" className="font-medium text-brand-700 hover:text-brand-800">
-                Voir le palier PME →
+          </div>
+        )}
+
+        {step === 6 && (
+          <div>
+            <IconBadge spacing="mb-4">{ICONS.checkCircle}</IconBadge>
+            <h2 className="text-lg font-semibold text-slate-900">Et ensuite</h2>
+            <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-600">
+              <li>
+                <span className="font-medium text-slate-900">Capacités</span> : sur la page de chaque corpus,
+                activez la qualification des prospects, l'agenda pour les rendez-vous, les tâches ou les documents
+                générés.
+              </li>
+              <li>
+                <span className="font-medium text-slate-900">Tâches</span> : notez à l'écrit ou à la voix ce
+                qu'il y a à faire, avec rappel par email.
+              </li>
+              <li>
+                <span className="font-medium text-slate-900">Bibliothèque</span> : faites rédiger comptes rendus,
+                courriers ou synthèses, en PDF ou Word.
+              </li>
+              <li>
+                <span className="font-medium text-slate-900">Connecteurs</span> : branchez vos fichiers et votre
+                agenda.
+              </li>
+            </ul>
+            <p className="mt-3 text-xs text-slate-500">
+              Crédits, membres et abonnement :{' '}
+              <Link href="/dashboard/settings" className="font-medium text-brand-700 hover:text-brand-800">
+                Paramètres
               </Link>
+              . Cette visite reste accessible depuis Aide.
             </p>
           </div>
         )}
@@ -346,6 +378,7 @@ export default function OnboardingTour({
           </div>
         </div>
       </Card>
+      </div>
     </div>
   );
 }

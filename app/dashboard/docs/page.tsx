@@ -1,17 +1,68 @@
+import Link from 'next/link';
+import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import { logQueryError } from '@/lib/supabaseResult';
 import { Card } from '@/components/ui/Card';
-import { Icon, IconBadge, ICONS } from '@/components/icons';
+import PageSections from '@/components/PageSections';
 import ReplayOnboardingButton from '@/components/ReplayOnboardingButton';
+import { PLAN_DAILY_PUBLIC_LIMITS, PLAN_DOCUMENT_LIMITS, PLAN_LABELS, PLAN_LIMITS, PLAN_ORDER, VISITOR_DAILY_QUESTION_LIMIT } from '@/lib/plans';
+
+// Guide d'utilisation du produit (Aide > Documentation). Les sections sont
+// reprises dans le sous-menu de la barre latérale et dans le sommaire.
+const SECTIONS = [
+  { id: 'demarrer', label: 'Démarrer' },
+  { id: 'corpus', label: 'Corpus et modèles' },
+  { id: 'connaissances', label: 'Connaissances' },
+  { id: 'comportement', label: 'Comportement' },
+  { id: 'widget', label: 'Intégrer le widget' },
+  { id: 'prospects', label: 'Prospects et rendez-vous' },
+  { id: 'taches', label: 'Tâches et rappels' },
+  { id: 'documents-generes', label: 'Documents générés' },
+  { id: 'connecteurs', label: 'Connecteurs' },
+  { id: 'credits', label: 'Crédits et paliers' },
+  { id: 'donnees', label: 'Sécurité et données' },
+  { id: 'depannage', label: 'Dépannage' },
+];
+
+function Code({ children }: { children: string }) {
+  return <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.8em] text-slate-800">{children}</code>;
+}
+
+function CodeBlock({ children }: { children: string }) {
+  return (
+    <pre className="overflow-x-auto rounded-lg bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100">
+      {children}
+    </pre>
+  );
+}
+
+function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-8 space-y-4">
+      <div>
+        <h2 className="text-xl font-semibold tracking-tight text-slate-900">{title}</h2>
+        {intro && <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600">{intro}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Item({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <Card className="p-5">
+      <h3 className="font-semibold text-slate-900">{title}</h3>
+      <div className="mt-2 space-y-2 text-sm leading-relaxed text-slate-600">{children}</div>
+    </Card>
+  );
+}
 
 export default async function DocsPage({ searchParams }: { searchParams: { visite?: string } }) {
   const org = await getCurrentOrg();
 
-  // Pour le replay du tuto (docs/roadmap.md item 54) : seuls les chatbots
-  // 'site_widget' conviennent (l'étape finale montre un code d'intégration
-  // public, absent des assistants internes). org peut être null si cette
-  // page est atteinte directement sans organisation encore créée.
+  // Replay de la visite guidée : seuls les chatbots de site conviennent (la
+  // dernière étape montre un code d'intégration public).
   let existingChatbots: { id: string; name: string }[] = [];
   if (org) {
     const supabase = createClient();
@@ -21,130 +72,337 @@ export default async function DocsPage({ searchParams }: { searchParams: { visit
       .eq('organization_id', org.id)
       .eq('use_case', 'site_widget')
       .order('created_at', { ascending: false });
-    existingChatbots =
-      logQueryError('docs_page.chatbots_failed', { organizationId: org.id }, data, error) ?? [];
+    existingChatbots = logQueryError('docs_page.chatbots_failed', { organizationId: org.id }, data, error) ?? [];
   }
 
+  // Adresse réelle de l'application dans les exemples de code.
+  const host = headers().get('host') ?? 'votre-domaine.com';
+  const origin = process.env.APP_URL?.replace(/\/$/, '') ?? `https://${host}`;
+  const sampleId = existingChatbots[0]?.id ?? 'ID_DU_CORPUS';
+
   return (
-    <div className="max-w-3xl space-y-10">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+    <div className="space-y-10">
+      <PageSections sections={SECTIONS} />
+
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-3xl">
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Documentation</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Documentation technique du produit, complétée au fur et à mesure. Revenez ici en cas de
-            question sur comment brancher ou déployer un chatbot.
+          <p className="mt-1 text-sm leading-relaxed text-slate-500">
+            Tout ce qu&apos;il faut savoir pour créer vos corpus, les nourrir, les publier sur votre site et faire
+            travailler vos documents, vos notes vocales et vos tâches.
           </p>
         </div>
-        {org && <ReplayOnboardingButton
+        {org && (
+          <ReplayOnboardingButton
             organizationId={org.id}
             existingChatbots={existingChatbots}
             autoOpen={searchParams.visite === '1'}
-          />}
+          />
+        )}
       </div>
 
-      <section className="space-y-3">
-        <h2 className="flex items-center gap-2 font-semibold text-slate-900">
-          <Icon className="h-4 w-4 text-brand-600">{ICONS.layers}</Icon>
-          Intégrer un chatbot sur un site tiers
-        </h2>
-        <Card className="space-y-4 p-6">
-          <div>
-            <p className="text-sm font-medium text-slate-900">
-              Option recommandée : bulle flottante prête à l'emploi
-            </p>
-            <p className="mt-1 text-sm leading-relaxed text-slate-600">
-              Une seule ligne à coller avant <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">&lt;/body&gt;</code> :
-            </p>
-            <pre className="mt-3 overflow-x-auto rounded-md bg-slate-900 p-4 text-xs leading-relaxed text-slate-100">
-{`<script
-  src="https://votre-domaine.com/widget.js"
-  data-chatbot-id="{chatbotId}"
-  data-primary-color="#ff5a1f"
-></script>`}
-            </pre>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              Affiche une bulle en bas à droite qui s'ouvre sur le chat au clic. Le script crée
-              lui-même son iframe (pointant vers <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">/embed/[chatbotId]?widget=1</code>) et la
-              redimensionne selon qu'elle est ouverte ou fermée, rien d'autre à écrire côté client.
-              <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">data-primary-color</code> (optionnel) : couleur hex appliquée au
-              bouton bulle, au bouton d'envoi et aux bulles de message du visiteur, pseudo marque
-              blanche pour matcher la charte du site client.
-            </p>
+      <div className="grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
+        <nav aria-label="Sommaire" className="hidden lg:block">
+          <div className="sticky top-6 space-y-1 border-l border-slate-200 pl-4 text-sm">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Sommaire</p>
+            {SECTIONS.map((s) => (
+              <a key={s.id} href={`#${s.id}`} className="block py-1 text-slate-600 hover:text-brand-700">
+                {s.label}
+              </a>
+            ))}
           </div>
-          <div className="border-t border-slate-100 pt-4">
-            <p className="text-sm font-medium text-slate-900">
-              Option alternative : iframe brute, wrapper géré par le client
-            </p>
-            <p className="mt-1 text-sm leading-relaxed text-slate-600">
-              Pour un client qui veut son propre positionnement/style (pas de bulle, panneau
-              toujours visible dans une sidebar, etc.) :
-            </p>
-            <pre className="mt-3 overflow-x-auto rounded-md bg-slate-900 p-4 text-xs leading-relaxed text-slate-100">
-{`<iframe
-  src="https://votre-domaine.com/embed/{chatbotId}"
+        </nav>
+
+        <div className="min-w-0 space-y-14">
+          <Section id="demarrer" title="Démarrer en trois étapes">
+            <div className="grid gap-4 md:grid-cols-3">
+              {[
+                {
+                  n: '1',
+                  t: 'Créer un corpus',
+                  b: (
+                    <>
+                      Dans <Link href="/dashboard/chatbots" className="font-medium text-brand-700">Corpus</Link>, « Nouveau
+                      corpus », puis un modèle : chatbot de site, assistant, analyseur de documents ou corpus vierge.
+                    </>
+                  ),
+                },
+                {
+                  n: '2',
+                  t: 'Ajouter des connaissances',
+                  b: 'Onglet Connaissances : fichiers, pages de votre site, enregistrements vocaux ou import depuis un connecteur. L’indexation prend quelques minutes.',
+                },
+                {
+                  n: '3',
+                  t: 'Tester puis publier',
+                  b: 'Posez vos questions dans l’onglet Tester ou Discuter. Pour un chatbot de site, publiez ensuite le widget depuis l’onglet Widget.',
+                },
+              ].map((s) => (
+                <Card key={s.n} className="p-5">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-50 text-sm font-semibold text-brand-700">
+                    {s.n}
+                  </span>
+                  <h3 className="mt-3 font-semibold text-slate-900">{s.t}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{s.b}</p>
+                </Card>
+              ))}
+            </div>
+          </Section>
+
+          <Section
+            id="corpus"
+            title="Corpus et modèles"
+            intro="Un corpus réunit des documents et la façon d’y répondre. Le modèle choisi à la création ne fait que pré-régler ses fonctionnalités : tout se règle ensuite depuis sa page, onglet par onglet."
+          >
+            <div className="grid gap-4 md:grid-cols-2">
+              <Item title="Chatbot de site">
+                <p>Répond aux visiteurs de votre site, qualifie les prospects, peut consulter votre agenda pour les demandes de rendez-vous. Public : ses documents sont consultables par vos visiteurs.</p>
+              </Item>
+              <Item title="Assistant">
+                <p>Pour vous ou votre équipe : documents internes, notes vocales, procédures. Peut relever des tâches dans vos enregistrements et rédiger des documents. Privé.</p>
+              </Item>
+              <Item title="Analyseur de documents">
+                <p>
+                  Relève les informations clés de chaque pièce ajoutée et les exporte en CSV. Formats : facture, devis, bon de
+                  commande, bon de livraison, note de frais, fiche de paie, contrat, planning, ou libre. Toujours privé.
+                </p>
+              </Item>
+              <Item title="Corpus vierge">
+                <p>Privé, aucune capacité activée : vous composez tout depuis l’onglet Capacités.</p>
+              </Item>
+            </div>
+            <Item title="Public ou privé">
+              <p>
+                Onglet Réglages. Un corpus privé n’est accessible qu’aux membres de votre organisation. Le passer en public
+                permet de publier son widget ; c’est refusé s’il contient des enregistrements vocaux ou s’il s’agit d’un
+                analyseur, pour protéger vos données internes.
+              </p>
+            </Item>
+          </Section>
+
+          <Section id="connaissances" title="Connaissances" intro="Tout ce que vous ajoutez sert de base aux réponses, qui citent leur source.">
+            <div className="grid gap-4 md:grid-cols-2">
+              <Item title="Formats acceptés">
+                <p>PDF (y compris scannés), images PNG, JPG et WebP, Word, Excel, CSV, texte et Markdown, pages web, et enregistrements audio (palier PME).</p>
+              </Item>
+              <Item title="Pages web">
+                <p>Ajoutez une adresse, ou tout un site. Réglez l’actualisation automatique (quotidienne ou hebdomadaire) : une page n’est ré-indexée que si son contenu a changé. Bouton « Actualiser » pour forcer une relecture.</p>
+              </Item>
+              <Item title="Enregistrements vocaux">
+                <p>Enregistrez une note vocale, un appel ou une réunion depuis le navigateur (corpus privés). L’audio est transcrit et devient interrogeable ; les actions mentionnées peuvent devenir des tâches.</p>
+              </Item>
+              <Item title="Indexation assistée par IA">
+                <p>Pour les documents mal mis en forme (palier PME) : le contenu est nettoyé et structuré avant d’être indexé. Elle consomme des crédits selon la taille du document.</p>
+              </Item>
+            </div>
+          </Section>
+
+          <Section id="comportement" title="Comportement" intro="Onglet Comportement : le ton, le rôle et les règles que suivent toutes les réponses.">
+            <div className="grid gap-4 md:grid-cols-2">
+              <Item title="Templates">
+                <p>
+                  Chaque modèle propose des templates adaptés (accueil, conseil et vente, support, assistant personnel,
+                  analyse de pièces...). Complétez les passages entre crochets et ajustez le texte. Vos propres templates
+                  se gèrent dans Paramètres, Templates de comportement.
+                </p>
+              </Item>
+              <Item title="Sans documents">
+                <p>Décochez « Répondre à partir de documents » et écrivez vos informations directement dans le texte (template « Fiche express »).</p>
+              </Item>
+              <Item title="Envoi d’emails">
+                <p>Le corpus peut vous transmettre une demande de rappel. L’adresse de notification sert aussi aux prospects qualifiés et aux fichiers reçus.</p>
+              </Item>
+              <Item title="Pendant la réponse">
+                <p>Messages ou étapes affichés le temps que la réponse arrive.</p>
+              </Item>
+            </div>
+          </Section>
+
+          <Section id="widget" title="Intégrer le widget sur votre site" intro="Pour un chatbot de site publié (onglet Widget). Remplacez l’identifiant par celui de votre corpus si besoin.">
+            <Item title="Bulle flottante (recommandé)">
+              <p>
+                Une ligne à coller avant <Code>{'</body>'}</Code>. Elle affiche une bulle en bas à droite qui s’ouvre sur le
+                chat ; <Code>data-primary-color</Code> (facultatif) applique votre couleur.
+              </p>
+              <CodeBlock>{`<script
+  src="${origin}/widget.js"
+  data-chatbot-id="${sampleId}"
+  data-primary-color="#2563eb"
+></script>`}</CodeBlock>
+            </Item>
+            <Item title="Cadre intégré (iframe)">
+              <p>Pour placer le chat où vous voulez, dans un panneau toujours visible par exemple.</p>
+              <CodeBlock>{`<iframe
+  src="${origin}/embed/${sampleId}"
   width="380"
   height="560"
   style="border:none;"
-></iframe>`}
-            </pre>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              Cette page (<code className="rounded bg-slate-100 px-1 py-0.5 text-xs">/embed/[chatbotId]</code> sans <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">?widget=1</code>) n'a aucun chrome : elle
-              remplit exactement le cadre de l'iframe telle que dimensionnée par le client.
+></iframe>`}</CodeBlock>
+            </Item>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Item title="Sites autorisés">
+                <p>Listez les domaines autorisés à afficher le widget : ailleurs, le navigateur le bloque et l’API refuse les appels.</p>
+              </Item>
+              <Item title="Apparence">
+                <p>Nom, logo, message d’accueil et questions proposées. La mention « Propulsé par Corpus.ai » disparaît à partir du palier Pro.</p>
+              </Item>
+              <Item title="Fichiers des visiteurs">
+                <p>Les visiteurs peuvent joindre un document ; à partir du palier PME, le chatbot le lit pour leur répondre.</p>
+              </Item>
+              <Item title="Statistiques">
+                <p>Questions par jour, questions restées sans réponse (à compléter dans vos documents), réponses jugées pas utiles.</p>
+              </Item>
+            </div>
+          </Section>
+
+          <Section id="prospects" title="Prospects et rendez-vous">
+            <div className="grid gap-4 md:grid-cols-2">
+              <Item title="Qualification">
+                <p>Onglet Leads et intégrations : le chatbot pose quelques questions aux visiteurs intéressés, note le prospect (chaud, tiède, froid) et vous prévient par email. Lien de prise de rendez-vous facultatif.</p>
+              </Item>
+              <Item title="Rendez-vous avec votre agenda">
+                <p>Onglet Capacités, une fois Google Agenda ou Outlook connecté : le chatbot vérifie qu’un créneau est libre et vous transmet la demande par email et dans vos tâches. Il ne réserve jamais. Il propose lui-même des créneaux seulement si l’option est activée (palier PME). En semaine, de 9h à 18h.</p>
+              </Item>
+            </div>
+            <Item title="Webhook vers votre CRM (palier PME)">
+              <p>
+                Chaque prospect qualifié (<Code>lead.qualified</Code>) ou demande de rappel (<Code>contact.requested</Code>)
+                est envoyé en <Code>POST</Code> JSON à votre adresse. Le bouton « Envoyer un test » émet <Code>test.ping</Code>.
+                En-têtes : <Code>X-Corpus-Event</Code>, <Code>X-Corpus-Delivery</Code>, <Code>X-Corpus-Timestamp</Code>,{' '}
+                <Code>X-Corpus-Signature</Code>.
+              </p>
+              <p>
+                La signature vaut <Code>sha256=</Code> suivi du HMAC-SHA256 de <Code>timestamp.corps</Code>, calculé avec le
+                secret affiché dans l’onglet. Vérifiez-la sur le corps brut, en temps constant, et rejetez les envois de plus
+                de 5 minutes.
+              </p>
+              <CodeBlock>{`import { createHmac, timingSafeEqual } from 'crypto';
+
+function isValid(secret, timestamp, rawBody, header) {
+  const expected = 'sha256=' + createHmac('sha256', secret)
+    .update(\`\${timestamp}.\${rawBody}\`).digest('hex');
+  return header.length === expected.length
+    && timingSafeEqual(Buffer.from(header), Buffer.from(expected));
+}`}</CodeBlock>
+            </Item>
+          </Section>
+
+          <Section id="taches" title="Tâches et rappels">
+            <div className="grid gap-4 md:grid-cols-2">
+              <Item title="Ajouter des tâches">
+                <p>Page Tâches : écrivez ou dictez en langage naturel, plusieurs tâches à la fois. Date, heure, priorité et rappel sont repérés pour vous, à relire avant d’enregistrer.</p>
+              </Item>
+              <Item title="Rappels par email">
+                <p>À l’échéance, une heure avant ou la veille, envoyés au créateur de la tâche (ou à l’adresse réglée sur le corpus d’origine). Un résumé des retards part chaque matin.</p>
+              </Item>
+              <Item title="Depuis vos enregistrements">
+                <p>Activez « Relever les actions des enregistrements vocaux » dans l’onglet Capacités d’un assistant : les actions mentionnées rejoignent vos tâches.</p>
+              </Item>
+              <Item title="En document">
+                <p>« Exporter la liste en document » crée un document à télécharger ou à envoyer.</p>
+              </Item>
+            </div>
+          </Section>
+
+          <Section id="documents-generes" title="Documents générés" intro="Bibliothèque, Documents générés.">
+            <div className="grid gap-4 md:grid-cols-2">
+              <Item title="Créer un document">
+                <p>Décrivez-le (avec un corpus comme source si besoin), partez de vos tâches, ou demandez-le dans le chat d’un assistant : il rédige d’abord le texte, puis propose de l’enregistrer.</p>
+              </Item>
+              <Item title="Exporter et envoyer">
+                <p>Téléchargement en PDF ou Word ; envoi par email maintenant ou à une date planifiée, à 5 destinataires au plus.</p>
+              </Item>
+              <Item title="Mémoire d’un corpus">
+                <p>Ajouté à la mémoire, le document devient une source du corpus, mise à jour quand vous le modifiez.</p>
+              </Item>
+              <Item title="Automatismes">
+                <p>Onglet Capacités : activer ou couper la création de documents, ajout automatique à la mémoire, envoi automatique à une adresse.</p>
+              </Item>
+            </div>
+          </Section>
+
+          <Section id="connecteurs" title="Connecteurs" intro="Page Connecteurs, à partir du palier Solo. Un compte connecté sert à toute l’organisation.">
+            <div className="grid gap-4 md:grid-cols-2">
+              <Item title="Fichiers">
+                <p>Google Drive, OneDrive, Dropbox et pages Notion : importez depuis l’onglet Connaissances. Les originaux sont relus chaque jour et ré-indexés quand ils changent. Seuls les fichiers ou pages que vous choisissez sont accessibles.</p>
+              </Item>
+              <Item title="Agendas">
+                <p>Google Agenda et Outlook : seuls les horaires occupés sont lus, jamais le contenu de vos rendez-vous.</p>
+              </Item>
+            </div>
+            <p className="text-sm text-slate-600">
+              Déconnecter un compte révoque l’accès : les documents déjà importés restent, mais ne sont plus mis à jour.
             </p>
-          </div>
-        </Card>
-      </section>
+          </Section>
 
-      <section className="space-y-3">
-        <h2 className="flex items-center gap-2 font-semibold text-slate-900">
-          <Icon className="h-4 w-4 text-brand-600">{ICONS.bolt}</Icon>
-          Endpoint public
-        </h2>
-        <Card className="p-6">
-          <p className="text-sm leading-relaxed text-slate-600">
-            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">POST /api/public-chat</code> : même pipeline RAG que le chat authentifié
-            (<code className="rounded bg-slate-100 px-1 py-0.5 text-xs">/api/chat</code>), mais sans vérification de session. Utilisé par le widget
-            flottant interne, par <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">/embed/[chatbotId]</code> et par le mode bulle
-            (<code className="rounded bg-slate-100 px-1 py-0.5 text-xs">?widget=1</code>, voir <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">widget.js</code> ci-dessus).
-          </p>
-        </Card>
-      </section>
+          <Section id="credits" title="Crédits et paliers" intro="Chaque palier inclut des crédits par mois. 1 crédit correspond à une question courante ; les questions sur de longs documents, l’analyse, l’indexation assistée et la rédaction de documents en consomment davantage.">
+            <Card className="overflow-x-auto">
+              <table className="w-full min-w-[34rem] text-left text-sm">
+                <thead className="border-b border-slate-100 text-xs uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th className="px-5 py-3 font-medium">Palier</th>
+                    <th className="px-5 py-3 font-medium">Crédits / mois</th>
+                    <th className="px-5 py-3 font-medium">Documents</th>
+                    <th className="px-5 py-3 font-medium">Widget public</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-700">
+                  {PLAN_ORDER.map((p) => (
+                    <tr key={p}>
+                      <td className="px-5 py-3 font-medium text-slate-900">{PLAN_LABELS[p]}</td>
+                      <td className="px-5 py-3">{PLAN_LIMITS[p] === null ? 'Sur devis' : PLAN_LIMITS[p]!.toLocaleString('fr-FR')}</td>
+                      <td className="px-5 py-3">{PLAN_DOCUMENT_LIMITS[p] === null ? 'Sans limite' : PLAN_DOCUMENT_LIMITS[p]!.toLocaleString('fr-FR')}</td>
+                      <td className="px-5 py-3">
+                        {PLAN_DAILY_PUBLIC_LIMITS[p] === null ? 'Selon le quota' : `${PLAN_DAILY_PUBLIC_LIMITS[p]} crédits par jour`}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+            <p className="text-sm leading-relaxed text-slate-600">
+              Une jauge (Accueil, Paramètres) et des emails à 80 % et 100 % vous préviennent. Au-delà, choisissez dans les
+              Paramètres entre l’arrêt des réponses jusqu’au mois suivant et le débit automatique (2 € HT les 100 crédits).
+              Chaque visiteur du widget est limité à {VISITOR_DAILY_QUESTION_LIMIT} questions par jour. La transcription
+              audio a son propre quota en minutes (300 en PME).
+            </p>
+          </Section>
 
-      <section className="space-y-3">
-        <h2 className="flex items-center gap-2 font-semibold text-slate-900">
-          <IconBadge tone="green" size="sm" spacing="">
-            {ICONS.shield}
-          </IconBadge>
-          Contrôles d'accès pour les embeds publics
-        </h2>
-        <Card className="p-6">
-          <ul className="list-inside list-disc space-y-2 text-sm leading-relaxed text-slate-700">
-            <li>
-              <strong>Toggle public / privé</strong> : chaque chatbot a un interrupteur "Accessible
-              via le widget public et l'embed" (section "Accès public / embed" de sa page). Désactivé,
-              <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">/api/public-chat</code> et{' '}
-              <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">/embed/[chatbotId]</code> renvoient 404,
-              quel que soit le site appelant.
-            </li>
-            <li>
-              <strong>Restriction par domaine</strong> : liste optionnelle de domaines autorisés à
-              embarquer le chatbot. Vide = pas de restriction (comportement historique). Appliquée via
-              un header CSP <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">frame-ancestors</code> au
-              chargement de la page d'embed (bloque le navigateur lui-même sur les sites non listés),
-              plus une vérification d'origine sur l'API pour les appels directs.
-            </li>
-          </ul>
-          <p className="mt-3 text-sm text-slate-600">
-            Les deux sont opt-in (désactivés par défaut), un chatbot existant reste accessible comme
-            avant tant que son propriétaire n'active pas la restriction.
-          </p>
-        </Card>
-        <p className="text-sm text-emerald-700">
-          <strong>Rate limiting : fait.</strong> 20 req/min par (chatbot, IP), blacklist automatique
-          24h en cas d'abus soutenu, voir <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">lib/rateLimit.ts</code>.
-          Contrôle *combien* d'accès, orthogonal aux deux points ci-dessus qui contrôlent *qui* accède.
-        </p>
-      </section>
+          <Section id="donnees" title="Sécurité et données">
+            <div className="grid gap-4 md:grid-cols-2">
+              <Item title="Isolation">
+                <p>Chaque organisation est cloisonnée : aucune autre ne peut voir vos documents, conversations ou tâches. Vos documents ne servent jamais à entraîner un modèle.</p>
+              </Item>
+              <Item title="Chiffrement">
+                <p>Les messages, les fichiers reçus et les jetons des comptes connectés sont chiffrés.</p>
+              </Item>
+              <Item title="Conversations">
+                <p>Retrouvez et supprimez la conversation d’un visiteur à sa demande depuis l’onglet Conversations (RGPD).</p>
+              </Item>
+              <Item title="Abus">
+                <p>Limites par visiteur et par jour, blocage temporaire des adresses abusives, sites autorisés pour le widget.</p>
+              </Item>
+            </div>
+          </Section>
+
+          <Section id="depannage" title="Dépannage">
+            <div className="grid gap-4 md:grid-cols-2">
+              <Item title="Un document est en erreur">
+                <p>Vérifiez qu’il contient du texte lisible (ou une image nette pour un scan). Supprimez-le et ajoutez-le à nouveau ; les PDF protégés par mot de passe ne sont pas lus.</p>
+              </Item>
+              <Item title="Le widget n’apparaît pas">
+                <p>Le corpus doit être public et le widget publié (onglet Widget), et votre domaine présent dans les sites autorisés.</p>
+              </Item>
+              <Item title="Le chatbot ne répond plus">
+                <p>Quota de crédits atteint : voyez la jauge dans les Paramètres, changez de palier ou activez le débit automatique.</p>
+              </Item>
+              <Item title="Les emails n’arrivent pas">
+                <p>Regardez dans les indésirables, et vérifiez les adresses de notification et de rappel dans l’onglet Capacités du corpus.</p>
+              </Item>
+            </div>
+          </Section>
+        </div>
+      </div>
     </div>
   );
 }
