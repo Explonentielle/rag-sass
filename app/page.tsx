@@ -1,15 +1,6 @@
 import Link from 'next/link';
-import { Plus_Jakarta_Sans } from 'next/font/google';
 import { createClient } from '@/lib/supabase/server';
 import styles from './landing.module.css';
-
-// Titres de la landing uniquement ; --font-display/body/label viennent de app/layout.tsx.
-const heading = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
-  variable: '--font-heading',
-  display: 'swap',
-});
 
 function CheckIcon() {
   return (
@@ -88,7 +79,7 @@ export default async function LandingPage() {
   } = await supabase.auth.getUser();
 
   return (
-    <div className={`${styles.page} ${heading.variable}`}>
+    <div className={styles.page}>
       <Nav isLoggedIn={!!user} />
       <main>
         <Hero isLoggedIn={!!user} />

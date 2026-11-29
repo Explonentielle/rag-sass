@@ -1,11 +1,16 @@
 import type { Metadata } from 'next';
-import { Newsreader, Work_Sans, JetBrains_Mono } from 'next/font/google';
+import { Newsreader, Plus_Jakarta_Sans, Work_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import FloatingChatWidget from '@/components/FloatingChatWidget';
 
-// Kraft/stamp identity from the landing redesign, loaded once here instead
-// of per-page — app/page.tsx no longer needs its own font instances, it
-// just inherits these CSS variables like everything else.
+// Polices chargées une seule fois ici ; --font-display (serif italique) ne sert
+// qu'aux mots d'accent de la landing, les titres passent par --font-heading.
+const heading = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-heading',
+  display: 'swap',
+});
 const display = Newsreader({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
@@ -34,7 +39,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${display.variable} ${body.variable} ${label.variable}`}>
+    <html
+      lang="fr"
+      className={`${heading.variable} ${display.variable} ${body.variable} ${label.variable}`}
+    >
       <body className="font-sans">
         {children}
         <FloatingChatWidget />

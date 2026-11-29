@@ -53,14 +53,14 @@ export default function Sidebar({
           type="button"
           onClick={onClose}
           aria-label="Fermer le menu"
-          className="-mr-2 flex h-9 w-9 items-center justify-center rounded-md text-brass-200 hover:bg-white/5 hover:text-white lg:hidden"
+          className="-mr-2 flex h-9 w-9 items-center justify-center rounded-md text-slate-300 hover:bg-white/5 hover:text-white lg:hidden"
         >
           <Icon className="h-5 w-5">{ICONS.close}</Icon>
         </button>
       </div>
 
       <OrgSwitcher orgs={orgs} currentOrgId={currentOrgId} />
-      <p className="truncate px-6 py-2 text-xs text-brass-300">{userEmail}</p>
+      <p className="truncate px-6 py-2 text-xs text-slate-400">{userEmail}</p>
 
       <nav className="flex-1 space-y-1 px-3 py-4">
         {NAV_ITEMS.map((item) => {
@@ -71,10 +71,10 @@ export default function Sidebar({
               <Link
                 href={item.href}
                 onClick={onClose}
-                className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   isActive
                     ? 'bg-white/10 text-white'
-                    : 'text-brass-200 hover:bg-white/5 hover:text-white'
+                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
                 }`}
               >
                 <Icon className="h-5 w-5 flex-shrink-0">{item.icon}</Icon>
@@ -91,7 +91,7 @@ export default function Sidebar({
       </nav>
 
       <div className="border-t border-white/10 p-3">
-        <SignOutButton className="w-full justify-start text-brass-200 hover:bg-white/5 hover:text-white" />
+        <SignOutButton className="w-full justify-start text-slate-300 hover:bg-white/5 hover:text-white" />
       </div>
     </aside>
   );

@@ -49,7 +49,7 @@ export default function OrgSwitcher({ orgs, currentOrgId }: { orgs: Org[]; curre
         <span className="truncate text-sm font-medium text-white">
           {switching ? 'Changement...' : currentOrg?.name}
         </span>
-        <Icon className="h-4 w-4 flex-shrink-0 text-brass-300">
+        <Icon className="h-4 w-4 flex-shrink-0 text-slate-400">
           <polyline points="6,9 12,15 18,9" />
         </Icon>
       </button>
@@ -63,7 +63,7 @@ export default function OrgSwitcher({ orgs, currentOrgId }: { orgs: Org[]; curre
               className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm ${
                 org.id === currentOrgId
                   ? 'text-white'
-                  : 'text-brass-200 hover:bg-white/5 hover:text-white'
+                  : 'text-slate-300 hover:bg-white/5 hover:text-white'
               }`}
             >
               <span className="truncate">{org.name}</span>
@@ -78,7 +78,7 @@ export default function OrgSwitcher({ orgs, currentOrgId }: { orgs: Org[]; curre
               setOpen(false);
               setShowCreateModal(true);
             }}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-brass-200 hover:bg-white/5 hover:text-white"
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-300 hover:bg-white/5 hover:text-white"
           >
             + Nouvelle organisation
           </button>
