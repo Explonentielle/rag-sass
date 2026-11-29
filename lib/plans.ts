@@ -134,6 +134,13 @@ export const LEAD_WEBHOOK_ALLOWED_PLANS: OrgPlan[] = ['pme', 'metier'];
 export const WIDGET_BRANDING_PLANS: OrgPlan[] = ['free', 'solo'];
 
 /**
+ * Connecteurs externes (Google Drive pour commencer, docs/roadmap.md item
+ * 80) : disponibles dès le palier Solo. Un connecteur coûteux (WhatsApp)
+ * pourra avoir son propre palier plus tard.
+ */
+export const CONNECTORS_ALLOWED_PLANS: OrgPlan[] = ['solo', 'pme', 'metier'];
+
+/**
  * Overage billing (docs/roadmap.md items 17/36). Messages per block and
  * price per block once a plan's included quota is exceeded in
  * `overage_mode: 'auto_bill'` (see lib/usage.ts checkQuota, lib/stripe.ts

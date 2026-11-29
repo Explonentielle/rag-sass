@@ -18,6 +18,8 @@ export type ChatbotUseCase = 'site_widget' | 'second_cerveau' | 'paperwork_digit
 // rappel (item 73) surveille.
 export type TaskStatus = 'pending' | 'done';
 export type TaskPriority = 'normal' | 'high';
+export type DocumentSourceProvider = 'google_drive';
+export type ConnectionProvider = 'google';
 
 // Format choisi à la création d'un digitaliseur de paperasse (item 24),
 // oriente l'extraction (lib/openai.ts extractDocumentFields). Stocké sur
@@ -228,6 +230,9 @@ export interface Database {
           extracted_fields: ExtractedFieldsJson | null;
           content_hash: string | null;
           last_checked_at: string | null;
+          source_provider: DocumentSourceProvider | null;
+          external_id: string | null;
+          external_modified_at: string | null;
           uploaded_at: string;
           indexed_at: string | null;
         };
@@ -244,6 +249,9 @@ export interface Database {
           extracted_fields?: ExtractedFieldsJson | null;
           content_hash?: string | null;
           last_checked_at?: string | null;
+          source_provider?: DocumentSourceProvider | null;
+          external_id?: string | null;
+          external_modified_at?: string | null;
           uploaded_at?: string;
           indexed_at?: string | null;
         };
@@ -260,6 +268,9 @@ export interface Database {
           extracted_fields?: ExtractedFieldsJson | null;
           content_hash?: string | null;
           last_checked_at?: string | null;
+          source_provider?: DocumentSourceProvider | null;
+          external_id?: string | null;
+          external_modified_at?: string | null;
           uploaded_at?: string;
           indexed_at?: string | null;
         };
@@ -445,6 +456,43 @@ export interface Database {
           reminder_sent_at?: string | null;
           overdue_notified_on?: string | null;
           status?: TaskStatus;
+          created_at?: string;
+        };
+      };
+      connector_interests: {
+        Row: { id: string; organization_id: string; user_id: string | null; connector: string; created_at: string };
+        Insert: { id?: string; organization_id: string; user_id?: string | null; connector: string; created_at?: string };
+        Update: { id?: string; organization_id?: string; user_id?: string | null; connector?: string; created_at?: string };
+      };
+      connections: {
+        Row: {
+          id: string;
+          organization_id: string;
+          provider: ConnectionProvider;
+          account_email: string | null;
+          scopes: string[];
+          refresh_token: string;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          provider: ConnectionProvider;
+          account_email?: string | null;
+          scopes?: string[];
+          refresh_token: string;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          organization_id?: string;
+          provider?: ConnectionProvider;
+          account_email?: string | null;
+          scopes?: string[];
+          refresh_token?: string;
+          created_by?: string | null;
           created_at?: string;
         };
       };

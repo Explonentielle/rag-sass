@@ -5,27 +5,56 @@ import Sidebar from '@/components/Sidebar';
 import { SectionsProvider } from '@/components/PageSections';
 import { Icon, ICONS } from '@/components/icons';
 import { Logo } from '@/components/ui/Logo';
+import { SIDEBAR_COLLAPSED_COOKIE } from '@/lib/sidebarPrefs';
 
-// Owns the mobile sidebar-drawer state — app/dashboard/layout.tsx is a
-// Server Component (awaits Supabase calls for org/user data) and can't hold
-// useState itself, so that state lives here instead, one level down.
+// Owns the mobile sidebar-drawer state and the desktop collapsed rail —
+// app/dashboard/layout.tsx is a Server Component (awaits Supabase calls for
+// org/user data) and can't hold useState itself, so that state lives here
+// instead, one level down. The collapsed preference is a cookie (read by the
+// layout) rather than localStorage, so the first render already has the
+// right width instead of jumping after hydration.
 export default function DashboardShell({
   orgs,
   currentOrgId,
   userEmail,
+  initialCollapsed,
+  overdueTasks,
+  recentCorpus,
   children,
 }: {
   orgs: { id: string; name: string }[];
   currentOrgId: string;
   userEmail: string | undefined;
+  initialCollapsed: boolean;
+  overdueTasks: number;
+  recentCorpus: { id: string; name: string }[];
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(initialCollapsed);
+
+  function toggleCollapsed() {
+    setCollapsed((current) => {
+      const next = !current;
+      document.cookie = `${SIDEBAR_COLLAPSED_COOKIE}=${next ? '1' : '0'}; path=/; max-age=31536000; samesite=lax`;
+      return next;
+    });
+  }
 
   return (
     <SectionsProvider>
       <div className="flex min-h-screen bg-slate-50">
-        <Sidebar orgs={orgs} currentOrgId={currentOrgId} userEmail={userEmail} open={open} onClose={() => setOpen(false)} />
+        <Sidebar
+          orgs={orgs}
+          currentOrgId={currentOrgId}
+          userEmail={userEmail}
+          open={open}
+          onClose={() => setOpen(false)}
+          collapsed={collapsed}
+          onToggleCollapsed={toggleCollapsed}
+          overdueTasks={overdueTasks}
+          recentCorpus={recentCorpus}
+        />
         {open && (
           <div
             className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"

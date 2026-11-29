@@ -4009,3 +4009,51 @@ le même jour (refonte visuelle de la landing, et plan de la barre
 latérale). Pour la suite : **77 = refonte de la landing**, **79 = barre
 latérale** (section « 77. Barre latérale… » ci-dessus), **80 =
 connecteurs** (section « 78. Connecteurs » ci-dessus) ; 78 reste libre.
+
+---
+
+### Suite du 2026-11-29 : landing, barre latérale (79), connecteurs (80)
+
+**Décisions de l'utilisateur** : structure du menu validée telle que
+proposée (travail en haut ; Paramètres, Aide et compte en bas), corpus
+récents sous « Corpus », bouton de réduction en haut, pastille des tâches
+en retard ; connecteurs : Google Drive d'abord, puis Agenda, intérêt
+enregistré en base avec email récapitulatif, connecteurs dès le palier
+Solo ; positionnement de la landing : un assistant de travail
+multifonction pour les professionnels (documents, réunions, tâches).
+
+**Landing (phase 3 de l'item 76), faite** : textes réécrits dans le design
+de l'item 77 (hero, étapes, trois usages, fonctionnalités, « en
+préparation », FAQ, témoignages corrigés, bouton du palier Métier vers
+WhatsApp, métadonnées de la page). Reste à trancher : prix du dépassement
+(2 € sur la landing, 5 € dans `lib/plans.ts`), et la validation de la
+citation de Willy.
+
+**Barre latérale (79), faite** : `components/Sidebar.tsx` réécrit (groupes
+Bibliothèque, Paramètres et Aide repliables avec état mémorisé, corpus
+récents ou onglets du corpus ouvert, pastille des tâches en retard,
+« Bientôt » sur Connecteurs et Documents générés, menu du compte en bas,
+rail d'icônes mémorisé par cookie). « Revoir la visite guidée » ouvre la
+visite sur la page Documentation (`?visite=1`).
+
+**Connecteurs (80), étape 1 et Google Drive, faits (migration `0037`)** :
+- Page `/dashboard/connecteurs` : catalogue (`lib/connectors.ts`), état de
+  chaque connecteur, « Je suis intéressé » enregistré dans
+  `connector_interests` avec email récapitulatif à `PRODUCT_OWNER_EMAIL`.
+- Google : connexion OAuth sans dépendance (`lib/googleOAuth.ts`, routes
+  `app/api/connectors/google/*`), réservée aux owners/admins, jeton de
+  renouvellement chiffré et illisible côté navigateur (droits de colonne
+  dans la migration).
+- Choix du droit `drive.file` avec le sélecteur Google (Picker) plutôt que
+  la lecture de tout le Drive : droit non sensible, donc pas d'audit de
+  sécurité payant. Conséquence : on importe des fichiers choisis, pas un
+  dossier entier synchronisé.
+- Import dans l'onglet Connaissances (`components/DriveImportButton.tsx`,
+  `app/api/chatbots/[id]/drive-import/route.ts`) : Docs, Sheets et Slides
+  exportés, autres formats téléchargés, 20 fichiers et 25 Mo par fichier
+  au maximum.
+- Mise à jour quotidienne (`lib/driveRefresh.ts`, dans le cron
+  d'actualisation existant) : fichier modifié relu et ré-indexé, fichier
+  supprimé signalé sur le document.
+- Guide de configuration Google Cloud : `docs/deployment.md` §8.
+- Pas testé en conditions réelles : nécessite le projet Google Cloud.

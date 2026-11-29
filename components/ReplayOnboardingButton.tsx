@@ -7,11 +7,14 @@ import OnboardingTour, { type OnboardingChatbot } from '@/components/OnboardingT
 export default function ReplayOnboardingButton({
   organizationId,
   existingChatbots,
+  autoOpen = false,
 }: {
   organizationId: string;
   existingChatbots: OnboardingChatbot[];
+  /** Ouvre la visite dès l'affichage (lien « Revoir la visite guidée » de la barre latérale). */
+  autoOpen?: boolean;
 }) {
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState(autoOpen);
 
   return (
     <>

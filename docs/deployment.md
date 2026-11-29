@@ -129,6 +129,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 34 | `0034_tasks.sql` | Erreur `policy "tasks_select" already exists` → déjà appliquée |
 | 35 | `0035_tasks_v2.sql` | Sans effet si déjà appliquée (`if not exists`, `drop ... if exists` avant recréation) |
 | 36 | `0036_corpus_capabilities.sql` | Sans effet si déjà appliquée (colonne créée une seule fois, `add column if not exists`) |
+| 37 | `0037_connectors.sql` | Sans effet si déjà appliquée (`if not exists`, `drop ... if exists` avant recréation) |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au
@@ -298,6 +299,10 @@ reçoit la ligne attendue, avant d'envisager un abonnement live.
 | `CRON_SECRET` | Project Settings → Cron Jobs sur Vercel en génère un automatiquement à l'activation, ou en définir un toi-même (`openssl rand -base64 24`). **Fortement recommandé en prod** — sans ça, `/api/cron/purge-conversations` n'a aucune authentification (voir item 48 du roadmap) |
 | `RESEND_API_KEY` | Clé API Resend (platform resend.com → API Keys) — pour l'outil email agentique (`lib/email.ts`), distinct du SMTP Supabase de l'étape 3 ci-dessus mais même compte/domaine Resend |
 | `RESEND_FROM_EMAIL` | Une adresse du domaine vérifié sur Resend (ex. `notifications@corpus-ai.fr`) — sans domaine vérifié, reste à `onboarding@resend.dev` (fonctionne mais moins pro, limites d'envoi) |
+| `PRODUCT_OWNER_EMAIL` | Optionnel : ton adresse, qui reçoit un récapitulatif à chaque « Je suis intéressé » sur la page Connecteurs |
+| `APP_URL` | Optionnel : adresse publique de l'app (ex. `https://rag-sass-seven.vercel.app`), utilisée pour l'adresse de retour Google. Sans elle, l'adresse de la requête est utilisée |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Connecteur Google Drive, voir §8 |
+| `NEXT_PUBLIC_GOOGLE_API_KEY` / `NEXT_PUBLIC_GOOGLE_APP_ID` | Sélecteur de fichiers Google, voir §8 |
 | `NEXT_PUBLIC_SUPPORT_CHATBOT_ID` | Optionnel — voir `docs/integration.md` |
 | `STRIPE_SECRET_KEY` | Optionnel (étape 4) — Stripe Dashboard → Developers → API keys |
 | `STRIPE_WEBHOOK_SECRET` | Optionnel (étape 4) — généré à la création du webhook |
@@ -336,3 +341,67 @@ Voir `docs/rgpd-conformite.md` — mention à afficher aux visiteurs du
 widget + gabarit de DPA à faire signer. Pas strictement bloquant pour
 *toi* qui testes en interne, mais requis dès qu'un vrai visiteur externe
 discute avec le bot (RGPD).
+
+---
+
+## 8. Google Cloud — connecteur Google Drive (docs/roadmap.md item 80)
+
+Sans ces réglages, la carte Google Drive de la page Connecteurs affiche
+« Activation en cours » et rien d'autre ne change.
+
+**Droit demandé : `drive.file`.** L'application ne voit que les fichiers que
+l'utilisateur choisit lui-même dans le sélecteur Google, jamais le reste de
+son Drive. C'est un droit « non sensible » : pas d'audit de sécurité, et
+l'application peut passer en production sans la vérification longue
+qu'exigent les droits sensibles (Agenda) ou restreints (lecture complète du
+Drive, Gmail).
+
+1. **Créer le projet** : https://console.cloud.google.com, avec ton compte
+   Google, « Nouveau projet » (ex. `corpus-ai`). Noter le **numéro du
+   projet** (tableau de bord du projet) : c'est `NEXT_PUBLIC_GOOGLE_APP_ID`.
+2. **Activer les API** : « API et services » → « Bibliothèque » → activer
+   **Google Drive API** et **Google Picker API**.
+3. **Écran de consentement** : « API et services » → « Écran de
+   consentement OAuth » (« Google Auth Platform ») :
+   - type d'utilisateur **Externe** ;
+   - nom de l'application, email d'assistance, logo facultatif (un logo
+     déclenche une vérification de la marque, à éviter pour commencer) ;
+   - **domaines autorisés** : le domaine de l'app (`vercel.app` ne peut pas
+     être déclaré : tant que le vrai domaine n'est pas pris, rester en mode
+     test) ;
+   - liens vers la page d'accueil et la politique de confidentialité
+     (`/legal/confidentialite`) ;
+   - **accès (scopes)** : `openid`, `.../auth/userinfo.email`,
+     `.../auth/drive.file`.
+4. **Mode test ou production** :
+   - **Test** (tout de suite) : ajouter à la main les comptes Google
+     autorisés (« Utilisateurs test », 100 au maximum). Limite : Google
+     expire l'autorisation au bout de 7 jours, il faut alors reconnecter le
+     compte depuis la page Connecteurs.
+   - **Production** (une fois le vrai domaine pris et déclaré) : « Publier
+     l'application ». Avec seulement `drive.file`, pas de vérification
+     longue ni d'expiration à 7 jours.
+5. **Identifiants OAuth** : « Identifiants » → « Créer des identifiants »
+   → « ID client OAuth » → type **Application Web** :
+   - origines JavaScript autorisées : l'adresse de l'app
+     (`https://rag-sass-seven.vercel.app`, puis le vrai domaine) ;
+   - URI de redirection autorisés :
+     `https://<adresse de l'app>/api/connectors/google/callback` (une
+     ligne par adresse, y compris `http://localhost:3001/...` pour tester en
+     local) ;
+   - récupérer l'ID client et le code secret : `GOOGLE_CLIENT_ID`,
+     `GOOGLE_CLIENT_SECRET`.
+6. **Clé d'API** pour le sélecteur : « Identifiants » → « Créer des
+   identifiants » → « Clé API », puis la restreindre :
+   - restriction d'application : **Sites web**, avec l'adresse de l'app ;
+   - restriction d'API : **Google Picker API** uniquement ;
+   - c'est `NEXT_PUBLIC_GOOGLE_API_KEY` (visible dans le navigateur par
+     nature : c'est la restriction qui la protège).
+7. **Vercel** : ajouter les quatre variables, plus `APP_URL`, puis
+   redéployer (les variables `NEXT_PUBLIC_` sont figées au build).
+8. **Vérifier** : page Connecteurs → « Connecter un compte Google » →
+   onglet Connaissances d'un corpus → « Importer depuis Google Drive ».
+
+**RGPD** : Google devient un sous-traitant pour les organisations qui
+connectent un compte. Ajouter le connecteur au registre et à la politique de
+confidentialité avant de l'ouvrir à des clients (docs/rgpd-conformite.md).

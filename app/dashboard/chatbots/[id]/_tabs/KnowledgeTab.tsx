@@ -10,7 +10,8 @@ import DeleteDocumentButton from '@/components/DeleteDocumentButton';
 import ViewChunksButton from '@/components/ViewChunksButton';
 import RefreshDocumentButton from '@/components/RefreshDocumentButton';
 import { logQueryError } from '@/lib/supabaseResult';
-import { AI_INDEXING_ALLOWED_PLANS, AUDIO_TRANSCRIPTION_ALLOWED_PLANS } from '@/lib/plans';
+import { AI_INDEXING_ALLOWED_PLANS, AUDIO_TRANSCRIPTION_ALLOWED_PLANS, CONNECTORS_ALLOWED_PLANS } from '@/lib/plans';
+import DriveImportButton from '@/components/DriveImportButton';
 import { TabSection, type TabProps } from './shared';
 
 function formatCheckedAt(iso: string): string {
@@ -25,11 +26,22 @@ function formatCheckedAt(iso: string): string {
 
 export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
   const supabase = createClient();
-  const { data, error } = await supabase
-    .from('documents')
-    .select('id, filename, file_type, status, error_message, chunk_count, last_checked_at, uploaded_at')
-    .eq('chatbot_id', chatbot.id)
-    .order('uploaded_at', { ascending: false });
+  const connectorsAllowed = !!plan && CONNECTORS_ALLOWED_PLANS.includes(plan);
+  const [{ data, error }, connectionResult] = await Promise.all([
+    supabase
+      .from('documents')
+      .select('id, filename, file_type, status, error_message, chunk_count, last_checked_at, uploaded_at, source_provider')
+      .eq('chatbot_id', chatbot.id)
+      .order('uploaded_at', { ascending: false }),
+    connectorsAllowed
+      ? supabase
+          .from('connections')
+          .select('id')
+          .eq('organization_id', chatbot.organization_id)
+          .eq('provider', 'google')
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
   const documents = logQueryError('corpus_knowledge.documents_failed', { chatbotId: chatbot.id }, data, error) ?? [];
 
   return (
@@ -50,6 +62,11 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
               />
             )}
           </div>
+          {connectorsAllowed && (
+            <div className="border-t border-slate-100 pt-4">
+              <DriveImportButton chatbotId={chatbot.id} connected={!!connectionResult.data} />
+            </div>
+          )}
         </Card>
         {!chatbot.use_documents && (
           <p className="text-sm text-amber-700">
@@ -70,6 +87,7 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
                 )}
                 {doc.status === 'indexed' && (
                   <p className="mt-0.5 text-xs text-slate-400">
+                    {doc.source_provider === 'google_drive' ? 'Google Drive · ' : ''}
                     {doc.chunk_count} segments indexés
                     {doc.file_type === 'url' && doc.last_checked_at
                       ? ` · page vérifiée le ${formatCheckedAt(doc.last_checked_at)}`

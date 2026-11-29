@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/Card';
 import { Icon, IconBadge, ICONS } from '@/components/icons';
 import ReplayOnboardingButton from '@/components/ReplayOnboardingButton';
 
-export default async function DocsPage() {
+export default async function DocsPage({ searchParams }: { searchParams: { visite?: string } }) {
   const org = await getCurrentOrg();
 
   // Pour le replay du tuto (docs/roadmap.md item 54) : seuls les chatbots
@@ -35,7 +35,11 @@ export default async function DocsPage() {
             question sur comment brancher ou déployer un chatbot.
           </p>
         </div>
-        {org && <ReplayOnboardingButton organizationId={org.id} existingChatbots={existingChatbots} />}
+        {org && <ReplayOnboardingButton
+            organizationId={org.id}
+            existingChatbots={existingChatbots}
+            autoOpen={searchParams.visite === '1'}
+          />}
       </div>
 
       <section className="space-y-3">
