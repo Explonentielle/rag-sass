@@ -67,7 +67,7 @@ export default async function PlanPage({ searchParams }: { searchParams: { check
       <div className="max-w-2xl">
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Abonnement</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Chaque palier inclut un nombre de crédits par mois. 1 crédit correspond à une question courante ; les
+          Chaque palier inclut un nombre de crédits par mois. 1 crédit couvre environ 2,5 questions courantes ; les
           questions sur de longs documents et l&apos;analyse de documents en consomment davantage. Prix HT, le
           changement de palier s&apos;applique immédiatement.
         </p>

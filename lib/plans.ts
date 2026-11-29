@@ -10,10 +10,10 @@ import type { OrgPlan, OrgOverageMode } from '@/types/database';
  * breaks the build. See docs/roadmap.md item 17.
  */
 
-// Quotas mensuels en crédits (docs/roadmap.md item 81). 1 crédit ≈ une
-// question courante : lib/credits.ts convertit les tokens réellement
+// Quotas mensuels en crédits (docs/roadmap.md item 81). 1 crédit ≈ 2,5
+// questions courantes : lib/credits.ts convertit les tokens réellement
 // consommés en crédits. Une question longue (gros documents, long
-// historique) en coûte plusieurs ; l'analyse ou l'indexation d'un document
+// historique) en coûte davantage ; l'analyse ou l'indexation d'un document
 // aussi. Grille décidée le 2026-11-29 (étude « Business plan, modèle
 // économique et paliers d'hébergement »).
 export const PLAN_LIMITS: Record<OrgPlan, number | null> = {

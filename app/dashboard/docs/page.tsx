@@ -335,7 +335,7 @@ function isValid(secret, timestamp, rawBody, header) {
             </p>
           </Section>
 
-          <Section id="credits" title="Crédits et paliers" intro="Chaque palier inclut des crédits par mois. 1 crédit correspond à une question courante ; les questions sur de longs documents, l’analyse, l’indexation assistée et la rédaction de documents en consomment davantage.">
+          <Section id="credits" title="Crédits et paliers" intro="Chaque palier inclut des crédits par mois. 1 crédit couvre environ 2,5 questions courantes ; les questions sur de longs documents, l’analyse, l’indexation assistée et la rédaction de documents en consomment davantage.">
             <Card className="overflow-x-auto">
               <table className="w-full min-w-[34rem] text-left text-sm">
                 <thead className="border-b border-slate-100 text-xs uppercase tracking-wider text-slate-500">

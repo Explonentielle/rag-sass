@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { PLAN_LABELS, PLAN_LIMITS, PLAN_TRANSCRIPTION_MINUTES } from '@/lib/plans';
-import { usagePercent } from '@/lib/credits';
+import { formatCredits, usagePercent } from '@/lib/credits';
 import type { OrgOverageMode, OrgPlan } from '@/types/database';
 
 function Bar({ percent, over }: { percent: number; over: boolean }) {
@@ -59,7 +59,7 @@ export default function UsageGauge({
       </div>
 
       <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900">
-        {credits.toLocaleString('fr-FR')}
+        {formatCredits(credits)}
         {limit !== null && (
           <span className="text-base font-normal text-slate-400"> / {limit.toLocaleString('fr-FR')}</span>
         )}
@@ -68,7 +68,7 @@ export default function UsageGauge({
 
       {!compact && (
         <p className="mt-2 text-xs text-slate-500">
-          1 crédit correspond à une question courante. Les questions sur de longs documents, l&apos;analyse et
+          1 crédit couvre environ 2,5 questions courantes. Les questions sur de longs documents, l&apos;analyse et
           l&apos;indexation assistée de documents en consomment davantage.
         </p>
       )}

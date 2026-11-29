@@ -4181,3 +4181,19 @@ couverture, surcharges). Migration `0040_digitizer_planning_format.sql`.
   migration `0041`), automatismes (mémoire, email) présentés en
   interrupteurs ; composant `components/Toggle.tsx` repris pour les tâches et
   les créneaux proposés.
+
+**Révision du 2026-11-29 (item 81)** : 1 crédit couvre désormais environ 2,5
+questions courantes (`CREDIT_WEIGHTED_TOKENS` 40 000, minimum 0,1 crédit par
+question), crédits au centième (migration `0042_fractional_credits.sql`).
+Les quotas des paliers ne changent pas et couvrent donc ~2,5 fois plus de
+questions ; textes (landing, Abonnement, CGU, FAQ, jauge, documentation) mis
+à jour. Les tests de `lib/credits.test.ts` vérifient l'ancienne valeur et
+attendent l'accord de l'utilisateur pour être mis à jour.
+
+**Accueil refait (2026-11-29)** : indicateurs utiles (corpus, documents
+indexés, documents générés, tâches à faire et retards, crédits), tâches de
+la semaine (en retard, aujourd'hui, cette semaine), jauge, comptes
+connectés, corpus et documents générés récents ; les compteurs « en
+traitement » et « erreurs » disparaissent au profit d'une alerte seulement
+quand un document est en erreur. Documentation transformée en guide
+utilisateur complet ; visite guidée mise à jour (7 étapes).

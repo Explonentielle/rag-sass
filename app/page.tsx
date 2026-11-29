@@ -424,7 +424,7 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
           <span className={styles.sectionLabel}>Tarifs</span>
           <h2>Des crédits inclus chaque mois, sans surprise</h2>
           <p className={styles.dek}>
-            1 crédit correspond à une question courante. Les questions sur de longs documents et
+            1 crédit couvre environ 2,5 questions courantes. Les questions sur de longs documents et
             l&apos;analyse de documents en consomment davantage. Prix HT, sans engagement.
           </p>
         </div>
@@ -550,7 +550,7 @@ function Faq() {
     { q: 'Puis-je annuler à tout moment ?', a: 'Oui, sans engagement ni préavis.' },
     {
       q: 'Comment fonctionnent les crédits ?',
-      a: "Chaque palier inclut des crédits par mois : 30 en Gratuit, 400 en Solo, 1 000 en Pro, 3 000 en PME. Une question courante coûte 1 crédit ; une question sur de longs documents, l'analyse ou l'indexation d'un document en coûtent davantage. Une jauge et des alertes à 80 % et 100 % vous préviennent. Au-delà, vous choisissez entre l'arrêt jusqu'au mois suivant et 2 € HT les 100 crédits supplémentaires.",
+      a: "Chaque palier inclut des crédits par mois : 30 en Gratuit, 400 en Solo, 1 000 en Pro, 3 000 en PME. 1 crédit couvre environ 2,5 questions courantes ; une question sur de longs documents, l'analyse ou l'indexation d'un document en coûtent davantage. Une jauge et des alertes à 80 % et 100 % vous préviennent. Au-delà, vous choisissez entre l'arrêt jusqu'au mois suivant et 2 € HT les 100 crédits supplémentaires.",
     },
     {
       q: 'Puis-je modifier un assistant après sa création ?',

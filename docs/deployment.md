@@ -134,6 +134,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 39 | `0039_generated_documents_and_connectors.sql` | Sans effet si déjà appliquée (`if not exists`, `drop ... if exists` avant recréation) |
 | 40 | `0040_digitizer_planning_format.sql` | Sans effet si déjà appliquée (`drop constraint if exists` avant recréation) |
 | 41 | `0041_document_generation_toggle.sql` | Sans effet si déjà appliquée (`add column if not exists`) |
+| 42 | `0042_fractional_credits.sql` | Sans effet si déjà appliquée (conversion de type idempotente, fonction recréée) |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au

@@ -144,7 +144,7 @@ function CGU() {
           </tbody>
         </table>
         <p>
-          Un crédit correspond à une question courante posée à un assistant. Une question
+          Un crédit couvre environ deux à trois questions courantes posées à un assistant. Une question
           s'appuyant sur de longs documents, l'analyse ou l'indexation assistée d'un document
           consomment un nombre de crédits proportionnel au volume de texte traité. La
           consommation est visible à tout moment dans l'espace du Client. Au-delà du quota
