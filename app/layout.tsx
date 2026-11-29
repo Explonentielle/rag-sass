@@ -32,9 +32,9 @@ const label = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Corpus.ai : vos documents travaillent, pas vous',
+  title: 'Corpus.ai : votre assistant de travail, nourri de vos documents',
   description:
-    "Corpus.ai analyse vos contrats, factures et devis, qualifie vos leads avant le premier appel, et répond à vos questions depuis vos documents internes. Trois outils, un seul corpus de documents.",
+    "Corpus.ai réunit vos documents, vos réunions et vos tâches dans un assistant qui répond à vos clients, retrouve vos informations internes et relève les données de vos factures et contrats. Réponses sourcées.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

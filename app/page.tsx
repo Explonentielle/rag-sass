@@ -108,8 +108,8 @@ function Nav({ isLoggedIn }: { isLoggedIn: boolean }) {
         <div className={styles.navRight}>
           <nav className={styles.navLinks}>
             <a href="#comment-ca-marche">Comment ça marche</a>
-            <a href="#fonctionnalites">Fonctionnalités</a>
-            <a href="#catalogue">Catalogue</a>
+            <a href="#fonctionnalites">Usages</a>
+            <a href="#catalogue">Fonctionnalités</a>
             <a href="#tarifs">Tarifs</a>
           </nav>
           <div className={styles.navActions}>
@@ -141,24 +141,25 @@ function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
         <div className={styles.heroCopy}>
           <span className={styles.badge}>
             <CheckIcon />
-            Pilote gratuit et sans engagement
+            Pilote gratuit, sans engagement
           </span>
           <h1 className={styles.heroTitle}>
-            Vos documents travaillent,
+            Votre assistant de travail,
             <br />
-            <span className={styles.accent}>pas vous</span>
+            <span className={styles.accent}>nourri de vos documents</span>
           </h1>
           <p className={styles.heroLede}>
-            Corpus.ai analyse vos contrats, factures et devis, qualifie vos leads avant même le
-            premier appel, et répond à vos questions depuis vos documents internes. Trois outils,
-            un seul corpus de documents.
+            Corpus.ai réunit vos documents, vos réunions et vos tâches dans un assistant qui répond,
+            analyse et vous rappelle l&apos;essentiel. Il renseigne vos clients sur votre site, retrouve
+            une information interne en quelques secondes et relève les données de vos factures et
+            contrats. Chaque réponse cite sa source.
           </p>
           <div className={styles.heroCtas}>
             <Link
               href={isLoggedIn ? '/dashboard' : '/signup'}
               className={`${styles.btn} ${styles.btnPrimary}`}
             >
-              {isLoggedIn ? 'Aller au dashboard' : 'Commencer gratuitement'}
+              {isLoggedIn ? 'Aller au dashboard' : 'Créer mon assistant'}
               <ArrowIcon />
             </Link>
             <a href="#comment-ca-marche" className={`${styles.btn} ${styles.btnGhost}`}>
@@ -172,7 +173,7 @@ function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
             <div className={styles.chatHead}>
               <span className={styles.chatFile}>
                 <DocIcon />
-                Dossier · contrat-dupont.pdf
+                Contrats · contrat-prestation-2026.pdf
               </span>
               <span className={styles.chatBadge}>
                 <CheckIcon />
@@ -180,11 +181,11 @@ function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
               </span>
             </div>
             <div className={styles.heroChatBubbleUser}>
-              Quelle est la durée de préavis sur le contrat Dupont ?
+              Quel est le préavis pour résilier notre contrat de prestation ?
             </div>
             <div className={styles.heroChatBubbleBot}>
-              <span>3 mois, résiliable à la date anniversaire du contrat.</span>
-              <span className={styles.heroChatCite}>contrat-dupont.pdf · clause 4.2</span>
+              <span>3 mois avant la date anniversaire, par lettre recommandée.</span>
+              <span className={styles.heroChatCite}>contrat-prestation-2026.pdf · article 4.2</span>
             </div>
           </div>
         </div>
@@ -195,9 +196,9 @@ function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
 
 function TrustBar() {
   const items = [
-    { stat: '100%', title: 'Données isolées', body: 'Chaque organisation est cloisonnée au niveau base de données.' },
-    { stat: '< 5 min', title: 'Indexation rapide', body: "De l'upload au chatbot prêt à répondre." },
-    { stat: 'Chaque réponse', title: 'Sourcée', body: 'Toujours un lien vers le document utilisé.' },
+    { stat: 'Chaque réponse', title: 'Sourcée', body: 'Un renvoi vers le passage exact du document utilisé.' },
+    { stat: '100 %', title: 'Données cloisonnées', body: "Vos documents ne servent qu'à vous, jamais à entraîner un modèle." },
+    { stat: '< 5 min', title: 'Prêt à l’emploi', body: 'Déposez vos fichiers : la mise en route est automatique.' },
   ];
   return (
     <section className={styles.trust}>
@@ -220,18 +221,18 @@ function HowItWorks() {
   const steps = [
     {
       k: '01',
-      title: 'Avec documents, ou sans',
-      body: "Uploadez vos fichiers (PDF, Word, texte, CSV, Excel), ou décrivez simplement votre métier si vous n'avez rien à uploader.",
+      title: 'Choisissez un usage',
+      body: 'Un chatbot pour votre site, un assistant pour votre équipe ou un analyseur de documents. Tout reste ajustable ensuite.',
     },
     {
       k: '02',
-      title: 'Indexation automatique',
-      body: 'Vos documents sont découpés, vectorisés et indexés en quelques minutes, sans configuration de votre côté.',
+      title: 'Ajoutez vos contenus',
+      body: "Fichiers, documents scannés, pages de votre site, réunions enregistrées. Rien à préparer : l'assistant s'en charge en quelques minutes.",
     },
     {
       k: '03',
-      title: 'Vos documents travaillent pour vous',
-      body: 'Réponses sourcées à vos questions, factures et contrats extraits automatiquement, leads qualifiés et routés : en interne ou via le widget public sur votre site.',
+      title: 'Laissez-le travailler',
+      body: 'Il répond à vos clients, retrouve vos informations, relève les données de vos pièces et transforme vos réunions en tâches avec rappel.',
     },
   ];
   return (
@@ -239,7 +240,7 @@ function HowItWorks() {
       <div className={styles.wrap}>
         <div className={`${styles.sectionHead} ${styles.sectionHeadCenter}`}>
           <span className={styles.sectionLabel}>Comment ça marche</span>
-          <h2>De vos documents à un assistant fiable, en 3 étapes</h2>
+          <h2>Un assistant opérationnel en trois étapes</h2>
         </div>
         <div className={styles.steps}>
           {steps.map((s) => (
@@ -260,27 +261,30 @@ function HowItWorks() {
 function Features() {
   const groups = [
     {
-      title: 'Analyseur de documents',
-      Icon: DocIcon,
-      points: [
-        'Factures, devis, contrats, bons de commande, bons de livraison, notes de frais, fiches de paie : les champs clés sont extraits et listés automatiquement, au fil de vos uploads, exportables en CSV.',
-        "Posez vos questions en langage naturel directement sur vos documents, réponses sourcées. Sur un contrat : clauses résumées en plus (durée, résiliation, pénalités).",
-      ],
-    },
-    {
-      title: 'Leads qualifiés, pas juste des conversations',
+      title: 'Sur votre site',
       Icon: LeadIcon,
       points: [
-        'Le chatbot pose les bonnes questions à vos visiteurs, note le lead et prévient votre équipe automatiquement.',
-        "Lead chaud : partage direct d'un lien de rendez-vous, ou notification vers votre CRM par webhook.",
+        'Répond à vos visiteurs à toute heure, à partir de vos documents et de vos pages.',
+        'Repère les prospects sérieux, leur pose les bonnes questions et vous les transmet par email ou vers votre CRM.',
+        'Statistiques et questions restées sans réponse, pour savoir quoi compléter.',
       ],
     },
     {
-      title: 'Réponses fiables, toujours sourcées',
+      title: 'Pour votre équipe',
       Icon: ShieldIcon,
       points: [
-        'Chaque réponse cite les documents utilisés, vérifiable en un clic.',
-        "Si l'information ne figure pas dans vos documents, l'assistant le signale au lieu de deviner.",
+        'Procédures, notes et réunions enregistrées, interrogeables en langage naturel.',
+        'Les décisions prises en réunion deviennent des tâches, avec un rappel par email à l’échéance.',
+        "Réservé à votre organisation : rien n'est accessible depuis l'extérieur.",
+      ],
+    },
+    {
+      title: 'Pour vos documents administratifs',
+      Icon: DocIcon,
+      points: [
+        'Factures, devis, bons de commande, notes de frais, contrats : les informations clés relevées à chaque ajout.',
+        "Un export CSV prêt pour votre tableur ou votre comptabilité.",
+        'Des questions sur l’ensemble des pièces : totaux, échéances, écarts.',
       ],
     },
   ];
@@ -288,9 +292,11 @@ function Features() {
     <section id="fonctionnalites" className={styles.features}>
       <div className={styles.wrap}>
         <div className={styles.featuresHead}>
-          <span className={styles.sectionLabel}>Ce que nous proposons</span>
-          <h2>Plus qu&apos;un chatbot</h2>
-          <p>Un assistant qui analyse vos documents et qualifie vos leads, pas juste vos questions.</p>
+          <span className={styles.sectionLabel}>Un seul outil</span>
+          <h2>Trois usages, un même assistant</h2>
+          <p>
+            Créez autant d&apos;assistants que d&apos;usages, chacun avec ses documents et ses réglages.
+          </p>
         </div>
         <div className={styles.featureGrid}>
           {groups.map((g) => (
@@ -312,9 +318,14 @@ function Features() {
             <strong>Pas sûr que ce soit adapté à votre activité ?</strong>
             <span>On en discute ensemble avant toute mise en route.</span>
           </p>
-          <Link href="/signup" className={`${styles.btn} ${styles.btnPrimary} ${styles.btnSm}`}>
-            Commencer gratuitement
-          </Link>
+          <a
+            href="https://wa.me/33744847992"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${styles.btn} ${styles.btnPrimary} ${styles.btnSm}`}
+          >
+            En parler avec nous
+          </a>
         </div>
       </div>
     </section>
@@ -333,30 +344,30 @@ function Catalogue() {
   // industrie (santé, immobilier, vente, conformité...) ira sur une page
   // dédiée plus tard, pas ici.
   const available: CatalogueEntry[] = [
-    { title: 'Analyseur de documents', body: 'Factures, devis, contrats, bons de commande ou fiches de paie : les champs clés sont extraits automatiquement au fil de vos uploads, exportables en CSV, et interrogeables en chat.', who: 'PME, comptabilité, administratif' },
-    { title: 'Agent de qualification', body: 'Engage un visiteur, pose les bonnes questions, score et route le contact vers votre équipe ou votre CRM.', who: 'B2B à cycle de vente long' },
-    { title: 'Chatbot documentaire & support client', body: 'Répond aux questions à partir de vos documents (PDF natifs ou scannés, images) ou de vos FAQ et procédures, sources citées à chaque réponse.', who: 'Sites publics, SaaS, équipes support' },
-    { title: 'Transcription de réunions', body: 'Enregistrez une réunion depuis le dashboard, elle est transcrite et indexée automatiquement : posez vos questions dessus ensuite.', who: 'Équipes, assistant interne' },
-    { title: 'Assistant interne / second cerveau', body: 'Déposez vos notes, procédures ou documents internes au fil du temps, retrouvez-les en langage naturel : pour vous seul ou pour toute votre équipe.', who: 'Indépendants, consultants, équipes' },
-    { title: 'Assistant sans documents', body: 'Le savoir tient dans quelques consignes : zéro upload, zéro indexation, en ligne en minutes.', who: 'Indépendants, artisans' },
-    { title: 'Indexation assistée par IA', body: 'Déposez un document brut, sans rien préparer : une IA nettoie et structure le contenu avant indexation.', who: 'Tout document mal formaté' },
+    { title: 'Tous vos formats', body: 'PDF, y compris scannés, images, Word, Excel, CSV, pages web et enregistrements audio : tout devient consultable.', who: 'Tous les assistants' },
+    { title: 'Réunions transcrites', body: 'Enregistrez une réunion depuis le navigateur : elle est transcrite, interrogeable, et ses décisions rejoignent vos tâches.', who: 'Équipes, dirigeants' },
+    { title: 'Tâches et rappels', body: 'Écrivez ou dictez ce que vous avez à faire : échéance, heure et rappel par email sont repérés pour vous.', who: 'Indépendants, équipes' },
+    { title: 'Extraction et export CSV', body: 'Les informations clés de chaque facture, devis ou contrat sont relevées et exportables vers votre tableur.', who: 'Administratif, comptabilité' },
+    { title: 'Qualification des prospects', body: 'Le chatbot de votre site repère les demandes sérieuses et vous les transmet, avec un lien de rendez-vous si besoin.', who: 'Commerce, services' },
+    { title: 'Widget à votre image', body: 'Nom, logo, message d’accueil et questions proposées : votre assistant parle avec votre identité.', who: 'Sites publics' },
+    { title: 'Pages web toujours à jour', body: 'Les pages de votre site ajoutées à un assistant sont relues régulièrement, sans rien refaire.', who: 'Sites publics' },
+    { title: 'Envoi vers votre CRM', body: 'Chaque nouveau prospect part vers votre CRM, Zapier ou Make, avec ses réponses.', who: 'Équipes commerciales' },
   ];
 
   const roadmap: CatalogueEntry[] = [
-    { title: 'Brouillon de réponse email', body: 'Rédige une réponse client à partir de la base de connaissance, à valider avant envoi.', who: 'Support à fort volume' },
-    { title: 'Standard IA téléphone / WhatsApp', body: 'Le même assistant, sur un canal vocal ou messagerie.', who: 'Commerces de proximité' },
-    { title: 'Veille & synthèse', body: 'Surveille un corpus interne ou externe, pousse un résumé périodique des nouveautés.', who: 'Veille concurrentielle, R&D' },
+    { title: 'Connecteurs Google', body: 'Un dossier Drive synchronisé avec votre assistant, puis vos disponibilités Google Agenda pour la prise de rendez-vous.', who: 'Tous les assistants' },
+    { title: 'Documents générés', body: "Demandez un compte rendu, un courrier ou une synthèse : l'assistant le rédige, le range et l'envoie par email.", who: 'Indépendants, équipes' },
+    { title: 'WhatsApp', body: 'Le même assistant, joignable sur la messagerie de vos clients.', who: 'Commerces de proximité' },
   ];
 
   return (
     <section id="catalogue" className={styles.catalogue}>
       <div className={styles.wrap}>
         <div className={`${styles.sectionHead} ${styles.sectionHeadCenter}`}>
-          <span className={styles.sectionLabel}>Catalogue</span>
-          <h2>Ce que Corpus.ai peut faire pour votre activité</h2>
+          <span className={styles.sectionLabel}>Fonctionnalités</span>
+          <h2>Tout ce que votre assistant sait faire</h2>
           <p className={styles.dek}>
-            De l&apos;analyse de documents automatisée au second cerveau personnel, certains cas
-            d&apos;usage tournent déjà, d&apos;autres sont notre feuille de route.
+            Disponible dès aujourd&apos;hui, et ce qui arrive ensuite.
           </p>
         </div>
 
@@ -375,7 +386,7 @@ function Catalogue() {
         </div>
 
         <div className={styles.catGroup}>
-          <div className={styles.catGroupHead}>Feuille de route</div>
+          <div className={styles.catGroupHead}>En préparation</div>
           <div className={`${styles.catGrid} ${styles.catGridRoadmap}`}>
             {roadmap.map((c) => (
               <div key={c.title} className={`${styles.catCard} ${styles.catCardRoadmap}`}>
@@ -469,12 +480,23 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
                   <li key={f}>{f}</li>
                 ))}
               </ul>
-              <Link
-                href={isLoggedIn ? '/dashboard' : '/signup'}
-                className={`${styles.btn} ${styles.priceCta} ${plan.featured ? styles.btnLight : styles.btnGhost}`}
-              >
-                {plan.cta}
-              </Link>
+              {plan.name === 'Métier' ? (
+                <a
+                  href="https://wa.me/33744847992"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${styles.btn} ${styles.priceCta} ${styles.btnGhost}`}
+                >
+                  {plan.cta}
+                </a>
+              ) : (
+                <Link
+                  href={isLoggedIn ? '/dashboard' : '/signup'}
+                  className={`${styles.btn} ${styles.priceCta} ${plan.featured ? styles.btnLight : styles.btnGhost}`}
+                >
+                  {plan.cta}
+                </Link>
+              )}
             </div>
           ))}
         </div>
@@ -503,13 +525,13 @@ function Testimonials() {
     },
     {
       quote:
-        "Nos Patiens obtiennent des réponses précises à toute heure, tirées directement de nos documentation. Nous avons nettement réduit le temps passé sur les questions répétitives.",
-      name: 'Gros Véronique',
+        "Nos patients obtiennent des réponses précises à toute heure, tirées directement de notre documentation. Nous avons nettement réduit le temps passé sur les questions répétitives.",
+      name: 'Véronique Gros',
       role: 'Fondatrice du pôle podologie, Maison de santé Carnot',
     },
     {
       quote:
-        "Installé en deux heures le chatbot cite les passages de nos contrats et rassure nos prospects avant même le premier appel.",
+        "Installé en deux heures, le chatbot cite les passages de nos contrats et rassure nos prospects avant même le premier appel.",
       name: 'Laurent Martin',
       role: 'Responsable commercial chez Speedmedia Services',
     },
@@ -544,15 +566,19 @@ function Faq() {
   const items = [
     {
       q: 'Mes documents servent-ils à entraîner un modèle ?',
-      a: "Non. Vos documents ne sont utilisés que pour générer les réponses de votre propre chatbot, jamais pour entraîner un modèle ni partagés avec d'autres organisations.",
+      a: "Non. Vos documents servent uniquement à répondre à vos propres questions et à celles de vos clients. Ils ne servent jamais à entraîner un modèle et ne sont jamais partagés.",
     },
     {
       q: 'Mes données sont-elles isolées des autres clients ?',
-      a: "Oui. Chaque organisation est strictement isolée au niveau de la base de données (Row Level Security) : aucune organisation ne peut accéder aux données d'une autre.",
+      a: "Oui. Chaque entreprise dispose d'un espace cloisonné : aucune autre ne peut voir vos documents, vos tâches ni vos conversations.",
     },
     {
       q: 'Quels formats de documents sont supportés ?',
-      a: "PDF avec texte natif, Word (.docx), texte brut (.txt), CSV et Excel (.xlsx, .xls). Les PDF scannés (sans texte extractible) ne sont pas encore supportés : l'OCR est sur notre feuille de route.",
+      a: 'PDF (y compris scannés), images (PNG, JPG, WebP), Word, texte, CSV, Excel, pages web et enregistrements audio.',
+    },
+    {
+      q: 'Un assistant peut-il servir à la fois à mon équipe et à mon site ?',
+      a: "Chaque assistant est soit privé, réservé à votre équipe, soit public, intégrable à votre site. Vous pouvez en créer plusieurs et passer de l'un à l'autre. Les assistants qui contiennent des réunions ou des pièces administratives restent privés, pour protéger vos données internes.",
     },
     { q: 'Puis-je annuler à tout moment ?', a: 'Oui, sans engagement ni préavis.' },
     {
@@ -560,8 +586,8 @@ function Faq() {
       a: "Le forfait Gratuit inclut 30 messages/mois, Solo 400, PME 3 000. Au-delà, la tranche supplémentaire de 100 messages est facturée 2€ plutôt que de couper le service (sur Solo et PME).",
     },
     {
-      q: "Puis-je changer de cas d'usage après coup ?",
-      a: "Oui. Chaque chatbot reste indépendant : vous pouvez ajuster ses documents, son prompt ou son cas d'usage à tout moment, sans repartir de zéro.",
+      q: 'Puis-je modifier un assistant après sa création ?',
+      a: 'Oui. Documents, consignes, fonctionnalités activées, apparence du widget : tout se règle à tout moment depuis sa page, sans repartir de zéro.',
     },
   ];
   return (
@@ -613,9 +639,9 @@ function FinalCta({ isLoggedIn }: { isLoggedIn: boolean }) {
         <div className={styles.closingInner}>
           <div className={styles.closingContent}>
             <h3>
-              Prêt à essayer Corpus.ai sur <span className={styles.accent}>vos documents</span> ?
+              Et si vos documents <span className={styles.accent}>travaillaient pour vous</span> ?
             </h3>
-            <p>Pilote gratuit, sans engagement, pour les premières entreprises.</p>
+            <p>Pilote gratuit et sans engagement pour les premières entreprises. Votre premier assistant est prêt en quelques minutes.</p>
             <div className={styles.closingCtas}>
               <Link
                 href={isLoggedIn ? '/dashboard' : '/signup'}
@@ -645,13 +671,13 @@ function Footer() {
               <LogoMark />
               Corpus.ai
             </span>
-            <p>L&apos;IA qui analyse vos documents, qualifie vos leads et répond à vos questions, depuis votre corpus.</p>
+            <p>L&apos;assistant de travail des professionnels : vos documents, vos réunions et vos tâches, au même endroit.</p>
           </div>
           <div className={styles.footerCol}>
             <span className={styles.footerColTitle}>Navigation</span>
             <a href="#comment-ca-marche">Comment ça marche</a>
-            <a href="#fonctionnalites">Fonctionnalités</a>
-            <a href="#catalogue">Catalogue</a>
+            <a href="#fonctionnalites">Usages</a>
+            <a href="#catalogue">Fonctionnalités</a>
             <a href="#tarifs">Tarifs</a>
           </div>
           <div className={styles.footerCol}>
