@@ -290,7 +290,7 @@ function Features() {
       title: 'Pour vos documents administratifs',
       Icon: DocIcon,
       points: [
-        'Factures, devis, bons de commande, notes de frais, contrats : les informations clés relevées à chaque ajout.',
+        'Factures, devis, bons de commande, notes de frais, contrats, plannings : les informations clés relevées à chaque ajout.',
         "Un export CSV prêt pour votre tableur ou votre comptabilité.",
         'Des questions sur l’ensemble des pièces : totaux, échéances, écarts.',
       ],

@@ -64,7 +64,7 @@ export const CORPUS_MODELS: CorpusModel[] = [
     kind: 'analyse',
     useCase: 'paperwork_digitizer',
     label: 'Analyseur de documents',
-    tagline: 'Extrait les informations clés de vos factures, devis ou contrats.',
+    tagline: 'Extrait les informations clés de vos factures, devis, contrats ou plannings.',
     features: [
       'Champs extraits automatiquement pour chaque document',
       'Export CSV vers votre tableur ou votre comptabilité',
@@ -107,6 +107,7 @@ export const DOCUMENT_FORMAT_LABELS: Record<DocumentFormat, string> = {
   note_frais: 'Note de frais',
   fiche_paie: 'Fiche de paie',
   contrat: 'Contrat',
+  planning: 'Planning',
   libre: 'Libre',
 };
 

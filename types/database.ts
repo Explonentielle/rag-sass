@@ -40,6 +40,7 @@ export type DocumentFormat =
   | 'note_frais'
   | 'fiche_paie'
   | 'contrat'
+  | 'planning'
   | 'libre';
 
 // Paires label/valeur extraites d'un document (lib/openai.ts

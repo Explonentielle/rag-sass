@@ -14,6 +14,7 @@ const DOCUMENT_FORMATS: DocumentFormat[] = [
   'note_frais',
   'fiche_paie',
   'contrat',
+  'planning',
   'libre',
 ];
 

@@ -4159,3 +4159,10 @@ demandent qu'un compte développeur gratuit.
 les variables d'environnement. Test de pagination du PDF en échec, à revoir
 avec l'utilisateur (le PDF est bien paginé ; c'est la façon de le vérifier
 dans le test qui ne marche pas).
+
+**Ajout du 2026-11-29 (suite de l'item 70)** : l'analyseur de documents
+accepte le format « planning » (planning d'équipe, de chantier, de
+production, d'interventions). Champs extraits : période, personnes ou
+équipes, lieux ou missions, répartition des créneaux, échéances, volume
+horaire, absences, points d'attention (chevauchements, trous de
+couverture, surcharges). Migration `0040_digitizer_planning_format.sql`.

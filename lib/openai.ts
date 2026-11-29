@@ -573,6 +573,13 @@ const CONTRAT_FIELDS_SYSTEM_PROMPT = `Tu analyses un contrat pour en extraire un
 Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : "Parties", "Objet", "Durée et reconduction", "Conditions de résiliation", "Pénalités", "Modalités de paiement", "Clause de confidentialité", "Clause de non-concurrence", "Points notables".
 Pour chaque champ, rédige une à deux phrases en français clair, en citant les éléments concrets du contrat (durées, montants, délais, parties nommées). Pour "Clause de confidentialité" et "Clause de non-concurrence", utilise la valeur "Aucune" si le contrat n'en contient pas. Si une information est absente du document, utilise la valeur "Non précisé" plutôt que d'inventer.`;
 
+// Planning d'équipe, de chantier ou de production : souvent un tableau, d'où
+// des valeurs rédigées (qui fait quoi, quand) plutôt qu'une ligne par case.
+const PLANNING_FIELDS_SYSTEM_PROMPT = `Tu analyses un planning (planning d'équipe, de chantier, de production, d'interventions ou de rendez-vous) pour en extraire un résumé structuré. Base-toi uniquement sur le texte fourni, n'invente rien.
+
+Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : "Période couverte", "Personnes ou équipes concernées", "Lieux, postes ou missions", "Répartition des créneaux", "Échéances et jalons", "Volume horaire total", "Absences, congés ou indisponibilités", "Points d'attention".
+Pour "Répartition des créneaux", résume qui intervient quand, en une à trois phrases (par personne ou par jour selon ce qui est le plus lisible). Pour "Points d'attention", signale les chevauchements, les trous de couverture ou les surcharges visibles dans le planning. Si une information est absente du document, utilise la valeur "Non précisé" plutôt que d'inventer.`;
+
 const DOCUMENT_FIELDS_SYSTEM_PROMPTS: Record<DocumentFormat, string> = {
   facture: FACTURE_FIELDS_SYSTEM_PROMPT,
   devis: DEVIS_FIELDS_SYSTEM_PROMPT,
@@ -581,6 +588,7 @@ const DOCUMENT_FIELDS_SYSTEM_PROMPTS: Record<DocumentFormat, string> = {
   note_frais: NOTE_FRAIS_FIELDS_SYSTEM_PROMPT,
   fiche_paie: FICHE_PAIE_FIELDS_SYSTEM_PROMPT,
   contrat: CONTRAT_FIELDS_SYSTEM_PROMPT,
+  planning: PLANNING_FIELDS_SYSTEM_PROMPT,
   libre: LIBRE_FIELDS_SYSTEM_PROMPT,
 };
 

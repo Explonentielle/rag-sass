@@ -40,6 +40,7 @@ const FORMAT_ORDER: DocumentFormat[] = [
   'note_frais',
   'fiche_paie',
   'contrat',
+  'planning',
   'libre',
 ];
 

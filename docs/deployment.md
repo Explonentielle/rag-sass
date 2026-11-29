@@ -132,6 +132,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 37 | `0037_connectors.sql` | Sans effet si déjà appliquée (`if not exists`, `drop ... if exists` avant recréation) |
 | 38 | `0038_credits.sql` | Sans effet si déjà appliquée (`if not exists`, `create or replace`, contrainte de palier recréée) |
 | 39 | `0039_generated_documents_and_connectors.sql` | Sans effet si déjà appliquée (`if not exists`, `drop ... if exists` avant recréation) |
+| 40 | `0040_digitizer_planning_format.sql` | Sans effet si déjà appliquée (`drop constraint if exists` avant recréation) |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au
