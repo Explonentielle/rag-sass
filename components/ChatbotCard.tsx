@@ -19,14 +19,18 @@ export default function ChatbotCard({
   createdAt,
   icon = ICONS.chat,
   href,
+  kindLabel,
+  detail,
 }: {
   id: string;
   name: string;
   createdAt: string;
   icon?: React.ReactNode;
-  // Defaults to the shared chatbot detail route: 'paperwork_digitizer'
-  // (app/dashboard/paperasse/page.tsx) is the only use_case viewed elsewhere.
   href?: string;
+  /** Type du corpus (Site web, Équipe...), affiché en badge. */
+  kindLabel?: string;
+  /** Précision sur le type, ex. le format d'un analyseur. */
+  detail?: string;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -48,13 +52,22 @@ export default function ChatbotCard({
             />
           </div>
         )}
-        <IconBadge size="sm" spacing="mb-3">
-          {icon}
-        </IconBadge>
+        <div className="mb-3 flex items-start justify-between gap-2">
+          <IconBadge size="sm" spacing="">
+            {icon}
+          </IconBadge>
+          {kindLabel && (
+            <span className="rounded-full border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+              {kindLabel}
+            </span>
+          )}
+        </div>
         <p className="truncate font-medium text-slate-900" title={name}>
           {name}
         </p>
-        <p className="mt-1 text-xs text-slate-400">Créé le {new Date(createdAt).toLocaleDateString('fr-FR')}</p>
+        <p className="mt-1 text-xs text-slate-400">
+          {detail ? `${detail} · ` : ''}Créé le {new Date(createdAt).toLocaleDateString('fr-FR')}
+        </p>
       </Card>
     </button>
   );

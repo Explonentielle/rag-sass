@@ -12,6 +12,13 @@ export interface PageSection {
   /** Identifiant de l'élément de la page (attribut `id`) vers lequel défiler. */
   id: string;
   label: string;
+  /**
+   * Pour une page à onglets : l'adresse de l'onglet. Le menu affiche alors
+   * des liens de navigation au lieu de faire défiler la page.
+   */
+  href?: string;
+  /** Onglet affiché (avec `href` uniquement). */
+  active?: boolean;
 }
 
 interface SectionsContextValue {
@@ -35,7 +42,7 @@ export function usePageSections(): PageSection[] {
 export default function PageSections({ sections }: { sections: PageSection[] }) {
   const { setSections } = useContext(SectionsContext);
   // La liste est recréée à chaque rendu serveur : seule sa valeur compte.
-  const signature = sections.map((s) => `${s.id}:${s.label}`).join('|');
+  const signature = sections.map((s) => `${s.id}:${s.label}:${s.href ?? ''}:${s.active ? 1 : 0}`).join('|');
 
   useEffect(() => {
     setSections(sections);

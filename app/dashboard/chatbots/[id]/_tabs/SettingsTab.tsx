@@ -1,0 +1,46 @@
+import CorpusNameForm from '@/components/CorpusNameForm';
+import DeleteChatbotSection from '@/components/DeleteChatbotSection';
+import { Card } from '@/components/ui/Card';
+import { CORPUS_MODELS, corpusKind, DOCUMENT_FORMAT_LABELS } from '@/lib/corpusModels';
+import { TabSection, type TabProps } from './shared';
+
+export default function SettingsTab({ chatbot }: TabProps) {
+  const kind = corpusKind(chatbot.use_case);
+  const model = CORPUS_MODELS.find((m) => m.kind === kind);
+
+  return (
+    <div className="space-y-10">
+      <TabSection title="Identité">
+        <CorpusNameForm chatbotId={chatbot.id} initialName={chatbot.name} />
+        <Card className="divide-y divide-slate-100 text-sm">
+          <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
+            <span className="text-slate-500">Modèle de départ</span>
+            <span className="font-medium text-slate-900">{model?.label}</span>
+          </div>
+          {kind === 'analyse' && chatbot.document_format && (
+            <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
+              <span className="text-slate-500">Type de documents</span>
+              <span className="font-medium text-slate-900">{DOCUMENT_FORMAT_LABELS[chatbot.document_format]}</span>
+            </div>
+          )}
+          <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
+            <span className="text-slate-500">Visibilité</span>
+            <span className="font-medium text-slate-900">
+              {kind !== 'site' ? 'Privé, équipe uniquement' : chatbot.is_public ? 'Public, sur les sites autorisés' : 'Non publié'}
+            </span>
+          </div>
+          <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
+            <span className="text-slate-500">Créé le</span>
+            <span className="font-medium text-slate-900">
+              {new Date(chatbot.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+            </span>
+          </div>
+        </Card>
+      </TabSection>
+
+      <TabSection title="Zone de danger">
+        <DeleteChatbotSection chatbotId={chatbot.id} chatbotName={chatbot.name} />
+      </TabSection>
+    </div>
+  );
+}

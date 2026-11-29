@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import type { PageSection } from '@/components/PageSections';
 
 // Une section devient « en cours » quand son haut passe sous cette distance du
@@ -22,10 +23,12 @@ export default function SidebarSectionMenu({
   onNavigate: () => void;
 }) {
   const [activeId, setActiveId] = useState<string | null>(sections[0]?.id ?? null);
+  // Page à onglets : chaque entrée est un lien, l'onglet actif vient de la page.
+  const isTabs = sections.some((s) => s.href);
 
   useEffect(() => {
     const scroller = document.querySelector('main');
-    if (!scroller || sections.length === 0) return;
+    if (isTabs || !scroller || sections.length === 0) return;
 
     let frame = 0;
     function update() {
@@ -53,7 +56,30 @@ export default function SidebarSectionMenu({
       window.removeEventListener('resize', onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [sections]);
+  }, [sections, isTabs]);
+
+  if (isTabs) {
+    return (
+      <ul aria-label="Onglets de la page" className="mb-2 ml-[22px] mt-1 space-y-0.5 border-l border-white/10 pl-3">
+        {sections.map((section) => (
+          <li key={section.id}>
+            <Link
+              href={section.href ?? `#${section.id}`}
+              onClick={onNavigate}
+              aria-current={section.active ? 'page' : undefined}
+              className={`block truncate rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
+                section.active
+                  ? 'bg-white/10 font-medium text-white'
+                  : 'text-brass-300 hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              {section.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    );
+  }
 
   function handleClick(e: React.MouseEvent, id: string) {
     const target = document.getElementById(id);

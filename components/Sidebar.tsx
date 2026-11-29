@@ -11,9 +11,7 @@ import { usePageSections } from '@/components/PageSections';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: "Vue d'ensemble", icon: ICONS.grid },
-  { href: '/dashboard/chatbots', label: 'Chatbots', icon: ICONS.chat },
-  { href: '/dashboard/second-cerveau', label: 'Assistant interne', icon: ICONS.index },
-  { href: '/dashboard/paperasse', label: 'Analyseur de documents', icon: ICONS.layers },
+  { href: '/dashboard/chatbots', label: 'Corpus', icon: ICONS.index },
   { href: '/dashboard/documents', label: 'Documents', icon: ICONS.document },
   { href: '/dashboard/tasks', label: 'Tâches', icon: ICONS.checkCircle },
   { href: '/dashboard/templates', label: 'Templates', icon: ICONS.layers },

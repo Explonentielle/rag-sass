@@ -78,6 +78,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 73 | Catalogue | Rappel par email si une tâche de la todolist est en retard | Faible-moyen | ✅ Fait (2026-11-27) |
 | 74 | Catalogue | Documents générés par le LLM, stockés dans l'espace personnel de l'utilisateur (visibles sur le dashboard), envoi par email et envoi planifié | Élevé | Noté, pas implémenté (2026-11-29) |
 | 75 | Catalogue | Refonte de la todolist : ajout écrit ou dicté en langage naturel, heure butoir, priorité, rappel par email au créateur | Moyen | ✅ Fait (2026-11-29), migration 0035 à appliquer, planificateur externe à configurer |
+| 76 | Produit | Un seul outil « Corpus » (nom provisoire) : modèles de départ, page de réglages à onglets, capacités activables, règle public/privé | Élevé | 🔄 En cours : phase 1 (interface unifiée) |
 
 ---
 
@@ -3746,3 +3747,90 @@ planificateur externe, les rappels partent au mieux une fois par jour.
 
 **Suite prévue** : item 74, avec la liste de tâches comme premier type de
 document généré, consultable dans l'espace de documents.
+
+---
+
+### 76. Un seul outil, « Corpus » (nom provisoire) : 🔄 En cours (décidé le 2026-11-29)
+
+**Constat** : trois produits dans la barre latérale (Chatbots, Assistant
+interne, Analyseur de documents), chacun avec sa liste, son formulaire de
+création et sa page. En base c'est déjà un seul objet (`chatbots`,
+distingué par `use_case`). Éparpillé pour l'utilisateur et difficile à
+vendre sur la landing.
+
+**Décisions (2026-11-29, avec l'utilisateur)** :
+- **Nom** : « Corpus » pour l'instant (cohérent avec Corpus.ai), à revoir :
+  il ne dit pas à lui seul qu'il s'agit d'un assistant ou d'un chatbot.
+  Le mot n'apparaît que dans l'interface ; les URL restent
+  `/dashboard/chatbots/...` pour ne pas casser les liens à chaque
+  changement de nom.
+- **Modèles de départ** (choisis à la création, ils ne font que pré-régler) :
+  chatbot de site, assistant d'équipe, analyseur de documents, vierge.
+- **Pas de modèle « FAQ client », « Accueil RH », etc.** à ce stade : pour
+  l'utilisateur, ce qui les distingue n'est que le prompt et les documents,
+  pas le fonctionnement (pas de connecteur ni d'outil en plus). Ils
+  relèvent des templates de prompt existants, pas des modèles. Idée gardée
+  pour plus tard : des templates de prompt « métier » proposés à la
+  création.
+- **Public/privé** : réglage explicite. Le passage en public demande une
+  confirmation et reste bloqué si le corpus contient des données
+  sensibles (enregistrements de réunion, documents analysés). Une partie
+  de cette règle existe déjà : seul un `use_case = 'site_widget'` peut être
+  public (`lib/publicChatAccess.ts`, `PATCH /api/chatbots/[id]`).
+
+**Phase 1, interface unifiée, sans migration** :
+- Barre latérale : une entrée « Corpus » remplace Chatbots, Assistant
+  interne et Analyseur de documents.
+- `/dashboard/chatbots` : liste unique avec filtres (Tous, Site web,
+  Équipe, Analyse de documents) et badge de type sur chaque carte.
+- Création en deux étapes (`components/CreateCorpusDialog.tsx`) : choix du
+  modèle (cartes descriptives, palier requis affiché), puis nom et réglage
+  clé (template de prompt, ou format pour l'analyseur). Remplace
+  `CreateChatbotForm` et `CreateDigitizerForm`.
+- `/dashboard/chatbots/[id]` : page à onglets selon le type (Tester ou
+  Analyse, Connaissances, Comportement, Widget, Leads et intégrations,
+  Statistiques, Conversations, Réglages avec renommage et zone de danger).
+  Chaque onglet ne charge que ses données. Les onglets apparaissent aussi
+  dans le sous-menu de la barre latérale. L'ancienne page de l'analyseur
+  devient l'onglet « Analyse ».
+- Redirections : `/dashboard/paperasse`, `/dashboard/paperasse/[id]` et
+  `/dashboard/second-cerveau` renvoient vers les nouvelles pages.
+- Liens internes (vue d'ensemble, liste des documents) mis à jour.
+
+**Phase 2, capacités au lieu du type, migration `0036`** :
+- Le code serveur teste des capacités plutôt que `use_case` : accès public
+  (`is_public` + règle de sensibilité), extraction de champs
+  (`document_format` non nul), tâches (nouveau `allow_task_creation`),
+  export CSV.
+- Onglet « Capacités » : interrupteurs par module, modules hors forfait
+  grisés.
+- Réglages des tâches par corpus : création de tâches oui/non, email des
+  rappels.
+- Modèle « vierge ».
+
+**Phase 3, landing et tarifs** : un produit, trois usages, des modules par
+forfait.
+
+**Ensuite** : reprise de l'interface de la page Tâches (plus soignée,
+exemples sans prénoms ni cas simplistes), puis item 74 dans ce cadre.
+
+**Phase 1 faite (2026-11-29), pas encore testée dans un navigateur** :
+- Barre latérale : entrée unique « Corpus » ; les onglets de la page d'un
+  corpus apparaissent dans son sous-menu (`PageSections` accepte désormais
+  des liens d'onglets, `SidebarSectionMenu`).
+- `lib/corpusModels.ts` (+ tests) : modèles de départ, libellés, onglets par
+  type, onglet par défaut (« Connaissances » tant qu'un corpus est vide).
+- `components/CreateCorpusDialog.tsx` remplace `CreateChatbotForm` et
+  `CreateDigitizerForm` (supprimés) ; utilisé dans la liste et la vue
+  d'ensemble. Le modèle analyseur est grisé hors palier PME/Métier.
+- `/dashboard/chatbots` : liste unique avec filtres et badge de type ;
+  `/dashboard/chatbots/[id]` : en-tête commun et onglets
+  (`app/dashboard/chatbots/[id]/_tabs/`), chaque onglet ne charge que ses
+  données. Nouveau renommage (`components/CorpusNameForm.tsx`).
+- `/dashboard/paperasse`, `/dashboard/paperasse/[id]` et
+  `/dashboard/second-cerveau` redirigent ; liens de la vue d'ensemble et de
+  la liste des documents mis à jour (ils ouvrent le bon onglet).
+- Aucune règle serveur changée : le type (`use_case`) décide toujours de
+  l'accès public, de l'extraction de champs et des tâches (phase 2).
+- Limite : les textes à l'intérieur des réglages existants disent encore
+  « chatbot » ; à reprendre quand le nom définitif sera choisi.

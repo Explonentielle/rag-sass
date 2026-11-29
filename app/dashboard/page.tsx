@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import CreateOrgForm from '@/components/CreateOrgForm';
-import CreateChatbotForm from '@/components/CreateChatbotForm';
+import CreateCorpusDialog from '@/components/CreateCorpusDialog';
+import { corpusKind, KIND_LABELS, type CorpusKind } from '@/lib/corpusModels';
 import OnboardingTour from '@/components/OnboardingTour';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import { Card } from '@/components/ui/Card';
@@ -12,6 +13,12 @@ import { getMonthlyMessageCount, startOfCurrentMonthDate } from '@/lib/usage';
 import { PLAN_LABELS, PLAN_LIMITS } from '@/lib/plans';
 import { logQueryError } from '@/lib/supabaseResult';
 import type { DocumentStatus, OrgPlan, OrgOverageMode } from '@/types/database';
+
+const KIND_ICONS: Record<CorpusKind, React.ReactNode> = {
+  site: ICONS.globe,
+  equipe: ICONS.index,
+  analyse: ICONS.layers,
+};
 
 export default async function DashboardPage() {
   const org = await getCurrentOrg();
@@ -35,7 +42,7 @@ export default async function DashboardPage() {
   ] = await Promise.all([
     supabase
       .from('chatbots')
-      .select('id, name, created_at')
+      .select('id, name, created_at, use_case')
       .eq('organization_id', org.id)
       .order('created_at', { ascending: false }),
     supabase
@@ -102,15 +109,11 @@ export default async function DashboardPage() {
           <h1 className="truncate text-2xl font-semibold tracking-tight text-slate-900">{org.name}</h1>
           <p className="mt-1 text-sm text-slate-500">Vue d'ensemble de votre espace</p>
         </div>
-        <CreateChatbotForm
-          organizationId={org.id}
-          customTemplates={customTemplates ?? []}
-          useCase="site_widget"
-        />
+        <CreateCorpusDialog organizationId={org.id} plan={org.plan} customTemplates={customTemplates ?? []} />
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <StatCard icon={ICONS.chat} tone="brand" label="Chatbots" value={stats.chatbots} />
+        <StatCard icon={ICONS.index} tone="brand" label="Corpus" value={stats.chatbots} />
         <StatCard
           icon={ICONS.checkCircle}
           tone="green"
@@ -130,33 +133,36 @@ export default async function DashboardPage() {
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-slate-900">Chatbots récents</h2>
+          <h2 className="font-semibold text-slate-900">Corpus récents</h2>
           <Link href="/dashboard/chatbots" className="text-sm font-medium text-brand-700 hover:text-brand-800">
             Voir tous →
           </Link>
         </div>
         {recentChatbots.length === 0 ? (
           <Card className="flex flex-col items-center justify-center gap-2 border-dashed p-16 text-center">
-            <p className="text-sm font-medium text-slate-600">Aucun chatbot pour l'instant</p>
-            <p className="text-sm text-slate-400">Créez votre premier chatbot pour commencer.</p>
+            <p className="text-sm font-medium text-slate-600">Aucun corpus pour l'instant</p>
+            <p className="text-sm text-slate-400">Créez votre premier corpus pour commencer.</p>
           </Card>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {recentChatbots.map((bot) => (
-              <Link key={bot.id} href={`/dashboard/chatbots/${bot.id}`} className="block">
-                <Card className="p-5 transition-shadow hover:shadow-md">
-                  <IconBadge size="sm" spacing="mb-3">
-                    {ICONS.chat}
-                  </IconBadge>
-                  <p className="truncate font-medium text-slate-900" title={bot.name}>
-                    {bot.name}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    {new Date(bot.created_at).toLocaleDateString('fr-FR')}
-                  </p>
-                </Card>
-              </Link>
-            ))}
+            {recentChatbots.map((bot) => {
+              const kind = corpusKind(bot.use_case);
+              return (
+                <Link key={bot.id} href={`/dashboard/chatbots/${bot.id}`} className="block">
+                  <Card className="p-5 transition-shadow hover:shadow-md">
+                    <IconBadge size="sm" spacing="mb-3">
+                      {KIND_ICONS[kind]}
+                    </IconBadge>
+                    <p className="truncate font-medium text-slate-900" title={bot.name}>
+                      {bot.name}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-400">
+                      {KIND_LABELS[kind]} · {new Date(bot.created_at).toLocaleDateString('fr-FR')}
+                    </p>
+                  </Card>
+                </Link>
+              );
+            })}
           </div>
         )}
       </section>

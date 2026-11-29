@@ -41,13 +41,10 @@ export default async function DocumentsPage() {
       <Card className="divide-y divide-slate-100">
         {allDocuments.map((doc) => {
           const chatbot = Array.isArray(doc.chatbots) ? doc.chatbots[0] : doc.chatbots;
-          // 'paperwork_digitizer' has its own route tree (app/dashboard/
-          // paperasse/[id]): every other use_case is viewed at the shared
-          // chatbot detail route.
-          const href =
-            chatbot?.use_case === 'paperwork_digitizer'
-              ? `/dashboard/paperasse/${doc.chatbot_id}`
-              : `/dashboard/chatbots/${doc.chatbot_id}`;
+          // Un analyseur montre ses documents dans son onglet Analyse, les
+          // autres corpus dans l'onglet Connaissances.
+          const tab = chatbot?.use_case === 'paperwork_digitizer' ? 'utiliser' : 'connaissances';
+          const href = `/dashboard/chatbots/${doc.chatbot_id}?tab=${tab}`;
           return (
             <Link
               key={doc.id}
