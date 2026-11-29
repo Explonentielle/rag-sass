@@ -11,7 +11,7 @@ import type { OrgOverageMode } from '@/types/database';
 
 const OVERAGE_MODE_OPTIONS: { value: OrgOverageMode; description: string }[] = [
   { value: 'block', description: "Vos assistants cessent de répondre jusqu'au mois suivant." },
-  { value: 'auto_bill', description: 'Vos assistants continuent ; les crédits supplémentaires sont facturés 2 € HT les 100.' },
+  { value: 'auto_bill', description: 'Vos assistants continuent ; les crédits supplémentaires sont facturés 2 € HT les 100.' },
 ];
 
 export default function OrgSettingsForm({

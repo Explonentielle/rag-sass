@@ -550,7 +550,7 @@ function Faq() {
     { q: 'Puis-je annuler à tout moment ?', a: 'Oui, sans engagement ni préavis.' },
     {
       q: 'Comment fonctionnent les crédits ?',
-      a: "Chaque palier inclut des crédits par mois : 30 en Gratuit, 400 en Solo, 1 000 en Pro, 3 000 en PME. Une question courante coûte 1 crédit ; une question sur de longs documents, l'analyse ou l'indexation d'un document en coûtent davantage. Une jauge et des alertes à 80 % et 100 % vous préviennent. Au-delà, vous choisissez entre l'arrêt jusqu'au mois suivant et 2 € HT les 100 crédits supplémentaires.",
+      a: "Chaque palier inclut des crédits par mois : 30 en Gratuit, 400 en Solo, 1 000 en Pro, 3 000 en PME. Une question courante coûte 1 crédit ; une question sur de longs documents, l'analyse ou l'indexation d'un document en coûtent davantage. Une jauge et des alertes à 80 % et 100 % vous préviennent. Au-delà, vous choisissez entre l'arrêt jusqu'au mois suivant et 2 € HT les 100 crédits supplémentaires.",
     },
     {
       q: 'Puis-je modifier un assistant après sa création ?',

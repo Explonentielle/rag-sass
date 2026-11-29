@@ -68,7 +68,7 @@ export default async function ConnectorsPage({
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Connecteurs</h1>
         <p className="mt-1 text-sm text-slate-500">
           Branchez vos outils pour que vos corpus travaillent avec vos fichiers et votre agenda. Un compte connecté sert
-          à toute l&apos;organisation ; vous choisissez ensuite, corpus par corpus, ce qu&apos;il utilise.
+          à toute l&apos;organisation ; vous choisissez ensuite, corpus par corpus, ce qu&apos;il utilise.
         </p>
       </div>
 

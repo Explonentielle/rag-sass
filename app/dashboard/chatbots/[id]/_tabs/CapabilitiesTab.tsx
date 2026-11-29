@@ -35,7 +35,7 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
   return (
     <TabSection
       title="Capacités"
-      description={`${activeCount} sur ${capabilities.length} activées. Chaque capacité se règle dans l'onglet indiqué ; celles marquées « Palier PME » s'activent en changeant de palier.`}
+      description={`${activeCount} sur ${capabilities.length} activées. Chaque capacité se règle dans l'onglet indiqué ; celles marquées « Palier PME » s'activent en changeant de palier.`}
     >
       <div className="grid gap-4 md:grid-cols-2">
         {capabilities.map((cap) => {

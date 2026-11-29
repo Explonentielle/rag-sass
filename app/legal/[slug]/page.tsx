@@ -229,7 +229,7 @@ function CGU() {
       <Section title="10. Droit applicable et litiges">
         <p>
           Les présentes CGU sont soumises au droit français. En cas de litige, les parties
-          rechercheront une solution amiable avant toute action judiciaire ; à défaut, les
+          rechercheront une solution amiable avant toute action judiciaire ; à défaut, les
           tribunaux français compétents seront saisis.
         </p>
       </Section>
