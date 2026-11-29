@@ -140,7 +140,7 @@ export default function CalendarSettings({
       <p className="text-xs text-slate-500">
         Le chatbot ne réserve jamais : chaque demande vous est transmise par email
         {notificationEmailSet ? '' : ' (renseignez l’adresse de notification dans l’onglet Comportement)'} et ajoutée à
-        vos tâches. Horaires proposés : en semaine, de 9h à 18h.
+        vos actions. Horaires proposés : en semaine, de 9h à 18h.
       </p>
       {error && <p className="text-sm text-red-600">{error}</p>}
     </div>

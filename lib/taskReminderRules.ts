@@ -84,8 +84,8 @@ export function buildReminderEmail(
 ): { subject: string; body: string } {
   let subject: string;
   if (dueSoon.length === 1 && overdue.length === 0) subject = `Rappel : ${dueSoon[0].title}`;
-  else if (dueSoon.length > 0) subject = `Rappel : ${dueSoon.length + overdue.length} tâches à traiter`;
-  else subject = overdue.length === 1 ? '1 tâche en retard' : `${overdue.length} tâches en retard`;
+  else if (dueSoon.length > 0) subject = `Rappel : ${dueSoon.length + overdue.length} actions à traiter`;
+  else subject = overdue.length === 1 ? '1 action en retard' : `${overdue.length} actions en retard`;
 
   const sections: string[] = [];
   if (dueSoon.length > 0) {
@@ -98,7 +98,7 @@ export function buildReminderEmail(
   const body = [
     'Bonjour,',
     sections.join('\n\n'),
-    'Retrouvez et cochez vos tâches dans votre espace, rubrique « Tâches ». Vous pouvez y changer ou couper le rappel de chaque tâche.',
+    'Retrouvez et cochez vos actions dans votre espace, rubrique « Actions ». Vous pouvez y changer ou couper le rappel de chacune.',
   ].join('\n\n');
 
   return { subject: subject.length > 120 ? `${subject.slice(0, 117)}...` : subject, body };

@@ -132,11 +132,11 @@ async function buildTaskListDocument(
   const today = new Date().toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', year: 'numeric' });
 
   const sections = [
-    `${tasks.length} tâche${tasks.length > 1 ? 's' : ''} en cours au ${today}.`,
+    `${tasks.length} action${tasks.length > 1 ? 's' : ''} en cours au ${today}.`,
     overdue.length ? `## En retard\n\n${overdue.map(line).join('\n')}` : '',
     rest.length ? `## À faire\n\n${rest.map(line).join('\n')}` : '',
-    tasks.length === 0 ? 'Aucune tâche en cours.' : '',
+    tasks.length === 0 ? 'Aucune action en cours.' : '',
   ].filter(Boolean);
 
-  return { title: `Liste des tâches du ${today}`, content: sections.join('\n\n') };
+  return { title: `Plan d’actions du ${today}`, content: sections.join('\n\n') };
 }

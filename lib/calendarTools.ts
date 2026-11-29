@@ -123,7 +123,7 @@ export function createCalendarTools(ctx: CalendarToolContext): ChatTool[] {
             await sendEmail({
               to: ctx.ownerEmail,
               subject: `Demande de rendez-vous le ${when}`,
-              body: `Un visiteur de ${ctx.chatbotName} demande un rendez-vous.\n\nCréneau : ${when} (${ctx.durationMinutes} minutes)\nVisiteur : ${contact}\nObjet : ${summary}\n\nLe créneau était libre dans votre agenda au moment de la demande. Rien n'a été réservé : recontactez le visiteur pour confirmer. La demande figure aussi dans vos tâches.`,
+              body: `Un visiteur de ${ctx.chatbotName} demande un rendez-vous.\n\nCréneau : ${when} (${ctx.durationMinutes} minutes)\nVisiteur : ${contact}\nObjet : ${summary}\n\nLe créneau était libre dans votre agenda au moment de la demande. Rien n'a été réservé : recontactez le visiteur pour confirmer. La demande figure aussi dans vos actions.`,
             });
           } catch (err) {
             logWarn('calendar_tool.email_failed', { ...ctx.logCtx, error: err instanceof Error ? err.message : String(err) });

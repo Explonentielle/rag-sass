@@ -70,7 +70,7 @@ export default function TaskCaptureSettings({
       <Toggle
         id={`task-capture-${chatbotId}`}
         label="Relever les actions des enregistrements vocaux"
-        description="Les engagements explicites (qui fait quoi, pour quand) sont ajoutés à la page Tâches. Les enregistrements existants ne sont pas relus."
+        description="Les engagements explicites (qui fait quoi, pour quand) sont ajoutés à la page Actions. Les enregistrements existants ne sont pas relus."
         checked={enabled}
         disabled={saving}
         onChange={(next) => void toggle(next)}
@@ -92,7 +92,7 @@ export default function TaskCaptureSettings({
           </Button>
         </div>
         <p className="text-xs text-slate-500">
-          Reçoit les rappels des tâches issues de ce corpus. Laissée vide, chaque rappel part à la personne qui a
+          Reçoit les rappels des actions issues de ce corpus. Laissée vide, chaque rappel part à la personne qui a
           fait l’enregistrement.
         </p>
       </form>

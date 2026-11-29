@@ -69,7 +69,7 @@ function storeGroups(state: GroupState) {
 const MAIN_ITEMS = (overdueTasks: number): NavItem[] => [
   { id: 'accueil', label: 'Accueil', icon: ICONS.grid, href: '/dashboard', exact: true },
   { id: 'corpus', label: 'Corpus', icon: ICONS.index, href: '/dashboard/chatbots' },
-  { id: 'taches', label: 'Tâches', icon: ICONS.checkCircle, href: '/dashboard/tasks', badge: overdueTasks },
+  { id: 'taches', label: 'Actions', icon: ICONS.checkCircle, href: '/dashboard/tasks', badge: overdueTasks },
   {
     id: 'bibliotheque',
     label: 'Bibliothèque',

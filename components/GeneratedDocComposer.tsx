@@ -92,7 +92,7 @@ export default function GeneratedDocComposer({ corpora }: { corpora: { id: strin
               disabled={busy !== null}
               onClick={() => void create({ mode: 'tasks' }, 'tasks')}
             >
-              {busy === 'tasks' ? 'Création…' : 'Depuis mes tâches'}
+              {busy === 'tasks' ? 'Création…' : 'Depuis mes actions'}
             </Button>
             <Button type="submit" size="sm" disabled={busy !== null || !prompt.trim()}>
               {busy === 'prompt' ? 'Rédaction en cours…' : 'Rédiger le document'}

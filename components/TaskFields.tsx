@@ -67,7 +67,7 @@ export default function TaskFields({
     <div className="space-y-3">
       <div>
         <label htmlFor={`${idPrefix}-title`} className="sr-only">
-          Titre de la tâche
+          Intitulé de l’action
         </label>
         <input
           id={`${idPrefix}-title`}
@@ -75,7 +75,7 @@ export default function TaskFields({
           maxLength={TASK_TITLE_MAX}
           disabled={disabled}
           onChange={(e) => set({ title: e.target.value })}
-          placeholder="Titre de la tâche"
+          placeholder="Intitulé de l’action"
           className={`${fieldClass} font-medium`}
         />
       </div>

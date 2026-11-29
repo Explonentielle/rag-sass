@@ -776,7 +776,7 @@ export async function extractTasksFromText(
 }
 
 // ---------------------------------------------------------------------------
-// Tâches saisies à l'écrit ou dictées (page « Tâches ») : l'utilisateur décrit
+// Tâches saisies à l'écrit ou dictées (page « Actions ») : l'utilisateur décrit
 // ce qu'il a à faire en une ou plusieurs phrases, le modèle en tire des tâches
 // prêtes à être relues puis enregistrées. Contrairement à extractTasksFromText
 // (transcription de réunion, n'extrait que des actions explicites), ici chaque

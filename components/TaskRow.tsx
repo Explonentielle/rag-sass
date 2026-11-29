@@ -93,7 +93,7 @@ export default function TaskRow({ task }: { task: TaskRowData }) {
   }
 
   async function handleDelete() {
-    if (!confirm(`Supprimer la tâche « ${task.title} » ?`)) return;
+    if (!confirm(`Supprimer l’action « ${task.title} » ?`)) return;
     await send('DELETE');
   }
 

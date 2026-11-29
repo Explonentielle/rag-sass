@@ -99,7 +99,7 @@ export default function TaskComposer() {
     if (!drafts) return;
     const payload = drafts.map(draftToPayload);
     if (payload.some((t) => !t.title)) {
-      setError('Chaque tâche doit avoir un titre.');
+      setError('Chaque action doit avoir un titre.');
       return;
     }
     setSaving(true);
@@ -128,11 +128,11 @@ export default function TaskComposer() {
 
   if (drafts !== null) {
     return (
-      <section aria-label="Tâches à enregistrer" className="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section aria-label="Actions à enregistrer" className="rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 px-5 py-4">
           <div>
             <h2 className="text-sm font-semibold text-slate-900">
-              {drafts.length > 1 ? `${drafts.length} tâches à vérifier` : 'Tâche à vérifier'}
+              {drafts.length > 1 ? `${drafts.length} actions à vérifier` : 'Action à vérifier'}
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
               {notice ?? 'Ajustez si besoin, puis enregistrez.'}
@@ -176,7 +176,7 @@ export default function TaskComposer() {
             Annuler
           </Button>
           <Button type="button" size="sm" onClick={() => void save()} disabled={saving}>
-            {saving ? 'Enregistrement…' : drafts.length > 1 ? `Enregistrer les ${drafts.length} tâches` : 'Enregistrer la tâche'}
+            {saving ? 'Enregistrement…' : drafts.length > 1 ? `Enregistrer les ${drafts.length} actions` : 'Enregistrer l’action'}
           </Button>
         </div>
       </section>
@@ -184,7 +184,7 @@ export default function TaskComposer() {
   }
 
   return (
-    <section aria-label="Ajouter une tâche" className="space-y-2">
+    <section aria-label="Ajouter une action" className="space-y-2">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -195,7 +195,7 @@ export default function TaskComposer() {
         }`}
       >
         <label htmlFor="task-composer-text" className="sr-only">
-          Décrivez une ou plusieurs tâches
+          Décrivez une ou plusieurs actions
         </label>
         <textarea
           id="task-composer-text"
@@ -216,7 +216,7 @@ export default function TaskComposer() {
               ? 'Je vous écoute…'
               : dictation.transcribing
                 ? 'Transcription en cours…'
-                : 'Ajouter une tâche, avec son échéance et son rappel…'
+                : 'Ajouter une action, avec son échéance et son rappel…'
           }
           className="min-h-[2.5rem] min-w-0 flex-1 resize-none border-0 bg-transparent px-2 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0 disabled:opacity-70"
         />
@@ -225,7 +225,7 @@ export default function TaskComposer() {
           onClick={() => void dictation.toggle()}
           disabled={busy}
           aria-pressed={dictation.recording}
-          aria-label={dictation.recording ? 'Arrêter la dictée' : 'Dicter une tâche'}
+          aria-label={dictation.recording ? 'Arrêter la dictée' : 'Dicter une action'}
           title={dictation.recording ? 'Arrêter la dictée' : 'Dicter'}
           className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg transition-colors disabled:opacity-50 ${
             dictation.recording
@@ -244,7 +244,7 @@ export default function TaskComposer() {
         <p className="text-xs text-slate-500">
           {dictation.recording
             ? 'Parlez naturellement, puis cliquez sur le carré pour terminer.'
-            : <>Plusieurs tâches d&apos;un coup, c&apos;est possible. Exemple : « {EXAMPLES[exampleIndex]} ».</>}
+            : <>Plusieurs actions d&apos;un coup, c&apos;est possible. Exemple : « {EXAMPLES[exampleIndex]} ».</>}
         </p>
         <button
           type="button"

@@ -60,7 +60,7 @@ export function useDictation(onText: (text: string) => void) {
     setError(null);
 
     if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      setError("Votre navigateur ne permet pas la dictée. Saisissez la tâche à l'écrit.");
+      setError("Votre navigateur ne permet pas la dictée. Saisissez l'action à l'écrit.");
       return;
     }
 

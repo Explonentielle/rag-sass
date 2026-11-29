@@ -36,7 +36,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     return NextResponse.json({ error: message }, { status: 400 });
   }
   if (!current) {
-    return NextResponse.json({ error: 'Tâche introuvable.' }, { status: 404 });
+    return NextResponse.json({ error: 'Action introuvable.' }, { status: 404 });
   }
 
   const update: TaskUpdate = {};

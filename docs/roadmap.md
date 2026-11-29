@@ -4197,3 +4197,17 @@ connectés, corpus et documents générés récents ; les compteurs « en
 traitement » et « erreurs » disparaissent au profit d'une alerte seulement
 quand un document est en erreur. Documentation transformée en guide
 utilisateur complet ; visite guidée mise à jour (7 étapes).
+
+**« Tâches » devient « Actions » (2026-11-29)** : vocabulaire plus
+professionnel (rendez-vous à planifier, relances, livrables) dans tout ce
+que voit l'utilisateur : menu, accueil (« Actions à mener »), page, emails de
+rappel, document généré (« Plan d'actions »), capacités, documentation,
+landing. Le code, les tables et l'URL `/dashboard/tasks` gardent `task`.
+Deux tests de `lib/taskReminderRules.test.ts` vérifient l'ancien objet
+d'email et attendent l'accord de l'utilisateur pour être mis à jour.
+
+**Tests mis à jour (2026-11-29, accord de l'utilisateur)** : `credits`
+(nouvelle valeur du crédit), `prompts` (`assistant-commercial` remplace
+`closer-vente`), `docRender` (pages comptées via `PDFDocument.load`, le PDF
+étant compressé) et `taskReminderRules` (objets d'email en « actions »).
+369/369 au vert.

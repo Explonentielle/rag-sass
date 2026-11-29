@@ -195,7 +195,7 @@ export default async function DashboardPage() {
         <Kpi
           icon={ICONS.checkCircle}
           tone={overdue.length > 0 ? 'red' : 'amber'}
-          label="Tâches à faire"
+          label="Actions à mener"
           value={String(pendingCountResult.count ?? 0)}
           hint={overdue.length > 0 ? `dont ${overdue.length} en retard` : undefined}
           href="/dashboard/tasks"
@@ -223,13 +223,13 @@ export default async function DashboardPage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <Panel title="Tâches de la semaine" href="/dashboard/tasks" linkLabel="Toutes les tâches">
+          <Panel title="Actions de la semaine" href="/dashboard/tasks" linkLabel="Toutes les actions">
             <Card className="divide-y divide-slate-100">
               {taskGroups.length === 0 ? (
                 <div className="px-5 py-10 text-center text-sm text-slate-500">
                   Rien d&apos;urgent cette semaine.{' '}
                   <Link href="/dashboard/tasks" className="font-medium text-brand-700 hover:text-brand-800">
-                    Ajouter une tâche
+                    Ajouter une action
                   </Link>
                 </div>
               ) : (

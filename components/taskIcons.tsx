@@ -1,6 +1,6 @@
 import { Icon } from '@/components/icons';
 
-// Pictogrammes de la page Tâches, au trait comme le reste de components/icons.tsx.
+// Pictogrammes de la page Actions, au trait comme le reste de components/icons.tsx.
 
 export function CalendarIcon({ className = 'h-3.5 w-3.5' }: { className?: string }) {
   return (

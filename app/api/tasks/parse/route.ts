@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const text = typeof body?.text === 'string' ? body.text.trim() : '';
   if (!text) {
-    return NextResponse.json({ error: 'Décrivez au moins une tâche.' }, { status: 400 });
+    return NextResponse.json({ error: 'Décrivez au moins une action.' }, { status: 400 });
   }
   if (text.length > TASK_TEXT_MAX) {
     return NextResponse.json(

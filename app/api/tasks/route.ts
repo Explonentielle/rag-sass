@@ -25,11 +25,11 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const tasks = normalizeTaskInputs(body?.tasks);
   if (tasks.length === 0) {
-    return NextResponse.json({ error: 'Donnez au moins un titre de tâche.' }, { status: 400 });
+    return NextResponse.json({ error: 'Donnez au moins un intitulé d’action.' }, { status: 400 });
   }
   if (Array.isArray(body?.tasks) && body.tasks.length > TASK_BATCH_MAX) {
     return NextResponse.json(
-      { error: `${TASK_BATCH_MAX} tâches au maximum en une fois.` },
+      { error: `${TASK_BATCH_MAX} actions au maximum en une fois.` },
       { status: 400 }
     );
   }

@@ -9,7 +9,7 @@ import type { GeneratedDocumentOrigin } from '@/types/database';
 const ORIGIN_LABELS: Record<GeneratedDocumentOrigin, string> = {
   manual: 'Rédigé sur demande',
   chat: 'Créé depuis le chat',
-  tasks: 'Liste de tâches',
+  tasks: 'Plan d’actions',
 };
 
 export default async function GeneratedDocumentsPage() {
@@ -39,7 +39,7 @@ export default async function GeneratedDocumentsPage() {
       <div className="max-w-2xl">
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Documents générés</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Comptes rendus, courriers, synthèses ou listes de tâches rédigés par vos assistants. Téléchargez-les en PDF
+          Comptes rendus, courriers, synthèses ou plans d’actions rédigés par vos assistants. Téléchargez-les en PDF
           ou en Word, envoyez-les par email, ou ajoutez-les à la mémoire d&apos;un corpus.
         </p>
       </div>

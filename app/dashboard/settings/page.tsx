@@ -128,7 +128,7 @@ export default async function SettingsPage() {
           title="Membres"
           description={
             memberLimit === null
-              ? 'Invitez votre équipe : chaque membre accède aux corpus et aux tâches de l’organisation.'
+              ? 'Invitez votre équipe : chaque membre accède aux corpus et aux actions de l’organisation.'
               : `Votre palier permet ${memberLimit} membre${memberLimit > 1 ? 's' : ''}. Passez à un palier supérieur pour en inviter davantage.`
           }
         />

@@ -124,8 +124,8 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
       },
       {
         id: 'tasks',
-        label: 'Tâches issues des enregistrements',
-        description: 'Les actions mentionnées dans un enregistrement vocal rejoignent votre liste de tâches, avec rappel par email.',
+        label: 'Actions issues des enregistrements',
+        description: 'Les actions mentionnées dans un enregistrement vocal rejoignent votre page Actions, avec rappel par email.',
         status: c.allow_task_creation ? 'active' : 'inactive',
         tab: null,
       }

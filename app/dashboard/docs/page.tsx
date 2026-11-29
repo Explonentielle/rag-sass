@@ -17,7 +17,7 @@ const SECTIONS = [
   { id: 'comportement', label: 'Comportement' },
   { id: 'widget', label: 'Intégrer le widget' },
   { id: 'prospects', label: 'Prospects et rendez-vous' },
-  { id: 'taches', label: 'Tâches et rappels' },
+  { id: 'taches', label: 'Actions et rappels' },
   { id: 'documents-generes', label: 'Documents générés' },
   { id: 'connecteurs', label: 'Connecteurs' },
   { id: 'credits', label: 'Crédits et paliers' },
@@ -89,7 +89,7 @@ export default async function DocsPage({ searchParams }: { searchParams: { visit
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Documentation</h1>
           <p className="mt-1 text-sm leading-relaxed text-slate-500">
             Tout ce qu&apos;il faut savoir pour créer vos corpus, les nourrir, les publier sur votre site et faire
-            travailler vos documents, vos notes vocales et vos tâches.
+            travailler vos documents, vos notes vocales et vos actions à mener.
           </p>
         </div>
         {org && (
@@ -159,7 +159,7 @@ export default async function DocsPage({ searchParams }: { searchParams: { visit
                 <p>Répond aux visiteurs de votre site, qualifie les prospects, peut consulter votre agenda pour les demandes de rendez-vous. Public : ses documents sont consultables par vos visiteurs.</p>
               </Item>
               <Item title="Assistant">
-                <p>Pour vous ou votre équipe : documents internes, notes vocales, procédures. Peut relever des tâches dans vos enregistrements et rédiger des documents. Privé.</p>
+                <p>Pour vous ou votre équipe : documents internes, notes vocales, procédures. Peut relever les actions à mener dans vos enregistrements et rédiger des documents. Privé.</p>
               </Item>
               <Item title="Analyseur de documents">
                 <p>
@@ -189,7 +189,7 @@ export default async function DocsPage({ searchParams }: { searchParams: { visit
                 <p>Ajoutez une adresse, ou tout un site. Réglez l’actualisation automatique (quotidienne ou hebdomadaire) : une page n’est ré-indexée que si son contenu a changé. Bouton « Actualiser » pour forcer une relecture.</p>
               </Item>
               <Item title="Enregistrements vocaux">
-                <p>Enregistrez une note vocale, un appel ou une réunion depuis le navigateur (corpus privés). L’audio est transcrit et devient interrogeable ; les actions mentionnées peuvent devenir des tâches.</p>
+                <p>Enregistrez une note vocale, un appel ou une réunion depuis le navigateur (corpus privés). L’audio est transcrit et devient interrogeable ; les actions mentionnées peuvent rejoindre votre suivi.</p>
               </Item>
               <Item title="Indexation assistée par IA">
                 <p>Pour les documents mal mis en forme (palier PME) : le contenu est nettoyé et structuré avant d’être indexé. Elle consomme des crédits selon la taille du document.</p>
@@ -261,7 +261,7 @@ export default async function DocsPage({ searchParams }: { searchParams: { visit
                 <p>Onglet Leads et intégrations : le chatbot pose quelques questions aux visiteurs intéressés, note le prospect (chaud, tiède, froid) et vous prévient par email. Lien de prise de rendez-vous facultatif.</p>
               </Item>
               <Item title="Rendez-vous avec votre agenda">
-                <p>Onglet Capacités, une fois Google Agenda ou Outlook connecté : le chatbot vérifie qu’un créneau est libre et vous transmet la demande par email et dans vos tâches. Il ne réserve jamais. Il propose lui-même des créneaux seulement si l’option est activée (palier PME). En semaine, de 9h à 18h.</p>
+                <p>Onglet Capacités, une fois Google Agenda ou Outlook connecté : le chatbot vérifie qu’un créneau est libre et vous transmet la demande par email et dans vos actions. Il ne réserve jamais. Il propose lui-même des créneaux seulement si l’option est activée (palier PME). En semaine, de 9h à 18h.</p>
               </Item>
             </div>
             <Item title="Webhook vers votre CRM (palier PME)">
@@ -287,16 +287,16 @@ function isValid(secret, timestamp, rawBody, header) {
             </Item>
           </Section>
 
-          <Section id="taches" title="Tâches et rappels">
+          <Section id="taches" title="Actions et rappels">
             <div className="grid gap-4 md:grid-cols-2">
-              <Item title="Ajouter des tâches">
-                <p>Page Tâches : écrivez ou dictez en langage naturel, plusieurs tâches à la fois. Date, heure, priorité et rappel sont repérés pour vous, à relire avant d’enregistrer.</p>
+              <Item title="Ajouter des actions">
+                <p>Page Actions : rendez-vous à planifier, relances, livrables. Écrivez ou dictez en langage naturel, plusieurs actions à la fois. Date, heure, priorité et rappel sont repérés pour vous, à relire avant d’enregistrer.</p>
               </Item>
               <Item title="Rappels par email">
-                <p>À l’échéance, une heure avant ou la veille, envoyés au créateur de la tâche (ou à l’adresse réglée sur le corpus d’origine). Un résumé des retards part chaque matin.</p>
+                <p>À l’échéance, une heure avant ou la veille, envoyés à la personne qui a créé l’action (ou à l’adresse réglée sur le corpus d’origine). Un résumé des retards part chaque matin.</p>
               </Item>
               <Item title="Depuis vos enregistrements">
-                <p>Activez « Relever les actions des enregistrements vocaux » dans l’onglet Capacités d’un assistant : les actions mentionnées rejoignent vos tâches.</p>
+                <p>Activez « Relever les actions des enregistrements vocaux » dans l’onglet Capacités d’un assistant : les actions mentionnées rejoignent la page Actions.</p>
               </Item>
               <Item title="En document">
                 <p>« Exporter la liste en document » crée un document à télécharger ou à envoyer.</p>
@@ -307,7 +307,7 @@ function isValid(secret, timestamp, rawBody, header) {
           <Section id="documents-generes" title="Documents générés" intro="Bibliothèque, Documents générés.">
             <div className="grid gap-4 md:grid-cols-2">
               <Item title="Créer un document">
-                <p>Décrivez-le (avec un corpus comme source si besoin), partez de vos tâches, ou demandez-le dans le chat d’un assistant : il rédige d’abord le texte, puis propose de l’enregistrer.</p>
+                <p>Décrivez-le (avec un corpus comme source si besoin), partez de vos actions en cours, ou demandez-le dans le chat d’un assistant : il rédige d’abord le texte, puis propose de l’enregistrer.</p>
               </Item>
               <Item title="Exporter et envoyer">
                 <p>Téléchargement en PDF ou Word ; envoi par email maintenant ou à une date planifiée, à 5 destinataires au plus.</p>
@@ -371,7 +371,7 @@ function isValid(secret, timestamp, rawBody, header) {
           <Section id="donnees" title="Sécurité et données">
             <div className="grid gap-4 md:grid-cols-2">
               <Item title="Isolation">
-                <p>Chaque organisation est cloisonnée : aucune autre ne peut voir vos documents, conversations ou tâches. Vos documents ne servent jamais à entraîner un modèle.</p>
+                <p>Chaque organisation est cloisonnée : aucune autre ne peut voir vos documents, conversations ou actions. Vos documents ne servent jamais à entraîner un modèle.</p>
               </Item>
               <Item title="Chiffrement">
                 <p>Les messages, les fichiers reçus et les jetons des comptes connectés sont chiffrés.</p>

@@ -173,7 +173,7 @@ export default function OnboardingTour({
         {step === 1 && (
           <InfoStep icon={ICONS.index} title="Un outil, trois usages">
             Chaque corpus réunit des documents et la façon d'y répondre : un chatbot pour votre site, un
-            assistant pour vous ou votre équipe (documents, notes vocales, tâches), ou un analyseur qui relève
+            assistant pour vous ou votre équipe (documents, notes vocales, actions à mener), ou un analyseur qui relève
             les informations de vos factures, devis, contrats et plannings. Pour cette visite, on crée un
             chatbot de site, le plus courant.
           </InfoStep>
@@ -318,11 +318,11 @@ export default function OnboardingTour({
             <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-600">
               <li>
                 <span className="font-medium text-slate-900">Capacités</span> : sur la page de chaque corpus,
-                activez la qualification des prospects, l'agenda pour les rendez-vous, les tâches ou les documents
+                activez la qualification des prospects, l'agenda pour les rendez-vous, le relevé des actions ou les documents
                 générés.
               </li>
               <li>
-                <span className="font-medium text-slate-900">Tâches</span> : notez à l'écrit ou à la voix ce
+                <span className="font-medium text-slate-900">Actions</span> : notez à l'écrit ou à la voix ce
                 qu'il y a à faire, avec rappel par email.
               </li>
               <li>

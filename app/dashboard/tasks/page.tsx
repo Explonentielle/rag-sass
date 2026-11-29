@@ -100,9 +100,9 @@ export default async function TasksPage({ searchParams }: { searchParams: { vue?
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-xl">
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Tâches</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Actions</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Notez ce qui doit être fait, à l&apos;écrit ou à la voix. Les échéances déclenchent un rappel
+            Rendez-vous à planifier, relances, livrables : notez ce qui doit être fait, à l&apos;écrit ou à la voix. Les échéances déclenchent un rappel
             par email{user?.email ? <> à <span className="font-medium text-slate-700">{user.email}</span></> : ''}.
           </p>
         </div>
@@ -117,7 +117,7 @@ export default async function TasksPage({ searchParams }: { searchParams: { vue?
       {pending.length > 0 && <TasksToDocumentButton />}
 
       <div className="space-y-4">
-        <nav aria-label="Affichage des tâches" className="flex gap-1 border-b border-slate-200">
+        <nav aria-label="Affichage des actions" className="flex gap-1 border-b border-slate-200">
           {views.map((v) => (
             <Link
               key={v.href}
@@ -138,7 +138,7 @@ export default async function TasksPage({ searchParams }: { searchParams: { vue?
         {showDone ? (
           done.length === 0 ? (
             <p className="rounded-xl border border-dashed border-slate-200 px-5 py-10 text-center text-sm text-slate-500">
-              Aucune tâche terminée pour l&apos;instant.
+              Aucune action terminée pour l&apos;instant.
             </p>
           ) : (
             <TaskGroup title="Terminées" tasks={done} />
@@ -147,7 +147,7 @@ export default async function TasksPage({ searchParams }: { searchParams: { vue?
           <div className="rounded-xl border border-dashed border-slate-300 px-6 py-12 text-center">
             <p className="font-medium text-slate-800">Rien en attente</p>
             <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
-              Décrivez une tâche dans le champ ci-dessus, ou dictez-en plusieurs à la suite. Les actions décidées
+              Décrivez une action dans le champ ci-dessus, ou dictez-en plusieurs à la suite. Les actions décidées
               dans vos enregistrements vocaux arrivent aussi ici.
             </p>
           </div>
