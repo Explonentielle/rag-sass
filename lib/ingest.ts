@@ -13,6 +13,8 @@ import {
 import { hashText } from '@/lib/sourceRefreshRules';
 import { reportError } from '@/lib/reportError';
 import { logInfo, logWarn } from '@/lib/logger';
+import { isValidDueDate, todayInParis } from '@/lib/taskDates';
+import { DEFAULT_REMINDER_MINUTES, TASK_TITLE_MAX } from '@/lib/taskInput';
 
 const EMBEDDING_BATCH_SIZE = 50;
 
@@ -171,22 +173,29 @@ async function analyzeAndStoreDocumentFields(
 // au résultat de resolveChunks).
 async function extractAndStoreTasks(
   supabase: SupabaseClient<Database>,
-  documentId: string,
-  chatbotId: string,
+  target: { documentId: string; chatbotId: string; organizationId: string; createdBy: string | null },
   referenceDate: string,
   text: string
 ): Promise<void> {
+  const { documentId, chatbotId } = target;
   try {
     const tasks = await extractTasksFromText(text, referenceDate);
     if (tasks && tasks.length > 0) {
-      await supabase.from('tasks').insert(
-        tasks.map((t) => ({
-          chatbot_id: chatbotId,
-          document_id: documentId,
-          title: t.title,
-          due_date: t.dueDate,
-        }))
+      const { error } = await supabase.from('tasks').insert(
+        tasks.map((t) => {
+          const dueDate = t.dueDate && isValidDueDate(t.dueDate) ? t.dueDate : null;
+          return {
+            organization_id: target.organizationId,
+            chatbot_id: chatbotId,
+            document_id: documentId,
+            created_by: target.createdBy,
+            title: t.title.trim().slice(0, TASK_TITLE_MAX),
+            due_date: dueDate,
+            remind_before_minutes: dueDate ? DEFAULT_REMINDER_MINUTES : null,
+          };
+        })
       );
+      if (error) throw new Error(error.message);
     }
   } catch (err) {
     logWarn('task_extraction_storage.failed', {
@@ -219,6 +228,8 @@ export interface ProcessDocumentParams {
   // transcript and inserts any found task into the `tasks` table. Caller
   // resolves this from fileType === 'audio' && use_case === 'second_cerveau'.
   extractTasks?: boolean;
+  // Auteur de l'upload : créateur des tâches extraites, qui recevra leurs rappels.
+  createdBy?: string | null;
 }
 
 /**
@@ -243,6 +254,7 @@ export async function processDocument(
     useAiIndexing,
     documentFormat,
     extractTasks,
+    createdBy,
   } = params;
 
   return runIngestion(supabase, { documentId, chatbotId, organizationId, filename }, async () => {
@@ -265,7 +277,12 @@ export async function processDocument(
         ? analyzeAndStoreDocumentFields(supabase, documentId, chatbotId, documentFormat, text)
         : Promise.resolve(),
       extractTasks
-        ? extractAndStoreTasks(supabase, documentId, chatbotId, new Date().toISOString().slice(0, 10), text)
+        ? extractAndStoreTasks(
+            supabase,
+            { documentId, chatbotId, organizationId, createdBy: createdBy ?? null },
+            todayInParis(),
+            text
+          )
         : Promise.resolve(),
     ]);
     return resolved;

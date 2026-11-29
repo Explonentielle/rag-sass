@@ -2,85 +2,149 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
 import { sendEmail } from '@/lib/email';
 import { logInfo, logWarn } from '@/lib/logger';
+import { addDays, normalizeTime, todayInParis } from '@/lib/taskDates';
+import {
+  buildReminderEmail,
+  groupByRecipient,
+  selectDueReminders,
+  selectOverdueDigest,
+  type ReminderTask,
+} from '@/lib/taskReminderRules';
 
-interface OverdueTask {
-  title: string;
-  dueDate: string;
-  chatbotName: string;
-}
-
-function formatDate(dueDate: string): string {
-  return new Date(dueDate).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-}
-
-function buildReminderEmail(tasks: OverdueTask[]): string {
-  const lines = tasks.map((t) => `- ${t.title} (${t.chatbotName}), échéance dépassée le ${formatDate(t.dueDate)}`);
-  return `Les tâches suivantes sont en retard et pas encore marquées faites :\n\n${lines.join('\n')}\n\nÀ consulter dans le dashboard, page "Tâches".`;
-}
+const MAX_TASKS_PER_RUN = 1000;
 
 /**
- * Envoie un rappel par email aux admins/owners de chaque organisation ayant
- * au moins une tâche en retard et non faite (docs/roadmap.md item 73).
- * Un seul email par admin, groupant toutes ses tâches en retard, plutôt
- * qu'un email par tâche. WhatsApp explicitement écarté (voir item 73).
+ * Envoie les rappels de tâches par email. Peut être appelé aussi souvent
+ * qu'on veut (toutes les 5 à 15 minutes pour respecter l'heure des rappels) :
+ * chaque rappel ne part qu'une fois, et le résumé des retards une fois par
+ * jour. Un seul email par destinataire et par passage.
  */
-export async function sendOverdueTaskReminders(
-  admin: SupabaseClient<Database>
-): Promise<{ organizationsNotified: number; emailsSent: number }> {
-  const today = new Date().toISOString().slice(0, 10);
+export async function sendTaskReminders(
+  admin: SupabaseClient<Database>,
+  now: Date = new Date()
+): Promise<{ emailsSent: number; tasksReminded: number; tasksInDigest: number }> {
+  const today = todayInParis(now);
 
-  const { data: overdue, error } = await admin
+  // Un rappel part au plus tôt la veille de l'échéance : inutile de lire
+  // les tâches plus lointaines.
+  const { data: rows, error } = await admin
     .from('tasks')
-    .select('title, due_date, chatbots!inner(name, organization_id)')
+    .select(
+      'id, organization_id, created_by, title, due_date, due_time, remind_before_minutes, reminder_sent_at, overdue_notified_on, chatbots(name)'
+    )
     .eq('status', 'pending')
-    .lt('due_date', today);
+    .not('remind_before_minutes', 'is', null)
+    .lte('due_date', addDays(today, 2))
+    .order('due_date', { ascending: true })
+    .limit(MAX_TASKS_PER_RUN);
 
   if (error) {
     logWarn('task_reminders.query_failed', { error: error.message });
-    return { organizationsNotified: 0, emailsSent: 0 };
+    return { emailsSent: 0, tasksReminded: 0, tasksInDigest: 0 };
   }
 
-  const tasksByOrg = new Map<string, OverdueTask[]>();
-  for (const row of overdue ?? []) {
+  const tasks: ReminderTask[] = (rows ?? []).map((row) => {
     const chatbot = Array.isArray(row.chatbots) ? row.chatbots[0] : row.chatbots;
-    if (!chatbot || !row.due_date) continue;
-    const list = tasksByOrg.get(chatbot.organization_id) ?? [];
-    list.push({ title: row.title, dueDate: row.due_date, chatbotName: chatbot.name });
-    tasksByOrg.set(chatbot.organization_id, list);
+    return {
+      id: row.id,
+      organizationId: row.organization_id,
+      createdBy: row.created_by,
+      title: row.title,
+      dueDate: row.due_date,
+      dueTime: normalizeTime(row.due_time),
+      remindBeforeMinutes: row.remind_before_minutes,
+      reminderSentAt: row.reminder_sent_at,
+      overdueNotifiedOn: row.overdue_notified_on,
+      chatbotName: chatbot?.name ?? null,
+    };
+  });
+
+  const dueSoon = selectDueReminders(tasks, now);
+  const overdue = selectOverdueDigest(tasks, now, new Set(dueSoon.map((t) => t.id)));
+
+  const dueSoonByRecipient = groupByRecipient(dueSoon);
+  const overdueByRecipient = groupByRecipient(overdue);
+  const recipientKeys = new Set([...dueSoonByRecipient.keys(), ...overdueByRecipient.keys()]);
+
+  const emailCache = new Map<string, string | null>();
+  async function emailOf(userId: string): Promise<string | null> {
+    if (!emailCache.has(userId)) {
+      const { data } = await admin.auth.admin.getUserById(userId);
+      emailCache.set(userId, data.user?.email ?? null);
+    }
+    return emailCache.get(userId) ?? null;
   }
 
-  let emailsSent = 0;
-  for (const [organizationId, orgTasks] of tasksByOrg) {
+  async function resolveEmails(key: string): Promise<string[]> {
+    const [kind, id] = key.split(':');
+    if (kind === 'user') {
+      const email = await emailOf(id);
+      return email ? [email] : [];
+    }
     const { data: admins, error: adminsError } = await admin
       .from('users_organizations')
       .select('user_id')
-      .eq('organization_id', organizationId)
+      .eq('organization_id', id)
       .in('role', ['owner', 'admin']);
+    if (adminsError) {
+      logWarn('task_reminders.admins_query_failed', { organizationId: id, error: adminsError.message });
+      return [];
+    }
+    const emails = await Promise.all((admins ?? []).map((a) => emailOf(a.user_id)));
+    return emails.filter((e): e is string => !!e);
+  }
 
-    if (adminsError || !admins) {
-      logWarn('task_reminders.admins_query_failed', { organizationId, error: adminsError?.message });
+  let emailsSent = 0;
+  const remindedIds: string[] = [];
+  const notifiedIds: string[] = [];
+
+  for (const key of recipientKeys) {
+    const soon = dueSoonByRecipient.get(key) ?? [];
+    const late = overdueByRecipient.get(key) ?? [];
+    const emails = await resolveEmails(key);
+    if (emails.length === 0) {
+      logWarn('task_reminders.no_recipient', { recipient: key });
       continue;
     }
 
-    const body = buildReminderEmail(orgTasks);
-    for (const { user_id } of admins) {
-      const { data: userData } = await admin.auth.admin.getUserById(user_id);
-      const email = userData.user?.email;
-      if (!email) continue;
-
+    const { subject, body } = buildReminderEmail(soon, late, now);
+    let delivered = false;
+    for (const to of emails) {
       try {
-        await sendEmail({ to: email, subject: `${orgTasks.length} tâche(s) en retard`, body });
+        await sendEmail({ to, subject, body });
         emailsSent += 1;
+        delivered = true;
       } catch (err) {
         logWarn('task_reminders.send_failed', {
-          organizationId,
-          userId: user_id,
+          recipient: key,
           error: err instanceof Error ? err.message : String(err),
         });
       }
     }
+
+    // Non délivré : on retentera au prochain passage.
+    if (delivered) {
+      remindedIds.push(...soon.map((t) => t.id));
+      notifiedIds.push(...soon.map((t) => t.id), ...late.map((t) => t.id));
+    }
   }
 
-  logInfo('task_reminders.done', { organizationsNotified: tasksByOrg.size, emailsSent });
-  return { organizationsNotified: tasksByOrg.size, emailsSent };
+  if (remindedIds.length > 0) {
+    const { error: markError } = await admin
+      .from('tasks')
+      .update({ reminder_sent_at: now.toISOString() })
+      .in('id', remindedIds);
+    if (markError) logWarn('task_reminders.mark_reminded_failed', { error: markError.message });
+  }
+  if (notifiedIds.length > 0) {
+    const { error: markError } = await admin
+      .from('tasks')
+      .update({ overdue_notified_on: today })
+      .in('id', notifiedIds);
+    if (markError) logWarn('task_reminders.mark_notified_failed', { error: markError.message });
+  }
+
+  const result = { emailsSent, tasksReminded: remindedIds.length, tasksInDigest: overdue.length };
+  logInfo('task_reminders.done', result);
+  return result;
 }

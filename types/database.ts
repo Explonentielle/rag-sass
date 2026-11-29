@@ -17,6 +17,7 @@ export type ChatbotUseCase = 'site_widget' | 'second_cerveau' | 'paperwork_digit
 // 72). 'done' se fait cocher à la main, 'pending' est ce que le cron de
 // rappel (item 73) surveille.
 export type TaskStatus = 'pending' | 'done';
+export type TaskPriority = 'normal' | 'high';
 
 // Format choisi à la création d'un digitaliseur de paperasse (item 24),
 // oriente l'extraction (lib/openai.ts extractDocumentFields). Stocké sur
@@ -391,28 +392,52 @@ export interface Database {
       tasks: {
         Row: {
           id: string;
-          chatbot_id: string;
+          organization_id: string;
+          chatbot_id: string | null;
           document_id: string | null;
+          created_by: string | null;
           title: string;
+          description: string | null;
           due_date: string | null;
+          due_time: string | null;
+          priority: TaskPriority;
+          remind_before_minutes: number | null;
+          reminder_sent_at: string | null;
+          overdue_notified_on: string | null;
           status: TaskStatus;
           created_at: string;
         };
         Insert: {
           id?: string;
-          chatbot_id: string;
+          organization_id: string;
+          chatbot_id?: string | null;
           document_id?: string | null;
+          created_by?: string | null;
           title: string;
+          description?: string | null;
           due_date?: string | null;
+          due_time?: string | null;
+          priority?: TaskPriority;
+          remind_before_minutes?: number | null;
+          reminder_sent_at?: string | null;
+          overdue_notified_on?: string | null;
           status?: TaskStatus;
           created_at?: string;
         };
         Update: {
           id?: string;
-          chatbot_id?: string;
+          organization_id?: string;
+          chatbot_id?: string | null;
           document_id?: string | null;
+          created_by?: string | null;
           title?: string;
+          description?: string | null;
           due_date?: string | null;
+          due_time?: string | null;
+          priority?: TaskPriority;
+          remind_before_minutes?: number | null;
+          reminder_sent_at?: string | null;
+          overdue_notified_on?: string | null;
           status?: TaskStatus;
           created_at?: string;
         };

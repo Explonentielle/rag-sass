@@ -126,6 +126,8 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 31 | `0031_visitor_file_analysis.sql` | Sans effet si déjà appliquée (`add column if not exists`) |
 | 32 | `0032_digitizer_more_formats.sql` | Sans effet si déjà appliquée (`drop constraint if exists` avant recréation) |
 | 33 | `0033_merge_document_analyzer.sql` | Sans effet si déjà appliquée (plus aucune ligne `use_case = 'contract_analyzer'` après la première exécution, voir le commentaire en tête du fichier) |
+| 34 | `0034_tasks.sql` | Erreur `policy "tasks_select" already exists` → déjà appliquée |
+| 35 | `0035_tasks_v2.sql` | Sans effet si déjà appliquée (`if not exists`, `drop ... if exists` avant recréation) |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au
@@ -261,6 +263,20 @@ reçoit la ligne attendue, avant d'envisager un abonnement live.
    `vercel.json` à la racine du repo est déjà configuré pour le Cron Job de
    purge de rétention (`0 3 * * *`, voir item 48 du roadmap) — rien à
    configurer manuellement pour ça, juste `CRON_SECRET` ci-dessous.
+
+   **Rappels de tâches à l'heure** : le plan Vercel gratuit n'exécute un
+   cron qu'une fois par jour. `/api/cron/task-reminders` y tourne à 6h UTC
+   (résumé des retards du matin), mais un rappel « 1 h avant » ou « à
+   l'heure » demande un appel toutes les 5 à 15 minutes. La route est
+   idempotente (chaque rappel ne part qu'une fois) : la faire appeler par un
+   planificateur externe, au choix :
+   - **cron-job.org** (gratuit) : tâche toutes les 10 minutes, méthode GET
+     sur `https://<domaine>/api/cron/task-reminders`, en-tête
+     `Authorization: Bearer <CRON_SECRET>` ;
+   - **le VPS d'Elasticsearch**, dans `crontab -e` :
+     `*/10 * * * * curl -fsS -H "Authorization: Bearer <CRON_SECRET>" https://<domaine>/api/cron/task-reminders > /dev/null`.
+
+   Sans `CRON_SECRET`, la route refuse tout appel (401).
 2. Renseigner les variables d'environnement (Project Settings →
    Environment Variables) :
 

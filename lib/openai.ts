@@ -1,6 +1,7 @@
 import OpenAI, { toFile } from 'openai';
 import { logWarn } from '@/lib/logger';
 import type { DocumentFormat } from '@/types/database';
+import { normalizeTaskInputs, TASK_TEXT_MAX, type TaskInput } from '@/lib/taskInput';
 
 let client: OpenAI | null = null;
 
@@ -749,6 +750,91 @@ export async function extractTasksFromText(
     return parsed.tasks as ExtractedTask[];
   } catch (err) {
     logWarn('task_extraction.failed', {
+      textLength: text.length,
+      error: err instanceof Error ? err.message : String(err),
+    });
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tâches saisies à l'écrit ou dictées (page « Tâches ») : l'utilisateur décrit
+// ce qu'il a à faire en une ou plusieurs phrases, le modèle en tire des tâches
+// prêtes à être relues puis enregistrées. Contrairement à extractTasksFromText
+// (transcription de réunion, n'extrait que des actions explicites), ici chaque
+// action demandée par l'utilisateur lui-même devient une tâche.
+// ---------------------------------------------------------------------------
+const TASK_TEXT_SYSTEM_PROMPT = `Tu aides un utilisateur à noter ses tâches. Il écrit ou dicte, en français, une ou plusieurs choses à faire ; tu les transformes en tâches. Base-toi uniquement sur son texte, n'invente rien.
+
+Règles :
+- Une action distincte = une tâche. "Appeler Martin et envoyer le devis vendredi" donne deux tâches.
+- title : court, à l'infinitif ou sous forme d'action ("Envoyer le devis à Martin"), sans la date ni l'heure.
+- description : un détail utile mentionné par l'utilisateur et qui ne tient pas dans le titre, sinon null.
+- dueDate : au format YYYY-MM-DD, calculée à partir de la date et du jour de la semaine de référence ("demain", "vendredi", "la semaine prochaine" = lundi suivant, "fin du mois"...). Null si aucune échéance n'est donnée.
+- dueTime : au format HH:MM sur 24 h, seulement si l'utilisateur donne une heure ("à 15h", "à 9h30"). "Ce matin", "ce soir" ne sont pas des heures précises : null. Null s'il n'y a pas de dueDate.
+- priority : "high" seulement si l'utilisateur dit que c'est urgent ou important, sinon "normal".
+- remindBeforeMinutes : 0 si l'utilisateur demande simplement à être rappelé ("rappelle-moi de...", "à l'heure"), 60 s'il veut un rappel une heure avant, 1440 s'il veut être prévenu la veille. Null s'il ne parle pas de rappel. Null s'il n'y a pas de dueDate.
+S'il n'y a aucune tâche dans le texte, renvoie une liste vide.`;
+
+export async function parseTasksFromText(
+  rawText: string,
+  reference: { date: string; weekday: string; time: string }
+): Promise<TaskInput[] | null> {
+  const text = rawText.trim().slice(0, TASK_TEXT_MAX);
+  if (!text) return [];
+
+  try {
+    const openai = getOpenAiClient();
+    const response = await openai.chat.completions.create({
+      model: DEFAULT_CHAT_MODEL,
+      max_completion_tokens: 1200,
+      response_format: {
+        type: 'json_schema',
+        json_schema: {
+          name: 'parsed_tasks',
+          strict: true,
+          schema: {
+            type: 'object',
+            properties: {
+              tasks: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    title: { type: 'string' },
+                    description: { type: ['string', 'null'] },
+                    dueDate: { type: ['string', 'null'] },
+                    dueTime: { type: ['string', 'null'] },
+                    priority: { type: 'string', enum: ['normal', 'high'] },
+                    remindBeforeMinutes: { type: ['integer', 'null'] },
+                  },
+                  required: ['title', 'description', 'dueDate', 'dueTime', 'priority', 'remindBeforeMinutes'],
+                  additionalProperties: false,
+                },
+              },
+            },
+            required: ['tasks'],
+            additionalProperties: false,
+          },
+        },
+      },
+      messages: [
+        { role: 'system', content: TASK_TEXT_SYSTEM_PROMPT },
+        {
+          role: 'user',
+          content: `Référence : ${reference.weekday} ${reference.date}, il est ${reference.time} (heure de Paris).\n\nTexte de l'utilisateur :\n${text}`,
+        },
+      ],
+    });
+
+    const raw = response.choices[0]?.message?.content;
+    if (!raw) throw new Error('Réponse vide');
+
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed.tasks)) throw new Error('Champ tasks manquant ou invalide');
+    return normalizeTaskInputs(parsed.tasks);
+  } catch (err) {
+    logWarn('task_text_parsing.failed', {
       textLength: text.length,
       error: err instanceof Error ? err.message : String(err),
     });

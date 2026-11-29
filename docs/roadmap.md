@@ -76,6 +76,8 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 71 | Chat | Dicter un message au chatbot par la voix (dashboard, reprend Whisper de l'item 46) | Faible-moyen | ✅ Fait (2026-11-27) |
 | 72 | Catalogue | Extraire une todolist structurée (titre, échéance) depuis une demande vocale ou un enregistrement de réunion | Moyen | ✅ Fait (2026-11-27), migration 0034 à appliquer |
 | 73 | Catalogue | Rappel par email si une tâche de la todolist est en retard | Faible-moyen | ✅ Fait (2026-11-27) |
+| 74 | Catalogue | Documents générés par le LLM, stockés dans l'espace personnel de l'utilisateur (visibles sur le dashboard), envoi par email et envoi planifié | Élevé | Noté, pas implémenté (2026-11-29) |
+| 75 | Catalogue | Refonte de la todolist : ajout écrit ou dicté en langage naturel, heure butoir, priorité, rappel par email au créateur | Moyen | ✅ Fait (2026-11-29), migration 0035 à appliquer, planificateur externe à configurer |
 
 ---
 
@@ -3629,3 +3631,118 @@ sans échéance dépassée n'y apparaît pas.
 
 **Effort réel** : faible-moyen, confirmé (cron + email, pas de nouvelle
 infra).
+
+---
+
+### 74. Documents générés par le LLM, espace de stockage personnel, envoi et planification par email : noté, pas implémenté (idée du 2026-11-29)
+
+**Besoin exprimé** : pouvoir demander au LLM de produire un document
+(compte rendu, courrier, devis, synthèse...), l'enregistrer dans un espace
+de stockage rattaché à l'espace personnel de l'utilisateur et le retrouver
+sur son dashboard. Pouvoir aussi envoyer ce document par email, et planifier
+cet envoi à une date ou à une récurrence.
+
+**Ce qui existe déjà et se réutilise** :
+- le chat de l'assistant interne (`second_cerveau`) et les outils agentiques
+  (`lib/agenticTools.ts`) : le LLM y appelle déjà un outil structuré ;
+- Supabase Storage (buckets `documents` et `conversation-files`, RLS par
+  organisation) pour le stockage ;
+- `lib/email.ts` (Resend, pièces jointes déjà gérées pour les fichiers de
+  visiteurs) pour l'envoi ;
+- le mécanisme de cron de `vercel.json` (items 48, 61, 73) pour la
+  planification.
+
+**Pistes de conception** :
+- **Génération** : un outil `generate_document` réservé à l'assistant interne
+  (pas au widget public). Le LLM produit du Markdown ; export en `.docx` et
+  PDF côté serveur. Commencer par Markdown + PDF, le `.docx` ensuite.
+- **Stockage** : bucket privé `generated-documents` et table
+  `generated_documents` (`organization_id`, `created_by`, `chatbot_id`,
+  `title`, `format`, `storage_path`, `created_at`). Le lien avec « l'espace
+  personnel » suppose de trancher entre un espace par utilisateur ou par
+  organisation (le reste du schéma est scopé par organisation, c'est le
+  choix par défaut). Nouvelle page `/dashboard/documents-generes` : liste,
+  aperçu, téléchargement, suppression.
+- **Envoi** : action « Envoyer par email » sur un document de la liste, ou
+  outil du LLM. Le destinataire doit être choisi par l'utilisateur et
+  confirmé dans l'interface avant l'envoi, jamais décidé seul par le LLM.
+- **Planification** : table `scheduled_emails` (`document_id`, destinataires,
+  `send_at`, récurrence éventuelle, `status`) et cron qui envoie ce qui est
+  échu.
+
+**Points d'attention** :
+- **Resend sans domaine vérifié** : aujourd'hui les emails ne partent que
+  vers l'adresse du compte Resend (voir item 73 et `docs/deployment.md` §5).
+  Cette feature n'a de sens qu'une fois un domaine d'envoi vérifié.
+- **Précision de la planification** : un cron quotidien ne permet qu'un envoi
+  à la journée. Une heure précise demande un cron plus fréquent (selon le
+  plan Vercel) ou un autre ordonnanceur.
+- **Abus** : l'envoi à des destinataires arbitraires ouvre la porte au spam
+  via notre domaine. Prévoir des quotas par plan, une limite de destinataires
+  et un journal des envois.
+- **RGPD** : documents générés et destinataires sont des données à intégrer à
+  la purge et à l'export (`docs/rgpd-conformite.md`).
+- **Palier** : à réserver à un plan payant (coût de génération et d'envoi).
+
+**Effort estimé** : élevé (génération et export, stockage, UI, envoi,
+ordonnanceur, quotas). À découper en trois lots livrables séparément :
+1. génération, stockage et liste sur le dashboard ;
+2. envoi manuel par email ;
+3. planification.
+
+---
+
+### 75. Refonte de la todolist : prête pour un usage réel : ✅ Fait (2026-11-29, migration à appliquer)
+
+**Constat** : la page Tâches des items 72-73 n'était alimentée que par les
+enregistrements audio d'un assistant interne. Pas de bouton d'ajout, pas
+d'heure, un texte interne (« docs/roadmap.md item 72 ») affiché à
+l'utilisateur, un rappel quotidien envoyé à tous les admins.
+
+**Décisions (2026-11-29, avec l'utilisateur)** : rappels envoyés au créateur
+de la tâche ; fuseau Europe/Paris fixe pour l'instant (pays de
+l'utilisateur plus tard) ; plan Vercel gratuit, donc un planificateur
+externe (cron-job.org ou crontab du VPS) appelle la route des rappels
+toutes les 5 à 15 minutes ; la migration est appliquée à la main.
+
+**Fait** :
+- **Ajout écrit ou dicté** (`components/TaskComposer.tsx`,
+  `components/useDictation.ts`) : l'utilisateur décrit une ou plusieurs
+  choses à faire en langage naturel ; `parseTasksFromText` (`lib/openai.ts`,
+  sortie structurée) en tire des tâches proposées (titre, détails, date,
+  heure, priorité, rappel) qu'il relit et corrige avant d'enregistrer. Si
+  l'analyse échoue, le texte devient le titre, rien n'est perdu. Une
+  « saisie détaillée » sans analyse reste possible.
+- **Tâche complète** (migration `0035_tasks_v2.sql`) : description, heure
+  butoir, priorité, rappel (aucun, à l'échéance, 1 h avant, la veille),
+  créateur. `chatbot_id` devient facultatif et la suppression d'un assistant
+  ne supprime plus les tâches ; droits d'accès réécrits par organisation.
+- **Modification en place** (`components/TaskRow.tsx`,
+  `components/TaskFields.tsx`) et regroupement En retard / Aujourd'hui / À
+  venir / Sans échéance, priorité haute d'abord à échéance égale.
+- **Rappels** (`lib/taskReminderRules.ts`, `lib/taskReminders.ts`) : un
+  rappel part une seule fois à son heure ; le résumé des retards part une
+  fois par jour à partir de 7h (Paris) ; un seul email par destinataire et
+  par passage. Tâche sans créateur connu (antérieure à la migration) :
+  owners/admins de l'organisation, comme avant. La route du cron refuse
+  désormais tout appel sans `CRON_SECRET` défini (elle était ouverte).
+- **Heures de Paris** (`lib/taskDates.ts`) : conversion avec heure d'été,
+  rappel à 9h pour une tâche datée sans heure.
+- Les tâches extraites d'une réunion enregistrée reçoivent leur créateur
+  (l'auteur de l'upload) et un rappel à l'échéance par défaut.
+
+**Tests** : `lib/taskDates.test.ts`, `lib/taskInput.test.ts`,
+`lib/taskReminderRules.test.ts` (37 tests) ; `tsc` et `npm test` passent.
+Pas de test automatisé du composant ni de l'appel au modèle.
+
+**À faire en prod** : appliquer `0034` puis `0035` ; vérifier que
+`CRON_SECRET` est défini sur Vercel ; créer la tâche planifiée externe
+(voir `docs/deployment.md` §5).
+
+**Limites connues** : Resend sans domaine vérifié (les rappels n'arrivent
+qu'à l'adresse du compte Resend) ; tous les membres d'une organisation
+voient toutes ses tâches (pas encore de filtre « mes tâches ») ; sans
+planificateur externe, les rappels partent au mieux une fois par jour.
+
+**Suite prévue** : item 74, avec la liste de tâches comme premier type de
+document généré, consultable dans l'espace de documents.
