@@ -148,13 +148,21 @@ export default function CreateCorpusDialog({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:items-center"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
-    >
-      <Card role="dialog" aria-modal="true" aria-labelledby="create-corpus-title" className="w-full max-w-3xl p-6 sm:p-8">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-[2px]">
+      {/* Conteneur à hauteur minimale de l'écran : la fenêtre reste centrée
+          et garde une marge en haut et en bas, même quand elle défile. */}
+      <div
+        className="flex min-h-full items-center justify-center px-4 py-8 sm:px-6 sm:py-12"
+        onMouseDown={(e) => {
+          if (e.target === e.currentTarget) close();
+        }}
+      >
+      <Card
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-corpus-title"
+        className="w-full max-w-3xl rounded-2xl p-6 shadow-2xl sm:p-8"
+      >
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
@@ -191,14 +199,16 @@ export default function CreateCorpusDialog({
                   type="button"
                   disabled={!allowed}
                   onClick={() => setModel(m)}
-                  className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 text-left transition hover:border-brand-500 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-slate-200 disabled:hover:shadow-none"
+                  className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-brand-500 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-slate-200 disabled:hover:shadow-none sm:p-5"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-                    <Icon className="h-5 w-5">{MODEL_ICONS[m.id]}</Icon>
+                  <span className="flex items-center gap-3">
+                    <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+                      <Icon className="h-5 w-5">{MODEL_ICONS[m.id]}</Icon>
+                    </span>
+                    <span className="font-semibold text-slate-900">{m.label}</span>
                   </span>
-                  <span className="mt-4 block font-semibold text-slate-900">{m.label}</span>
-                  <span className="mt-1 block text-sm text-slate-500">{m.tagline}</span>
-                  <ul className="mt-4 space-y-1.5 text-xs text-slate-600">
+                  <span className="mt-2.5 block text-sm text-slate-500">{m.tagline}</span>
+                  <ul className="mt-3 space-y-1.5 text-xs text-slate-600">
                     {m.features.map((f) => (
                       <li key={f} className="flex gap-2">
                         <span aria-hidden className="mt-1.5 h-1 w-1 flex-shrink-0 rounded-full bg-brand-500" />
@@ -330,6 +340,7 @@ export default function CreateCorpusDialog({
           </form>
         )}
       </Card>
+      </div>
     </div>
   );
 }
