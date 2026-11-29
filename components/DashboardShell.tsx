@@ -55,6 +55,11 @@ export default function DashboardShell({
           overdueTasks={overdueTasks}
           recentCorpus={recentCorpus}
         />
+        {/* Le menu est fixe à l'écran sur ordinateur : cette colonne vide lui réserve sa place. */}
+        <div
+          aria-hidden
+          className={`hidden flex-shrink-0 transition-[width] duration-200 ease-out lg:block ${collapsed ? 'w-16' : 'w-64'}`}
+        />
         {open && (
           <div
             className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"

@@ -279,7 +279,7 @@ export default function Sidebar({
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-40 flex h-screen w-64 flex-shrink-0 transform flex-col bg-slate-900 text-white transition-[transform,width] duration-200 ease-out lg:sticky lg:top-0 lg:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-40 flex h-screen w-64 flex-shrink-0 transform flex-col bg-slate-900 text-white transition-[transform,width] duration-200 ease-out lg:translate-x-0 ${
         open ? 'translate-x-0' : '-translate-x-full'
       } ${rail ? 'lg:w-16' : ''}`}
     >
