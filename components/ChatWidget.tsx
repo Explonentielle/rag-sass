@@ -7,6 +7,8 @@ import { Input } from '@/components/ui/Card';
 import { validateVisitorFile, VISITOR_FILE_ACCEPT } from '@/lib/visitorFileRules';
 import type { WidgetAppearance } from '@/lib/widgetAppearance';
 import { GENERIC_ERROR_MESSAGE, describeFailedResponse } from '@/lib/userErrors';
+import { RecordingIcon } from '@/components/taskIcons';
+import VoiceRecordingStatus from '@/components/VoiceRecordingStatus';
 
 function PaperclipIcon({ className }: { className?: string }) {
   return (
@@ -426,6 +428,8 @@ export default function ChatWidget({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [recordingVoice, setRecordingVoice] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
+  const [voiceStream, setVoiceStream] = useState<MediaStream | null>(null);
+  const [voiceStartedAt, setVoiceStartedAt] = useState(0);
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -611,6 +615,7 @@ export default function ChatWidget({
     };
     recorder.onstop = async () => {
       stream.getTracks().forEach((track) => track.stop());
+      setVoiceStream(null);
       setRecordingVoice(false);
       const blob = new Blob(voiceChunksRef.current, { type: recorder.mimeType || mimeType || 'audio/webm' });
       voiceChunksRef.current = [];
@@ -638,6 +643,8 @@ export default function ChatWidget({
 
     mediaRecorderRef.current = recorder;
     recorder.start();
+    setVoiceStream(stream);
+    setVoiceStartedAt(Date.now());
     setRecordingVoice(true);
   }
 
@@ -963,23 +970,35 @@ export default function ChatWidget({
             title={recordingVoice ? 'Arrêter la dictée' : 'Dicter un message'}
             className={`flex-shrink-0 rounded-md border px-3 transition-colors disabled:opacity-50 ${
               recordingVoice
-                ? 'border-red-300 bg-red-50 text-red-600'
+                ? 'border-red-300 bg-red-50 text-red-600 hover:bg-red-100'
                 : 'border-slate-300 text-slate-500 hover:bg-slate-50 hover:text-slate-700'
             }`}
           >
-            {transcribing ? <span className="text-xs">...</span> : <MicIcon className="h-4 w-4" />}
+            {transcribing ? (
+              <span className="text-xs">...</span>
+            ) : recordingVoice ? (
+              <RecordingIcon className="h-4 w-4" />
+            ) : (
+              <MicIcon className="h-4 w-4" />
+            )}
           </button>
         )}
-        <Input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Posez votre question..."
-          disabled={loading}
-        />
+        {recordingVoice ? (
+          <div className="flex min-w-0 flex-1 items-center rounded-md border border-brand-500 px-3 ring-1 ring-brand-500">
+            <VoiceRecordingStatus stream={voiceStream} startedAt={voiceStartedAt} label="Je vous écoute, cliquez sur le carré pour finir" />
+          </div>
+        ) : (
+          <Input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={transcribing ? 'Transcription en cours…' : 'Posez votre question...'}
+            disabled={loading || transcribing}
+          />
+        )}
         <Button
           type="submit"
-          disabled={loading || !input.trim()}
+          disabled={loading || recordingVoice || transcribing || !input.trim()}
           style={accentColor ? { backgroundColor: accentColor } : undefined}
         >
           Envoyer

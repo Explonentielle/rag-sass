@@ -4211,3 +4211,10 @@ d'email et attendent l'accord de l'utilisateur pour être mis à jour.
 `closer-vente`), `docRender` (pages comptées via `PDFDocument.load`, le PDF
 étant compressé) et `taskReminderRules` (objets d'email en « actions »).
 369/369 au vert.
+
+**Retour visuel des micros (2026-11-29)** : `components/VoiceRecordingStatus.tsx`,
+commun à la dictée des actions, à la dictée du chat et à l'enregistrement
+vocal d'un corpus. Des barres suivent le niveau réel du micro (Web Audio,
+analyse seule, rien n'est rejoué), avec un chrono et l'alerte « Aucun son
+capté » après 2,5 s de silence. Pendant la dictée, l'indicateur remplace le
+champ de saisie et le bouton devient un carré rouge pour arrêter.

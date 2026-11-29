@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import VoiceRecordingStatus from '@/components/VoiceRecordingStatus';
 import {
   uploadDocumentFile,
   pollDocumentUntilDone,
@@ -15,13 +16,6 @@ import {
 // lib/extract.ts (MAX_AUDIO_BYTES) sur tout l'intervalle ci-dessous.
 const AUDIO_BITS_PER_SECOND = 32_000;
 const MAX_RECORDING_MS = 90 * 60 * 1000;
-
-function formatElapsed(ms: number): string {
-  const totalSeconds = Math.floor(ms / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${minutes}:${String(seconds).padStart(2, '0')}`;
-}
 
 function extensionForMimeType(mimeType: string): string {
   if (mimeType.includes('webm')) return 'webm';
@@ -37,7 +31,8 @@ function extensionForMimeType(mimeType: string): string {
 export default function AudioRecorder({ chatbotId, allowed }: { chatbotId: string; allowed: boolean }) {
   const router = useRouter();
   const [recording, setRecording] = useState(false);
-  const [elapsedMs, setElapsedMs] = useState(0);
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const [startedAt, setStartedAt] = useState(0);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,6 +45,7 @@ export default function AudioRecorder({ chatbotId, allowed }: { chatbotId: strin
   function stopStream() {
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
+    setStream(null);
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = null;
   }
@@ -57,16 +53,16 @@ export default function AudioRecorder({ chatbotId, allowed }: { chatbotId: strin
   async function handleStart() {
     setError(null);
 
-    let stream: MediaStream;
+    let micStream: MediaStream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
       setError("Accès au micro refusé ou indisponible. Vérifiez les autorisations du navigateur.");
       return;
     }
 
     const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : undefined;
-    const recorder = new MediaRecorder(stream, {
+    const recorder = new MediaRecorder(micStream, {
       ...(mimeType ? { mimeType } : {}),
       audioBitsPerSecond: AUDIO_BITS_PER_SECOND,
     });
@@ -78,16 +74,15 @@ export default function AudioRecorder({ chatbotId, allowed }: { chatbotId: strin
     recorder.onstop = () => handleStop(recorder.mimeType || mimeType || 'audio/webm');
 
     mediaRecorderRef.current = recorder;
-    streamRef.current = stream;
+    streamRef.current = micStream;
     startedAtRef.current = Date.now();
     recorder.start();
+    setStream(micStream);
+    setStartedAt(startedAtRef.current);
     setRecording(true);
-    setElapsedMs(0);
 
     timerRef.current = setInterval(() => {
-      const elapsed = Date.now() - startedAtRef.current;
-      setElapsedMs(elapsed);
-      if (elapsed >= MAX_RECORDING_MS) handleRequestStop();
+      if (Date.now() - startedAtRef.current >= MAX_RECORDING_MS) handleRequestStop();
     }, 1000);
   }
 
@@ -123,15 +118,12 @@ export default function AudioRecorder({ chatbotId, allowed }: { chatbotId: strin
       <div className="flex items-center gap-2">
         {!allowed && <Badge tone="blue">Premium</Badge>}
         {recording ? (
-          <>
-            <span className="flex items-center gap-1.5 text-sm text-slate-600">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-red-600" />
-              {formatElapsed(elapsedMs)}
-            </span>
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white py-1.5 pl-3 pr-1.5 shadow-sm">
+            <VoiceRecordingStatus stream={stream} startedAt={startedAt} label="Enregistrement en cours" />
             <Button variant="secondary" size="sm" onClick={handleRequestStop}>
               Arrêter et transcrire
             </Button>
-          </>
+          </div>
         ) : (
           <Button variant="secondary" size="sm" onClick={handleStart} disabled={!allowed || uploading}>
             {uploading ? 'Envoi en cours...' : '+ Enregistrement vocal'}

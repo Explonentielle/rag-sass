@@ -11,6 +11,8 @@ export function useDictation(onText: (text: string) => void) {
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const [startedAt, setStartedAt] = useState(0);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -64,23 +66,24 @@ export function useDictation(onText: (text: string) => void) {
       return;
     }
 
-    let stream: MediaStream;
+    let micStream: MediaStream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
       setError('Accès au micro refusé. Autorisez le micro dans votre navigateur pour dicter.');
       return;
     }
 
     const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : undefined;
-    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    const recorder = new MediaRecorder(micStream, mimeType ? { mimeType } : undefined);
     chunksRef.current = [];
     recorder.ondataavailable = (e) => {
       if (e.data.size > 0) chunksRef.current.push(e.data);
     };
     recorder.onstop = () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      stream.getTracks().forEach((track) => track.stop());
+      micStream.getTracks().forEach((track) => track.stop());
+      setStream(null);
       setRecording(false);
       const blob = new Blob(chunksRef.current, { type: recorder.mimeType || mimeType || 'audio/webm' });
       chunksRef.current = [];
@@ -89,9 +92,11 @@ export function useDictation(onText: (text: string) => void) {
 
     recorderRef.current = recorder;
     recorder.start();
+    setStream(micStream);
+    setStartedAt(Date.now());
     setRecording(true);
     timeoutRef.current = setTimeout(() => recorder.state !== 'inactive' && recorder.stop(), MAX_DICTATION_MS);
   }
 
-  return { recording, transcribing, error, toggle, clearError: () => setError(null) };
+  return { recording, transcribing, stream, startedAt, error, toggle, clearError: () => setError(null) };
 }
