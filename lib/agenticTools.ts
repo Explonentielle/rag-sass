@@ -208,7 +208,9 @@ export function createLeadQualificationTool(
 // ---------------------------------------------------------------------------
 export const GENERATE_DOCUMENT_PROMPT_NOTE = `Tu as aussi accès à un outil, generate_document, qui enregistre un document rédigé par toi dans la Bibliothèque de l'utilisateur (Documents générés), d'où il peut le télécharger en PDF ou en Word, l'envoyer par email ou l'ajouter à la mémoire d'un corpus. Ce n'est PAS une connaissance externe interdite par la règle ci-dessus : c'est une action que tu es autorisé à réaliser.
 
-Utilise-le uniquement quand l'utilisateur demande explicitement de rédiger, créer, préparer ou enregistrer un document (compte rendu, courrier, synthèse, procédure, liste...). Rédige alors le document complet en Markdown simple (titres, listes, gras), en t'appuyant sur les extraits de documents et la conversation, sans inventer de chiffre ni de nom. Ensuite, réponds brièvement en indiquant le titre du document créé et où le retrouver, sans recopier tout son contenu dans ta réponse.`;
+Créer un fichier demande TOUJOURS une confirmation, en deux temps :
+1. Quand l'utilisateur te demande de rédiger, générer ou écrire un texte (lettre, compte rendu, courrier, synthèse...), écris-le directement dans ta réponse, en Markdown simple, en t'appuyant sur les extraits de documents et la conversation, sans inventer de chiffre ni de nom. N'utilise PAS l'outil à ce stade. Termine ta réponse par une courte question du type : « Voulez-vous que je l'enregistre comme document (PDF ou Word) dans votre Bibliothèque ? »
+2. N'utilise l'outil que si l'utilisateur répond oui à cette question, ou s'il demande explicitement un fichier ou un document à enregistrer, télécharger ou envoyer (« crée un document », « fais-en un PDF », « enregistre-le »). Reprends alors le texte validé, avec les modifications éventuellement demandées, puis réponds brièvement en indiquant le titre du document créé et où le retrouver, sans recopier son contenu.`;
 
 export function createGenerateDocumentTool(
   save: (title: string, content: string) => Promise<{ id: string }>,
@@ -217,7 +219,7 @@ export function createGenerateDocumentTool(
   return {
     name: 'generate_document',
     description:
-      "Enregistre un document rédigé (compte rendu, courrier, synthèse...) dans la Bibliothèque de l'utilisateur. À n'utiliser que sur demande explicite de rédiger ou créer un document.",
+      "Enregistre comme fichier (PDF ou Word) un texte déjà rédigé dans la conversation. Seulement après que l'utilisateur a confirmé vouloir un document enregistré, ou l'a explicitement demandé ; jamais à la première demande de rédaction.",
     parameters: {
       type: 'object',
       properties: {
