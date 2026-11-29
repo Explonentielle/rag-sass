@@ -4003,3 +4003,9 @@ autres secrets (`lib/crypto.ts`), dans une table `connections`
 - **Sécurité** : le chatbot public n'agit jamais avec plus de droits que
   ce que l'utilisateur a activé pour ce corpus ; journal des actions
   effectuées via un connecteur.
+
+**Note de numérotation (2026-11-29)** : le numéro 77 a été pris deux fois
+le même jour (refonte visuelle de la landing, et plan de la barre
+latérale). Pour la suite : **77 = refonte de la landing**, **79 = barre
+latérale** (section « 77. Barre latérale… » ci-dessus), **80 =
+connecteurs** (section « 78. Connecteurs » ci-dessus) ; 78 reste libre.
