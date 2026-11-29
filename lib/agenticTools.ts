@@ -199,3 +199,49 @@ export function createLeadQualificationTool(
     },
   };
 }
+
+// ---------------------------------------------------------------------------
+// Documents générés depuis le chat (docs/roadmap.md item 74) : réservé aux
+// corpus privés, dans le chat du dashboard. Le modèle rédige le document
+// lui-même (il a le contexte de la conversation et des documents) ;
+// l'outil se contente de l'enregistrer dans la Bibliothèque.
+// ---------------------------------------------------------------------------
+export const GENERATE_DOCUMENT_PROMPT_NOTE = `Tu as aussi accès à un outil, generate_document, qui enregistre un document rédigé par toi dans la Bibliothèque de l'utilisateur (Documents générés), d'où il peut le télécharger en PDF ou en Word, l'envoyer par email ou l'ajouter à la mémoire d'un corpus. Ce n'est PAS une connaissance externe interdite par la règle ci-dessus : c'est une action que tu es autorisé à réaliser.
+
+Utilise-le uniquement quand l'utilisateur demande explicitement de rédiger, créer, préparer ou enregistrer un document (compte rendu, courrier, synthèse, procédure, liste...). Rédige alors le document complet en Markdown simple (titres, listes, gras), en t'appuyant sur les extraits de documents et la conversation, sans inventer de chiffre ni de nom. Ensuite, réponds brièvement en indiquant le titre du document créé et où le retrouver, sans recopier tout son contenu dans ta réponse.`;
+
+export function createGenerateDocumentTool(
+  save: (title: string, content: string) => Promise<{ id: string }>,
+  logCtx: Record<string, unknown>
+): ChatTool {
+  return {
+    name: 'generate_document',
+    description:
+      "Enregistre un document rédigé (compte rendu, courrier, synthèse...) dans la Bibliothèque de l'utilisateur. À n'utiliser que sur demande explicite de rédiger ou créer un document.",
+    parameters: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', description: 'Titre court du document.' },
+        content: {
+          type: 'string',
+          description: 'Contenu complet en Markdown simple (titres #, listes, gras), sans répéter le titre.',
+        },
+      },
+      required: ['title', 'content'],
+      additionalProperties: false,
+    },
+    async execute(args) {
+      const title = String(args.title ?? '').trim().slice(0, 200);
+      const content = String(args.content ?? '').trim();
+      if (!title || !content) return "Document non créé : le titre ou le contenu manquait.";
+      try {
+        const { id } = await save(title, content);
+        logInfo('agentic_tool.document_generated', { ...logCtx, documentId: id });
+        return `Document « ${title} » enregistré. Il est disponible dans Bibliothèque > Documents générés (/dashboard/bibliotheque/generes/${id}).`;
+      } catch (err) {
+        logWarn('agentic_tool.document_failed', { ...logCtx, error: err instanceof Error ? err.message : String(err) });
+        return "Le document n'a pas pu être enregistré. Indique-le à l'utilisateur et propose de réessayer.";
+      }
+    },
+  };
+}

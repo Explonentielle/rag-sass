@@ -1,5 +1,5 @@
 import type { getAdminClient } from '@/lib/supabase/admin';
-import type { OrgPlan, OrgOverageMode } from '@/types/database';
+import type { CalendarProvider, OrgPlan, OrgOverageMode } from '@/types/database';
 import { getRequestOrigin, isOriginAllowed } from '@/lib/embedAccess';
 import { logError } from '@/lib/logger';
 
@@ -29,6 +29,9 @@ export type ChatbotAccessResult =
         allow_lead_qualification: boolean;
         lead_qualification_criteria: string | null;
         meeting_link: string | null;
+        calendar_provider: CalendarProvider | null;
+        calendar_suggest_slots: boolean;
+        meeting_duration_minutes: number;
         plan: OrgPlan;
         overage_mode: OrgOverageMode;
       };
@@ -56,7 +59,7 @@ export async function getAccessibleChatbot(
   const { data: chatbot, error } = await admin
     .from('chatbots')
     .select(
-      'id, name, organization_id, system_prompt_template, is_public, allowed_origins, use_documents, use_case, allow_email_tool, notification_email, allow_visitor_uploads, analyze_visitor_files, allow_lead_qualification, lead_qualification_criteria, meeting_link, lead_webhook_url, lead_webhook_secret, organizations!inner(plan, overage_mode)'
+      'id, name, organization_id, system_prompt_template, is_public, allowed_origins, use_documents, use_case, allow_email_tool, notification_email, allow_visitor_uploads, analyze_visitor_files, allow_lead_qualification, lead_qualification_criteria, meeting_link, lead_webhook_url, lead_webhook_secret, calendar_provider, calendar_suggest_slots, meeting_duration_minutes, organizations!inner(plan, overage_mode)'
     )
     .eq('id', chatbotId)
     .single();

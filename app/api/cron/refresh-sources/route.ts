@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { refreshUrlDocument } from '@/lib/sourceRefresh';
 import { isRefreshDue } from '@/lib/sourceRefreshRules';
-import { refreshDriveDocuments } from '@/lib/driveRefresh';
+import { refreshConnectorDocuments } from '@/lib/connectorRefresh';
 import { logInfo, logError } from '@/lib/logger';
 import type { DocumentStatus, SourceRefreshFrequency } from '@/types/database';
 
@@ -90,11 +90,11 @@ export async function GET(request: Request) {
       }
     }
 
-    // Fichiers importés depuis Google Drive : relus avec le temps restant.
-    const drive = await refreshDriveDocuments(admin, startedAt + TIME_BUDGET_MS);
+    // Fichiers et pages importés depuis un compte connecté : relus avec le temps restant.
+    const connectors = await refreshConnectorDocuments(admin, startedAt + TIME_BUDGET_MS);
 
-    logInfo('source_refresh.cron_done', { ...results, drive });
-    return NextResponse.json({ ...results, drive });
+    logInfo('source_refresh.cron_done', { ...results, connectors });
+    return NextResponse.json({ ...results, connectors });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Erreur inconnue.';
     logError('source_refresh.cron_failed', { error: message });

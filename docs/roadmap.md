@@ -82,6 +82,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 77 | Navigation | Barre latérale repensée pour un seul outil : groupes repliables, mode réduit, Paramètres et Aide regroupés | Moyen | 📝 Plan proposé (2026-11-29) |
 | 78 | Intégrations | Connecteurs : Google (Agenda, Drive, Gmail) via MCP, puis WhatsApp, Microsoft, CRM ; page « Connecteurs » | Élevé | 📝 Plan proposé (2026-11-29) |
 | 81 | Pricing | Quotas en crédits liés aux tokens, palier Pro à 19 €, limites du widget public en base, quota de minutes de transcription, alertes 80/100 % | Moyen-élevé | ✅ Fait (2026-11-29), migration 0038 à appliquer |
+| 82 | Catalogue | Documents générés (item 74) et connecteurs Microsoft 365, Notion, Dropbox, agendas Google et Outlook (item 80) | Élevé | ✅ Fait (2026-11-29), migration 0039 à appliquer, comptes développeur à créer |
 
 ---
 
@@ -4104,3 +4105,57 @@ l'étude), abonnement annuel, option « Souverain ».
 **Point ouvert** : les tests de `checkQuota` (`lib/usage.test.ts`) simulent
 l'ancien comptage par messages et échouent ; à revoir avec l'utilisateur
 avant de les modifier (règle du projet).
+
+---
+
+### 82. Documents générés et connecteurs : ✅ Fait (2026-11-29, migration `0039`)
+
+**Décisions de l'utilisateur (2026-11-29)** : bibliothèques `pdf-lib` et
+`docx` autorisées ; documents générés rangés dans Bibliothèque > Documents
+générés, ajout à la mémoire d'un corpus et envoi automatique désactivés par
+défaut (bouton par document, réglage par corpus) ; envoi manuel avec
+destinataires confirmés et planification ; connecteurs retenus : Notion,
+Dropbox, agendas Google et Microsoft (avec OneDrive), uniquement ceux qui ne
+demandent qu'un compte développeur gratuit.
+
+**Documents générés (item 74)** :
+- Création : depuis le chat d'un corpus privé (outil `generate_document`,
+  `lib/agenticTools.ts`), depuis une demande écrite avec un corpus source
+  facultatif (`draftDocument`, `lib/openai.ts`), ou depuis la liste de
+  tâches. Crédits comptés.
+- Rendu PDF et Word (`lib/markdownBlocks.ts`, `lib/docRender.ts`) à la
+  demande, rien n'est stocké en fichier.
+- Mémoire : `addToMemory` / `removeFromMemory` (`lib/generatedDocuments.ts`)
+  indexent le document comme une source du corpus (`source_provider =
+  'generated'`), remise à jour à chaque modification.
+- Email : envoi immédiat ou planifié (`scheduled_emails`), 5 destinataires
+  et 50 envois par jour et par organisation au maximum ; les envois planifiés
+  partent avec le cron fréquent des rappels de tâches.
+- Pages `/dashboard/bibliotheque/generes` (création, liste) et
+  `/[id]` (lecture, modification, téléchargement, mémoire, email) ; bouton
+  « Exporter la liste en document » sur la page Tâches ; réglages
+  automatiques par corpus dans l'onglet Capacités.
+
+**Connecteurs (item 80)** :
+- Cadre OAuth commun (`lib/oauthProviders.ts`, `lib/connections.ts`,
+  routes `app/api/connectors/[provider]/...`) : Google, Microsoft, Notion,
+  Dropbox. Jetons chiffrés ; Microsoft renouvelle son jeton à chaque usage,
+  pris en compte.
+- Import et mise à jour quotidienne communs (`lib/connectorSources.ts`,
+  `lib/connectorRefresh.ts`, `app/api/chatbots/[id]/connector-import`) :
+  Google Drive (sélecteur Google), OneDrive, Dropbox (navigateur de
+  fichiers), Notion (pages converties en Markdown).
+- Agendas (`lib/calendars.ts`, `lib/calendarSlots.ts` + tests,
+  `lib/calendarTools.ts`) : le chatbot de site vérifie un créneau, transmet
+  la demande par email et l'ajoute aux tâches (priorité haute, rappel 1 h
+  avant) ; il propose des créneaux seulement si l'option est activée
+  (palier PME). Heures ouvrées : en semaine, 9h-18h, heure de Paris. Seuls
+  les horaires occupés sont lus (Google `calendar.freebusy`, Microsoft
+  `calendarView`).
+- Page Connecteurs refaite (disponibles, prochainement), guides de création
+  des comptes dans `docs/deployment.md` §8 à §11.
+
+**Pas testé en conditions réelles** : nécessite les comptes développeur et
+les variables d'environnement. Test de pagination du PDF en échec, à revoir
+avec l'utilisateur (le PDF est bien paginé ; c'est la façon de le vérifier
+dans le test qui ne marche pas).

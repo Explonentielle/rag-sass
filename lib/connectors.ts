@@ -1,3 +1,5 @@
+import type { ConnectionProvider } from '@/types/database';
+
 // Catalogue des connecteurs affiché sur la page Connecteurs (docs/roadmap.md
 // item 80). Sûr côté navigateur.
 
@@ -9,6 +11,12 @@ export interface ConnectorDef {
   description: string;
   category: 'Documents' | 'Agenda' | 'Messagerie' | 'Ventes';
   status: ConnectorStatus;
+  /** Compte à connecter, pour les connecteurs branchables. */
+  provider?: ConnectionProvider;
+  /** Droits demandés à la connexion. */
+  features?: ('files' | 'calendar')[];
+  /** Où s'en servir une fois connecté. */
+  usage?: string;
 }
 
 export const CONNECTORS: ConnectorDef[] = [
@@ -18,6 +26,48 @@ export const CONNECTORS: ConnectorDef[] = [
     description: 'Importez des fichiers Drive dans un corpus. Ils sont relus chaque jour et mis à jour quand ils changent.',
     category: 'Documents',
     status: 'beta',
+    provider: 'google',
+    features: ['files'],
+    usage: 'Onglet Connaissances d’un corpus',
+  },
+  {
+    id: 'google_calendar',
+    name: 'Google Agenda',
+    description:
+      'Votre chatbot de site vérifie vos disponibilités et transmet les demandes de rendez-vous, sans rien réserver à votre place.',
+    category: 'Agenda',
+    status: 'beta',
+    provider: 'google',
+    features: ['files', 'calendar'],
+    usage: 'Onglet Capacités d’un chatbot de site',
+  },
+  {
+    id: 'microsoft',
+    name: 'Microsoft 365',
+    description: 'Fichiers OneDrive à importer dans un corpus, et agenda Outlook pour les demandes de rendez-vous.',
+    category: 'Documents',
+    status: 'beta',
+    provider: 'microsoft',
+    features: ['files', 'calendar'],
+    usage: 'Onglets Connaissances et Capacités',
+  },
+  {
+    id: 'notion',
+    name: 'Notion',
+    description: 'Vos pages Notion comme source de connaissances, relues chaque jour. Vous choisissez les pages partagées.',
+    category: 'Documents',
+    status: 'beta',
+    provider: 'notion',
+    usage: 'Onglet Connaissances d’un corpus',
+  },
+  {
+    id: 'dropbox',
+    name: 'Dropbox',
+    description: 'Importez des fichiers Dropbox dans un corpus. Ils sont relus chaque jour et mis à jour quand ils changent.',
+    category: 'Documents',
+    status: 'beta',
+    provider: 'dropbox',
+    usage: 'Onglet Connaissances d’un corpus',
   },
   {
     id: 'webhook',
@@ -27,24 +77,17 @@ export const CONNECTORS: ConnectorDef[] = [
     status: 'available',
   },
   {
-    id: 'google_calendar',
-    name: 'Google Agenda',
-    description: "Votre chatbot consulte vos disponibilités et transmet les demandes de rendez-vous, sans réserver à votre place.",
-    category: 'Agenda',
-    status: 'development',
-  },
-  {
-    id: 'gmail',
-    name: 'Gmail',
-    description: 'Rappels, notifications et documents envoyés depuis votre propre adresse.',
-    category: 'Messagerie',
+    id: 'hubspot',
+    name: 'HubSpot',
+    description: 'Les prospects qualifiés créés directement comme contacts HubSpot, avec leurs réponses.',
+    category: 'Ventes',
     status: 'planned',
   },
   {
-    id: 'microsoft_365',
-    name: 'Outlook et OneDrive',
-    description: 'Les mêmes possibilités pour les comptes Microsoft 365 : fichiers, agenda et envoi d’emails.',
-    category: 'Documents',
+    id: 'gmail',
+    name: 'Gmail et Outlook (envoi)',
+    description: 'Rappels, notifications et documents envoyés depuis votre propre adresse.',
+    category: 'Messagerie',
     status: 'planned',
   },
   {
@@ -55,17 +98,17 @@ export const CONNECTORS: ConnectorDef[] = [
     status: 'planned',
   },
   {
-    id: 'slack',
-    name: 'Slack et Teams',
-    description: "Interrogez l'assistant de votre équipe directement depuis votre messagerie interne.",
+    id: 'telegram',
+    name: 'Telegram',
+    description: 'Votre chatbot joignable sur Telegram, sans configuration technique.',
     category: 'Messagerie',
     status: 'planned',
   },
   {
-    id: 'notion',
-    name: 'Notion',
-    description: 'Vos pages Notion comme source de connaissances, gardées à jour.',
-    category: 'Documents',
+    id: 'slack',
+    name: 'Slack et Teams',
+    description: "Interrogez l'assistant de votre équipe directement depuis votre messagerie interne.",
+    category: 'Messagerie',
     status: 'planned',
   },
 ];

@@ -77,10 +77,10 @@ const MAIN_ITEMS = (overdueTasks: number): NavItem[] => [
     href: '/dashboard/documents',
     children: [
       { label: 'Documents importés', href: '/dashboard/documents' },
-      { label: 'Documents générés', soon: true },
+      { label: 'Documents générés', href: '/dashboard/bibliotheque/generes' },
     ],
   },
-  { id: 'connecteurs', label: 'Connecteurs', icon: ICONS.plug, href: '/dashboard/connecteurs', tag: 'Bientôt' },
+  { id: 'connecteurs', label: 'Connecteurs', icon: ICONS.plug, href: '/dashboard/connecteurs' },
 ];
 
 const BOTTOM_ITEMS: NavItem[] = [

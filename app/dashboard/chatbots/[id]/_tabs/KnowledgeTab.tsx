@@ -11,8 +11,20 @@ import ViewChunksButton from '@/components/ViewChunksButton';
 import RefreshDocumentButton from '@/components/RefreshDocumentButton';
 import { logQueryError } from '@/lib/supabaseResult';
 import { AI_INDEXING_ALLOWED_PLANS, AUDIO_TRANSCRIPTION_ALLOWED_PLANS, CONNECTORS_ALLOWED_PLANS } from '@/lib/plans';
+import Link from 'next/link';
 import DriveImportButton from '@/components/DriveImportButton';
+import RemoteImportButton from '@/components/RemoteImportButton';
+import { listConnections } from '@/lib/connections';
+import type { DocumentSourceProvider } from '@/types/database';
 import { TabSection, type TabProps } from './shared';
+
+const SOURCE_LABELS: Record<DocumentSourceProvider, string> = {
+  google_drive: 'Google Drive',
+  onedrive: 'OneDrive',
+  dropbox: 'Dropbox',
+  notion: 'Notion',
+  generated: 'Document généré',
+};
 
 function formatCheckedAt(iso: string): string {
   return new Date(iso).toLocaleString('fr-FR', {
@@ -27,22 +39,16 @@ function formatCheckedAt(iso: string): string {
 export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
   const supabase = createClient();
   const connectorsAllowed = !!plan && CONNECTORS_ALLOWED_PLANS.includes(plan);
-  const [{ data, error }, connectionResult] = await Promise.all([
+  const [{ data, error }, connections] = await Promise.all([
     supabase
       .from('documents')
       .select('id, filename, file_type, status, error_message, chunk_count, last_checked_at, uploaded_at, source_provider')
       .eq('chatbot_id', chatbot.id)
       .order('uploaded_at', { ascending: false }),
-    connectorsAllowed
-      ? supabase
-          .from('connections')
-          .select('id')
-          .eq('organization_id', chatbot.organization_id)
-          .eq('provider', 'google')
-          .maybeSingle()
-      : Promise.resolve({ data: null }),
+    connectorsAllowed ? listConnections(supabase, chatbot.organization_id) : Promise.resolve([]),
   ]);
   const documents = logQueryError('corpus_knowledge.documents_failed', { chatbotId: chatbot.id }, data, error) ?? [];
+  const connected = new Set(connections.map((c) => c.provider));
 
   return (
     <div className="space-y-10">
@@ -63,8 +69,22 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
             )}
           </div>
           {connectorsAllowed && (
-            <div className="border-t border-slate-100 pt-4">
-              <DriveImportButton chatbotId={chatbot.id} connected={!!connectionResult.data} />
+            <div className="flex flex-wrap items-start gap-x-4 gap-y-3 border-t border-slate-100 pt-4">
+              <DriveImportButton chatbotId={chatbot.id} connected={connected.has('google')} />
+              {connected.has('microsoft') && (
+                <RemoteImportButton chatbotId={chatbot.id} provider="microsoft" source="onedrive" label="OneDrive" />
+              )}
+              {connected.has('dropbox') && (
+                <RemoteImportButton chatbotId={chatbot.id} provider="dropbox" source="dropbox" label="Dropbox" />
+              )}
+              {connected.has('notion') && (
+                <RemoteImportButton chatbotId={chatbot.id} provider="notion" source="notion" label="Notion" />
+              )}
+              {!connected.has('microsoft') && !connected.has('dropbox') && !connected.has('notion') && (
+                <Link href="/dashboard/connecteurs" className="text-sm font-medium text-brand-700 hover:text-brand-800">
+                  OneDrive, Dropbox, Notion : connecter un compte →
+                </Link>
+              )}
             </div>
           )}
         </Card>
@@ -87,7 +107,7 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
                 )}
                 {doc.status === 'indexed' && (
                   <p className="mt-0.5 text-xs text-slate-400">
-                    {doc.source_provider === 'google_drive' ? 'Google Drive · ' : ''}
+                    {doc.source_provider ? `${SOURCE_LABELS[doc.source_provider as DocumentSourceProvider]} · ` : ''}
                     {doc.chunk_count} segments indexés
                     {doc.file_type === 'url' && doc.last_checked_at
                       ? ` · page vérifiée le ${formatCheckedAt(doc.last_checked_at)}`

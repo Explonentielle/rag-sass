@@ -19,8 +19,12 @@ export type ChatbotUseCase = 'site_widget' | 'second_cerveau' | 'paperwork_digit
 // rappel (item 73) surveille.
 export type TaskStatus = 'pending' | 'done';
 export type TaskPriority = 'normal' | 'high';
-export type DocumentSourceProvider = 'google_drive';
-export type ConnectionProvider = 'google';
+export type DocumentSourceProvider = 'google_drive' | 'onedrive' | 'dropbox' | 'notion' | 'generated';
+export type ConnectionProvider = 'google' | 'microsoft' | 'notion' | 'dropbox';
+export type CalendarProvider = 'google' | 'microsoft';
+export type GeneratedDocumentOrigin = 'manual' | 'chat' | 'tasks';
+export type ScheduledEmailStatus = 'scheduled' | 'sending' | 'sent' | 'failed' | 'cancelled';
+export type DocumentExportFormat = 'pdf' | 'docx';
 
 // Format choisi à la création d'un digitaliseur de paperasse (item 24),
 // oriente l'extraction (lib/openai.ts extractDocumentFields). Stocké sur
@@ -129,6 +133,11 @@ export interface Database {
           analyze_visitor_files: boolean;
           allow_task_creation: boolean;
           task_reminder_email: string | null;
+          generated_auto_memory: boolean;
+          generated_auto_email: string | null;
+          calendar_provider: CalendarProvider | null;
+          calendar_suggest_slots: boolean;
+          meeting_duration_minutes: number;
           created_at: string;
         };
         Insert: {
@@ -160,6 +169,11 @@ export interface Database {
           analyze_visitor_files?: boolean;
           allow_task_creation?: boolean;
           task_reminder_email?: string | null;
+          generated_auto_memory?: boolean;
+          generated_auto_email?: string | null;
+          calendar_provider?: CalendarProvider | null;
+          calendar_suggest_slots?: boolean;
+          meeting_duration_minutes?: number;
           created_at?: string;
         };
         Update: {
@@ -191,6 +205,11 @@ export interface Database {
           analyze_visitor_files?: boolean;
           allow_task_creation?: boolean;
           task_reminder_email?: string | null;
+          generated_auto_memory?: boolean;
+          generated_auto_email?: string | null;
+          calendar_provider?: CalendarProvider | null;
+          calendar_suggest_slots?: boolean;
+          meeting_duration_minutes?: number;
           created_at?: string;
         };
       };
@@ -457,6 +476,91 @@ export interface Database {
           reminder_sent_at?: string | null;
           overdue_notified_on?: string | null;
           status?: TaskStatus;
+          created_at?: string;
+        };
+      };
+      generated_documents: {
+        Row: {
+          id: string;
+          organization_id: string;
+          chatbot_id: string | null;
+          created_by: string | null;
+          title: string;
+          content: string;
+          origin: GeneratedDocumentOrigin;
+          memory_document_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          chatbot_id?: string | null;
+          created_by?: string | null;
+          title: string;
+          content: string;
+          origin?: GeneratedDocumentOrigin;
+          memory_document_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          organization_id?: string;
+          chatbot_id?: string | null;
+          created_by?: string | null;
+          title?: string;
+          content?: string;
+          origin?: GeneratedDocumentOrigin;
+          memory_document_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      scheduled_emails: {
+        Row: {
+          id: string;
+          organization_id: string;
+          generated_document_id: string;
+          recipients: string[];
+          subject: string;
+          message: string | null;
+          format: DocumentExportFormat;
+          send_at: string;
+          status: ScheduledEmailStatus;
+          error: string | null;
+          sent_at: string | null;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          generated_document_id: string;
+          recipients: string[];
+          subject: string;
+          message?: string | null;
+          format?: DocumentExportFormat;
+          send_at?: string;
+          status?: ScheduledEmailStatus;
+          error?: string | null;
+          sent_at?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          organization_id?: string;
+          generated_document_id?: string;
+          recipients?: string[];
+          subject?: string;
+          message?: string | null;
+          format?: DocumentExportFormat;
+          send_at?: string;
+          status?: ScheduledEmailStatus;
+          error?: string | null;
+          sent_at?: string | null;
+          created_by?: string | null;
           created_at?: string;
         };
       };

@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import TaskRow, { type TaskRowData } from '@/components/TaskRow';
 import TaskComposer from '@/components/TaskComposer';
+import TasksToDocumentButton from '@/components/TasksToDocumentButton';
 import { logQueryError } from '@/lib/supabaseResult';
 import { isTaskOverdue, normalizeTime, todayInParis } from '@/lib/taskDates';
 
@@ -113,6 +114,7 @@ export default async function TasksPage({ searchParams }: { searchParams: { vue?
       </div>
 
       <TaskComposer />
+      {pending.length > 0 && <TasksToDocumentButton />}
 
       <div className="space-y-4">
         <nav aria-label="Affichage des tâches" className="flex gap-1 border-b border-slate-200">

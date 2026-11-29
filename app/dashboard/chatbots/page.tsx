@@ -75,7 +75,7 @@ export default async function CorpusListPage({ searchParams }: { searchParams: {
       </div>
 
       {chatbots.length > 0 && (
-        <nav aria-label="Filtrer par type" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        <nav aria-label="Filtrer par type" className="-mx-1 flex gap-2 overflow-x-auto overflow-y-hidden px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {FILTERS.map((f) => {
             const active = f.value === filter;
             const count = f.value ? counts[f.value] : chatbots.length;

@@ -27,5 +27,7 @@ export function appOrigin(request: Request): string {
   return process.env.APP_URL?.replace(/\/$/, '') || new URL(request.url).origin;
 }
 
-/** Cookie qui porte le jeton anti-falsification de la connexion Google. */
-export const GOOGLE_STATE_COOKIE = 'google_oauth_state';
+/** Cookie qui porte le jeton anti-falsification d'une connexion OAuth en cours. */
+export function oauthStateCookie(provider: string): string {
+  return `oauth_state_${provider}`;
+}

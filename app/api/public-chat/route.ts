@@ -14,6 +14,8 @@ import { checkPublicChatRateLimit, checkRateLimit, getClientIp } from '@/lib/rat
 import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/feedback';
 import { createLeadWebhookNotifier, resolveWebhookTarget } from '@/lib/leadWebhook';
 import { checkPublicLimits, checkQuota, recordUsageEvent } from '@/lib/usage';
+import { buildCalendarPromptNote, createCalendarTools } from '@/lib/calendarTools';
+import { CONNECTORS_ALLOWED_PLANS, SLOT_SUGGESTION_ALLOWED_PLANS } from '@/lib/plans';
 import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
 import { getAccessibleChatbot, isValidVisitorId } from '@/lib/publicChatAccess';
 import {
@@ -314,6 +316,25 @@ export async function POST(request: Request) {
             { chatbot: { id: chatbot.id, name: chatbot.name }, conversationId },
             { ...logCtx, conversationId }
           );
+          // Demandes de rendez-vous (docs/roadmap.md item 80) : agenda connecté au corpus.
+          const calendarEnabled = !!chatbot.calendar_provider && CONNECTORS_ALLOWED_PLANS.includes(chatbot.plan);
+          const calendarSettings = {
+            durationMinutes: chatbot.meeting_duration_minutes,
+            suggestSlots: chatbot.calendar_suggest_slots && SLOT_SUGGESTION_ALLOWED_PLANS.includes(chatbot.plan),
+          };
+          const calendarTools =
+            calendarEnabled && chatbot.calendar_provider
+              ? createCalendarTools({
+                  admin,
+                  organizationId: chatbot.organization_id,
+                  chatbotId: chatbot.id,
+                  chatbotName: chatbot.name,
+                  provider: chatbot.calendar_provider,
+                  ownerEmail: chatbot.notification_email,
+                  logCtx: { ...logCtx, conversationId },
+                  ...calendarSettings,
+                })
+              : [];
           const combinedTools = [
             ...(notifyEmail
               ? [
@@ -330,6 +351,7 @@ export async function POST(request: Request) {
             ...(leadQualificationEmail
               ? [createLeadQualificationTool(leadQualificationEmail, { ...logCtx, conversationId }, notifyWebhook)]
               : []),
+            ...calendarTools,
           ];
           const tools = combinedTools.length ? combinedTools : undefined;
 
@@ -338,6 +360,7 @@ export async function POST(request: Request) {
             leadQualificationEmail
               ? buildLeadQualificationPromptNote(chatbot.lead_qualification_criteria, chatbot.meeting_link)
               : null,
+            calendarTools.length ? buildCalendarPromptNote(calendarSettings, new Date()) : null,
           ]
             .filter(Boolean)
             .join('\n\n');

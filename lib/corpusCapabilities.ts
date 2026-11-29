@@ -1,8 +1,9 @@
-import type { ChatbotUseCase, OrgPlan, SourceRefreshFrequency } from '@/types/database';
+import type { CalendarProvider, ChatbotUseCase, OrgPlan, SourceRefreshFrequency } from '@/types/database';
 import { corpusKind, type CorpusTab } from '@/lib/corpusModels';
 import {
   AI_INDEXING_ALLOWED_PLANS,
   AUDIO_TRANSCRIPTION_ALLOWED_PLANS,
+  CONNECTORS_ALLOWED_PLANS,
   LEAD_WEBHOOK_ALLOWED_PLANS,
   VISITOR_FILE_ANALYSIS_ALLOWED_PLANS,
 } from '@/lib/plans';
@@ -33,6 +34,9 @@ export interface CapabilityInput {
   lead_webhook_url: string | null;
   allow_visitor_uploads: boolean;
   analyze_visitor_files: boolean;
+  calendar_provider: CalendarProvider | null;
+  generated_auto_memory: boolean;
+  generated_auto_email: string | null;
 }
 
 function gated(plan: OrgPlan | null, allowed: OrgPlan[], on: boolean): CapabilityStatus {
@@ -62,6 +66,17 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
       }
     );
   }
+
+  caps.push({
+    id: 'generated_docs',
+    label: 'Documents générés',
+    description:
+      kind === 'site'
+        ? 'Ce corpus peut servir de source aux documents rédigés depuis la Bibliothèque.'
+        : 'Depuis le chat, demandez un compte rendu, un courrier ou une synthèse : il est enregistré dans la Bibliothèque.',
+    status: c.generated_auto_memory || c.generated_auto_email ? 'active' : 'inactive',
+    tab: null,
+  });
 
   caps.push({
     id: 'documents',
@@ -131,6 +146,13 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
         description: 'Chaque nouveau prospect est transmis à votre CRM, à Zapier ou à Make.',
         status: gated(plan, LEAD_WEBHOOK_ALLOWED_PLANS, !!c.lead_webhook_url),
         tab: 'leads',
+      },
+      {
+        id: 'calendar',
+        label: 'Agenda et rendez-vous',
+        description: 'Le chatbot vérifie vos disponibilités et vous transmet les demandes de rendez-vous, sans rien réserver.',
+        status: gated(plan, CONNECTORS_ALLOWED_PLANS, !!c.calendar_provider),
+        tab: null,
       },
       {
         id: 'visitor_uploads',

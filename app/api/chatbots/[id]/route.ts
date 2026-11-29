@@ -4,13 +4,17 @@ import { createClient } from '@/lib/supabase/server';
 import { normalizeOrigin } from '@/lib/embedAccess';
 import { deleteChatbotChunks } from '@/lib/elasticsearch';
 import { removeConversationFiles } from '@/lib/conversationFiles';
-import { AI_INDEXING_ALLOWED_PLANS, VISITOR_FILE_ANALYSIS_ALLOWED_PLANS } from '@/lib/plans';
+import {
+  AI_INDEXING_ALLOWED_PLANS,
+  SLOT_SUGGESTION_ALLOWED_PLANS,
+  VISITOR_FILE_ANALYSIS_ALLOWED_PLANS,
+} from '@/lib/plans';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { removeChatbotLogos } from '@/lib/chatbotLogo';
 import { isSourceRefreshFrequency } from '@/lib/sourceRefreshRules';
 import { validateWebhookUrl } from '@/lib/leadWebhook';
 import { prepareWebhookUpdate } from '@/lib/leadWebhookConfig';
-import type { ChatbotUseCase, SourceRefreshFrequency } from '@/types/database';
+import type { CalendarProvider, ChatbotUseCase, SourceRefreshFrequency } from '@/types/database';
 import { isCorpusVisibility, planVisibilityChange, type CorpusVisibility } from '@/lib/corpusVisibility';
 import {
   parseOptionalText,
@@ -57,6 +61,51 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     typeof body?.allowTaskCreation === 'boolean' ? body.allowTaskCreation : undefined;
   const taskReminderEmailInput: unknown = body?.taskReminderEmail;
   const visibilityInput: unknown = body?.visibility;
+  const generatedAutoMemory: boolean | undefined =
+    typeof body?.generatedAutoMemory === 'boolean' ? body.generatedAutoMemory : undefined;
+  const generatedAutoEmailInput: unknown = body?.generatedAutoEmail;
+  const calendarProviderInput: unknown = body?.calendarProvider;
+  const calendarSuggestSlots: boolean | undefined =
+    typeof body?.calendarSuggestSlots === 'boolean' ? body.calendarSuggestSlots : undefined;
+  const meetingDurationInput: unknown = body?.meetingDurationMinutes;
+
+  // Envoi automatique des documents générés (docs/roadmap.md item 74).
+  let generatedAutoEmail: string | null | undefined;
+  if (generatedAutoEmailInput !== undefined) {
+    if (generatedAutoEmailInput === null || generatedAutoEmailInput === '') generatedAutoEmail = null;
+    else if (
+      typeof generatedAutoEmailInput === 'string' &&
+      generatedAutoEmailInput.trim().length <= 254 &&
+      EMAIL_RE.test(generatedAutoEmailInput.trim())
+    ) {
+      generatedAutoEmail = generatedAutoEmailInput.trim();
+    } else {
+      return NextResponse.json({ error: "Cette adresse email n'est pas valide." }, { status: 400 });
+    }
+  }
+
+  // Agenda utilisé pour les demandes de rendez-vous (docs/roadmap.md item 80).
+  let calendarProvider: CalendarProvider | null | undefined;
+  if (calendarProviderInput !== undefined) {
+    if (calendarProviderInput === null || calendarProviderInput === '') calendarProvider = null;
+    else if (calendarProviderInput === 'google' || calendarProviderInput === 'microsoft') {
+      calendarProvider = calendarProviderInput;
+    } else {
+      return NextResponse.json({ error: 'Agenda inconnu.' }, { status: 400 });
+    }
+  }
+  let meetingDurationMinutes: number | undefined;
+  if (meetingDurationInput !== undefined) {
+    if (
+      typeof meetingDurationInput !== 'number' ||
+      !Number.isInteger(meetingDurationInput) ||
+      meetingDurationInput < 15 ||
+      meetingDurationInput > 240
+    ) {
+      return NextResponse.json({ error: 'La durée doit être comprise entre 15 et 240 minutes.' }, { status: 400 });
+    }
+    meetingDurationMinutes = meetingDurationInput;
+  }
 
   // Visibilité public/privé (docs/roadmap.md item 76) : appliquée plus bas,
   // une fois l'état du corpus lu.
@@ -245,7 +294,12 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     !regenerateWebhookSecret &&
     allowTaskCreation === undefined &&
     taskReminderEmail === undefined &&
-    visibility === undefined
+    visibility === undefined &&
+    generatedAutoMemory === undefined &&
+    generatedAutoEmail === undefined &&
+    calendarProvider === undefined &&
+    calendarSuggestSlots === undefined &&
+    meetingDurationMinutes === undefined
   ) {
     return NextResponse.json({ error: 'Rien à mettre à jour.' }, { status: 400 });
   }
@@ -337,6 +391,19 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     }
   }
 
+  if (calendarSuggestSlots) {
+    const { data: owner } = await supabase.from('chatbots').select('organization_id').eq('id', params.id).single();
+    const { data: org } = owner
+      ? await supabase.from('organizations').select('plan').eq('id', owner.organization_id).single()
+      : { data: null };
+    if (!org || !SLOT_SUGGESTION_ALLOWED_PLANS.includes(org.plan)) {
+      return NextResponse.json(
+        { error: 'Les propositions de créneaux par le chatbot nécessitent le palier PME ou Métier.' },
+        { status: 403 }
+      );
+    }
+  }
+
   let visibilityUpdate: { use_case: ChatbotUseCase; is_public: boolean } | null = null;
   if (visibility) {
     const { data: current } = await supabase.from('chatbots').select('use_case').eq('id', params.id).single();
@@ -365,6 +432,11 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     .update({
       ...(allowTaskCreation !== undefined ? { allow_task_creation: allowTaskCreation } : {}),
       ...(taskReminderEmail !== undefined ? { task_reminder_email: taskReminderEmail } : {}),
+      ...(generatedAutoMemory !== undefined ? { generated_auto_memory: generatedAutoMemory } : {}),
+      ...(generatedAutoEmail !== undefined ? { generated_auto_email: generatedAutoEmail } : {}),
+      ...(calendarProvider !== undefined ? { calendar_provider: calendarProvider } : {}),
+      ...(calendarSuggestSlots !== undefined ? { calendar_suggest_slots: calendarSuggestSlots } : {}),
+      ...(meetingDurationMinutes !== undefined ? { meeting_duration_minutes: meetingDurationMinutes } : {}),
       ...(systemPromptTemplate !== undefined ? { system_prompt_template: systemPromptTemplate } : {}),
       ...(name ? { name } : {}),
       ...(isPublic !== undefined ? { is_public: isPublic } : {}),

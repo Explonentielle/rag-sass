@@ -143,7 +143,7 @@ export default async function CorpusPage({
         )}
       </div>
 
-      <nav aria-label="Onglets du corpus" className="-mx-4 overflow-x-auto border-b border-slate-200 px-4 sm:mx-0 sm:px-0">
+      <nav aria-label="Onglets du corpus" className="-mx-4 overflow-x-auto overflow-y-hidden border-b border-slate-200 px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
         <ul className="flex min-w-max gap-1">
           {tabs.map((t) => {
             const active = t.id === tab;

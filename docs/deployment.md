@@ -131,6 +131,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 36 | `0036_corpus_capabilities.sql` | Sans effet si déjà appliquée (colonne créée une seule fois, `add column if not exists`) |
 | 37 | `0037_connectors.sql` | Sans effet si déjà appliquée (`if not exists`, `drop ... if exists` avant recréation) |
 | 38 | `0038_credits.sql` | Sans effet si déjà appliquée (`if not exists`, `create or replace`, contrainte de palier recréée) |
+| 39 | `0039_generated_documents_and_connectors.sql` | Sans effet si déjà appliquée (`if not exists`, `drop ... if exists` avant recréation) |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au
@@ -304,6 +305,9 @@ reçoit la ligne attendue, avant d'envisager un abonnement live.
 | `APP_URL` | Optionnel : adresse publique de l'app (ex. `https://rag-sass-seven.vercel.app`), utilisée pour l'adresse de retour Google. Sans elle, l'adresse de la requête est utilisée |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Connecteur Google Drive, voir §8 |
 | `NEXT_PUBLIC_GOOGLE_API_KEY` / `NEXT_PUBLIC_GOOGLE_APP_ID` | Sélecteur de fichiers Google, voir §8 |
+| `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` | Connecteur Microsoft 365 (OneDrive, agenda Outlook), voir §9 |
+| `NOTION_CLIENT_ID` / `NOTION_CLIENT_SECRET` | Connecteur Notion, voir §10 |
+| `DROPBOX_APP_KEY` / `DROPBOX_APP_SECRET` | Connecteur Dropbox, voir §11 |
 | `NEXT_PUBLIC_SUPPORT_CHATBOT_ID` | Optionnel — voir `docs/integration.md` |
 | `STRIPE_SECRET_KEY` | Optionnel (étape 4) — Stripe Dashboard → Developers → API keys |
 | `STRIPE_WEBHOOK_SECRET` | Optionnel (étape 4) — généré à la création du webhook |
@@ -374,6 +378,11 @@ Drive, Gmail).
      (`/legal/confidentialite`) ;
    - **accès (scopes)** : `openid`, `.../auth/userinfo.email`,
      `.../auth/drive.file`.
+   - pour Google Agenda (demandes de rendez-vous), ajouter aussi
+     `.../auth/calendar.freebusy` et activer **Google Calendar API**. Ce
+     droit est « sensible » : en production, Google demande une
+     vérification de l'application (quelques semaines, gratuite). En mode
+     test, il fonctionne tout de suite pour les comptes déclarés.
 4. **Mode test ou production** :
    - **Test** (tout de suite) : ajouter à la main les comptes Google
      autorisés (« Utilisateurs test », 100 au maximum). Limite : Google
@@ -406,3 +415,68 @@ Drive, Gmail).
 **RGPD** : Google devient un sous-traitant pour les organisations qui
 connectent un compte. Ajouter le connecteur au registre et à la politique de
 confidentialité avant de l'ouvrir à des clients (docs/rgpd-conformite.md).
+
+---
+
+## 9. Microsoft — connecteur Microsoft 365 (OneDrive, agenda Outlook)
+
+Compte gratuit : un compte Microsoft personnel suffit pour créer
+l'application ; les comptes professionnels (Microsoft 365) peuvent ensuite
+s'y connecter.
+
+1. https://entra.microsoft.com (ou portail Azure) → « Inscriptions
+   d'applications » → « Nouvelle inscription ».
+2. Nom : `Corpus.ai`. Types de comptes : **comptes dans un annuaire
+   organisationnel et comptes Microsoft personnels**.
+3. URI de redirection, plateforme **Web** :
+   `https://<adresse de l'app>/api/connectors/microsoft/callback`.
+4. « Certificats et secrets » → nouveau secret client : copier sa
+   **valeur** (affichée une seule fois) → `MICROSOFT_CLIENT_SECRET`.
+   L'« ID d'application (client) » → `MICROSOFT_CLIENT_ID`.
+5. « Autorisations d'API » → Microsoft Graph → autorisations déléguées :
+   `offline_access`, `User.Read`, `Files.Read`, `Calendars.Read`.
+   Aucune n'exige le consentement d'un administrateur pour un compte
+   personnel ; dans une entreprise, l'administrateur Microsoft 365 du
+   client peut devoir approuver l'application une fois.
+6. Facultatif mais recommandé avant d'ouvrir à des clients : « Image de
+   marque et propriétés » → vérification de l'éditeur (évite l'avertissement
+   « éditeur non vérifié » ; demande un compte Microsoft Partner gratuit).
+
+---
+
+## 10. Notion — connecteur Notion
+
+1. https://www.notion.so/profile/integrations → « Nouvelle intégration ».
+2. Type : **Publique** (pour que vos clients connectent leur propre
+   espace). Renseigner nom, site web, liens vers la politique de
+   confidentialité et les CGU (`/legal/confidentialite`, `/legal/cgu`).
+3. URI de redirection : `https://<adresse de l'app>/api/connectors/notion/callback`.
+4. Capacités : **Lire le contenu** uniquement (pas d'écriture, pas de
+   commentaires ; « informations utilisateur » sans email suffit).
+5. Copier l'**ID client OAuth** → `NOTION_CLIENT_ID` et le **secret client
+   OAuth** → `NOTION_CLIENT_SECRET`.
+
+À la connexion, l'utilisateur choisit lui-même les pages partagées avec
+l'application : seules celles-ci apparaissent à l'import.
+
+---
+
+## 11. Dropbox — connecteur Dropbox
+
+1. https://www.dropbox.com/developers/apps → « Create app ».
+2. API : **Scoped access**. Accès : **Full Dropbox** (pour parcourir les
+   fichiers existants de l'utilisateur ; « App folder » ne verrait qu'un
+   dossier dédié). Nom : `Corpus.ai` (unique sur Dropbox).
+3. Onglet « Permissions » : cocher `account_info.read`,
+   `files.metadata.read`, `files.content.read`, puis « Submit ».
+4. Onglet « Settings » : « Redirect URIs » →
+   `https://<adresse de l'app>/api/connectors/dropbox/callback`. Copier
+   **App key** → `DROPBOX_APP_KEY` et **App secret** → `DROPBOX_APP_SECRET`.
+5. L'application démarre en mode « Development », limité à 500
+   utilisateurs : largement suffisant pour le pilote. Au-delà, « Apply for
+   production » (examen gratuit par Dropbox).
+
+**Pour tous les connecteurs** : après avoir ajouté les variables sur
+Vercel, redéployer. Chaque fournisseur devient un sous-traitant pour les
+organisations qui le connectent : à ajouter au registre RGPD et à la
+politique de confidentialité avant d'ouvrir à des clients.

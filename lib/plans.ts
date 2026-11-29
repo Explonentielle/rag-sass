@@ -105,13 +105,19 @@ export const PLAN_TAGLINES: Record<OrgPlan, string> = {
 // dashboard les lisent ici pour ne jamais décrire un palier différemment.
 export const PLAN_FEATURES: Record<OrgPlan, string[]> = {
   free: ['1 assistant', 'Widget intégrable, avec la mention « Propulsé par »', '5 questions par jour depuis le widget'],
-  solo: ['1 assistant, avec ou sans documents', 'Widget intégrable sur votre site', 'Connecteur Google Drive', 'Historique conservé'],
+  solo: [
+    '1 assistant, avec ou sans documents',
+    'Widget intégrable sur votre site',
+    'Connecteurs Drive, OneDrive, Dropbox, Notion',
+    'Demandes de rendez-vous via votre agenda',
+    'Documents générés en PDF et Word',
+  ],
   pro: [
     '3 assistants',
     "Jusqu'à 2 membres",
     'Analyseur de documents et export CSV',
     'Widget sans mention « Propulsé par »',
-    'Connecteur Google Drive',
+    'Connecteurs de fichiers et d’agenda',
   ],
   pme: [
     'Assistants et membres illimités',
@@ -119,6 +125,7 @@ export const PLAN_FEATURES: Record<OrgPlan, string[]> = {
     'Indexation assistée par IA',
     'Lecture des fichiers envoyés par les visiteurs',
     'Envoi des prospects vers votre CRM',
+    'Créneaux proposés par le chatbot',
   ],
   metier: ['Volume et intégrations sur mesure', 'Accompagnement à la mise en place', 'Option hébergement en France'],
 };
@@ -211,3 +218,10 @@ export const PLAN_DOCUMENT_LIMITS: Record<OrgPlan, number | null> = {
   pme: null,
   metier: null,
 };
+
+/**
+ * Le chatbot de site peut proposer lui-même des créneaux libres de l'agenda
+ * connecté (décision du 2026-11-12, docs/roadmap.md item 80). Sans cette
+ * option, il vérifie seulement le créneau demandé par le visiteur.
+ */
+export const SLOT_SUGGESTION_ALLOWED_PLANS: OrgPlan[] = ['pme', 'metier'];

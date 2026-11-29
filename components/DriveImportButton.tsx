@@ -95,10 +95,10 @@ export default function DriveImportButton({
   async function importFiles(fileIds: string[]) {
     setBusy(true);
     try {
-      const res = await fetch(`/api/chatbots/${chatbotId}/drive-import`, {
+      const res = await fetch(`/api/chatbots/${chatbotId}/connector-import`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fileIds }),
+        body: JSON.stringify({ source: 'google_drive', itemIds: fileIds }),
       });
       if (!res.ok) {
         setError(describeFailedResponse(res.status, await res.text().catch(() => '')));

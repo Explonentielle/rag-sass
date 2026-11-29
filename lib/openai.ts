@@ -852,3 +852,63 @@ export async function parseTasksFromText(
     return null;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Documents générés (docs/roadmap.md item 74) : rédaction d'un document à
+// partir d'une demande et, si un corpus est choisi, des passages pertinents
+// de ses documents. Sortie en Markdown simple (titres, listes, gras), rendue
+// ensuite en PDF ou Word par lib/docRender.ts.
+// ---------------------------------------------------------------------------
+const DOCUMENT_DRAFT_SYSTEM_PROMPT = `Tu rédiges des documents professionnels en français : comptes rendus, courriers, synthèses, procédures, notes, listes d'actions.
+
+Règles :
+- Réponds avec un titre court (title) et le document complet (content) en Markdown simple : titres (#, ##), paragraphes, listes à puces ou numérotées, **gras**. Pas de tableau, pas d'image, pas de bloc de code.
+- Ne répète pas le titre en tête du contenu.
+- Appuie-toi d'abord sur les extraits de documents fournis ; n'invente ni chiffre, ni nom, ni date qui n'y figure pas. Si une information nécessaire manque, laisse un emplacement clair entre crochets, par exemple [date à compléter].
+- Ton sobre et professionnel, phrases courtes, aucune formule creuse.`;
+
+export async function draftDocument(
+  request: string,
+  contextChunks: { content: string; document_filename: string }[]
+): Promise<{ title: string; content: string } | null> {
+  const context = contextChunks.length
+    ? contextChunks.map((c, i) => `[Extrait ${i + 1} : ${c.document_filename}]\n${c.content}`).join('\n\n---\n\n')
+    : '(Aucun extrait de document fourni.)';
+
+  try {
+    const openai = getOpenAiClient();
+    const response = await openai.chat.completions.create({
+      model: DEFAULT_CHAT_MODEL,
+      max_completion_tokens: 4000,
+      response_format: {
+        type: 'json_schema',
+        json_schema: {
+          name: 'document_draft',
+          strict: true,
+          schema: {
+            type: 'object',
+            properties: { title: { type: 'string' }, content: { type: 'string' } },
+            required: ['title', 'content'],
+            additionalProperties: false,
+          },
+        },
+      },
+      messages: [
+        { role: 'system', content: DOCUMENT_DRAFT_SYSTEM_PROMPT },
+        { role: 'user', content: `Extraits de documents :\n${context}\n\nDemande :\n${request.slice(0, 4000)}` },
+      ],
+    });
+    recordTokenUsage(response.usage);
+
+    const raw = response.choices[0]?.message?.content;
+    if (!raw) throw new Error('Réponse vide');
+    const parsed = JSON.parse(raw) as { title?: unknown; content?: unknown };
+    if (typeof parsed.title !== 'string' || typeof parsed.content !== 'string' || !parsed.content.trim()) {
+      throw new Error('Champs title/content invalides');
+    }
+    return { title: parsed.title.trim().slice(0, 200) || 'Document', content: parsed.content.trim() };
+  } catch (err) {
+    logWarn('document_draft.failed', { error: err instanceof Error ? err.message : String(err) });
+    return null;
+  }
+}

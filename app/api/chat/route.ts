@@ -6,6 +6,8 @@ import {
   createNotifyOwnerOfLeadTool,
   NOTIFY_OWNER_PROMPT_NOTE,
   createLeadQualificationTool,
+  createGenerateDocumentTool,
+  GENERATE_DOCUMENT_PROMPT_NOTE,
   buildLeadQualificationPromptNote,
 } from '@/lib/agenticTools';
 import { hybridSearch } from '@/lib/elasticsearch';
@@ -14,6 +16,7 @@ import { logInfo, logWarn } from '@/lib/logger';
 import { reportDbError, reportError } from '@/lib/reportError';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { checkQuota, recordUsageEvent } from '@/lib/usage';
+import { createGeneratedDocument } from '@/lib/generatedDocuments';
 import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
 import {
   createConversation,
@@ -181,7 +184,7 @@ export async function POST(request: Request) {
   const { data: chatbot, error: chatbotError } = await supabase
     .from('chatbots')
     .select(
-      'id, organization_id, system_prompt_template, use_documents, allow_email_tool, notification_email, allow_lead_qualification, lead_qualification_criteria, meeting_link, organizations!inner(plan, overage_mode)'
+      'id, organization_id, use_case, system_prompt_template, use_documents, allow_email_tool, notification_email, allow_lead_qualification, lead_qualification_criteria, meeting_link, organizations!inner(plan, overage_mode)'
     )
     .eq('id', chatbotId)
     .single();
@@ -270,10 +273,28 @@ export async function POST(request: Request) {
 
           const notifyEmail = chatbot.allow_email_tool ? chatbot.notification_email : null;
           const leadQualificationEmail = chatbot.allow_lead_qualification ? chatbot.notification_email : null;
+          const canGenerateDocuments = chatbot.use_case !== 'site_widget';
           const combinedTools = [
             ...(notifyEmail ? [createNotifyOwnerOfLeadTool(notifyEmail, { ...logCtx, conversationId })] : []),
             ...(leadQualificationEmail
               ? [createLeadQualificationTool(leadQualificationEmail, { ...logCtx, conversationId })]
+              : []),
+            // Documents générés (docs/roadmap.md item 74) : corpus privés seulement.
+            ...(canGenerateDocuments
+              ? [
+                  createGenerateDocumentTool(
+                    (title, content) =>
+                      createGeneratedDocument(supabase, {
+                        organizationId: chatbot.organization_id,
+                        chatbotId: chatbot.id,
+                        createdBy: user.id,
+                        title,
+                        content,
+                        origin: 'chat',
+                      }),
+                    { ...logCtx, conversationId }
+                  ),
+                ]
               : []),
           ];
           const tools = combinedTools.length ? combinedTools : undefined;
@@ -283,6 +304,7 @@ export async function POST(request: Request) {
             leadQualificationEmail
               ? buildLeadQualificationPromptNote(chatbot.lead_qualification_criteria, chatbot.meeting_link)
               : null,
+            canGenerateDocuments ? GENERATE_DOCUMENT_PROMPT_NOTE : null,
           ]
             .filter(Boolean)
             .join('\n\n');

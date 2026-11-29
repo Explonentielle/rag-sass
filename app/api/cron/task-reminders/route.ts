@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { sendTaskReminders } from '@/lib/taskReminders';
+import { sendDueScheduledEmails } from '@/lib/generatedDocuments';
 import { logError } from '@/lib/logger';
 
 // Voir le commentaire équivalent dans app/api/cron/purge-conversations/
@@ -20,7 +21,9 @@ export async function GET(request: Request) {
   }
 
   try {
-    const result = await sendTaskReminders(getAdminClient());
+    const admin = getAdminClient();
+    // Même passage fréquent pour les documents dont l'envoi est planifié.
+    const result = { ...(await sendTaskReminders(admin)), documents: await sendDueScheduledEmails(admin) };
     return NextResponse.json(result);
   } catch (err) {
     logError('cron.task_reminders_failed', { error: err instanceof Error ? err.message : String(err) });

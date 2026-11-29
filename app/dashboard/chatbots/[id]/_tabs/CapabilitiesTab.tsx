@@ -2,6 +2,11 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { Card } from '@/components/ui/Card';
 import TaskCaptureSettings from '@/components/TaskCaptureSettings';
+import GeneratedDocSettings from '@/components/GeneratedDocSettings';
+import CalendarSettings from '@/components/CalendarSettings';
+import { hasCalendarScope, listConnections } from '@/lib/connections';
+import { SLOT_SUGGESTION_ALLOWED_PLANS } from '@/lib/plans';
+import type { CalendarProvider } from '@/types/database';
 import { listCapabilities, type CapabilityStatus } from '@/lib/corpusCapabilities';
 import { corpusKind, corpusTabs } from '@/lib/corpusModels';
 import { TabSection, type TabProps } from './shared';
@@ -19,6 +24,11 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
   } = await supabase.auth.getUser();
 
   const capabilities = listCapabilities(chatbot, plan);
+  const connections = await listConnections(supabase, chatbot.organization_id);
+  const calendars = connections
+    .filter((c) => (c.provider === 'google' || c.provider === 'microsoft') && hasCalendarScope(c.provider, c.scopes))
+    .map((c) => c.provider as CalendarProvider);
+  const inlineSettings = new Set(['tasks', 'generated_docs', 'calendar']);
   const tabLabels = new Map(corpusTabs(corpusKind(chatbot.use_case)).map((t) => [t.id, t.label]));
   const activeCount = capabilities.filter((c) => c.status === 'active').length;
 
@@ -31,7 +41,7 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
         {capabilities.map((cap) => {
           const status = STATUS[cap.status];
           return (
-            <Card key={cap.id} className={`flex flex-col p-5 ${cap.id === 'tasks' ? 'md:col-span-2' : ''}`}>
+            <Card key={cap.id} className={`flex flex-col p-5 ${inlineSettings.has(cap.id) ? 'md:col-span-2' : ''}`}>
               <div className="flex items-start justify-between gap-3">
                 <p className="font-medium text-slate-900">{cap.label}</p>
                 <span
@@ -49,6 +59,28 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
                     initialEnabled={chatbot.allow_task_creation}
                     initialEmail={chatbot.task_reminder_email}
                     accountEmail={user?.email ?? null}
+                  />
+                </div>
+              )}
+              {cap.id === 'generated_docs' && (
+                <div className="mt-4">
+                  <GeneratedDocSettings
+                    chatbotId={chatbot.id}
+                    initialAutoMemory={chatbot.generated_auto_memory}
+                    initialAutoEmail={chatbot.generated_auto_email}
+                  />
+                </div>
+              )}
+              {cap.id === 'calendar' && cap.status !== 'locked' && (
+                <div className="mt-4">
+                  <CalendarSettings
+                    chatbotId={chatbot.id}
+                    available={calendars}
+                    initialProvider={chatbot.calendar_provider}
+                    initialDuration={chatbot.meeting_duration_minutes}
+                    initialSuggest={chatbot.calendar_suggest_slots}
+                    suggestAllowed={!!plan && SLOT_SUGGESTION_ALLOWED_PLANS.includes(plan)}
+                    notificationEmailSet={!!chatbot.notification_email}
                   />
                 </div>
               )}

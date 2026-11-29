@@ -12,6 +12,9 @@ const base: CapabilityInput = {
   lead_webhook_url: null,
   allow_visitor_uploads: false,
   analyze_visitor_files: false,
+  calendar_provider: null,
+  generated_auto_memory: false,
+  generated_auto_email: null,
 };
 
 const ids = (input: CapabilityInput) => listCapabilities(input, 'pme').map((c) => c.id);

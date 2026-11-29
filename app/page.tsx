@@ -360,12 +360,15 @@ function Catalogue() {
     { title: 'Widget à votre image', body: 'Nom, logo, message d’accueil et questions proposées : votre assistant parle avec votre identité.', who: 'Sites publics' },
     { title: 'Pages web toujours à jour', body: 'Les pages de votre site ajoutées à un assistant sont relues régulièrement, sans rien refaire.', who: 'Sites publics' },
     { title: 'Envoi vers votre CRM', body: 'Chaque nouveau prospect part vers votre CRM, Zapier ou Make, avec ses réponses.', who: 'Équipes commerciales' },
+    { title: 'Documents générés', body: "Demandez un compte rendu, un courrier ou une synthèse : l'assistant le rédige, vous l'exportez en PDF ou Word, l'envoyez ou le planifiez par email.", who: 'Indépendants, équipes' },
+    { title: 'Vos outils connectés', body: 'Fichiers Google Drive, OneDrive, Dropbox et pages Notion importés et tenus à jour chaque jour.', who: 'Tous les assistants' },
+    { title: 'Demandes de rendez-vous', body: 'Le chatbot de votre site vérifie vos disponibilités Google ou Outlook et vous transmet les demandes, sans rien réserver à votre place.', who: 'Commerce, services' },
   ];
 
   const roadmap: CatalogueEntry[] = [
-    { title: 'Connecteurs Google', body: 'Un dossier Drive synchronisé avec votre assistant, puis vos disponibilités Google Agenda pour la prise de rendez-vous.', who: 'Tous les assistants' },
-    { title: 'Documents générés', body: "Demandez un compte rendu, un courrier ou une synthèse : l'assistant le rédige, le range et l'envoie par email.", who: 'Indépendants, équipes' },
-    { title: 'WhatsApp', body: 'Le même assistant, joignable sur la messagerie de vos clients.', who: 'Commerces de proximité' },
+    { title: 'WhatsApp et Telegram', body: 'Le même assistant, joignable sur la messagerie de vos clients.', who: 'Commerces de proximité' },
+    { title: 'HubSpot', body: 'Les prospects qualifiés créés directement comme contacts dans votre CRM.', who: 'Équipes commerciales' },
+    { title: 'Envoi depuis votre adresse', body: 'Rappels et documents envoyés depuis votre propre Gmail ou Outlook.', who: 'Tous les assistants' },
   ];
 
   return (

@@ -4,26 +4,41 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { describeFailedResponse } from '@/lib/userErrors';
 
-// Connexion ou déconnexion du compte Google de l'organisation.
-export default function GoogleConnectionControls({
-  accountEmail,
+// Connexion ou déconnexion d'un compte externe pour l'organisation. Un même
+// compte peut servir à plusieurs connecteurs (Google Drive et Google Agenda) :
+// « Autoriser » ajoute les droits manquants sans déconnecter.
+export default function ConnectionControls({
+  provider,
+  features,
+  accountLabel,
+  hasFeature,
   canManage,
 }: {
-  accountEmail: string | null;
+  provider: string;
+  features: string[];
+  /** Compte connecté, null si aucun. */
+  accountLabel: string | null;
+  /** Le compte connecté couvre déjà les droits de ce connecteur. */
+  hasFeature: boolean;
   canManage: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const startHref = `/api/connectors/${provider}/start?features=${features.join(',')}`;
 
   async function disconnect() {
-    if (!confirm('Déconnecter le compte Google ? Les fichiers déjà importés restent dans vos corpus mais ne seront plus mis à jour.')) {
+    if (
+      !confirm(
+        'Déconnecter ce compte ? Les documents déjà importés restent dans vos corpus mais ne sont plus mis à jour, et l’agenda n’est plus consulté.'
+      )
+    ) {
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/connectors/google', { method: 'DELETE' });
+      const res = await fetch(`/api/connectors/${provider}`, { method: 'DELETE' });
       if (!res.ok) {
         setError(describeFailedResponse(res.status, await res.text().catch(() => '')));
         return;
@@ -39,17 +54,19 @@ export default function GoogleConnectionControls({
   if (!canManage) {
     return (
       <p className="text-xs text-slate-500">
-        {accountEmail ? `Connecté : ${accountEmail}` : 'Un administrateur de votre organisation peut le connecter.'}
+        {accountLabel && hasFeature
+          ? `Connecté : ${accountLabel}`
+          : 'Un administrateur de votre organisation peut le connecter.'}
       </p>
     );
   }
 
   return (
     <div className="space-y-1.5">
-      {accountEmail ? (
-        <div className="flex flex-wrap items-center gap-3">
+      {accountLabel && hasFeature ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="text-sm text-slate-700">
-            Connecté : <span className="font-medium">{accountEmail}</span>
+            Connecté : <span className="font-medium">{accountLabel}</span>
           </span>
           <button
             type="button"
@@ -62,10 +79,10 @@ export default function GoogleConnectionControls({
         </div>
       ) : (
         <a
-          href="/api/connectors/google/start"
+          href={startHref}
           className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white hover:bg-slate-800"
         >
-          Connecter un compte Google
+          {accountLabel ? `Autoriser avec ${accountLabel}` : 'Connecter'}
         </a>
       )}
       {error && <p className="text-xs text-red-600">{error}</p>}
