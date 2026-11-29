@@ -20,6 +20,7 @@ import BehaviorTab from './_tabs/BehaviorTab';
 import WidgetTab from './_tabs/WidgetTab';
 import LeadsTab from './_tabs/LeadsTab';
 import SettingsTab from './_tabs/SettingsTab';
+import CapabilitiesTab from './_tabs/CapabilitiesTab';
 import { StatsTab, ConversationsTab } from './_tabs/InsightsTabs';
 import { AnalysisTab, ChatTab } from './_tabs/UseTab';
 
@@ -37,6 +38,8 @@ function TabContent({ tab, kind, props }: { tab: CorpusTab; kind: CorpusKind; pr
       return <KnowledgeTab {...props} />;
     case 'comportement':
       return <BehaviorTab {...props} />;
+    case 'capacites':
+      return <CapabilitiesTab {...props} />;
     case 'widget':
       return <WidgetTab {...props} />;
     case 'leads':
@@ -129,7 +132,7 @@ export default async function CorpusPage({
         {kind === 'analyse' ? (
           <a
             href={`/api/chatbots/${chatbot.id}/export`}
-            className="inline-flex items-center rounded-md border-2 border-slate-900 bg-white px-4 py-2 text-sm font-semibold text-slate-900 shadow-sm hover:bg-slate-50"
+            className="inline-flex items-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-sm hover:border-slate-900"
           >
             Exporter en CSV
           </a>

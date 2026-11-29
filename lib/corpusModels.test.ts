@@ -18,6 +18,12 @@ describe('corpusTabs', () => {
     expect(ids('analyse')).not.toContain('leads');
   });
 
+  it('offers the capabilities tab to every kind', () => {
+    for (const kind of ['site', 'equipe', 'analyse'] as const) {
+      expect(corpusTabs(kind).map((t) => t.id)).toContain('capacites');
+    }
+  });
+
   it('always ends with the settings tab', () => {
     for (const kind of ['site', 'equipe', 'analyse'] as const) {
       expect(corpusTabs(kind).at(-1)?.id).toBe('reglages');

@@ -30,7 +30,7 @@ export async function sendTaskReminders(
   const { data: rows, error } = await admin
     .from('tasks')
     .select(
-      'id, organization_id, created_by, title, due_date, due_time, remind_before_minutes, reminder_sent_at, overdue_notified_on, chatbots(name)'
+      'id, organization_id, created_by, title, due_date, due_time, remind_before_minutes, reminder_sent_at, overdue_notified_on, chatbots(name, task_reminder_email)'
     )
     .eq('status', 'pending')
     .not('remind_before_minutes', 'is', null)
@@ -56,6 +56,7 @@ export async function sendTaskReminders(
       reminderSentAt: row.reminder_sent_at,
       overdueNotifiedOn: row.overdue_notified_on,
       chatbotName: chatbot?.name ?? null,
+      reminderEmail: chatbot?.task_reminder_email ?? null,
     };
   });
 
@@ -76,7 +77,10 @@ export async function sendTaskReminders(
   }
 
   async function resolveEmails(key: string): Promise<string[]> {
-    const [kind, id] = key.split(':');
+    const separator = key.indexOf(':');
+    const kind = key.slice(0, separator);
+    const id = key.slice(separator + 1);
+    if (kind === 'email') return [id];
     if (kind === 'user') {
       const email = await emailOf(id);
       return email ? [email] : [];

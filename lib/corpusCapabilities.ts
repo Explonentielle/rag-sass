@@ -1,0 +1,153 @@
+import type { ChatbotUseCase, OrgPlan, SourceRefreshFrequency } from '@/types/database';
+import { corpusKind, type CorpusTab } from '@/lib/corpusModels';
+import {
+  AI_INDEXING_ALLOWED_PLANS,
+  AUDIO_TRANSCRIPTION_ALLOWED_PLANS,
+  LEAD_WEBHOOK_ALLOWED_PLANS,
+  VISITOR_FILE_ANALYSIS_ALLOWED_PLANS,
+} from '@/lib/plans';
+
+// Vue d'ensemble des capacités d'un corpus : ce qu'il sait faire, ce qui est
+// activé, ce que le palier ne permet pas encore. Chaque capacité renvoie vers
+// l'onglet où elle se règle. Sûr côté navigateur.
+
+export type CapabilityStatus = 'active' | 'inactive' | 'locked';
+
+export interface Capability {
+  id: string;
+  label: string;
+  description: string;
+  status: CapabilityStatus;
+  /** Onglet où la régler ; null si elle se règle dans l'onglet Capacités. */
+  tab: CorpusTab | null;
+}
+
+export interface CapabilityInput {
+  use_case: ChatbotUseCase;
+  use_documents: boolean;
+  allow_email_tool: boolean;
+  allow_task_creation: boolean;
+  use_ai_indexing: boolean;
+  source_refresh: SourceRefreshFrequency;
+  allow_lead_qualification: boolean;
+  lead_webhook_url: string | null;
+  allow_visitor_uploads: boolean;
+  analyze_visitor_files: boolean;
+}
+
+function gated(plan: OrgPlan | null, allowed: OrgPlan[], on: boolean): CapabilityStatus {
+  if (!plan || !allowed.includes(plan)) return 'locked';
+  return on ? 'active' : 'inactive';
+}
+
+export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capability[] {
+  const kind = corpusKind(c.use_case);
+  const caps: Capability[] = [];
+
+  if (kind === 'analyse') {
+    caps.push(
+      {
+        id: 'extraction',
+        label: 'Extraction des informations',
+        description: 'Les champs clés de chaque document ajouté sont relevés automatiquement.',
+        status: 'active',
+        tab: 'utiliser',
+      },
+      {
+        id: 'export',
+        label: 'Export CSV',
+        description: 'Toutes les informations extraites dans un tableau, pour votre tableur ou votre comptabilité.',
+        status: 'active',
+        tab: 'utiliser',
+      }
+    );
+  }
+
+  caps.push({
+    id: 'documents',
+    label: 'Réponses fondées sur vos documents',
+    description: 'Les réponses s’appuient sur les documents du corpus et citent leurs sources.',
+    status: c.use_documents ? 'active' : 'inactive',
+    tab: 'comportement',
+  });
+
+  if (kind !== 'analyse') {
+    caps.push(
+      {
+        id: 'email',
+        label: "Envoi d'emails",
+        description: 'Le corpus vous transmet par email une demande de rappel ou un message important.',
+        status: c.allow_email_tool ? 'active' : 'inactive',
+        tab: 'comportement',
+      },
+      {
+        id: 'ai_indexing',
+        label: 'Indexation assistée par IA',
+        description: 'Les documents mal mis en forme sont nettoyés et structurés avant d’être indexés.',
+        status: gated(plan, AI_INDEXING_ALLOWED_PLANS, c.use_ai_indexing),
+        tab: 'connaissances',
+      },
+      {
+        id: 'source_refresh',
+        label: 'Actualisation des pages web',
+        description: 'Les pages de votre site ajoutées au corpus sont relues régulièrement et mises à jour.',
+        status: c.source_refresh !== 'off' ? 'active' : 'inactive',
+        tab: 'connaissances',
+      }
+    );
+  }
+
+  if (kind === 'equipe') {
+    caps.push(
+      {
+        id: 'transcription',
+        label: 'Enregistrement de réunions',
+        description: 'Enregistrez une réunion depuis le navigateur : elle est transcrite et devient interrogeable.',
+        status: gated(plan, AUDIO_TRANSCRIPTION_ALLOWED_PLANS, true),
+        tab: 'connaissances',
+      },
+      {
+        id: 'tasks',
+        label: 'Tâches issues des réunions',
+        description: 'Les actions décidées dans une réunion enregistrée rejoignent votre liste de tâches, avec rappel par email.',
+        status: c.allow_task_creation ? 'active' : 'inactive',
+        tab: null,
+      }
+    );
+  }
+
+  if (kind === 'site') {
+    caps.push(
+      {
+        id: 'lead_qualification',
+        label: 'Qualification des prospects',
+        description: 'Le chatbot qualifie les visiteurs intéressés et vous prévient des plus prometteurs.',
+        status: c.allow_lead_qualification ? 'active' : 'inactive',
+        tab: 'leads',
+      },
+      {
+        id: 'webhook',
+        label: 'Envoi vers votre CRM',
+        description: 'Chaque nouveau prospect est transmis à votre CRM, à Zapier ou à Make.',
+        status: gated(plan, LEAD_WEBHOOK_ALLOWED_PLANS, !!c.lead_webhook_url),
+        tab: 'leads',
+      },
+      {
+        id: 'visitor_uploads',
+        label: 'Fichiers des visiteurs',
+        description: 'Les visiteurs peuvent joindre un document à leur message.',
+        status: c.allow_visitor_uploads ? 'active' : 'inactive',
+        tab: 'widget',
+      },
+      {
+        id: 'visitor_file_reading',
+        label: 'Lecture des fichiers reçus',
+        description: 'Le chatbot lit le document joint par le visiteur pour lui répondre.',
+        status: gated(plan, VISITOR_FILE_ANALYSIS_ALLOWED_PLANS, c.analyze_visitor_files),
+        tab: 'widget',
+      }
+    );
+  }
+
+  return caps;
+}

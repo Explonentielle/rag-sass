@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Badge } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import TaskFields, { draftToPayload, type TaskDraft } from '@/components/TaskFields';
+import { BellIcon, CalendarIcon, FlagIcon, PencilIcon, SourceIcon, TrashIcon } from '@/components/taskIcons';
 import { describeFailedResponse } from '@/lib/userErrors';
-import { formatDue, isTaskOverdue, normalizeTime, reminderLabel } from '@/lib/taskDates';
+import { formatDue, isTaskOverdue, normalizeTime, reminderLabel, todayInParis } from '@/lib/taskDates';
 import type { TaskPriority, TaskStatus } from '@/types/database';
 
 export interface TaskRowData {
@@ -18,7 +18,7 @@ export interface TaskRowData {
   priority: TaskPriority;
   remindBeforeMinutes: number | null;
   status: TaskStatus;
-  /** Assistant d'où vient la tâche (réunion enregistrée), s'il y en a un. */
+  /** Corpus d'où vient la tâche (réunion enregistrée), s'il y en a un. */
   sourceName: string | null;
 }
 
@@ -33,6 +33,21 @@ function toDraft(task: TaskRowData): TaskDraft {
   };
 }
 
+function Meta({ icon, children, tone = 'muted' }: { icon: React.ReactNode; children: React.ReactNode; tone?: 'muted' | 'danger' | 'accent' | 'warning' }) {
+  const tones = {
+    muted: 'text-slate-500',
+    danger: 'font-medium text-red-700',
+    accent: 'font-medium text-brand-700',
+    warning: 'font-medium text-amber-700',
+  };
+  return (
+    <span className={`inline-flex items-center gap-1 ${tones[tone]}`}>
+      {icon}
+      {children}
+    </span>
+  );
+}
+
 export default function TaskRow({ task }: { task: TaskRowData }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -42,7 +57,8 @@ export default function TaskRow({ task }: { task: TaskRowData }) {
 
   const done = task.status === 'done';
   const overdue = !done && isTaskOverdue(task.dueDate, task.dueTime);
-  const reminder = !done ? reminderLabel(task.remindBeforeMinutes) : null;
+  const dueToday = !done && !overdue && task.dueDate === todayInParis();
+  const reminder = !done && task.dueDate ? reminderLabel(task.remindBeforeMinutes) : null;
 
   async function send(method: 'PATCH' | 'DELETE', body?: unknown): Promise<boolean> {
     setLoading(true);
@@ -77,15 +93,16 @@ export default function TaskRow({ task }: { task: TaskRowData }) {
   }
 
   async function handleDelete() {
-    if (!confirm('Supprimer cette tâche ?')) return;
+    if (!confirm(`Supprimer la tâche « ${task.title} » ?`)) return;
     await send('DELETE');
   }
 
   if (editing) {
     return (
-      <div className="space-y-3 bg-slate-50 px-5 py-4">
+      <li className="bg-slate-50/70 px-5 py-4">
         <TaskFields idPrefix={`task-${task.id}`} value={draft} onChange={setDraft} disabled={loading} />
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+          {error && <p className="mr-auto text-sm text-red-600">{error}</p>}
           <Button
             type="button"
             variant="ghost"
@@ -103,47 +120,63 @@ export default function TaskRow({ task }: { task: TaskRowData }) {
             {loading ? 'Enregistrement…' : 'Enregistrer'}
           </Button>
         </div>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-      </div>
+      </li>
     );
   }
 
   return (
-    <div className="px-5 py-4 text-sm">
-      <div className="flex items-start gap-3">
-        <input
-          type="checkbox"
-          checked={done}
-          onChange={() => void send('PATCH', { status: done ? 'pending' : 'done' })}
-          disabled={loading}
-          aria-label={done ? `Marquer « ${task.title} » comme à faire` : `Marquer « ${task.title} » comme faite`}
-          className="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-        />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className={`break-words font-medium ${done ? 'text-slate-400 line-through' : 'text-slate-900'}`}>
-              {task.title}
-            </p>
-            {!done && task.priority === 'high' && <Badge tone="amber">Prioritaire</Badge>}
-            {overdue && <Badge tone="red">En retard</Badge>}
-          </div>
-          {task.description && (
-            <p className={`mt-1 whitespace-pre-line break-words ${done ? 'text-slate-400' : 'text-slate-600'}`}>
-              {task.description}
-            </p>
-          )}
-          <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-500">
+    <li className={`group flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-slate-50/70 ${loading ? 'opacity-60' : ''}`}>
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={done}
+        aria-label={done ? `Remettre « ${task.title} » à faire` : `Marquer « ${task.title} » comme faite`}
+        disabled={loading}
+        onClick={() => void send('PATCH', { status: done ? 'pending' : 'done' })}
+        className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1 ${
+          done
+            ? 'border-emerald-600 bg-emerald-600 text-white'
+            : task.priority === 'high'
+              ? 'border-amber-500 hover:bg-amber-50'
+              : 'border-slate-300 hover:border-slate-500'
+        }`}
+      >
+        {done && (
+          <svg viewBox="0 0 20 20" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={3} aria-hidden>
+            <path d="M5 10.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        )}
+      </button>
+
+      <div className="min-w-0 flex-1">
+        <p className={`break-words text-sm font-medium ${done ? 'text-slate-400 line-through' : 'text-slate-900'}`}>
+          {task.title}
+        </p>
+        {task.description && !done && (
+          <p className="mt-0.5 line-clamp-2 whitespace-pre-line break-words text-sm text-slate-500">{task.description}</p>
+        )}
+        {(task.dueDate || reminder || task.sourceName || (task.priority === 'high' && !done)) && (
+          <p className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1 text-xs">
             {task.dueDate && (
-              <span className={overdue ? 'font-medium text-red-600' : undefined}>
-                Échéance : {formatDue(task.dueDate, task.dueTime)}
-              </span>
+              <Meta icon={<CalendarIcon />} tone={overdue ? 'danger' : dueToday ? 'accent' : 'muted'}>
+                {overdue ? 'En retard · ' : ''}
+                {formatDue(task.dueDate, task.dueTime)}
+              </Meta>
             )}
-            {reminder && <span>{reminder}</span>}
-            {task.sourceName && <span>Relevée dans : {task.sourceName}</span>}
+            {task.priority === 'high' && !done && (
+              <Meta icon={<FlagIcon />} tone="warning">
+                Priorité haute
+              </Meta>
+            )}
+            {reminder && <Meta icon={<BellIcon />}>{reminder.replace('Rappel : ', '')}</Meta>}
+            {task.sourceName && <Meta icon={<SourceIcon />}>{task.sourceName}</Meta>}
           </p>
-          {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
-        </div>
-        <div className="flex flex-shrink-0 items-center gap-1">
+        )}
+        {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      </div>
+
+      <div className="flex flex-shrink-0 items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+        {!done && (
           <button
             type="button"
             onClick={() => {
@@ -151,20 +184,24 @@ export default function TaskRow({ task }: { task: TaskRowData }) {
               setEditing(true);
             }}
             disabled={loading}
-            className="rounded-full px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
+            aria-label={`Modifier « ${task.title} »`}
+            title="Modifier"
+            className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
           >
-            Modifier
+            <PencilIcon />
           </button>
-          <button
-            type="button"
-            onClick={() => void handleDelete()}
-            disabled={loading}
-            className="rounded-full px-2.5 py-1 text-xs font-medium text-red-600 transition-colors hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
-          >
-            Supprimer
-          </button>
-        </div>
+        )}
+        <button
+          type="button"
+          onClick={() => void handleDelete()}
+          disabled={loading}
+          aria-label={`Supprimer « ${task.title} »`}
+          title="Supprimer"
+          className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+        >
+          <TrashIcon />
+        </button>
       </div>
-    </div>
+    </li>
   );
 }

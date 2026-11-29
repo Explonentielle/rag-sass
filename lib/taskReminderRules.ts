@@ -22,6 +22,8 @@ export interface ReminderTask {
   reminderSentAt: string | null;
   overdueNotifiedOn: string | null;
   chatbotName: string | null;
+  /** Adresse de rappel réglée sur le corpus d'origine de la tâche, s'il y en a une. */
+  reminderEmail: string | null;
 }
 
 /** Tâches dont le moment du rappel est arrivé et qui n'ont pas encore été rappelées. */
@@ -50,8 +52,12 @@ export function selectOverdueDigest(tasks: ReminderTask[], now: Date, excludeIds
   );
 }
 
-/** Destinataire : le créateur de la tâche, à défaut les owners/admins de son organisation. */
+/**
+ * Destinataire : l'adresse de rappel du corpus d'origine si elle est réglée,
+ * sinon le créateur de la tâche, à défaut les owners/admins de son organisation.
+ */
 export function recipientKey(task: ReminderTask): string {
+  if (task.reminderEmail) return `email:${task.reminderEmail.toLowerCase()}`;
   return task.createdBy ? `user:${task.createdBy}` : `org:${task.organizationId}`;
 }
 

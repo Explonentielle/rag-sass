@@ -1,0 +1,78 @@
+import Link from 'next/link';
+import { createClient } from '@/lib/supabase/server';
+import { Card } from '@/components/ui/Card';
+import TaskCaptureSettings from '@/components/TaskCaptureSettings';
+import { listCapabilities, type CapabilityStatus } from '@/lib/corpusCapabilities';
+import { corpusKind, corpusTabs } from '@/lib/corpusModels';
+import { TabSection, type TabProps } from './shared';
+
+const STATUS: Record<CapabilityStatus, { label: string; className: string }> = {
+  active: { label: 'Activée', className: 'border-emerald-200 bg-emerald-50 text-emerald-700' },
+  inactive: { label: 'Désactivée', className: 'border-slate-200 bg-white text-slate-500' },
+  locked: { label: 'Palier PME', className: 'border-amber-200 bg-amber-50 text-amber-700' },
+};
+
+export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const capabilities = listCapabilities(chatbot, plan);
+  const tabLabels = new Map(corpusTabs(corpusKind(chatbot.use_case)).map((t) => [t.id, t.label]));
+  const activeCount = capabilities.filter((c) => c.status === 'active').length;
+
+  return (
+    <TabSection
+      title="Capacités"
+      description={`${activeCount} sur ${capabilities.length} activées. Chaque capacité se règle dans l'onglet indiqué ; celles marquées « Palier PME » s'activent en changeant de palier.`}
+    >
+      <div className="grid gap-4 md:grid-cols-2">
+        {capabilities.map((cap) => {
+          const status = STATUS[cap.status];
+          return (
+            <Card key={cap.id} className={`flex flex-col p-5 ${cap.id === 'tasks' ? 'md:col-span-2' : ''}`}>
+              <div className="flex items-start justify-between gap-3">
+                <p className="font-medium text-slate-900">{cap.label}</p>
+                <span
+                  className={`flex-shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${status.className}`}
+                >
+                  {status.label}
+                </span>
+              </div>
+              <p className="mt-1.5 text-sm text-slate-500">{cap.description}</p>
+
+              {cap.id === 'tasks' && (
+                <div className="mt-4">
+                  <TaskCaptureSettings
+                    chatbotId={chatbot.id}
+                    initialEnabled={chatbot.allow_task_creation}
+                    initialEmail={chatbot.task_reminder_email}
+                    accountEmail={user?.email ?? null}
+                  />
+                </div>
+              )}
+
+              {cap.tab && (
+                <div className="mt-auto pt-4 text-sm">
+                  {cap.status === 'locked' ? (
+                    <Link href="/dashboard/plan" className="font-medium text-amber-700 hover:text-amber-800">
+                      Voir les paliers →
+                    </Link>
+                  ) : (
+                    <Link
+                      href={`/dashboard/chatbots/${chatbot.id}?tab=${cap.tab}`}
+                      className="font-medium text-brand-700 hover:text-brand-800"
+                    >
+                      Régler dans {tabLabels.get(cap.tab) ?? 'l’onglet dédié'} →
+                    </Link>
+                  )}
+                </div>
+              )}
+            </Card>
+          );
+        })}
+      </div>
+    </TabSection>
+  );
+}

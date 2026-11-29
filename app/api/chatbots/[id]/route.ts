@@ -10,7 +10,8 @@ import { removeChatbotLogos } from '@/lib/chatbotLogo';
 import { isSourceRefreshFrequency } from '@/lib/sourceRefreshRules';
 import { validateWebhookUrl } from '@/lib/leadWebhook';
 import { prepareWebhookUpdate } from '@/lib/leadWebhookConfig';
-import type { SourceRefreshFrequency } from '@/types/database';
+import type { ChatbotUseCase, SourceRefreshFrequency } from '@/types/database';
+import { isCorpusVisibility, planVisibilityChange, type CorpusVisibility } from '@/lib/corpusVisibility';
 import {
   parseOptionalText,
   parseSuggestedQuestions,
@@ -52,6 +53,36 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   const sourceRefreshInput: unknown = body?.sourceRefresh;
   const leadWebhookUrlInput: unknown = body?.leadWebhookUrl;
   const regenerateWebhookSecret = body?.regenerateWebhookSecret === true;
+  const allowTaskCreation: boolean | undefined =
+    typeof body?.allowTaskCreation === 'boolean' ? body.allowTaskCreation : undefined;
+  const taskReminderEmailInput: unknown = body?.taskReminderEmail;
+  const visibilityInput: unknown = body?.visibility;
+
+  // Visibilité public/privé (docs/roadmap.md item 76) : appliquée plus bas,
+  // une fois l'état du corpus lu.
+  let visibility: CorpusVisibility | undefined;
+  if (visibilityInput !== undefined) {
+    if (!isCorpusVisibility(visibilityInput)) {
+      return NextResponse.json({ error: 'visibility doit valoir public ou private.' }, { status: 400 });
+    }
+    visibility = visibilityInput;
+  }
+
+  // Adresse des rappels de tâches : vide = le créateur de chaque tâche.
+  let taskReminderEmail: string | null | undefined;
+  if (taskReminderEmailInput !== undefined) {
+    if (taskReminderEmailInput === null || taskReminderEmailInput === '') {
+      taskReminderEmail = null;
+    } else if (typeof taskReminderEmailInput === 'string') {
+      const trimmed = taskReminderEmailInput.trim();
+      if (trimmed === '') taskReminderEmail = null;
+      else if (trimmed.length > 254 || !EMAIL_RE.test(trimmed)) {
+        return NextResponse.json({ error: "Cette adresse email n'est pas valide." }, { status: 400 });
+      } else taskReminderEmail = trimmed;
+    } else {
+      return NextResponse.json({ error: 'taskReminderEmail doit être une chaîne (ou null).' }, { status: 400 });
+    }
+  }
 
   // Outgoing lead webhook (docs/roadmap.md item 62): shape check here, plan
   // entitlement / public address / secret generation in prepareWebhookUpdate.
@@ -211,7 +242,10 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     suggestedQuestions === undefined &&
     sourceRefresh === undefined &&
     leadWebhookUrl === undefined &&
-    !regenerateWebhookSecret
+    !regenerateWebhookSecret &&
+    allowTaskCreation === undefined &&
+    taskReminderEmail === undefined &&
+    visibility === undefined
   ) {
     return NextResponse.json({ error: 'Rien à mettre à jour.' }, { status: 400 });
   }
@@ -303,10 +337,34 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     }
   }
 
+  let visibilityUpdate: { use_case: ChatbotUseCase; is_public: boolean } | null = null;
+  if (visibility) {
+    const { data: current } = await supabase.from('chatbots').select('use_case').eq('id', params.id).single();
+    if (!current) {
+      return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
+    }
+    const { count, error: countError } = await supabase
+      .from('documents')
+      .select('id', { count: 'exact', head: true })
+      .eq('chatbot_id', params.id)
+      .eq('file_type', 'audio');
+    if (countError) {
+      const { message } = reportDbError('chatbot.audio_count_failed', countError, { chatbotId: params.id });
+      return NextResponse.json({ error: message }, { status: 400 });
+    }
+    const change = planVisibilityChange({ useCase: current.use_case, audioDocuments: count ?? 0 }, visibility);
+    if (!change.ok) {
+      return NextResponse.json({ error: change.error }, { status: 409 });
+    }
+    visibilityUpdate = change.update;
+  }
+
   // RLS (chatbots_update: is_org_member) enforces tenant scoping.
   const { error } = await supabase
     .from('chatbots')
     .update({
+      ...(allowTaskCreation !== undefined ? { allow_task_creation: allowTaskCreation } : {}),
+      ...(taskReminderEmail !== undefined ? { task_reminder_email: taskReminderEmail } : {}),
       ...(systemPromptTemplate !== undefined ? { system_prompt_template: systemPromptTemplate } : {}),
       ...(name ? { name } : {}),
       ...(isPublic !== undefined ? { is_public: isPublic } : {}),
@@ -329,6 +387,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
       ...(suggestedQuestions !== undefined ? { suggested_questions: suggestedQuestions } : {}),
       ...(sourceRefresh !== undefined ? { source_refresh: sourceRefresh } : {}),
       ...webhookChange.update,
+      // En dernier : un changement de visibilité impose is_public.
+      ...(visibilityUpdate ?? {}),
     })
     .eq('id', params.id);
 

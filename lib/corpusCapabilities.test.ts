@@ -1,0 +1,44 @@
+import { describe, it, expect } from 'vitest';
+import { listCapabilities, type CapabilityInput } from '@/lib/corpusCapabilities';
+
+const base: CapabilityInput = {
+  use_case: 'site_widget',
+  use_documents: true,
+  allow_email_tool: false,
+  allow_task_creation: false,
+  use_ai_indexing: false,
+  source_refresh: 'off',
+  allow_lead_qualification: true,
+  lead_webhook_url: null,
+  allow_visitor_uploads: false,
+  analyze_visitor_files: false,
+};
+
+const ids = (input: CapabilityInput) => listCapabilities(input, 'pme').map((c) => c.id);
+
+describe('listCapabilities', () => {
+  it('lists the visitor-facing capabilities only for a public corpus', () => {
+    expect(ids(base)).toContain('lead_qualification');
+    expect(ids(base)).not.toContain('tasks');
+    expect(ids({ ...base, use_case: 'second_cerveau' })).not.toContain('lead_qualification');
+    expect(ids({ ...base, use_case: 'second_cerveau' })).toContain('tasks');
+  });
+
+  it('shows extraction and export for an analyzer, without the chat-only capabilities', () => {
+    const analyzer = ids({ ...base, use_case: 'paperwork_digitizer' });
+    expect(analyzer).toEqual(expect.arrayContaining(['extraction', 'export', 'documents']));
+    expect(analyzer).not.toContain('email');
+  });
+
+  it('reflects what is turned on', () => {
+    const caps = listCapabilities({ ...base, allow_lead_qualification: false, source_refresh: 'weekly' }, 'pme');
+    expect(caps.find((c) => c.id === 'lead_qualification')?.status).toBe('inactive');
+    expect(caps.find((c) => c.id === 'source_refresh')?.status).toBe('active');
+  });
+
+  it('locks premium capabilities below their plan, whatever the stored flag', () => {
+    const caps = listCapabilities({ ...base, analyze_visitor_files: true }, 'solo');
+    expect(caps.find((c) => c.id === 'visitor_file_reading')?.status).toBe('locked');
+    expect(caps.find((c) => c.id === 'webhook')?.status).toBe('locked');
+  });
+});

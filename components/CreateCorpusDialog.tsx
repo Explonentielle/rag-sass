@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PROMPT_TEMPLATES } from '@/lib/prompts';
 import { PLAN_LABELS } from '@/lib/plans';
-import { CORPUS_MODELS, DOCUMENT_FORMAT_LABELS, type CorpusKind, type CorpusModel } from '@/lib/corpusModels';
+import { CORPUS_MODELS, DOCUMENT_FORMAT_LABELS, type CorpusModel, type CorpusModelId } from '@/lib/corpusModels';
 import { describeFailedResponse } from '@/lib/userErrors';
 import { Button } from '@/components/ui/Button';
 import { Card, Input, Label } from '@/components/ui/Card';
@@ -18,16 +18,18 @@ interface CustomTemplate {
   template: string;
 }
 
-const KIND_ICONS: Record<CorpusKind, React.ReactNode> = {
+const MODEL_ICONS: Record<CorpusModelId, React.ReactNode> = {
   site: ICONS.globe,
   equipe: ICONS.index,
   analyse: ICONS.layers,
+  vierge: ICONS.settings,
 };
 
-const NAME_PLACEHOLDERS: Record<CorpusKind, string> = {
+const NAME_PLACEHOLDERS: Record<CorpusModelId, string> = {
   site: 'Ex. : Accueil du site',
   equipe: 'Ex. : Procédures internes',
   analyse: 'Ex. : Factures fournisseurs 2026',
+  vierge: 'Ex. : Veille réglementaire',
 };
 
 const FORMAT_ORDER: DocumentFormat[] = [
@@ -117,7 +119,11 @@ export default function CreateCorpusDialog({
           useCase: model.useCase,
           ...(isAnalyzer
             ? { documentFormat: format }
-            : { systemPromptTemplate: resolveTemplateText(templateKey), useDocuments }),
+            : {
+                systemPromptTemplate: resolveTemplateText(templateKey),
+                useDocuments,
+                allowTaskCreation: model.taskCreation,
+              }),
         }),
       });
       if (!res.ok) {
@@ -176,19 +182,19 @@ export default function CreateCorpusDialog({
         </div>
 
         {!model ? (
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {CORPUS_MODELS.map((m) => {
               const allowed = m.allowedPlans === null || m.allowedPlans.includes(plan);
               return (
                 <button
-                  key={m.kind}
+                  key={m.id}
                   type="button"
                   disabled={!allowed}
                   onClick={() => setModel(m)}
                   className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 text-left transition hover:border-brand-500 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-slate-200 disabled:hover:shadow-none"
                 >
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-                    <Icon className="h-5 w-5">{KIND_ICONS[m.kind]}</Icon>
+                    <Icon className="h-5 w-5">{MODEL_ICONS[m.id]}</Icon>
                   </span>
                   <span className="mt-4 block font-semibold text-slate-900">{m.label}</span>
                   <span className="mt-1 block text-sm text-slate-500">{m.tagline}</span>
@@ -209,7 +215,7 @@ export default function CreateCorpusDialog({
               );
             })}
             {CORPUS_MODELS.some((m) => m.allowedPlans && !m.allowedPlans.includes(plan)) && (
-              <p className="text-xs text-slate-500 md:col-span-3">
+              <p className="text-xs text-slate-500 sm:col-span-2">
                 Besoin d&apos;un modèle grisé ?{' '}
                 <Link href="/dashboard/plan" className="font-medium text-brand-700 hover:text-brand-800">
                   Comparer les paliers
@@ -229,7 +235,7 @@ export default function CreateCorpusDialog({
                 maxLength={120}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder={NAME_PLACEHOLDERS[model.kind]}
+                placeholder={NAME_PLACEHOLDERS[model.id]}
               />
             </div>
 

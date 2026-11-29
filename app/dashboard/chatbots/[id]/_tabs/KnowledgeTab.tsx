@@ -42,7 +42,13 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
           <UrlUploader chatbotId={chatbot.id} />
           <div className="flex flex-wrap items-start gap-x-6 gap-y-3 border-t border-slate-100 pt-4">
             <DocumentUploader chatbotId={chatbot.id} align="start" />
-            <AudioRecorder chatbotId={chatbot.id} allowed={!!plan && AUDIO_TRANSCRIPTION_ALLOWED_PLANS.includes(plan)} />
+            {/* Réunions internes : jamais dans un corpus consultable par des visiteurs. */}
+            {chatbot.use_case !== 'site_widget' && (
+              <AudioRecorder
+                chatbotId={chatbot.id}
+                allowed={!!plan && AUDIO_TRANSCRIPTION_ALLOWED_PLANS.includes(plan)}
+              />
+            )}
           </div>
         </Card>
         {!chatbot.use_documents && (

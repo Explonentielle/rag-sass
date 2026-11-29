@@ -13,7 +13,10 @@ export function corpusKind(useCase: ChatbotUseCase): CorpusKind {
   return 'site';
 }
 
+export type CorpusModelId = 'site' | 'equipe' | 'analyse' | 'vierge';
+
 export interface CorpusModel {
+  id: CorpusModelId;
   kind: CorpusKind;
   useCase: ChatbotUseCase;
   label: string;
@@ -23,10 +26,13 @@ export interface CorpusModel {
   features: string[];
   /** Paliers autorisés, null = tous. */
   allowedPlans: OrgPlan[] | null;
+  /** Création de tâches à partir des réunions enregistrées, activée d'office. */
+  taskCreation: boolean;
 }
 
 export const CORPUS_MODELS: CorpusModel[] = [
   {
+    id: 'site',
     kind: 'site',
     useCase: 'site_widget',
     label: 'Chatbot de site',
@@ -37,8 +43,10 @@ export const CORPUS_MODELS: CorpusModel[] = [
       'Statistiques et questions restées sans réponse',
     ],
     allowedPlans: null,
+    taskCreation: false,
   },
   {
+    id: 'equipe',
     kind: 'equipe',
     useCase: 'second_cerveau',
     label: "Assistant d'équipe",
@@ -49,8 +57,10 @@ export const CORPUS_MODELS: CorpusModel[] = [
       "Jamais accessible depuis l'extérieur",
     ],
     allowedPlans: null,
+    taskCreation: true,
   },
   {
+    id: 'analyse',
     kind: 'analyse',
     useCase: 'paperwork_digitizer',
     label: 'Analyseur de documents',
@@ -61,6 +71,21 @@ export const CORPUS_MODELS: CorpusModel[] = [
       'Questions en langage naturel sur l’ensemble des documents',
     ],
     allowedPlans: PAPERWORK_DIGITIZER_ALLOWED_PLANS,
+    taskCreation: false,
+  },
+  {
+    id: 'vierge',
+    kind: 'equipe',
+    useCase: 'second_cerveau',
+    label: 'Corpus vierge',
+    tagline: 'Aucune fonctionnalité activée : vous composez tout vous-même.',
+    features: [
+      'Privé par défaut, publiable sur votre site ensuite',
+      'Capacités à activer une à une',
+      'Pour un usage qui ne rentre dans aucun modèle',
+    ],
+    allowedPlans: null,
+    taskCreation: false,
   },
 ];
 
@@ -93,6 +118,7 @@ export type CorpusTab =
   | 'utiliser'
   | 'connaissances'
   | 'comportement'
+  | 'capacites'
   | 'widget'
   | 'leads'
   | 'statistiques'
@@ -109,6 +135,7 @@ export function corpusTabs(kind: CorpusKind): CorpusTabDef[] {
     return [
       { id: 'utiliser', label: 'Analyse' },
       { id: 'comportement', label: 'Comportement' },
+      { id: 'capacites', label: 'Capacités' },
       { id: 'conversations', label: 'Conversations' },
       { id: 'reglages', label: 'Réglages' },
     ];
@@ -117,6 +144,7 @@ export function corpusTabs(kind: CorpusKind): CorpusTabDef[] {
     { id: 'utiliser', label: kind === 'site' ? 'Tester' : 'Discuter' },
     { id: 'connaissances', label: 'Connaissances' },
     { id: 'comportement', label: 'Comportement' },
+    { id: 'capacites', label: 'Capacités' },
     ...(kind === 'site'
       ? [
           { id: 'widget' as const, label: 'Widget' },

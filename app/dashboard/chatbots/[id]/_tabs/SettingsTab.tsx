@@ -2,6 +2,8 @@ import CorpusNameForm from '@/components/CorpusNameForm';
 import DeleteChatbotSection from '@/components/DeleteChatbotSection';
 import { Card } from '@/components/ui/Card';
 import { CORPUS_MODELS, corpusKind, DOCUMENT_FORMAT_LABELS } from '@/lib/corpusModels';
+import VisibilitySwitch from '@/components/VisibilitySwitch';
+import { visibilityOf } from '@/lib/corpusVisibility';
 import { TabSection, type TabProps } from './shared';
 
 export default function SettingsTab({ chatbot }: TabProps) {
@@ -26,7 +28,11 @@ export default function SettingsTab({ chatbot }: TabProps) {
           <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
             <span className="text-slate-500">Visibilité</span>
             <span className="font-medium text-slate-900">
-              {kind !== 'site' ? 'Privé, équipe uniquement' : chatbot.is_public ? 'Public, sur les sites autorisés' : 'Non publié'}
+              {kind !== 'site'
+                ? 'Privé, équipe uniquement'
+                : chatbot.is_public
+                  ? 'Public, widget publié'
+                  : 'Public, widget pas encore publié'}
             </span>
           </div>
           <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
@@ -36,6 +42,17 @@ export default function SettingsTab({ chatbot }: TabProps) {
             </span>
           </div>
         </Card>
+      </TabSection>
+
+      <TabSection
+        title="Visibilité"
+        description={
+          kind === 'analyse'
+            ? 'Un analyseur de documents contient des pièces internes : il reste toujours privé.'
+            : 'Un corpus privé ne sert que votre équipe. Un corpus public peut être intégré à votre site.'
+        }
+      >
+        {kind !== 'analyse' && <VisibilitySwitch chatbotId={chatbot.id} initialValue={visibilityOf(chatbot.use_case)} />}
       </TabSection>
 
       <TabSection title="Zone de danger">

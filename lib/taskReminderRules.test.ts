@@ -19,6 +19,7 @@ function task(overrides: Partial<ReminderTask>): ReminderTask {
     reminderSentAt: null,
     overdueNotifiedOn: null,
     chatbotName: null,
+    reminderEmail: null,
     ...overrides,
   };
 }
@@ -78,6 +79,14 @@ describe('groupByRecipient', () => {
     ]);
     expect([...groups.keys()]).toEqual(['user:user1', 'org:org1']);
     expect(groups.get('user:user1')).toHaveLength(2);
+  });
+
+  it("prefers the reminder address set on the task's corpus", () => {
+    const groups = groupByRecipient([
+      task({ id: 'a', reminderEmail: 'Equipe@exemple.fr' }),
+      task({ id: 'b', createdBy: null, reminderEmail: 'equipe@exemple.fr' }),
+    ]);
+    expect([...groups.keys()]).toEqual(['email:equipe@exemple.fr']);
   });
 });
 

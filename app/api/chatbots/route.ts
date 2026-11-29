@@ -52,6 +52,11 @@ export async function POST(request: Request) {
     ? (documentFormatInput as DocumentFormat)
     : 'libre';
 
+  // Tâches relevées dans les réunions enregistrées : seulement pour un corpus
+  // privé, et seulement si le modèle de départ le demande (docs/roadmap.md
+  // item 76 : « Assistant d'équipe » oui, « Corpus vierge » non).
+  const allowTaskCreation = useCase === 'second_cerveau' && body?.allowTaskCreation === true;
+
   if (!organizationId || !name) {
     return NextResponse.json({ error: 'organizationId et name sont requis.' }, { status: 400 });
   }
@@ -112,6 +117,7 @@ export async function POST(request: Request) {
       use_documents: useDocuments,
       use_case: useCase,
       document_format: useCase === 'paperwork_digitizer' ? documentFormat : null,
+      allow_task_creation: allowTaskCreation,
       // chatbots.is_public defaults to true at the column level (migration
       // 0007, meant for 'site_widget': no extra step to start embedding).
       // Set explicitly here rather than relying on that default — it's

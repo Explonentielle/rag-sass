@@ -226,7 +226,7 @@ export interface ProcessDocumentParams {
   documentFormat?: DocumentFormat | null;
   // Premium (docs/roadmap.md item 72): runs extractTasksFromText on the
   // transcript and inserts any found task into the `tasks` table. Caller
-  // resolves this from fileType === 'audio' && use_case === 'second_cerveau'.
+  // resolves this from fileType === 'audio' && chatbots.allow_task_creation.
   extractTasks?: boolean;
   // Auteur de l'upload : créateur des tâches extraites, qui recevra leurs rappels.
   createdBy?: string | null;

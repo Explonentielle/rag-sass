@@ -128,6 +128,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 33 | `0033_merge_document_analyzer.sql` | Sans effet si déjà appliquée (plus aucune ligne `use_case = 'contract_analyzer'` après la première exécution, voir le commentaire en tête du fichier) |
 | 34 | `0034_tasks.sql` | Erreur `policy "tasks_select" already exists` → déjà appliquée |
 | 35 | `0035_tasks_v2.sql` | Sans effet si déjà appliquée (`if not exists`, `drop ... if exists` avant recréation) |
+| 36 | `0036_corpus_capabilities.sql` | Sans effet si déjà appliquée (colonne créée une seule fois, `add column if not exists`) |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au

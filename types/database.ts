@@ -124,6 +124,8 @@ export interface Database {
           lead_webhook_secret: string | null;
           source_refresh: SourceRefreshFrequency;
           analyze_visitor_files: boolean;
+          allow_task_creation: boolean;
+          task_reminder_email: string | null;
           created_at: string;
         };
         Insert: {
@@ -153,6 +155,8 @@ export interface Database {
           lead_webhook_secret?: string | null;
           source_refresh?: SourceRefreshFrequency;
           analyze_visitor_files?: boolean;
+          allow_task_creation?: boolean;
+          task_reminder_email?: string | null;
           created_at?: string;
         };
         Update: {
@@ -182,6 +186,8 @@ export interface Database {
           lead_webhook_secret?: string | null;
           source_refresh?: SourceRefreshFrequency;
           analyze_visitor_files?: boolean;
+          allow_task_creation?: boolean;
+          task_reminder_email?: string | null;
           created_at?: string;
         };
       };

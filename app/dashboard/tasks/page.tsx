@@ -1,7 +1,7 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
-import { Card } from '@/components/ui/Card';
 import TaskRow, { type TaskRowData } from '@/components/TaskRow';
 import TaskComposer from '@/components/TaskComposer';
 import { logQueryError } from '@/lib/supabaseResult';
@@ -17,26 +17,44 @@ function compareTasks(a: TaskRowData, b: TaskRowData): number {
   return 0;
 }
 
-function TaskGroup({ title, tone, tasks }: { title: string; tone?: 'red'; tasks: TaskRowData[] }) {
+function TaskGroup({ title, tone, tasks }: { title: string; tone?: 'danger'; tasks: TaskRowData[] }) {
   if (tasks.length === 0) return null;
   return (
-    <section className="space-y-2">
-      <h2 className={`text-sm font-semibold ${tone === 'red' ? 'text-red-700' : 'text-slate-700'}`}>
-        {title} <span className="font-normal text-slate-400">({tasks.length})</span>
+    <section aria-label={title} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <h2
+        className={`flex items-center gap-2 border-b border-slate-100 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider ${
+          tone === 'danger' ? 'text-red-700' : 'text-slate-500'
+        }`}
+      >
+        {title}
+        <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">
+          {tasks.length}
+        </span>
       </h2>
-      <Card className="divide-y divide-slate-100">
+      <ul className="divide-y divide-slate-100">
         {tasks.map((t) => (
           <TaskRow key={t.id} task={t} />
         ))}
-      </Card>
+      </ul>
     </section>
   );
 }
 
-export default async function TasksPage() {
+function Stat({ label, value, tone }: { label: string; value: number; tone?: 'danger' | 'accent' }) {
+  const color = tone === 'danger' && value > 0 ? 'text-red-700' : tone === 'accent' && value > 0 ? 'text-brand-700' : 'text-slate-900';
+  return (
+    <div className="min-w-[6.5rem] rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+      <p className={`text-2xl font-semibold tabular-nums ${color}`}>{value}</p>
+      <p className="text-xs text-slate-500">{label}</p>
+    </div>
+  );
+}
+
+export default async function TasksPage({ searchParams }: { searchParams: { vue?: string } }) {
   const org = await getCurrentOrg();
   if (!org) notFound();
 
+  const showDone = searchParams.vue === 'terminees';
   const supabase = createClient();
   const {
     data: { user },
@@ -72,47 +90,74 @@ export default async function TasksPage() {
   const undated = pending.filter((t) => t.dueDate === null);
   const done = tasks.filter((t) => t.status === 'done');
 
+  const views = [
+    { href: '/dashboard/tasks', label: 'À faire', count: pending.length, active: !showDone },
+    { href: '/dashboard/tasks?vue=terminees', label: 'Terminées', count: done.length, active: showDone },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Tâches</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Notez ce que vous avez à faire, à l&apos;écrit ou à la voix. Donnez une échéance et recevez un rappel
-          par email{user?.email ? ` à ${user.email}` : ''}.
-        </p>
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="max-w-xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Tâches</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Notez ce qui doit être fait, à l&apos;écrit ou à la voix. Les échéances déclenchent un rappel
+            par email{user?.email ? <> à <span className="font-medium text-slate-700">{user.email}</span></> : ''}.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Stat label="En retard" value={overdue.length} tone="danger" />
+          <Stat label="Aujourd'hui" value={dueToday.length} tone="accent" />
+          <Stat label="À venir" value={upcoming.length} />
+        </div>
       </div>
 
       <TaskComposer />
 
-      {pending.length === 0 ? (
-        <Card className="px-5 py-12 text-center text-sm text-slate-500">
-          <p className="font-medium text-slate-700">Rien à faire pour l&apos;instant.</p>
-          <p className="mt-1">
-            Ajoutez une tâche ci-dessus. Les actions décidées dans les réunions enregistrées sur vos assistants
-            internes apparaissent aussi ici automatiquement.
-          </p>
-        </Card>
-      ) : (
-        <div className="space-y-6">
-          <TaskGroup title="En retard" tone="red" tasks={overdue} />
-          <TaskGroup title="Aujourd'hui" tasks={dueToday} />
-          <TaskGroup title="À venir" tasks={upcoming} />
-          <TaskGroup title="Sans échéance" tasks={undated} />
-        </div>
-      )}
+      <div className="space-y-4">
+        <nav aria-label="Affichage des tâches" className="flex gap-1 border-b border-slate-200">
+          {views.map((v) => (
+            <Link
+              key={v.href}
+              href={v.href}
+              aria-current={v.active ? 'page' : undefined}
+              className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+                v.active
+                  ? 'border-brand-500 text-slate-900'
+                  : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800'
+              }`}
+            >
+              {v.label}
+              <span className="ml-1.5 text-slate-400">{v.count}</span>
+            </Link>
+          ))}
+        </nav>
 
-      {done.length > 0 && (
-        <details className="group">
-          <summary className="cursor-pointer text-sm font-medium text-slate-500 hover:text-slate-700">
-            {done.length} tâche{done.length > 1 ? 's' : ''} terminée{done.length > 1 ? 's' : ''}
-          </summary>
-          <Card className="mt-3 divide-y divide-slate-100">
-            {done.map((t) => (
-              <TaskRow key={t.id} task={t} />
-            ))}
-          </Card>
-        </details>
-      )}
+        {showDone ? (
+          done.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-slate-200 px-5 py-10 text-center text-sm text-slate-500">
+              Aucune tâche terminée pour l&apos;instant.
+            </p>
+          ) : (
+            <TaskGroup title="Terminées" tasks={done} />
+          )
+        ) : pending.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-300 px-6 py-12 text-center">
+            <p className="font-medium text-slate-800">Rien en attente</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
+              Décrivez une tâche dans le champ ci-dessus, ou dictez-en plusieurs à la suite. Les actions décidées
+              dans les réunions enregistrées sur vos corpus privés arrivent aussi ici.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-5">
+            <TaskGroup title="En retard" tone="danger" tasks={overdue} />
+            <TaskGroup title="Aujourd'hui" tasks={dueToday} />
+            <TaskGroup title="À venir" tasks={upcoming} />
+            <TaskGroup title="Sans échéance" tasks={undated} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

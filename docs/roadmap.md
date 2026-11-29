@@ -79,6 +79,8 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 74 | Catalogue | Documents générés par le LLM, stockés dans l'espace personnel de l'utilisateur (visibles sur le dashboard), envoi par email et envoi planifié | Élevé | Noté, pas implémenté (2026-11-29) |
 | 75 | Catalogue | Refonte de la todolist : ajout écrit ou dicté en langage naturel, heure butoir, priorité, rappel par email au créateur | Moyen | ✅ Fait (2026-11-29), migration 0035 à appliquer, planificateur externe à configurer |
 | 76 | Produit | Un seul outil « Corpus » (nom provisoire) : modèles de départ, page de réglages à onglets, capacités activables, règle public/privé | Élevé | 🔄 En cours : phase 1 (interface unifiée) |
+| 77 | Navigation | Barre latérale repensée pour un seul outil : groupes repliables, mode réduit, Paramètres et Aide regroupés | Moyen | 📝 Plan proposé (2026-11-29) |
+| 78 | Intégrations | Connecteurs : Google (Agenda, Drive, Gmail) via MCP, puis WhatsApp, Microsoft, CRM ; page « Connecteurs » | Élevé | 📝 Plan proposé (2026-11-29) |
 
 ---
 
@@ -3859,8 +3861,145 @@ peu universelle, et trop typée pour une offre B2B.
 - Vérifié dans Chrome headless en 1440 px et 390 px (iframe, car la fenêtre
   headless ne descend pas sous ~500 px).
 
-**Écart assumé** : la landing n'utilise plus la palette kraft, qui reste dans
-les tokens Tailwind `brand`/`slate`/`brass` (`tailwind.config.ts`) et donc sur
-connexion, inscription, dashboard et widget de chat. À décider : propager la
-nouvelle palette (tokens + polices de `app/layout.tsx`) ou garder deux univers.
+**Propagation à toute l'app (2026-11-29)** : la nouvelle palette a ensuite été
+reportée sur le dashboard, l'authentification, les pages légales et le widget.
+- `tailwind.config.ts` : `brand` (indigo), `slate` (neutres froids) et `brass`
+  (abricot) redéfinis ; `font-display` pointe sur la police des titres. Les
+  noms de tokens sont inchangés, donc les 70 fichiers qui les utilisent suivent
+  sans modification.
+- `app/layout.tsx` charge Plus Jakarta Sans (`--font-heading`) pour toute
+  l'app ; `app/globals.css` l'applique aux h1-h3. `app/page.tsx` ne la charge
+  plus lui-même.
+- `components/ui/` : boutons à bordure de 1 px et coins de 12 px, cartes plus
+  arrondies, badges sans majuscules ni mono, logo en dégradé indigo.
+- Barre latérale (`Sidebar`, `SidebarSectionMenu`, `OrgSwitcher`) : le texte
+  `brass-200/300` passe en `slate-300/400` (sinon pêche sur fond bleu nuit).
+- `app/icon.svg` (favicon) et `app/global-error.tsx` repassent en indigo.
+- Conséquence visible : sans couleur personnalisée, le widget de chat intégré
+  (`bg-brand-800`) devient indigo sombre au lieu de rouge sombre.
+- Non vérifié visuellement : les écrans du dashboard derrière la connexion
+  (contrôlés seulement via une page de test jetable rendant la vraie barre
+  latérale, les cartes, boutons, badges et champs).
+
 Le texte de la landing lui-même sera repris avec l'item 76, phase 3.
+
+**Phase 2 faite (2026-11-29), migration `0036` à appliquer avant déploiement** :
+- `0036_corpus_capabilities.sql` : `allow_task_creation` (activé une seule
+  fois pour les assistants d'équipe existants) et `task_reminder_email`.
+- Les tâches ne dépendent plus du type : `allow_task_creation` décide
+  (`app/api/documents/upload/route.ts`). Les rappels partent à l'adresse
+  du corpus d'origine si elle est réglée (`lib/taskReminderRules.ts`).
+- Visibilité public/privé dans l'onglet Réglages
+  (`components/VisibilitySwitch.tsx`, `lib/corpusVisibility.ts` + tests) :
+  le passage en public bascule le `use_case` et ne publie pas le widget ;
+  refusé pour un analyseur et pour un corpus qui contient des
+  enregistrements de réunion. L'enregistreur de réunion n'apparaît plus
+  dans un corpus public.
+- Onglet « Capacités » (`lib/corpusCapabilities.ts` + tests,
+  `_tabs/CapabilitiesTab.tsx`) : état de chaque capacité (activée,
+  désactivée, palier PME), lien vers l'onglet où la régler ; réglages des
+  tâches en place (`components/TaskCaptureSettings.tsx`).
+- Modèle « Corpus vierge » : privé, aucune capacité activée.
+- Phase 3 (landing) : non codée, la landing étant en cours de refonte par
+  l'utilisateur en parallèle ; textes proposés dans
+  `docs/landing-copy.md`, à intégrer une fois sa refonte poussée.
+
+**Page Tâches retravaillée (2026-11-29, suite de l'item 75)** : champ
+d'ajout unique avec dictée intégrée et exemples réalistes sans nom de
+personne, relecture des tâches proposées en liste numérotée, compteurs
+(en retard, aujourd'hui, à venir), vues « À faire » et « Terminées »,
+lignes avec case ronde, échéance, priorité, rappel et corpus d'origine en
+pictogrammes, actions au survol.
+
+---
+
+### 77. Barre latérale pour un seul outil : 📝 Plan proposé (2026-11-29)
+
+**Constat** : 7 entrées de même niveau (Vue d'ensemble, Corpus, Documents,
+Tâches, Templates, Documentation, Paramètres), la déconnexion isolée en
+bas, pas de mode réduit. Templates et Documentation sont des pages
+secondaires mises au même rang que l'outil principal.
+
+**Proposition** :
+
+```
+[Logo]                         [« réduire]
+[Organisation ▾]   (changer d'organisation, créer)
+
+TRAVAIL
+  Accueil
+  Corpus                  ▾   (déplié dans un corpus : ses onglets)
+  Tâches              (3)     (pastille = en retard)
+  Bibliothèque        ▾       Documents importés · Documents générés (item 74)
+  Connecteurs     Bientôt     (item 78)
+
+—— bas de la barre ——
+  Paramètres          ▾       Organisation et équipe · Abonnement ·
+                              Templates de comportement
+  Aide                ▾       Documentation · Revoir la visite guidée
+  [Avatar  email@…    ▾]      Mon compte · Se déconnecter
+```
+
+- **Deux zones** : le travail en haut, le compte et l'aide en bas.
+- **Groupes repliables** (chevron) : Corpus, Bibliothèque, Paramètres, Aide.
+  Le groupe de la page courante s'ouvre seul ; l'état est mémorisé.
+- **Mode réduit** sur ordinateur : rail d'icônes de 64 px, libellés en
+  infobulle, bouton « réduire » en haut ; préférence mémorisée (cookie,
+  pour éviter un saut à l'affichage). Sur mobile, tiroir comme
+  aujourd'hui.
+- **Pastilles** : nombre de tâches en retard ; « Bientôt » sur Connecteurs.
+- **Adresses inchangées** (`/dashboard/templates`, `/dashboard/docs`,
+  `/dashboard/plan`) : seul leur rangement dans la barre change, aucun
+  lien ne casse.
+- **Menu utilisateur** en bas (avatar, email, déconnexion) à la place de
+  l'email affiché seul sous l'organisation.
+
+**Fichiers concernés** : `components/Sidebar.tsx` (réécriture),
+`components/DashboardShell.tsx` (largeur variable), nouvelle page
+`/dashboard/connecteurs`, un petit composant de groupe repliable. À faire
+une fois la refonte graphique en cours (couleurs de la barre) poussée,
+pour ne pas travailler sur les mêmes fichiers en même temps.
+
+---
+
+### 78. Connecteurs : 📝 Plan proposé (2026-11-29)
+
+**Principe** : un connecteur se branche une fois au niveau de
+l'organisation (page « Connecteurs »), puis s'active corpus par corpus
+dans l'onglet Capacités. Les jetons d'accès sont chiffrés comme les
+autres secrets (`lib/crypto.ts`), dans une table `connections`
+(organisation, fournisseur, droits accordés, jetons chiffrés, état).
+
+**Ordre proposé** :
+1. **Page « Connecteurs »** (sans backend) : cartes par connecteur avec
+   leur état (Disponible : webhook CRM ; En développement : Google
+   Agenda ; Prévu : les autres), formulaire « Je suis intéressé » pour
+   prioriser selon la demande réelle.
+2. **Google Agenda via MCP** (reprend l'item 33, étapes 2-3, mis en pause
+   le 2026-11-12) : OAuth Google, outils exposés au modèle par MCP.
+   Règles déjà décidées : le chatbot public consulte les créneaux libres,
+   reçoit une proposition, répond disponible ou non et transmet une
+   demande ; il ne propose pas de créneau de lui-même, sauf si
+   l'utilisateur l'active (palier PME).
+3. **Google Drive** : importer un dossier dans un corpus et le garder à
+   jour (même mécanique que l'actualisation des pages web, item 61).
+4. **Gmail / Outlook** : envoyer les emails (rappels, notifications,
+   documents de l'item 74) depuis l'adresse de l'utilisateur. Résout au
+   passage la limite Resend sans domaine vérifié.
+5. **WhatsApp Business** (Meta Cloud API) : le même corpus sur WhatsApp.
+   Validation du compte, modèles de messages approuvés et coût par
+   conversation : à réserver au palier Métier.
+6. **Microsoft 365, Slack/Teams, CRM** (HubSpot, Pipedrive) selon la
+   demande remontée par la page.
+
+**Points d'attention** :
+- **Validation Google** : les droits Agenda et Drive sont « sensibles »
+  (vérification de l'application par Google, quelques semaines). Gmail
+  est « restreint » : audit de sécurité annuel payant. Commencer par
+  Agenda et Drive, garder Gmail pour quand le volume le justifie.
+- **RGPD** : chaque connecteur ajoute un sous-traitant et des données
+  (agenda, emails) : registre et politique de confidentialité à mettre à
+  jour, révocation en un clic.
+- **Sécurité** : le chatbot public n'agit jamais avec plus de droits que
+  ce que l'utilisateur a activé pour ce corpus ; journal des actions
+  effectuées via un connecteur.

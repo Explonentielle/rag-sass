@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     // from another tenant simply won't be found.
     const { data: chatbot, error: chatbotError } = await supabase
       .from('chatbots')
-      .select('id, organization_id, use_ai_indexing, use_case, document_format, organizations!inner(plan)')
+      .select('id, organization_id, use_ai_indexing, use_case, document_format, allow_task_creation, organizations!inner(plan)')
       .eq('id', chatbotId)
       .single();
 
@@ -166,7 +166,7 @@ export async function POST(request: Request) {
         filename: file.name,
         useAiIndexing: chatbot.use_ai_indexing,
         documentFormat: chatbot.use_case === 'paperwork_digitizer' ? chatbot.document_format : null,
-        extractTasks: fileType === 'audio' && chatbot.use_case === 'second_cerveau',
+        extractTasks: fileType === 'audio' && chatbot.allow_task_creation,
         createdBy: user.id,
       }).catch((err) => {
         logError('upload.background_processing_uncaught', {
