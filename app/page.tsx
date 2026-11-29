@@ -1,10 +1,15 @@
 import Link from 'next/link';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import { createClient } from '@/lib/supabase/server';
 import styles from './landing.module.css';
 
-// Fonts are loaded once, globally, in app/layout.tsx (--font-display,
-// --font-body, --font-label). This page just consumes those variables via
-// landing.module.css, same as every other page in the app now.
+// Titres de la landing uniquement ; --font-display/body/label viennent de app/layout.tsx.
+const heading = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-heading',
+  display: 'swap',
+});
 
 function CheckIcon() {
   return (
@@ -18,15 +23,59 @@ function CheckIcon() {
   );
 }
 
-// Document à coin plié ("dog-ear") plutôt que deux rectangles abstraits :
-// un repère visuel directement lisible comme "document", cohérent avec
-// "Corpus" (un ensemble de documents) et avec l'Analyseur de documents.
+const iconProps = {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.8,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+} as const;
+
+function DocIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+      <path d="M14 3v5h5" />
+      <path d="M9 13h6M9 17h4" />
+    </svg>
+  );
+}
+
+function LeadIcon() {
+  return (
+    <svg {...iconProps}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
+      <path d="M16 11l2 2 4-4" />
+    </svg>
+  );
+}
+
+function ShieldIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" />
+      <path d="M9 12l2 2 4-4" />
+    </svg>
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <svg {...iconProps} strokeWidth={2}>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
 function LogoMark() {
   return (
     <span className={styles.mark}>
-      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
         <path d="M7 2 H15 L20 7 V19 Q20 22 17 22 H7 Q4 22 4 19 V5 Q4 2 7 2 Z" fill="currentColor" />
-        <path d="M15 2 L20 7 H15 Z" fill="var(--brass)" />
+        <path d="M15 2 L20 7 H15 Z" fill="var(--accent)" />
       </svg>
     </span>
   );
@@ -39,23 +88,19 @@ export default async function LandingPage() {
   } = await supabase.auth.getUser();
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${heading.variable}`}>
       <Nav isLoggedIn={!!user} />
-      <span className={`${styles.marginRail} ${styles.marginRailLeft}`} aria-hidden="true">
-        Corpus.ai · Dossier N° 001 · Corpus.ai · Dossier N° 001
-      </span>
-      <span className={`${styles.marginRail} ${styles.marginRailRight}`} aria-hidden="true">
-        Pilote gratuit · sans engagement · Pilote gratuit · sans engagement
-      </span>
-      <Hero isLoggedIn={!!user} />
-      <TrustBar />
-      <HowItWorks />
-      <Features />
-      <Catalogue />
-      <Pricing isLoggedIn={!!user} />
-      <Testimonials />
-      <Faq />
-      <FinalCta isLoggedIn={!!user} />
+      <main>
+        <Hero isLoggedIn={!!user} />
+        <TrustBar />
+        <HowItWorks />
+        <Features />
+        <Catalogue />
+        <Pricing isLoggedIn={!!user} />
+        <Testimonials />
+        <Faq />
+        <FinalCta isLoggedIn={!!user} />
+      </main>
       <Footer />
     </div>
   );
@@ -65,7 +110,7 @@ function Nav({ isLoggedIn }: { isLoggedIn: boolean }) {
   return (
     <header className={styles.nav}>
       <div className={`${styles.wrap} ${styles.navBar}`}>
-        <Link href="/" className={`${styles.logo} ${styles.navTab}`}>
+        <Link href="/" className={styles.logo}>
           <LogoMark />
           Corpus.ai
         </Link>
@@ -100,46 +145,49 @@ function Nav({ isLoggedIn }: { isLoggedIn: boolean }) {
 
 function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
   return (
-    <header className={styles.hero}>
-      <svg
-        className={`${styles.watermark} ${styles.heroWatermark}`}
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path d="M7 2 H15 L20 7 V19 Q20 22 17 22 H7 Q4 22 4 19 V5 Q4 2 7 2 Z" fill="currentColor" />
-      </svg>
-      <div className={styles.wrap}>
-        <span className={styles.stampBadge}>
-          <CheckIcon />
-          Pilote gratuit et sans engagement
-        </span>
-        <h1 className={styles.heroTitle}>
-          Vos documents travaillent,
-          <br />
-          <span className={styles.accent}>pas vous</span>
-        </h1>
-        <p className={styles.heroLede}>
-          Corpus.ai analyse vos contrats, factures et devis, qualifie vos leads avant même le
-          premier appel, et répond à vos questions depuis vos documents internes. Trois outils,
-          un seul corpus de documents.
-        </p>
-        <div className={styles.heroCtas}>
-          <Link
-            href={isLoggedIn ? '/dashboard' : '/signup'}
-            className={`${styles.btn} ${styles.btnPrimary}`}
-          >
-            {isLoggedIn ? 'Aller au dashboard' : 'Commencer gratuitement'}
-          </Link>
-          <a href="#comment-ca-marche" className={`${styles.btn} ${styles.btnGhost}`}>
-            Voir comment ça marche
-          </a>
+    <section className={styles.hero}>
+      <div className={`${styles.wrap} ${styles.heroGrid}`}>
+        <div className={styles.heroCopy}>
+          <span className={styles.badge}>
+            <CheckIcon />
+            Pilote gratuit et sans engagement
+          </span>
+          <h1 className={styles.heroTitle}>
+            Vos documents travaillent,
+            <br />
+            <span className={styles.accent}>pas vous</span>
+          </h1>
+          <p className={styles.heroLede}>
+            Corpus.ai analyse vos contrats, factures et devis, qualifie vos leads avant même le
+            premier appel, et répond à vos questions depuis vos documents internes. Trois outils,
+            un seul corpus de documents.
+          </p>
+          <div className={styles.heroCtas}>
+            <Link
+              href={isLoggedIn ? '/dashboard' : '/signup'}
+              className={`${styles.btn} ${styles.btnPrimary}`}
+            >
+              {isLoggedIn ? 'Aller au dashboard' : 'Commencer gratuitement'}
+              <ArrowIcon />
+            </Link>
+            <a href="#comment-ca-marche" className={`${styles.btn} ${styles.btnGhost}`}>
+              Voir comment ça marche
+            </a>
+          </div>
         </div>
 
-        <div className={styles.caseFile}>
-          <div className={styles.paperclip} aria-hidden="true" />
-          <div className={styles.fileCard}>
-            <span className={styles.ribbon}>Sourcé</span>
-            <div className={styles.fileCardLabel}>Dossier · contrat-dupont.pdf</div>
+        <div className={styles.heroVisual}>
+          <div className={styles.chatCard}>
+            <div className={styles.chatHead}>
+              <span className={styles.chatFile}>
+                <DocIcon />
+                Dossier · contrat-dupont.pdf
+              </span>
+              <span className={styles.chatBadge}>
+                <CheckIcon />
+                Sourcé
+              </span>
+            </div>
             <div className={styles.heroChatBubbleUser}>
               Quelle est la durée de préavis sur le contrat Dupont ?
             </div>
@@ -150,7 +198,7 @@ function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
           </div>
         </div>
       </div>
-    </header>
+    </section>
   );
 }
 
@@ -168,7 +216,7 @@ function TrustBar() {
             <div key={item.title} className={styles.trustItem}>
               <span className={styles.trustStat}>{item.stat}</span>
               <strong>{item.title}</strong>
-              <span>{item.body}</span>
+              <span className={styles.trustBody}>{item.body}</span>
             </div>
           ))}
         </div>
@@ -207,7 +255,7 @@ function HowItWorks() {
             <div key={s.k} className={styles.step}>
               <div className={styles.stepK}>{s.k}</div>
               <div className={styles.stepBody}>
-                <h4>{s.title}</h4>
+                <h3>{s.title}</h3>
                 <p>{s.body}</p>
               </div>
             </div>
@@ -222,6 +270,7 @@ function Features() {
   const groups = [
     {
       title: 'Analyseur de documents',
+      Icon: DocIcon,
       points: [
         'Factures, devis, contrats, bons de commande, bons de livraison, notes de frais, fiches de paie : les champs clés sont extraits et listés automatiquement, au fil de vos uploads, exportables en CSV.',
         "Posez vos questions en langage naturel directement sur vos documents, réponses sourcées. Sur un contrat : clauses résumées en plus (durée, résiliation, pénalités).",
@@ -229,6 +278,7 @@ function Features() {
     },
     {
       title: 'Leads qualifiés, pas juste des conversations',
+      Icon: LeadIcon,
       points: [
         'Le chatbot pose les bonnes questions à vos visiteurs, note le lead et prévient votre équipe automatiquement.',
         "Lead chaud : partage direct d'un lien de rendez-vous, ou notification vers votre CRM par webhook.",
@@ -236,6 +286,7 @@ function Features() {
     },
     {
       title: 'Réponses fiables, toujours sourcées',
+      Icon: ShieldIcon,
       points: [
         'Chaque réponse cite les documents utilisés, vérifiable en un clic.',
         "Si l'information ne figure pas dans vos documents, l'assistant le signale au lieu de deviner.",
@@ -252,15 +303,16 @@ function Features() {
         </div>
         <div className={styles.featureGrid}>
           {groups.map((g) => (
-            <div key={g.title} className={styles.folder}>
-              <span className={styles.fTab}>{g.title}</span>
-              <div className={styles.fBody}>
-                <ul className={styles.featurePoints}>
-                  {g.points.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-              </div>
+            <div key={g.title} className={styles.featureCard}>
+              <span className={styles.featureIcon}>
+                <g.Icon />
+              </span>
+              <h3>{g.title}</h3>
+              <ul className={styles.checkList}>
+                {g.points.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>
@@ -269,7 +321,7 @@ function Features() {
             <strong>Pas sûr que ce soit adapté à votre activité ?</strong>
             <span>On en discute ensemble avant toute mise en route.</span>
           </p>
-          <Link href="/signup" className={`${styles.btn} ${styles.btnBrass} ${styles.btnSm}`}>
+          <Link href="/signup" className={`${styles.btn} ${styles.btnPrimary} ${styles.btnSm}`}>
             Commencer gratuitement
           </Link>
         </div>
@@ -319,15 +371,13 @@ function Catalogue() {
 
         <div className={styles.catGroup}>
           <div className={styles.catGroupHead}>Disponible aujourd&apos;hui</div>
-          <div className={styles.catRows}>
+          <div className={styles.catGrid}>
             {available.map((c) => (
-              <div key={c.title} className={styles.catRow}>
-                <span className={styles.catStamp}>Dispo</span>
-                <div>
-                  <strong>{c.title}</strong>
-                  <p>{c.body}</p>
-                  <span className={styles.catFor}>Pour → {c.who}</span>
-                </div>
+              <div key={c.title} className={styles.catCard}>
+                <span className={styles.catPill}>Dispo</span>
+                <h3>{c.title}</h3>
+                <p>{c.body}</p>
+                <span className={styles.catFor}>Pour → {c.who}</span>
               </div>
             ))}
           </div>
@@ -335,15 +385,13 @@ function Catalogue() {
 
         <div className={styles.catGroup}>
           <div className={styles.catGroupHead}>Feuille de route</div>
-          <div className={styles.catRows}>
+          <div className={`${styles.catGrid} ${styles.catGridRoadmap}`}>
             {roadmap.map((c) => (
-              <div key={c.title} className={`${styles.catRow} ${styles.catRowRoadmap}`}>
-                <span className={styles.catStamp}>Bientôt</span>
-                <div>
-                  <strong>{c.title}</strong>
-                  <p>{c.body}</p>
-                  <span className={styles.catFor}>Pour → {c.who}</span>
-                </div>
+              <div key={c.title} className={`${styles.catCard} ${styles.catCardRoadmap}`}>
+                <span className={styles.catPill}>Bientôt</span>
+                <h3>{c.title}</h3>
+                <p>{c.body}</p>
+                <span className={styles.catFor}>Pour → {c.who}</span>
               </div>
             ))}
           </div>
@@ -425,15 +473,14 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
                 {plan.per && <span className={styles.per}> {plan.per}</span>}
               </div>
               <p className={styles.included}>{plan.included}</p>
-              <ul className={styles.priceList}>
+              <ul className={styles.checkList}>
                 {plan.features.map((f) => (
                   <li key={f}>{f}</li>
                 ))}
               </ul>
               <Link
                 href={isLoggedIn ? '/dashboard' : '/signup'}
-                className={`${styles.btn} ${plan.featured ? styles.btnPrimary : styles.btnGhost}`}
-                style={{ marginTop: 24, justifyContent: 'center' }}
+                className={`${styles.btn} ${styles.priceCta} ${plan.featured ? styles.btnLight : styles.btnGhost}`}
               >
                 {plan.cta}
               </Link>
@@ -571,30 +618,25 @@ function Faq() {
 function FinalCta({ isLoggedIn }: { isLoggedIn: boolean }) {
   return (
     <section className={styles.closing}>
-      <div className={styles.closingInner}>
-        <svg
-          className={`${styles.watermark} ${styles.closingWatermark}`}
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path d="M7 2 H15 L20 7 V19 Q20 22 17 22 H7 Q4 22 4 19 V5 Q4 2 7 2 Z" fill="currentColor" />
-        </svg>
-        <div className={styles.closingContent}>
-          <div className={styles.approved}>Approuvé</div>
-          <h3>
-            Prêt à essayer Corpus.ai sur <span className={styles.accent}>vos documents</span> ?
-          </h3>
-          <p>Pilote gratuit, sans engagement, pour les premières entreprises.</p>
-          <div className={styles.closingCtas}>
-            <Link
-              href={isLoggedIn ? '/dashboard' : '/signup'}
-              className={`${styles.btn} ${styles.btnPrimary}`}
-            >
-              {isLoggedIn ? 'Aller au dashboard' : 'Commencer gratuitement'}
-            </Link>
-            <a href="#tarifs" className={`${styles.btn} ${styles.btnGhost}`}>
-              Voir les tarifs
-            </a>
+      <div className={styles.wrap}>
+        <div className={styles.closingInner}>
+          <div className={styles.closingContent}>
+            <h3>
+              Prêt à essayer Corpus.ai sur <span className={styles.accent}>vos documents</span> ?
+            </h3>
+            <p>Pilote gratuit, sans engagement, pour les premières entreprises.</p>
+            <div className={styles.closingCtas}>
+              <Link
+                href={isLoggedIn ? '/dashboard' : '/signup'}
+                className={`${styles.btn} ${styles.btnLight}`}
+              >
+                {isLoggedIn ? 'Aller au dashboard' : 'Commencer gratuitement'}
+                <ArrowIcon />
+              </Link>
+              <a href="#tarifs" className={`${styles.btn} ${styles.btnOutlineLight}`}>
+                Voir les tarifs
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -628,7 +670,6 @@ function Footer() {
           </div>
         </div>
       </div>
-      <div className={styles.footerDivider} />
       <div className={styles.wrap}>
         <div className={styles.footerBottom}>
           <p>© {new Date().getFullYear()} Corpus.ai. Tous droits réservés.</p>

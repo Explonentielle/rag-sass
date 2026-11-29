@@ -3834,3 +3834,33 @@ exemples sans prénoms ni cas simplistes), puis item 74 dans ce cadre.
   l'accès public, de l'extraction de champs et des tâches (phase 2).
 - Limite : les textes à l'intérieur des réglages existants disent encore
   « chatbot » ; à reprendre quand le nom définitif sera choisi.
+
+---
+
+### 77. Refonte visuelle de la landing page : ✅ Fait (2026-11-29)
+
+**Constat** : l'ancienne landing (« dossier kraft » : cartes penchées, tampons,
+trombone, bordures épaisses, rails dans les marges) était très marquée mais
+peu universelle, et trop typée pour une offre B2B.
+
+**Fait** : refonte purement visuelle, textes inchangés (`app/page.tsx`,
+`app/landing.module.css`).
+- Direction : fond blanc chaud, encre bleu nuit, un accent indigo
+  (`#3447D9`) et une touche abricot. Titres en Plus Jakarta Sans (chargée dans
+  `app/page.tsx`, pas dans le layout), mot d'accent en Newsreader italique.
+- Hero en deux colonnes avec carte de chat sourcée, cartes arrondies à
+  bordure fine, étapes reliées, catalogue en grille avec pastilles « Dispo » /
+  « Bientôt », forfait PME en carte sombre, bloc final en panneau dégradé,
+  pied de page clair.
+- Retirés (décoratifs) : rails « Dossier N° 001 », tampon « Approuvé »,
+  rotations, trombone, filigranes.
+- Accessibilité : contrastes AA, `:focus-visible`, cibles de 44 px,
+  `prefers-reduced-motion` respecté, balise `<main>`, plus de `style` en ligne.
+- Vérifié dans Chrome headless en 1440 px et 390 px (iframe, car la fenêtre
+  headless ne descend pas sous ~500 px).
+
+**Écart assumé** : la landing n'utilise plus la palette kraft, qui reste dans
+les tokens Tailwind `brand`/`slate`/`brass` (`tailwind.config.ts`) et donc sur
+connexion, inscription, dashboard et widget de chat. À décider : propager la
+nouvelle palette (tokens + polices de `app/layout.tsx`) ou garder deux univers.
+Le texte de la landing lui-même sera repris avec l'item 76, phase 3.
