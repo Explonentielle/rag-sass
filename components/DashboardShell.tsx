@@ -76,7 +76,8 @@ export default function DashboardShell({
             <Logo />
           </header>
 
-          <main className="flex-1 overflow-y-auto">
+          {/* overflow-x-clip et non overflow-auto : c'est la fenêtre qui défile, sinon les éléments sticky des pages ne collent plus. */}
+          <main className="flex-1 overflow-x-clip">
             <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10">{children}</div>
           </main>
         </div>

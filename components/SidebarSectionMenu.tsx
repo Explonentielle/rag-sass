@@ -27,21 +27,20 @@ export default function SidebarSectionMenu({
   const isTabs = sections.some((s) => s.href);
 
   useEffect(() => {
-    const scroller = document.querySelector('main');
-    if (isTabs || !scroller || sections.length === 0) return;
+    if (isTabs || sections.length === 0) return;
 
+    // C'est la fenêtre qui défile (components/DashboardShell.tsx), pas <main>.
     let frame = 0;
     function update() {
       frame = 0;
-      const scrollerTop = scroller!.getBoundingClientRect().top;
       let current = sections[0].id;
       for (const section of sections) {
         const el = document.getElementById(section.id);
-        if (el && el.getBoundingClientRect().top - scrollerTop <= ACTIVE_OFFSET_PX) current = section.id;
+        if (el && el.getBoundingClientRect().top <= ACTIVE_OFFSET_PX) current = section.id;
       }
       // En bas de page, la dernière section peut ne jamais atteindre le seuil.
-      const atBottom = scroller!.scrollTop + scroller!.clientHeight >= scroller!.scrollHeight - 4;
-      if (atBottom && scroller!.scrollTop > 0) current = sections[sections.length - 1].id;
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      if (atBottom && window.scrollY > 0) current = sections[sections.length - 1].id;
       setActiveId(current);
     }
     function onScroll() {
@@ -49,10 +48,10 @@ export default function SidebarSectionMenu({
     }
 
     update();
-    scroller.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => {
-      scroller.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
