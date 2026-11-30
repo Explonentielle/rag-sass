@@ -10,7 +10,7 @@ import DeleteOrgSection from '@/components/DeleteOrgSection';
 import UsageGauge from '@/components/UsageGauge';
 import { Badge, Card } from '@/components/ui/Card';
 import PageSections from '@/components/PageSections';
-import { PLAN_FEATURES, PLAN_LABELS, PLAN_MEMBER_LIMITS } from '@/lib/plans';
+import { OVERAGE_MODE_LABELS, PLAN_FEATURES, PLAN_LABELS, PLAN_MEMBER_LIMITS } from '@/lib/plans';
 import { getMonthlyUsage } from '@/lib/usage';
 
 const ROLE_LABELS: Record<string, string> = {
@@ -57,6 +57,30 @@ export default async function SettingsPage() {
     ...(org.role === 'owner' ? [{ id: 'danger', label: 'Zone de danger' }] : []),
   ];
 
+  // Sans droits de gestion, la carte Organisation est courte : la carte du
+  // palier passe dessous, pour ne pas laisser de trou face à la jauge.
+  const planCard = (
+    <Card className="p-5">
+      <p className="text-sm font-medium text-slate-900">Inclus dans le palier {PLAN_LABELS[org.plan]}</p>
+      <ul className="mt-2 space-y-1.5 text-sm text-slate-600">
+        {PLAN_FEATURES[org.plan].map((f) => (
+          <li key={f} className="flex gap-2">
+            <span className="text-brand-600" aria-hidden>
+              ✓
+            </span>
+            {f}
+          </li>
+        ))}
+      </ul>
+      <Link
+        href="/dashboard/plan"
+        className="mt-4 inline-block text-sm font-medium text-brand-700 hover:text-brand-800"
+      >
+        Comparer les paliers et gérer l&apos;abonnement →
+      </Link>
+    </Card>
+  );
+
   return (
     <div className="space-y-10">
       <PageSections sections={pageSections} />
@@ -88,9 +112,14 @@ export default async function SettingsPage() {
                 <span className="text-slate-500">Nom</span>
                 <span className="min-w-0 truncate font-medium text-slate-900">{org.name}</span>
               </div>
+              <div className="flex items-center justify-between gap-3 px-6 py-4">
+                <span className="text-slate-500">Au-delà du quota</span>
+                <span className="font-medium text-slate-900">{OVERAGE_MODE_LABELS[billing?.overage_mode === 'auto_bill' ? 'auto_bill' : 'block']}</span>
+              </div>
               <p className="px-6 py-3 text-xs text-slate-500">Modifiable par les propriétaires et administrateurs.</p>
             </Card>
           )}
+          {!canManage && planCard}
         </div>
 
         <div className="space-y-4">
@@ -101,25 +130,7 @@ export default async function SettingsPage() {
             transcriptionMinutes={usage.transcriptionMinutes}
             overageMode={billing?.overage_mode ?? 'block'}
           />
-          <Card className="p-5">
-            <p className="text-sm font-medium text-slate-900">Inclus dans le palier {PLAN_LABELS[org.plan]}</p>
-            <ul className="mt-2 space-y-1.5 text-sm text-slate-600">
-              {PLAN_FEATURES[org.plan].map((f) => (
-                <li key={f} className="flex gap-2">
-                  <span className="text-brand-600" aria-hidden>
-                    ✓
-                  </span>
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/dashboard/plan"
-              className="mt-4 inline-block text-sm font-medium text-brand-700 hover:text-brand-800"
-            >
-              Comparer les paliers et gérer l&apos;abonnement →
-            </Link>
-          </Card>
+          {canManage && planCard}
         </div>
       </section>
 
