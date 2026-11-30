@@ -32,7 +32,13 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
   const writableCalendars = calendarConnections
     .filter((c) => c.permissions.includes('calendar_write'))
     .map((c) => c.provider as CalendarProvider);
-  const inlineSettings = new Set(['tasks', 'generated_docs', 'calendar']);
+  // Cartes simples d'abord (deux par ligne), puis les cartes à réglages en pleine largeur, dans cet ordre.
+  const inlineOrder = ['generated_docs', 'tasks', 'calendar'];
+  const inlineSettings = new Set(inlineOrder);
+  const compact = capabilities.filter((c) => !inlineSettings.has(c.id));
+  const wide = inlineOrder.flatMap((id) => capabilities.filter((c) => c.id === id));
+  // Une carte simple seule sur sa ligne prend toute la largeur, pour ne pas laisser de trou.
+  const lastCompactAlone = compact.length % 2 === 1 ? compact[compact.length - 1].id : null;
   const tabLabels = new Map(corpusTabs(corpusKind(chatbot.use_case)).map((t) => [t.id, t.label]));
   const activeCount = capabilities.filter((c) => c.status === 'active').length;
 
@@ -42,10 +48,13 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
       description={`${activeCount} sur ${capabilities.length} activées. Chaque capacité se règle dans l'onglet indiqué ; celles marquées « Palier PME » s'activent en changeant de palier.`}
     >
       <div className="grid gap-4 md:grid-cols-2">
-        {capabilities.map((cap) => {
+        {[...compact, ...wide].map((cap) => {
           const status = STATUS[cap.status];
           return (
-            <Card key={cap.id} className={`flex flex-col p-5 ${inlineSettings.has(cap.id) ? 'md:col-span-2' : ''}`}>
+            <Card
+              key={cap.id}
+              className={`flex flex-col p-5 ${inlineSettings.has(cap.id) || cap.id === lastCompactAlone ? 'md:col-span-2' : ''}`}
+            >
               <div className="flex items-start justify-between gap-3">
                 <p className="font-medium text-slate-900">{cap.label}</p>
                 <span
