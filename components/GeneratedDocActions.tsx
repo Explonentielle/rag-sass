@@ -156,7 +156,7 @@ export default function GeneratedDocActions({
 
   return (
     <div className="space-y-4">
-      <Card className="p-5">
+      <Card className="p-5 pt-3">
         <p className="text-sm font-semibold text-slate-900">Télécharger</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <a
