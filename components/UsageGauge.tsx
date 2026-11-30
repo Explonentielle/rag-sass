@@ -44,63 +44,81 @@ export default function UsageGauge({
   const minutesIncluded = PLAN_TRANSCRIPTION_MINUTES[plan];
   const minutesPercent = usagePercent(transcriptionMinutes, minutesIncluded);
 
-  return (
-    <Card className="p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+  const header = (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex items-center gap-2">
+        {compact ? (
+          <h2 className="font-semibold text-slate-900">Crédits ce mois-ci</h2>
+        ) : (
           <span className="text-xs font-medium uppercase tracking-wide text-slate-400">Crédits ce mois-ci</span>
-          <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">
-            Palier {PLAN_LABELS[plan]}
-          </span>
-        </div>
-        <Link href="/dashboard/plan" className="text-xs font-medium text-brand-700 hover:text-brand-800">
-          Changer de palier →
-        </Link>
-      </div>
-
-      <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900">
-        {formatCredits(credits)}
-        {limit !== null && (
-          <span className="text-base font-normal text-slate-400"> / {limit.toLocaleString('fr-FR')}</span>
         )}
-      </p>
-      {percent !== null ? <Bar percent={percent} over={over} /> : null}
+        <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">
+          Palier {PLAN_LABELS[plan]}
+        </span>
+      </div>
+      <Link
+        href="/dashboard/plan"
+        className={compact ? 'text-sm font-medium text-brand-700 hover:text-brand-800' : 'text-xs font-medium text-brand-700 hover:text-brand-800'}
+      >
+        Changer de palier →
+      </Link>
+    </div>
+  );
 
-      {!compact && (
-        <p className="mt-2 text-xs text-slate-500">
-          1 crédit couvre environ 2,5 questions courantes. Les questions sur de longs documents, l&apos;analyse et
-          l&apos;indexation assistée de documents en consomment davantage.
-        </p>
-      )}
+  // En mode compact (accueil), l'en-tête sort de la Card pour suivre le même
+  // repère vertical que les titres de Panel (app/dashboard/page.tsx), qui ne
+  // sont pas dans une boîte : sinon le padding de la Card décale le texte par
+  // rapport aux sections voisines.
+  return (
+    <div className={compact ? 'space-y-3' : undefined}>
+      {compact && header}
+      <Card className="p-5">
+        {!compact && header}
 
-      {over && (
-        <p className="mt-2 text-xs font-medium text-red-700">
-          {overageMode === 'block'
-            ? "Quota atteint : vos assistants ne répondent plus jusqu'au mois prochain. Changez de palier ou activez le débit automatique."
-            : 'Quota dépassé : vos assistants continuent, les crédits supplémentaires sont facturés 2 € HT les 100.'}
+        <p className={`${compact ? '' : 'mt-2'} text-2xl font-semibold tabular-nums text-slate-900`}>
+          {formatCredits(credits)}
+          {limit !== null && (
+            <span className="text-base font-normal text-slate-400"> / {limit.toLocaleString('fr-FR')}</span>
+          )}
         </p>
-      )}
-      {!over && percent !== null && percent >= 80 && (
-        <p className="mt-2 text-xs font-medium text-amber-700">Plus de 80 % du quota utilisé ce mois-ci.</p>
-      )}
-      {overageChargedCents > 0 && (
-        <p className="mt-1 text-xs text-slate-500">
-          Débité ce mois-ci pour le dépassement : {(overageChargedCents / 100).toFixed(2)} €
-        </p>
-      )}
-      {limit === null && <p className="mt-2 text-xs text-slate-500">Palier Métier : volume sur devis, pas de limite fixe.</p>}
+        {percent !== null ? <Bar percent={percent} over={over} /> : null}
 
-      {minutesIncluded !== 0 && (
-        <div className="mt-4 border-t border-slate-100 pt-4">
-          <div className="flex items-baseline justify-between gap-2 text-sm">
-            <span className="text-slate-600">Transcription audio</span>
-            <span className="tabular-nums text-slate-900">
-              {transcriptionMinutes} min{minutesIncluded !== null ? ` / ${minutesIncluded}` : ''}
-            </span>
+        {!compact && (
+          <p className="mt-2 text-xs text-slate-500">
+            1 crédit couvre environ 2,5 questions courantes. Les questions sur de longs documents, l&apos;analyse et
+            l&apos;indexation assistée de documents en consomment davantage.
+          </p>
+        )}
+
+        {over && (
+          <p className="mt-2 text-xs font-medium text-red-700">
+            {overageMode === 'block'
+              ? "Quota atteint : vos assistants ne répondent plus jusqu'au mois prochain. Changez de palier ou activez le débit automatique."
+              : 'Quota dépassé : vos assistants continuent, les crédits supplémentaires sont facturés 2 € HT les 100.'}
+          </p>
+        )}
+        {!over && percent !== null && percent >= 80 && (
+          <p className="mt-2 text-xs font-medium text-amber-700">Plus de 80 % du quota utilisé ce mois-ci.</p>
+        )}
+        {overageChargedCents > 0 && (
+          <p className="mt-1 text-xs text-slate-500">
+            Débité ce mois-ci pour le dépassement : {(overageChargedCents / 100).toFixed(2)} €
+          </p>
+        )}
+        {limit === null && <p className="mt-2 text-xs text-slate-500">Palier Métier : volume sur devis, pas de limite fixe.</p>}
+
+        {minutesIncluded !== 0 && (
+          <div className="mt-4 border-t border-slate-100 pt-4">
+            <div className="flex items-baseline justify-between gap-2 text-sm">
+              <span className="text-slate-600">Transcription audio</span>
+              <span className="tabular-nums text-slate-900">
+                {transcriptionMinutes} min{minutesIncluded !== null ? ` / ${minutesIncluded}` : ''}
+              </span>
+            </div>
+            {minutesPercent !== null && <Bar percent={minutesPercent} over={minutesPercent >= 100} />}
           </div>
-          {minutesPercent !== null && <Bar percent={minutesPercent} over={minutesPercent >= 100} />}
-        </div>
-      )}
-    </Card>
+        )}
+      </Card>
+    </div>
   );
 }
