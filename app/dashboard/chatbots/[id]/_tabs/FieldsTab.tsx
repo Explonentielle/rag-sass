@@ -57,6 +57,7 @@ export default async function FieldsTab({ chatbot }: TabProps) {
           initialValue={chatbot.system_prompt_template}
           initialUseDocuments={chatbot.use_documents}
           customTemplates={customTemplates}
+          documentsToggle={false}
         />
       </TabSection>
     </div>

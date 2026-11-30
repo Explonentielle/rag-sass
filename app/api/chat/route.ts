@@ -222,6 +222,9 @@ export async function POST(request: Request) {
   }
 
   const logCtx = { chatbotId: chatbot.id, organizationId: chatbot.organization_id, userId: user.id };
+  // Un analyseur répond toujours à partir de ses documents, quel que soit
+  // l'ancien réglage (il n'est plus proposé pour ce type).
+  const useDocuments = chatbot.use_documents || chatbot.use_case === 'paperwork_digitizer';
   // Length, not content — see the GDPR note in lib/logger.ts.
   logInfo('chat.request', { ...logCtx, questionLength: question.length });
 
@@ -251,7 +254,7 @@ export async function POST(request: Request) {
           // refuse every question instead of using what's in the prompt.
           let chunks: Awaited<ReturnType<typeof hybridSearch>> = [];
           let isSmallTalk = false;
-          if (chatbot.use_documents) {
+          if (useDocuments) {
             const rewritten = await rewriteQuery(question, history);
             const { semanticQuery, keywordQuery } = rewritten;
             isSmallTalk = rewritten.isSmallTalk;
@@ -335,7 +338,7 @@ export async function POST(request: Request) {
           const systemPrompt = buildSystemPrompt({
             systemPromptTemplate: chatbot.system_prompt_template,
             contextChunks: chunks,
-            useDocuments: chatbot.use_documents,
+            useDocuments,
             toolsNote: toolsNote || undefined,
           });
 
@@ -354,7 +357,7 @@ export async function POST(request: Request) {
             question,
             answer,
             sources,
-            noContext: chatbot.use_documents && chunks.length === 0 && !isSmallTalk,
+            noContext: useDocuments && chunks.length === 0 && !isSmallTalk,
           });
 
           if (truncated) {

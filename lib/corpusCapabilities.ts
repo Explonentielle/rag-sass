@@ -83,13 +83,16 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
     });
   }
 
-  caps.push({
-    id: 'documents',
-    label: 'Réponses fondées sur vos documents',
-    description: 'Les réponses s’appuient sur les documents du corpus et citent leurs sources.',
-    status: c.use_documents ? 'active' : 'inactive',
-    tab: kind === 'analyse' ? 'champs' : 'comportement',
-  });
+  // Un analyseur répond toujours à partir de ses documents : rien à régler.
+  if (kind !== 'analyse') {
+    caps.push({
+      id: 'documents',
+      label: 'Réponses fondées sur vos documents',
+      description: 'Les réponses s’appuient sur les documents du corpus et citent leurs sources.',
+      status: c.use_documents ? 'active' : 'inactive',
+      tab: 'comportement',
+    });
+  }
 
   if (kind !== 'analyse') {
     caps.push(

@@ -18,16 +18,19 @@ export default function SystemPromptEditor({
   initialValue,
   initialUseDocuments,
   customTemplates,
+  documentsToggle = true,
 }: {
   chatbotId: string;
   organizationId: string;
   initialValue: string;
   initialUseDocuments: boolean;
   customTemplates: CustomTemplate[];
+  /** false pour un analyseur : il répond toujours à partir de ses documents. */
+  documentsToggle?: boolean;
 }) {
   const router = useRouter();
   const [value, setValue] = useState(initialValue);
-  const [useDocuments, setUseDocuments] = useState(initialUseDocuments);
+  const [useDocuments, setUseDocuments] = useState(documentsToggle ? initialUseDocuments : true);
   const [saved, setSaved] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -135,6 +138,7 @@ export default function SystemPromptEditor({
         className="w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
       />
 
+      {documentsToggle && (
       <label className="flex items-start gap-2.5 border-t border-slate-100 pt-3">
         <input
           type="checkbox"
@@ -155,6 +159,7 @@ export default function SystemPromptEditor({
           </span>
         </span>
       </label>
+      )}
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 

@@ -30,7 +30,9 @@ describe('listCapabilities', () => {
 
   it('shows extraction and export for an analyzer, without the chat-only capabilities', () => {
     const analyzer = ids({ ...base, use_case: 'paperwork_digitizer' });
-    expect(analyzer).toEqual(expect.arrayContaining(['extraction', 'export', 'documents']));
+    expect(analyzer).toEqual(expect.arrayContaining(['extraction', 'export']));
+    // Un analyseur répond toujours à partir de ses documents : pas de réglage « documents ».
+    expect(analyzer).not.toContain('documents');
     expect(analyzer).not.toContain('email');
   });
 
