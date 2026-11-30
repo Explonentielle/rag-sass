@@ -40,18 +40,18 @@ export async function POST(request: Request) {
   }).format(now);
 
   const org = await getCurrentOrg();
-  const { tasks, usage } = await withUsageMeter(async () => ({
-    tasks: await parseTasksFromText(text, { date: todayInParis(now), weekday, time }),
+  const { parsed, usage } = await withUsageMeter(async () => ({
+    parsed: await parseTasksFromText(text, { date: todayInParis(now), weekday, time }),
     usage: currentUsage(),
   }));
   if (org) {
     await recordUsageEvent({ organizationId: org.id, chatbotId: null, kind: 'tasks', usage });
   }
-  if (tasks === null) {
+  if (parsed === null) {
     logWarn('task.parse_failed', { userId: user.id });
     // L'analyse a échoué : on propose le texte tel quel comme titre, pour
     // que l'utilisateur ne perde pas ce qu'il a saisi.
-    return NextResponse.json({ tasks: [], fallback: true });
+    return NextResponse.json({ tasks: [], understood: null, question: null, fallback: true });
   }
-  return NextResponse.json({ tasks, fallback: false });
+  return NextResponse.json({ ...parsed, fallback: false });
 }

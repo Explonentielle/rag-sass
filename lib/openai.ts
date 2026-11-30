@@ -784,6 +784,12 @@ export async function extractTasksFromText(
 // ---------------------------------------------------------------------------
 const TASK_TEXT_SYSTEM_PROMPT = `Tu aides un utilisateur à noter ses tâches. Il écrit ou dicte, en français, une ou plusieurs choses à faire ; tu les transformes en tâches. Base-toi uniquement sur son texte, n'invente rien.
 
+Distingue ce que l'utilisateur doit faire lui-même (les tâches) de ce qu'il te demande à toi :
+- "ajoute à ma to-do / à ma liste", "note", "crée une tâche", "mets dans mes actions" : c'est ta propre mission, jamais une tâche.
+- "envoie-moi un email", "préviens-moi", "rappelle-moi" : c'est une demande de rappel (remindBeforeMinutes), jamais une tâche. Seul un email qu'il doit écrire lui-même à quelqu'un ("envoyer le devis à Martin") est une tâche.
+- Les phrases de contexte ("on est lundi 30", "je suis débordé") ne sont pas des tâches.
+Exemple : "ajoute dans ma to-do list d'aller acheter un livre avant vendredi et envoie-moi un email" donne une seule tâche "Acheter un livre" pour vendredi, avec un rappel (0).
+
 Règles :
 - Une action distincte = une tâche. "Appeler Martin et envoyer le devis vendredi" donne deux tâches.
 - title : court, à l'infinitif ou sous forme d'action ("Envoyer le devis à Martin"), sans la date ni l'heure.
@@ -792,14 +798,24 @@ Règles :
 - dueTime : au format HH:MM sur 24 h, seulement si l'utilisateur donne une heure ("à 15h", "à 9h30"). "Ce matin", "ce soir" ne sont pas des heures précises : null. Null s'il n'y a pas de dueDate.
 - priority : "high" seulement si l'utilisateur dit que c'est urgent ou important, sinon "normal".
 - remindBeforeMinutes : 0 si l'utilisateur demande simplement à être rappelé ("rappelle-moi de...", "à l'heure"), 60 s'il veut un rappel une heure avant, 1440 s'il veut être prévenu la veille. Null s'il ne parle pas de rappel. Null s'il n'y a pas de dueDate.
-S'il n'y a aucune tâche dans le texte, renvoie une liste vide.`;
+S'il n'y a aucune tâche dans le texte, renvoie une liste vide.
+
+En plus des tâches :
+- understood : une phrase qui reformule ce que tu as compris, au vouvoiement, avec les dates en clair ("Une action : acheter un livre avant le vendredi 4 décembre, avec un rappel par email.").
+- question : si un passage peut se comprendre de deux façons (une ou plusieurs tâches, tâche ou demande qui t'est adressée, date incertaine), une question courte qui l'expose et indique ce que tu as choisi ("Faut-il aussi une action « Envoyer un email », ou était-ce un rappel ?"). Null si tout est clair.`;
+
+export type ParsedTaskText = { tasks: TaskInput[]; understood: string | null; question: string | null };
+
+function shortSentence(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() ? value.trim().slice(0, 300) : null;
+}
 
 export async function parseTasksFromText(
   rawText: string,
   reference: { date: string; weekday: string; time: string }
-): Promise<TaskInput[] | null> {
+): Promise<ParsedTaskText | null> {
   const text = rawText.trim().slice(0, TASK_TEXT_MAX);
-  if (!text) return [];
+  if (!text) return { tasks: [], understood: null, question: null };
 
   try {
     const openai = getOpenAiClient();
@@ -830,8 +846,10 @@ export async function parseTasksFromText(
                   additionalProperties: false,
                 },
               },
+              understood: { type: 'string' },
+              question: { type: ['string', 'null'] },
             },
-            required: ['tasks'],
+            required: ['tasks', 'understood', 'question'],
             additionalProperties: false,
           },
         },
@@ -851,7 +869,11 @@ export async function parseTasksFromText(
 
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed.tasks)) throw new Error('Champ tasks manquant ou invalide');
-    return normalizeTaskInputs(parsed.tasks);
+    return {
+      tasks: normalizeTaskInputs(parsed.tasks),
+      understood: shortSentence(parsed.understood),
+      question: shortSentence(parsed.question),
+    };
   } catch (err) {
     logWarn('task_text_parsing.failed', {
       textLength: text.length,

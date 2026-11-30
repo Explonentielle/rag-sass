@@ -27,6 +27,9 @@ export default function TaskComposer() {
   const [text, setText] = useState('');
   const [drafts, setDrafts] = useState<TaskDraft[] | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // Ce que le modèle a compris, et sa question quand la demande est ambiguë.
+  const [understood, setUnderstood] = useState<string | null>(null);
+  const [question, setQuestion] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +59,8 @@ export default function TaskComposer() {
     if (!value) return;
     setError(null);
     setNotice(null);
+    setUnderstood(null);
+    setQuestion(null);
     setAnalyzing(true);
     try {
       const res = await fetch('/api/tasks/parse', {
@@ -69,6 +74,8 @@ export default function TaskComposer() {
       }
       const body = await res.json();
       const tasks = normalizeTaskInputs(body.tasks);
+      setUnderstood(typeof body.understood === 'string' ? body.understood : null);
+      setQuestion(typeof body.question === 'string' ? body.question : null);
       if (tasks.length > 0) {
         setDrafts(tasks.map(draftFromInput));
       } else {
@@ -90,10 +97,18 @@ export default function TaskComposer() {
 
   function reset() {
     setText('');
+    backToText();
+    dictation.clearError();
+  }
+
+  // Revient à la saisie en gardant le texte, pour préciser la demande puis la
+  // relancer.
+  function backToText() {
     setDrafts(null);
     setNotice(null);
+    setUnderstood(null);
+    setQuestion(null);
     setError(null);
-    dictation.clearError();
   }
 
   async function save() {
@@ -140,6 +155,28 @@ export default function TaskComposer() {
             </p>
           </div>
         </div>
+        {(understood || question) && (
+          <div className="space-y-2 border-b border-slate-100 px-5 py-3 text-sm">
+            {understood && (
+              <p className="text-slate-700">
+                <span className="font-medium text-slate-900">Compris&nbsp;:</span> {understood}
+              </p>
+            )}
+            {question && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-800">
+                <p className="min-w-0">{question}</p>
+                <button
+                  type="button"
+                  onClick={backToText}
+                  disabled={saving}
+                  className="flex-shrink-0 text-xs font-medium text-amber-900 underline-offset-2 hover:underline disabled:opacity-50"
+                >
+                  Préciser ma demande
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         <ol className="divide-y divide-slate-100">
           {drafts.map((draft, i) => (
             <li key={i} className="px-5 py-4">
@@ -175,6 +212,9 @@ export default function TaskComposer() {
           {shownError && <p className="mr-auto text-sm text-red-600">{shownError}</p>}
           <Button type="button" variant="ghost" size="sm" onClick={reset} disabled={saving}>
             Annuler
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={backToText} disabled={saving}>
+            Modifier ma demande
           </Button>
           <Button type="button" size="sm" onClick={() => void save()} disabled={saving}>
             {saving ? 'Enregistrement…' : drafts.length > 1 ? `Enregistrer les ${drafts.length} actions` : 'Enregistrer l’action'}

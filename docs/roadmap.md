@@ -4256,3 +4256,10 @@ seulement aux pages créées dans une base.
 `calendar.events` (droit sensible, vérification avant ouverture au public),
 Microsoft `Files.ReadWrite` et `Calendars.ReadWrite`, Notion « Insérer du
 contenu », Dropbox `files.content.write`.
+
+**Saisie des actions (2026-11-30)** : `parseTasksFromText` distingue ce que
+l'utilisateur doit faire de ce qu'il demande à l'application (« ajoute à ma
+liste » n'est plus une action, « envoie-moi un email » devient un rappel). Il
+renvoie aussi une reformulation (`understood`) et, si la demande est ambiguë,
+une question (`question`), affichées à la relecture avec « Préciser ma
+demande » et « Modifier ma demande », qui reviennent au texte saisi.
