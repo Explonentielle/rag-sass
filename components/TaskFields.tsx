@@ -1,6 +1,6 @@
 'use client';
 
-import { REMINDER_OPTIONS } from '@/lib/taskDates';
+import { REMINDER_OPTIONS, isTaskOverdue, reminderInstant } from '@/lib/taskDates';
 import { DEFAULT_REMINDER_MINUTES, TASK_DESCRIPTION_MAX, TASK_TITLE_MAX, type TaskInput } from '@/lib/taskInput';
 import type { TaskPriority } from '@/types/database';
 
@@ -62,6 +62,18 @@ export default function TaskFields({
 }) {
   const set = (patch: Partial<TaskDraft>) => onChange({ ...value, ...patch });
   const hasDate = value.dueDate !== '';
+  // Moment du rappel déjà passé (échéance aujourd'hui avec « la veille », ou
+  // dans 30 min avec « 1 h avant ») : l'API l'enregistre comme déjà envoyé
+  // (on ne rappelle pas après coup, app/api/tasks), donc aucun email ne
+  // partira. On le dit avant l'enregistrement plutôt que de bloquer.
+  const now = new Date();
+  const isPastReminder = (minutes: number) => {
+    const at = reminderInstant(hasDate ? value.dueDate : null, value.dueTime || null, minutes);
+    return at !== null && at.getTime() <= now.getTime();
+  };
+  const reminderMinutes = hasDate && value.reminder !== 'none' ? Number(value.reminder) : null;
+  const dueIsPast = hasDate && isTaskOverdue(value.dueDate, value.dueTime || null, now);
+  const reminderIsPast = !dueIsPast && reminderMinutes !== null && isPastReminder(reminderMinutes);
 
   return (
     <div className="space-y-3">
@@ -145,6 +157,7 @@ export default function TaskFields({
             {REMINDER_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
+                {hasDate && !dueIsPast && o.minutes !== null && isPastReminder(o.minutes) ? ' (déjà passé)' : ''}
               </option>
             ))}
           </select>
@@ -165,8 +178,20 @@ export default function TaskFields({
           </select>
         </div>
       </div>
-      {hasDate && !value.dueTime && value.reminder !== 'none' && (
-        <p className="text-xs text-slate-500">Sans heure, le rappel est envoyé à 9h.</p>
+      {dueIsPast ? (
+        <p className="text-xs text-amber-700">
+          Cette échéance est déjà passée&nbsp;: pas de rappel
+          {reminderMinutes !== null ? ', l’action figurera dans le résumé des retards envoyé chaque matin' : ''}.
+        </p>
+      ) : reminderIsPast ? (
+        <p className="text-xs text-amber-700">
+          Le moment de ce rappel est déjà passé&nbsp;: aucun email ne partira. Choisissez «&nbsp;À l’échéance&nbsp;» ou un
+          délai plus court.
+        </p>
+      ) : (
+        hasDate &&
+        !value.dueTime &&
+        value.reminder !== 'none' && <p className="text-xs text-slate-500">Sans heure, le rappel est envoyé à 9h.</p>
       )}
     </div>
   );
