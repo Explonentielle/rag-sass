@@ -4279,3 +4279,12 @@ ses réglages utiles.
   onglet Conversations : il a un vrai chat.
 - Les anciens liens (`?tab=conversations`, `?tab=statistiques`,
   `?tab=comportement`) mènent à l'onglet qui les remplace (`resolveCorpusTab`).
+
+**Chat : relances et réponses sur un ensemble (2026-11-30)** : `rewriteQuery`
+reçoit les 4 derniers échanges (tronqués) pour reformuler une relance
+(« c'est à toi de le faire ») en recherche autonome ; le prompt système interdit
+de reprendre un chiffre d'une réponse précédente absent des extraits, et
+impose de dire qu'un total sur un ensemble de documents peut être incomplet ;
+« génère une lettre » rédige dans le chat, le fichier n'est créé que sur
+demande explicite. Limite restante : 5 extraits par question, insuffisant pour
+un calcul sur toute une série (voir l'agent de recherche proposé).

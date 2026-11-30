@@ -201,14 +201,29 @@ const QUERY_REWRITE_SYSTEM_PROMPT = `Tu reformules la question d'un utilisateur 
 - keywordQuery : les termes clés et mots importants de la question (noms, termes techniques, références précises), adaptés à une recherche par mots-clés. Plus court que semanticQuery, pas une phrase complète.
 - isSmallTalk : true UNIQUEMENT si le message n'est pas une demande d'information et n'a rien à chercher dans une base de connaissances : salutation, remerciement, accusé de réception ("ok", "d'accord", "très bien"), au revoir, ou remarque sur le chat lui-même ("tu bugs ?", "tu m'entends ?"). false pour toute question ou demande, même courte ou maladroite, et en cas de doute.
 
-Si la question est déjà claire et simple, renvoie une version très proche de l'originale.`;
+Si la question est déjà claire et simple, renvoie une version très proche de l'originale.
+
+Si la conversation récente est fournie, le dernier message peut y faire référence ("fais-le", "et pour l'an dernier ?", "c'est à toi de le faire", "et le deuxième ?") : reformule-le alors en une recherche autonome qui reprend le sujet de la conversation. Ne reformule que le dernier message.`;
+
+/** Derniers échanges passés à la reformulation, tronqués : assez pour résoudre « fais-le ». */
+const REWRITE_HISTORY_TURNS = 4;
+const REWRITE_HISTORY_CHARS = 400;
+
+function rewriteInput(question: string, history: ChatTurn[]): string {
+  const recent = history.slice(-REWRITE_HISTORY_TURNS);
+  if (recent.length === 0) return question;
+  const lines = recent.map(
+    (t) => `${t.role === 'user' ? 'Utilisateur' : 'Assistant'} : ${t.content.slice(0, REWRITE_HISTORY_CHARS)}`
+  );
+  return `Conversation récente :\n${lines.join('\n')}\n\nDernier message à reformuler :\n${question}`;
+}
 
 /**
  * Rewrites a raw question into a semantic-search query and a keyword-search
  * query. Falls back to returning the original question for both if the
  * rewrite call fails or returns something unusable.
  */
-export async function rewriteQuery(question: string): Promise<RewrittenQuery> {
+export async function rewriteQuery(question: string, history: ChatTurn[] = []): Promise<RewrittenQuery> {
   const fallback: RewrittenQuery = { semanticQuery: question, keywordQuery: question, isSmallTalk: false };
 
   try {
@@ -235,7 +250,7 @@ export async function rewriteQuery(question: string): Promise<RewrittenQuery> {
       },
       messages: [
         { role: 'system', content: QUERY_REWRITE_SYSTEM_PROMPT },
-        { role: 'user', content: question },
+        { role: 'user', content: rewriteInput(question, history) },
       ],
     });
     recordTokenUsage(response.usage);

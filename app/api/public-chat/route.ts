@@ -284,7 +284,7 @@ export async function POST(request: Request) {
           let chunks: Awaited<ReturnType<typeof hybridSearch>> = [];
           let isSmallTalk = false;
           if (chatbot.use_documents) {
-            const rewritten = await rewriteQuery(question);
+            const rewritten = await rewriteQuery(question, history);
             const { semanticQuery, keywordQuery } = rewritten;
             isSmallTalk = rewritten.isSmallTalk;
             // Real progress for widgets that show steps instead of rotating

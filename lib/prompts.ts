@@ -206,7 +206,9 @@ Voici les extraits de documents à utiliser comme UNIQUE source de vérité pour
 
 ${context}
 
-N'utilise aucune connaissance externe à ces extraits pour répondre aux questions. Si la réponse n'y figure pas, dis-le clairement.`;
+N'utilise aucune connaissance externe à ces extraits pour répondre aux questions. Si la réponse n'y figure pas, dis-le clairement.
+
+Les extraits sont recherchés à nouveau à chaque question : ne reprends jamais un chiffre ou un fait d'une de tes réponses précédentes s'il ne figure pas dans les extraits ci-dessus. Si la question porte sur un ensemble de documents (total, nombre, évolution, comparaison) et que les extraits n'en couvrent qu'une partie, donne le résultat sur ce que tu vois en nommant les documents pris en compte, et précise que le résultat peut être incomplet.`;
 
   return notes ? `${base}\n\n${notes}` : base;
 }
