@@ -235,10 +235,13 @@ export default async function DashboardPage() {
             <Card className="flex-1 divide-y divide-slate-100">
               {taskGroups.length === 0 ? (
                 <div className="flex h-full items-center justify-center px-5 py-10 text-center text-sm text-slate-500">
-                  Rien d&apos;urgent cette semaine.{' '}
-                  <Link href="/dashboard/tasks" className="font-medium text-brand-700 hover:text-brand-800">
-                    Ajouter une action
-                  </Link>
+                  {/* Paragraphe nécessaire : dans un conteneur flex, l'espace entre le texte et le lien disparaît. */}
+                  <p>
+                    Rien d&apos;urgent cette semaine.{' '}
+                    <Link href="/dashboard/tasks" className="font-medium text-brand-700 hover:text-brand-800">
+                      Ajouter une action
+                    </Link>
+                  </p>
                 </div>
               ) : (
                 taskGroups.map((g) => (
