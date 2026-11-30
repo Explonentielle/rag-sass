@@ -261,38 +261,37 @@ export default async function DashboardPage() {
           </Panel>
         </div>
 
-        <div className="space-y-6">
-          <UsageGauge
-            plan={org.plan}
-            credits={usage.credits}
-            transcriptionMinutes={usage.transcriptionMinutes}
-            overageMode={overageMode}
-            overageChargedCents={overageChargedCents}
-            compact
-          />
-          <Panel title="Connecteurs" href="/dashboard/connecteurs" linkLabel="Gérer">
-            <Card className="p-4">
-              {connections.length === 0 ? (
-                <p className="text-sm text-slate-500">
-                  Aucun compte connecté. Branchez Google Drive, OneDrive, Dropbox, Notion ou votre agenda.
-                </p>
-              ) : (
-                <ul className="space-y-2 text-sm">
-                  {connections.map((c) => (
-                    <li key={c.provider} className="flex items-center justify-between gap-3">
-                      <span className="flex items-center gap-2 font-medium text-slate-800">
-                        <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden />
-                        {providerLabel(c.provider)}
-                      </span>
-                      {c.accountEmail && <span className="min-w-0 truncate text-xs text-slate-500">{c.accountEmail}</span>}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
-          </Panel>
-        </div>
+        <UsageGauge
+          plan={org.plan}
+          credits={usage.credits}
+          transcriptionMinutes={usage.transcriptionMinutes}
+          overageMode={overageMode}
+          overageChargedCents={overageChargedCents}
+          compact
+        />
       </div>
+
+      <Panel title="Connecteurs" href="/dashboard/connecteurs" linkLabel="Gérer">
+        <Card className="p-4">
+          {connections.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              Aucun compte connecté. Branchez Google Drive, OneDrive, Dropbox, Notion ou votre agenda.
+            </p>
+          ) : (
+            <ul className="space-y-2 text-sm">
+              {connections.map((c) => (
+                <li key={c.provider} className="flex items-center justify-between gap-3">
+                  <span className="flex items-center gap-2 font-medium text-slate-800">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden />
+                    {providerLabel(c.provider)}
+                  </span>
+                  {c.accountEmail && <span className="min-w-0 truncate text-xs text-slate-500">{c.accountEmail}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </Panel>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="Corpus récents" href="/dashboard/chatbots" linkLabel="Tous les corpus">
