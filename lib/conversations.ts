@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, MessageFeedback, MessageRole } from '@/types/database';
 import type { ChatTurn } from '@/lib/openai';
 import { encryptText, decryptText } from '@/lib/crypto';
-import { logError } from '@/lib/logger';
+import { logError, logWarn } from '@/lib/logger';
 import {
   loadAttachmentsByMessage,
   listFilesByConversationForChatbot,
@@ -19,6 +19,8 @@ export interface StoredMessage {
   feedback: MessageFeedback | null;
   /** Set when this user message is a file the visitor sent (roadmap item 48). */
   attachment?: ConversationAttachment | null;
+  /** Résultats des outils de ce tour, déchiffrés (roadmap item 86), sur une réponse. */
+  workingNotes?: string | null;
 }
 
 export interface ConversationSummary {
@@ -311,15 +313,82 @@ export async function loadHistory(
     throw new Error(`Impossible de charger l'historique: ${error.message}`);
   }
   const attachments = await loadAttachmentsByMessage(supabase, conversationId);
+  const notes = await loadWorkingNotes(supabase, conversationId);
   return (data ?? []).map((row) => ({
     ...decryptStoredMessage(row),
     attachment: attachments.get(row.id) ?? null,
+    workingNotes: notes.get(row.id) ?? null,
   }));
 }
 
-/** Maps stored history to the shape lib/openai.ts's streamAnswer expects. */
+/**
+ * Résultats des outils gardés avec chaque réponse (roadmap item 86). Lus à
+ * part et sans jamais échouer : avant la migration 0045 la colonne n'existe
+ * pas, et l'historique doit rester lisible.
+ */
+async function loadWorkingNotes(
+  supabase: SupabaseClient<Database>,
+  conversationId: string
+): Promise<Map<string, string>> {
+  const { data, error } = await supabase
+    .from('messages')
+    .select('id, working_notes')
+    .eq('conversation_id', conversationId)
+    .eq('role', 'assistant')
+    .not('working_notes', 'is', null);
+  if (error) return new Map();
+  return new Map(
+    (data ?? []).filter((r) => r.working_notes).map((r) => [r.id, decryptText(r.working_notes as string)])
+  );
+}
+
+/** Taille gardée par tour : assez pour 50 lignes lues et quelques calculs. */
+export const WORKING_NOTES_MAX_CHARS = 8000;
+
+/**
+ * Garde les résultats des outils d'un tour avec sa réponse (client admin : la
+ * table messages n'a pas de règle de mise à jour pour les utilisateurs). Ne
+ * bloque jamais la réponse : un échec (migration 0045 absente) est journalisé.
+ */
+export async function saveWorkingNotes(
+  admin: SupabaseClient<Database>,
+  params: { conversationId: string; messageId: string; notes: string }
+): Promise<void> {
+  const notes = params.notes.slice(0, WORKING_NOTES_MAX_CHARS);
+  const { error } = await admin
+    .from('messages')
+    .update({ working_notes: encryptText(notes) })
+    .eq('id', params.messageId)
+    .eq('conversation_id', params.conversationId)
+    .eq('role', 'assistant');
+  if (error) logWarn('conversations.working_notes_failed', { conversationId: params.conversationId, error: error.message });
+}
+
+/** Réponses dont les données lues sont rendues au modèle au tour suivant. */
+export const WORKING_NOTES_TURNS = 2;
+
+/**
+ * Maps stored history to the shape lib/openai.ts's streamAnswer expects. Les
+ * données lues par les outils des WORKING_NOTES_TURNS dernières réponses qui
+ * en ont sont jointes à ces réponses : une question de suivi (« liste les
+ * mois illisibles », « fais le total ») s'appuie dessus sans tout relire.
+ */
 export function toChatTurns(history: StoredMessage[]): ChatTurn[] {
-  return history.map(({ role, content }) => ({ role, content }));
+  const withNotes = new Set(
+    history
+      .filter((m) => m.role === 'assistant' && m.workingNotes)
+      .slice(-WORKING_NOTES_TURNS)
+      .map((m) => m.id)
+  );
+  return history.map((m) => ({
+    role: m.role,
+    content: withNotes.has(m.id)
+      ? `${m.content}
+
+[Données lues par tes outils pour cette réponse, non affichées à l'utilisateur]
+${m.workingNotes}`
+      : m.content,
+  }));
 }
 
 /**

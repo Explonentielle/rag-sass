@@ -32,12 +32,24 @@ import {
   loadHistory,
   toChatTurns,
   appendTurn,
+  saveWorkingNotes,
+  WORKING_NOTES_MAX_CHARS,
 } from '@/lib/conversations';
 
 // No cap on answer length (see lib/openai.ts) means a genuinely long answer
 // can take a while to stream — give it more room than a typical short reply
 // would need, so the platform doesn't kill the invocation mid-stream.
 export const maxDuration = 120;
+
+// Outils dont le résultat est gardé avec la réponse (item 86).
+const AGENT_NOTED_TOOLS = new Set([
+  'lire_dans_documents',
+  'lire_champs_extraits',
+  'calculer',
+  'calculer_par_groupe',
+  'calculer_dates',
+  'comparer_documents',
+]);
 
 function sseEvent(event: string, data: unknown) {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
@@ -416,12 +428,20 @@ export async function POST(request: Request) {
 
           controller.enqueue(encoder.encode(sseEvent('status', { step: 'writing' })));
           let answer = '';
+          // Données lues par les outils de l'agent (item 86) : gardées avec la
+          // réponse pour les tours suivants et affichées en détail sous elle.
+          // La liste des documents n'en fait pas partie (longue, et refaite à
+          // la demande) : les lignes lues donnent déjà chaque nom.
+          const workingNotes: string[] = [];
           const gen = streamAnswer({
             systemPrompt,
             history,
             question,
             tools,
             maxToolRounds: documentAgent ? AGENT_TOOL_ROUNDS : 1,
+            onToolResult: (name, _args, result) => {
+              if (AGENT_NOTED_TOOLS.has(name)) workingNotes.push(`▸ ${name}\n${result}`);
+            },
           });
           let step = await gen.next();
           while (!step.done) {
@@ -441,6 +461,11 @@ export async function POST(request: Request) {
             sources,
             noContext: useDocuments && chunks.length === 0 && !isSmallTalk,
           });
+          if (workingNotes.length > 0) {
+            const notes = workingNotes.join('\n\n').slice(0, WORKING_NOTES_MAX_CHARS);
+            controller.enqueue(encoder.encode(sseEvent('notes', { notes })));
+            await saveWorkingNotes(getAdminClient(), { conversationId, messageId: assistantMessageId, notes });
+          }
 
           if (truncated) {
             controller.enqueue(encoder.encode(sseEvent('truncated', {})));

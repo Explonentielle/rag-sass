@@ -95,8 +95,10 @@ export async function* streamAnswer(params: {
    * lister, lire, calculer, puis répondre.
    */
   maxToolRounds?: number;
+  /** Chaque résultat d'outil, pour garder les données lues avec la réponse (item 86). */
+  onToolResult?: (name: string, args: Record<string, unknown>, result: string) => void;
 }): AsyncGenerator<string, { truncated: boolean }, void> {
-  const { systemPrompt, history, question, model, tools, maxToolRounds = 1 } = params;
+  const { systemPrompt, history, question, model, tools, maxToolRounds = 1, onToolResult } = params;
   const openai = getOpenAiClient();
 
   const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
@@ -175,6 +177,7 @@ export async function* streamAnswer(params: {
       try {
         const args = call.arguments ? JSON.parse(call.arguments) : {};
         result = tool ? await tool.execute(args) : `Outil inconnu: ${call.name}`;
+        if (tool) onToolResult?.(call.name, args, result);
       } catch (err) {
         result = `Échec de l'outil "${call.name}": ${err instanceof Error ? err.message : 'erreur inconnue'}`;
       }
@@ -806,13 +809,20 @@ const DOCUMENT_READING_MAX_CHARS = 24_000;
 
 const DOCUMENT_READING_SYSTEM_PROMPT = `Tu lis un seul document pour répondre à une question précise. Base-toi uniquement sur ce document, n'invente rien.
 
-- found : true si le document contient l'information demandée (une valeur nulle explicite, comme "0 jour d'absence", compte comme trouvée), false sinon.
-- answer : la réponse en quelques mots, avec l'unité ("2 jours", "1 845,20 €", "aucune absence"). Chaîne vide si found est false.
-- number : la valeur numérique principale de la réponse (2, 1845.2, 0), sans unité, avec un point décimal. Null s'il n'y a pas de nombre ou si found est false.
-- excerpt : la courte phrase ou ligne du document qui justifie la réponse, recopiée telle quelle (150 caractères au plus). Chaîne vide si found est false.`;
+- status :
+  - "trouvee" : le document donne l'information (une valeur nulle explicite, comme "0 jour d'absence", compte comme trouvée) ;
+  - "non_mentionnee" : le document est lisible et du type attendu, mais ne mentionne pas l'information (par exemple aucune ligne d'absence sur un bulletin de paie, ce qui veut souvent dire zéro) ;
+  - "illisible" : texte vide, incohérent, tronqué, ou document sans rapport avec la question.
+- answer : la réponse en quelques mots, avec l'unité ("2 jours", "1 845,20 €"). Chaîne vide si status n'est pas "trouvee".
+- number : la valeur numérique principale de la réponse (2, 1845.2, 0), sans unité, avec un point décimal. Null s'il n'y a pas de nombre ou si status n'est pas "trouvee".
+- excerpt : la courte phrase ou ligne du document qui justifie la réponse, recopiée telle quelle (150 caractères au plus). Chaîne vide si status n'est pas "trouvee".`;
+
+export type DocumentReadingStatus = 'trouvee' | 'non_mentionnee' | 'illisible';
 
 export interface DocumentReading {
   found: boolean;
+  /** Trois états (item 86) : absent = ancienne lecture, traitée comme « non mentionnée ». */
+  status?: DocumentReadingStatus;
   answer: string;
   number: number | null;
   excerpt: string;
@@ -837,12 +847,12 @@ export async function readDocumentForQuestion(
           schema: {
             type: 'object',
             properties: {
-              found: { type: 'boolean' },
+              status: { type: 'string', enum: ['trouvee', 'non_mentionnee', 'illisible'] },
               answer: { type: 'string' },
               number: { type: ['number', 'null'] },
               excerpt: { type: 'string' },
             },
-            required: ['found', 'answer', 'number', 'excerpt'],
+            required: ['status', 'answer', 'number', 'excerpt'],
             additionalProperties: false,
           },
         },
@@ -857,9 +867,14 @@ export async function readDocumentForQuestion(
     const raw = response.choices[0]?.message?.content;
     if (!raw) throw new Error('Réponse vide');
     const parsed = JSON.parse(raw);
-    if (typeof parsed.found !== 'boolean') throw new Error('Champ found invalide');
+    const status: DocumentReadingStatus | null =
+      parsed.status === 'trouvee' || parsed.status === 'non_mentionnee' || parsed.status === 'illisible'
+        ? parsed.status
+        : null;
+    if (!status) throw new Error('Champ status invalide');
     return {
-      found: parsed.found,
+      found: status === 'trouvee',
+      status,
       answer: typeof parsed.answer === 'string' ? parsed.answer.slice(0, 200) : '',
       number: typeof parsed.number === 'number' && Number.isFinite(parsed.number) ? parsed.number : null,
       excerpt: typeof parsed.excerpt === 'string' ? parsed.excerpt.slice(0, 200) : '',

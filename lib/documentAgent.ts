@@ -55,7 +55,7 @@ const TOOL_NOTES: Record<AgentToolId, string> = {
   champs:
     "- lire_champs_extraits : les champs déjà relevés dans chaque pièce (montants, dates, parties...). À privilégier avant lire_dans_documents quand l'information demandée fait partie de ces champs : c'est immédiat.",
   calculs:
-    '- calculer : somme, moyenne, minimum, maximum ou nombre d’une liste de valeurs.\n- calculer_par_groupe : la même chose par groupe (par mois, par année, par fournisseur...). Ne calcule jamais de tête.',
+    '- calculer : somme, moyenne, minimum, maximum ou nombre d’une liste de valeurs.\n- calculer_par_groupe : la même chose par groupe (par mois, par année, par fournisseur...). Tout total, moyenne ou décompte passe par ces outils, jamais de tête.',
   dates:
     '- calculer_dates : écart entre deux dates (en jours et en années, mois, jours), date plus ou moins une durée, jours ouvrés entre deux dates. Ne calcule jamais une date de tête.',
   comparaison: '- comparer_documents : les différences entre deux documents choisis par leur numéro.',
@@ -73,9 +73,10 @@ export function buildAgentPromptNote(enabled: Set<AgentToolId>): string | null {
     'Tu disposes aussi des outils suivants :',
     ...lines,
     reading
-      ? "Pour une question sur une série de documents (un total, un nombre, une moyenne, une évolution, « depuis », « chaque mois », « tous les », « combien de fois ») que les extraits ci-dessus ne couvrent pas entièrement : liste les documents, choisis ceux qui sont concernés d'après leur nom (par exemple tous les bulletins de paie de la période), fais-les lire avec une question précise sur un seul document (« Combien de jours d'absence pour maladie ce mois-ci ? »), puis calcule avec les outils. Dans ta réponse : le résultat, le détail des documents qui comptent (nom et valeur), et combien de documents ont été lus sur combien. Si des documents manquent pour une partie de la période, dis-le."
+      ? "Pour une question sur une série de documents (un total, un nombre, une moyenne, une évolution, « depuis », « chaque mois », « tous les », « combien de fois ») que les extraits ci-dessus ne couvrent pas entièrement : liste les documents, choisis ceux qui sont concernés d'après leur nom (par exemple tous les bulletins de paie de la période), fais-les lire avec une question précise sur un seul document (« Combien de jours d'absence pour maladie ce mois-ci ? »), puis calcule avec les outils.\nDans ta réponse sur une série, toujours : le résultat ; la liste des valeurs utilisées, document par document (nom ou mois, valeur) ; puis, séparément, les documents lisibles qui ne mentionnent pas l'information (dis si tu les comptes comme zéro) et les documents illisibles ; enfin combien de documents ont été lus sur combien. Si des documents manquent pour une partie de la période, dis-le."
       : null,
-    'Pour une question simple à laquelle les extraits répondent déjà, n’utilise pas ces outils.',
+    "Les données lues par tes outils aux tours précédents figurent dans l'historique, sous tes réponses : pour une question de suivi sur la même série (« liste les mois illisibles », « et le total ? », « par année »), sers-t'en directement. Si elles ne suffisent pas, relance les outils : ne réponds jamais que tu ne peux pas sans avoir essayé.",
+    'Pour une question simple sans rapport avec une série, à laquelle les extraits répondent déjà, n’utilise pas ces outils.',
   ]
     .filter(Boolean)
     .join('\n');
@@ -195,10 +196,21 @@ export function calculateByGroup(operation: unknown, rawItems: unknown): string 
   return `${OPERATION_LABELS[operation]} par groupe :\n${lines.join('\n')}\nEnsemble (${all.length} valeurs) : ${formatNumber(applyOperation(operation, all)!)}`;
 }
 
+/** Trois états (item 86) ; une lecture sans état (ancienne forme) non trouvée compte comme « non mentionnée ». */
+export function readingStatus(reading: DocumentReading | null): 'trouvee' | 'non_mentionnee' | 'illisible' | 'echec' {
+  if (!reading) return 'echec';
+  if (reading.found) return 'trouvee';
+  return reading.status === 'illisible' ? 'illisible' : 'non_mentionnee';
+}
+
 export function formatReadingLine(doc: AgentDocument, reading: DocumentReading | null): string {
   const head = `[${doc.ref}] ${doc.filename}`;
-  if (!reading) return `${head} : lecture impossible`;
-  if (!reading.found) return `${head} : information absente`;
+  const status = readingStatus(reading);
+  if (!reading || status === 'echec') return `${head} : lecture impossible`;
+  if (status === 'illisible') return `${head} : illisible ou sans rapport`;
+  if (status === 'non_mentionnee') {
+    return `${head} : information absente du document (lisible ; pour un décompte, probablement zéro)`;
+  }
   const value = reading.number !== null ? ` (valeur : ${formatNumber(reading.number)})` : '';
   const excerpt = reading.excerpt ? ` — « ${reading.excerpt} »` : '';
   return `${head} : ${reading.answer}${value}${excerpt}`;
@@ -374,7 +386,9 @@ export function createDocumentAgentTools(params: {
           }
         });
 
-        const found = readings.filter((r) => r?.found).length;
+        const counts = { trouvee: 0, non_mentionnee: 0, illisible: 0, echec: 0 };
+        readings.forEach((r) => counts[readingStatus(r)]++);
+        const found = counts.trouvee;
         onDocumentsUsed?.(selected.filter((_, i) => readings[i]?.found).map((d) => d.filename));
         logInfo('document_agent.read', { ...logCtx, read: selected.length, requested, found });
         const lines = selected.map((doc, i) => formatReadingLine(doc, readings[i]));
@@ -382,7 +396,13 @@ export function createDocumentAgentTools(params: {
           requested > selected.length
             ? `\nAttention : ${requested} documents demandés, seuls les ${selected.length} premiers ont été lus. Relancez avec les numéros restants.`
             : '';
-        return `${selected.length} document${selected.length > 1 ? 's' : ''} lu${selected.length > 1 ? 's' : ''} sur ${all.length} dans le corpus, information trouvée dans ${found} :\n${lines.join('\n')}${capped}`;
+        const summary = [
+          `trouvée dans ${counts.trouvee}`,
+          `non mentionnée dans ${counts.non_mentionnee}`,
+          `illisible dans ${counts.illisible}`,
+          ...(counts.echec ? [`lecture impossible pour ${counts.echec}`] : []),
+        ].join(', ');
+        return `Question posée à chaque document : « ${question} »\n${selected.length} document${selected.length > 1 ? 's' : ''} lu${selected.length > 1 ? 's' : ''} sur ${all.length} dans le corpus ; information ${summary} :\n${lines.join('\n')}${capped}`;
       },
     });
   }

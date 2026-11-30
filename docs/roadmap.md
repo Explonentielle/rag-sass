@@ -86,6 +86,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 83 | Intégrations | Écriture et droits par connecteur : rendez-vous créés dans Google Agenda ou Outlook (chatbot, actions, assistant), documents enregistrés dans Drive, OneDrive, Dropbox ou Notion, modèles Notion pour la rédaction | Élevé | ✅ Fait (2026-11-29), migration 0043 à appliquer, droits à ajouter chez les fournisseurs |
 | 84 | Chat | Agent de lecture des documents : pour une question sur toute une série (total, décompte, évolution), le chat liste les documents, fait lire chacun par un petit modèle et calcule par le code | Moyen | ✅ Fait (2026-11-30), à évaluer sur de vraies questions |
 | 85 | Chat | Outils de l’assistant activables un par un dans Capacités : champs relevés, calculs par groupe, dates et jours ouvrés, comparaison de documents, tableaux enregistrés, actions créées en lot | Moyen | ✅ Fait (2026-11-30), migration 0044 à appliquer |
+| 86 | Chat | Données lues gardées d’un tour à l’autre : résultats des outils enregistrés avec la réponse et rendus au modèle, lecture à trois états, total toujours détaillé, « Détail des lectures et calculs » sous la réponse | Moyen | ✅ Fait (2026-11-30), migration 0045 à appliquer |
 
 ---
 
@@ -4346,3 +4347,30 @@ Le modèle ne reçoit la description que des outils actifs. Avant la migration
 l'enregistrement des interrupteurs échoue. Limite connue : un tableau est
 rendu en PDF/Word comme des lignes « cellule — cellule » (pas de vrai tableau
 dans `lib/docRender.ts`).
+
+### 86. Données lues gardées d'un tour à l'autre : ✅ Fait (2026-11-30, migration `0045`)
+
+**Problème constaté** (bulletins de paie) : le premier tour lisait bien les 30
+documents, mais au tour suivant le modèle ne voyait plus que sa phrase de
+réponse et 5 nouveaux extraits. Il reniait alors ses propres résultats (la
+règle de l'item du 2026-11-30 lui interdisait de reprendre un chiffre absent
+des extraits), et ne relançait pas ses outils sur une question de suivi.
+
+**Corrections** :
+- A. Les résultats des outils de lecture et de calcul d'un tour sont gardés
+  avec la réponse (`messages.working_notes`, chiffré, 8 000 caractères au
+  plus, `saveWorkingNotes` par le client admin) ; ceux des 2 dernières
+  réponses qui en ont sont joints à ces réponses dans l'historique envoyé au
+  modèle (`toChatTurns`). La liste des documents n'en fait pas partie.
+- B. La règle du prompt autorise ces données (seulement quand des outils sont
+  fournis) ; les consignes de l'agent demandent de s'en servir sur une
+  question de suivi, et sinon de relancer les outils plutôt que de refuser.
+- C. Lecture à trois états (`trouvee`, `non_mentionnee` : lisible sans la
+  mention, souvent zéro, `illisible`), comptés dans l'en-tête du résultat.
+- D. Tout total passe par `calculer`, et la réponse liste chaque valeur
+  utilisée puis, à part, les documents sans mention et les illisibles.
+- E. « Détail des lectures et calculs », repliable sous la réponse
+  (événement `notes` du chat, et historique rechargé).
+
+Avant la migration 0045 : lecture et enregistrement des notes échouent sans
+bloquer la réponse (journalisés), le chat se comporte comme avant.

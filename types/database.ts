@@ -349,6 +349,8 @@ export interface Database {
           sources: string[] | null;
           feedback: MessageFeedback | null;
           no_context: boolean;
+          /** Résultats des outils du tour, chiffrés (migration 0045). */
+          working_notes?: string | null;
           created_at: string;
         };
         Insert: {
@@ -359,6 +361,7 @@ export interface Database {
           sources?: string[] | null;
           feedback?: MessageFeedback | null;
           no_context?: boolean;
+          working_notes?: string | null;
           created_at?: string;
         };
         Update: {
@@ -369,6 +372,7 @@ export interface Database {
           sources?: string[] | null;
           feedback?: MessageFeedback | null;
           no_context?: boolean;
+          working_notes?: string | null;
           created_at?: string;
         };
       };

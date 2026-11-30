@@ -161,3 +161,14 @@ describe('agent tools selection', () => {
     expect(buildAgentPromptNote(new Set())).toBeNull();
   });
 });
+
+describe('three-state reading', () => {
+  it('separates a value, a document that does not mention it, and an unreadable one', () => {
+    expect(
+      formatReadingLine(docs[0], { found: false, status: 'non_mentionnee', answer: '', number: null, excerpt: '' })
+    ).toBe('[1] 2024_06_de_bonnieres_alexandre.pdf : information absente du document (lisible ; pour un décompte, probablement zéro)');
+    expect(
+      formatReadingLine(docs[0], { found: false, status: 'illisible', answer: '', number: null, excerpt: '' })
+    ).toBe('[1] 2024_06_de_bonnieres_alexandre.pdf : illisible ou sans rapport');
+  });
+});

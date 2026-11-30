@@ -183,6 +183,8 @@ interface Message {
   /** Set when this user message is a file the visitor sent (item 48). */
   attachment?: { id: string; filename: string } | null;
   sources?: string[] | null;
+  /** Données lues par les outils de l'assistant pour cette réponse (item 86). */
+  workingNotes?: string | null;
   error?: string;
   truncated?: boolean;
 }
@@ -754,6 +756,15 @@ export default function ChatWidget({
                 next[next.length - 1] = { ...next[next.length - 1], sources: data.sources };
                 return next;
               });
+            } else if (event === 'notes') {
+              // Données lues par les outils (item 86), affichées en détail sous la réponse.
+              if (typeof data.notes === 'string') {
+                setMessages((prev) => {
+                  const next = [...prev];
+                  next[next.length - 1] = { ...next[next.length - 1], workingNotes: data.notes };
+                  return next;
+                });
+              }
             } else if (event === 'token') {
               setMessages((prev) => {
                 const next = [...prev];
@@ -910,6 +921,17 @@ export default function ChatWidget({
                 <div className="mt-2 border-t border-slate-300/60 pt-1.5 text-xs text-slate-500">
                   Sources : {m.sources.join(', ')}
                 </div>
+              )}
+
+              {m.role === 'assistant' && m.workingNotes && (
+                <details className="mt-2 border-t border-slate-300/60 pt-1.5 text-xs text-slate-500">
+                  <summary className="cursor-pointer select-none font-medium text-slate-600 hover:text-slate-800">
+                    Détail des lectures et calculs
+                  </summary>
+                  <pre className="mt-1.5 max-h-72 overflow-auto whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-slate-600">
+                    {m.workingNotes}
+                  </pre>
+                </details>
               )}
 
               {m.role === 'assistant' && m.id && m.content && !m.error && (
