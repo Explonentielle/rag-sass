@@ -873,6 +873,40 @@ export async function readDocumentForQuestion(
   }
 }
 
+const DOCUMENT_COMPARISON_MAX_CHARS = 20_000;
+
+const DOCUMENT_COMPARISON_SYSTEM_PROMPT = `Tu compares deux documents. Base-toi uniquement sur leur texte, n'invente rien.
+
+Liste les différences qui comptent, en puces courtes : pour chacune, ce que dit le document A, ce que dit le document B (montants, dates, durées, parties, clauses, quantités...). Si un point de comparaison est demandé, concentre-toi dessus. Termine par une ligne « Identique : » qui résume en quelques mots ce qui ne change pas. Si les documents sont identiques sur le point demandé, dis-le simplement.`;
+
+/** Différences entre deux documents (outil comparer_documents, item 85). Null en cas d'échec. */
+export async function compareDocuments(
+  a: { filename: string; text: string },
+  b: { filename: string; text: string },
+  focus: string | null
+): Promise<string | null> {
+  try {
+    const openai = getOpenAiClient();
+    const response = await openai.chat.completions.create({
+      model: DEFAULT_CHAT_MODEL,
+      max_completion_tokens: 1500,
+      messages: [
+        { role: 'system', content: DOCUMENT_COMPARISON_SYSTEM_PROMPT },
+        {
+          role: 'user',
+          content: `${focus ? `Point de comparaison : ${focus}\n\n` : ''}Document A « ${a.filename} » :\n${a.text.slice(0, DOCUMENT_COMPARISON_MAX_CHARS)}\n\n---\n\nDocument B « ${b.filename} » :\n${b.text.slice(0, DOCUMENT_COMPARISON_MAX_CHARS)}`,
+        },
+      ],
+    });
+    recordTokenUsage(response.usage);
+    const content = response.choices[0]?.message?.content?.trim();
+    return content || null;
+  } catch (err) {
+    logWarn('document_comparison.failed', { error: err instanceof Error ? err.message : String(err) });
+    return null;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Tâches saisies à l'écrit ou dictées (page « Actions ») : l'utilisateur décrit
 // ce qu'il a à faire en une ou plusieurs phrases, le modèle en tire des tâches

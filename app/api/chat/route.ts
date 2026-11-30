@@ -20,7 +20,10 @@ import { createGeneratedDocument } from '@/lib/generatedDocuments';
 import { buildAssistantCalendarPromptNote, createAssistantCalendarTools } from '@/lib/calendarTools';
 import { listConnections } from '@/lib/connections';
 import { CONNECTORS_ALLOWED_PLANS, DOCUMENT_AGENT_ALLOWED_PLANS } from '@/lib/plans';
-import { AGENT_TOOL_ROUNDS, createDocumentAgentTools, DOCUMENT_AGENT_PROMPT_NOTE } from '@/lib/documentAgent';
+import { AGENT_TOOL_ROUNDS, buildAgentPromptNote, createDocumentAgentTools } from '@/lib/documentAgent';
+import { enabledAgentTools, type AgentToolId } from '@/lib/agentTools';
+import { corpusKind } from '@/lib/corpusModels';
+import { reminderInstant } from '@/lib/taskDates';
 import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
 import {
   createConversation,
@@ -293,10 +296,24 @@ export async function POST(request: Request) {
               )
             : undefined;
           const calendarCanWrite = !!calendarConnection?.permissions.includes('calendar_write');
-          // Agent de lecture des documents (docs/roadmap.md item 84) : corpus
-          // privés à documents, à partir du palier Solo.
-          const documentAgent =
-            useDocuments && chatbot.use_case !== 'site_widget' && DOCUMENT_AGENT_ALLOWED_PLANS.includes(org.plan);
+          // Outils de l'agent (docs/roadmap.md items 84 et 85) : corpus privés,
+          // à partir du palier Solo, selon les outils activés dans Capacités.
+          // Lu à part : avant la migration 0044, la colonne n'existe pas et le
+          // chat doit continuer de répondre (tous les outils actifs).
+          let agentTools: Set<AgentToolId> = new Set();
+          if (chatbot.use_case !== 'site_widget' && DOCUMENT_AGENT_ALLOWED_PLANS.includes(org.plan)) {
+            const { data: agentSettings } = await supabase
+              .from('chatbots')
+              .select('agent_tools_disabled')
+              .eq('id', chatbot.id)
+              .maybeSingle();
+            agentTools = enabledAgentTools(
+              corpusKind(chatbot.use_case),
+              agentSettings?.agent_tools_disabled ?? [],
+              useDocuments
+            );
+          }
+          const documentAgent = agentTools.size > 0;
           const combinedTools = [
             ...(notifyEmail ? [createNotifyOwnerOfLeadTool(notifyEmail, { ...logCtx, conversationId })] : []),
             ...(leadQualificationEmail
@@ -332,8 +349,46 @@ export async function POST(request: Request) {
               ? createDocumentAgentTools({
                   supabase,
                   chatbotId: chatbot.id,
+                  enabled: agentTools,
                   onStatus: (status) => controller.enqueue(encoder.encode(sseEvent('status', status))),
                   onDocumentsUsed: (filenames) => filenames.forEach((f) => agentSources.add(f)),
+                  // Un tableau est un document généré : il suit l'interrupteur « Documents générés ».
+                  saveDocument: canGenerateDocuments
+                    ? (title, content) =>
+                        createGeneratedDocument(supabase, {
+                          organizationId: chatbot.organization_id,
+                          chatbotId: chatbot.id,
+                          createdBy: user.id,
+                          title,
+                          content,
+                          origin: 'chat',
+                        })
+                    : undefined,
+                  createTasks: async (tasks) => {
+                    const now = Date.now();
+                    const { data, error } = await supabase
+                      .from('tasks')
+                      .insert(
+                        tasks.map((t) => {
+                          const remindAt = reminderInstant(t.dueDate, t.dueTime, t.remindBeforeMinutes);
+                          return {
+                            organization_id: chatbot.organization_id,
+                            created_by: user.id,
+                            chatbot_id: chatbot.id,
+                            title: t.title,
+                            description: t.description,
+                            due_date: t.dueDate,
+                            due_time: t.dueTime,
+                            priority: t.priority,
+                            remind_before_minutes: t.remindBeforeMinutes,
+                            reminder_sent_at: remindAt && remindAt.getTime() <= now ? new Date(now).toISOString() : null,
+                          };
+                        })
+                      )
+                      .select('id');
+                    if (error) throw new Error('Création des actions impossible');
+                    return data?.length ?? 0;
+                  },
                   logCtx: { ...logCtx, conversationId },
                 })
               : []),
@@ -347,7 +402,7 @@ export async function POST(request: Request) {
               : null,
             canGenerateDocuments ? GENERATE_DOCUMENT_PROMPT_NOTE : null,
             calendarConnection ? buildAssistantCalendarPromptNote(calendarCanWrite, new Date()) : null,
-            documentAgent ? DOCUMENT_AGENT_PROMPT_NOTE : null,
+            documentAgent ? buildAgentPromptNote(agentTools) : null,
           ]
             .filter(Boolean)
             .join('\n\n');

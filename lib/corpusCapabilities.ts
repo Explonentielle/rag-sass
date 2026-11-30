@@ -1,5 +1,6 @@
 import type { CalendarBooking, CalendarProvider, ChatbotUseCase, OrgPlan, SourceRefreshFrequency } from '@/types/database';
 import { corpusKind, type CorpusTab } from '@/lib/corpusModels';
+import { enabledAgentTools } from '@/lib/agentTools';
 import {
   AI_INDEXING_ALLOWED_PLANS,
   AUDIO_TRANSCRIPTION_ALLOWED_PLANS,
@@ -41,6 +42,8 @@ export interface CapabilityInput {
   generated_auto_memory: boolean;
   allow_document_generation: boolean;
   generated_auto_email: string | null;
+  /** Outils de l'agent désactivés ; absent avant la migration 0044. */
+  agent_tools_disabled?: string[] | null;
 }
 
 function gated(plan: OrgPlan | null, allowed: OrgPlan[], on: boolean): CapabilityStatus {
@@ -95,14 +98,16 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
     });
   }
 
-  // Agent de lecture des documents (docs/roadmap.md item 84) : corpus privés.
+  // Outils de l'agent (docs/roadmap.md items 84 et 85) : corpus privés, un
+  // interrupteur par outil dans la carte.
   if (kind !== 'site') {
+    const enabledTools = enabledAgentTools(kind, c.agent_tools_disabled, kind === 'analyse' || c.use_documents);
     caps.push({
-      id: 'document_agent',
-      label: 'Calculs sur l’ensemble des documents',
+      id: 'agent_tools',
+      label: 'Outils de l’assistant',
       description:
-        'Pour une question sur toute une série (un total, un nombre de jours, une évolution), l’assistant lit chaque document concerné puis fait le calcul. Une question de ce type consomme plusieurs crédits.',
-      status: gated(plan, DOCUMENT_AGENT_ALLOWED_PLANS, kind === 'analyse' || c.use_documents),
+        'Lecture de tous les documents, calculs, dates, comparaisons, tableaux et actions : l’assistant s’en sert quand une question le demande. Une question qui relit beaucoup de documents consomme plusieurs crédits.',
+      status: gated(plan, DOCUMENT_AGENT_ALLOWED_PLANS, enabledTools.size > 0),
       tab: null,
     });
   }

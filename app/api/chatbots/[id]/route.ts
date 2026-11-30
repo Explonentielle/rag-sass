@@ -23,6 +23,7 @@ import {
   MAX_WELCOME_MESSAGE_CHARS,
 } from '@/lib/widgetAppearance';
 import { logInfo, logError } from '@/lib/logger';
+import { isAgentToolId } from '@/lib/agentTools';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -63,6 +64,10 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   const visibilityInput: unknown = body?.visibility;
   const allowDocumentGeneration: boolean | undefined =
     typeof body?.allowDocumentGeneration === 'boolean' ? body.allowDocumentGeneration : undefined;
+  // Outils de l'agent désactivés (docs/roadmap.md item 85) : identifiants inconnus ignorés.
+  const agentToolsDisabled: string[] | undefined = Array.isArray(body?.agentToolsDisabled)
+    ? Array.from(new Set((body.agentToolsDisabled as unknown[]).filter(isAgentToolId)))
+    : undefined;
   const generatedAutoMemory: boolean | undefined =
     typeof body?.generatedAutoMemory === 'boolean' ? body.generatedAutoMemory : undefined;
   const generatedAutoEmailInput: unknown = body?.generatedAutoEmail;
@@ -305,6 +310,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     visibility === undefined &&
     generatedAutoMemory === undefined &&
     allowDocumentGeneration === undefined &&
+    agentToolsDisabled === undefined &&
     generatedAutoEmail === undefined &&
     calendarProvider === undefined &&
     calendarSuggestSlots === undefined &&
@@ -444,6 +450,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
       ...(taskReminderEmail !== undefined ? { task_reminder_email: taskReminderEmail } : {}),
       ...(generatedAutoMemory !== undefined ? { generated_auto_memory: generatedAutoMemory } : {}),
       ...(allowDocumentGeneration !== undefined ? { allow_document_generation: allowDocumentGeneration } : {}),
+      ...(agentToolsDisabled !== undefined ? { agent_tools_disabled: agentToolsDisabled } : {}),
       ...(generatedAutoEmail !== undefined ? { generated_auto_email: generatedAutoEmail } : {}),
       ...(calendarProvider !== undefined ? { calendar_provider: calendarProvider } : {}),
       ...(calendarSuggestSlots !== undefined ? { calendar_suggest_slots: calendarSuggestSlots } : {}),

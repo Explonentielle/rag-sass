@@ -85,6 +85,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 82 | Catalogue | Documents générés (item 74) et connecteurs Microsoft 365, Notion, Dropbox, agendas Google et Outlook (item 80) | Élevé | ✅ Fait (2026-11-29), migration 0039 à appliquer, comptes développeur à créer |
 | 83 | Intégrations | Écriture et droits par connecteur : rendez-vous créés dans Google Agenda ou Outlook (chatbot, actions, assistant), documents enregistrés dans Drive, OneDrive, Dropbox ou Notion, modèles Notion pour la rédaction | Élevé | ✅ Fait (2026-11-29), migration 0043 à appliquer, droits à ajouter chez les fournisseurs |
 | 84 | Chat | Agent de lecture des documents : pour une question sur toute une série (total, décompte, évolution), le chat liste les documents, fait lire chacun par un petit modèle et calcule par le code | Moyen | ✅ Fait (2026-11-30), à évaluer sur de vraies questions |
+| 85 | Chat | Outils de l’assistant activables un par un dans Capacités : champs relevés, calculs par groupe, dates et jours ouvrés, comparaison de documents, tableaux enregistrés, actions créées en lot | Moyen | ✅ Fait (2026-11-30), migration 0044 à appliquer |
 
 ---
 
@@ -4321,3 +4322,27 @@ soit ~4 crédits (~0,03 $ chez OpenAI) ; une question courante ne change pas.
 **Suite possible** : outils supplémentaires (dates et durées, tableau exporté,
 création d'actions en lot), et relevé des champs à l'import pour les questions
 récurrentes (analyseur à champs personnalisables).
+
+### 85. Outils de l'assistant, activables un par un : ✅ Fait (2026-11-30, migration `0044`)
+
+Suite de l'item 84. Catalogue dans `lib/agentTools.ts`, outils dans
+`lib/documentAgent.ts`, interrupteurs dans la carte « Outils de l'assistant »
+de l'onglet Capacités (`components/AgentToolsSettings.tsx`). On mémorise les
+outils désactivés (`chatbots.agent_tools_disabled`) : un nouvel outil est actif
+d'office. Corpus privés, à partir du palier Solo.
+
+| Outil (interrupteur) | Fonctions du modèle | Coût |
+|---|---|---|
+| Lecture de tous les documents | `lister_documents`, `lire_dans_documents` | ~0,13 crédit par document lu |
+| Champs relevés (analyseur) | `lire_champs_extraits` : champs extraits à l'import | quasi nul |
+| Calculs et regroupements | `calculer`, `calculer_par_groupe` (par le code) | nul |
+| Dates et durées | `calculer_dates` : écart, ajout, jours ouvrés hors fériés français (`lib/agentDates.ts`) | nul |
+| Comparaison de documents | `comparer_documents` : deux documents, point facultatif | ~0,5 à 1 crédit |
+| Tableaux enregistrés | `enregistrer_tableau` : document dans la Bibliothèque (suit « Documents générés ») | faible |
+| Actions créées en lot | `creer_actions` : 20 au plus, après confirmation, rappel à l'échéance | faible |
+
+Le modèle ne reçoit la description que des outils actifs. Avant la migration
+0044, le chat lit la colonne à part et garde tous les outils actifs ; seul
+l'enregistrement des interrupteurs échoue. Limite connue : un tableau est
+rendu en PDF/Word comme des lignes « cellule — cellule » (pas de vrai tableau
+dans `lib/docRender.ts`).

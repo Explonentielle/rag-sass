@@ -4,6 +4,8 @@ import { Card } from '@/components/ui/Card';
 import TaskCaptureSettings from '@/components/TaskCaptureSettings';
 import GeneratedDocSettings from '@/components/GeneratedDocSettings';
 import CalendarSettings from '@/components/CalendarSettings';
+import AgentToolsSettings from '@/components/AgentToolsSettings';
+import { agentToolsForKind } from '@/lib/agentTools';
 import { listConnections } from '@/lib/connections';
 import { SLOT_SUGGESTION_ALLOWED_PLANS } from '@/lib/plans';
 import type { CalendarProvider } from '@/types/database';
@@ -33,7 +35,7 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
     .filter((c) => c.permissions.includes('calendar_write'))
     .map((c) => c.provider as CalendarProvider);
   // Cartes simples d'abord (deux par ligne), puis les cartes à réglages en pleine largeur, dans cet ordre.
-  const inlineOrder = ['generated_docs', 'tasks', 'calendar'];
+  const inlineOrder = ['generated_docs', 'agent_tools', 'tasks', 'calendar'];
   const inlineSettings = new Set(inlineOrder);
   const compact = capabilities.filter((c) => !inlineSettings.has(c.id));
   const wide = inlineOrder.flatMap((id) => capabilities.filter((c) => c.id === id));
@@ -82,6 +84,17 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
                     initialEnabled={chatbot.allow_document_generation}
                     initialAutoMemory={chatbot.generated_auto_memory}
                     initialAutoEmail={chatbot.generated_auto_email}
+                  />
+                </div>
+              )}
+              {cap.id === 'agent_tools' && cap.status !== 'locked' && (
+                <div className="mt-4">
+                  <AgentToolsSettings
+                    chatbotId={chatbot.id}
+                    tools={agentToolsForKind(corpusKind(chatbot.use_case))}
+                    initialDisabled={chatbot.agent_tools_disabled ?? []}
+                    useDocuments={corpusKind(chatbot.use_case) === 'analyse' || chatbot.use_documents}
+                    documentGenerationOn={chatbot.allow_document_generation}
                   />
                 </div>
               )}

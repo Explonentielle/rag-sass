@@ -197,6 +197,9 @@ export default async function DocsPage({ searchParams }: { searchParams: { visit
               <Item title="Questions sur l’ensemble des documents">
                 <p>Assistants et analyseurs, à partir du palier Solo : pour un total ou un décompte sur toute une série (« combien de jours de maladie depuis mon embauche »), le chat lit chaque document concerné puis calcule. La réponse donne le détail par document. Une question de ce type consomme plusieurs crédits.</p>
               </Item>
+              <Item title="Outils de l’assistant">
+                <p>Onglet Capacités, un interrupteur par outil : lecture de tous les documents, champs relevés (analyseur), calculs par période, dates et jours ouvrés, comparaison de deux documents, tableaux enregistrés dans la Bibliothèque, actions créées en lot après confirmation.</p>
+              </Item>
             </div>
           </Section>
 

@@ -90,6 +90,8 @@ function describeLoadingStep(data: { step?: unknown; topic?: unknown; count?: un
     return count > 1 ? `Je lis ${count} documents…` : 'Je lis le document…';
   }
   if (data.step === 'calculating') return 'Je fais le calcul…';
+  if (data.step === 'comparing') return 'Je compare les documents…';
+  if (data.step === 'saving') return 'J’enregistre…';
   return null;
 }
 

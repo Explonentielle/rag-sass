@@ -144,6 +144,8 @@ export interface Database {
           task_reminder_email: string | null;
           generated_auto_memory: boolean;
           allow_document_generation: boolean;
+          /** Outils de l'agent désactivés (lib/agentTools.ts, migration 0044). */
+          agent_tools_disabled: string[];
           generated_auto_email: string | null;
           calendar_provider: CalendarProvider | null;
           calendar_suggest_slots: boolean;
@@ -182,6 +184,7 @@ export interface Database {
           task_reminder_email?: string | null;
           generated_auto_memory?: boolean;
           allow_document_generation?: boolean;
+          agent_tools_disabled?: string[];
           generated_auto_email?: string | null;
           calendar_provider?: CalendarProvider | null;
           calendar_suggest_slots?: boolean;
@@ -220,6 +223,7 @@ export interface Database {
           task_reminder_email?: string | null;
           generated_auto_memory?: boolean;
           allow_document_generation?: boolean;
+          agent_tools_disabled?: string[];
           generated_auto_email?: string | null;
           calendar_provider?: CalendarProvider | null;
           calendar_suggest_slots?: boolean;

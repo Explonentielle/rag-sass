@@ -2,16 +2,22 @@ import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('@/lib/logger', () => ({ logWarn: vi.fn(), logInfo: vi.fn(), logError: vi.fn() }));
 vi.mock('@/lib/elasticsearch', () => ({ getDocumentChunks: vi.fn() }));
-vi.mock('@/lib/openai', () => ({ readDocumentForQuestion: vi.fn() }));
+vi.mock('@/lib/openai', () => ({ readDocumentForQuestion: vi.fn(), compareDocuments: vi.fn() }));
 
 import {
   AGENT_MAX_DOCUMENTS_PER_READ,
+  buildAgentPromptNote,
+  buildMarkdownTable,
   calculate,
+  calculateByGroup,
   filterByName,
+  formatFieldsLine,
   formatReadingLine,
   selectForReading,
+  toTaskInputs,
   type AgentDocument,
 } from '@/lib/documentAgent';
+import { enabledAgentTools } from '@/lib/agentTools';
 
 const docs: AgentDocument[] = [
   { ref: 1, id: 'a', filename: '2024_06_de_bonnieres_alexandre.pdf', addedOn: '2026-11-30' },
@@ -75,5 +81,83 @@ describe('formatReadingLine', () => {
       'information absente'
     );
     expect(formatReadingLine(docs[0], null)).toContain('lecture impossible');
+  });
+});
+
+describe('calculateByGroup', () => {
+  it('computes per group, sorted, plus the overall result', () => {
+    expect(
+      calculateByGroup('somme', [
+        { groupe: '2025', valeur: 1 },
+        { groupe: '2024', valeur: 2 },
+        { groupe: '2025', valeur: 3 },
+        { groupe: '', valeur: 9 },
+      ])
+    ).toBe('Somme par groupe :\n2024 : 2\n2025 : 4\nEnsemble (3 valeurs) : 6');
+  });
+
+  it('refuses an unknown operation or unusable items', () => {
+    expect(calculateByGroup('racine', [{ groupe: 'a', valeur: 1 }])).toContain('Opération inconnue');
+    expect(calculateByGroup('somme', [{ groupe: 'a' }])).toContain('Aucune valeur exploitable');
+  });
+});
+
+describe('formatFieldsLine', () => {
+  it('lists the fields already extracted by the analyzer', () => {
+    expect(formatFieldsLine({ ...docs[0], fields: [{ label: 'Salaire net', value: '2 100 €' }] })).toBe(
+      '[1] 2024_06_de_bonnieres_alexandre.pdf : Salaire net : 2 100 €'
+    );
+    expect(formatFieldsLine(docs[0])).toContain('aucun champ relevé');
+  });
+});
+
+describe('buildMarkdownTable', () => {
+  it('builds a table and strips characters that would break it', () => {
+    expect(buildMarkdownTable('Absences', ['Mois', 'Jours'], [['2026-08', '1'], ['2026-11', '2|3']], 'Total : 3')).toBe(
+      '# Absences\n\n| Mois | Jours |\n| --- | --- |\n| 2026-08 | 1 |\n| 2026-11 | 2 3 |\n\nTotal : 3'
+    );
+  });
+
+  it('refuses an empty table', () => {
+    expect(buildMarkdownTable('Vide', [], [['a']], null)).toBeNull();
+    expect(buildMarkdownTable('Vide', ['A'], [], null)).toBeNull();
+  });
+});
+
+describe('toTaskInputs', () => {
+  it('validates the proposed actions like a manual entry, with a reminder when dated', () => {
+    const tasks = toTaskInputs(
+      [
+        { titre: 'Renouveler le contrat Acme', echeance: '2027-01-15', priorite: 'haute' },
+        { titre: 'Relire le devis', echeance: 'bientôt' },
+        { details: 'sans titre' },
+      ],
+      '9cc74169-8dd7-4104-8b36-ed952ac44bd0'
+    );
+    expect(tasks).toHaveLength(2);
+    expect(tasks[0]).toMatchObject({ title: 'Renouveler le contrat Acme', dueDate: '2027-01-15', priority: 'high', remindBeforeMinutes: 0 });
+    expect(tasks[1]).toMatchObject({ dueDate: null, remindBeforeMinutes: null });
+  });
+});
+
+describe('agent tools selection', () => {
+  it('offers no tool to a website chatbot and the analyzer fields only to an analyzer', () => {
+    expect(enabledAgentTools('site', [], true).size).toBe(0);
+    expect(enabledAgentTools('analyse', [], true).has('champs')).toBe(true);
+    expect(enabledAgentTools('equipe', [], true).has('champs')).toBe(false);
+  });
+
+  it('drops disabled tools and document tools for a corpus without documents', () => {
+    const tools = enabledAgentTools('equipe', ['dates'], false);
+    expect(tools.has('dates')).toBe(false);
+    expect(tools.has('lecture')).toBe(false);
+    expect(tools.has('calculs')).toBe(true);
+  });
+
+  it('only describes the enabled tools to the model', () => {
+    const note = buildAgentPromptNote(new Set(['calculs']))!;
+    expect(note).toContain('calculer_par_groupe');
+    expect(note).not.toContain('lire_dans_documents');
+    expect(buildAgentPromptNote(new Set())).toBeNull();
   });
 });
