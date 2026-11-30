@@ -41,6 +41,14 @@ describe('resolveCorpusTab', () => {
     expect(resolveCorpusTab('site', 'inconnu', true)).toBe('utiliser');
   });
 
+  it('sends a link to a merged or renamed tab to the one that replaced it', () => {
+    expect(resolveCorpusTab('equipe', 'conversations', true)).toBe('historique');
+    expect(resolveCorpusTab('equipe', 'statistiques', true)).toBe('historique');
+    expect(resolveCorpusTab('analyse', 'comportement', true)).toBe('champs');
+    expect(resolveCorpusTab('site', 'conversations', true)).toBe('conversations');
+    expect(resolveCorpusTab('site', 'constructor', true)).toBe('utiliser');
+  });
+
   it('opens on the knowledge tab while a corpus has no document', () => {
     expect(resolveCorpusTab('site', undefined, false)).toBe('connaissances');
     expect(resolveCorpusTab('analyse', undefined, false)).toBe('utiliser');

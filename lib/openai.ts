@@ -1,3 +1,4 @@
+import { quotedFieldList } from '@/lib/documentFormatFields';
 import OpenAI, { toFile } from 'openai';
 import { logWarn } from '@/lib/logger';
 import { recordAudioSeconds, recordTokenUsage } from '@/lib/usageMeter';
@@ -527,27 +528,27 @@ export interface ExtractedField {
 
 const FACTURE_FIELDS_SYSTEM_PROMPT = `Tu extrais les informations clés d'une facture pour une liste structurée. Base-toi uniquement sur le texte fourni, n'invente rien.
 
-Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : "Numéro de facture", "Date d'émission", "Fournisseur", "Client", "Montant HT", "Montant TTC", "TVA", "Date d'échéance", "Mode de paiement".
+Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : ${quotedFieldList('facture')}.
 Si une information est absente du document, utilise la valeur "Non précisé" plutôt que d'inventer.`;
 
 const DEVIS_FIELDS_SYSTEM_PROMPT = `Tu extrais les informations clés d'un devis pour une liste structurée. Base-toi uniquement sur le texte fourni, n'invente rien.
 
-Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : "Numéro de devis", "Date d'émission", "Client", "Montant HT", "Montant TTC", "Date de validité", "Prestations".
+Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : ${quotedFieldList('devis')}.
 Si une information est absente du document, utilise la valeur "Non précisé" plutôt que d'inventer.`;
 
 const BON_COMMANDE_FIELDS_SYSTEM_PROMPT = `Tu extrais les informations clés d'un bon de commande pour une liste structurée. Base-toi uniquement sur le texte fourni, n'invente rien.
 
-Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : "Numéro de commande", "Date", "Fournisseur", "Articles commandés", "Quantités", "Montant total", "Date de livraison prévue".
+Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : ${quotedFieldList('bon_commande')}.
 Si une information est absente du document, utilise la valeur "Non précisé" plutôt que d'inventer.`;
 
 const BON_LIVRAISON_FIELDS_SYSTEM_PROMPT = `Tu extrais les informations clés d'un bon de livraison pour une liste structurée. Base-toi uniquement sur le texte fourni, n'invente rien.
 
-Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : "Numéro de livraison", "Date de livraison", "Articles livrés", "Quantités", "Destinataire".
+Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : ${quotedFieldList('bon_livraison')}.
 Si une information est absente du document, utilise la valeur "Non précisé" plutôt que d'inventer.`;
 
 const NOTE_FRAIS_FIELDS_SYSTEM_PROMPT = `Tu extrais les informations clés d'une note de frais pour une liste structurée. Base-toi uniquement sur le texte fourni, n'invente rien.
 
-Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : "Date de la dépense", "Montant", "Catégorie de dépense", "Justificatif joint".
+Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : ${quotedFieldList('note_frais')}.
 Si une information est absente du document, utilise la valeur "Non précisé" plutôt que d'inventer.`;
 
 // Donnée personnelle sensible (RGPD) : l'instruction limite explicitement
@@ -556,7 +557,7 @@ Si une information est absente du document, utilise la valeur "Non précisé" pl
 // même document mais non demandés.
 const FICHE_PAIE_FIELDS_SYSTEM_PROMPT = `Tu extrais les informations clés d'une fiche de paie pour une liste structurée. Base-toi uniquement sur le texte fourni, n'invente rien. Ce document contient des données personnelles sensibles : n'extrais que les champs listés ci-dessous, rien de plus (pas de numéro de sécurité sociale, pas d'adresse personnelle, même s'ils figurent sur le document).
 
-Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : "Nom de l'employé", "Période", "Salaire brut", "Salaire net", "Cotisations sociales".
+Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : ${quotedFieldList('fiche_paie')}.
 Si une information est absente du document, utilise la valeur "Non précisé" plutôt que d'inventer.`;
 
 const LIBRE_FIELDS_SYSTEM_PROMPT = `Tu extrais les informations clés d'un document administratif pour une liste structurée. Base-toi uniquement sur le texte fourni, n'invente rien.
@@ -570,14 +571,14 @@ Identifie toi-même les paires label/valeur les plus pertinentes du document (pa
 // serve tous les formats.
 const CONTRAT_FIELDS_SYSTEM_PROMPT = `Tu analyses un contrat pour en extraire un résumé structuré à l'usage d'un responsable non-juriste qui veut comprendre rapidement ses engagements. Base-toi uniquement sur le texte fourni, n'invente rien.
 
-Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : "Parties", "Objet", "Durée et reconduction", "Conditions de résiliation", "Pénalités", "Modalités de paiement", "Clause de confidentialité", "Clause de non-concurrence", "Points notables".
+Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : ${quotedFieldList('contrat')}.
 Pour chaque champ, rédige une à deux phrases en français clair, en citant les éléments concrets du contrat (durées, montants, délais, parties nommées). Pour "Clause de confidentialité" et "Clause de non-concurrence", utilise la valeur "Aucune" si le contrat n'en contient pas. Si une information est absente du document, utilise la valeur "Non précisé" plutôt que d'inventer.`;
 
 // Planning d'équipe, de chantier ou de production : souvent un tableau, d'où
 // des valeurs rédigées (qui fait quoi, quand) plutôt qu'une ligne par case.
 const PLANNING_FIELDS_SYSTEM_PROMPT = `Tu analyses un planning (planning d'équipe, de chantier, de production, d'interventions ou de rendez-vous) pour en extraire un résumé structuré. Base-toi uniquement sur le texte fourni, n'invente rien.
 
-Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : "Période couverte", "Personnes ou équipes concernées", "Lieux, postes ou missions", "Répartition des créneaux", "Échéances et jalons", "Volume horaire total", "Absences, congés ou indisponibilités", "Points d'attention".
+Renvoie exactement ces champs, dans cet ordre, sous forme de paires label/valeur : ${quotedFieldList('planning')}.
 Pour "Répartition des créneaux", résume qui intervient quand, en une à trois phrases (par personne ou par jour selon ce qui est le plus lisible). Pour "Points d'attention", signale les chevauchements, les trous de couverture ou les surcharges visibles dans le planning. Si une information est absente du document, utilise la valeur "Non précisé" plutôt que d'inventer.`;
 
 const DOCUMENT_FIELDS_SYSTEM_PROMPTS: Record<DocumentFormat, string> = {

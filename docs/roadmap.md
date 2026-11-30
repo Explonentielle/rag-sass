@@ -4263,3 +4263,19 @@ liste » n'est plus une action, « envoie-moi un email » devient un rappel). Il
 renvoie aussi une reformulation (`understood`) et, si la demande est ambiguë,
 une question (`question`), affichées à la relecture avec « Préciser ma
 demande » et « Modifier ma demande », qui reviennent au texte saisi.
+
+**Réglages par type de corpus (2026-11-30)** : chaque type n'affiche plus que
+ses réglages utiles.
+- Chatbot de site : plus de carte « Documents générés » (le corpus reste source
+  possible dans la Bibliothèque, `allow_document_generation` vrai par défaut) ;
+  les notifications par email passent dans Leads et intégrations, « Pendant la
+  réponse » dans Widget.
+- Assistant : Comportement regroupe consignes, envoi d'emails, apparence du chat
+  (`WidgetAppearanceForm` en mode `team`) et attente de réponse ; Statistiques et
+  Conversations deviennent un seul onglet Historique.
+- Analyseur : Comportement devient « Champs à relever » (liste des champs du type
+  de documents, `lib/documentFormatFields.ts`, source unique aussi des consignes
+  d'extraction, puis consignes du chat de questions). L'analyseur garde son
+  onglet Conversations : il a un vrai chat.
+- Les anciens liens (`?tab=conversations`, `?tab=statistiques`,
+  `?tab=comportement`) mènent à l'onglet qui les remplace (`resolveCorpusTab`).

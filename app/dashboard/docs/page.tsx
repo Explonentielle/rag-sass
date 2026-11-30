@@ -197,7 +197,7 @@ export default async function DocsPage({ searchParams }: { searchParams: { visit
             </div>
           </Section>
 
-          <Section id="comportement" title="Comportement" intro="Onglet Comportement : le ton, le rôle et les règles que suivent toutes les réponses.">
+          <Section id="comportement" title="Comportement" intro="Onglet Comportement (Champs à relever pour un analyseur) : le ton, le rôle et les règles que suivent toutes les réponses.">
             <div className="grid gap-4 md:grid-cols-2">
               <Item title="Templates">
                 <p>
@@ -210,10 +210,10 @@ export default async function DocsPage({ searchParams }: { searchParams: { visit
                 <p>Décochez « Répondre à partir de documents » et écrivez vos informations directement dans le texte (template « Fiche express »).</p>
               </Item>
               <Item title="Envoi d’emails">
-                <p>Le corpus peut vous transmettre une demande de rappel. L’adresse de notification sert aussi aux prospects qualifiés et aux fichiers reçus.</p>
+                <p>Assistant : dans Comportement, il peut vous transmettre une demande de rappel ou un message important. Chatbot de site : l’adresse de notification se règle dans Leads et intégrations et sert aussi aux prospects qualifiés et aux fichiers reçus.</p>
               </Item>
               <Item title="Pendant la réponse">
-                <p>Messages ou étapes affichés le temps que la réponse arrive.</p>
+                <p>Messages ou étapes affichés le temps que la réponse arrive. Assistant : dans Comportement, avec l’apparence du chat (nom, logo, accueil, questions proposées). Chatbot de site : dans Widget.</p>
               </Item>
             </div>
           </Section>
@@ -250,7 +250,7 @@ export default async function DocsPage({ searchParams }: { searchParams: { visit
                 <p>Les visiteurs peuvent joindre un document ; à partir du palier PME, le chatbot le lit pour leur répondre.</p>
               </Item>
               <Item title="Statistiques">
-                <p>Questions par jour, questions restées sans réponse (à compléter dans vos documents), réponses jugées pas utiles.</p>
+                <p>Questions par jour, questions restées sans réponse (à compléter dans vos documents), réponses jugées pas utiles. Pour un assistant, statistiques et conversations sont réunies dans l’onglet Historique.</p>
               </Item>
             </div>
           </Section>

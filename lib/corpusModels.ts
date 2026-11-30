@@ -119,11 +119,13 @@ export type CorpusTab =
   | 'utiliser'
   | 'connaissances'
   | 'comportement'
+  | 'champs'
   | 'capacites'
   | 'widget'
   | 'leads'
   | 'statistiques'
   | 'conversations'
+  | 'historique'
   | 'reglages';
 
 export interface CorpusTabDef {
@@ -133,40 +135,62 @@ export interface CorpusTabDef {
 
 export function corpusTabs(kind: CorpusKind): CorpusTabDef[] {
   if (kind === 'analyse') {
+    // Ses champs sont relevés selon le type de document : « Champs à relever »
+    // remplace Comportement (consignes du chat de questions comprises).
     return [
       { id: 'utiliser', label: 'Analyse' },
-      { id: 'comportement', label: 'Comportement' },
+      { id: 'champs', label: 'Champs à relever' },
       { id: 'capacites', label: 'Capacités' },
       { id: 'conversations', label: 'Conversations' },
       { id: 'reglages', label: 'Réglages' },
     ];
   }
+  if (kind === 'equipe') {
+    // Assistant privé : peu de volume, statistiques et conversations tiennent
+    // dans un seul onglet.
+    return [
+      { id: 'utiliser', label: 'Discuter' },
+      { id: 'connaissances', label: 'Connaissances' },
+      { id: 'comportement', label: 'Comportement' },
+      { id: 'capacites', label: 'Capacités' },
+      { id: 'historique', label: 'Historique' },
+      { id: 'reglages', label: 'Réglages' },
+    ];
+  }
   return [
-    { id: 'utiliser', label: kind === 'site' ? 'Tester' : 'Discuter' },
+    { id: 'utiliser', label: 'Tester' },
     { id: 'connaissances', label: 'Connaissances' },
     { id: 'comportement', label: 'Comportement' },
     { id: 'capacites', label: 'Capacités' },
-    ...(kind === 'site'
-      ? [
-          { id: 'widget' as const, label: 'Widget' },
-          { id: 'leads' as const, label: 'Leads et intégrations' },
-        ]
-      : []),
+    { id: 'widget', label: 'Widget' },
+    { id: 'leads', label: 'Leads et intégrations' },
     { id: 'statistiques', label: 'Statistiques' },
     { id: 'conversations', label: 'Conversations' },
     { id: 'reglages', label: 'Réglages' },
   ];
 }
 
+// Anciens liens (favoris, emails) vers un onglet regroupé ou renommé pour ce type.
+const TAB_ALIASES: Partial<Record<CorpusTab, CorpusTab>> = {
+  statistiques: 'historique',
+  conversations: 'historique',
+  comportement: 'champs',
+};
+
 /**
- * Onglet à afficher : celui demandé s'il existe pour ce type. Par défaut,
- * « Connaissances » tant qu'un corpus documentaire est vide (c'est la
- * première chose à faire), sinon le premier onglet.
+ * Onglet à afficher : celui demandé s'il existe pour ce type (ou celui qui
+ * l'a remplacé). Par défaut, « Connaissances » tant qu'un corpus documentaire
+ * est vide (c'est la première chose à faire), sinon le premier onglet.
  */
 export function resolveCorpusTab(kind: CorpusKind, requested: unknown, hasDocuments: boolean): CorpusTab {
   const tabs = corpusTabs(kind);
   const match = tabs.find((t) => t.id === requested);
   if (match) return match.id;
+  const alias =
+    typeof requested === 'string' && Object.prototype.hasOwnProperty.call(TAB_ALIASES, requested)
+      ? TAB_ALIASES[requested as CorpusTab]
+      : undefined;
+  if (alias && tabs.some((t) => t.id === alias)) return alias;
   if (!hasDocuments && tabs.some((t) => t.id === 'connaissances')) return 'connaissances';
   return tabs[0].id;
 }

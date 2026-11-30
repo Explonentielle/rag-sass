@@ -3,6 +3,7 @@ import EmbedSettingsForm from '@/components/EmbedSettingsForm';
 import WidgetAppearanceForm from '@/components/WidgetAppearanceForm';
 import VisitorUploadsToggle from '@/components/VisitorUploadsToggle';
 import FileAnalysisToggle from '@/components/FileAnalysisToggle';
+import LoadingMessagesForm from '@/components/LoadingMessagesForm';
 import { getLogoPublicUrl } from '@/lib/chatbotLogo';
 import { VISITOR_FILE_ANALYSIS_ALLOWED_PLANS, WIDGET_BRANDING_PLANS } from '@/lib/plans';
 import { TabSection, type TabProps } from './shared';
@@ -31,6 +32,14 @@ export default function WidgetTab({ chatbot, plan }: TabProps) {
           initialSuggestedQuestions={chatbot.suggested_questions}
           initialLogoUrl={getLogoPublicUrl(supabase, chatbot.logo_path)}
           brandingShown={!plan || WIDGET_BRANDING_PLANS.includes(plan)}
+        />
+      </TabSection>
+
+      <TabSection title="Pendant la réponse" description="Ce que voit le visiteur le temps que la réponse arrive.">
+        <LoadingMessagesForm
+          chatbotId={chatbot.id}
+          initialValue={chatbot.loading_messages}
+          initialShowSteps={chatbot.show_loading_steps}
         />
       </TabSection>
 

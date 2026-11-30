@@ -31,6 +31,16 @@ export async function StatsTab({ chatbot }: TabProps) {
   );
 }
 
+/** Assistant privé : statistiques et conversations dans un seul onglet « Historique ». */
+export function HistoryTab(props: TabProps) {
+  return (
+    <div className="space-y-10">
+      <StatsTab {...props} />
+      <ConversationsTab {...props} />
+    </div>
+  );
+}
+
 export async function ConversationsTab({ chatbot }: TabProps) {
   const supabase = createClient();
   // Lève une erreur (déjà journalisée) en cas d'échec : prise en charge par

@@ -2,10 +2,15 @@ import { createClient } from '@/lib/supabase/server';
 import SystemPromptEditor from '@/components/SystemPromptEditor';
 import EmailToolToggle from '@/components/EmailToolToggle';
 import LoadingMessagesForm from '@/components/LoadingMessagesForm';
+import WidgetAppearanceForm from '@/components/WidgetAppearanceForm';
+import { getLogoPublicUrl } from '@/lib/chatbotLogo';
 import { logQueryError } from '@/lib/supabaseResult';
 import { corpusKind } from '@/lib/corpusModels';
 import { TabSection, type TabProps } from './shared';
 
+// Consignes pour tous les types. Un assistant privé règle ici aussi ses
+// emails, son apparence et l'attente de réponse ; un chatbot de site les a
+// dans Leads (emails) et Widget (apparence, attente), là où ils servent.
 export default async function BehaviorTab({ chatbot }: TabProps) {
   const supabase = createClient();
   const { data, error } = await supabase
@@ -15,7 +20,7 @@ export default async function BehaviorTab({ chatbot }: TabProps) {
     .order('created_at', { ascending: false });
   const customTemplates =
     logQueryError('corpus_behavior.templates_failed', { organizationId: chatbot.organization_id }, data, error) ?? [];
-  const isAnalyzer = corpusKind(chatbot.use_case) === 'analyse';
+  const isAssistant = corpusKind(chatbot.use_case) === 'equipe';
 
   return (
     <div className="space-y-10">
@@ -32,16 +37,31 @@ export default async function BehaviorTab({ chatbot }: TabProps) {
         />
       </TabSection>
 
-      {!isAnalyzer && (
+      {isAssistant && (
         <>
           <TabSection
             title="Envoi d'emails"
-            description="Autorise le corpus à vous transmettre une demande par email quand un interlocuteur souhaite être recontacté. L'adresse sert aussi aux notifications de leads et de fichiers reçus."
+            description="Autorise l'assistant à vous transmettre par email une demande de rappel ou un message important."
           >
             <EmailToolToggle
               chatbotId={chatbot.id}
               initialValue={chatbot.allow_email_tool}
               initialEmail={chatbot.notification_email}
+            />
+          </TabSection>
+
+          <TabSection
+            title="Apparence"
+            description="Nom, logo, message d'accueil et questions proposées à l'ouverture du chat."
+          >
+            <WidgetAppearanceForm
+              audience="team"
+              chatbotId={chatbot.id}
+              initialBotName={chatbot.bot_name}
+              initialWelcomeMessage={chatbot.welcome_message}
+              initialSuggestedQuestions={chatbot.suggested_questions}
+              initialLogoUrl={getLogoPublicUrl(supabase, chatbot.logo_path)}
+              brandingShown={false}
             />
           </TabSection>
 

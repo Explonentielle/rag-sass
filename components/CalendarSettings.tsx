@@ -203,7 +203,7 @@ export default function CalendarSettings({
         {booking === 'book' && canWrite
           ? 'Le rendez-vous est créé dans votre agenda et le visiteur reçoit une invitation s’il a donné son email. Vous êtes prévenu par email'
           : 'Le chatbot ne réserve pas : chaque demande vous est transmise par email'}
-        {notificationEmailSet ? '' : ' (renseignez l’adresse de notification dans l’onglet Comportement)'} et ajoutée à
+        {notificationEmailSet ? '' : ' (renseignez l’adresse de notification dans l’onglet Leads et intégrations)'} et ajoutée à
         vos actions. Horaires proposés : en semaine, de 9h à 18h.
       </p>
       {booking === 'book' && !canWrite && provider && <p className="text-xs text-amber-700">{writeHint}</p>}

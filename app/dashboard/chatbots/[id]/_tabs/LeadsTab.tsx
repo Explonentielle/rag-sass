@@ -1,3 +1,4 @@
+import EmailToolToggle from '@/components/EmailToolToggle';
 import LeadQualificationToggle from '@/components/LeadQualificationToggle';
 import LeadWebhookForm from '@/components/LeadWebhookForm';
 import { resolveWebhookTarget } from '@/lib/leadWebhook';
@@ -7,6 +8,17 @@ import { TabSection, type TabProps } from './shared';
 export default function LeadsTab({ chatbot, plan }: TabProps) {
   return (
     <div className="space-y-10">
+      <TabSection
+        title="Notifications par email"
+        description="L'adresse qui reçoit les demandes de rappel des visiteurs, les prospects qualifiés et les fichiers reçus."
+      >
+        <EmailToolToggle
+          chatbotId={chatbot.id}
+          initialValue={chatbot.allow_email_tool}
+          initialEmail={chatbot.notification_email}
+        />
+      </TabSection>
+
       <TabSection
         title="Qualification des prospects"
         description="Le chatbot pose quelques questions aux visiteurs intéressés, évalue leur maturité et vous prévient par email."

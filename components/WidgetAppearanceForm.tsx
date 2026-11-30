@@ -19,7 +19,10 @@ export default function WidgetAppearanceForm({
   initialSuggestedQuestions,
   initialLogoUrl,
   brandingShown,
+  audience = 'visitors',
 }: {
+  /** « team » : chat privé de l'équipe (onglet Comportement d'un assistant), sans widget ni mention. */
+  audience?: 'visitors' | 'team';
   chatbotId: string;
   initialBotName: string | null;
   initialWelcomeMessage: string | null;
@@ -29,6 +32,7 @@ export default function WidgetAppearanceForm({
   brandingShown: boolean;
 }) {
   const router = useRouter();
+  const team = audience === 'team';
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [botName, setBotName] = useState(initialBotName ?? '');
@@ -117,10 +121,10 @@ export default function WidgetAppearanceForm({
   return (
     <div className="space-y-4 rounded-md border border-slate-200 bg-slate-50 px-4 py-3">
       <div>
-        <p className="text-sm font-medium text-slate-900">Apparence du widget</p>
+        <p className="text-sm font-medium text-slate-900">{team ? 'Apparence du chat' : 'Apparence du widget'}</p>
         <p className="text-xs text-slate-500">
-          Ce que voient vos visiteurs : un en-tête avec votre logo et le nom de l&apos;assistant, un message
-          d&apos;accueil et des questions à cliquer pour démarrer.
+          {team ? 'Ce que voit votre équipe en ouvrant le chat' : 'Ce que voient vos visiteurs'} : un en-tête avec
+          votre logo et le nom de l&apos;assistant, un message d&apos;accueil et des questions à cliquer pour démarrer.
         </p>
       </div>
 
@@ -165,7 +169,7 @@ export default function WidgetAppearanceForm({
             markDirty();
           }}
           maxLength={MAX_BOT_NAME_CHARS}
-          placeholder="Ex. Léa, conseillère Votre Accompagnateur"
+          placeholder={team ? 'Ex. Assistant juridique' : 'Ex. Léa, conseillère Votre Accompagnateur'}
         />
       </div>
 
@@ -179,7 +183,11 @@ export default function WidgetAppearanceForm({
           }}
           maxLength={MAX_WELCOME_MESSAGE_CHARS}
           rows={3}
-          placeholder="Ex. Bonjour, je réponds à vos questions sur nos accompagnements. Que souhaitez-vous savoir ?"
+          placeholder={
+            team
+              ? 'Ex. Bonjour, je retrouve pour vous les informations de nos contrats et procédures.'
+              : 'Ex. Bonjour, je réponds à vos questions sur nos accompagnements. Que souhaitez-vous savoir ?'
+          }
           className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
         />
       </div>
@@ -193,20 +201,26 @@ export default function WidgetAppearanceForm({
             markDirty();
           }}
           rows={4}
-          placeholder={'Quels sont vos tarifs ?\nComment prendre rendez-vous ?'}
+          placeholder={
+            team
+              ? 'Quelles sont nos conditions de résiliation ?\nQui contacter pour un sinistre ?'
+              : 'Quels sont vos tarifs ?\nComment prendre rendez-vous ?'
+          }
           className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
         />
         <p className="text-xs text-slate-400">
           {MAX_SUGGESTED_QUESTIONS} questions maximum, {MAX_SUGGESTED_QUESTION_CHARS} caractères chacune. Affichées
-          sous le message d&apos;accueil tant que le visiteur n&apos;a rien demandé.
+          sous le message d&apos;accueil tant que rien n&apos;a été demandé.
         </p>
       </div>
 
-      <p className="text-xs text-slate-500">
-        {brandingShown
-          ? "La mention « Propulsé par Corpus.ai » s'affiche en bas du widget avec votre plan. Elle est retirée à partir du plan PME."
-          : 'Votre plan retire la mention « Propulsé par Corpus.ai » du widget.'}
-      </p>
+      {!team && (
+        <p className="text-xs text-slate-500">
+          {brandingShown
+            ? "La mention « Propulsé par Corpus.ai » s'affiche en bas du widget avec votre plan. Elle est retirée à partir du plan PME."
+            : 'Votre plan retire la mention « Propulsé par Corpus.ai » du widget.'}
+        </p>
+      )}
 
       {error && <p className="text-sm text-red-600">{error}</p>}
       <Button onClick={handleSave} disabled={saving || saved} size="sm">

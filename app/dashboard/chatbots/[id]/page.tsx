@@ -21,7 +21,8 @@ import WidgetTab from './_tabs/WidgetTab';
 import LeadsTab from './_tabs/LeadsTab';
 import SettingsTab from './_tabs/SettingsTab';
 import CapabilitiesTab from './_tabs/CapabilitiesTab';
-import { StatsTab, ConversationsTab } from './_tabs/InsightsTabs';
+import FieldsTab from './_tabs/FieldsTab';
+import { StatsTab, ConversationsTab, HistoryTab } from './_tabs/InsightsTabs';
 import { AnalysisTab, ChatTab } from './_tabs/UseTab';
 
 const KIND_ICONS: Record<CorpusKind, React.ReactNode> = {
@@ -38,6 +39,10 @@ function TabContent({ tab, kind, props }: { tab: CorpusTab; kind: CorpusKind; pr
       return <KnowledgeTab {...props} />;
     case 'comportement':
       return <BehaviorTab {...props} />;
+    case 'champs':
+      return <FieldsTab {...props} />;
+    case 'historique':
+      return <HistoryTab {...props} />;
     case 'capacites':
       return <CapabilitiesTab {...props} />;
     case 'widget':

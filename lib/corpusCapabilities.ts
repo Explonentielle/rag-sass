@@ -70,33 +70,38 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
     );
   }
 
-  caps.push({
-    id: 'generated_docs',
-    label: 'Documents générés',
-    description:
-      kind === 'site'
-        ? 'Ce corpus peut servir de source aux documents rédigés depuis la Bibliothèque.'
-        : 'Depuis le chat, demandez un compte rendu, un courrier ou une synthèse : il est enregistré dans la Bibliothèque.',
-    status: c.allow_document_generation ? 'active' : 'inactive',
-    tab: null,
-  });
+  // Un chatbot de site ne rédige pas de documents pour ses visiteurs : la
+  // capacité ne concerne que les corpus privés.
+  if (kind !== 'site') {
+    caps.push({
+      id: 'generated_docs',
+      label: 'Documents générés',
+      description:
+        'Depuis le chat, demandez un compte rendu, un courrier ou une synthèse : il est enregistré dans la Bibliothèque.',
+      status: c.allow_document_generation ? 'active' : 'inactive',
+      tab: null,
+    });
+  }
 
   caps.push({
     id: 'documents',
     label: 'Réponses fondées sur vos documents',
     description: 'Les réponses s’appuient sur les documents du corpus et citent leurs sources.',
     status: c.use_documents ? 'active' : 'inactive',
-    tab: 'comportement',
+    tab: kind === 'analyse' ? 'champs' : 'comportement',
   });
 
   if (kind !== 'analyse') {
     caps.push(
       {
         id: 'email',
-        label: "Envoi d'emails",
-        description: 'Le corpus vous transmet par email une demande de rappel ou un message important.',
+        label: kind === 'site' ? 'Notifications par email' : "Envoi d'emails",
+        description:
+          kind === 'site'
+            ? 'Vous êtes prévenu par email des demandes de rappel, des prospects et des fichiers reçus.'
+            : 'Le corpus vous transmet par email une demande de rappel ou un message important.',
         status: c.allow_email_tool ? 'active' : 'inactive',
-        tab: 'comportement',
+        tab: kind === 'site' ? 'leads' : 'comportement',
       },
       {
         id: 'ai_indexing',
