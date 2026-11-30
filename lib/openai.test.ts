@@ -419,6 +419,37 @@ describe('streamAnswer', () => {
     expect(createMock.mock.calls[0][0].reasoning_effort).toBeUndefined();
   });
 
+  // Agent de lecture des documents (item 84) : lister, lire, calculer, puis
+  // répondre. Le dernier tour n'a jamais d'outils, ce qui borne la boucle.
+  it('allows several tool rounds when maxToolRounds is raised, and never offers tools on the last one', async () => {
+    const list = vi.fn().mockResolvedValueOnce('[1] a.pdf');
+    const read = vi.fn().mockResolvedValueOnce('[1] a.pdf : 2 jours');
+    const toolRound = (id: string, name: string) =>
+      fakeStream([{ toolCall: { index: 0, id, name, args: '{}' } }, { finishReason: 'tool_calls' }]);
+    createMock
+      .mockResolvedValueOnce(toolRound('c1', 'lister_documents'))
+      .mockResolvedValueOnce(toolRound('c2', 'lire_dans_documents'))
+      .mockResolvedValueOnce(fakeStream([{ content: '2 jours au total.' }, { finishReason: 'stop' }]));
+
+    const result = await drain(
+      streamAnswer({
+        ...baseParams,
+        maxToolRounds: 2,
+        tools: [
+          { name: 'lister_documents', description: '...', parameters: {}, execute: list },
+          { name: 'lire_dans_documents', description: '...', parameters: {}, execute: read },
+        ],
+      })
+    );
+
+    expect(result.text).toBe('2 jours au total.');
+    expect(list).toHaveBeenCalledTimes(1);
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(createMock).toHaveBeenCalledTimes(3);
+    expect(createMock.mock.calls[1][0].tools).toBeDefined();
+    expect(createMock.mock.calls[2][0].tools).toBeUndefined();
+  });
+
   it('calls the tool, feeds its result back, then streams the real answer (2 rounds)', async () => {
     const execute = vi.fn().mockResolvedValueOnce('Email envoyé avec succès à jean@exemple.com.');
 

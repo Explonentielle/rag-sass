@@ -19,7 +19,8 @@ import { checkQuota, recordUsageEvent } from '@/lib/usage';
 import { createGeneratedDocument } from '@/lib/generatedDocuments';
 import { buildAssistantCalendarPromptNote, createAssistantCalendarTools } from '@/lib/calendarTools';
 import { listConnections } from '@/lib/connections';
-import { CONNECTORS_ALLOWED_PLANS } from '@/lib/plans';
+import { CONNECTORS_ALLOWED_PLANS, DOCUMENT_AGENT_ALLOWED_PLANS } from '@/lib/plans';
+import { AGENT_TOOL_ROUNDS, createDocumentAgentTools, DOCUMENT_AGENT_PROMPT_NOTE } from '@/lib/documentAgent';
 import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
 import {
   createConversation,
@@ -272,9 +273,11 @@ export async function POST(request: Request) {
             chunks = await rerankChunks(question, chunks);
           }
 
-          const sources = Array.from(
+          let sources = Array.from(
             new Map(chunks.map((c) => [c.document_id, c.document_filename])).values()
           );
+          // Documents où l'agent a trouvé l'information (item 84), ajoutés aux sources.
+          const agentSources = new Set<string>();
           controller.enqueue(encoder.encode(sseEvent('sources', { sources })));
 
           const notifyEmail = chatbot.allow_email_tool ? chatbot.notification_email : null;
@@ -290,6 +293,10 @@ export async function POST(request: Request) {
               )
             : undefined;
           const calendarCanWrite = !!calendarConnection?.permissions.includes('calendar_write');
+          // Agent de lecture des documents (docs/roadmap.md item 84) : corpus
+          // privés à documents, à partir du palier Solo.
+          const documentAgent =
+            useDocuments && chatbot.use_case !== 'site_widget' && DOCUMENT_AGENT_ALLOWED_PLANS.includes(org.plan);
           const combinedTools = [
             ...(notifyEmail ? [createNotifyOwnerOfLeadTool(notifyEmail, { ...logCtx, conversationId })] : []),
             ...(leadQualificationEmail
@@ -321,6 +328,15 @@ export async function POST(request: Request) {
                   logCtx: { ...logCtx, conversationId },
                 })
               : []),
+            ...(documentAgent
+              ? createDocumentAgentTools({
+                  supabase,
+                  chatbotId: chatbot.id,
+                  onStatus: (status) => controller.enqueue(encoder.encode(sseEvent('status', status))),
+                  onDocumentsUsed: (filenames) => filenames.forEach((f) => agentSources.add(f)),
+                  logCtx: { ...logCtx, conversationId },
+                })
+              : []),
           ];
           const tools = combinedTools.length ? combinedTools : undefined;
 
@@ -331,6 +347,7 @@ export async function POST(request: Request) {
               : null,
             canGenerateDocuments ? GENERATE_DOCUMENT_PROMPT_NOTE : null,
             calendarConnection ? buildAssistantCalendarPromptNote(calendarCanWrite, new Date()) : null,
+            documentAgent ? DOCUMENT_AGENT_PROMPT_NOTE : null,
           ]
             .filter(Boolean)
             .join('\n\n');
@@ -344,7 +361,13 @@ export async function POST(request: Request) {
 
           controller.enqueue(encoder.encode(sseEvent('status', { step: 'writing' })));
           let answer = '';
-          const gen = streamAnswer({ systemPrompt, history, question, tools });
+          const gen = streamAnswer({
+            systemPrompt,
+            history,
+            question,
+            tools,
+            maxToolRounds: documentAgent ? AGENT_TOOL_ROUNDS : 1,
+          });
           let step = await gen.next();
           while (!step.done) {
             answer += step.value;
@@ -352,6 +375,10 @@ export async function POST(request: Request) {
             step = await gen.next();
           }
           const { truncated } = step.value;
+          if (agentSources.size > 0) {
+            sources = Array.from(new Set([...sources, ...agentSources]));
+            controller.enqueue(encoder.encode(sseEvent('sources', { sources })));
+          }
 
           const { assistantMessageId } = await appendTurn(supabase, conversationId, {
             question,

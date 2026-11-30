@@ -84,6 +84,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 81 | Pricing | Quotas en crédits liés aux tokens, palier Pro à 19 €, limites du widget public en base, quota de minutes de transcription, alertes 80/100 % | Moyen-élevé | ✅ Fait (2026-11-29), migration 0038 à appliquer |
 | 82 | Catalogue | Documents générés (item 74) et connecteurs Microsoft 365, Notion, Dropbox, agendas Google et Outlook (item 80) | Élevé | ✅ Fait (2026-11-29), migration 0039 à appliquer, comptes développeur à créer |
 | 83 | Intégrations | Écriture et droits par connecteur : rendez-vous créés dans Google Agenda ou Outlook (chatbot, actions, assistant), documents enregistrés dans Drive, OneDrive, Dropbox ou Notion, modèles Notion pour la rédaction | Élevé | ✅ Fait (2026-11-29), migration 0043 à appliquer, droits à ajouter chez les fournisseurs |
+| 84 | Chat | Agent de lecture des documents : pour une question sur toute une série (total, décompte, évolution), le chat liste les documents, fait lire chacun par un petit modèle et calcule par le code | Moyen | ✅ Fait (2026-11-30), à évaluer sur de vraies questions |
 
 ---
 
@@ -4288,3 +4289,35 @@ impose de dire qu'un total sur un ensemble de documents peut être incomplet ;
 « génère une lettre » rédige dans le chat, le fichier n'est créé que sur
 demande explicite. Limite restante : 5 extraits par question, insuffisant pour
 un calcul sur toute une série (voir l'agent de recherche proposé).
+
+### 84. Agent de lecture des documents : ✅ Fait (2026-11-30)
+
+**Problème** : la recherche classique ne donne que 5 extraits au modèle. Une
+question sur toute une série (« combien de jours de maladie depuis mon
+embauche » sur 30 bulletins) recevait des réponses partielles, différentes à
+chaque relance.
+
+**Fonctionnement** (`lib/documentAgent.ts`) : trois outils, en plus de la
+recherche habituelle, avec jusqu'à 4 tours d'outils avant la réponse
+(`streamAnswer`, `maxToolRounds`).
+- `lister_documents` : documents indexés du corpus, numérotés, triés par nom,
+  filtre facultatif sur le nom (sans accents ni casse).
+- `lire_dans_documents` : pour chaque document choisi (50 au plus par appel,
+  5 en parallèle), `readDocumentForQuestion` lit le texte complet (segments
+  Elasticsearch dans l'ordre) et renvoie une ligne : valeur, nombre, extrait
+  justificatif. Le modèle principal ne reçoit jamais les documents entiers.
+- `calculer` : somme, moyenne, minimum, maximum, nombre, par le code.
+Les documents où l'information a été trouvée s'ajoutent aux sources de la
+réponse ; le chat affiche la progression (« Je lis 30 documents… »).
+
+**Périmètre** : assistants et analyseurs (jamais le widget public), à partir du
+palier Solo (`DOCUMENT_AGENT_ALLOWED_PLANS`). Le modèle n'utilise les outils
+que pour une question sur une série. Un analyseur répond désormais toujours à
+partir de ses documents (réglage « documents » retiré pour ce type).
+
+**Coût** : environ 135 000 tokens d'entrée et 3 500 de sortie pour 30 bulletins,
+soit ~4 crédits (~0,03 $ chez OpenAI) ; une question courante ne change pas.
+
+**Suite possible** : outils supplémentaires (dates et durées, tableau exporté,
+création d'actions en lot), et relevé des champs à l'import pour les questions
+récurrentes (analyseur à champs personnalisables).

@@ -190,6 +190,13 @@ export const WIDGET_BRANDING_PLANS: OrgPlan[] = ['free', 'solo'];
 export const CONNECTORS_ALLOWED_PLANS: OrgPlan[] = ['solo', 'pro', 'pme', 'metier'];
 
 /**
+ * Agent de lecture des documents (docs/roadmap.md item 84) : une question sur
+ * toute une série de documents en coûte plusieurs crédits (chaque document
+ * est relu), trop pour les 30 crédits du palier Gratuit.
+ */
+export const DOCUMENT_AGENT_ALLOWED_PLANS: OrgPlan[] = ['solo', 'pro', 'pme', 'metier'];
+
+/**
  * Dépassement (docs/roadmap.md items 17/36/81) : crédits par tranche et prix
  * par tranche une fois le quota inclus dépassé, en overage_mode 'auto_bill'
  * (lib/usage.ts checkQuota, lib/stripe.ts chargeOverage). 2 € les 100

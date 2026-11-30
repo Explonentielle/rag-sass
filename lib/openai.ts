@@ -89,8 +89,14 @@ export async function* streamAnswer(params: {
   question: string;
   model?: string;
   tools?: ChatTool[];
+  /**
+   * Tours d'outils permis avant la réponse finale (1 par défaut). L'agent de
+   * lecture des documents (lib/documentAgent.ts) en demande plusieurs :
+   * lister, lire, calculer, puis répondre.
+   */
+  maxToolRounds?: number;
 }): AsyncGenerator<string, { truncated: boolean }, void> {
-  const { systemPrompt, history, question, model, tools } = params;
+  const { systemPrompt, history, question, model, tools, maxToolRounds = 1 } = params;
   const openai = getOpenAiClient();
 
   const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
@@ -104,16 +110,16 @@ export async function* streamAnswer(params: {
     function: { name: t.name, description: t.description, parameters: t.parameters },
   }));
 
-  // Two rounds max: round 0 may call a tool (if `tools` is given); round 1
-  // never gets `tools` attached, so it can only produce a final answer —
-  // this bounds the loop without an explicit step counter.
-  for (let round = 0; round < 2; round++) {
+  // maxToolRounds + 1 rounds at most: the first maxToolRounds may call tools
+  // (if `tools` is given); the last one never gets `tools` attached, so it
+  // can only produce a final answer — this bounds the loop.
+  for (let round = 0; round <= maxToolRounds; round++) {
     const stream = await openai.chat.completions.create({
       model: model || DEFAULT_CHAT_MODEL,
       stream: true,
       stream_options: { include_usage: true },
       messages,
-      ...(toolDefs && round === 0 ? { tools: toolDefs } : {}),
+      ...(toolDefs && round < maxToolRounds ? { tools: toolDefs } : {}),
       // gpt-5.6-luna rejects tool calls combined with its default reasoning
       // effort on /v1/chat/completions ("Function tools with
       // reasoning_effort are not supported... set reasoning_effort to
@@ -784,6 +790,82 @@ export async function extractTasksFromText(
     return parsed.tasks as ExtractedTask[];
   } catch (err) {
     logWarn('task_extraction.failed', {
+      textLength: text.length,
+      error: err instanceof Error ? err.message : String(err),
+    });
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Lecture d'un document pour l'agent (lib/documentAgent.ts) : le texte
+// complet d'un seul document, une seule question, une réponse courte et
+// structurée. Le modèle principal ne reçoit que ce résumé, jamais le document.
+// ---------------------------------------------------------------------------
+const DOCUMENT_READING_MAX_CHARS = 24_000;
+
+const DOCUMENT_READING_SYSTEM_PROMPT = `Tu lis un seul document pour répondre à une question précise. Base-toi uniquement sur ce document, n'invente rien.
+
+- found : true si le document contient l'information demandée (une valeur nulle explicite, comme "0 jour d'absence", compte comme trouvée), false sinon.
+- answer : la réponse en quelques mots, avec l'unité ("2 jours", "1 845,20 €", "aucune absence"). Chaîne vide si found est false.
+- number : la valeur numérique principale de la réponse (2, 1845.2, 0), sans unité, avec un point décimal. Null s'il n'y a pas de nombre ou si found est false.
+- excerpt : la courte phrase ou ligne du document qui justifie la réponse, recopiée telle quelle (150 caractères au plus). Chaîne vide si found est false.`;
+
+export interface DocumentReading {
+  found: boolean;
+  answer: string;
+  number: number | null;
+  excerpt: string;
+}
+
+export async function readDocumentForQuestion(
+  filename: string,
+  rawText: string,
+  question: string
+): Promise<DocumentReading | null> {
+  const text = rawText.slice(0, DOCUMENT_READING_MAX_CHARS);
+  try {
+    const openai = getOpenAiClient();
+    const response = await openai.chat.completions.create({
+      model: DEFAULT_CHAT_MODEL,
+      max_completion_tokens: 400,
+      response_format: {
+        type: 'json_schema',
+        json_schema: {
+          name: 'document_reading',
+          strict: true,
+          schema: {
+            type: 'object',
+            properties: {
+              found: { type: 'boolean' },
+              answer: { type: 'string' },
+              number: { type: ['number', 'null'] },
+              excerpt: { type: 'string' },
+            },
+            required: ['found', 'answer', 'number', 'excerpt'],
+            additionalProperties: false,
+          },
+        },
+      },
+      messages: [
+        { role: 'system', content: DOCUMENT_READING_SYSTEM_PROMPT },
+        { role: 'user', content: `Question : ${question}\n\nDocument « ${filename} » :\n${text}` },
+      ],
+    });
+    recordTokenUsage(response.usage);
+
+    const raw = response.choices[0]?.message?.content;
+    if (!raw) throw new Error('Réponse vide');
+    const parsed = JSON.parse(raw);
+    if (typeof parsed.found !== 'boolean') throw new Error('Champ found invalide');
+    return {
+      found: parsed.found,
+      answer: typeof parsed.answer === 'string' ? parsed.answer.slice(0, 200) : '',
+      number: typeof parsed.number === 'number' && Number.isFinite(parsed.number) ? parsed.number : null,
+      excerpt: typeof parsed.excerpt === 'string' ? parsed.excerpt.slice(0, 200) : '',
+    };
+  } catch (err) {
+    logWarn('document_reading.failed', {
       textLength: text.length,
       error: err instanceof Error ? err.message : String(err),
     });

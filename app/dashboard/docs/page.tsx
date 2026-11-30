@@ -194,6 +194,9 @@ export default async function DocsPage({ searchParams }: { searchParams: { visit
               <Item title="Indexation assistée par IA">
                 <p>Pour les documents mal mis en forme (palier PME) : le contenu est nettoyé et structuré avant d’être indexé. Elle consomme des crédits selon la taille du document.</p>
               </Item>
+              <Item title="Questions sur l’ensemble des documents">
+                <p>Assistants et analyseurs, à partir du palier Solo : pour un total ou un décompte sur toute une série (« combien de jours de maladie depuis mon embauche »), le chat lit chaque document concerné puis calcule. La réponse donne le détail par document. Une question de ce type consomme plusieurs crédits.</p>
+              </Item>
             </div>
           </Section>
 

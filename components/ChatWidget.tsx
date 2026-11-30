@@ -75,7 +75,7 @@ const MAX_STEP_TOPIC_CHARS = 50;
 
 /** Text for a `status` event from the chat routes, or null for an unknown
  * step (keeps the current message rather than showing nothing). */
-function describeLoadingStep(data: { step?: unknown; topic?: unknown }): string | null {
+function describeLoadingStep(data: { step?: unknown; topic?: unknown; count?: unknown }): string | null {
   if (data.step === 'searching') {
     const topic = typeof data.topic === 'string' ? data.topic.trim() : '';
     if (!topic) return 'Je cherche dans nos informations…';
@@ -83,6 +83,13 @@ function describeLoadingStep(data: { step?: unknown; topic?: unknown }): string 
     return `Je cherche "${short}" dans nos informations…`;
   }
   if (data.step === 'writing') return 'Je rédige la réponse…';
+  // Agent de lecture des documents (docs/roadmap.md item 84).
+  if (data.step === 'listing') return 'Je parcours la liste des documents…';
+  if (data.step === 'reading') {
+    const count = typeof data.count === 'number' ? data.count : 0;
+    return count > 1 ? `Je lis ${count} documents…` : 'Je lis le document…';
+  }
+  if (data.step === 'calculating') return 'Je fais le calcul…';
   return null;
 }
 

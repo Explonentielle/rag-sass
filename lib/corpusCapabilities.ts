@@ -4,6 +4,7 @@ import {
   AI_INDEXING_ALLOWED_PLANS,
   AUDIO_TRANSCRIPTION_ALLOWED_PLANS,
   CONNECTORS_ALLOWED_PLANS,
+  DOCUMENT_AGENT_ALLOWED_PLANS,
   LEAD_WEBHOOK_ALLOWED_PLANS,
   VISITOR_FILE_ANALYSIS_ALLOWED_PLANS,
 } from '@/lib/plans';
@@ -91,6 +92,18 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
       description: 'Les réponses s’appuient sur les documents du corpus et citent leurs sources.',
       status: c.use_documents ? 'active' : 'inactive',
       tab: 'comportement',
+    });
+  }
+
+  // Agent de lecture des documents (docs/roadmap.md item 84) : corpus privés.
+  if (kind !== 'site') {
+    caps.push({
+      id: 'document_agent',
+      label: 'Calculs sur l’ensemble des documents',
+      description:
+        'Pour une question sur toute une série (un total, un nombre de jours, une évolution), l’assistant lit chaque document concerné puis fait le calcul. Une question de ce type consomme plusieurs crédits.',
+      status: gated(plan, DOCUMENT_AGENT_ALLOWED_PLANS, kind === 'analyse' || c.use_documents),
+      tab: null,
     });
   }
 
