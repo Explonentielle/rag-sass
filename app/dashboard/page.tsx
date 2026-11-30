@@ -55,15 +55,17 @@ function Panel({
   title,
   href,
   linkLabel,
+  className = '',
   children,
 }: {
   title: string;
   href?: string;
   linkLabel?: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="space-y-3">
+    <section className={`flex flex-col gap-3 ${className}`}>
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-semibold text-slate-900">{title}</h2>
         {href && (
@@ -223,10 +225,16 @@ export default async function DashboardPage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <Panel title="Actions de la semaine" href="/dashboard/tasks" linkLabel="Toutes les actions">
-            <Card className="divide-y divide-slate-100">
+          {/* Même hauteur que la carte des crédits à côté (UsageGauge compact). */}
+          <Panel
+            title="Actions de la semaine"
+            href="/dashboard/tasks"
+            linkLabel="Toutes les actions"
+            className="h-full"
+          >
+            <Card className="flex-1 divide-y divide-slate-100">
               {taskGroups.length === 0 ? (
-                <div className="px-5 py-10 text-center text-sm text-slate-500">
+                <div className="flex h-full items-center justify-center px-5 py-10 text-center text-sm text-slate-500">
                   Rien d&apos;urgent cette semaine.{' '}
                   <Link href="/dashboard/tasks" className="font-medium text-brand-700 hover:text-brand-800">
                     Ajouter une action

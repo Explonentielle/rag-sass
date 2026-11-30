@@ -44,43 +44,50 @@ export default function UsageGauge({
   const minutesIncluded = PLAN_TRANSCRIPTION_MINUTES[plan];
   const minutesPercent = usagePercent(transcriptionMinutes, minutesIncluded);
 
-  const header = (
+  const planBadge = (
+    <span className="flex-shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">
+      Palier {PLAN_LABELS[plan]}
+    </span>
+  );
+
+  // En mode compact (accueil), l'en-tête reprend exactement celui des Panel
+  // (app/dashboard/page.tsx) : titre et lien sur une seule ligne, hors de la
+  // Card, pour que la carte démarre à la même hauteur que sa voisine. Le palier
+  // passe dans la carte, sinon l'en-tête déborde sur deux lignes.
+  const header = compact ? (
+    <div className="flex items-center justify-between gap-3">
+      <h2 className="font-semibold text-slate-900">Crédits ce mois-ci</h2>
+      <Link href="/dashboard/plan" className="text-sm font-medium text-brand-700 hover:text-brand-800">
+        Changer de palier →
+      </Link>
+    </div>
+  ) : (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-2">
-        {compact ? (
-          <h2 className="font-semibold text-slate-900">Crédits ce mois-ci</h2>
-        ) : (
-          <span className="text-xs font-medium uppercase tracking-wide text-slate-400">Crédits ce mois-ci</span>
-        )}
-        <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">
-          Palier {PLAN_LABELS[plan]}
-        </span>
+        <span className="text-xs font-medium uppercase tracking-wide text-slate-400">Crédits ce mois-ci</span>
+        {planBadge}
       </div>
-      <Link
-        href="/dashboard/plan"
-        className={compact ? 'text-sm font-medium text-brand-700 hover:text-brand-800' : 'text-xs font-medium text-brand-700 hover:text-brand-800'}
-      >
+      <Link href="/dashboard/plan" className="text-xs font-medium text-brand-700 hover:text-brand-800">
         Changer de palier →
       </Link>
     </div>
   );
 
-  // En mode compact (accueil), l'en-tête sort de la Card pour suivre le même
-  // repère vertical que les titres de Panel (app/dashboard/page.tsx), qui ne
-  // sont pas dans une boîte : sinon le padding de la Card décale le texte par
-  // rapport aux sections voisines.
   return (
-    <div className={compact ? 'space-y-3' : undefined}>
+    <div className={compact ? 'flex h-full flex-col gap-3' : undefined}>
       {compact && header}
-      <Card className="p-5">
+      <Card className={`p-5 ${compact ? 'flex-1' : ''}`}>
         {!compact && header}
 
-        <p className={`${compact ? '' : 'mt-2'} text-2xl font-semibold tabular-nums text-slate-900`}>
-          {formatCredits(credits)}
-          {limit !== null && (
-            <span className="text-base font-normal text-slate-400"> / {limit.toLocaleString('fr-FR')}</span>
-          )}
-        </p>
+        <div className={`${compact ? '' : 'mt-2'} flex items-baseline justify-between gap-3`}>
+          <p className="text-2xl font-semibold tabular-nums text-slate-900">
+            {formatCredits(credits)}
+            {limit !== null && (
+              <span className="text-base font-normal text-slate-400"> / {limit.toLocaleString('fr-FR')}</span>
+            )}
+          </p>
+          {compact && planBadge}
+        </div>
         {percent !== null ? <Bar percent={percent} over={over} /> : null}
 
         {!compact && (
