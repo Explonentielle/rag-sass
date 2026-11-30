@@ -87,6 +87,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 84 | Chat | Agent de lecture des documents : pour une question sur toute une série (total, décompte, évolution), le chat liste les documents, fait lire chacun par un petit modèle et calcule par le code | Moyen | ✅ Fait (2026-11-30), à évaluer sur de vraies questions |
 | 85 | Chat | Outils de l’assistant activables un par un dans Capacités : champs relevés, calculs par groupe, dates et jours ouvrés, comparaison de documents, tableaux enregistrés, actions créées en lot | Moyen | ✅ Fait (2026-11-30), migration 0044 à appliquer |
 | 86 | Chat | Données lues gardées d’un tour à l’autre : résultats des outils enregistrés avec la réponse et rendus au modèle, lecture à trois états, total toujours détaillé, « Détail des lectures et calculs » sous la réponse | Moyen | ✅ Fait (2026-11-30), migration 0045 à appliquer |
+| 87 | Chat | Fiabilité de l’assistant à outils : type de demande classé à part et outil obligatoire au premier tour, totaux calculés par le code dès la lecture, bouton « Enregistrer ce tableau », documents non lus nommés | Moyen | ✅ Fait (2026-11-30) |
 
 ---
 
@@ -4389,3 +4390,28 @@ bloquer la réponse (journalisés), le chat se comporte comme avant.
   juin (mauvais numéro). `comparer_documents` accepte une partie du nom
   (`resolveDocument` : début du nom d'abord, plusieurs correspondances =
   liste à préciser) et la consigne demande de vérifier les noms dans le résultat.
+
+### 87. Fiabilité de l'assistant à outils : ✅ Fait (2026-11-30)
+
+**Constat** (test sur 30 bulletins) : lecture et mémoire fonctionnent, mais le
+modèle de réponse (`gpt-5.6-luna`, raisonnement désactivé dès qu'il a des
+outils) additionnait de tête et se trompait (16 devenu 17, « le total précédent
+était erroné »), ne lançait pas la comparaison, ne proposait pas
+d'enregistrer le tableau. Les consignes ne suffisant pas, le code prend le
+relais :
+1. `rewriteQuery` classe aussi la demande (`agentIntent` : serie, comparaison,
+   calcul, aucun). Si elle appelle un outil actif (`intentNeedsTool`),
+   `streamAnswer` impose un appel d'outil au premier tour
+   (`tool_choice: 'required'`).
+2. `lire_dans_documents` renvoie la somme des valeurs trouvées et, quand les
+   noms de fichiers commencent par une date, la somme par année
+   (`readingTotals`) ; gardées dans les données lues, elles servent aux tours
+   suivants. Consigne : reprendre ces totaux tels quels.
+3. Bouton « Enregistrer ce tableau dans la Bibliothèque » sous toute réponse
+   du chat privé contenant un tableau (`POST /api/generated-documents`, mode
+   `table`, sans appel au modèle ni crédit).
+4. Les documents hors de la lecture sont nommés quand ils sont peu nombreux
+   (`unreadNote`) : « CV VF.pdf, CV EN (1).pdf » au lieu de « 2 documents non lus ».
+
+**Suite possible** : un modèle plus fort réservé aux questions avec outils
+(variable d'environnement), si les erreurs persistent.

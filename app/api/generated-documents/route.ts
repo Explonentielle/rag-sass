@@ -12,10 +12,13 @@ import { getAdminClient } from '@/lib/supabase/admin';
 import { getAccessToken } from '@/lib/connections';
 import { notionPageMarkdown } from '@/lib/connectorSources';
 import { parseNotionId } from '@/lib/notionIds';
+import { splitChatTables } from '@/lib/markdownBlocks';
 
 export const maxDuration = 120;
 
 const MAX_PROMPT_CHARS = 4000;
+// Réponse du chat contenant un tableau, enregistrée telle quelle.
+const MAX_TABLE_CHARS = 30_000;
 
 // Crée un document généré : rédigé par le modèle à partir d'une demande (et
 // des documents d'un corpus si l'un est choisi), ou construit à partir de la
@@ -41,6 +44,40 @@ export async function POST(request: Request) {
         createdBy: user.id,
         ...(await buildTaskListDocument(supabase, org.id)),
         origin: 'tasks',
+      });
+      return NextResponse.json({ id });
+    }
+
+    // Tableau d'une réponse du chat (item 87, bouton « Enregistrer ce tableau ») :
+    // enregistré tel quel, sans appel au modèle.
+    if (mode === 'table') {
+      const content = typeof body?.content === 'string' ? body.content.trim() : '';
+      if (!content || content.length > MAX_TABLE_CHARS || !splitChatTables(content).some((s) => s.type === 'table')) {
+        return NextResponse.json({ error: 'Aucun tableau à enregistrer.' }, { status: 400 });
+      }
+      const chatbotIdInput = typeof body?.chatbotId === 'string' ? body.chatbotId : '';
+      const { data: chatbot } = await supabase
+        .from('chatbots')
+        .select('id, organization_id, allow_document_generation')
+        .eq('id', chatbotIdInput)
+        .maybeSingle();
+      if (!chatbot || chatbot.organization_id !== org.id) {
+        return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
+      }
+      if (!chatbot.allow_document_generation) {
+        return NextResponse.json(
+          { error: 'La création de documents est désactivée pour ce corpus (onglet Capacités).' },
+          { status: 403 }
+        );
+      }
+      const title = (typeof body?.title === 'string' ? body.title.trim() : '').slice(0, 200) || 'Tableau';
+      const { id } = await createGeneratedDocument(supabase, {
+        organizationId: org.id,
+        chatbotId: chatbot.id,
+        createdBy: user.id,
+        title,
+        content,
+        origin: 'chat',
       });
       return NextResponse.json({ id });
     }

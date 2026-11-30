@@ -44,3 +44,18 @@ describe('rewriteQuery', () => {
     expect(sent).toContain("Dernier message à reformuler :\nc'est à toi de le faire");
   });
 });
+
+describe('rewriteQuery agentIntent', () => {
+  it('keeps a known request type and falls back to aucun otherwise', async () => {
+    create.mockResolvedValueOnce({
+      choices: [{ message: { content: JSON.stringify({ semanticQuery: 's', keywordQuery: 'k', isSmallTalk: false, agentIntent: 'comparaison' }) } }],
+      usage: null,
+    });
+    expect((await rewriteQuery('Compare juin 2024 et novembre 2026')).agentIntent).toBe('comparaison');
+    create.mockResolvedValueOnce({
+      choices: [{ message: { content: JSON.stringify({ semanticQuery: 's', keywordQuery: 'k', isSmallTalk: false, agentIntent: 'autre' }) } }],
+      usage: null,
+    });
+    expect((await rewriteQuery('Bonjour')).agentIntent).toBe('aucun');
+  });
+});

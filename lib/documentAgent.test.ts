@@ -14,11 +14,14 @@ import {
   formatFieldsLine,
   formatReadingLine,
   resolveDocument,
+  readingTotals,
+  unreadNote,
+  yearFromFilename,
   selectForReading,
   toTaskInputs,
   type AgentDocument,
 } from '@/lib/documentAgent';
-import { enabledAgentTools } from '@/lib/agentTools';
+import { enabledAgentTools, intentNeedsTool } from '@/lib/agentTools';
 
 const docs: AgentDocument[] = [
   { ref: 1, id: 'a', filename: '2024_06_de_bonnieres_alexandre.pdf', addedOn: '2026-11-30' },
@@ -196,5 +199,51 @@ describe('resolveDocument', () => {
     expect('error' in many && many.error).toContain('3 documents correspondent');
     expect('error' in resolveDocument(payslips, '2023_01')).toBe(true);
     expect('error' in resolveDocument(payslips, 9)).toBe(true);
+  });
+});
+
+describe('totals computed by the code (item 87)', () => {
+  const slips: AgentDocument[] = [
+    { ref: 1, id: 'a', filename: '2024_11_de_bonnieres.pdf', addedOn: '' },
+    { ref: 2, id: 'b', filename: '2026_04_de_bonnieres.pdf', addedOn: '' },
+    { ref: 3, id: 'c', filename: '2026_07_de_bonnieres.pdf', addedOn: '' },
+    { ref: 4, id: 'd', filename: '2026_08_de_bonnieres.pdf', addedOn: '' },
+    { ref: 5, id: 'e', filename: 'CV VF.pdf', addedOn: '' },
+  ];
+  const found = (n: number) => ({ found: true, status: 'trouvee' as const, answer: `${n} jours`, number: n, excerpt: '' });
+  const none = { found: false, status: 'non_mentionnee' as const, answer: '', number: null, excerpt: '' };
+
+  it('reads the year at the start of a file name', () => {
+    expect(yearFromFilename('2026_04_de_bonnieres_2026_04_27T07.pdf')).toBe('2026');
+    expect(yearFromFilename('2025-11 facture.pdf')).toBe('2025');
+    expect(yearFromFilename('CV VF.pdf')).toBeNull();
+    expect(yearFromFilename('20261_x.pdf')).toBeNull();
+  });
+
+  it('gives the sum and the sum per year, so the model does not add up by itself', () => {
+    const text = readingTotals(slips.slice(0, 4), [found(1), found(4), found(4), none]);
+    expect(text).toContain('Somme des valeurs trouvées : 9 (3 documents).');
+    expect(text).toContain('2024 : 1 ; 2026 : 8');
+  });
+
+  it('says nothing below two values', () => {
+    expect(readingTotals(slips.slice(0, 2), [found(1), none])).toBeNull();
+  });
+
+  it('names the few documents left out of the reading', () => {
+    expect(unreadNote(slips, slips.slice(0, 4), 4)).toBe(
+      'Non concernés par cette lecture (autres documents du corpus) : CV VF.pdf.'
+    );
+    expect(unreadNote(slips, slips, 5)).toBeNull();
+  });
+});
+
+describe('intentNeedsTool', () => {
+  it('forces a tool only when the request needs an enabled one', () => {
+    const all = enabledAgentTools('equipe', [], true);
+    expect(intentNeedsTool('serie', all)).toBe(true);
+    expect(intentNeedsTool('comparaison', all)).toBe(true);
+    expect(intentNeedsTool('aucun', all)).toBe(false);
+    expect(intentNeedsTool('comparaison', enabledAgentTools('equipe', ['comparaison'], true))).toBe(false);
   });
 });

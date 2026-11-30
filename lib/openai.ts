@@ -97,8 +97,10 @@ export async function* streamAnswer(params: {
   maxToolRounds?: number;
   /** Chaque résultat d'outil, pour garder les données lues avec la réponse (item 86). */
   onToolResult?: (name: string, args: Record<string, unknown>, result: string) => void;
+  /** Oblige un appel d'outil au premier tour (item 87 : demande classée « série », « comparaison » ou « calcul »). */
+  requireToolFirst?: boolean;
 }): AsyncGenerator<string, { truncated: boolean }, void> {
-  const { systemPrompt, history, question, model, tools, maxToolRounds = 1, onToolResult } = params;
+  const { systemPrompt, history, question, model, tools, maxToolRounds = 1, onToolResult, requireToolFirst = false } = params;
   const openai = getOpenAiClient();
 
   const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
@@ -122,6 +124,7 @@ export async function* streamAnswer(params: {
       stream_options: { include_usage: true },
       messages,
       ...(toolDefs && round < maxToolRounds ? { tools: toolDefs } : {}),
+      ...(toolDefs && round === 0 && requireToolFirst ? { tool_choice: 'required' as const } : {}),
       // gpt-5.6-luna rejects tool calls combined with its default reasoning
       // effort on /v1/chat/completions ("Function tools with
       // reasoning_effort are not supported... set reasoning_effort to
@@ -202,7 +205,15 @@ export interface RewrittenQuery {
   /** Greeting, thanks, acknowledgement or remark about the chat itself: not a
    * knowledge gap if the documents have nothing on it (statistics, item 59). */
   isSmallTalk: boolean;
+  /**
+   * Type de demande pour les outils de l'assistant (item 87) : décidé ici,
+   * par un appel dédié, plutôt que laissé au modèle de réponse qui oubliait
+   * ses outils. Absent = « aucun ».
+   */
+  agentIntent?: AgentIntent;
 }
+
+export type AgentIntent = 'aucun' | 'serie' | 'comparaison' | 'calcul';
 
 const QUERY_REWRITE_SYSTEM_PROMPT = `Tu reformules la question d'un utilisateur en deux versions optimisées pour la recherche documentaire dans une base de connaissances. Tu ne réponds jamais à la question, tu la reformules seulement.
 
@@ -212,7 +223,13 @@ const QUERY_REWRITE_SYSTEM_PROMPT = `Tu reformules la question d'un utilisateur 
 
 Si la question est déjà claire et simple, renvoie une version très proche de l'originale.
 
-Si la conversation récente est fournie, le dernier message peut y faire référence ("fais-le", "et pour l'an dernier ?", "c'est à toi de le faire", "et le deuxième ?") : reformule-le alors en une recherche autonome qui reprend le sujet de la conversation. Ne reformule que le dernier message.`;
+Si la conversation récente est fournie, le dernier message peut y faire référence ("fais-le", "et pour l'an dernier ?", "c'est à toi de le faire", "et le deuxième ?") : reformule-le alors en une recherche autonome qui reprend le sujet de la conversation. Ne reformule que le dernier message.
+
+- agentIntent : le type de demande, d'après le dernier message et la conversation.
+  - "serie" : une information à relever dans toute une série de documents (un total, un décompte, une évolution, « depuis », « chaque mois », « tous les », « combien de fois »), ou la liste des documents où elle manque.
+  - "comparaison" : comparer deux documents précis entre eux (deux versions, deux mois, deux devis).
+  - "calcul" : un calcul ou un regroupement sur des chiffres déjà donnés dans la conversation (« et par année ? », « fais le total », « la moyenne ? »), ou un calcul de dates ou de durée (ancienneté, jours ouvrés, échéance).
+  - "aucun" : tout le reste, y compris une question sur un seul document, une rédaction, un tableau des chiffres déjà donnés.`;
 
 /** Derniers échanges passés à la reformulation, tronqués : assez pour résoudre « fais-le ». */
 const REWRITE_HISTORY_TURNS = 4;
@@ -251,8 +268,9 @@ export async function rewriteQuery(question: string, history: ChatTurn[] = []): 
               semanticQuery: { type: 'string' },
               keywordQuery: { type: 'string' },
               isSmallTalk: { type: 'boolean' },
+              agentIntent: { type: 'string', enum: ['aucun', 'serie', 'comparaison', 'calcul'] },
             },
-            required: ['semanticQuery', 'keywordQuery', 'isSmallTalk'],
+            required: ['semanticQuery', 'keywordQuery', 'isSmallTalk', 'agentIntent'],
             additionalProperties: false,
           },
         },
@@ -278,6 +296,7 @@ export async function rewriteQuery(question: string, history: ChatTurn[] = []): 
       // Only ever true when the model said so explicitly; anything else keeps
       // the message counted as a real question.
       isSmallTalk: parsed.isSmallTalk === true,
+      agentIntent: ['serie', 'comparaison', 'calcul'].includes(parsed.agentIntent) ? parsed.agentIntent : 'aucun',
     };
   } catch (err) {
     logWarn('query_rewrite.failed', {

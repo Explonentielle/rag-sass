@@ -55,7 +55,7 @@ const TOOL_NOTES: Record<AgentToolId, string> = {
   champs:
     "- lire_champs_extraits : les champs déjà relevés dans chaque pièce (montants, dates, parties...). À privilégier avant lire_dans_documents quand l'information demandée fait partie de ces champs : c'est immédiat.",
   calculs:
-    '- calculer : somme, moyenne, minimum, maximum ou nombre d’une liste de valeurs.\n- calculer_par_groupe : la même chose par groupe (par mois, par année, par fournisseur...). Tout total, moyenne ou décompte passe par ces outils, jamais de tête.',
+    '- calculer : somme, moyenne, minimum, maximum ou nombre d’une liste de valeurs.\n- calculer_par_groupe : la même chose par groupe (par mois, par année, par fournisseur...). Tout total, moyenne ou décompte passe par ces outils, jamais de tête. Les totaux « calculés par le code » des résultats de lecture, y compris aux tours précédents, sont exacts : reprends-les tels quels et ne les recalcule jamais toi-même.',
   dates:
     '- calculer_dates : écart entre deux dates (en jours et en années, mois, jours), date plus ou moins une durée, jours ouvrés entre deux dates. Ne calcule jamais une date de tête.',
   comparaison:
@@ -241,6 +241,47 @@ export function formatReadingLine(doc: AgentDocument, reading: DocumentReading |
   const value = reading.number !== null ? ` (valeur : ${formatNumber(reading.number)})` : '';
   const excerpt = reading.excerpt ? ` — « ${reading.excerpt} »` : '';
   return `${head} : ${reading.answer}${value}${excerpt}`;
+}
+
+/** Année au début du nom (« 2026_04_… », « 2025-11 facture… »), sinon null. */
+export function yearFromFilename(filename: string): string | null {
+  const match = /^((?:19|20)\d{2})(?:[-_ .]?(?:0[1-9]|1[0-2]))?(?:\D|$)/.exec(filename.trim());
+  return match ? match[1] : null;
+}
+
+/**
+ * Totaux calculés par le code dès la lecture (item 87) : le modèle de réponse
+ * additionnait de tête et se trompait. Somme des valeurs trouvées, et par
+ * année quand les noms de fichiers commencent par une date. Null s'il y a
+ * moins de deux valeurs.
+ */
+export function readingTotals(selected: AgentDocument[], readings: (DocumentReading | null)[]): string | null {
+  const values = selected
+    .map((doc, i) => ({ doc, reading: readings[i] }))
+    .filter(({ reading }) => reading?.found && reading.number !== null)
+    .map(({ doc, reading }) => ({ year: yearFromFilename(doc.filename), value: reading!.number as number }));
+  if (values.length < 2) return null;
+  const total = values.reduce((sum, v) => sum + v.value, 0);
+  const lines = [`Somme des valeurs trouvées : ${formatNumber(total)} (${values.length} documents).`];
+  if (values.every((v) => v.year)) {
+    const byYear = new Map<string, number>();
+    for (const v of values) byYear.set(v.year!, (byYear.get(v.year!) ?? 0) + v.value);
+    const years = Array.from(byYear.keys()).sort();
+    if (years.length > 1) {
+      lines.push(`Par année (d'après le nom des fichiers) : ${years.map((y) => `${y} : ${formatNumber(byYear.get(y)!)}`).join(' ; ')}.`);
+    }
+  }
+  return `Calculé par le code, à reprendre tel quel (ne refais pas ces additions) :\n${lines.join('\n')}`;
+}
+
+/** Les documents du corpus hors de la lecture, nommés s'ils sont peu nombreux (item 87). */
+export function unreadNote(all: AgentDocument[], selected: AgentDocument[], requested: number): string | null {
+  if (requested > selected.length) return null; // lecture plafonnée : déjà signalé
+  const read = new Set(selected.map((d) => d.id));
+  const others = all.filter((d) => !read.has(d.id));
+  if (others.length === 0) return null;
+  if (others.length > 10) return `${others.length} autres documents du corpus n'étaient pas concernés par cette lecture.`;
+  return `Non concernés par cette lecture (autres documents du corpus) : ${others.map((d) => d.filename).join(', ')}.`;
 }
 
 export function formatFieldsLine(doc: AgentDocument): string {
@@ -429,7 +470,8 @@ export function createDocumentAgentTools(params: {
           `illisible dans ${counts.illisible}`,
           ...(counts.echec ? [`lecture impossible pour ${counts.echec}`] : []),
         ].join(', ');
-        return `Question posée à chaque document : « ${question} »\n${selected.length} document${selected.length > 1 ? 's' : ''} lu${selected.length > 1 ? 's' : ''} sur ${all.length} dans le corpus ; information ${summary} :\n${lines.join('\n')}${capped}`;
+        const extras = [readingTotals(selected, readings), unreadNote(all, selected, requested)].filter(Boolean);
+        return `Question posée à chaque document : « ${question} »\n${selected.length} document${selected.length > 1 ? 's' : ''} lu${selected.length > 1 ? 's' : ''} sur ${all.length} dans le corpus ; information ${summary} :\n${lines.join('\n')}${capped}${extras.length ? `\n\n${extras.join('\n')}` : ''}`;
       },
     });
   }

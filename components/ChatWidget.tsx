@@ -510,6 +510,36 @@ export default function ChatWidget({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, effectiveLoadingMessages.length]);
 
+  // Bouton « Enregistrer ce tableau » (item 87), chat privé seulement : par
+  // message, l'état de l'enregistrement et l'identifiant du document créé.
+  const [savedTables, setSavedTables] = useState<Record<number, { saving?: boolean; id?: string; error?: string }>>({});
+  // Indexés par position de message : à oublier quand on change de conversation.
+  useEffect(() => setSavedTables({}), [activeConversationId]);
+
+  async function saveTable(index: number) {
+    const message = messages[index];
+    if (!message) return;
+    const question = [...messages.slice(0, index)].reverse().find((m) => m.role === 'user')?.content.trim() ?? '';
+    const title = question ? question.replace(/\s+/g, ' ').slice(0, 120) : 'Tableau';
+    setSavedTables((prev) => ({ ...prev, [index]: { saving: true } }));
+    try {
+      const res = await fetch('/api/generated-documents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'table', chatbotId, title, content: message.content }),
+      });
+      if (!res.ok) {
+        const error = describeFailedResponse(res.status, await res.text().catch(() => ''));
+        setSavedTables((prev) => ({ ...prev, [index]: { error } }));
+        return;
+      }
+      const body = await res.json();
+      setSavedTables((prev) => ({ ...prev, [index]: { id: body.id } }));
+    } catch {
+      setSavedTables((prev) => ({ ...prev, [index]: { error: 'Impossible de contacter le serveur.' } }));
+    }
+  }
+
   function historyUrl(conversationId?: string) {
     const params = new URLSearchParams({ chatbotId });
     if (isPublic) params.set('visitorId', visitorId!);
@@ -969,6 +999,34 @@ export default function ChatWidget({
                   Sources : {m.sources.join(', ')}
                 </div>
               )}
+
+              {!isPublic &&
+                m.role === 'assistant' &&
+                m.content &&
+                !m.error &&
+                !(loading && i === messages.length - 1) &&
+                splitChatTables(m.content).some((s) => s.type === 'table') && (
+                  <div className="mt-2 text-xs">
+                    {savedTables[i]?.id ? (
+                      <a
+                        href={`/dashboard/bibliotheque/generes/${savedTables[i].id}`}
+                        className="font-medium text-brand-700 hover:text-brand-800"
+                      >
+                        Tableau enregistré dans la Bibliothèque →
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void saveTable(i)}
+                        disabled={savedTables[i]?.saving}
+                        className="font-medium text-brand-700 hover:text-brand-800 disabled:opacity-50"
+                      >
+                        {savedTables[i]?.saving ? 'Enregistrement…' : 'Enregistrer ce tableau dans la Bibliothèque'}
+                      </button>
+                    )}
+                    {savedTables[i]?.error && <span className="ml-2 text-red-600">{savedTables[i].error}</span>}
+                  </div>
+                )}
 
               {m.role === 'assistant' && m.workingNotes && (
                 <details className="mt-2 border-t border-slate-300/60 pt-1.5 text-xs text-slate-500">

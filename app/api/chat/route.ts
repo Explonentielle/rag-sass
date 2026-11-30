@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/feedback';
-import { embedText, streamAnswer, rewriteQuery, rerankChunks } from '@/lib/openai';
+import { embedText, streamAnswer, rewriteQuery, rerankChunks, type AgentIntent } from '@/lib/openai';
 import {
   createNotifyOwnerOfLeadTool,
   NOTIFY_OWNER_PROMPT_NOTE,
@@ -21,7 +21,7 @@ import { buildAssistantCalendarPromptNote, createAssistantCalendarTools } from '
 import { listConnections } from '@/lib/connections';
 import { CONNECTORS_ALLOWED_PLANS, DOCUMENT_AGENT_ALLOWED_PLANS } from '@/lib/plans';
 import { AGENT_TOOL_ROUNDS, buildAgentPromptNote, createDocumentAgentTools } from '@/lib/documentAgent';
-import { enabledAgentTools, type AgentToolId } from '@/lib/agentTools';
+import { enabledAgentTools, intentNeedsTool, type AgentToolId } from '@/lib/agentTools';
 import { corpusKind } from '@/lib/corpusModels';
 import { reminderInstant } from '@/lib/taskDates';
 import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
@@ -270,10 +270,12 @@ export async function POST(request: Request) {
           // refuse every question instead of using what's in the prompt.
           let chunks: Awaited<ReturnType<typeof hybridSearch>> = [];
           let isSmallTalk = false;
+          let agentIntent: AgentIntent = 'aucun';
           if (useDocuments) {
             const rewritten = await rewriteQuery(question, history);
             const { semanticQuery, keywordQuery } = rewritten;
             isSmallTalk = rewritten.isSmallTalk;
+            agentIntent = rewritten.agentIntent ?? 'aucun';
             // Real progress for widgets that show steps instead of rotating
             // messages (docs/roadmap.md item 51).
             controller.enqueue(encoder.encode(sseEvent('status', { step: 'searching', topic: keywordQuery })));
@@ -439,6 +441,9 @@ export async function POST(request: Request) {
             question,
             tools,
             maxToolRounds: documentAgent ? AGENT_TOOL_ROUNDS : 1,
+            // Item 87 : la demande a été classée à part ; si elle appelle un outil
+            // actif, le modèle doit en utiliser un au lieu de répondre de tête.
+            requireToolFirst: documentAgent && intentNeedsTool(agentIntent, agentTools),
             onToolResult: (name, _args, result) => {
               if (AGENT_NOTED_TOOLS.has(name)) workingNotes.push(`▸ ${name}\n${result}`);
             },

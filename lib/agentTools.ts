@@ -81,6 +81,17 @@ export function agentToolsForKind(kind: CorpusKind): AgentToolDef[] {
 }
 
 /**
+ * Une demande classée par la reformulation (item 87) appelle-t-elle un outil
+ * actif ? Si oui, le modèle est obligé d'en utiliser un au premier tour.
+ */
+export function intentNeedsTool(intent: 'aucun' | 'serie' | 'comparaison' | 'calcul', enabled: Set<AgentToolId>): boolean {
+  if (intent === 'serie') return enabled.has('lecture') || enabled.has('champs');
+  if (intent === 'comparaison') return enabled.has('comparaison');
+  if (intent === 'calcul') return enabled.has('calculs') || enabled.has('dates');
+  return false;
+}
+
+/**
  * Outils actifs : proposés pour ce type, non désactivés, et utiles (pas
  * d'outil de lecture sans documents). Un corpus de site n'en a aucun.
  */

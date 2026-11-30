@@ -450,6 +450,28 @@ describe('streamAnswer', () => {
     expect(createMock.mock.calls[2][0].tools).toBeUndefined();
   });
 
+  // Item 87 : demande classée à part comme appelant un outil.
+  it('requires a tool call on the first round only when asked to', async () => {
+    const execute = vi.fn().mockResolvedValueOnce('ok');
+    createMock
+      .mockResolvedValueOnce(
+        fakeStream([{ toolCall: { index: 0, id: 'c1', name: 'calculer', args: '{}' } }, { finishReason: 'tool_calls' }])
+      )
+      .mockResolvedValueOnce(fakeStream([{ content: '30 jours.' }, { finishReason: 'stop' }]));
+
+    await drain(
+      streamAnswer({
+        ...baseParams,
+        maxToolRounds: 2,
+        requireToolFirst: true,
+        tools: [{ name: 'calculer', description: '...', parameters: {}, execute }],
+      })
+    );
+
+    expect(createMock.mock.calls[0][0].tool_choice).toBe('required');
+    expect(createMock.mock.calls[1][0].tool_choice).toBeUndefined();
+  });
+
   it('calls the tool, feeds its result back, then streams the real answer (2 rounds)', async () => {
     const execute = vi.fn().mockResolvedValueOnce('Email envoyé avec succès à jean@exemple.com.');
 
