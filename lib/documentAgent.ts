@@ -58,9 +58,10 @@ const TOOL_NOTES: Record<AgentToolId, string> = {
     '- calculer : somme, moyenne, minimum, maximum ou nombre d’une liste de valeurs.\n- calculer_par_groupe : la même chose par groupe (par mois, par année, par fournisseur...). Tout total, moyenne ou décompte passe par ces outils, jamais de tête.',
   dates:
     '- calculer_dates : écart entre deux dates (en jours et en années, mois, jours), date plus ou moins une durée, jours ouvrés entre deux dates. Ne calcule jamais une date de tête.',
-  comparaison: '- comparer_documents : les différences entre deux documents choisis par leur numéro.',
+  comparaison:
+    "- comparer_documents : les différences entre deux documents. Désigne-les de préférence par la partie de leur nom qui les distingue (« 2024_06 », « devis Acme »), et vérifie dans le résultat que ce sont bien ceux demandés.",
   tableaux:
-    "- enregistrer_tableau : enregistre un tableau de résultats comme document dans la Bibliothèque. Seulement si l'utilisateur demande un tableau, un export ou un document à garder.",
+    "- enregistrer_tableau : enregistre un tableau comme document dans la Bibliothèque (PDF ou Word). Quand l'utilisateur demande un tableau, affiche-le toujours dans ta réponse en tableau Markdown (une ligne d'en-tête, une ligne de séparation, puis une ligne par entrée). S'il parle aussi de document, de fichier, de PDF, de Word, d'export ou de le garder, appelle enregistrer_tableau avec les mêmes données et dis où le retrouver ; sinon, termine en proposant de l'enregistrer dans la Bibliothèque, et appelle l'outil s'il répond oui.",
   actions:
     "- creer_actions : crée des actions à mener avec leur échéance. Propose d'abord la liste dans ta réponse et demande confirmation ; n'appelle l'outil qu'après un oui explicite.",
 };
@@ -124,6 +125,32 @@ export function selectForReading(
     chosen = filterByName(docs, nameContains);
   }
   return { selected: chosen.slice(0, max), requested: chosen.length };
+}
+
+/**
+ * Un seul document désigné par son numéro ou par une partie de son nom (item
+ * 86 : avec un numéro, le modèle avait comparé août 2024 au lieu de juin).
+ * Plusieurs correspondances : la liste, pour qu'il précise.
+ */
+export function resolveDocument(docs: AgentDocument[], ref: unknown): { doc: AgentDocument } | { error: string } {
+  if (typeof ref === 'number') {
+    const doc = docs.find((d) => d.ref === ref);
+    return doc ? { doc } : { error: `numéro ${ref} inconnu, utilisez lister_documents.` };
+  }
+  if (typeof ref === 'string' && /^\d+$/.test(ref.trim())) return resolveDocument(docs, Number(ref.trim()));
+  // D'abord l'expression d'un seul tenant (« 2024_06 » au début du nom), puis mot à mot.
+  const phrase = typeof ref === 'string' ? normalizeForMatch(ref) : '';
+  const exact = phrase ? docs.filter((d) => normalizeForMatch(d.filename).includes(phrase)) : [];
+  const starting = exact.filter((d) => normalizeForMatch(d.filename).startsWith(phrase));
+  if (starting.length === 1) return { doc: starting[0] };
+  if (exact.length === 1) return { doc: exact[0] };
+  const matches = exact.length > 1 ? exact : filterByName(docs, ref);
+  if (typeof ref !== 'string' || !ref.trim() || matches.length === 0) return { error: 'aucun document ne correspond à ce nom.' };
+  if (matches.length > 1) {
+    const list = matches.slice(0, 10).map((d) => `[${d.ref}] ${d.filename}`).join(' ; ');
+    return { error: `${matches.length} documents correspondent, précisez : ${list}${matches.length > 10 ? ' ; …' : ''}` };
+  }
+  return { doc: matches[0] };
 }
 
 export type CalculOperation = 'somme' | 'moyenne' | 'minimum' | 'maximum' | 'nombre';
@@ -507,12 +534,13 @@ export function createDocumentAgentTools(params: {
   if (enabled.has('comparaison')) {
     tools.push({
       name: 'comparer_documents',
-      description: 'Différences entre deux documents désignés par leur numéro (issus de lister_documents), éventuellement sur un point précis.',
+      description:
+        'Différences entre deux documents, éventuellement sur un point précis. Chaque document se désigne par une partie de son nom qui le distingue (« 2024_06 ») ou par son numéro issu de lister_documents.',
       parameters: {
         type: 'object',
         properties: {
-          document_a: { type: 'integer' },
-          document_b: { type: 'integer' },
+          document_a: { type: ['string', 'integer'], description: 'Partie du nom (de préférence) ou numéro.' },
+          document_b: { type: ['string', 'integer'], description: 'Partie du nom (de préférence) ou numéro.' },
           point: { type: 'string', description: 'Facultatif : ce qu’il faut comparer (« le prix », « la durée d’engagement »).' },
         },
         required: ['document_a', 'document_b'],
@@ -520,9 +548,12 @@ export function createDocumentAgentTools(params: {
       },
       execute: async (args) => {
         const all = await loadDocuments();
-        const a = all.find((d) => d.ref === args.document_a);
-        const b = all.find((d) => d.ref === args.document_b);
-        if (!a || !b) return 'Numéro de document inconnu : utilisez lister_documents.';
+        const ra = resolveDocument(all, args.document_a);
+        const rb = resolveDocument(all, args.document_b);
+        if ('error' in ra) return `Document A : ${ra.error}`;
+        if ('error' in rb) return `Document B : ${rb.error}`;
+        const a = ra.doc;
+        const b = rb.doc;
         if (a.ref === b.ref) return 'Choisissez deux documents différents.';
         onStatus({ step: 'comparing' });
         const [textA, textB] = await Promise.all([documentText(a), documentText(b)]);

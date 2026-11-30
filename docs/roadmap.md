@@ -4374,3 +4374,18 @@ des extraits), et ne relançait pas ses outils sur une question de suivi.
 
 Avant la migration 0045 : lecture et enregistrement des notes échouent sans
 bloquer la réponse (journalisés), le chat se comporte comme avant.
+
+**Suite des tests de l'item 86 (2026-11-30)** :
+- Tableaux : le chat les affiche enfin (`splitChatTables` + `AssistantMarkdown`
+  dans `ChatWidget`, sans nouvelle dépendance ; le rendu Markdown seul les
+  aplatissait en une ligne de « | »). Les exports PDF et Word dessinent de
+  vrais tableaux (`parseMarkdown(…, { tables: true })`, en-tête grisé répété
+  sur chaque page, texte renvoyé à la ligne) ; la limite notée à l'item 85 est
+  levée. Sans l'option, le découpage reste en lignes « a — b » (index, Notion).
+- « Fais-moi un tableau » : affiché dans la réponse, puis enregistré si
+  l'utilisateur parle de document, fichier, PDF, export, ou s'il accepte la
+  proposition d'enregistrement.
+- Comparaison : le modèle avait comparé le bulletin d'août 2024 en annonçant
+  juin (mauvais numéro). `comparer_documents` accepte une partie du nom
+  (`resolveDocument` : début du nom d'abord, plusieurs correspondances =
+  liste à préciser) et la consigne demande de vérifier les noms dans le résultat.

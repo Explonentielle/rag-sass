@@ -13,6 +13,7 @@ import {
   filterByName,
   formatFieldsLine,
   formatReadingLine,
+  resolveDocument,
   selectForReading,
   toTaskInputs,
   type AgentDocument,
@@ -170,5 +171,30 @@ describe('three-state reading', () => {
     expect(
       formatReadingLine(docs[0], { found: false, status: 'illisible', answer: '', number: null, excerpt: '' })
     ).toBe('[1] 2024_06_de_bonnieres_alexandre.pdf : illisible ou sans rapport');
+  });
+});
+
+describe('resolveDocument', () => {
+  const payslips: AgentDocument[] = [
+    { ref: 1, id: 'a', filename: '2024_06_de_bonnieres_alexandre_2024_06_26T08_20_46.pdf', addedOn: '' },
+    { ref: 2, id: 'b', filename: '2024_08_de_bonnieres_alexandre_2024_08_28T12_29_13.pdf', addedOn: '' },
+    { ref: 3, id: 'c', filename: '2026_11_de_bonnieres_alexandre_2026_11_24T09_15_02.pdf', addedOn: '' },
+  ];
+
+  it('finds the document whose name starts with the given part', () => {
+    expect(resolveDocument(payslips, '2024_06')).toEqual({ doc: payslips[0] });
+    expect(resolveDocument(payslips, '2026-11')).toEqual({ doc: payslips[2] });
+  });
+
+  it('accepts a number, as a number or as text', () => {
+    expect(resolveDocument(payslips, 2)).toEqual({ doc: payslips[1] });
+    expect(resolveDocument(payslips, '3')).toEqual({ doc: payslips[2] });
+  });
+
+  it('asks to be more precise when several documents match, and refuses an unknown one', () => {
+    const many = resolveDocument(payslips, 'bonnieres');
+    expect('error' in many && many.error).toContain('3 documents correspondent');
+    expect('error' in resolveDocument(payslips, '2023_01')).toBe(true);
+    expect('error' in resolveDocument(payslips, 9)).toBe(true);
   });
 });

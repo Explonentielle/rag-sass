@@ -63,6 +63,7 @@ function ThumbIcon({ className, down }: { className?: string; down?: boolean }) 
   );
 }
 import { resolveLoadingMessages } from '@/lib/loadingMessages';
+import { splitChatTables } from '@/lib/markdownBlocks';
 
 // How long each message stays on screen before rotating to the next
 // (docs/roadmap.md item 47) — short enough that even a fast answer shows
@@ -173,6 +174,52 @@ const MARKDOWN_COMPONENTS = {
     <code className="rounded bg-slate-200 px-1 py-0.5 font-mono text-xs">{children}</code>
   ),
 };
+
+// Dans une cellule de tableau : gras et liens, sans paragraphe autour.
+const CELL_COMPONENTS = { ...MARKDOWN_COMPONENTS, p: ({ children }: { children?: React.ReactNode }) => <>{children}</> };
+
+/**
+ * Réponse de l'assistant : Markdown, plus les tableaux (item 86) que le rendu
+ * Markdown seul affichait en une ligne de « | ».
+ */
+function AssistantMarkdown({ content }: { content: string }) {
+  return (
+    <>
+      {splitChatTables(content).map((segment, i) =>
+        segment.type === 'text' ? (
+          <ReactMarkdown key={i} components={MARKDOWN_COMPONENTS}>
+            {segment.text}
+          </ReactMarkdown>
+        ) : (
+          <div key={i} className="mb-2 overflow-x-auto last:mb-0">
+            <table className="min-w-full border-collapse text-xs">
+              <thead>
+                <tr>
+                  {segment.header.map((cell, c) => (
+                    <th key={c} className="border border-slate-300 bg-slate-200/70 px-2 py-1 text-left font-semibold">
+                      <ReactMarkdown components={CELL_COMPONENTS}>{cell}</ReactMarkdown>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {segment.rows.map((row, r) => (
+                  <tr key={r}>
+                    {row.map((cell, c) => (
+                      <td key={c} className="border border-slate-300 bg-white/60 px-2 py-1 align-top">
+                        <ReactMarkdown components={CELL_COMPONENTS}>{cell}</ReactMarkdown>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      )}
+    </>
+  );
+}
 
 interface Message {
   /** Id of a stored assistant answer — set once it's saved, needed to rate it (item 59). */
@@ -890,7 +937,7 @@ export default function ChatWidget({
             >
               {m.role === 'assistant' ? (
                 m.content ? (
-                  <ReactMarkdown components={MARKDOWN_COMPONENTS}>{m.content}</ReactMarkdown>
+                  <AssistantMarkdown content={m.content} />
                 ) : (
                   loading &&
                   i === messages.length - 1 && (

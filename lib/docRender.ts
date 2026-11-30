@@ -1,5 +1,16 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from 'pdf-lib';
-import { Document, HeadingLevel, Packer, Paragraph, TextRun as DocxTextRun } from 'docx';
+import {
+  Document,
+  HeadingLevel,
+  Packer,
+  Paragraph,
+  ShadingType,
+  Table,
+  TableCell,
+  TableRow,
+  TextRun as DocxTextRun,
+  WidthType,
+} from 'docx';
 import { parseMarkdown, type TextRun } from '@/lib/markdownBlocks';
 
 // Export des documents générés en PDF et en Word (docs/roadmap.md item 74).
@@ -121,8 +132,80 @@ export async function renderPdf(title: string, markdown: string, subtitle?: stri
   }
   y -= 14;
 
-  for (const block of parseMarkdown(markdown)) {
-    if (block.type === 'heading') {
+  // Tableau (item 86) : colonnes au prorata de leur contenu, texte renvoyé à
+  // la ligne dans la cellule, en-tête grisé répété en haut de chaque page.
+  const drawTable = (header: TextRun[][], rows: TextRun[][][]) => {
+    const size = 9.5;
+    const lineHeight = size * 1.35;
+    const pad = 4;
+    const cellText = (cell: TextRun[]) => clean(cell.map((r) => r.text).join(''));
+    const columns = header.length;
+    const natural = Array.from({ length: columns }, (_, c) =>
+      Math.max(
+        40,
+        ...[header, ...rows].map((row) => {
+          const isHeader = row === header;
+          return (isHeader ? bold : regular).widthOfTextAtSize(cellText(row[c] ?? []), size) + pad * 2;
+        })
+      )
+    );
+    const total = natural.reduce((a, b) => a + b, 0);
+    const widths = total <= maxWidth ? natural : natural.map((w) => (w / total) * maxWidth);
+
+    const wrap = (text: string, font: PDFFont, width: number): string[] => {
+      const available = width - pad * 2;
+      const lines: string[] = [];
+      let current = '';
+      for (const word of text.split(/\s+/).filter(Boolean)) {
+        const candidate = current ? `${current} ${word}` : word;
+        if (current && font.widthOfTextAtSize(candidate, size) > available) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = candidate;
+        }
+      }
+      return lines.length || current ? [...lines, current] : [''];
+    };
+
+    const drawRow = (row: TextRun[][], isHeader: boolean) => {
+      const font = isHeader ? bold : regular;
+      const cells = widths.map((w, c) => wrap(cellText(row[c] ?? []), font, w));
+      const height = Math.max(...cells.map((l) => l.length)) * lineHeight + pad * 2;
+      if (y - height < MARGIN) {
+        page = pdf.addPage([PAGE.width, PAGE.height]);
+        y = PAGE.height - MARGIN;
+        if (!isHeader) drawRow(header, true);
+      }
+      let x = MARGIN;
+      cells.forEach((lines, c) => {
+        page.drawRectangle({
+          x,
+          y: y - height,
+          width: widths[c],
+          height,
+          borderColor: MUTED,
+          borderWidth: 0.5,
+          ...(isHeader ? { color: rgb(0.93, 0.92, 0.9) } : {}),
+        });
+        lines.forEach((text, i) => {
+          page.drawText(text, { x: x + pad, y: y - pad - size - i * lineHeight + 1.5, size, font, color: INK });
+        });
+        x += widths[c];
+      });
+      y -= height;
+    };
+
+    ensureSpace(lineHeight * 3);
+    drawRow(header, true);
+    rows.forEach((row) => drawRow(row, false));
+    y -= 10;
+  };
+
+  for (const block of parseMarkdown(markdown, { tables: true })) {
+    if (block.type === 'table') {
+      drawTable(block.header, block.rows);
+    } else if (block.type === 'heading') {
       const size = block.level === 1 ? 16 : block.level === 2 ? 13.5 : 12;
       y -= 8;
       ensureSpace(size * 2);
@@ -169,12 +252,37 @@ function docxRuns(runs: TextRun[]): DocxTextRun[] {
   return runs.map((r) => new DocxTextRun({ text: r.text, bold: r.bold }));
 }
 
+function docxTable(header: TextRun[][], rows: TextRun[][][]): Table {
+  const row = (cells: TextRun[][], isHeader: boolean) =>
+    new TableRow({
+      tableHeader: isHeader,
+      children: cells.map(
+        (cell) =>
+          new TableCell({
+            children: [
+              new Paragraph({
+                children: cell.map((r) => new DocxTextRun({ text: r.text, bold: r.bold || isHeader, size: 19 })),
+              }),
+            ],
+            ...(isHeader ? { shading: { type: ShadingType.CLEAR, color: 'auto', fill: 'EDEBE6' } } : {}),
+            margins: { top: 60, bottom: 60, left: 100, right: 100 },
+          })
+      ),
+    });
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    rows: [row(header, true), ...rows.map((r) => row(r, false))],
+  });
+}
+
 export async function renderDocx(title: string, markdown: string, subtitle?: string): Promise<Buffer> {
-  const children: Paragraph[] = [new Paragraph({ text: title, heading: HeadingLevel.TITLE })];
+  const children: (Paragraph | Table)[] = [new Paragraph({ text: title, heading: HeadingLevel.TITLE })];
   if (subtitle) children.push(new Paragraph({ children: [new DocxTextRun({ text: subtitle, italics: true, color: '736E66' })] }));
 
-  for (const block of parseMarkdown(markdown)) {
-    if (block.type === 'heading') {
+  for (const block of parseMarkdown(markdown, { tables: true })) {
+    if (block.type === 'table') {
+      children.push(docxTable(block.header, block.rows), new Paragraph({ text: '' }));
+    } else if (block.type === 'heading') {
       const heading =
         block.level === 1 ? HeadingLevel.HEADING_1 : block.level === 2 ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_3;
       children.push(new Paragraph({ heading, children: docxRuns(block.runs) }));

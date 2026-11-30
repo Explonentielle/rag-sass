@@ -1,4 +1,4 @@
-import { parseMarkdown, type TextRun } from '@/lib/markdownBlocks';
+import { parseMarkdown, tableToLines, type TextRun } from '@/lib/markdownBlocks';
 
 // Conversion d'un document généré (Markdown simple) en blocs Notion
 // (docs/roadmap.md item 83). Pure, sûre côté navigateur.
@@ -35,6 +35,7 @@ export function markdownToNotionBlocks(markdown: string): NotionBlock[] {
     if (b.type === 'rule') blocks.push({ object: 'block', type: 'divider', divider: {} });
     else if (b.type === 'heading') blocks.push(block(`heading_${b.level}`, b.runs));
     else if (b.type === 'bullet') blocks.push(block(b.ordered ? 'numbered_list_item' : 'bulleted_list_item', b.runs));
+    else if (b.type === 'table') tableToLines(b).forEach((line) => blocks.push(block('paragraph', [{ text: line, bold: false }])));
     else if (b.runs.some((r) => r.text.trim())) blocks.push(block('paragraph', b.runs));
   }
   return blocks;
