@@ -505,3 +505,34 @@ l'application : seules celles-ci apparaissent à l'import.
 Vercel, redéployer. Chaque fournisseur devient un sous-traitant pour les
 organisations qui le connectent : à ajouter au registre RGPD et à la
 politique de confidentialité avant d'ouvrir à des clients.
+
+## 12. Google : connexion avec un compte Google (bouton « Continuer avec Google »)
+
+Distinct du connecteur Google Drive du §8 : ici Google sert seulement à se
+connecter. Utiliser un **projet Google Cloud séparé** de celui du §8 : ce
+projet-là demande des droits sensibles (`calendar.events`) qui bloquent la
+publication tant que Google ne l'a pas vérifié, et en mode Test seuls les
+utilisateurs de test listés peuvent se connecter. Un projet qui ne demande
+que `openid`, `email` et `profile` se publie sans vérification.
+
+1. Google Cloud → nouveau projet → « Écran de consentement OAuth » :
+   externe, nom `Corpus.ai`, champs `openid`, `email`, `profile`
+   uniquement, puis « Publier l'application ».
+2. « Identifiants » → « Créer des identifiants » → « ID client OAuth »,
+   type « Application Web » :
+   - Origines JavaScript autorisées : `https://<adresse de l'app>` (et
+     `http://localhost:3000` pour le développement) ;
+   - URI de redirection autorisés :
+     `https://<ref du projet>.supabase.co/auth/v1/callback` (c'est Supabase
+     qui reçoit le retour de Google, pas l'app).
+3. Supabase → Authentication → Providers → Google : activer, coller l'ID
+   client et le code secret (ils restent dans Supabase, aucune variable à
+   ajouter sur Vercel).
+4. Supabase → Authentication → URL Configuration : « Site URL » =
+   `https://<adresse de l'app>`, et `https://<adresse de l'app>/auth/callback`
+   dans « Redirect URLs » (plus la version localhost si besoin).
+
+Un compte Google dont l'email vérifié existe déjà est rattaché au compte
+existant ; sinon un nouveau compte est créé et arrive sur la création
+d'organisation. Tant que le fournisseur n'est pas activé dans Supabase, le
+bouton affiche simplement une erreur.

@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 import { Card, Input, Label } from '@/components/ui/Card';
 import { Logo } from '@/components/ui/Logo';
+import GoogleSignInButton from '@/components/GoogleSignInButton';
 import { describeAuthError, describeDbError } from '@/lib/userErrors';
 
 export default function SignupPage() {
@@ -90,6 +91,16 @@ export default function SignupPage() {
         <Card className="p-8">
           <h1 className="text-lg font-semibold text-slate-900">Créer un compte</h1>
           <p className="mt-1 text-sm text-slate-500">Démarrez votre pilote gratuit.</p>
+
+          {/* No org name asked here: a new Google account lands on CreateOrgForm from the dashboard. */}
+          <div className="mt-6">
+            <GoogleSignInButton onError={setError} />
+          </div>
+          <div className="mt-6 flex items-center gap-3 text-xs text-slate-400">
+            <span className="h-px flex-1 bg-slate-200" />
+            ou
+            <span className="h-px flex-1 bg-slate-200" />
+          </div>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="space-y-1.5">

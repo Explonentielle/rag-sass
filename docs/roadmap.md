@@ -88,6 +88,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 85 | Chat | Outils de l’assistant activables un par un dans Capacités : champs relevés, calculs par groupe, dates et jours ouvrés, comparaison de documents, tableaux enregistrés, actions créées en lot | Moyen | ✅ Fait (2026-11-30), migration 0044 à appliquer |
 | 86 | Chat | Données lues gardées d’un tour à l’autre : résultats des outils enregistrés avec la réponse et rendus au modèle, lecture à trois états, total toujours détaillé, « Détail des lectures et calculs » sous la réponse | Moyen | ✅ Fait (2026-11-30), migration 0045 à appliquer |
 | 87 | Chat | Fiabilité de l’assistant à outils : type de demande classé à part et outil obligatoire au premier tour, totaux calculés par le code dès la lecture, bouton « Enregistrer ce tableau », documents non lus nommés | Moyen | ✅ Fait (2026-11-30) |
+| 88 | Auth | Connexion avec un compte Google (bouton « Continuer avec Google » sur la connexion et l’inscription) | Faible | ✅ Fait côté code (2026-12-01), fournisseur à activer dans Supabase |
 
 ---
 
@@ -4437,3 +4438,34 @@ relais :
 
 **Suite possible** : un modèle plus fort réservé aux questions avec outils
 (variable d'environnement), si les erreurs persistent.
+
+---
+
+### 88. Connexion avec un compte Google : ✅ Fait côté code (2026-12-01), fournisseur à activer
+
+**Besoin** : s'inscrire et se connecter en un clic, sans créer de mot de
+passe ; la plupart des cibles (indépendants, PME) ont Gmail ou Google
+Workspace. GitHub écarté (public de développeurs, pas la cible) ; Microsoft
+envisageable plus tard pour les PME sous Microsoft 365, même mécanique.
+
+**Fait** : `components/GoogleSignInButton.tsx` (`signInWithOAuth`, retour
+sur `/auth/callback`) sur `/login` et `/signup`. La route
+`app/auth/callback/route.ts` existait déjà (échange du code contre une
+session) ; elle renvoie désormais vers `/login?error=callback` avec un
+message si Google renvoie une erreur ou si l'échange échoue, au lieu d'un
+dashboard qui rebondissait sans explication. Un nouveau compte Google n'a
+pas d'organisation : il arrive sur le formulaire de création
+d'organisation déjà en place (le nom d'entreprise de `/signup` n'est pas
+demandé avant le départ chez Google).
+
+**À faire côté fournisseurs** : `docs/deployment.md` §12 (projet Google
+Cloud séparé de celui du connecteur Drive, puis activation dans Supabase).
+
+**Pas testé en conditions réelles** : `tsc --noEmit` et `npm test`
+passent, mais aucun aller-retour réel avec Google (fournisseur pas encore
+activé).
+
+**Plus tard (noté par l'utilisateur le 2026-12-01)** : retravailler l'UX
+multi-comptes, par exemple voir clairement avec quel compte on est
+connecté quand on en utilise plusieurs dans une même organisation (une
+action créée avec le compte de test envoyait son rappel à ce compte).

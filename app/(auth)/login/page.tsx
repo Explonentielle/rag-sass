@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input, Label } from '@/components/ui/Card';
 import { Logo } from '@/components/ui/Logo';
+import GoogleSignInButton from '@/components/GoogleSignInButton';
 import { describeAuthError } from '@/lib/userErrors';
 
 export default function LoginPage() {
@@ -16,6 +17,13 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // Set by app/auth/callback when the Google return or the email link fails. Read here, not via useSearchParams (needs a Suspense boundary).
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('error') === 'callback') {
+      setError("La connexion n'a pas abouti. Réessayez.");
+    }
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -47,6 +55,15 @@ export default function LoginPage() {
         <Card className="p-8">
           <h1 className="text-lg font-semibold text-slate-900">Connexion</h1>
           <p className="mt-1 text-sm text-slate-500">Accédez à votre espace Corpus.ai.</p>
+
+          <div className="mt-6">
+            <GoogleSignInButton onError={setError} />
+          </div>
+          <div className="mt-6 flex items-center gap-3 text-xs text-slate-400">
+            <span className="h-px flex-1 bg-slate-200" />
+            ou
+            <span className="h-px flex-1 bg-slate-200" />
+          </div>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="space-y-1.5">
