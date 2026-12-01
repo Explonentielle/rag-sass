@@ -2,11 +2,16 @@
 import { existsSync, readFileSync } from 'node:fs';
 
 // Même chargement que eval/rag-eval.mts, sans écraser une variable déjà définie.
+// `.env.local` en plus : c'est le seul fichier présent dans certaines copies du projet.
 function loadEnv(): void {
-  if (!existsSync('.env')) return;
-  for (const line of readFileSync('.env', 'utf-8').split(/\r?\n/)) {
-    const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
-    if (match && process.env[match[1]] === undefined) process.env[match[1]] = match[2];
+  for (const file of ['.env', '.env.local']) {
+    if (!existsSync(file)) continue;
+    for (const line of readFileSync(file, 'utf-8').split(/\r?\n/)) {
+      const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
+      if (match && process.env[match[1]] === undefined) {
+        process.env[match[1]] = match[2].trim().replace(/^(['"])(.*)\1$/, '$2');
+      }
+    }
   }
 }
 
