@@ -11,9 +11,10 @@ import { logError } from '@/lib/logger';
 // through the app.
 export async function GET(
   _request: Request,
-  { params }: { params: { id: string; fileId: string } }
+  { params: paramsPromise }: { params: Promise<{ id: string; fileId: string }> }
 ) {
-  const supabase = createClient();
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

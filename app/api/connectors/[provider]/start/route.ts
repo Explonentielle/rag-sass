@@ -11,7 +11,8 @@ export const dynamic = 'force-dynamic';
 // redirige vers l'écran de consentement du fournisseur, qui renverra sur
 // /api/connectors/[provider]/callback. `?permissions=files_read,calendar_read`
 // donne les droits choisis par l'administrateur (docs/roadmap.md item 83).
-export async function GET(request: Request, { params }: { params: { provider: string } }) {
+export async function GET(request: Request, { params: paramsPromise }: { params: Promise<{ provider: string }> }) {
+  const params = await paramsPromise;
   const origin = appOrigin(request);
   const provider = params.provider;
   const back = (status: string) =>
@@ -19,7 +20,7 @@ export async function GET(request: Request, { params }: { params: { provider: st
 
   if (!isConnectionProvider(provider)) return back('erreur');
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

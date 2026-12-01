@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 // Pages et bases Notion où enregistrer un document généré (docs/roadmap.md item 83).
 export async function GET(request: Request) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

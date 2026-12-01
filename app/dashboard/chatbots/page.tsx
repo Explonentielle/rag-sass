@@ -29,13 +29,14 @@ const FILTERS: { value: CorpusKind | null; label: string }[] = [
   { value: 'analyse', label: KIND_LABELS.analyse },
 ];
 
-export default async function CorpusListPage({ searchParams }: { searchParams: { type?: string } }) {
+export default async function CorpusListPage({ searchParams: searchParamsPromise }: { searchParams: Promise<{ type?: string }> }) {
+  const searchParams = await searchParamsPromise;
   const org = await getCurrentOrg();
   if (!org) notFound();
 
   const filter = isCorpusKind(searchParams.type) ? searchParams.type : null;
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const [chatbotsResult, customTemplatesResult] = await Promise.all([
     supabase
       .from('chatbots')

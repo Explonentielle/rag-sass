@@ -5,7 +5,7 @@ import { reportDbError } from '@/lib/reportError';
 import type { OrgRole } from '@/types/database';
 
 async function getMembership(
-  supabase: ReturnType<typeof createClient>,
+  supabase: Awaited<ReturnType<typeof createClient>>,
   orgId: string,
   userId: string
 ) {
@@ -18,7 +18,7 @@ async function getMembership(
   return data?.role as OrgRole | undefined;
 }
 
-async function countOwners(supabase: ReturnType<typeof createClient>, orgId: string) {
+async function countOwners(supabase: Awaited<ReturnType<typeof createClient>>, orgId: string) {
   const { count } = await supabase
     .from('users_organizations')
     .select('user_id', { count: 'exact', head: true })
@@ -33,9 +33,10 @@ async function countOwners(supabase: ReturnType<typeof createClient>, orgId: str
  * keeps at least one owner. */
 export async function PATCH(
   request: Request,
-  { params }: { params: { id: string; userId: string } }
+  { params: paramsPromise }: { params: Promise<{ id: string; userId: string }> }
 ) {
-  const supabase = createClient();
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -104,9 +105,10 @@ export async function PATCH(
  * at least one owner. */
 export async function DELETE(
   _request: Request,
-  { params }: { params: { id: string; userId: string } }
+  { params: paramsPromise }: { params: Promise<{ id: string; userId: string }> }
 ) {
-  const supabase = createClient();
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

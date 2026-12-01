@@ -49,11 +49,12 @@ function PlanAction({
   return <SubscribeButton organizationId={organizationId} plan={plan} label={`Souscrire · ${PLAN_PRICE_LABELS[plan]}`} />;
 }
 
-export default async function PlanPage({ searchParams }: { searchParams: { checkout?: string } }) {
+export default async function PlanPage({ searchParams: searchParamsPromise }: { searchParams: Promise<{ checkout?: string }> }) {
+  const searchParams = await searchParamsPromise;
   const org = await getCurrentOrg();
   if (!org) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: billingData, error: billingError } = await supabase
     .from('organizations')
     .select('stripe_subscription_id')

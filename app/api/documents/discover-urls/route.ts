@@ -12,7 +12,7 @@ import { logWarn, logError } from '@/lib/logger';
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

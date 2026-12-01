@@ -9,7 +9,7 @@ import { logWarn } from '@/lib/logger';
 const RECENT_CORPUS_COUNT = 5;
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -48,7 +48,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       orgs={orgs}
       currentOrgId={org.id}
       userEmail={user?.email}
-      initialCollapsed={cookies().get(SIDEBAR_COLLAPSED_COOKIE)?.value === '1'}
+      initialCollapsed={(await cookies()).get(SIDEBAR_COLLAPSED_COOKIE)?.value === '1'}
       overdueTasks={overdueTasks}
       recentCorpus={corpusResult.data ?? []}
     >

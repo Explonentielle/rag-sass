@@ -4,7 +4,7 @@ import { getStripeClient, createBillingPortalSession } from '@/lib/stripe';
 import { logError } from '@/lib/logger';
 
 export async function POST(request: Request) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

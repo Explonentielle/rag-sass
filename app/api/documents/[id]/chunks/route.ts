@@ -6,8 +6,9 @@ import { reportError } from '@/lib/reportError';
 // Lets someone inspect what ingestion actually indexed for a document
 // (docs/roadmap.md item 45) — especially useful with AI-assisted indexing
 // (item 18), whose output isn't deterministic and is worth double-checking.
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
-  const supabase = createClient();
+export async function GET(_request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

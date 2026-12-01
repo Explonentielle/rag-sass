@@ -23,13 +23,12 @@ function readAccentColor(color: string | undefined): string | undefined {
 //   iframe itself in response — the "one script tag" integration path.
 // ?color=#rrggbb (either mode): pseudo white-label — see public/widget.js's
 // data-primary-color and readAccentColor() above.
-export default async function EmbedPage({
-  params,
-  searchParams,
-}: {
-  params: { chatbotId: string };
-  searchParams: { widget?: string; color?: string };
+export default async function EmbedPage({ params: paramsPromise, searchParams: searchParamsPromise }: {
+  params: Promise<{ chatbotId: string }>;
+  searchParams: Promise<{ widget?: string; color?: string }>;
 }) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   const accentColor = readAccentColor(searchParams.color);
 
   // No session on this route (anonymous iframe) — admin client, same as

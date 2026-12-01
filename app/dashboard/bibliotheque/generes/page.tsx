@@ -18,7 +18,7 @@ export default async function GeneratedDocumentsPage() {
   const org = await getCurrentOrg();
   if (!org) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const [docsResult, corporaResult] = await Promise.all([
     supabase
       .from('generated_documents')

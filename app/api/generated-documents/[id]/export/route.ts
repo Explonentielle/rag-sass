@@ -3,8 +3,9 @@ import { renderGeneratedDocument } from '@/lib/generatedDocuments';
 import { reportError } from '@/lib/reportError';
 
 // Téléchargement d'un document généré en PDF ou en Word.
-export async function GET(request: Request, { params }: { params: { id: string } }) {
-  const supabase = createClient();
+export async function GET(request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -11,8 +11,9 @@ export const dynamic = 'force-dynamic';
 
 // Parcourt les fichiers (OneDrive, Dropbox) ou les pages (Notion) d'un compte
 // connecté, pour choisir quoi importer dans un corpus.
-export async function GET(request: Request, { params }: { params: { provider: string } }) {
-  const supabase = createClient();
+export async function GET(request: Request, { params: paramsPromise }: { params: Promise<{ provider: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

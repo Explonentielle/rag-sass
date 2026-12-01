@@ -11,7 +11,7 @@ import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
 // Transforme un texte écrit ou dicté en tâches à relire avant
 // enregistrement. N'écrit rien en base.
 export async function POST(request: Request) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

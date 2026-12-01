@@ -32,7 +32,7 @@ export default async function SettingsPage() {
   const org = await getCurrentOrg();
   if (!org) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const [
     {
       data: { user },

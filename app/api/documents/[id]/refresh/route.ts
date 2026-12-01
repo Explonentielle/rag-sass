@@ -7,8 +7,9 @@ import { logError } from '@/lib/logger';
 // as the daily cron, on demand, for a client who just updated their site.
 export const maxDuration = 300;
 
-export async function POST(_request: Request, { params }: { params: { id: string } }) {
-  const supabase = createClient();
+export async function POST(_request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

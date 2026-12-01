@@ -12,7 +12,7 @@ import { TabSection, type TabProps } from './shared';
 // emails, son apparence et l'attente de réponse ; un chatbot de site les a
 // dans Leads (emails) et Widget (apparence, attente), là où ils servent.
 export default async function BehaviorTab({ chatbot }: TabProps) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from('custom_templates')
     .select('id, label, template')

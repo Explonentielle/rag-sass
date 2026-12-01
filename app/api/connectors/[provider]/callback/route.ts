@@ -27,7 +27,8 @@ function sameToken(a: string, b: string): boolean {
 
 // Retour de l'écran de consentement : vérifie la demande, échange le code
 // contre les jetons et enregistre le jeton chiffré.
-export async function GET(request: Request, { params }: { params: { provider: string } }) {
+export async function GET(request: Request, { params: paramsPromise }: { params: Promise<{ provider: string }> }) {
+  const params = await paramsPromise;
   const origin = appOrigin(request);
   const provider = params.provider;
   const url = new URL(request.url);
@@ -43,7 +44,7 @@ export async function GET(request: Request, { params }: { params: { provider: st
   // L'utilisateur a refusé sur l'écran du fournisseur.
   if (url.searchParams.get('error')) return done('annule');
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -52,7 +53,7 @@ export async function GET(request: Request, { params }: { params: { provider: st
   const config = getProviderConfig(provider);
   if (!config) return done('indisponible');
 
-  const stored = cookies().get(oauthStateCookie(provider))?.value ?? '';
+  const stored = (await cookies()).get(oauthStateCookie(provider))?.value ?? '';
   const [nonce, organizationId, requestedList] = stored.split('.');
   const requested = normalizePermissions(provider, (requestedList ?? '').split(','));
   const state = url.searchParams.get('state') ?? '';

@@ -10,7 +10,7 @@ import { TabSection, type TabProps } from './shared';
 // de documents, lib/documentFormatFields.ts), puis les consignes du chat de
 // questions sur l'ensemble des documents.
 export default async function FieldsTab({ chatbot }: TabProps) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from('custom_templates')
     .select('id, label, template')

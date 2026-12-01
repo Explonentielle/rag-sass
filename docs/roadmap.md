@@ -91,7 +91,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 88 | Auth | Connexion avec un compte Google (bouton « Continuer avec Google » sur la connexion et l’inscription) | Faible | ✅ Fait et testé en prod (2026-12-01) |
 | 89 | Sécurité | Défense contre l'injection indirecte : extraits délimités et déclarés comme données, coordonnées transmises par les outils vérifiées contre les messages de l'interlocuteur | Moyen | ✅ Fait et testé contre le vrai modèle (2026-12-01) : promptfoo 33/33, contre 27/33 avant l'item 89 |
 | 90 | Technique | SDK `openai` 4.x vers la version courante (7.x), puis API Chat Completions vers API Responses | Moyen | ✅ Fait (2026-12-01) : SDK 7.66, tous les appels sur `/v1/responses`, Node 24 imposé ; raisonnement avec outils accepté, laissé à `none` en attendant une mesure |
-| 91 | Technique | Next.js 14.2 (branche plus maintenue, failles corrigées seulement en 15.5.x et 16.x) vers Next.js 16 | Moyen-élevé | 📝 À faire, après l'item 90 et avant Langfuse |
+| 91 | Technique | Next.js 14.2 (branche plus maintenue, failles corrigées seulement en 15.5.x et 16.x) vers Next.js 16 | Moyen-élevé | ✅ Fait (2026-12-01) : Next 16.4.6, React 19, `proxy.ts`, build Turbopack ; pages connectées à tester en prod |
 
 ---
 
@@ -4613,7 +4613,7 @@ au SDK ; la faire avant la migration obligerait à la refaire.
 
 ---
 
-### 91. Next.js 14 vers Next.js 16 : 📝 À faire (noté le 2026-12-01)
+### 91. Next.js 14 vers Next.js 16 : ✅ Fait (2026-12-01)
 
 **Constat** : le projet est en `next` 14.2.35, dernière version de la
 branche 14, qui n'est plus maintenue. Le projet a démarré en août 2026
@@ -4644,6 +4644,50 @@ corrigés uniquement en 15.5.x ou 16.x (correctif proposé : 16.4.6).
 passation ci-dessous), pour n'instrumenter qu'une fois, sur une base à
 jour.
 
+**Fait le 2026-12-01** : `next` 16.4.6 (épinglé), React 19.3. Guides
+officiels lus dans `node_modules/next/dist/docs/` (versions 15 et 16).
+- Le codemod officiel (`npx @next/codemod`) a été refusé par la
+  protection de l'agent : on n'exécute pas un paquet téléchargé à la
+  volée. Les transformations ont été faites à la main, avec deux scripts,
+  en suivant le guide.
+- API de requête asynchrones :
+  - `params` et `searchParams` de 38 fichiers (routes API et pages)
+    deviennent des `Promise`, attendues en tête de fonction ;
+  - `createClient()` de `lib/supabase/server.ts` devient asynchrone, ce
+    qui donne 81 appels `await createClient()` dans 66 fichiers ;
+  - `cookies()` et `headers()` sont attendus dans `lib/org.ts`, le
+    layout du dashboard, la page d'aide et le retour OAuth des
+    connecteurs ;
+  - deux onglets de la page corpus (`ChatTab`, `WidgetTab`) deviennent
+    des composants serveur asynchrones.
+- `middleware.ts` renommé `proxy.ts` (fonction `proxy`, runtime Node.js).
+  Rien n'y dépendait du runtime Edge : `fetch` vers Supabase et
+  `NextResponse` seulement.
+- `next.config.js` : `serverExternalPackages` (nom stable). Le
+  contournement webpack pour OneDrive est retiré : le projet n'est plus
+  dans OneDrive, et une configuration webpack ferait échouer le build
+  Turbopack.
+- React 19 : seul `useOnClickOutside` a demandé un ajustement (un
+  `useRef(null)` est maintenant typé `RefObject<T | null>`).
+- Le script `lint` est retiré : `next lint` n'existe plus, et ESLint n'a
+  jamais été installé. En ajouter un serait une nouvelle dépendance, à
+  valider.
+- `tsconfig.json` est réécrit par Next (`jsx: react-jsx`, obligatoire).
+- Vérifié :
+  - typecheck, et les 438 tests ;
+  - `next build` (Turbopack, 37 pages) ;
+  - `next start` en local : pages publiques en 200 ; `/dashboard` sans
+    session redirigé vers `/login` ; widget public `/embed/<id>` en 200 à
+    travers le proxy, widget inconnu en 404 ; API protégées en 401 sans
+    session.
+- **Non vérifié** :
+  - les pages connectées (connexion nécessaire), à tester en prod ;
+  - le chat en streaming de bout en bout (Elasticsearch local arrêté),
+    même si `streamAnswer` a été vérifié en direct à l'item 90.
+- `npm audit --omit=dev` : plus aucun avis sur `next`. Il reste 10 avis,
+  hors Next : `@supabase/auth-js`, `@xmldom/xmldom`, `cross-spawn`,
+  `source-map-js`, `undici`, `zod`. Ils ne sont pas encore triés.
+
 ---
 
 ### Passation du 2026-12-01 : plan « production mesurable », où on en est
@@ -4660,7 +4704,7 @@ pratiques actuelles, sans rien de daté.
 |---|---|---|
 | 1 | Défense contre l'injection (item 89) + tests promptfoo contre le vrai modèle | ✅ Fait (2026-12-01) : 33/33 contre 27/33 avant, voir « Résultats promptfoo » à l'item 89 |
 | 1 bis | Item 90 : SDK `openai` 4.x vers 7.x, puis API Responses | ✅ Fait (2026-12-01) |
-| 1 ter | Item 91 : Next.js 14 vers Next.js 16 (branche 14 plus maintenue, failles) | À faire, après l'item 90 et avant l'étape 2 |
+| 1 ter | Item 91 : Next.js 14 vers Next.js 16 (branche 14 plus maintenue, failles) | ✅ Fait (2026-12-01) |
 | 2 | Cache de prompt OpenAI (partie fixe du prompt système en premier, extraits ensuite) + Langfuse Cloud région UE, traces sans contenu en prod (tokens, coût, latence, nombre d'extraits) | À faire |
 | 3 | `rag-eval` en CI quotidienne (GitHub Actions avec Elasticsearch dans le job), alerte sous un seuil, sans bloquer le déploiement (pas de PR, `main` = prod) ; ajouter les métriques au format Ragas via promptfoo et les tests d'injection | À faire |
 | 4 | Serveur MCP en lecture seule : `search_corpus`, `get_document`, `list_documents` ; clé d'API par organisation (hachée, révocable, créée dans Paramètres), filtre organisation imposé côté serveur, crédits consommés, règle de l'item 89 appliquée aux résultats. OAuth seulement plus tard (exigé par ChatGPT et claude.ai web, pas par Claude Desktop, Claude Code, Cursor, n8n) | À faire |

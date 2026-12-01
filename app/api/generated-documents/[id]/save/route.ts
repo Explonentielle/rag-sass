@@ -15,8 +15,9 @@ const MAX_EXPORTS_KEPT = 20;
 // Enregistre un document généré chez un fournisseur connecté (docs/roadmap.md
 // item 83) : fichier PDF ou Word dans Drive, OneDrive ou Dropbox, ou page
 // Notion. Garde la trace des enregistrements sur le document.
-export async function POST(request: Request, { params }: { params: { id: string } }) {
-  const supabase = createClient();
+export async function POST(request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

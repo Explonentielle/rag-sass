@@ -6,8 +6,9 @@ import { logQueryError } from '@/lib/supabaseResult';
 import { getLogoPublicUrl } from '@/lib/chatbotLogo';
 import { toWidgetAppearance } from '@/lib/widgetAppearance';
 
-export default async function ChatPage({ params }: { params: { id: string } }) {
-  const supabase = createClient();
+export default async function ChatPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
 
   const { data: chatbotData, error: chatbotError } = await supabase
     .from('chatbots')

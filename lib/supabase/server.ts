@@ -7,8 +7,9 @@ import type { Database } from '@/types/database';
  * Respects RLS as the calling user; use this for all normal reads/writes
  * from Route Handlers and Server Components.
  */
-export function createClient() {
-  const cookieStore = cookies();
+export async function createClient() {
+  // Next 15+ : cookies() est asynchrone (docs/roadmap.md item 91).
+  const cookieStore = await cookies();
 
   return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -25,7 +26,7 @@ export function createClient() {
             );
           } catch {
             // Called from a Server Component with no response to write to;
-            // safe to ignore as long as middleware also refreshes the session.
+            // safe to ignore as long as proxy.ts also refreshes the session.
           }
         },
       },

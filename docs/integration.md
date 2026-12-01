@@ -128,7 +128,7 @@ function isValid(secret, timestamp, rawBody, header) {
   chatbot a une colonne `allowed_origins` (liste, vide par défaut = pas de
   restriction) réglable dans `/dashboard/chatbots/[id]` →
   `EmbedSettingsForm`. Appliquée en deux couches : header CSP
-  `frame-ancestors` posé par `middleware.ts` sur `/embed/[chatbotId]`
+  `frame-ancestors` posé par `proxy.ts` (ex-`middleware.ts`) sur `/embed/[chatbotId]`
   (bloque le chargement de l'iframe elle-même, couvre aussi bien le mode
   `widget.js` que l'iframe brute puisque les deux passent par cette même
   route), et vérification `Origin`/`Referer` côté `/api/public-chat` pour

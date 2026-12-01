@@ -30,8 +30,9 @@ interface ImportResult {
 // (Google Drive, OneDrive, Dropbox, Notion). Chaque élément est copié puis
 // indexé comme un document ajouté à la main, en gardant son identifiant
 // d'origine pour être mis à jour chaque jour quand il change.
-export async function POST(request: Request, { params }: { params: { id: string } }) {
-  const supabase = createClient();
+export async function POST(request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

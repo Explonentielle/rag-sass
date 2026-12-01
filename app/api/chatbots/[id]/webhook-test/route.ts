@@ -5,8 +5,9 @@ import { deliverWebhook, resolveWebhookTarget } from '@/lib/leadWebhook';
 // Sends a `test.ping` event to the chatbot's configured webhook
 // (docs/roadmap.md item 62) so the owner can wire up Zapier/Make and check
 // the signature without waiting for a real lead.
-export async function POST(_request: Request, { params }: { params: { id: string } }) {
-  const supabase = createClient();
+export async function POST(_request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

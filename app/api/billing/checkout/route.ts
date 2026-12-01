@@ -10,7 +10,7 @@ const PRICE_ENV_BY_PLAN: Record<'solo' | 'pro' | 'pme', string | undefined> = {
 };
 
 export async function POST(request: Request) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

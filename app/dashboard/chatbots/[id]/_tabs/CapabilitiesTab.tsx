@@ -20,7 +20,7 @@ const STATUS: Record<CapabilityStatus, { label: string; className: string }> = {
 };
 
 export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

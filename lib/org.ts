@@ -14,7 +14,7 @@ export interface CurrentOrg {
 
 /** All organizations the current user belongs to, in the order they joined. */
 export async function getUserOrgs(): Promise<CurrentOrg[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const {
     data: { user },
@@ -61,6 +61,6 @@ export async function getCurrentOrg(): Promise<CurrentOrg | null> {
   const orgs = await getUserOrgs();
   if (orgs.length === 0) return null;
 
-  const activeId = cookies().get(ACTIVE_ORG_COOKIE)?.value;
+  const activeId = (await cookies()).get(ACTIVE_ORG_COOKIE)?.value;
   return orgs.find((o) => o.id === activeId) ?? orgs[0];
 }

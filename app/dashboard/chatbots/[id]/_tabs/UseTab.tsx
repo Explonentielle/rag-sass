@@ -14,8 +14,8 @@ import { corpusKind } from '@/lib/corpusModels';
 import { TabSection, type TabProps } from './shared';
 
 /** Chat de test (site) ou de travail (équipe), dans la page. */
-export function ChatTab({ chatbot }: TabProps) {
-  const supabase = createClient();
+export async function ChatTab({ chatbot }: TabProps) {
+  const supabase = await createClient();
   const isSite = corpusKind(chatbot.use_case) === 'site';
 
   return (
@@ -49,7 +49,7 @@ export function ChatTab({ chatbot }: TabProps) {
 
 /** Analyseur de documents : pièces, champs extraits et questions sur l'ensemble. */
 export async function AnalysisTab({ chatbot }: TabProps) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from('documents')
     .select('id, filename, status, error_message, chunk_count, extracted_fields, uploaded_at')

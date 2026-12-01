@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from 'next/server';
  * Checks whether /embed/[chatbotId] may load at all (`is_public`), and
  * what parent sites are allowed to iframe it (`allowed_origins`). A direct
  * REST fetch with the service-role key, not the full supabase-js client —
- * this runs on the Edge runtime, and it's one cheap lookup, no need for the
+ * it's one cheap lookup on every embed request, no need for the
  * client's extra surface. RLS would block this entirely for an anonymous
  * caller anyway (no session here), same reason /api/public-chat uses the
  * admin client.
@@ -31,8 +31,10 @@ async function checkEmbedAccess(
 }
 
 // Refreshes the Supabase auth session on every request and redirects
-// unauthenticated users away from the dashboard.
-export async function middleware(request: NextRequest) {
+// unauthenticated users away from the dashboard. Ancien middleware.ts : Next 16
+// renomme la convention en « proxy », qui tourne sur le runtime Node.js
+// (docs/roadmap.md item 91). Rien ici ne dépendait du runtime Edge.
+export async function proxy(request: NextRequest) {
   // /embed/[chatbotId]: gate on is_public, and set the CSP frame-ancestors
   // header that's the actual browser-enforced restriction on which sites
   // may iframe this page (see the long comment in

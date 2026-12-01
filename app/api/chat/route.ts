@@ -59,7 +59,7 @@ function sseEvent(event: string, data: unknown) {
 // caller (for the conversation switcher). With one: replays its messages,
 // after verifying it actually belongs to the caller.
 export async function GET(request: Request) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -97,7 +97,7 @@ export async function GET(request: Request) {
 
 // Deletes one conversation (e.g. from a "supprimer" action in the switcher).
 export async function DELETE(request: Request) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -133,7 +133,7 @@ export async function DELETE(request: Request) {
 // caller's RLS client; the write itself goes through the admin client because
 // `messages` has no update policy (members must not be able to edit content).
 export async function PATCH(request: Request) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -168,7 +168,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

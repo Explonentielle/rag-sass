@@ -9,11 +9,12 @@ import type { SaveDestination } from '@/components/GeneratedDocSaveCard';
 import { listConnections } from '@/lib/connections';
 import { CONNECTORS_ALLOWED_PLANS } from '@/lib/plans';
 
-export default async function GeneratedDocumentPage({ params }: { params: { id: string } }) {
+export default async function GeneratedDocumentPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const org = await getCurrentOrg();
   if (!org) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: doc } = await supabase
     .from('generated_documents')
     .select('id, title, content, created_at, memory_document_id, chatbot_id, exports')

@@ -11,8 +11,9 @@ import { logInfo } from '@/lib/logger';
 // Déconnecte un compte : révoque l'autorisation chez le fournisseur puis
 // supprime le jeton. Les documents déjà importés restent dans leurs corpus,
 // mais ne sont plus mis à jour ; un agenda déconnecté n'est plus consulté.
-export async function DELETE(_request: Request, { params }: { params: { provider: string } }) {
-  const supabase = createClient();
+export async function DELETE(_request: Request, { params: paramsPromise }: { params: Promise<{ provider: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -41,8 +42,9 @@ export async function DELETE(_request: Request, { params }: { params: { provider
 // Retire des droits à un compte connecté, sans repasser par le fournisseur
 // (docs/roadmap.md item 83). Ajouter un droit passe par une nouvelle
 // autorisation : /api/connectors/[provider]/start.
-export async function PATCH(request: Request, { params }: { params: { provider: string } }) {
-  const supabase = createClient();
+export async function PATCH(request: Request, { params: paramsPromise }: { params: Promise<{ provider: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

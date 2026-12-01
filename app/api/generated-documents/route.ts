@@ -24,7 +24,7 @@ const MAX_TABLE_CHARS = 30_000;
 // des documents d'un corpus si l'un est choisi), ou construit à partir de la
 // liste de tâches en cours.
 export async function POST(request: Request) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -166,7 +166,7 @@ export async function POST(request: Request) {
 }
 
 async function buildTaskListDocument(
-  supabase: ReturnType<typeof createClient>,
+  supabase: Awaited<ReturnType<typeof createClient>>,
   organizationId: string
 ): Promise<{ title: string; content: string }> {
   const { data } = await supabase

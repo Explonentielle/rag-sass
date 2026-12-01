@@ -58,14 +58,15 @@ function Item({ title, children }: { title: string; children: React.ReactNode })
   );
 }
 
-export default async function DocsPage({ searchParams }: { searchParams: { visite?: string } }) {
+export default async function DocsPage({ searchParams: searchParamsPromise }: { searchParams: Promise<{ visite?: string }> }) {
+  const searchParams = await searchParamsPromise;
   const org = await getCurrentOrg();
 
   // Replay de la visite guidée : seuls les chatbots de site conviennent (la
   // dernière étape montre un code d'intégration public).
   let existingChatbots: { id: string; name: string }[] = [];
   if (org) {
-    const supabase = createClient();
+    const supabase = await createClient();
     const { data, error } = await supabase
       .from('chatbots')
       .select('id, name')
@@ -76,7 +77,7 @@ export default async function DocsPage({ searchParams }: { searchParams: { visit
   }
 
   // Adresse réelle de l'application dans les exemples de code.
-  const host = headers().get('host') ?? 'votre-domaine.com';
+  const host = (await headers()).get('host') ?? 'votre-domaine.com';
   const origin = process.env.APP_URL?.replace(/\/$/, '') ?? `https://${host}`;
   const sampleId = existingChatbots[0]?.id ?? 'ID_DU_CORPUS';
 

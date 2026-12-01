@@ -15,8 +15,9 @@ const TIMED_EVENT_MINUTES = 30;
 // Ajoute une action datée à l'agenda connecté (docs/roadmap.md item 83) :
 // événement de 30 minutes à l'heure de l'échéance, ou sur la journée entière
 // sans heure. Une action n'est ajoutée qu'une fois.
-export async function POST(_request: Request, { params }: { params: { id: string } }) {
-  const supabase = createClient();
+export async function POST(_request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

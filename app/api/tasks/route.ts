@@ -9,7 +9,7 @@ import { reminderInstant } from '@/lib/taskDates';
 // Crée une ou plusieurs tâches dans l'organisation active, au nom de
 // l'utilisateur connecté (qui recevra leurs rappels).
 export async function POST(request: Request) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

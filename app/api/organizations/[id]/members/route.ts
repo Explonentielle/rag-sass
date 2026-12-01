@@ -5,7 +5,7 @@ import { reportDbError, reportError } from '@/lib/reportError';
 import { PLAN_MEMBER_LIMITS, PLAN_LABELS } from '@/lib/plans';
 import type { OrgPlan } from '@/types/database';
 
-async function requireMembership(supabase: ReturnType<typeof createClient>, orgId: string, userId: string) {
+async function requireMembership(supabase: Awaited<ReturnType<typeof createClient>>, orgId: string, userId: string) {
   const { data } = await supabase
     .from('users_organizations')
     .select('role')
@@ -15,8 +15,9 @@ async function requireMembership(supabase: ReturnType<typeof createClient>, orgI
   return data?.role as 'owner' | 'admin' | 'member' | undefined;
 }
 
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
-  const supabase = createClient();
+export async function GET(_request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -54,8 +55,9 @@ export async function GET(_request: Request, { params }: { params: { id: string 
   return NextResponse.json({ members });
 }
 
-export async function POST(request: Request, { params }: { params: { id: string } }) {
-  const supabase = createClient();
+export async function POST(request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

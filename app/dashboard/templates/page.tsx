@@ -13,7 +13,7 @@ export default async function TemplatesPage() {
   const org = await getCurrentOrg();
   if (!org) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: templatesData, error: templatesError } = await supabase
     .from('custom_templates')
     .select('id, label, template, created_at')

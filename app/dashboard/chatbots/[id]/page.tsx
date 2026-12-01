@@ -58,14 +58,13 @@ function TabContent({ tab, kind, props }: { tab: CorpusTab; kind: CorpusKind; pr
   }
 }
 
-export default async function CorpusPage({
-  params,
-  searchParams,
-}: {
-  params: { id: string };
-  searchParams: { tab?: string };
+export default async function CorpusPage({ params: paramsPromise, searchParams: searchParamsPromise }: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }) {
-  const supabase = createClient();
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
+  const supabase = await createClient();
 
   const { data: chatbotData, error: chatbotError } = await supabase
     .from('chatbots')

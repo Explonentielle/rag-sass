@@ -8,8 +8,9 @@ export const maxDuration = 60;
 const MAX_SCHEDULE_DAYS = 365;
 
 // Envoie un document généré par email, tout de suite ou à une date choisie.
-export async function POST(request: Request, { params }: { params: { id: string } }) {
-  const supabase = createClient();
+export async function POST(request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -1,6 +1,6 @@
 // Access control for anonymous chatbot embeds (docs/integration.md,
 // docs/roadmap.md item 22). No Node-only APIs here — imported from both
-// app/api/public-chat/route.ts (Node) and middleware.ts (Edge runtime).
+// app/api/public-chat/route.ts and proxy.ts (both on the Node.js runtime).
 
 /** Origin of the request itself — Origin header for fetch/XHR calls, falling
  * back to Referer's origin (some cross-site navigations omit Origin). */

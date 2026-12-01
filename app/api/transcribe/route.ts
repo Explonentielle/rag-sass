@@ -18,7 +18,7 @@ const MAX_DICTATION_BYTES = 10 * 1024 * 1024;
 // document créé, pas de palier requis : coût marginal négligeable par
 // rapport à la transcription de réunions.
 export async function POST(request: Request) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

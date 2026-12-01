@@ -1,24 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    serverComponentsExternalPackages: ['pdf-parse', 'mammoth', '@elastic/elasticsearch'],
-  },
-  webpack: (config, { dev }) => {
-    // This project lives inside a OneDrive-synced folder on Windows —
-    // OneDrive's sync process races webpack's persistent disk cache
-    // (.next/cache/webpack/**/*.pack.gz), intermittently corrupting or
-    // deleting pack files mid-write. That surfaces as ENOENT/EINVAL crashes
-    // on `next dev` (sometimes on cache reads, sometimes later as
-    // `.next\package.json` becoming an unreadable reparse point that
-    // `next dev`'s own cleanup can't delete, forcing a full `.next` wipe).
-    // Disabling the disk cache in dev trades some rebuild speed for not
-    // hitting this — the correctness fix is moving the project outside
-    // OneDrive sync, this is just removing the most common trigger.
-    if (dev) {
-      config.cache = false;
-    }
-    return config;
-  },
+  // Ex-`experimental.serverComponentsExternalPackages`, stable depuis Next 15.
+  serverExternalPackages: ['pdf-parse', 'mammoth', '@elastic/elasticsearch'],
+  // Le contournement webpack (cache disque coupé en dev, pour un dossier
+  // synchronisé par OneDrive) a été retiré avec le passage à Next 16
+  // (docs/roadmap.md item 91) : le projet est sorti de OneDrive, et une
+  // configuration webpack ferait échouer `next build`, qui utilise
+  // maintenant Turbopack.
 };
 
 module.exports = nextConfig;

@@ -12,7 +12,7 @@ export default async function DocumentsPage() {
   const org = await getCurrentOrg();
   if (!org) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: documentsData, error: documentsError } = await supabase
     .from('documents')
     .select(

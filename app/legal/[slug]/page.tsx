@@ -362,7 +362,8 @@ const PAGES: Record<string, { title: string; Content: () => React.ReactNode }> =
   cgu: { title: "Conditions générales d'utilisation et de vente", Content: CGU },
 };
 
-export default function LegalPage({ params }: { params: { slug: string } }) {
+export default async function LegalPage({ params: paramsPromise }: { params: Promise<{ slug: string }> }) {
+  const params = await paramsPromise;
   const page = PAGES[params.slug];
   if (!page) notFound();
 

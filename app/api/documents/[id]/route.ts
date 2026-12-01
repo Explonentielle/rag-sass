@@ -6,8 +6,9 @@ import { logInfo, logError } from '@/lib/logger';
 
 // Polled by DocumentUploader while a document is being processed in the
 // background (see waitUntil in app/api/documents/upload/route.ts).
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
-  const supabase = createClient();
+export async function GET(_request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -28,8 +29,9 @@ export async function GET(_request: Request, { params }: { params: { id: string 
   return NextResponse.json({ document });
 }
 
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
-  const supabase = createClient();
+export async function DELETE(_request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

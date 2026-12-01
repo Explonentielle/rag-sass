@@ -7,7 +7,7 @@ import { loadChatbotStats } from '@/lib/chatbotStats';
 import { TabSection, type TabProps } from './shared';
 
 export async function StatsTab({ chatbot }: TabProps) {
-  const supabase = createClient();
+  const supabase = await createClient();
   // Secondaires : un échec (déjà journalisé par le chargeur) ne doit pas
   // faire tomber la page. Un corpus public ne compte que les visiteurs, pour
   // que les tests de l'équipe ne faussent pas les chiffres.
@@ -42,7 +42,7 @@ export function HistoryTab(props: TabProps) {
 }
 
 export async function ConversationsTab({ chatbot }: TabProps) {
-  const supabase = createClient();
+  const supabase = await createClient();
   // Lève une erreur (déjà journalisée) en cas d'échec : prise en charge par
   // app/dashboard/error.tsx.
   const conversations = await listAllConversationsForChatbot(supabase, chatbot.id);

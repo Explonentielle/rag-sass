@@ -8,8 +8,8 @@ import { getLogoPublicUrl } from '@/lib/chatbotLogo';
 import { VISITOR_FILE_ANALYSIS_ALLOWED_PLANS, WIDGET_BRANDING_PLANS } from '@/lib/plans';
 import { TabSection, type TabProps } from './shared';
 
-export default function WidgetTab({ chatbot, plan }: TabProps) {
-  const supabase = createClient();
+export default async function WidgetTab({ chatbot, plan }: TabProps) {
+  const supabase = await createClient();
 
   return (
     <div className="space-y-10">

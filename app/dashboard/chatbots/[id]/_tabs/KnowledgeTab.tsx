@@ -37,7 +37,7 @@ function formatCheckedAt(iso: string): string {
 }
 
 export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const connectorsAllowed = !!plan && CONNECTORS_ALLOWED_PLANS.includes(plan);
   const [{ data, error }, connections] = await Promise.all([
     supabase

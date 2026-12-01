@@ -31,15 +31,14 @@ const NOTICES: Record<string, { tone: 'ok' | 'error'; text: (label: string) => s
   erreur: { tone: 'error', text: (l) => `La connexion à ${l} a échoué. Réessayez dans un instant.` },
 };
 
-export default async function ConnectorsPage({
-  searchParams,
-}: {
-  searchParams: { connexion?: string; fournisseur?: string };
+export default async function ConnectorsPage({ searchParams: searchParamsPromise }: {
+  searchParams: Promise<{ connexion?: string; fournisseur?: string }>;
 }) {
+  const searchParams = await searchParamsPromise;
   const org = await getCurrentOrg();
   if (!org) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const [connections, interestsResult] = await Promise.all([
     listConnections(supabase, org.id),
     supabase.from('connector_interests').select('connector').eq('organization_id', org.id),

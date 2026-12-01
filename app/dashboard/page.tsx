@@ -83,7 +83,7 @@ export default async function DashboardPage() {
   const org = await getCurrentOrg();
   if (!org) return <CreateOrgForm />;
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const today = todayInParis();
   const weekEnd = addDays(today, 6);
 

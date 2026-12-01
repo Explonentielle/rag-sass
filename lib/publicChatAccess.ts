@@ -49,7 +49,7 @@ export type ChatbotAccessResult =
  * `allowed_origins` only applies to *other* origins calling this API
  * directly. Restricting which sites may actually iframe /embed/[chatbotId]
  * is a separate, browser-enforced mechanism (CSP frame-ancestors, see
- * middleware.ts) — an Origin check here can't see who framed the page that
+ * proxy.ts) — an Origin check here can't see who framed the page that
  * made the fetch, only what page made it.
  */
 export async function getAccessibleChatbot(

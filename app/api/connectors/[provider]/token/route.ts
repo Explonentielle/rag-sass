@@ -10,10 +10,11 @@ export const dynamic = 'force-dynamic';
 // Jeton d'accès de courte durée pour le sélecteur de fichiers Google, ouvert
 // dans le navigateur. Réservé à Google : les autres fournisseurs passent par
 // la liste de fichiers côté serveur. Le jeton stocké ne quitte jamais le serveur.
-export async function GET(_request: Request, { params }: { params: { provider: string } }) {
+export async function GET(_request: Request, { params: paramsPromise }: { params: Promise<{ provider: string }> }) {
+  const params = await paramsPromise;
   if (params.provider !== 'google') return NextResponse.json({ error: 'Non disponible.' }, { status: 404 });
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

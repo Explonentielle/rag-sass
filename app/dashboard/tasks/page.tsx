@@ -63,12 +63,13 @@ function Stat({ label, value, tone }: { label: string; value: number; tone?: 'da
   );
 }
 
-export default async function TasksPage({ searchParams }: { searchParams: { vue?: string } }) {
+export default async function TasksPage({ searchParams: searchParamsPromise }: { searchParams: Promise<{ vue?: string }> }) {
+  const searchParams = await searchParamsPromise;
   const org = await getCurrentOrg();
   if (!org) notFound();
 
   const showDone = searchParams.vue === 'terminees';
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

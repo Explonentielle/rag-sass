@@ -19,8 +19,9 @@ import { logInfo, logError } from '@/lib/logger';
  * also allows admin) — deleting an entire organization is destructive
  * enough to warrant the highest bar available, not just "can administer".
  */
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
-  const supabase = createClient();
+export async function DELETE(_request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

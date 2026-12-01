@@ -18,7 +18,7 @@ Chaque organisation crée des chatbots, y indexe ses documents (ou des pages web
 
 | Couche | Technologie |
 |---|---|
-| App | Next.js 14 (App Router), TypeScript strict, Tailwind |
+| App | Next.js 16 (App Router, Turbopack), React 19, TypeScript strict, Tailwind |
 | Données | Supabase : Postgres (RLS), Auth, Storage |
 | Recherche | Elasticsearch 8 (auto-hébergé sur VPS en prod) |
 | IA | OpenAI (embeddings + chat, `gpt-5.6-luna` par défaut) |
@@ -30,7 +30,7 @@ Chaque organisation crée des chatbots, y indexe ses documents (ou des pages web
 
 ## Démarrage en local
 
-Prérequis : Node 18.17+ (requis par Next.js 14), Docker, un projet Supabase, une clé API OpenAI.
+Prérequis : Node 24 (le SDK OpenAI 7 exige Node 22 ou plus ; `engines` impose 24.x), Docker, un projet Supabase, une clé API OpenAI.
 
 ```bash
 # 1. Dépendances
@@ -62,7 +62,7 @@ Voir `.env.example`, qui est la référence. Obligatoires pour le cœur du produ
 | Commande | Rôle |
 |---|---|
 | `npm run dev` / `build` / `start` | Serveur de dev, build et lancement de prod |
-| `npm run lint` / `typecheck` | Lint et vérification des types |
+| `npm run typecheck` | Vérification des types (pas de lint : `next lint` a disparu avec Next 16, et ESLint n'est pas installé) |
 | `npm test` / `test:watch` | Tests unitaires (Vitest) |
 | `npm run smoke-test` | Vérifie extraction, embeddings, indexation et isolation multi-tenant sans passer par Supabase |
 

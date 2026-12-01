@@ -11,7 +11,7 @@ import { logWarn } from '@/lib/logger';
 // en base pour prioriser, avec un email récapitulatif à l'équipe produit
 // (PRODUCT_OWNER_EMAIL) à chaque nouvelle demande.
 export async function POST(request: Request) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

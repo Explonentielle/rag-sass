@@ -12,7 +12,7 @@ import { logError } from '@/lib/logger';
 // client service-role, car le bucket n'a volontairement aucune policy d'écriture.
 
 async function loadOwnChatbot(chatbotId: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -27,7 +27,8 @@ async function loadOwnChatbot(chatbotId: string) {
   return { supabase, chatbot };
 }
 
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const loaded = await loadOwnChatbot(params.id);
   if ('error' in loaded) return loaded.error;
   const { supabase, chatbot } = loaded;
@@ -72,7 +73,8 @@ export async function POST(request: Request, { params }: { params: { id: string 
   return NextResponse.json({ logoUrl: getLogoPublicUrl(admin, path) });
 }
 
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const loaded = await loadOwnChatbot(params.id);
   if ('error' in loaded) return loaded.error;
   const { supabase, chatbot } = loaded;

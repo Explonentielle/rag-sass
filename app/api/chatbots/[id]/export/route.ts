@@ -11,8 +11,9 @@ import type { ExtractedFieldsJson } from '@/types/database';
  * a given document has no value for that column, rather than one export
  * per format.
  */
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
-  const supabase = createClient();
+export async function GET(_request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
