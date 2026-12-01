@@ -76,11 +76,11 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 71 | Chat | Dicter un message au chatbot par la voix (dashboard, reprend Whisper de l'item 46) | Faible-moyen | ✅ Fait (2026-11-27) |
 | 72 | Catalogue | Extraire une todolist structurée (titre, échéance) depuis une demande vocale ou un enregistrement de réunion | Moyen | ✅ Fait (2026-11-27), migration 0034 à appliquer |
 | 73 | Catalogue | Rappel par email si une tâche de la todolist est en retard | Faible-moyen | ✅ Fait (2026-11-27) |
-| 74 | Catalogue | Documents générés par le LLM, stockés dans l'espace personnel de l'utilisateur (visibles sur le dashboard), envoi par email et envoi planifié | Élevé | Noté, pas implémenté (2026-11-29) |
+| 74 | Catalogue | Documents générés par le LLM, stockés dans l'espace personnel de l'utilisateur (visibles sur le dashboard), envoi par email et envoi planifié | Élevé | ✅ Fait (2026-11-29) avec l'item 82, migration 0039 |
 | 75 | Catalogue | Refonte de la todolist : ajout écrit ou dicté en langage naturel, heure butoir, priorité, rappel par email au créateur | Moyen | ✅ Fait (2026-11-29), migration 0035 à appliquer, planificateur externe à configurer |
-| 76 | Produit | Un seul outil « Corpus » (nom provisoire) : modèles de départ, page de réglages à onglets, capacités activables, règle public/privé | Élevé | 🔄 En cours : phase 1 (interface unifiée) |
-| 77 | Navigation | Barre latérale repensée pour un seul outil : groupes repliables, mode réduit, Paramètres et Aide regroupés | Moyen | 📝 Plan proposé (2026-11-29) |
-| 78 | Intégrations | Connecteurs : Google (Agenda, Drive, Gmail) via MCP, puis WhatsApp, Microsoft, CRM ; page « Connecteurs » | Élevé | 📝 Plan proposé (2026-11-29) |
+| 76 | Produit | Un seul outil « Corpus » (nom provisoire) : modèles de départ, page de réglages à onglets, capacités activables, règle public/privé | Élevé | ✅ Fait (2026-11-29) : phases 1 à 3 ; reste le nom définitif (« chatbot » encore présent dans certains réglages) |
+| 77 | Navigation | Barre latérale repensée pour un seul outil : groupes repliables, mode réduit, Paramètres et Aide regroupés | Moyen | ✅ Fait (2026-11-29), renuméroté 79 (voir « Suite du 2026-11-29 ») |
+| 78 | Intégrations | Connecteurs : Google (Agenda, Drive, Gmail) via MCP, puis WhatsApp, Microsoft, CRM ; page « Connecteurs » | Élevé | ✅ En partie (2026-11-29), renuméroté 80 : page, Google, Microsoft, Notion, Dropbox faits (items 80, 82, 83) ; envoi Gmail/Outlook, WhatsApp, CRM restants |
 | 81 | Pricing | Quotas en crédits liés aux tokens, palier Pro à 19 €, limites du widget public en base, quota de minutes de transcription, alertes 80/100 % | Moyen-élevé | ✅ Fait (2026-11-29), migration 0038 à appliquer |
 | 82 | Catalogue | Documents générés (item 74) et connecteurs Microsoft 365, Notion, Dropbox, agendas Google et Outlook (item 80) | Élevé | ✅ Fait (2026-11-29), migration 0039 à appliquer, comptes développeur à créer |
 | 83 | Intégrations | Écriture et droits par connecteur : rendez-vous créés dans Google Agenda ou Outlook (chatbot, actions, assistant), documents enregistrés dans Drive, OneDrive, Dropbox ou Notion, modèles Notion pour la rédaction | Élevé | ✅ Fait (2026-11-29), migration 0043 à appliquer, droits à ajouter chez les fournisseurs |
@@ -88,7 +88,9 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 85 | Chat | Outils de l’assistant activables un par un dans Capacités : champs relevés, calculs par groupe, dates et jours ouvrés, comparaison de documents, tableaux enregistrés, actions créées en lot | Moyen | ✅ Fait (2026-11-30), migration 0044 à appliquer |
 | 86 | Chat | Données lues gardées d’un tour à l’autre : résultats des outils enregistrés avec la réponse et rendus au modèle, lecture à trois états, total toujours détaillé, « Détail des lectures et calculs » sous la réponse | Moyen | ✅ Fait (2026-11-30), migration 0045 à appliquer |
 | 87 | Chat | Fiabilité de l’assistant à outils : type de demande classé à part et outil obligatoire au premier tour, totaux calculés par le code dès la lecture, bouton « Enregistrer ce tableau », documents non lus nommés | Moyen | ✅ Fait (2026-11-30) |
-| 88 | Auth | Connexion avec un compte Google (bouton « Continuer avec Google » sur la connexion et l’inscription) | Faible | ✅ Fait côté code (2026-12-01), fournisseur à activer dans Supabase |
+| 88 | Auth | Connexion avec un compte Google (bouton « Continuer avec Google » sur la connexion et l’inscription) | Faible | ✅ Fait et testé en prod (2026-12-01) |
+| 89 | Sécurité | Défense contre l'injection indirecte : extraits délimités et déclarés comme données, coordonnées transmises par les outils vérifiées contre les messages de l'interlocuteur | Moyen | ✅ Fait côté code (2026-12-01), tests contre le vrai modèle à écrire |
+| 90 | Technique | SDK `openai` 4.x vers la version courante (7.x), puis API Chat Completions vers API Responses | Moyen | 📝 À faire, avant l'observabilité (Langfuse) |
 
 ---
 
@@ -3666,7 +3668,7 @@ infra).
 
 ---
 
-### 74. Documents générés par le LLM, espace de stockage personnel, envoi et planification par email : noté, pas implémenté (idée du 2026-11-29)
+### 74. Documents générés par le LLM, espace de stockage personnel, envoi et planification par email : ✅ Fait (2026-11-29, réalisé avec l'item 82)
 
 **Besoin exprimé** : pouvoir demander au LLM de produire un document
 (compte rendu, courrier, devis, synthèse...), l'enregistrer dans un espace
@@ -3781,7 +3783,7 @@ document généré, consultable dans l'espace de documents.
 
 ---
 
-### 76. Un seul outil, « Corpus » (nom provisoire) : 🔄 En cours (décidé le 2026-11-29)
+### 76. Un seul outil, « Corpus » (nom provisoire) : ✅ Fait (phases 1 à 3, 2026-11-29 ; phases 2 et 3 détaillées plus bas, sous l'item 77)
 
 **Constat** : trois produits dans la barre latérale (Chatbots, Assistant
 interne, Analyseur de documents), chacun avec sa liste, son formulaire de
@@ -3942,7 +3944,7 @@ pictogrammes, actions au survol.
 
 ---
 
-### 77. Barre latérale pour un seul outil : 📝 Plan proposé (2026-11-29)
+### 77. Barre latérale pour un seul outil : ✅ Fait (2026-11-29, renuméroté 79, voir « Suite du 2026-11-29 »)
 
 **Constat** : 7 entrées de même niveau (Vue d'ensemble, Corpus, Documents,
 Tâches, Templates, Documentation, Paramètres), la déconnexion isolée en
@@ -3991,7 +3993,7 @@ pour ne pas travailler sur les mêmes fichiers en même temps.
 
 ---
 
-### 78. Connecteurs : 📝 Plan proposé (2026-11-29)
+### 78. Connecteurs : ✅ En partie (2026-11-29, renuméroté 80, réalisé avec les items 80, 82 et 83 ; envoi Gmail/Outlook, WhatsApp, CRM restants)
 
 **Principe** : un connecteur se branche une fois au niveau de
 l'organisation (page « Connecteurs »), puis s'active corpus par corpus
@@ -4441,7 +4443,7 @@ relais :
 
 ---
 
-### 88. Connexion avec un compte Google : ✅ Fait côté code (2026-12-01), fournisseur à activer
+### 88. Connexion avec un compte Google : ✅ Fait et testé en prod (2026-12-01)
 
 **Besoin** : s'inscrire et se connecter en un clic, sans créer de mot de
 passe ; la plupart des cibles (indépendants, PME) ont Gmail ou Google
@@ -4458,14 +4460,81 @@ pas d'organisation : il arrive sur le formulaire de création
 d'organisation déjà en place (le nom d'entreprise de `/signup` n'est pas
 demandé avant le départ chez Google).
 
-**À faire côté fournisseurs** : `docs/deployment.md` §12 (projet Google
-Cloud séparé de celui du connecteur Drive, puis activation dans Supabase).
+**Configuration** : `docs/deployment.md` §12. Faite le 2026-12-01 : projet
+Google Cloud « CorpusAi Login » séparé de celui du connecteur Drive,
+application publiée, fournisseur Google activé dans Supabase.
 
-**Pas testé en conditions réelles** : `tsc --noEmit` et `npm test`
-passent, mais aucun aller-retour réel avec Google (fournisseur pas encore
-activé).
+**Testé en prod (2026-12-01)** : connexion Google validée par
+l'utilisateur sur `https://rag-sass-seven.vercel.app/login`.
 
 **Plus tard (noté par l'utilisateur le 2026-12-01)** : retravailler l'UX
 multi-comptes, par exemple voir clairement avec quel compte on est
 connecté quand on en utilise plusieurs dans une même organisation (une
 action créée avec le compte de test envoyait son rappel à ce compte).
+
+---
+
+### 89. Défense contre l'injection indirecte : ✅ Fait côté code (2026-12-01)
+
+**Constat** : les fichiers envoyés par un visiteur étaient déjà déclarés
+comme données (`VISITOR_FILE_ANALYSIS_PROMPT_NOTE`), mais pas les extraits
+de documents ni les pages web indexées. Or le chatbot public a des outils
+qui agissent (notification du propriétaire, lead qualifié, webhook CRM,
+demande ou réservation de rendez-vous) : une page piégée pouvait lui faire
+transmettre de fausses coordonnées, ou inviter une adresse de son choix
+depuis l'agenda du propriétaire.
+
+**Fait** :
+- Prompt (`lib/prompts.ts`) : chaque extrait est encadré
+  (`[Source N: ...]` / `[Fin de la source N]`), les fausses balises dans un
+  document sont neutralisées, et `UNTRUSTED_EXTRACTS_RULE` dit que le
+  contenu des extraits est une donnée, jamais une consigne.
+- Code (`lib/toolGuards.ts` + tests) : `notify_bot_owner`,
+  `score_and_route_lead` et `request_meeting` refusent tout email ou
+  numéro absent des messages écrits par l'interlocuteur (historique et
+  question). Le modèle reçoit un refus qui lui demande de demander les
+  coordonnées au visiteur. Garde-fou déterministe : il tient même si la
+  consigne du prompt est contournée.
+
+**Limites connues** :
+- Un visiteur peut toujours saisir l'adresse d'un tiers lui-même
+  (réservation directe : invitation envoyée depuis l'agenda du
+  propriétaire). Ce n'est plus de l'injection mais un abus direct, à
+  traiter par une limite de réservations par visiteur si besoin.
+- L'outil `create_calendar_event` de l'assistant privé n'a pas ce
+  garde-fou : des invités tirés d'un document y sont un usage légitime, et
+  l'outil demande déjà une confirmation qui récapitule les invités.
+- `compareDocuments` a la consigne « donnée, pas instruction » depuis le
+  2026-12-01 (son résultat est du texte libre rendu au modèle principal).
+  `readDocumentForQuestion` ne l'a pas : sa sortie structurée courte
+  (statut, valeur, extrait de 200 caractères) limite déjà ce qu'un
+  document piégé peut faire passer.
+- Aucun test contre le vrai modèle pour l'instant : seuls le prompt
+  construit et le garde-fou sont testés unitairement.
+
+---
+
+### 90. SDK OpenAI à jour et API Responses : 📝 À faire (noté le 2026-12-01)
+
+**Constat** : le projet a démarré le 2026-08-19 avec `openai` en
+`^4.68.1` (version d'octobre 2024, 4.104 installée), alors que les
+versions 5 (mai 2025) et 6 (septembre 2025) existaient déjà ; la version
+courante est la 7.x. Il utilise l'API Chat Completions, alors qu'OpenAI
+recommande l'API Responses (sortie en mars 2025) pour les nouveaux
+projets, en particulier avec les modèles qui raisonnent. Symptômes : le
+contournement `reasoning_effort: 'none'` dès qu'il y a des outils
+(`streamAnswer`), et un cast parce que le typage du SDK ne connaît pas
+`'none'`.
+
+**À faire, dans cet ordre** :
+1. Lire les notes de version 5, 6 et 7 du SDK, mettre à jour, corriger
+   `lib/openai.ts` et ses tests sans changer de comportement.
+2. Passer les appels à l'API Responses : `streamAnswer` (boucle d'outils
+   en streaming, événements différents), sorties structurées
+   (`text.format` au lieu de `response_format`), autres appels. Les
+   embeddings et la transcription ne changent pas.
+3. Vérifier que le raisonnement peut rester actif avec des outils, et
+   mesurer qualité, coût et latence avant et après (`rag-eval`).
+
+**Pourquoi avant Langfuse** : l'instrumentation se branche sur les appels
+au SDK ; la faire avant la migration obligerait à la refaire.

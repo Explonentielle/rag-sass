@@ -328,10 +328,11 @@ export async function POST(request: Request) {
             );
           }
           const documentAgent = agentTools.size > 0;
+          const visitorMessages = [...history.filter((t) => t.role === 'user').map((t) => t.content), question];
           const combinedTools = [
-            ...(notifyEmail ? [createNotifyOwnerOfLeadTool(notifyEmail, { ...logCtx, conversationId })] : []),
+            ...(notifyEmail ? [createNotifyOwnerOfLeadTool(notifyEmail, visitorMessages, { ...logCtx, conversationId })] : []),
             ...(leadQualificationEmail
-              ? [createLeadQualificationTool(leadQualificationEmail, { ...logCtx, conversationId })]
+              ? [createLeadQualificationTool(leadQualificationEmail, visitorMessages, { ...logCtx, conversationId })]
               : []),
             // Documents générés (docs/roadmap.md item 74) : corpus privés seulement.
             ...(canGenerateDocuments

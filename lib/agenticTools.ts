@@ -6,6 +6,7 @@ import type { ChatTool } from '@/lib/openai';
 import { sendEmail, type EmailAttachment } from '@/lib/email';
 import type { LeadWebhookNotifier } from '@/lib/leadWebhook';
 import { logInfo, logWarn } from '@/lib/logger';
+import { CONTACT_NOT_FROM_VISITOR_RESULT, contactsNotFromVisitor } from '@/lib/toolGuards';
 
 /**
  * Appended to the system prompt (lib/prompts.ts's `toolsNote`) whenever
@@ -34,9 +35,12 @@ Dès que l'interlocuteur exprime l'envie d'être recontacté ou suivi par un hum
  * `loadAttachments`, when given (visitor uploads enabled, roadmap item 48),
  * supplies the files the visitor sent in this conversation so they travel
  * with the notification. A failure there never blocks the email itself.
+ *
+ * `visitorMessages` : messages écrits par l'interlocuteur (historique et question), pour le garde-fou de lib/toolGuards.ts.
  */
 export function createNotifyOwnerOfLeadTool(
   ownerEmail: string,
+  visitorMessages: string[],
   logCtx: Record<string, unknown>,
   loadAttachments?: () => Promise<EmailAttachment[]>,
   notifyWebhook?: LeadWebhookNotifier
@@ -64,6 +68,10 @@ export function createNotifyOwnerOfLeadTool(
     async execute(args) {
       const visitorContact = String(args.visitor_contact ?? '').trim();
       const summary = String(args.summary ?? '').trim();
+      if (contactsNotFromVisitor([visitorContact], visitorMessages).length) {
+        logWarn('agentic_tool.contact_not_from_visitor', { ...logCtx, tool: 'notify_bot_owner' });
+        return CONTACT_NOT_FROM_VISITOR_RESULT;
+      }
 
       let attachments: EmailAttachment[] = [];
       if (loadAttachments) {
@@ -140,9 +148,12 @@ Dès que l'interlocuteur exprime un besoin ou un projet concret, pose 2 à 3 que
  * (roadmap item 21), with a score and a summary of what was learned — unlike
  * `notify_bot_owner` above, this fires without asking the visitor first,
  * since nothing here is a promise made to them.
+ *
+ * `visitorMessages` : messages écrits par l'interlocuteur, pour le garde-fou de lib/toolGuards.ts.
  */
 export function createLeadQualificationTool(
   ownerEmail: string,
+  visitorMessages: string[],
   logCtx: Record<string, unknown>,
   notifyWebhook?: LeadWebhookNotifier
 ): ChatTool {
@@ -176,6 +187,10 @@ export function createLeadQualificationTool(
       const leadScore = String(args.lead_score ?? '').trim();
       const summary = String(args.summary ?? '').trim();
       const contact = String(args.contact ?? '').trim();
+      if (contactsNotFromVisitor([contact], visitorMessages).length) {
+        logWarn('agentic_tool.contact_not_from_visitor', { ...logCtx, tool: 'score_and_route_lead' });
+        return CONTACT_NOT_FROM_VISITOR_RESULT;
+      }
       const scoreLabel = LEAD_SCORE_LABELS[leadScore] ?? leadScore;
 
       const subject = `Lead qualifié (${scoreLabel}) sur votre chatbot Corpus.ai`;

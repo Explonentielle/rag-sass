@@ -15,6 +15,7 @@ import { isValidDueDate } from '@/lib/taskDates';
 import { sendEmail } from '@/lib/email';
 import { logInfo, logWarn } from '@/lib/logger';
 import { UserFacingError } from '@/lib/userErrors';
+import { CONTACT_NOT_FROM_VISITOR_RESULT, contactsNotFromVisitor } from '@/lib/toolGuards';
 
 // Rendez-vous depuis le chatbot de site (docs/roadmap.md items 80 et 83) : le
 // chatbot vérifie si le créneau demandé par le visiteur est libre, puis
@@ -35,6 +36,8 @@ export interface CalendarToolContext {
   suggestSlots: boolean;
   booking: CalendarBooking;
   logCtx: Record<string, unknown>;
+  /** Messages écrits par le visiteur : garde-fou des coordonnées (lib/toolGuards.ts). */
+  visitorMessages: string[];
 }
 
 export function buildCalendarPromptNote(
@@ -108,6 +111,11 @@ export function createCalendarTools(ctx: CalendarToolContext): ChatTool[] {
         const visitorEmail = String(args.visitor_email ?? '').trim().slice(0, 200);
         if (!start) return 'Date illisible : utilise le format AAAA-MM-JJTHH:MM.';
         if (!contact) return "Demande non transmise : il manque les coordonnées du visiteur.";
+        // Sinon un document piégé pourrait faire inviter une adresse de son choix depuis l'agenda du propriétaire.
+        if (contactsNotFromVisitor([contact, visitorEmail], ctx.visitorMessages).length) {
+          logWarn('calendar_tool.contact_not_from_visitor', ctx.logCtx);
+          return CONTACT_NOT_FROM_VISITOR_RESULT;
+        }
 
         try {
           const end = new Date(start.getTime() + ctx.durationMinutes * 60_000);

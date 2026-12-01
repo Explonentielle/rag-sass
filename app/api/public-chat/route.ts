@@ -323,6 +323,7 @@ export async function POST(request: Request) {
             suggestSlots: chatbot.calendar_suggest_slots && SLOT_SUGGESTION_ALLOWED_PLANS.includes(chatbot.plan),
             booking: chatbot.calendar_booking,
           };
+          const visitorMessages = [...history.filter((t) => t.role === 'user').map((t) => t.content), question];
           const calendarTools =
             calendarEnabled && chatbot.calendar_provider
               ? createCalendarTools({
@@ -333,6 +334,7 @@ export async function POST(request: Request) {
                   provider: chatbot.calendar_provider,
                   ownerEmail: chatbot.notification_email,
                   logCtx: { ...logCtx, conversationId },
+                  visitorMessages,
                   ...calendarSettings,
                 })
               : [];
@@ -341,6 +343,7 @@ export async function POST(request: Request) {
               ? [
                   createNotifyOwnerOfLeadTool(
                     notifyEmail,
+                    visitorMessages,
                     { ...logCtx, conversationId },
                     chatbot.allow_visitor_uploads
                       ? () => loadConversationAttachments(admin, conversationId)
@@ -350,7 +353,7 @@ export async function POST(request: Request) {
                 ]
               : []),
             ...(leadQualificationEmail
-              ? [createLeadQualificationTool(leadQualificationEmail, { ...logCtx, conversationId }, notifyWebhook)]
+              ? [createLeadQualificationTool(leadQualificationEmail, visitorMessages, { ...logCtx, conversationId }, notifyWebhook)]
               : []),
             ...calendarTools,
           ];

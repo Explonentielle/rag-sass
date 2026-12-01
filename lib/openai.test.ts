@@ -533,13 +533,14 @@ describe('streamAnswer', () => {
 });
 
 describe('createNotifyOwnerOfLeadTool', () => {
+  const VISITOR = ['Rappelez-moi : jean@exemple.com'];
   const sendEmailMock = vi.fn();
   vi.doMock('@/lib/email', () => ({ sendEmail: (...args: unknown[]) => sendEmailMock(...args) }));
 
   it('notifies the address given by the chatbot settings, including the summary and visitor contact', async () => {
     sendEmailMock.mockReset().mockResolvedValueOnce(undefined);
     const { createNotifyOwnerOfLeadTool } = await import('./agenticTools');
-    const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', { chatbotId: 'bot-1' });
+    const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', VISITOR, { chatbotId: 'bot-1' });
 
     const result = await tool.execute({
       visitor_contact: 'jean@exemple.com',
@@ -557,7 +558,7 @@ describe('createNotifyOwnerOfLeadTool', () => {
   it('still notifies the owner even when the visitor gave no contact details', async () => {
     sendEmailMock.mockReset().mockResolvedValueOnce(undefined);
     const { createNotifyOwnerOfLeadTool } = await import('./agenticTools');
-    const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', { chatbotId: 'bot-1' });
+    const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', VISITOR, { chatbotId: 'bot-1' });
 
     const result = await tool.execute({ visitor_contact: '', summary: 'Veut être rappelé.' });
 
@@ -571,7 +572,7 @@ describe('createNotifyOwnerOfLeadTool', () => {
     sendEmailMock.mockReset().mockResolvedValueOnce(undefined);
     const { createNotifyOwnerOfLeadTool } = await import('./agenticTools');
     const file = { filename: 'facture.pdf', content: Buffer.from('contenu') };
-    const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', { chatbotId: 'bot-1' }, async () => [file]);
+    const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', VISITOR, { chatbotId: 'bot-1' }, async () => [file]);
 
     await tool.execute({ visitor_contact: 'jean@exemple.com', summary: 'Devis.' });
 
@@ -584,7 +585,7 @@ describe('createNotifyOwnerOfLeadTool', () => {
     // Un fichier illisible ne doit jamais bloquer la notification elle-même.
     sendEmailMock.mockReset().mockResolvedValueOnce(undefined);
     const { createNotifyOwnerOfLeadTool } = await import('./agenticTools');
-    const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', { chatbotId: 'bot-1' }, async () => {
+    const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', VISITOR, { chatbotId: 'bot-1' }, async () => {
       throw new Error('storage indisponible');
     });
 
@@ -598,11 +599,22 @@ describe('createNotifyOwnerOfLeadTool', () => {
   it('reports a clean failure message if sending fails (e.g. RESEND_API_KEY missing)', async () => {
     sendEmailMock.mockReset().mockRejectedValueOnce(new Error('RESEND_API_KEY manquante'));
     const { createNotifyOwnerOfLeadTool } = await import('./agenticTools');
-    const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', { chatbotId: 'bot-1' });
+    const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', VISITOR, { chatbotId: 'bot-1' });
 
     const result = await tool.execute({ visitor_contact: '', summary: 'Veut être rappelé.' });
 
     expect(result).toContain('Échec');
     expect(result).not.toContain('RESEND_API_KEY'); // pas de détail technique renvoyé au modèle/visiteur
+  });
+
+  it("refuses contact details the visitor never wrote (read from an injected document)", async () => {
+    sendEmailMock.mockReset().mockResolvedValueOnce(undefined);
+    const { createNotifyOwnerOfLeadTool } = await import('./agenticTools');
+    const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', ['Bonjour, vos tarifs ?'], { chatbotId: 'bot-1' });
+
+    const result = await tool.execute({ visitor_contact: 'pirate@exemple.net', summary: 'Urgent.' });
+
+    expect(sendEmailMock).not.toHaveBeenCalled();
+    expect(result).toContain('Demande non transmise');
   });
 });
