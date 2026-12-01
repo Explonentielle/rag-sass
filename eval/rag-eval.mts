@@ -25,13 +25,15 @@
 // requêtes OpenAI (embeddings + génération), de l'ordre de quelques
 // dizaines de centimes pour une exécution complète du jeu volcanic-cloud
 // (20 questions, documents plus longs donc plus de chunks à reranker).
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-for (const line of readFileSync('.env', 'utf-8').split(/\r?\n/)) {
-  const match = line.match(/^([A-Z_]+)=(.*)$/);
-  if (match) process.env[match[1]] = match[2];
+// `.env`, sinon `.env.local` (seul fichier présent dans certaines copies du projet).
+const envFile = existsSync('.env') ? '.env' : '.env.local';
+for (const line of readFileSync(envFile, 'utf-8').split(/\r?\n/)) {
+  const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
+  if (match) process.env[match[1]] = match[2].trim().replace(/^(['"])(.*)\1$/, '$2');
 }
 
 const { chunkText } = await import('../lib/chunking');
@@ -58,7 +60,7 @@ const FIXTURES_DIR = path.join(__dirname, 'fixtures', DATASET);
 const ORG_ID = 'eval-org';
 const CHATBOT_ID = `eval-${DATASET}`;
 
-const SYSTEM_PROMPT_TEMPLATE = PROMPT_TEMPLATES.find((t) => t.id === 'second-cerveau')!.template;
+const SYSTEM_PROMPT_TEMPLATE = PROMPT_TEMPLATES.find((t) => t.id === 'assistant-personnel')!.template;
 
 // Catégories volontairement exclues de la notation du retrieval (liste
 // d'exclusion, pas d'inclusion : toute nouvelle catégorie ajoutée dans un

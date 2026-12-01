@@ -12,8 +12,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // On mock le SDK `openai` en entier : `getOpenAiClient()` (dans openai.ts)
 // fait `new OpenAI({...})`, donc il faut que `import OpenAI from 'openai'`
-// renvoie une fausse classe dont on contrôle `chat.completions.create`
-// (et, pour transcribeAudio, `audio.transcriptions.create`). `createMock`
+// renvoie une fausse classe dont on contrôle `responses.create` (API
+// Responses depuis l'item 90) et, pour transcribeAudio,
+// `audio.transcriptions.create`. `createMock`
 // est un `vi.fn()` qu'on reconfigure dans chaque test avec
 // `mockResolvedValueOnce`/`mockRejectedValueOnce` pour simuler la réponse
 // (ou l'échec) de l'API à ce moment précis. `toFile` (export nommé utilisé
@@ -24,7 +25,7 @@ const transcribeMock = vi.fn();
 const toFileMock = vi.fn(async (buffer: Buffer, filename: string) => ({ buffer, filename }));
 vi.mock('openai', () => ({
   default: class {
-    chat = { completions: { create: createMock } };
+    responses = { create: createMock };
     audio = { transcriptions: { create: transcribeMock } };
   },
   toFile: (...args: [Buffer, string]) => toFileMock(...args),
@@ -42,11 +43,14 @@ const {
   streamAnswer,
 } = await import('./openai');
 
-// Fabrique un faux stream OpenAI (async itérable de "chunks") — chaque
-// entrée de `pieces` devient un chunk avec un `delta.content` et/ou un
-// `delta.tool_calls` partiel (le vrai SDK fragmente les tool calls sur
-// plusieurs chunks, d'où `index`/`id`/`name`/`args` séparés : streamAnswer
-// doit les recoller lui-même).
+// Fabrique un faux flux d'événements de l'API Responses. Chaque entrée de
+// `pieces` devient un événement : `content` un `response.output_text.delta`,
+// `toolCall` un fragment d'arguments (`response.function_call_arguments.delta`,
+// le vrai flux fragmente les arguments). Les fragments d'un même `index` sont
+// recollés ici, comme le fait l'API, en un `response.output_item.done` complet
+// émis à la fin. `finishReason` termine le flux : 'length' donne
+// `response.incomplete` (plafond de sortie atteint), toute autre valeur
+// `response.completed`, dont `output` contient les appels d'outils.
 function fakeStream(
   pieces: Array<{
     content?: string;
@@ -56,28 +60,27 @@ function fakeStream(
 ) {
   return {
     [Symbol.asyncIterator]: async function* () {
+      const calls = new Map<number, { type: 'function_call'; call_id: string; name: string; arguments: string }>();
       for (const p of pieces) {
-        yield {
-          choices: [
-            {
-              delta: {
-                ...(p.content !== undefined ? { content: p.content } : {}),
-                ...(p.toolCall
-                  ? {
-                      tool_calls: [
-                        {
-                          index: p.toolCall.index,
-                          id: p.toolCall.id,
-                          function: { name: p.toolCall.name, arguments: p.toolCall.args },
-                        },
-                      ],
-                    }
-                  : {}),
-              },
-              finish_reason: p.finishReason ?? null,
-            },
-          ],
-        };
+        if (p.content !== undefined) yield { type: 'response.output_text.delta', delta: p.content };
+        if (p.toolCall) {
+          const call = calls.get(p.toolCall.index) ?? { type: 'function_call' as const, call_id: '', name: '', arguments: '' };
+          if (p.toolCall.id) call.call_id = p.toolCall.id;
+          if (p.toolCall.name) call.name += p.toolCall.name;
+          if (p.toolCall.args) call.arguments += p.toolCall.args;
+          calls.set(p.toolCall.index, call);
+          yield { type: 'response.function_call_arguments.delta', delta: p.toolCall.args ?? '' };
+        }
+        if (p.finishReason) {
+          const output = Array.from(calls.values());
+          for (const item of output) yield { type: 'response.output_item.done', item };
+          yield p.finishReason === 'length'
+            ? {
+                type: 'response.incomplete',
+                response: { status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' }, output, usage: null },
+              }
+            : { type: 'response.completed', response: { status: 'completed', output, usage: null } };
+        }
       }
     },
   };
@@ -98,11 +101,11 @@ async function drain(gen: ReturnType<typeof streamAnswer>) {
 }
 
 // Fabrique une réponse OpenAI minimale contenant le JSON structuré attendu
-// par rerankChunks, à l'emplacement où le vrai SDK le met
-// (`choices[0].message.content`, une chaîne — la sortie structurée est du
-// JSON sérialisé, pas un objet déjà parsé).
+// par rerankChunks, à l'emplacement où le vrai SDK le met (`output_text`,
+// une chaîne — la sortie structurée est du JSON sérialisé, pas un objet
+// déjà parsé).
 function fakeStructuredResponse(body: unknown) {
-  return { choices: [{ message: { content: JSON.stringify(body) } }] };
+  return { output_text: JSON.stringify(body), usage: null };
 }
 
 beforeEach(() => {
@@ -229,7 +232,7 @@ describe('structureChunksWithAI', () => {
   });
 
   it('returns null on an unparseable/truncated response instead of throwing', async () => {
-    createMock.mockResolvedValueOnce({ choices: [{ message: { content: '{"chunks": [' } }] });
+    createMock.mockResolvedValueOnce({ output_text: '{"chunks": [', usage: null });
 
     const result = await structureChunksWithAI('texte');
 
@@ -278,7 +281,7 @@ describe('extractDocumentFields', () => {
   });
 
   it('returns null on an unparseable response instead of throwing', async () => {
-    createMock.mockResolvedValueOnce({ choices: [{ message: { content: '{"fields": ' } }] });
+    createMock.mockResolvedValueOnce({ output_text: '{"fields": ', usage: null });
 
     const result = await extractDocumentFields('Texte...', 'libre');
 
@@ -302,7 +305,7 @@ describe('extractDocumentFields', () => {
       createMock.mockResolvedValueOnce(fakeStructuredResponse({ fields: validFields }));
       await extractDocumentFields('Texte...', format);
       const call = createMock.mock.calls[createMock.mock.calls.length - 1][0];
-      const systemPrompt = call.messages.find((m: { role: string }) => m.role === 'system').content;
+      const systemPrompt = call.instructions;
       expect(systemPrompt.length).toBeGreaterThan(0);
       prompts.push(systemPrompt);
     }
@@ -313,9 +316,7 @@ describe('extractDocumentFields', () => {
   it('restricts the fiche_paie prompt to the listed fields, given the sensitive data involved', async () => {
     createMock.mockResolvedValueOnce(fakeStructuredResponse({ fields: validFields }));
     await extractDocumentFields('Texte...', 'fiche_paie');
-    const systemPrompt = createMock.mock.calls[createMock.mock.calls.length - 1][0].messages.find(
-      (m: { role: string }) => m.role === 'system'
-    ).content;
+    const systemPrompt = createMock.mock.calls[createMock.mock.calls.length - 1][0].instructions;
 
     expect(systemPrompt.toLowerCase()).toContain('données personnelles sensibles');
   });
@@ -325,9 +326,8 @@ describe('extractDocumentFields', () => {
 
     await extractDocumentFields('a'.repeat(100_000), 'facture');
 
-    const sentMessages = createMock.mock.calls[0][0].messages;
-    const userMessage = sentMessages.find((m: { role: string }) => m.role === 'user');
-    expect(userMessage.content.length).toBe(60_000);
+    const userMessage = createMock.mock.calls[0][0].input;
+    expect(userMessage.length).toBe(60_000);
   });
 });
 
@@ -402,8 +402,9 @@ describe('streamAnswer', () => {
   // Régression (2026-10-12) : gpt-5.6-luna refuse les tool calls combinés
   // à son reasoning_effort par défaut sur /v1/chat/completions ("Function
   // tools with reasoning_effort are not supported... set reasoning_effort
-  // to 'none'") — observé en direct, pas un cas théorique.
-  it('sets reasoning_effort to none when tools are offered, but not otherwise', async () => {
+  // to 'none'") — observé en direct, pas un cas théorique. Gardé tel quel
+  // sur l'API Responses (`reasoning.effort`) jusqu'à mesure (item 90).
+  it('sets reasoning effort to none when tools are offered, but not otherwise', async () => {
     createMock.mockResolvedValueOnce(fakeStream([{ content: 'ok' }, { finishReason: 'stop' }]));
     await drain(
       streamAnswer({
@@ -411,12 +412,46 @@ describe('streamAnswer', () => {
         tools: [{ name: 'send_follow_up_email', description: '...', parameters: {}, execute: vi.fn() }],
       })
     );
-    expect(createMock.mock.calls[0][0].reasoning_effort).toBe('none');
+    expect(createMock.mock.calls[0][0].reasoning).toEqual({ effort: 'none' });
 
     createMock.mockReset();
     createMock.mockResolvedValueOnce(fakeStream([{ content: 'ok' }, { finishReason: 'stop' }]));
     await drain(streamAnswer(baseParams)); // pas de `tools` cette fois
-    expect(createMock.mock.calls[0][0].reasoning_effort).toBeUndefined();
+    expect(createMock.mock.calls[0][0].reasoning).toBeUndefined();
+  });
+
+  // API Responses (item 90) : le résultat d'un outil revient au modèle sous
+  // forme d'élément `function_call_output` lié à l'appel par son `call_id`,
+  // après les éléments produits par le modèle (l'appel lui-même).
+  it('feeds each tool result back as a function_call_output linked to its call', async () => {
+    createMock
+      .mockResolvedValueOnce(
+        fakeStream([{ toolCall: { index: 0, id: 'call_9', name: 'calculer', args: '{"x":1}' } }, { finishReason: 'stop' }])
+      )
+      .mockResolvedValueOnce(fakeStream([{ content: 'Fini.' }, { finishReason: 'stop' }]));
+
+    await drain(
+      streamAnswer({
+        ...baseParams,
+        tools: [{ name: 'calculer', description: '...', parameters: {}, execute: vi.fn().mockResolvedValueOnce('42') }],
+      })
+    );
+
+    const secondInput = createMock.mock.calls[1][0].input;
+    expect(secondInput.at(-2)).toMatchObject({ type: 'function_call', call_id: 'call_9', name: 'calculer' });
+    expect(secondInput.at(-1)).toEqual({ type: 'function_call_output', call_id: 'call_9', output: '42' });
+    expect(createMock.mock.calls[0][0].store).toBe(false);
+  });
+
+  it('throws when the stream reports an error, like a failed API call', async () => {
+    createMock.mockResolvedValueOnce({
+      [Symbol.asyncIterator]: async function* () {
+        yield { type: 'response.output_text.delta', delta: 'Début' };
+        yield { type: 'error', message: 'server_error' };
+      },
+    });
+
+    await expect(drain(streamAnswer(baseParams))).rejects.toThrow('server_error');
   });
 
   // Agent de lecture des documents (item 84) : lister, lire, calculer, puis

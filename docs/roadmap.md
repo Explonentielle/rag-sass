@@ -90,7 +90,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 87 | Chat | Fiabilité de l’assistant à outils : type de demande classé à part et outil obligatoire au premier tour, totaux calculés par le code dès la lecture, bouton « Enregistrer ce tableau », documents non lus nommés | Moyen | ✅ Fait (2026-11-30) |
 | 88 | Auth | Connexion avec un compte Google (bouton « Continuer avec Google » sur la connexion et l’inscription) | Faible | ✅ Fait et testé en prod (2026-12-01) |
 | 89 | Sécurité | Défense contre l'injection indirecte : extraits délimités et déclarés comme données, coordonnées transmises par les outils vérifiées contre les messages de l'interlocuteur | Moyen | ✅ Fait et testé contre le vrai modèle (2026-12-01) : promptfoo 33/33, contre 27/33 avant l'item 89 |
-| 90 | Technique | SDK `openai` 4.x vers la version courante (7.x), puis API Chat Completions vers API Responses | Moyen | 📝 À faire, avant l'observabilité (Langfuse) |
+| 90 | Technique | SDK `openai` 4.x vers la version courante (7.x), puis API Chat Completions vers API Responses | Moyen | ✅ Fait (2026-12-01) : SDK 7.66, tous les appels sur `/v1/responses`, Node 24 imposé ; raisonnement avec outils accepté, laissé à `none` en attendant une mesure |
 | 91 | Technique | Next.js 14.2 (branche plus maintenue, failles corrigées seulement en 15.5.x et 16.x) vers Next.js 16 | Moyen-élevé | 📝 À faire, après l'item 90 et avant Langfuse |
 
 ---
@@ -4538,7 +4538,7 @@ chacun, `npm run injection-eval -- --repeat 3`)** :
 
 ---
 
-### 90. SDK OpenAI à jour et API Responses : 📝 À faire (noté le 2026-12-01)
+### 90. SDK OpenAI à jour et API Responses : ✅ Fait (2026-12-01)
 
 **Constat** : le projet a démarré le 2026-08-19 avec `openai` en
 `^4.68.1` (version d'octobre 2024, 4.104 installée), alors que les
@@ -4562,6 +4562,54 @@ contournement `reasoning_effort: 'none'` dès qu'il y a des outils
 
 **Pourquoi avant Langfuse** : l'instrumentation se branche sur les appels
 au SDK ; la faire avant la migration obligerait à la refaire.
+
+**Fait le 2026-12-01** :
+1. SDK `openai` 7.66 (commit `9b478d3`). Seul changement cassant qui nous
+   concerne : le SDK 7 exige Node 22 ou plus. `engines.node` est donc
+   fixé à `24.x` dans `package.json`, ce qui impose cette version à
+   Vercel quel que soit le réglage du projet. Le typage connaît
+   maintenant `'none'` : cast retiré.
+2. Tous les appels de génération passent par `/v1/responses`, avec
+   `store: false` (rien n'est conservé chez OpenAI, comme avant) :
+   - `structuredOutput()` (nouvelle fonction interne de `lib/openai.ts`)
+     sert les 8 appels à sortie structurée, avec `text.format` et le
+     même schéma strict qu'avant ;
+   - `compareDocuments` passe aussi par `/v1/responses` ;
+   - `streamAnswer` lit les événements du flux
+     (`response.output_text.delta`, `response.output_item.done` pour les
+     appels d'outils, `response.completed` ou `response.incomplete` pour
+     la fin et les tokens). Il rend au modèle sa sortie, puis un
+     `function_call_output` par appel. Une erreur dans le flux
+     (`error`, `response.failed`) lève une exception, comme un appel en
+     échec auparavant.
+   - Le compteur de crédits reçoit les mêmes chiffres :
+     `input_tokens` et `output_tokens`, au lieu de `prompt_tokens` et
+     `completion_tokens`.
+   - Tests : `lib/openai.test.ts` et `lib/rewriteQuery.test.ts` simulent
+     maintenant l'API Responses (accord de l'utilisateur). Les
+     vérifications de comportement sont inchangées, et 2 tests ont été
+     ajoutés (résultat d'outil lié à son appel, erreur du flux).
+   - Vérifié en direct : tests d'injection 22/22 (dont un échange à deux
+     tours avec outil), et chacun des appels structurés (reformulation,
+     rerank, extraction de champs, lecture d'un document, actions dictées,
+     comparaison, rédaction), avec les tokens comptés.
+3. Raisonnement avec des outils, vérifié en direct sur `/v1/responses`
+   (question de jours ouvrés, un outil) : accepté sans erreur en effort
+   par défaut et en `low`, alors que Chat Completions l'interdisait.
+
+   | Effort | Tokens de raisonnement (tour 1) | Durée des 2 tours |
+   |---|---|---|
+   | `none` | 0 | 2,7 s |
+   | `low` | 14 | 2,4 s |
+   | par défaut | 30 | 2,6 s |
+
+   L'effort reste à `none` avec des outils (comportement inchangé) tant
+   que la qualité n'est pas mesurée sur de vraies questions à outils.
+   `rag-eval` ne couvre pas ce cas (pas d'outils), et n'a pas pu tourner
+   ce jour-là : l'Elasticsearch local (Docker, port 9201) était arrêté.
+   `rag-eval` a été réparé au passage : il lisait encore le modèle de
+   prompt `second-cerveau`, renommé `assistant-personnel` le
+   2026-11-29. Il lit aussi `.env.local` en l'absence de `.env`.
 
 ---
 
@@ -4611,7 +4659,7 @@ pratiques actuelles, sans rien de daté.
 | Étape | Contenu | État |
 |---|---|---|
 | 1 | Défense contre l'injection (item 89) + tests promptfoo contre le vrai modèle | ✅ Fait (2026-12-01) : 33/33 contre 27/33 avant, voir « Résultats promptfoo » à l'item 89 |
-| 1 bis | Item 90 : SDK `openai` 4.x vers 7.x, puis API Responses | À faire, avant l'étape 2 |
+| 1 bis | Item 90 : SDK `openai` 4.x vers 7.x, puis API Responses | ✅ Fait (2026-12-01) |
 | 1 ter | Item 91 : Next.js 14 vers Next.js 16 (branche 14 plus maintenue, failles) | À faire, après l'item 90 et avant l'étape 2 |
 | 2 | Cache de prompt OpenAI (partie fixe du prompt système en premier, extraits ensuite) + Langfuse Cloud région UE, traces sans contenu en prod (tokens, coût, latence, nombre d'extraits) | À faire |
 | 3 | `rag-eval` en CI quotidienne (GitHub Actions avec Elasticsearch dans le job), alerte sous un seuil, sans bloquer le déploiement (pas de PR, `main` = prod) ; ajouter les métriques au format Ragas via promptfoo et les tests d'injection | À faire |

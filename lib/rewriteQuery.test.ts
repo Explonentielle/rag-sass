@@ -6,7 +6,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const create = vi.fn();
 vi.mock('openai', () => ({
   default: class {
-    chat = { completions: { create } };
+    responses = { create };
   },
 }));
 
@@ -15,14 +15,13 @@ vi.mock('@/lib/logger', () => ({ logWarn: vi.fn(), logInfo: vi.fn(), logError: v
 import { rewriteQuery } from '@/lib/openai';
 
 function userMessage(): string {
-  const messages = create.mock.calls[0][0].messages as { role: string; content: string }[];
-  return messages.find((m) => m.role === 'user')!.content;
+  return create.mock.calls[0][0].input as string;
 }
 
 beforeEach(() => {
   create.mockReset();
   create.mockResolvedValue({
-    choices: [{ message: { content: JSON.stringify({ semanticQuery: 's', keywordQuery: 'k', isSmallTalk: false }) } }],
+    output_text: JSON.stringify({ semanticQuery: 's', keywordQuery: 'k', isSmallTalk: false }),
     usage: null,
   });
   process.env.OPENAI_API_KEY = 'test';
@@ -48,12 +47,12 @@ describe('rewriteQuery', () => {
 describe('rewriteQuery agentIntent', () => {
   it('keeps a known request type and falls back to aucun otherwise', async () => {
     create.mockResolvedValueOnce({
-      choices: [{ message: { content: JSON.stringify({ semanticQuery: 's', keywordQuery: 'k', isSmallTalk: false, agentIntent: 'comparaison' }) } }],
+      output_text: JSON.stringify({ semanticQuery: 's', keywordQuery: 'k', isSmallTalk: false, agentIntent: 'comparaison' }),
       usage: null,
     });
     expect((await rewriteQuery('Compare juin 2024 et novembre 2026')).agentIntent).toBe('comparaison');
     create.mockResolvedValueOnce({
-      choices: [{ message: { content: JSON.stringify({ semanticQuery: 's', keywordQuery: 'k', isSmallTalk: false, agentIntent: 'autre' }) } }],
+      output_text: JSON.stringify({ semanticQuery: 's', keywordQuery: 'k', isSmallTalk: false, agentIntent: 'autre' }),
       usage: null,
     });
     expect((await rewriteQuery('Bonjour')).agentIntent).toBe('aucun');

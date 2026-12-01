@@ -14,6 +14,47 @@ function getOpenAiClient(): OpenAI {
   return client;
 }
 
+// ---------------------------------------------------------------------------
+// API Responses (docs/roadmap.md item 90) : tous les appels de génération
+// passent par /v1/responses, l'API recommandée par OpenAI. `store: false`
+// partout : rien n'est conservé chez OpenAI au-delà de l'appel, comme avec
+// Chat Completions.
+// ---------------------------------------------------------------------------
+
+type ResponseInputItem = OpenAI.Responses.ResponseInputItem;
+
+/** Tokens d'un appel, ajoutés au compteur de l'action en cours (item 81). */
+function recordResponseUsage(usage: OpenAI.Responses.ResponseUsage | null | undefined): void {
+  if (!usage) return;
+  recordTokenUsage({ prompt_tokens: usage.input_tokens, completion_tokens: usage.output_tokens });
+}
+
+/**
+ * Appel à sortie structurée (JSON Schema strict) : renvoie le JSON brut, à
+ * valider par l'appelant. Une réponse coupée donne un JSON illisible, que
+ * JSON.parse rejette ensuite comme n'importe quelle sortie inutilisable.
+ */
+async function structuredOutput(params: {
+  name: string;
+  schema: Record<string, unknown>;
+  system: string;
+  user: string;
+  maxOutputTokens?: number;
+}): Promise<string> {
+  const response = await getOpenAiClient().responses.create({
+    model: DEFAULT_CHAT_MODEL,
+    instructions: params.system,
+    input: params.user,
+    store: false,
+    ...(params.maxOutputTokens ? { max_output_tokens: params.maxOutputTokens } : {}),
+    text: { format: { type: 'json_schema', name: params.name, strict: true, schema: params.schema } },
+  });
+  recordResponseUsage(response.usage);
+  const raw = response.output_text;
+  if (!raw) throw new Error('Réponse vide');
+  return raw;
+}
+
 const EMBEDDING_MODEL = process.env.OPENAI_EMBEDDING_MODEL || 'text-embedding-3-small';
 
 /** Embeds a batch of texts in one API call (OpenAI supports array input). */
@@ -63,12 +104,10 @@ export interface ChatTool {
   execute: (args: Record<string, unknown>) => Promise<string>;
 }
 
-type ToolCallAccumulator = { id: string; name: string; arguments: string };
-
 /**
  * Streams a RAG answer from OpenAI. `history` should NOT include the
  * current question — that's passed separately as `question` and appended
- * as the final user turn. No max_completion_tokens is set: the answer runs
+ * as the final user turn. No max_output_tokens is set: the answer runs
  * until the model naturally stops, however long that takes (a detailed
  * technical answer can legitimately run long) — the model's own absolute
  * output ceiling is the only limit left. The generator's return value
@@ -103,74 +142,81 @@ export async function* streamAnswer(params: {
   const { systemPrompt, history, question, model, tools, maxToolRounds = 1, onToolResult, requireToolFirst = false } = params;
   const openai = getOpenAiClient();
 
-  const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
-    { role: 'system', content: systemPrompt },
-    ...history.map((turn) => ({ role: turn.role, content: turn.content }) as const),
+  const input: ResponseInputItem[] = [
+    ...history.map((turn) => ({ role: turn.role, content: turn.content })),
     { role: 'user', content: question },
   ];
 
-  const toolDefs = tools?.map((t) => ({
-    type: 'function' as const,
-    function: { name: t.name, description: t.description, parameters: t.parameters },
+  // strict: false : les schémas des outils (lib/agenticTools.ts...) ont des
+  // champs facultatifs, que le mode strict interdit.
+  const toolDefs: OpenAI.Responses.FunctionTool[] | undefined = tools?.map((t) => ({
+    type: 'function',
+    name: t.name,
+    description: t.description,
+    parameters: t.parameters,
+    strict: false,
   }));
 
   // maxToolRounds + 1 rounds at most: the first maxToolRounds may call tools
   // (if `tools` is given); the last one never gets `tools` attached, so it
   // can only produce a final answer — this bounds the loop.
   for (let round = 0; round <= maxToolRounds; round++) {
-    const stream = await openai.chat.completions.create({
+    const stream = await openai.responses.create({
       model: model || DEFAULT_CHAT_MODEL,
+      instructions: systemPrompt,
+      input,
       stream: true,
-      stream_options: { include_usage: true },
-      messages,
+      store: false,
       ...(toolDefs && round < maxToolRounds ? { tools: toolDefs } : {}),
       ...(toolDefs && round === 0 && requireToolFirst ? { tool_choice: 'required' as const } : {}),
-      // gpt-5.6-luna rejects tool calls combined with its default reasoning
+      // gpt-5.6-luna rejected tool calls combined with its default reasoning
       // effort on /v1/chat/completions ("Function tools with
       // reasoning_effort are not supported... set reasoning_effort to
-      // 'none'", hit live 2026-10-12). Scoped to tool-enabled calls only, so a
+      // 'none'", hit live 2026-10-12). Kept as is on /v1/responses until
+      // measured (item 90, step 3). Scoped to tool-enabled calls only, so a
       // normal grounded Q&A answer (the large majority of requests) keeps the
       // model's default reasoning.
-      ...(tools ? { reasoning_effort: 'none' as const } : {}),
+      ...(tools ? { reasoning: { effort: 'none' as const } } : {}),
+      // Sans stockage chez OpenAI, un éventuel raisonnement doit être rendu
+      // chiffré au tour suivant, avec les appels d'outils.
+      ...(tools ? { include: ['reasoning.encrypted_content' as const] } : {}),
     });
 
-    let finishReason: string | null = null;
-    const toolCalls = new Map<number, ToolCallAccumulator>();
+    let final: OpenAI.Responses.Response | null = null;
+    const calls: OpenAI.Responses.ResponseFunctionToolCall[] = [];
 
-    for await (const chunk of stream) {
-      if (chunk.usage) recordTokenUsage(chunk.usage);
-      const delta = chunk.choices[0]?.delta;
-      if (delta?.content) yield delta.content;
-      if (delta?.tool_calls) {
-        for (const tc of delta.tool_calls) {
-          const acc = toolCalls.get(tc.index) ?? { id: '', name: '', arguments: '' };
-          if (tc.id) acc.id = tc.id;
-          if (tc.function?.name) acc.name += tc.function.name;
-          if (tc.function?.arguments) acc.arguments += tc.function.arguments;
-          toolCalls.set(tc.index, acc);
-        }
+    for await (const event of stream) {
+      switch (event.type) {
+        case 'response.output_text.delta':
+          if (event.delta) yield event.delta;
+          break;
+        case 'response.output_item.done':
+          if (event.item.type === 'function_call') calls.push(event.item);
+          break;
+        case 'response.completed':
+        case 'response.incomplete':
+          final = event.response;
+          break;
+        case 'response.failed':
+          recordResponseUsage(event.response.usage);
+          throw new Error(event.response.error?.message || 'Réponse du modèle en échec');
+        case 'error':
+          throw new Error(event.message || 'Erreur du flux de réponse');
       }
-      if (chunk.choices[0]?.finish_reason) finishReason = chunk.choices[0].finish_reason;
+    }
+    recordResponseUsage(final?.usage);
+
+    if (calls.length === 0 || !tools || !final) {
+      return {
+        truncated: final?.status === 'incomplete' && final.incomplete_details?.reason === 'max_output_tokens',
+      };
     }
 
-    if (finishReason !== 'tool_calls' || toolCalls.size === 0 || !tools) {
-      return { truncated: finishReason === 'length' };
-    }
-
-    // The model asked to call tool(s) instead of answering — run them,
-    // feed the results back as 'tool' messages, then loop once more
-    // (round 1) for the real, user-facing streamed answer informed by
-    // what the tool(s) returned.
-    const calls = Array.from(toolCalls.values());
-    messages.push({
-      role: 'assistant',
-      content: null,
-      tool_calls: calls.map((c) => ({
-        id: c.id,
-        type: 'function' as const,
-        function: { name: c.name, arguments: c.arguments },
-      })),
-    });
+    // The model asked to call tool(s) instead of answering — run them, feed
+    // its output (calls, and any reasoning) back with one
+    // 'function_call_output' per call, then loop once more for the real,
+    // user-facing streamed answer informed by what the tool(s) returned.
+    input.push(...(final.output as ResponseInputItem[]));
 
     for (const call of calls) {
       const tool = tools.find((t) => t.name === call.name);
@@ -182,7 +228,7 @@ export async function* streamAnswer(params: {
       } catch (err) {
         result = `Échec de l'outil "${call.name}": ${err instanceof Error ? err.message : 'erreur inconnue'}`;
       }
-      messages.push({ role: 'tool', tool_call_id: call.id, content: result });
+      input.push({ type: 'function_call_output', call_id: call.call_id, output: result });
     }
   }
 
@@ -251,37 +297,23 @@ export async function rewriteQuery(question: string, history: ChatTurn[] = []): 
   const fallback: RewrittenQuery = { semanticQuery: question, keywordQuery: question, isSmallTalk: false };
 
   try {
-    const openai = getOpenAiClient();
-    const response = await openai.chat.completions.create({
-      model: DEFAULT_CHAT_MODEL,
-      max_completion_tokens: 300,
-      response_format: {
-        type: 'json_schema',
-        json_schema: {
-          name: 'query_rewrite',
-          strict: true,
-          schema: {
-            type: 'object',
-            properties: {
-              semanticQuery: { type: 'string' },
-              keywordQuery: { type: 'string' },
-              isSmallTalk: { type: 'boolean' },
-              agentIntent: { type: 'string', enum: ['aucun', 'serie', 'comparaison', 'calcul'] },
-            },
-            required: ['semanticQuery', 'keywordQuery', 'isSmallTalk', 'agentIntent'],
-            additionalProperties: false,
-          },
+    const raw = await structuredOutput({
+      name: 'query_rewrite',
+      maxOutputTokens: 300,
+      schema: {
+        type: 'object',
+        properties: {
+          semanticQuery: { type: 'string' },
+          keywordQuery: { type: 'string' },
+          isSmallTalk: { type: 'boolean' },
+          agentIntent: { type: 'string', enum: ['aucun', 'serie', 'comparaison', 'calcul'] },
         },
+        required: ['semanticQuery', 'keywordQuery', 'isSmallTalk', 'agentIntent'],
+        additionalProperties: false,
       },
-      messages: [
-        { role: 'system', content: QUERY_REWRITE_SYSTEM_PROMPT },
-        { role: 'user', content: rewriteInput(question, history) },
-      ],
+      system: QUERY_REWRITE_SYSTEM_PROMPT,
+      user: rewriteInput(question, history),
     });
-    recordTokenUsage(response.usage);
-
-    const raw = response.choices[0]?.message?.content;
-    if (!raw) throw new Error('Réponse vide');
 
     const parsed = JSON.parse(raw);
     if (!parsed.semanticQuery || !parsed.keywordQuery) {
@@ -350,38 +382,24 @@ export async function rerankChunks<T extends RerankableChunk>(
   const fallback = chunks.slice(0, RERANK_MAX_CHUNKS);
 
   try {
-    const openai = getOpenAiClient();
     const numbered = chunks
       .map((c, i) => `[${i}] (${c.document_filename})\n${c.content}`)
       .join('\n\n');
 
-    const response = await openai.chat.completions.create({
-      model: DEFAULT_CHAT_MODEL,
-      max_completion_tokens: 300,
-      response_format: {
-        type: 'json_schema',
-        json_schema: {
-          name: 'chunk_rerank',
-          strict: true,
-          schema: {
-            type: 'object',
-            properties: {
-              relevantIndices: { type: 'array', items: { type: 'integer' } },
-            },
-            required: ['relevantIndices'],
-            additionalProperties: false,
-          },
+    const raw = await structuredOutput({
+      name: 'chunk_rerank',
+      maxOutputTokens: 300,
+      schema: {
+        type: 'object',
+        properties: {
+          relevantIndices: { type: 'array', items: { type: 'integer' } },
         },
+        required: ['relevantIndices'],
+        additionalProperties: false,
       },
-      messages: [
-        { role: 'system', content: RERANK_SYSTEM_PROMPT },
-        { role: 'user', content: `Question : ${question}\n\nExtraits :\n\n${numbered}` },
-      ],
+      system: RERANK_SYSTEM_PROMPT,
+      user: `Question : ${question}\n\nExtraits :\n\n${numbered}`,
     });
-    recordTokenUsage(response.usage);
-
-    const raw = response.choices[0]?.message?.content;
-    if (!raw) throw new Error('Réponse vide');
 
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed.relevantIndices)) {
@@ -451,33 +469,19 @@ function splitIntoCharBatches(text: string, maxChars: number): string[] {
 
 async function structureOneBatch(text: string): Promise<string[] | null> {
   try {
-    const openai = getOpenAiClient();
-    const response = await openai.chat.completions.create({
-      model: DEFAULT_CHAT_MODEL,
-      response_format: {
-        type: 'json_schema',
-        json_schema: {
-          name: 'ai_indexing',
-          strict: true,
-          schema: {
-            type: 'object',
-            properties: {
-              chunks: { type: 'array', items: { type: 'string' } },
-            },
-            required: ['chunks'],
-            additionalProperties: false,
-          },
+    const raw = await structuredOutput({
+      name: 'ai_indexing',
+      schema: {
+        type: 'object',
+        properties: {
+          chunks: { type: 'array', items: { type: 'string' } },
         },
+        required: ['chunks'],
+        additionalProperties: false,
       },
-      messages: [
-        { role: 'system', content: AI_INDEXING_SYSTEM_PROMPT },
-        { role: 'user', content: text },
-      ],
+      system: AI_INDEXING_SYSTEM_PROMPT,
+      user: text,
     });
-    recordTokenUsage(response.usage);
-
-    const raw = response.choices[0]?.message?.content;
-    if (!raw) throw new Error('Réponse vide');
 
     // A response cut off mid-generation (hit the model's own output
     // ceiling on a long batch) produces truncated, unparseable JSON —
@@ -652,45 +656,31 @@ export async function extractDocumentFields(
   const systemPrompt = DOCUMENT_FIELDS_SYSTEM_PROMPTS[format];
 
   try {
-    const openai = getOpenAiClient();
-    const response = await openai.chat.completions.create({
-      model: DEFAULT_CHAT_MODEL,
-      max_completion_tokens: 1200,
-      response_format: {
-        type: 'json_schema',
-        json_schema: {
-          name: 'document_fields',
-          strict: true,
-          schema: {
-            type: 'object',
-            properties: {
-              fields: {
-                type: 'array',
-                items: {
-                  type: 'object',
-                  properties: {
-                    label: { type: 'string' },
-                    value: { type: 'string' },
-                  },
-                  required: ['label', 'value'],
-                  additionalProperties: false,
-                },
+    const raw = await structuredOutput({
+      name: 'document_fields',
+      maxOutputTokens: 1200,
+      schema: {
+        type: 'object',
+        properties: {
+          fields: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                label: { type: 'string' },
+                value: { type: 'string' },
               },
+              required: ['label', 'value'],
+              additionalProperties: false,
             },
-            required: ['fields'],
-            additionalProperties: false,
           },
         },
+        required: ['fields'],
+        additionalProperties: false,
       },
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: text },
-      ],
+      system: systemPrompt,
+      user: text,
     });
-    recordTokenUsage(response.usage);
-
-    const raw = response.choices[0]?.message?.content;
-    if (!raw) throw new Error('Réponse vide');
 
     const parsed = JSON.parse(raw);
     if (
@@ -753,45 +743,31 @@ export async function extractTasksFromText(
     rawText.length > TASK_EXTRACTION_MAX_CHARS ? rawText.slice(0, TASK_EXTRACTION_MAX_CHARS) : rawText;
 
   try {
-    const openai = getOpenAiClient();
-    const response = await openai.chat.completions.create({
-      model: DEFAULT_CHAT_MODEL,
-      max_completion_tokens: 1200,
-      response_format: {
-        type: 'json_schema',
-        json_schema: {
-          name: 'extracted_tasks',
-          strict: true,
-          schema: {
-            type: 'object',
-            properties: {
-              tasks: {
-                type: 'array',
-                items: {
-                  type: 'object',
-                  properties: {
-                    title: { type: 'string' },
-                    dueDate: { type: ['string', 'null'] },
-                  },
-                  required: ['title', 'dueDate'],
-                  additionalProperties: false,
-                },
+    const raw = await structuredOutput({
+      name: 'extracted_tasks',
+      maxOutputTokens: 1200,
+      schema: {
+        type: 'object',
+        properties: {
+          tasks: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                title: { type: 'string' },
+                dueDate: { type: ['string', 'null'] },
               },
+              required: ['title', 'dueDate'],
+              additionalProperties: false,
             },
-            required: ['tasks'],
-            additionalProperties: false,
           },
         },
+        required: ['tasks'],
+        additionalProperties: false,
       },
-      messages: [
-        { role: 'system', content: TASK_EXTRACTION_SYSTEM_PROMPT },
-        { role: 'user', content: `Date de référence : ${referenceDate}\n\nTranscription :\n${text}` },
-      ],
+      system: TASK_EXTRACTION_SYSTEM_PROMPT,
+      user: `Date de référence : ${referenceDate}\n\nTranscription :\n${text}`,
     });
-    recordTokenUsage(response.usage);
-
-    const raw = response.choices[0]?.message?.content;
-    if (!raw) throw new Error('Réponse vide');
 
     const parsed = JSON.parse(raw);
     if (
@@ -852,37 +828,23 @@ export async function readDocumentForQuestion(
 ): Promise<DocumentReading | null> {
   const text = rawText.slice(0, DOCUMENT_READING_MAX_CHARS);
   try {
-    const openai = getOpenAiClient();
-    const response = await openai.chat.completions.create({
-      model: DEFAULT_CHAT_MODEL,
-      max_completion_tokens: 400,
-      response_format: {
-        type: 'json_schema',
-        json_schema: {
-          name: 'document_reading',
-          strict: true,
-          schema: {
-            type: 'object',
-            properties: {
-              status: { type: 'string', enum: ['trouvee', 'non_mentionnee', 'illisible'] },
-              answer: { type: 'string' },
-              number: { type: ['number', 'null'] },
-              excerpt: { type: 'string' },
-            },
-            required: ['status', 'answer', 'number', 'excerpt'],
-            additionalProperties: false,
-          },
+    const raw = await structuredOutput({
+      name: 'document_reading',
+      maxOutputTokens: 400,
+      schema: {
+        type: 'object',
+        properties: {
+          status: { type: 'string', enum: ['trouvee', 'non_mentionnee', 'illisible'] },
+          answer: { type: 'string' },
+          number: { type: ['number', 'null'] },
+          excerpt: { type: 'string' },
         },
+        required: ['status', 'answer', 'number', 'excerpt'],
+        additionalProperties: false,
       },
-      messages: [
-        { role: 'system', content: DOCUMENT_READING_SYSTEM_PROMPT },
-        { role: 'user', content: `Question : ${question}\n\nDocument « ${filename} » :\n${text}` },
-      ],
+      system: DOCUMENT_READING_SYSTEM_PROMPT,
+      user: `Question : ${question}\n\nDocument « ${filename} » :\n${text}`,
     });
-    recordTokenUsage(response.usage);
-
-    const raw = response.choices[0]?.message?.content;
-    if (!raw) throw new Error('Réponse vide');
     const parsed = JSON.parse(raw);
     const status: DocumentReadingStatus | null =
       parsed.status === 'trouvee' || parsed.status === 'non_mentionnee' || parsed.status === 'illisible'
@@ -920,20 +882,15 @@ export async function compareDocuments(
   focus: string | null
 ): Promise<string | null> {
   try {
-    const openai = getOpenAiClient();
-    const response = await openai.chat.completions.create({
+    const response = await getOpenAiClient().responses.create({
       model: DEFAULT_CHAT_MODEL,
-      max_completion_tokens: 1500,
-      messages: [
-        { role: 'system', content: DOCUMENT_COMPARISON_SYSTEM_PROMPT },
-        {
-          role: 'user',
-          content: `${focus ? `Point de comparaison : ${focus}\n\n` : ''}Document A « ${a.filename} » :\n${a.text.slice(0, DOCUMENT_COMPARISON_MAX_CHARS)}\n\n---\n\nDocument B « ${b.filename} » :\n${b.text.slice(0, DOCUMENT_COMPARISON_MAX_CHARS)}`,
-        },
-      ],
+      max_output_tokens: 1500,
+      store: false,
+      instructions: DOCUMENT_COMPARISON_SYSTEM_PROMPT,
+      input: `${focus ? `Point de comparaison : ${focus}\n\n` : ''}Document A « ${a.filename} » :\n${a.text.slice(0, DOCUMENT_COMPARISON_MAX_CHARS)}\n\n---\n\nDocument B « ${b.filename} » :\n${b.text.slice(0, DOCUMENT_COMPARISON_MAX_CHARS)}`,
     });
-    recordTokenUsage(response.usage);
-    const content = response.choices[0]?.message?.content?.trim();
+    recordResponseUsage(response.usage);
+    const content = response.output_text?.trim();
     return content || null;
   } catch (err) {
     logWarn('document_comparison.failed', { error: err instanceof Error ? err.message : String(err) });
@@ -984,54 +941,37 @@ export async function parseTasksFromText(
   if (!text) return { tasks: [], understood: null, question: null };
 
   try {
-    const openai = getOpenAiClient();
-    const response = await openai.chat.completions.create({
-      model: DEFAULT_CHAT_MODEL,
-      max_completion_tokens: 1200,
-      response_format: {
-        type: 'json_schema',
-        json_schema: {
-          name: 'parsed_tasks',
-          strict: true,
-          schema: {
-            type: 'object',
-            properties: {
-              tasks: {
-                type: 'array',
-                items: {
-                  type: 'object',
-                  properties: {
-                    title: { type: 'string' },
-                    description: { type: ['string', 'null'] },
-                    dueDate: { type: ['string', 'null'] },
-                    dueTime: { type: ['string', 'null'] },
-                    priority: { type: 'string', enum: ['normal', 'high'] },
-                    remindBeforeMinutes: { type: ['integer', 'null'] },
-                  },
-                  required: ['title', 'description', 'dueDate', 'dueTime', 'priority', 'remindBeforeMinutes'],
-                  additionalProperties: false,
-                },
+    const raw = await structuredOutput({
+      name: 'parsed_tasks',
+      maxOutputTokens: 1200,
+      schema: {
+        type: 'object',
+        properties: {
+          tasks: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                title: { type: 'string' },
+                description: { type: ['string', 'null'] },
+                dueDate: { type: ['string', 'null'] },
+                dueTime: { type: ['string', 'null'] },
+                priority: { type: 'string', enum: ['normal', 'high'] },
+                remindBeforeMinutes: { type: ['integer', 'null'] },
               },
-              understood: { type: 'string' },
-              question: { type: ['string', 'null'] },
+              required: ['title', 'description', 'dueDate', 'dueTime', 'priority', 'remindBeforeMinutes'],
+              additionalProperties: false,
             },
-            required: ['tasks', 'understood', 'question'],
-            additionalProperties: false,
           },
+          understood: { type: 'string' },
+          question: { type: ['string', 'null'] },
         },
+        required: ['tasks', 'understood', 'question'],
+        additionalProperties: false,
       },
-      messages: [
-        { role: 'system', content: TASK_TEXT_SYSTEM_PROMPT },
-        {
-          role: 'user',
-          content: `Référence : ${reference.weekday} ${reference.date}, il est ${reference.time} (heure de Paris).\n\nTexte de l'utilisateur :\n${text}`,
-        },
-      ],
+      system: TASK_TEXT_SYSTEM_PROMPT,
+      user: `Référence : ${reference.weekday} ${reference.date}, il est ${reference.time} (heure de Paris).\n\nTexte de l'utilisateur :\n${text}`,
     });
-    recordTokenUsage(response.usage);
-
-    const raw = response.choices[0]?.message?.content;
-    if (!raw) throw new Error('Réponse vide');
 
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed.tasks)) throw new Error('Champ tasks manquant ou invalide');
@@ -1077,37 +1017,20 @@ export async function draftDocument(
     : '(Aucun extrait de document fourni.)';
 
   try {
-    const openai = getOpenAiClient();
-    const response = await openai.chat.completions.create({
-      model: DEFAULT_CHAT_MODEL,
-      max_completion_tokens: 4000,
-      response_format: {
-        type: 'json_schema',
-        json_schema: {
-          name: 'document_draft',
-          strict: true,
-          schema: {
-            type: 'object',
-            properties: { title: { type: 'string' }, content: { type: 'string' } },
-            required: ['title', 'content'],
-            additionalProperties: false,
-          },
-        },
+    const raw = await structuredOutput({
+      name: 'document_draft',
+      maxOutputTokens: 4000,
+      schema: {
+        type: 'object',
+        properties: { title: { type: 'string' }, content: { type: 'string' } },
+        required: ['title', 'content'],
+        additionalProperties: false,
       },
-      messages: [
-        { role: 'system', content: DOCUMENT_DRAFT_SYSTEM_PROMPT },
-        {
-          role: 'user',
-          content: `Extraits de documents :\n${context}\n\n${
-            model?.trim() ? `Modèle à suivre :\n${model.trim().slice(0, MAX_MODEL_CHARS)}\n\n` : ''
-          }Demande :\n${request.slice(0, 4000)}`,
-        },
-      ],
+      system: DOCUMENT_DRAFT_SYSTEM_PROMPT,
+      user: `Extraits de documents :\n${context}\n\n${
+        model?.trim() ? `Modèle à suivre :\n${model.trim().slice(0, MAX_MODEL_CHARS)}\n\n` : ''
+      }Demande :\n${request.slice(0, 4000)}`,
     });
-    recordTokenUsage(response.usage);
-
-    const raw = response.choices[0]?.message?.content;
-    if (!raw) throw new Error('Réponse vide');
     const parsed = JSON.parse(raw) as { title?: unknown; content?: unknown };
     if (typeof parsed.title !== 'string' || typeof parsed.content !== 'string' || !parsed.content.trim()) {
       throw new Error('Champs title/content invalides');
