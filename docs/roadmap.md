@@ -91,6 +91,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 88 | Auth | Connexion avec un compte Google (bouton « Continuer avec Google » sur la connexion et l’inscription) | Faible | ✅ Fait et testé en prod (2026-12-01) |
 | 89 | Sécurité | Défense contre l'injection indirecte : extraits délimités et déclarés comme données, coordonnées transmises par les outils vérifiées contre les messages de l'interlocuteur | Moyen | ✅ Fait côté code (2026-12-01) ; tests promptfoo écrits (`npm run injection-eval`), jamais lancés |
 | 90 | Technique | SDK `openai` 4.x vers la version courante (7.x), puis API Chat Completions vers API Responses | Moyen | 📝 À faire, avant l'observabilité (Langfuse) |
+| 91 | Technique | Next.js 14.2 (branche plus maintenue, failles corrigées seulement en 15.5.x et 16.x) vers Next.js 16 | Moyen-élevé | 📝 À faire, après l'item 90 et avant Langfuse |
 
 ---
 
@@ -4541,6 +4542,39 @@ au SDK ; la faire avant la migration obligerait à la refaire.
 
 ---
 
+### 91. Next.js 14 vers Next.js 16 : 📝 À faire (noté le 2026-12-01)
+
+**Constat** : le projet est en `next` 14.2.35, dernière version de la
+branche 14, qui n'est plus maintenue. Le projet a démarré en août 2026
+alors que Next 15 (octobre 2024) et 16 (octobre 2025) existaient déjà.
+`npm audit --omit=dev` (2026-12-01) liste une trentaine d'avis sur `next`,
+corrigés uniquement en 15.5.x ou 16.x (correctif proposé : 16.4.6).
+
+**Exposition réelle vérifiée dans le code (2026-12-01)** :
+- Non concerné par les trois failles critiques (exécution de code à
+  distance) : elles visent l'optimiseur d'images (`next/image`, utilisé
+  nulle part) ou les serveurs Windows (Vercel tourne sous Linux).
+- Non concerné par celles qui visent les Server Actions (aucun
+  `'use server'`), les rewrites, l'i18n ou le Pages Router.
+- Concerné : dénis de service sur les Server Components de l'App Router et
+  empoisonnement du cache des réponses RSC. Mise hors service possible,
+  pas de fuite de données.
+
+**À faire** :
+1. Lire les guides de migration officiels 14 vers 15 puis 15 vers 16, et
+   utiliser les codemods de Next.
+2. Changements attendus : `cookies()`, `headers()` et `params`
+   asynchrones (dont `@supabase/ssr`), React 19, `middleware` renommé
+   `proxy`, nouvelles règles de cache par défaut.
+3. Vérifier toutes les pages et les routes API (chat en streaming, widget
+   public, webhooks Stripe, cron), puis `npm audit --omit=dev`.
+
+**Ordre** : après l'item 90 (SDK OpenAI) et avant Langfuse (étape 2 de la
+passation ci-dessous), pour n'instrumenter qu'une fois, sur une base à
+jour.
+
+---
+
 ### Passation du 2026-12-01 : plan « production mesurable », où on en est
 
 À lire en premier par l'agent qui reprend. Contexte : l'utilisateur liste
@@ -4555,6 +4589,7 @@ pratiques actuelles, sans rien de daté.
 |---|---|---|
 | 1 | Défense contre l'injection (item 89) + tests promptfoo contre le vrai modèle | Code fait et poussé ; tests écrits dans `eval/injection/`, **jamais lancés** |
 | 1 bis | Item 90 : SDK `openai` 4.x vers 7.x, puis API Responses | À faire, avant l'étape 2 |
+| 1 ter | Item 91 : Next.js 14 vers Next.js 16 (branche 14 plus maintenue, failles) | À faire, après l'item 90 et avant l'étape 2 |
 | 2 | Cache de prompt OpenAI (partie fixe du prompt système en premier, extraits ensuite) + Langfuse Cloud région UE, traces sans contenu en prod (tokens, coût, latence, nombre d'extraits) | À faire |
 | 3 | `rag-eval` en CI quotidienne (GitHub Actions avec Elasticsearch dans le job), alerte sous un seuil, sans bloquer le déploiement (pas de PR, `main` = prod) ; ajouter les métriques au format Ragas via promptfoo et les tests d'injection | À faire |
 | 4 | Serveur MCP en lecture seule : `search_corpus`, `get_document`, `list_documents` ; clé d'API par organisation (hachée, révocable, créée dans Paramètres), filtre organisation imposé côté serveur, crédits consommés, règle de l'item 89 appliquée aux résultats. OAuth seulement plus tard (exigé par ChatGPT et claude.ai web, pas par Claude Desktop, Claude Code, Cursor, n8n) | À faire |
@@ -4598,9 +4633,10 @@ pratiques actuelles, sans rien de daté.
 
 **Points signalés, pas traités (attendent le go de l'utilisateur)** :
 - `npm audit --omit=dev` : 13 vulnérabilités en production dont 2
-  critiques, l'une sur `next` (toutes versions ≤ 16.3.0-preview.10, le
-  projet est en 14.2.35). Next.js 14 a deux versions majeures de retard :
-  candidat à un item « mise à jour de Next.js », à proposer.
+  critiques. Celles de `next` sont traitées par l'item 91 (validé par
+  l'utilisateur). Les autres (`@supabase/auth-js`, `@xmldom/xmldom`,
+  `cross-spawn`, `postcss`, `undici`, `zod`...) ne sont pas encore
+  analysées.
 - `npm install` sous npm 11 a signalé deux scripts d'installation non
   approuvés (`esbuild`, postinstall) ; vitest et promptfoo fonctionnent
   quand même.
