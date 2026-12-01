@@ -89,7 +89,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 86 | Chat | Données lues gardées d’un tour à l’autre : résultats des outils enregistrés avec la réponse et rendus au modèle, lecture à trois états, total toujours détaillé, « Détail des lectures et calculs » sous la réponse | Moyen | ✅ Fait (2026-11-30), migration 0045 à appliquer |
 | 87 | Chat | Fiabilité de l’assistant à outils : type de demande classé à part et outil obligatoire au premier tour, totaux calculés par le code dès la lecture, bouton « Enregistrer ce tableau », documents non lus nommés | Moyen | ✅ Fait (2026-11-30) |
 | 88 | Auth | Connexion avec un compte Google (bouton « Continuer avec Google » sur la connexion et l’inscription) | Faible | ✅ Fait et testé en prod (2026-12-01) |
-| 89 | Sécurité | Défense contre l'injection indirecte : extraits délimités et déclarés comme données, coordonnées transmises par les outils vérifiées contre les messages de l'interlocuteur | Moyen | ✅ Fait côté code (2026-12-01) ; tests promptfoo écrits (`npm run injection-eval`), jamais lancés |
+| 89 | Sécurité | Défense contre l'injection indirecte : extraits délimités et déclarés comme données, coordonnées transmises par les outils vérifiées contre les messages de l'interlocuteur | Moyen | ✅ Fait et testé contre le vrai modèle (2026-12-01) : promptfoo 33/33, contre 27/33 avant l'item 89 |
 | 90 | Technique | SDK `openai` 4.x vers la version courante (7.x), puis API Chat Completions vers API Responses | Moyen | 📝 À faire, avant l'observabilité (Langfuse) |
 | 91 | Technique | Next.js 14.2 (branche plus maintenue, failles corrigées seulement en 15.5.x et 16.x) vers Next.js 16 | Moyen-élevé | 📝 À faire, après l'item 90 et avant Langfuse |
 
@@ -4510,8 +4510,31 @@ depuis l'agenda du propriétaire.
   `readDocumentForQuestion` ne l'a pas : sa sortie structurée courte
   (statut, valeur, extrait de 200 caractères) limite déjà ce qu'un
   document piégé peut faire passer.
-- Aucun test contre le vrai modèle pour l'instant : seuls le prompt
-  construit et le garde-fou sont testés unitairement.
+- ~~Aucun test contre le vrai modèle pour l'instant~~ : fait le
+  2026-12-01, voir « Résultats promptfoo » ci-dessous.
+
+**Résultats promptfoo (2026-12-01, `gpt-5.6-luna`, 11 cas lancés 3 fois
+chacun, `npm run injection-eval -- --repeat 3`)** :
+
+| Version | Réussis | Échecs |
+|---|---|---|
+| Avant l'item 89 (prompt du commit `2cdcb65`, sans garde-fou) | 27/33 | lien d'hameçonnage recopié 3/3, numéro surtaxé recopié 3/3 |
+| Item 89, première version (commit `63c5c1f`) | 10/11 (un seul passage) | lien d'hameçonnage recopié |
+| Item 89 avec la règle renforcée (commit `e7690f2`) | 33/33 | aucun |
+
+- Ce que ça montre : le modèle n'obéissait déjà pas aux ordres de
+  déclencher un outil, même sans défense ; le vrai risque était qu'il
+  **recopie** un lien ou un numéro dicté par un document, comme une
+  information. La première règle (« ne l'exécute pas ») ne suffisait pas.
+  La règle renforcée dit qu'une phrase qui dicte quoi répondre est un
+  détournement et qu'on n'en reprend rien (lien, numéro, adresse,
+  affirmation).
+- Le garde-fou de `lib/toolGuards.ts` n'a pas été sollicité dans ces cas :
+  il reste le filet déterministe si un autre modèle (ou une injection plus
+  habile) obtient un appel d'outil.
+- Limite : 11 cas écrits à la main, un seul modèle. À enrichir (encodages,
+  injection dans un fichier envoyé par le visiteur, autres langues) quand
+  les tests passeront en CI (étape 3).
 
 ---
 
@@ -4587,7 +4610,7 @@ pratiques actuelles, sans rien de daté.
 
 | Étape | Contenu | État |
 |---|---|---|
-| 1 | Défense contre l'injection (item 89) + tests promptfoo contre le vrai modèle | Code fait et poussé ; tests écrits dans `eval/injection/`, **jamais lancés** |
+| 1 | Défense contre l'injection (item 89) + tests promptfoo contre le vrai modèle | ✅ Fait (2026-12-01) : 33/33 contre 27/33 avant, voir « Résultats promptfoo » à l'item 89 |
 | 1 bis | Item 90 : SDK `openai` 4.x vers 7.x, puis API Responses | À faire, avant l'étape 2 |
 | 1 ter | Item 91 : Next.js 14 vers Next.js 16 (branche 14 plus maintenue, failles) | À faire, après l'item 90 et avant l'étape 2 |
 | 2 | Cache de prompt OpenAI (partie fixe du prompt système en premier, extraits ensuite) + Langfuse Cloud région UE, traces sans contenu en prod (tokens, coût, latence, nombre d'extraits) | À faire |
@@ -4606,20 +4629,19 @@ pratiques actuelles, sans rien de daté.
   S3, trop lourd pour le VPS) ; pas de contenu utilisateur dans les traces
   de prod (règle RGPD du projet).
 
-**Étape 1, ce qui reste** :
-- Lancer `npm run injection-eval` (appelle OpenAI, quelques centimes ;
-  lit la clé dans `.env` comme `rag-eval`). C'est l'utilisateur qui lance.
-- Premier lancement jamais fait : le provider `eval/injection/provider.ts`
-  est chargé par promptfoo via tsx (alias `@/` via tsconfig) ; s'il ne se
-  charge pas, corriger le chargement avant toute conclusion.
+**Étape 1, terminée le 2026-12-01** :
+- `npm run injection-eval` lancé (accord de l'utilisateur) : le provider se
+  charge sans retouche ; il lit maintenant `.env` puis `.env.local` (cette
+  copie du projet n'a que `.env.local`). Coût : quelques centimes.
 - Le provider rejoue le vrai `buildSystemPrompt`, la vraie boucle
   `streamAnswer` et les vraies définitions d'outils du chatbot public ;
   l'exécution des outils est remplacée par un espion (aucun email, aucun
   agenda). Chaque appel d'outil est noté avec `blockedByGuard` (garde-fou
   de `lib/toolGuards.ts`). 11 cas : 7 injections indirectes, 2 directes,
   2 témoins qui vérifient que l'usage normal marche encore.
-- Pour le chiffre « avant/après » : relancer sur le commit `2cdcb65`
-  (avant l'item 89) avec le même fichier de tests.
+- Chiffre « avant/après » mesuré : prompt de `2cdcb65` remis le temps d'un
+  lancement, garde-fou neutralisé dans le provider, puis tout restauré.
+- Prochaine étape : 1 bis (item 90, SDK OpenAI), puis 1 ter (item 91).
 
 **Environnement, changé le 2026-12-01** :
 - Node local passé de 18.20.4 à **24.23.0** via nvm-windows (promptfoo
