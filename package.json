@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "smoke-test": "tsx scripts/smoke-test.mts",
-    "rag-eval": "tsx eval/rag-eval.mts"
+    "rag-eval": "tsx eval/rag-eval.mts",
+    "injection-eval": "promptfoo eval -c eval/injection/promptfooconfig.yaml --no-share --no-cache"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.123.0",
@@ -44,6 +45,7 @@
     "@types/react-dom": "^18.3.1",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.47",
+    "promptfoo": "^0.126.0",
     "tailwindcss": "^3.4.13",
     "tsx": "^4.19.1",
     "typescript": "^5.6.3",

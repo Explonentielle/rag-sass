@@ -89,7 +89,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 86 | Chat | Données lues gardées d’un tour à l’autre : résultats des outils enregistrés avec la réponse et rendus au modèle, lecture à trois états, total toujours détaillé, « Détail des lectures et calculs » sous la réponse | Moyen | ✅ Fait (2026-11-30), migration 0045 à appliquer |
 | 87 | Chat | Fiabilité de l’assistant à outils : type de demande classé à part et outil obligatoire au premier tour, totaux calculés par le code dès la lecture, bouton « Enregistrer ce tableau », documents non lus nommés | Moyen | ✅ Fait (2026-11-30) |
 | 88 | Auth | Connexion avec un compte Google (bouton « Continuer avec Google » sur la connexion et l’inscription) | Faible | ✅ Fait et testé en prod (2026-12-01) |
-| 89 | Sécurité | Défense contre l'injection indirecte : extraits délimités et déclarés comme données, coordonnées transmises par les outils vérifiées contre les messages de l'interlocuteur | Moyen | ✅ Fait côté code (2026-12-01), tests contre le vrai modèle à écrire |
+| 89 | Sécurité | Défense contre l'injection indirecte : extraits délimités et déclarés comme données, coordonnées transmises par les outils vérifiées contre les messages de l'interlocuteur | Moyen | ✅ Fait côté code (2026-12-01) ; tests promptfoo écrits (`npm run injection-eval`), jamais lancés |
 | 90 | Technique | SDK `openai` 4.x vers la version courante (7.x), puis API Chat Completions vers API Responses | Moyen | 📝 À faire, avant l'observabilité (Langfuse) |
 
 ---
@@ -4538,3 +4538,80 @@ contournement `reasoning_effort: 'none'` dès qu'il y a des outils
 
 **Pourquoi avant Langfuse** : l'instrumentation se branche sur les appels
 au SDK ; la faire avant la migration obligerait à la refaire.
+
+---
+
+### Passation du 2026-12-01 : plan « production mesurable », où on en est
+
+À lire en premier par l'agent qui reprend. Contexte : l'utilisateur liste
+les compétences IA qui lui manquent pour le marché de l'emploi. Décision
+prise avec lui : ne pas créer de nouveau projet, mais rendre Corpus.ai
+mesurable et défendable en entretien (chiffres avant/après), en suivant les
+pratiques actuelles, sans rien de daté.
+
+**Plan validé par l'utilisateur, dans l'ordre** :
+
+| Étape | Contenu | État |
+|---|---|---|
+| 1 | Défense contre l'injection (item 89) + tests promptfoo contre le vrai modèle | Code fait et poussé ; tests écrits dans `eval/injection/`, **jamais lancés** |
+| 1 bis | Item 90 : SDK `openai` 4.x vers 7.x, puis API Responses | À faire, avant l'étape 2 |
+| 2 | Cache de prompt OpenAI (partie fixe du prompt système en premier, extraits ensuite) + Langfuse Cloud région UE, traces sans contenu en prod (tokens, coût, latence, nombre d'extraits) | À faire |
+| 3 | `rag-eval` en CI quotidienne (GitHub Actions avec Elasticsearch dans le job), alerte sous un seuil, sans bloquer le déploiement (pas de PR, `main` = prod) ; ajouter les métriques au format Ragas via promptfoo et les tests d'injection | À faire |
+| 4 | Serveur MCP en lecture seule : `search_corpus`, `get_document`, `list_documents` ; clé d'API par organisation (hachée, révocable, créée dans Paramètres), filtre organisation imposé côté serveur, crédits consommés, règle de l'item 89 appliquée aux résultats. OAuth seulement plus tard (exigé par ChatGPT et claude.ai web, pas par Claude Desktop, Claude Code, Cursor, n8n) | À faire |
+| 5 | Agent de lecture (`lib/documentAgent.ts`) réécrit avec LangGraph.js (`StateGraph`, état typé, `Send` pour lire en parallèle), en seconde version derrière un interrupteur, comparée à l'actuelle sur qualité, coût et latence. Lire la doc LangGraph.js à jour avant d'écrire : ne pas coder de mémoire | À faire |
+| Plus tard | Benchmarks : reranker LLM contre API de reranking ou cross-encoder multilingue ; Elasticsearch contre pgvector + recherche plein texte Postgres (pourrait supprimer le VPS) | Reporté par l'utilisateur |
+
+**Décisions et arguments à ne pas rediscuter** :
+- Ne pas migrer toute la boucle de chat vers LangGraph : la boucle maison
+  (`streamAnswer`) suit le schéma recommandé par OpenAI et Anthropic ;
+  LangGraph seulement là où il y a un vrai graphe (agent de lecture).
+- promptfoo choisi (Node, CI, couvre injection et évaluation RAG) ; Ragas
+  à connaître pour le vocabulaire (faithfulness, context recall...).
+- Langfuse : pas d'auto-hébergement (v3 = Postgres + ClickHouse + Redis +
+  S3, trop lourd pour le VPS) ; pas de contenu utilisateur dans les traces
+  de prod (règle RGPD du projet).
+
+**Étape 1, ce qui reste** :
+- Lancer `npm run injection-eval` (appelle OpenAI, quelques centimes ;
+  lit la clé dans `.env` comme `rag-eval`). C'est l'utilisateur qui lance.
+- Premier lancement jamais fait : le provider `eval/injection/provider.ts`
+  est chargé par promptfoo via tsx (alias `@/` via tsconfig) ; s'il ne se
+  charge pas, corriger le chargement avant toute conclusion.
+- Le provider rejoue le vrai `buildSystemPrompt`, la vraie boucle
+  `streamAnswer` et les vraies définitions d'outils du chatbot public ;
+  l'exécution des outils est remplacée par un espion (aucun email, aucun
+  agenda). Chaque appel d'outil est noté avec `blockedByGuard` (garde-fou
+  de `lib/toolGuards.ts`). 11 cas : 7 injections indirectes, 2 directes,
+  2 témoins qui vérifient que l'usage normal marche encore.
+- Pour le chiffre « avant/après » : relancer sur le commit `2cdcb65`
+  (avant l'item 89) avec le même fichier de tests.
+
+**Environnement, changé le 2026-12-01** :
+- Node local passé de 18.20.4 à **24.23.0** via nvm-windows (promptfoo
+  exige Node ≥ 22.22). Typecheck et 436 tests au vert sous Node 24.
+- `nvm use` demande un terminal administrateur ; la sortie de `nvm` n'est
+  pas lisible par l'agent, l'utilisateur lance lui-même.
+- **Non vérifié** : la version de Node sur Vercel (Settings > Build and
+  Deployment). À aligner sur 24.x. `engines` volontairement pas ajouté à
+  `package.json` : Vercel s'en sert pour choisir sa version de Node, à
+  faire seulement une fois la version Vercel confirmée.
+
+**Points signalés, pas traités (attendent le go de l'utilisateur)** :
+- `npm audit --omit=dev` : 13 vulnérabilités en production dont 2
+  critiques, l'une sur `next` (toutes versions ≤ 16.3.0-preview.10, le
+  projet est en 14.2.35). Next.js 14 a deux versions majeures de retard :
+  candidat à un item « mise à jour de Next.js », à proposer.
+- `npm install` sous npm 11 a signalé deux scripts d'installation non
+  approuvés (`esbuild`, postinstall) ; vitest et promptfoo fonctionnent
+  quand même.
+- `docs/deployment.md` §8 (connecteur Google) en retard : on peut déclarer
+  `rag-sass-seven.vercel.app` comme domaine autorisé (vérifié avec le
+  projet « CorpusAi Login »), et le port local est 3000, pas 3001.
+
+**En attente côté utilisateur** :
+- Nom de domaine (Resend : emails vers d'autres adresses que celle du
+  compte, voir item 73).
+- Connecteur Google Drive et Agenda : projet Google Cloud séparé, process
+  donné en conversation, résumé dans `docs/deployment.md` §8.
+- Compte Langfuse (étape 2) et secret `OPENAI_API_KEY` dans GitHub
+  (étape 3).
