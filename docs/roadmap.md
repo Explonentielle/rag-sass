@@ -71,7 +71,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 62 | Intégrations | Webhook « nouveau lead » signé vers un CRM, Zapier ou Make | Faible-moyen | ✅ Fait côté code (2026-11-12), migration `0030` à appliquer, à tester |
 | 63 | Chat | Lecture par le chatbot des fichiers envoyés par les visiteurs (réalise l'item 49) | Élevé | ✅ Fait côté code (2026-11-12), migration `0031` à appliquer, à tester |
 | 64 | Qualité | Gestion d'erreur côté utilisateur : plus aucun texte technique brut dans le front | Moyen | ✅ Fait (2026-11-12) |
-| 65 | Chat | Réponse vocale du chatbot (bouton « Écouter » sur chaque réponse, pour ne pas avoir à lire) | Faible (voix du navigateur) à moyen (voix de qualité) | Noté, pas implémenté (2026-11-12) |
+| 65 | Chat | Réponse vocale du chatbot (bouton « Écouter » sur chaque réponse, pour ne pas avoir à lire) | Faible (voix du navigateur) à moyen (voix de qualité) | ✅ Fait, piste 1 (2026-12-01) |
 | 66 | Dashboard | Sous-menu des étapes de configuration dans la barre latérale (chatbot, assistant interne, paramètres...) | Faible-moyen | ✅ Fait (2026-11-12) |
 | 71 | Chat | Dicter un message au chatbot par la voix (dashboard, reprend Whisper de l'item 46) | Faible-moyen | ✅ Fait (2026-11-27) |
 | 72 | Catalogue | Extraire une todolist structurée (titre, échéance) depuis une demande vocale ou un enregistrement de réunion | Moyen | ✅ Fait (2026-11-27), migration 0034 à appliquer |
@@ -3240,7 +3240,7 @@ log correspondante contient l'erreur complète.
 
 ---
 
-### 65. Réponse vocale du chatbot : noté, pas implémenté (idée du 2026-11-12)
+### 65. Réponse vocale du chatbot : ✅ Fait, piste 1 (2026-12-01)
 
 **Besoin** : un visiteur ne veut pas toujours lire une longue réponse : sur
 mobile, en déplacement, ou parce que la lecture est difficile (accessibilité).
@@ -3285,6 +3285,27 @@ clients trouvent la voix du navigateur insuffisante.
   palier doivent être décidés avant de la proposer.
 - Ne pas oublier le test sur iOS Safari et Android Chrome, où les voix disponibles
   diffèrent le plus.
+
+**Implémenté (2026-12-01), piste 1 uniquement** : `components/ChatWidget.tsx`,
+bouton « Écouter » sur chaque réponse, dashboard et widget public (pas de
+restriction `isPublic`, contrairement à la dictée de l'item 71 : ici aucune
+permission micro à demander, coût nul). `speechSynthesis` du navigateur,
+français (`lang = 'fr-FR'`), un seul texte lu à la fois (une nouvelle lecture
+coupe la précédente), coupée aussi au changement de conversation et au
+démontage du widget. Nettoyage sommaire du texte avant lecture
+(`stripMarkdownForSpeech`) : gras/italique, titres, puces, liens, blocs de
+code retirés. Contournement du bug Chrome qui interrompt une lecture longue
+après ~15 s (`resume()` rappelé toutes les 10 s pendant la lecture).
+
+**Non fait, par choix (demande explicite « si pas trop dur »)** : pas de
+réglage par corpus pour activer/désactiver (la recommandation initiale
+ci-dessus), piste 2 (voix de synthèse OpenAI) laissée de côté, pas de
+découpage phrase par phrase (le contournement Chrome suffit en pratique sans
+ajouter cette complexité).
+
+**Pas testé en conditions réelles** : `tsc --noEmit` et `npm test` passent
+(427/427), mais pas de vraie lecture essayée dans un navigateur, ni sur
+iOS Safari/Android Chrome comme recommandé ci-dessus.
 
 ---
 
@@ -4032,9 +4053,10 @@ multifonction pour les professionnels (documents, réunions, tâches).
 **Landing (phase 3 de l'item 76), faite** : textes réécrits dans le design
 de l'item 77 (hero, étapes, trois usages, fonctionnalités, « en
 préparation », FAQ, témoignages corrigés, bouton du palier Métier vers
-WhatsApp, métadonnées de la page). Reste à trancher : prix du dépassement
-(2 € sur la landing, 5 € dans `lib/plans.ts`), et la validation de la
-citation de Willy.
+WhatsApp, métadonnées de la page). Prix du dépassement : déjà aligné à 2 €
+(`OVERAGE_CHARGE_CENTS = 200` dans `lib/plans.ts`), la note contraire dans
+`docs/landing-copy.md` était obsolète. Citation de Willy : validée par
+l'utilisateur (2026-12-01), conservée telle quelle.
 
 **Barre latérale (79), faite** : `components/Sidebar.tsx` réécrit (groupes
 Bibliothèque, Paramètres et Aide repliables avec état mémorisé, corpus

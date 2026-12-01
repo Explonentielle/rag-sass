@@ -44,6 +44,24 @@ function MicIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+function SpeakerIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M11 5 6 9H2v6h4l5 4V5z" />
+      <path d="M16.5 8.5a5 5 0 0 1 0 7" />
+      <path d="M19.5 5.5a9 9 0 0 1 0 13" />
+    </svg>
+  );
+}
 function ThumbIcon({ className, down }: { className?: string; down?: boolean }) {
   return (
     <svg
@@ -94,6 +112,21 @@ function describeLoadingStep(data: { step?: unknown; topic?: unknown; count?: un
   if (data.step === 'comparing') return 'Je compare les documents…';
   if (data.step === 'saving') return 'J’enregistre…';
   return null;
+}
+
+// Nettoyage sommaire avant lecture à voix haute (docs/roadmap.md item 65) :
+// la synthèse vocale lirait sinon les symboles Markdown tels quels
+// (« étoile étoile » pour **gras**). Pas un vrai parseur, juste de quoi
+// rendre la lecture naturelle pour les cas courants d'une réponse de chat.
+function stripMarkdownForSpeech(text: string): string {
+  return text
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^[-*]\s+/gm, '')
+    .replace(/[*_`#]/g, '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function isEmbedded(): boolean {
@@ -484,6 +517,7 @@ export default function ChatWidget({
   const [visitorId, setVisitorId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const [recordingVoice, setRecordingVoice] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [voiceStream, setVoiceStream] = useState<MediaStream | null>(null);
@@ -496,6 +530,15 @@ export default function ChatWidget({
   useEffect(() => {
     if (isPublic) setVisitorId(getOrCreateVisitorId());
   }, [isPublic]);
+
+  // Bug connu de Chrome : speechSynthesis s'arrête de lui-même au bout
+  // d'une quinzaine de secondes sur un texte long, sauf si resume() est
+  // rappelé régulièrement pendant la lecture.
+  useEffect(() => {
+    if (speakingIndex === null || typeof window === 'undefined' || !window.speechSynthesis) return;
+    const interval = setInterval(() => window.speechSynthesis.resume(), 10_000);
+    return () => clearInterval(interval);
+  }, [speakingIndex]);
 
   // Rotates the loading message while an answer streams in (item 47) —
   // starts fresh at index 0 each time loading begins, stops (clearInterval
@@ -515,6 +558,29 @@ export default function ChatWidget({
   const [savedTables, setSavedTables] = useState<Record<number, { saving?: boolean; id?: string; error?: string }>>({});
   // Indexés par position de message : à oublier quand on change de conversation.
   useEffect(() => setSavedTables({}), [activeConversationId]);
+
+  // Lecture à voix haute (item 65) : coupée en changeant de conversation, et
+  // au démontage du widget (sinon elle continue en arrière-plan).
+  useEffect(() => {
+    window.speechSynthesis?.cancel();
+    setSpeakingIndex(null);
+  }, [activeConversationId]);
+  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+
+  function handleSpeak(index: number, content: string) {
+    if (typeof window === 'undefined' || !window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    if (speakingIndex === index) {
+      setSpeakingIndex(null);
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(stripMarkdownForSpeech(content));
+    utterance.lang = 'fr-FR';
+    utterance.onend = () => setSpeakingIndex((current) => (current === index ? null : current));
+    utterance.onerror = () => setSpeakingIndex((current) => (current === index ? null : current));
+    setSpeakingIndex(index);
+    window.speechSynthesis.speak(utterance);
+  }
 
   async function saveTable(index: number) {
     const message = messages[index];
@@ -1039,9 +1105,28 @@ export default function ChatWidget({
                 </details>
               )}
 
-              {m.role === 'assistant' && m.id && m.content && !m.error && (
+              {m.role === 'assistant' &&
+                m.content &&
+                !m.error &&
+                !(loading && i === messages.length - 1) && (
                 <div className="mt-1.5 flex items-center gap-1 text-slate-400">
-                  {([1, -1] as const).map((value) => {
+                  <button
+                    type="button"
+                    onClick={() => handleSpeak(i, m.content)}
+                    aria-pressed={speakingIndex === i}
+                    aria-label={speakingIndex === i ? 'Arrêter la lecture' : 'Écouter cette réponse'}
+                    title={speakingIndex === i ? 'Arrêter la lecture' : 'Écouter cette réponse'}
+                    className={`rounded p-1 transition-colors hover:bg-slate-200 hover:text-slate-700 ${
+                      speakingIndex === i ? 'bg-slate-200 text-slate-800' : ''
+                    }`}
+                  >
+                    {speakingIndex === i ? (
+                      <RecordingIcon className="h-3.5 w-3.5" />
+                    ) : (
+                      <SpeakerIcon className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                  {m.id && ([1, -1] as const).map((value) => {
                     const active = m.feedback === value;
                     return (
                       <button

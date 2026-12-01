@@ -9,7 +9,7 @@ que possible pour survivre à un changement de nom.
 | Où | Actuel | Problème | Correction |
 |---|---|---|---|
 | FAQ « formats » | PDF scannés non supportés, OCR « sur la feuille de route » | L'OCR et les images (png, jpg, webp) fonctionnent | « PDF (y compris scannés), images, Word, texte, CSV, Excel, pages web et enregistrements audio. » |
-| FAQ dépassement, cartes tarifs | 2 € les 100 messages | Le code facture 5 € (`OVERAGE_CHARGE_CENTS = 500`, valeur provisoire) | Aligner l'un sur l'autre avant d'activer la facturation |
+| FAQ dépassement, cartes tarifs | ~~2 € les 100 messages~~ | Résolu (2026-12-01) : `OVERAGE_CHARGE_CENTS = 200` dans `lib/plans.ts`, déjà aligné avec la landing | - |
 | FAQ dépassement | « sur Solo et PME » | La carte Solo ne mentionne pas le dépassement | L'ajouter à la carte Solo, ou le retirer de la FAQ |
 | Tarif Métier | « Nous contacter » mène à `/signup` | Mauvaise destination | Lien vers le téléphone, WhatsApp ou un email |
 | Témoignages | « Nos Patiens », « nos documentation », « Gros Véronique », virgule manquante après « deux heures » | Fautes | « Nos patients », « notre documentation », « Véronique Gros », « Installé en deux heures, le chatbot… » |
