@@ -128,12 +128,10 @@ export async function* streamAnswer(params: {
       // gpt-5.6-luna rejects tool calls combined with its default reasoning
       // effort on /v1/chat/completions ("Function tools with
       // reasoning_effort are not supported... set reasoning_effort to
-      // 'none'", hit live 2026-10-12). 'none' isn't in this pinned SDK's
-      // ReasoningEffort type yet (only 'low'|'medium'|'high'|null) even
-      // though the API itself accepts it — hence the cast. Scoped to
-      // tool-enabled calls only, so a normal grounded Q&A answer (the
-      // large majority of requests) keeps the model's default reasoning.
-      ...(tools ? { reasoning_effort: 'none' as OpenAI.Chat.ChatCompletionCreateParams['reasoning_effort'] } : {}),
+      // 'none'", hit live 2026-10-12). Scoped to tool-enabled calls only, so a
+      // normal grounded Q&A answer (the large majority of requests) keeps the
+      // model's default reasoning.
+      ...(tools ? { reasoning_effort: 'none' as const } : {}),
     });
 
     let finishReason: string | null = null;
