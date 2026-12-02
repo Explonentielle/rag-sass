@@ -40,6 +40,61 @@ const { chunkText } = await import('../lib/chunking');
 const { embedTexts, embedText, rewriteQuery, rerankChunks, streamAnswer } = await import('../lib/openai');
 const { ensureChunksIndex, getEsClient, hybridSearch, CHUNKS_INDEX } = await import('../lib/elasticsearch');
 const { buildSystemPrompt, buildUserMessage, PROMPT_TEMPLATES } = await import('../lib/prompts');
+const { withUsageMeter, currentUsage } = await import('../lib/usageMeter');
+const { DEFAULT_CHAT_MODEL } = await import('../lib/openai');
+
+// Prix publics OpenAI de gpt-5.6-luna, en dollars par million de tokens (relevés le 2026-12-02) :
+// entrée, entrée relue depuis le cache, entrée écrite dans le cache (30 min), sortie (raisonnement compris).
+// Les embeddings (text-embedding-3-small, 0,02 $/M, une trentaine de tokens par question) ne sont pas
+// comptés : moins d'un millionième de dollar par question, et lib/openai.ts ne remonte pas leur usage.
+const PRICES_PER_MILLION = { input: 0.2, cachedInput: 0.02, cacheWrite: 0.25, output: 1.2 };
+const PRICED_MODEL = 'gpt-5.6-luna';
+
+interface StageMeasure {
+  ms: number;
+  inputTokens: number;
+  cachedInputTokens: number;
+  cacheWriteTokens: number;
+  outputTokens: number;
+  usd: number;
+}
+
+/** Durée et tokens d'une étape du pipeline, avec un compteur de consommation propre (lib/usageMeter.ts). */
+async function measure<T>(fn: () => Promise<T>): Promise<{ value: T; m: StageMeasure }> {
+  return withUsageMeter(async () => {
+    const start = performance.now();
+    const value = await fn();
+    const ms = performance.now() - start;
+    const u = currentUsage()!;
+    const ordinary = u.inputTokens - u.cachedInputTokens - u.cacheWriteTokens;
+    const usd =
+      (ordinary * PRICES_PER_MILLION.input +
+        u.cachedInputTokens * PRICES_PER_MILLION.cachedInput +
+        u.cacheWriteTokens * PRICES_PER_MILLION.cacheWrite +
+        u.outputTokens * PRICES_PER_MILLION.output) /
+      1e6;
+    return {
+      value,
+      m: {
+        ms,
+        inputTokens: u.inputTokens,
+        cachedInputTokens: u.cachedInputTokens,
+        cacheWriteTokens: u.cacheWriteTokens,
+        outputTokens: u.outputTokens,
+        usd,
+      },
+    };
+  });
+}
+
+function percentile(values: number[], p: number): number {
+  if (values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)];
+}
+
+const seconds = (ms: number) => `${(ms / 1000).toFixed(2)} s`;
+const microDollars = (usd: number) => `${Math.round(usd * 1e6)} µ$`;
 
 interface QueryFixture {
   id: string;
@@ -143,16 +198,20 @@ function containsAll(haystack: string, needles: string[]): boolean {
 }
 
 async function runQuery(fixture: QueryFixture) {
-  const { semanticQuery, keywordQuery } = await rewriteQuery(fixture.question);
-  const queryEmbedding = await embedText(semanticQuery);
+  const rewrite = await measure(() => rewriteQuery(fixture.question));
+  const { semanticQuery, keywordQuery } = rewrite.value;
+  const embedding = await measure(() => embedText(semanticQuery));
 
-  const retrieved = await hybridSearch({
-    organizationId: ORG_ID,
-    chatbotId: CHATBOT_ID,
-    queryText: keywordQuery,
-    queryEmbedding,
-  });
-  const reranked = await rerankChunks(fixture.question, retrieved);
+  const search = await measure(() =>
+    hybridSearch({
+      organizationId: ORG_ID,
+      chatbotId: CHATBOT_ID,
+      queryText: keywordQuery,
+      queryEmbedding: embedding.value,
+    })
+  );
+  const rerank = await measure(() => rerankChunks(fixture.question, search.value));
+  const reranked = rerank.value;
   const retrievedDocs = Array.from(new Set(reranked.map((c) => c.document_filename)));
 
   const systemPrompt = buildSystemPrompt({
@@ -161,13 +220,26 @@ async function runQuery(fixture: QueryFixture) {
   });
   const userMessage = buildUserMessage({ question: fixture.question, contextChunks: reranked });
 
+  // Même clé de cache que /api/chat (`chatbot:<id>`) : les questions d'un même corpus relisent la partie fixe.
   let answer = '';
-  const gen = streamAnswer({ systemPrompt, history: [], question: userMessage });
-  let step = await gen.next();
-  while (!step.done) {
-    answer += step.value;
-    step = await gen.next();
-  }
+  let firstTokenMs = 0;
+  const generation = await measure(async () => {
+    const start = performance.now();
+    const gen = streamAnswer({ systemPrompt, history: [], question: userMessage, cacheKey: `chatbot:${CHATBOT_ID}` });
+    let step = await gen.next();
+    while (!step.done) {
+      if (!firstTokenMs) firstTokenMs = performance.now() - start;
+      answer += step.value;
+      step = await gen.next();
+    }
+  });
+
+  const stages = { rewrite: rewrite.m, embedding: embedding.m, search: search.m, rerank: rerank.m, generation: generation.m };
+  const all = Object.values(stages);
+  const totalMs = all.reduce((s, m) => s + m.ms, 0);
+  const totalUsd = all.reduce((s, m) => s + m.usd, 0);
+  // Temps avant le premier mot affiché : tout le pipeline avant la génération, plus son premier token.
+  const timeToFirstTokenMs = totalMs - generation.m.ms + firstTokenMs;
 
   const retrievalHit = RETRIEVAL_UNSCORED_CATEGORIES.has(fixture.category)
     ? null // voir le commentaire sur RETRIEVAL_UNSCORED_CATEGORIES ci-dessus
@@ -182,10 +254,12 @@ async function runQuery(fixture: QueryFixture) {
 
   const declinedLikely = DECLINE_SIGNALS.some((signal) => answer.toLowerCase().includes(signal));
 
-  return { retrievedDocs, answer, retrievalHit, answerCorrect, declinedLikely };
+  return { retrievedDocs, answer, retrievalHit, answerCorrect, declinedLikely, stages, totalMs, totalUsd, timeToFirstTokenMs };
 }
 
 async function main() {
+  // Hôte seul, sans identifiants : savoir si la latence de recherche est celle d'un Elasticsearch local ou distant.
+  console.log(`Elasticsearch : ${new URL(process.env.ELASTICSEARCH_URL || 'http://localhost:9200').host}\n`);
   await indexFixtures();
 
   const queries: QueryFixture[] = JSON.parse(
@@ -214,6 +288,11 @@ async function main() {
     console.log(`   Documents attendus : ${fixture.expected_source_documents.join(', ') || '(aucun)'}`);
     console.log(`   Documents retrouvés : ${result.retrievedDocs.join(', ') || '(aucun)'}`);
     console.log(`   Retrieval : ${retrievalLabel} | Réponse : ${answerLabel}`);
+    const g = result.stages.generation;
+    console.log(
+      `   Temps : ${seconds(result.totalMs)} (premier mot à ${seconds(result.timeToFirstTokenMs)}) | Coût : ${microDollars(result.totalUsd)}` +
+        ` | Génération : ${g.inputTokens} tokens d'entrée dont ${g.cachedInputTokens} relus du cache, ${g.outputTokens} en sortie`
+    );
     console.log(`   Réponse : ${result.answer.slice(0, 220).replace(/\n/g, ' ')}...\n`);
   }
 
@@ -238,6 +317,8 @@ async function main() {
     `Cas non notés automatiquement (${manualReview.length}) : à relire à la main ci-dessus (questions sans réponse attendue dans le corpus, nuances, ou l'heuristique de refus, qui n'est qu'indicative).`
   );
 
+  printPerformance(results);
+
   console.log('\n3. Nettoyage des chunks de test...');
   const es = getEsClient();
   await es.deleteByQuery({
@@ -246,6 +327,43 @@ async function main() {
     refresh: true,
   });
   console.log('Terminé.');
+}
+
+/** Temps et coût par étape : médiane et 95e centile (la question la plus lente sur 20). */
+function printPerformance(results: Array<Awaited<ReturnType<typeof runQuery>>>): void {
+  if (results.length === 0) return;
+  const labels: Record<string, string> = {
+    rewrite: 'Réécriture de la question',
+    embedding: 'Embedding de la question',
+    search: 'Recherche hybride (Elasticsearch)',
+    rerank: 'Tri des extraits (rerank)',
+    generation: 'Génération de la réponse',
+  };
+  const row = (label: string, ms: number[], usd?: number[]) =>
+    console.log(
+      `${label.padEnd(36)} ${seconds(percentile(ms, 50)).padStart(8)} ${seconds(percentile(ms, 95)).padStart(8)}` +
+        (usd ? `  ${microDollars(usd.reduce((a, b) => a + b, 0) / usd.length).padStart(8)}` : '')
+    );
+
+  console.log(`\nPERFORMANCES (${results.length} questions, modèle ${DEFAULT_CHAT_MODEL})`);
+  console.log(`${'Étape'.padEnd(36)} ${'médiane'.padStart(8)} ${'p95'.padStart(8)}  ${'coût moyen'.padStart(8)}`);
+  for (const key of Object.keys(labels) as Array<keyof (typeof results)[number]['stages']>) {
+    row(labels[key], results.map((r) => r.stages[key].ms), results.map((r) => r.stages[key].usd));
+  }
+  row('Total par question', results.map((r) => r.totalMs), results.map((r) => r.totalUsd));
+  row('Premier mot affiché', results.map((r) => r.timeToFirstTokenMs));
+
+  const sum = (pick: (r: (typeof results)[number]) => number) => results.reduce((s, r) => s + pick(r), 0);
+  const genInput = sum((r) => r.stages.generation.inputTokens);
+  const genCached = sum((r) => r.stages.generation.cachedInputTokens);
+  console.log(
+    `Cache de la génération : ${genInput ? ((genCached / genInput) * 100).toFixed(0) : 0}% des tokens d'entrée relus` +
+      ` (${genCached}/${genInput}), ${sum((r) => r.stages.generation.cacheWriteTokens)} écrits`
+  );
+  console.log(`Coût total des questions : ${microDollars(sum((r) => r.totalUsd))} (indexation des documents non comptée)`);
+  if (DEFAULT_CHAT_MODEL !== PRICED_MODEL) {
+    console.log(`Attention : coûts calculés avec les prix de ${PRICED_MODEL}, pas ceux de ${DEFAULT_CHAT_MODEL}.`);
+  }
 }
 
 main().catch((err) => {

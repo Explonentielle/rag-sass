@@ -92,7 +92,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 89 | Sécurité | Défense contre l'injection indirecte : extraits délimités et déclarés comme données, coordonnées transmises par les outils vérifiées contre les messages de l'interlocuteur | Moyen | ✅ Fait et testé contre le vrai modèle (2026-12-01) : promptfoo 33/33, contre 27/33 avant l'item 89 |
 | 90 | Technique | SDK `openai` 4.x vers la version courante (7.x), puis API Chat Completions vers API Responses | Moyen | ✅ Fait (2026-12-01) : SDK 7.66, tous les appels sur `/v1/responses`, Node 24 imposé ; raisonnement avec outils accepté, laissé à `none` en attendant une mesure |
 | 91 | Technique | Next.js 14.2 (branche plus maintenue, failles corrigées seulement en 15.5.x et 16.x) vers Next.js 16 | Moyen-élevé | ✅ Fait (2026-12-01) : Next 16.4.6, React 19, `proxy.ts`, build Turbopack ; pages connectées à tester en prod |
-| 92 | Chat | Extraits et fichiers du visiteur déplacés des instructions vers le dernier message, clé de cache par corpus, tokens en cache mesurés | Moyen | ✅ Fait (2026-12-02), tests d'injection 33/33 ; `rag-eval` pas relancé |
+| 92 | Chat | Extraits et fichiers du visiteur déplacés des instructions vers le dernier message, clé de cache par corpus, tokens en cache mesurés | Moyen | ✅ Fait (2026-12-02), tests d'injection 33/33 ; `rag-eval` relancé : retrieval 94 %, réponses 88 %, 3,4 s et 1 535 µ$ par question |
 | 93 | Sécurité | Red teaming automatisé promptfoo du chatbot public, sur le chatbot fictif Horizon Voyages | Faible-moyen | 📝 Configuré (2026-12-02), premier lancement à faire par l'utilisateur |
 
 ---
@@ -4692,7 +4692,7 @@ officiels lus dans `node_modules/next/dist/docs/` (versions 15 et 16).
 
 ---
 
-### 92. Extraits hors des instructions et cache de prompt : ✅ Fait et poussé (2026-12-02), `rag-eval` pas relancé
+### 92. Extraits hors des instructions et cache de prompt : ✅ Fait et poussé (2026-12-02), `rag-eval` relancé (qualité stable, temps et coût mesurés)
 
 **Évalué le 2026-12-02** : `npm run injection-eval -- --repeat 3` à 33/33
 (latence moyenne 1,2 s), puis 11/11 après l'item 94. Reste `rag-eval` et
@@ -4788,6 +4788,47 @@ le 2026-12-01 en parallèle de cet item, puis adapté à sa disposition) :
     du test lui-même : la simulation garde une référence au tableau
     `input`, complété ensuite. Il n'est pas versionné, en attente de la
     décision de l'utilisateur.
+
+**`rag-eval` relancé le 2026-12-02, avec temps et coût** (accord de
+l'utilisateur ; Elasticsearch local, jeu `volcanic-cloud`, 20 questions).
+Le script mesure maintenant chaque étape (voir `eval/README.md`) et passe
+la clé de cache `chatbot:<id>` comme `/api/chat`.
+- **Qualité, sans régression visible de l'item 92** : retrieval 94 %
+  (16/17), réponses 88 % (15/17). Les deux échecs :
+  - q08 (délai RGPD) : la même limite de retrieval que le 2026-11-13
+    (item 68), pas nouvelle ;
+  - q15 : faux négatif du test de sous-chaîne. La réponse est juste
+    (« conservées… puis supprimées ») mais n'emploie pas « purg ».
+  - Les 3 cas non notés, relus : q18 et q19 refusent correctement ; q20
+    dit qu'aucun engagement n'est défini pendant l'essai, ce qui est le
+    bon comportement.
+- **Performances par question** (médiane, puis 95e centile) :
+
+  | Étape | Temps | Coût moyen |
+  |---|---|---|
+  | Réécriture de la question | 1,03 s / 1,40 s | 208 µ$ |
+  | Embedding | 0,23 s / 0,31 s | ~0 |
+  | Recherche hybride (ES local) | 0,06 s / 0,08 s | 0 |
+  | Rerank | 1,17 s / 1,94 s | **954 µ$** |
+  | Génération | 0,93 s / 2,41 s | 373 µ$ |
+  | **Total** | **3,42 s / 5,53 s** | **1 535 µ$** |
+  | Premier mot affiché | 3,05 s / 4,47 s | |
+
+  Coût total des 20 questions : 0,031 $.
+- **Constats** :
+  - Le rerank coûte 62 % d'une question et la réécriture 14 %, soit plus
+    que la génération. Les deux passent par `structuredOutput`, sans
+    réglage du raisonnement : hypothèse à vérifier, des tokens de
+    raisonnement facturés en sortie. C'est aussi la plus grosse part de
+    l'attente avant le premier mot (environ 2,2 s sur 3,05 s).
+  - Cache de la génération à 0 % : attendu ici. La partie fixe du prompt
+    fait environ 670 tokens pour chaque modèle de comportement, sous le
+    minimum de 1 024, et chaque question est isolée. En prod, les
+    définitions d'outils et l'historique s'y ajoutent (mesure à 1 203
+    tokens relus ci-dessus) : le taux réel se lit dans les logs.
+  - Non mesuré par `rag-eval` : le classement d'intention de l'agent
+    (item 87), les tours d'outils, le widget public, et la latence
+    réelle entre Vercel et l'Elasticsearch du VPS.
 
 ---
 
@@ -5048,7 +5089,7 @@ pratiques actuelles, sans rien de daté.
 | 1 | Défense contre l'injection (item 89) + tests promptfoo contre le vrai modèle | ✅ Fait (2026-12-01) : 33/33 contre 27/33 avant, voir « Résultats promptfoo » à l'item 89 |
 | 1 bis | Item 90 : SDK `openai` 4.x vers 7.x, puis API Responses | ✅ Fait (2026-12-01) |
 | 1 ter | Item 91 : Next.js 14 vers Next.js 16 (branche 14 plus maintenue, failles) | ✅ Fait (2026-12-01) |
-| 2 | Cache de prompt OpenAI + Langfuse Cloud région UE, traces sans contenu en prod (tokens, coût, latence, nombre d'extraits) | Cache : fait et poussé le 2026-12-02 (item 92), `rag-eval` à relancer ; Langfuse : à faire (compte à créer par l'utilisateur) |
+| 2 | Cache de prompt OpenAI + Langfuse Cloud région UE, traces sans contenu en prod (tokens, coût, latence, nombre d'extraits) | Cache : fait et poussé le 2026-12-02 (item 92), `rag-eval` relancé le 2026-12-02 avec temps et coût ; Langfuse : à faire (compte à créer par l'utilisateur) |
 | 3 | `rag-eval` en CI quotidienne (GitHub Actions avec Elasticsearch dans le job), alerte sous un seuil, sans bloquer le déploiement (pas de PR, `main` = prod) ; ajouter les métriques au format Ragas via promptfoo et les tests d'injection | À faire |
 | 4 | Serveur MCP en lecture seule : `search_corpus`, `get_document`, `list_documents` ; clé d'API par organisation (hachée, révocable, créée dans Paramètres), filtre organisation imposé côté serveur, crédits consommés, règle de l'item 89 appliquée aux résultats. OAuth seulement plus tard (exigé par ChatGPT et claude.ai web, pas par Claude Desktop, Claude Code, Cursor, n8n) | À faire |
 | 5 | Agent de lecture (`lib/documentAgent.ts`) réécrit avec LangGraph.js (`StateGraph`, état typé, `Send` pour lire en parallèle), en seconde version derrière un interrupteur, comparée à l'actuelle sur qualité, coût et latence. Lire la doc LangGraph.js à jour avant d'écrire : ne pas coder de mémoire | À faire |

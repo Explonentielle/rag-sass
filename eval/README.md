@@ -86,7 +86,15 @@ Les trois jeux suivent le même format :
   - pour tout le reste (sujet absent du corpus, nuances trop fines pour un
     test de sous-chaîne), pas de score automatique fiable (juste une
     heuristique grossière de détection de refus) : à relire à la main
-    dans la sortie du script.
+    dans la sortie du script ;
+  - depuis le 2026-12-02, les performances : temps et coût de chaque
+    étape (réécriture, embedding, recherche, rerank, génération), en
+    médiane et 95e centile, temps avant le premier mot affiché, part des
+    tokens relus du cache de prompt. Coûts calculés avec les prix de
+    `gpt-5.6-luna` inscrits dans le script (à mettre à jour si le modèle
+    ou les prix changent), embeddings non comptés (négligeables). Le
+    temps de recherche dépend de l'Elasticsearch utilisé (l'hôte est
+    affiché en tête de sortie) : en local, il ne reflète pas la prod.
 
 ## Usage
 
