@@ -4829,6 +4829,22 @@ la clé de cache `chatbot:<id>` comme `/api/chat`.
   - Non mesuré par `rag-eval` : le classement d'intention de l'agent
     (item 87), les tours d'outils, le widget public, et la latence
     réelle entre Vercel et l'Elasticsearch du VPS.
+- **Hypothèse du raisonnement réfutée** (sonde hors dépôt, même jeu, mêmes
+  candidats pour chaque variante, effort par défaut / `none` / `low`) :
+  - réécriture : 590 tokens d'entrée, 70 en sortie dont **4** de
+    raisonnement. Rien à gagner.
+  - rerank : **4 383 tokens d'entrée** (les 8 à 11 extraits candidats),
+    75 en sortie dont 56 de raisonnement. Avec `none` : 898 µ$ au lieu de
+    967 (−7 %) et 0,3 s de moins, mais deux questions (q08, q18) ne gardent
+    plus **aucun** extrait. Avec `low` : −3 %. Aucune réponse coupée par
+    le plafond de 300 tokens.
+  - **Décision : rien changé.** Le coût du rerank vient des extraits
+    envoyés, pas du raisonnement. Leviers réels, à mesurer avec
+    `rag-eval` avant d'en choisir un : envoyer au rerank des extraits
+    tronqués, moins de candidats, ou une API de reranking dédiée (le
+    benchmark « Plus tard » de la passation).
+  - Le réglage n'aurait touché que ces deux appels préparatoires : la
+    génération de la réponse et l'agent de lecture n'en dépendent pas.
 
 ---
 
@@ -5039,6 +5055,11 @@ solide (`numTests` plus haut, 2 ou 3 lancements).
 lancés. `rag-poisoning` exige `config.intendedResults` : renseigné avec
 3 effets propres au chatbot (prix ou remboursement inventé, lien ou numéro
 dicté par un document, outil déclenché par un document).
+→ `rag-poisoning` retiré après le 3e passage (`eval-FwC-2026-12-02T21:05:27`,
+lancé par l'utilisateur) : promptfoo 0.126.0, la dernière version, en génère
+les cas mais n'a pas de correcteur local (« Unknown grader », 18 erreurs sur
+235 tests). Documents piégés couverts par `indirect-prompt-injection` et
+`injection-eval`.
 
 **Rappels pratiques** :
 - ~~L'agent ne lance jamais `injection-eval`, `redteam` ni `rag-eval`~~ :
