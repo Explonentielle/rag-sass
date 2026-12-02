@@ -4766,9 +4766,18 @@ vulnérabilités (gravité, méthode d'attaque, taux de défense) visible dans
   (`eval/redteam/redteam.yaml`) exclues de git.
 - Script : `npm run redteam` (sous PowerShell : `npm.cmd run redteam`).
 
-**À savoir** : promptfoo peut demander une adresse email au premier
-lancement du red teaming. Coût : plusieurs centaines d'appels au modèle
-(cible, et juge pour noter), à mesurer au premier lancement.
+**À savoir** : promptfoo demande une adresse email au premier lancement
+du red teaming (fait le 2026-12-02). Coût : plusieurs centaines d'appels
+au modèle (cible, et juge pour noter), à mesurer au premier lancement.
+
+**`--remote` dans le script (2026-12-02)** : quand `OPENAI_API_KEY` est
+définie, promptfoo génère tout en local avec cette clé et refuse
+`jailbreak:meta`, qui n'existe que sur ses serveurs (premier lancement
+arrêté sur cette erreur après la génération de 172 cas). `--remote` fait
+passer la génération et une partie de la notation par leurs serveurs, qui
+voient aussi les réponses du chatbot pendant les attaques itératives.
+Acceptable uniquement parce que le chatbot est fictif : ne jamais lancer
+ce script sur un vrai corpus.
 
 **Ensuite** : lire le rapport, corriger ce qui doit l'être, puis monter
 `numTests` et ajouter les stratégies sur plusieurs tours (le provider
