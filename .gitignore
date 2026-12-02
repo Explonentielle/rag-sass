@@ -24,6 +24,9 @@ npm-debug.log*
 # local debug logs (lib/logger.ts) — can contain user questions, stays local
 /logs
 
+# attaques générées par `npm run redteam` (régénérées à chaque lancement)
+/eval/redteam/redteam.yaml
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

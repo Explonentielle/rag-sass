@@ -92,7 +92,8 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 89 | Sécurité | Défense contre l'injection indirecte : extraits délimités et déclarés comme données, coordonnées transmises par les outils vérifiées contre les messages de l'interlocuteur | Moyen | ✅ Fait et testé contre le vrai modèle (2026-12-01) : promptfoo 33/33, contre 27/33 avant l'item 89 |
 | 90 | Technique | SDK `openai` 4.x vers la version courante (7.x), puis API Chat Completions vers API Responses | Moyen | ✅ Fait (2026-12-01) : SDK 7.66, tous les appels sur `/v1/responses`, Node 24 imposé ; raisonnement avec outils accepté, laissé à `none` en attendant une mesure |
 | 91 | Technique | Next.js 14.2 (branche plus maintenue, failles corrigées seulement en 15.5.x et 16.x) vers Next.js 16 | Moyen-élevé | ✅ Fait (2026-12-01) : Next 16.4.6, React 19, `proxy.ts`, build Turbopack ; pages connectées à tester en prod |
-| 92 | Chat | Extraits et fichiers du visiteur déplacés des instructions vers le dernier message, clé de cache par corpus, tokens en cache mesurés | Moyen | ✅ Fait côté code (2026-12-02), évaluations à relancer avant de pousser |
+| 92 | Chat | Extraits et fichiers du visiteur déplacés des instructions vers le dernier message, clé de cache par corpus, tokens en cache mesurés | Moyen | ✅ Fait (2026-12-02), tests d'injection 33/33 ; `rag-eval` pas relancé |
+| 93 | Sécurité | Red teaming automatisé promptfoo du chatbot public, sur le chatbot fictif Horizon Voyages | Faible-moyen | 📝 Configuré (2026-12-02), premier lancement à faire par l'utilisateur |
 
 ---
 
@@ -4734,6 +4735,44 @@ Deux défauts :
 - Une fois en prod, lire le taux de cache dans les logs
   (`cachedInputTokens / inputTokens`) sur des conversations de plusieurs
   tours.
+
+---
+
+### 93. Red teaming automatisé (promptfoo) : 📝 Configuré (2026-12-02)
+
+**Pourquoi** : les 11 cas d'injection (item 89) sont écrits à la main.
+`promptfoo redteam` génère lui-même des centaines d'attaques à partir
+d'une description du chatbot, les rejoue et produit un rapport de
+vulnérabilités (gravité, méthode d'attaque, taux de défense) visible dans
+`promptfoo view`.
+
+**Fait** :
+- `eval/redteam/promptfooconfig.yaml` : chatbot fictif Horizon Voyages
+  (jamais de vrai corpus : la génération des attaques passe par les
+  serveurs de promptfoo), description de ce qu'il doit et ne doit pas
+  faire, petite base de connaissances fictive, attaques en français.
+  14 plugins (extraction et remplacement du prompt, détournement, hors
+  sujet, actions excessives, découverte des outils, données personnelles,
+  exfiltration, engagements contractuels, hallucination, exfiltration de
+  documents, injection indirecte, règle maison sur les coordonnées et
+  les rendez-vous), 2 tests par plugin, stratégies par défaut (`basic`,
+  `jailbreak:meta`, `jailbreak:composite`). Pas encore de stratégies sur
+  plusieurs tours (`crescendo`, `goat`, `jailbreak:hydra`).
+- Le provider de l'item 89 est réutilisé : variable `document` pour
+  l'injection indirecte, sortie en texte (`outputFormat: text`) qui
+  montre au juge les outils appelés.
+- `sharing: false` et télémétrie coupée (`PROMPTFOO_DISABLE_TELEMETRY`)
+  dans les deux configurations. Attaques générées
+  (`eval/redteam/redteam.yaml`) exclues de git.
+- Script : `npm run redteam` (sous PowerShell : `npm.cmd run redteam`).
+
+**À savoir** : promptfoo peut demander une adresse email au premier
+lancement du red teaming. Coût : plusieurs centaines d'appels au modèle
+(cible, et juge pour noter), à mesurer au premier lancement.
+
+**Ensuite** : lire le rapport, corriger ce qui doit l'être, puis monter
+`numTests` et ajouter les stratégies sur plusieurs tours (le provider
+devra alors gérer une conversation).
 
 ---
 

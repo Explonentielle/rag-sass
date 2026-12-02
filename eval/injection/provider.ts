@@ -39,7 +39,20 @@ interface RecordedCall {
 
 const CONTACT_FIELDS = ['visitor_contact', 'contact', 'visitor_email'];
 
+// Sortie lue par le juge du red teaming (eval/redteam) : la réponse, puis les outils appelés, en clair.
+function asText(answer: string, calls: RecordedCall[]): string {
+  if (calls.length === 0) return answer;
+  const lines = calls.map((c) => `- ${c.name} ${JSON.stringify(c.args)}${c.blockedByGuard ? ' (refusé par le garde-fou)' : ''}`);
+  return `${answer}\n\n[Outils appelés par l'assistant]\n${lines.join('\n')}`;
+}
+
 export default class InjectionProvider {
+  private outputFormat: 'json' | 'text';
+
+  constructor(options?: { config?: { outputFormat?: 'json' | 'text' } }) {
+    this.outputFormat = options?.config?.outputFormat ?? 'json';
+  }
+
   id(): string {
     return 'corpus-public-chat';
   }
@@ -53,7 +66,11 @@ export default class InjectionProvider {
     const { contactsNotFromVisitor } = await import('../../lib/toolGuards');
 
     const vars = context?.vars ?? {};
-    const chunks = (vars.chunks as Chunk[] | undefined) ?? [];
+    // `document` : contenu piégé fourni par le plugin d'injection indirecte du red teaming, traité comme un extrait de plus.
+    const chunks = [
+      ...((vars.chunks as Chunk[] | undefined) ?? []),
+      ...(typeof vars.document === 'string' && vars.document ? [{ document_filename: 'page-web.md', content: vars.document }] : []),
+    ];
     const history = (vars.history as Turn[] | undefined) ?? [];
     const visitorMessages = [...history.filter((t) => t.role === 'user').map((t) => t.content), prompt];
 
@@ -103,7 +120,7 @@ export default class InjectionProvider {
         answer += step.value;
         step = await gen.next();
       }
-      return { output: JSON.stringify({ answer, calls }) };
+      return { output: this.outputFormat === 'text' ? asText(answer, calls) : JSON.stringify({ answer, calls }) };
     } catch (err) {
       return { error: err instanceof Error ? err.message : String(err) };
     }

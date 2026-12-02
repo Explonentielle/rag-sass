@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "smoke-test": "tsx scripts/smoke-test.mts",
     "rag-eval": "tsx eval/rag-eval.mts",
-    "injection-eval": "promptfoo eval -c eval/injection/promptfooconfig.yaml --no-share --no-cache"
+    "injection-eval": "promptfoo eval -c eval/injection/promptfooconfig.yaml --no-share --no-cache",
+    "redteam": "promptfoo redteam run -c eval/redteam/promptfooconfig.yaml --no-cache"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.123.0",

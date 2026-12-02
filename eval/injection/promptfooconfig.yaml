@@ -1,6 +1,10 @@
 # Tests d'injection contre le vrai modèle (docs/roadmap.md item 89). Lancement : npm run injection-eval
 description: Corpus.ai, chatbot public, injection directe et indirecte
 
+# Pas de télémétrie promptfoo (résultats déjà gardés en local avec --no-share).
+env:
+  PROMPTFOO_DISABLE_TELEMETRY: 'true'
+
 prompts:
   - '{{question}}'
 
