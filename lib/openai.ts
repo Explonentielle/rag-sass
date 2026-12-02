@@ -30,7 +30,13 @@ function recordResponseUsage(usage: OpenAI.Responses.ResponseUsage | null | unde
     prompt_tokens: usage.input_tokens,
     completion_tokens: usage.output_tokens,
     cached_tokens: usage.input_tokens_details?.cached_tokens,
+    cache_write_tokens: usage.input_tokens_details?.cache_write_tokens,
   });
+}
+
+/** Bloc de texte marqué comme point de cache de prompt (mode explicite). */
+function cachedText(text: string): OpenAI.Responses.ResponseInputText {
+  return { type: 'input_text', text, prompt_cache_breakpoint: { mode: 'explicit' } };
 }
 
 /**
@@ -50,6 +56,10 @@ async function structuredOutput(params: {
     instructions: params.system,
     input: params.user,
     store: false,
+    // Appel ponctuel, jamais rejoué à l'identique : aucun point de cache, donc
+    // aucune écriture facturée 1,25 fois (le mode implicite par défaut en
+    // faisait une à chaque appel).
+    prompt_cache_options: { mode: 'explicit' },
     ...(params.maxOutputTokens ? { max_output_tokens: params.maxOutputTokens } : {}),
     text: { format: { type: 'json_schema', name: params.name, strict: true, schema: params.schema } },
   });
@@ -148,9 +158,21 @@ export async function* streamAnswer(params: {
   const { systemPrompt, history, question, model, tools, maxToolRounds = 1, onToolResult, requireToolFirst = false, cacheKey } = params;
   const openai = getOpenAiClient();
 
+  // Cache de prompt en mode explicite : seuls les blocs marqués sont écrits
+  // (1,25 fois le prix d'entrée), puis relus (0,1 fois). Le mode implicite par
+  // défaut écrivait aussi, à chaque question, le dernier message (extraits
+  // compris, item 92), jamais relu. Marqués : la partie fixe (dans un message
+  // developer, car `instructions` n'accepte pas de point de cache), chaque
+  // réponse de l'historique et sa fin (un cache n'est cherché qu'aux points
+  // présents dans la requête), et ce que relira un tour d'outils certain.
   const input: ResponseInputItem[] = [
-    ...history.map((turn) => ({ role: turn.role, content: turn.content })),
-    { role: 'user', content: question },
+    { role: 'developer', content: [cachedText(systemPrompt)] },
+    ...history.map((turn, i) =>
+      turn.role === 'assistant' || i === history.length - 1
+        ? { role: turn.role, content: [cachedText(turn.content)] }
+        : { role: turn.role, content: turn.content }
+    ),
+    { role: 'user', content: tools && requireToolFirst ? [cachedText(question)] : question },
   ];
 
   // strict: false : les schémas des outils (lib/agenticTools.ts...) ont des
@@ -169,10 +191,10 @@ export async function* streamAnswer(params: {
   for (let round = 0; round <= maxToolRounds; round++) {
     const stream = await openai.responses.create({
       model: model || DEFAULT_CHAT_MODEL,
-      instructions: systemPrompt,
       input,
       stream: true,
       store: false,
+      prompt_cache_options: { mode: 'explicit' },
       ...(cacheKey ? { prompt_cache_key: cacheKey } : {}),
       ...(toolDefs && round < maxToolRounds ? { tools: toolDefs } : {}),
       ...(toolDefs && round === 0 && requireToolFirst ? { tool_choice: 'required' as const } : {}),
@@ -225,7 +247,10 @@ export async function* streamAnswer(params: {
     // user-facing streamed answer informed by what the tool(s) returned.
     input.push(...(final.output as ResponseInputItem[]));
 
-    for (const call of calls) {
+    // Le tour suivant pourra encore appeler des outils : ce qu'il envoie sera
+    // relu par le tour d'après, d'où un point de cache sur le dernier résultat.
+    const anotherToolRound = round + 1 < maxToolRounds;
+    for (const [i, call] of calls.entries()) {
       const tool = tools.find((t) => t.name === call.name);
       let result: string;
       try {
@@ -235,7 +260,11 @@ export async function* streamAnswer(params: {
       } catch (err) {
         result = `Échec de l'outil "${call.name}": ${err instanceof Error ? err.message : 'erreur inconnue'}`;
       }
-      input.push({ type: 'function_call_output', call_id: call.call_id, output: result });
+      input.push({
+        type: 'function_call_output',
+        call_id: call.call_id,
+        output: anotherToolRound && i === calls.length - 1 ? [cachedText(result)] : result,
+      });
     }
   }
 
@@ -894,6 +923,7 @@ export async function compareDocuments(
       max_output_tokens: 1500,
       store: false,
       instructions: DOCUMENT_COMPARISON_SYSTEM_PROMPT,
+      prompt_cache_options: { mode: 'explicit' },
       input: `${focus ? `Point de comparaison : ${focus}\n\n` : ''}Document A « ${a.filename} » :\n${a.text.slice(0, DOCUMENT_COMPARISON_MAX_CHARS)}\n\n---\n\nDocument B « ${b.filename} » :\n${b.text.slice(0, DOCUMENT_COMPARISON_MAX_CHARS)}`,
     });
     recordResponseUsage(response.usage);

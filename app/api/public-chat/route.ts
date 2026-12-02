@@ -445,6 +445,7 @@ export async function POST(request: Request) {
             sourceCount: sources.length,
             inputTokens: usage?.inputTokens,
             cachedInputTokens: usage?.cachedInputTokens,
+            cacheWriteTokens: usage?.cacheWriteTokens,
           });
         } catch (err) {
           // Never the raw exception text (a Postgres or OpenAI message) — the

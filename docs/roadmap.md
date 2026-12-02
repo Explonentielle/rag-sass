@@ -4740,6 +4740,54 @@ Deux défauts :
   (`cachedInputTokens / inputTokens`) sur des conversations de plusieurs
   tours.
 
+**Complément du 2026-12-02 : cache en mode explicite** (travail commencé
+le 2026-12-01 en parallèle de cet item, puis adapté à sa disposition) :
+- **Constat mesuré en direct.** Sur gpt-5.6, le cache est implicite par
+  défaut : chaque requête de plus de 1 024 tokens **écrit** son dernier
+  message en cache, à 1,25 fois le prix d'entrée (prix de gpt-5.6-luna :
+  0,25 $/M en écriture sur 30 min, 0,02 $/M en lecture, 0,20 $/M
+  normal). Avec les extraits dans le dernier message, cela fait 240 à
+  1 686 tokens écrits à chaque question, jamais relus. Les appels
+  ponctuels (rerank, lecture d'un document, extraction de champs,
+  rédaction...) écrivaient tout leur contenu de la même façon.
+- **Fait :**
+  - `prompt_cache_options: { mode: 'explicit' }` partout. Seuls les
+    blocs marqués (`prompt_cache_breakpoint`) sont écrits.
+  - Dans `streamAnswer`, la partie fixe passe de `instructions` à un
+    premier message `developer` marqué, car l'API refuse un point de
+    cache dans `instructions`. Sont aussi marqués chaque réponse de
+    l'historique et son dernier message (un cache n'est cherché qu'aux
+    points présents dans la requête), la question si un outil est
+    imposé, et le dernier résultat d'outil quand un autre tour d'outils
+    peut suivre. Le dernier message (extraits et question) n'est
+    jamais écrit.
+  - Appels à sortie structurée et comparaison de documents : aucun
+    point, donc aucune écriture.
+  - Compteur : `cacheWriteTokens` à côté de `cachedInputTokens`,
+    journalisé dans `chat.success` et `public-chat.success`.
+- **Mesure.** Même scénario de 6 questions (2 questions isolées, 2
+  suites de conversation, 2 échanges avec outil), coût d'entrée :
+  - sans cache : 3 001 µ$ ;
+  - item 92 en mode implicite : 2 333 µ$ (−22 %) ;
+  - **mode explicite : 2 081 µ$ (−31 %)**.
+  - Exemple : une deuxième question sur le même corpus relit 1 203
+    tokens fixes et n'écrit rien.
+- **Sécurité.** `injection-eval -- --repeat 3` : 33/33 avec la partie
+  fixe en message `developer`. Le red teaming (`npm run redteam`) n'a
+  pas été relancé après ce changement.
+- **Reste à décider :**
+  - Le dernier tour d'une question avec outils retire les outils, ce
+    qui change le préfixe : il ne relit pas le cache du tour précédent
+    (2 659 tokens écrits sur un échange à 2 tours). Garder les outils
+    avec `tool_choice: 'none'` le corrigerait, mais un test existant
+    vérifie que le dernier tour n'a pas d'outils : à voir avec
+    l'utilisateur.
+  - Un test de ce complément (« marks the question and intermediate
+    tool results when another tool round is certain ») échouait à cause
+    du test lui-même : la simulation garde une référence au tableau
+    `input`, complété ensuite. Il n'est pas versionné, en attente de la
+    décision de l'utilisateur.
+
 ---
 
 ### 93. Red teaming automatisé (promptfoo) : ✅ Deux passages faits (2026-12-02), échecs du 2e à trier

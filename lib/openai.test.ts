@@ -469,6 +469,45 @@ describe('streamAnswer', () => {
     expect(createMock.mock.calls[0][0].store).toBe(false);
   });
 
+  // Cache de prompt en mode explicite : seuls les blocs marqués sont écrits
+  // puis relus ; la partie fixe passe dans un message developer, car
+  // `instructions` n'accepte pas de point de cache.
+  it('marks the fixed prompt and every history answer as cache points, never the last message', async () => {
+    createMock.mockResolvedValueOnce(fakeStream([{ content: 'ok' }, { finishReason: 'stop' }]));
+    await drain(
+      streamAnswer({
+        systemPrompt: 'Règles fixes.',
+        history: [
+          { role: 'user', content: 'Q1' },
+          { role: 'assistant', content: 'R1' },
+          { role: 'user', content: 'Q2' },
+          { role: 'assistant', content: 'R2' },
+        ],
+        question: 'Extraits...\nQ3',
+      })
+    );
+
+    const call = createMock.mock.calls[0][0];
+    const bp = { mode: 'explicit' };
+    expect(call.prompt_cache_options).toEqual({ mode: 'explicit' });
+    expect(call.instructions).toBeUndefined();
+    expect(call.input[0]).toEqual({
+      role: 'developer',
+      content: [{ type: 'input_text', text: 'Règles fixes.', prompt_cache_breakpoint: bp }],
+    });
+    expect(call.input[1]).toEqual({ role: 'user', content: 'Q1' });
+    expect(call.input[2].content[0]).toMatchObject({ text: 'R1', prompt_cache_breakpoint: bp });
+    expect(call.input[4].content[0]).toMatchObject({ text: 'R2', prompt_cache_breakpoint: bp });
+    // Extraits et question changent à chaque fois : jamais écrits en cache.
+    expect(call.input[5]).toEqual({ role: 'user', content: 'Extraits...\nQ3' });
+  });
+
+  it('never writes one-shot structured calls to the prompt cache', async () => {
+    createMock.mockResolvedValueOnce(fakeStructuredResponse({ relevantIndices: [0] }));
+    await rerankChunks('Q', [{ content: 'a', document_filename: 'a.md' }]);
+    expect(createMock.mock.calls[0][0].prompt_cache_options).toEqual({ mode: 'explicit' });
+  });
+
   it('throws when the stream reports an error, like a failed API call', async () => {
     createMock.mockResolvedValueOnce({
       [Symbol.asyncIterator]: async function* () {
