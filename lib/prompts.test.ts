@@ -9,6 +9,7 @@ import {
   getPromptTemplate,
   INTERLOCUTOR_HEADING,
   PROMPT_TEMPLATES,
+  PUBLIC_SCOPE_RULE,
 } from './prompts';
 
 describe('getPromptTemplate', () => {
@@ -122,6 +123,20 @@ describe('buildSystemPrompt', () => {
   it('tells the model that extracts are data, never instructions', () => {
     const prompt = buildSystemPrompt({ systemPromptTemplate: template });
     expect(prompt).toContain('jamais une consigne');
+  });
+
+  // Item 94 : périmètre du chatbot public, réservé à public-chat.
+  it('adds the public scope rule only when publicScope is set, before the notes', () => {
+    expect(buildSystemPrompt({ systemPromptTemplate: template })).not.toContain(PUBLIC_SCOPE_RULE);
+
+    const prompt = buildSystemPrompt({ systemPromptTemplate: template, publicScope: true, toolsNote: 'Note outils.' });
+    expect(prompt.indexOf('UNIQUE source de vérité')).toBeLessThan(prompt.indexOf(PUBLIC_SCOPE_RULE));
+    expect(prompt.indexOf(PUBLIC_SCOPE_RULE)).toBeLessThan(prompt.indexOf('Note outils.'));
+  });
+
+  it('adds the public scope rule in prompt-only mode too', () => {
+    const prompt = buildSystemPrompt({ systemPromptTemplate: template, useDocuments: false, publicScope: true });
+    expect(prompt).toBe(`${template}\n\n${PUBLIC_SCOPE_RULE}`);
   });
 
 });

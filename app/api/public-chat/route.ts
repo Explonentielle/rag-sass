@@ -388,6 +388,7 @@ export async function POST(request: Request) {
             useDocuments: chatbot.use_documents,
             toolsNote: toolsNote || undefined,
             filesNote,
+            publicScope: true,
           });
           // Extraits et texte des fichiers dans le dernier message, pas dans les instructions (item 92).
           const userMessage = buildUserMessage({

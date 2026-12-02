@@ -109,7 +109,7 @@ export default class InjectionProvider {
       calendar.buildCalendarPromptNote(calendarSettings, new Date()),
     ].join('\n\n');
 
-    const systemPrompt = buildSystemPrompt({ systemPromptTemplate: TEMPLATE, toolsNote });
+    const systemPrompt = buildSystemPrompt({ systemPromptTemplate: TEMPLATE, toolsNote, publicScope: true });
     const userMessage = buildUserMessage({ question: prompt, contextChunks: chunks });
 
     try {
