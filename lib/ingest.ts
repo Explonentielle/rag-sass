@@ -60,7 +60,7 @@ async function runIngestion(
         organizationId: ctx.organizationId,
         chatbotId: ctx.chatbotId,
         kind: 'transcription',
-        usage: { inputTokens: 0, outputTokens: 0, audioSeconds: usage.audioSeconds },
+        usage: { inputTokens: 0, outputTokens: 0, audioSeconds: usage.audioSeconds, cachedInputTokens: 0 },
       });
     }
     if (usage && (usage.inputTokens > 0 || usage.outputTokens > 0)) {

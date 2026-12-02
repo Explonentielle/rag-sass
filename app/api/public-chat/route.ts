@@ -7,7 +7,7 @@ import {
   buildLeadQualificationPromptNote,
 } from '@/lib/agenticTools';
 import { hybridSearch } from '@/lib/elasticsearch';
-import { buildSystemPrompt } from '@/lib/prompts';
+import { buildSystemPrompt, buildUserMessage } from '@/lib/prompts';
 import { logInfo, logWarn } from '@/lib/logger';
 import { reportDbError, reportError } from '@/lib/reportError';
 import { checkPublicChatRateLimit, checkRateLimit, getClientIp } from '@/lib/rateLimit';
@@ -380,20 +380,32 @@ export async function POST(request: Request) {
           const filesNote = !chatbot.allow_visitor_uploads
             ? undefined
             : readsFiles
-              ? [VISITOR_FILE_ANALYSIS_PROMPT_NOTE, fileContextBlock].filter(Boolean).join('\n\n')
+              ? VISITOR_FILE_ANALYSIS_PROMPT_NOTE
               : VISITOR_FILE_PROMPT_NOTE;
 
           const systemPrompt = buildSystemPrompt({
             systemPromptTemplate: chatbot.system_prompt_template,
-            contextChunks: chunks,
             useDocuments: chatbot.use_documents,
             toolsNote: toolsNote || undefined,
             filesNote,
           });
+          // Extraits et texte des fichiers dans le dernier message, pas dans les instructions (item 92).
+          const userMessage = buildUserMessage({
+            question,
+            contextChunks: chunks,
+            useDocuments: chatbot.use_documents,
+            filesBlock: readsFiles ? fileContextBlock : undefined,
+          });
 
           controller.enqueue(encoder.encode(sseEvent('status', { step: 'writing' })));
           let answer = '';
-          const gen = streamAnswer({ systemPrompt, history, question, tools });
+          const gen = streamAnswer({
+            systemPrompt,
+            history,
+            question: userMessage,
+            tools,
+            cacheKey: `chatbot:${chatbot.id}`,
+          });
           let step = await gen.next();
           while (!step.done) {
             answer += step.value;
@@ -425,10 +437,13 @@ export async function POST(request: Request) {
             usage: currentUsage(),
             visitorId,
           });
+          const usage = currentUsage();
           logInfo('public-chat.success', {
             ...logCtx,
             chunkCount: chunks.length,
             sourceCount: sources.length,
+            inputTokens: usage?.inputTokens,
+            cachedInputTokens: usage?.cachedInputTokens,
           });
         } catch (err) {
           // Never the raw exception text (a Postgres or OpenAI message) — the

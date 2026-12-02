@@ -39,7 +39,7 @@ for (const line of readFileSync(envFile, 'utf-8').split(/\r?\n/)) {
 const { chunkText } = await import('../lib/chunking');
 const { embedTexts, embedText, rewriteQuery, rerankChunks, streamAnswer } = await import('../lib/openai');
 const { ensureChunksIndex, getEsClient, hybridSearch, CHUNKS_INDEX } = await import('../lib/elasticsearch');
-const { buildSystemPrompt, PROMPT_TEMPLATES } = await import('../lib/prompts');
+const { buildSystemPrompt, buildUserMessage, PROMPT_TEMPLATES } = await import('../lib/prompts');
 
 interface QueryFixture {
   id: string;
@@ -157,12 +157,12 @@ async function runQuery(fixture: QueryFixture) {
 
   const systemPrompt = buildSystemPrompt({
     systemPromptTemplate: SYSTEM_PROMPT_TEMPLATE,
-    contextChunks: reranked,
     useDocuments: true,
   });
+  const userMessage = buildUserMessage({ question: fixture.question, contextChunks: reranked });
 
   let answer = '';
-  const gen = streamAnswer({ systemPrompt, history: [], question: fixture.question });
+  const gen = streamAnswer({ systemPrompt, history: [], question: userMessage });
   let step = await gen.next();
   while (!step.done) {
     answer += step.value;

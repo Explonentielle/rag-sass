@@ -26,7 +26,11 @@ type ResponseInputItem = OpenAI.Responses.ResponseInputItem;
 /** Tokens d'un appel, ajoutés au compteur de l'action en cours (item 81). */
 function recordResponseUsage(usage: OpenAI.Responses.ResponseUsage | null | undefined): void {
   if (!usage) return;
-  recordTokenUsage({ prompt_tokens: usage.input_tokens, completion_tokens: usage.output_tokens });
+  recordTokenUsage({
+    prompt_tokens: usage.input_tokens,
+    completion_tokens: usage.output_tokens,
+    cached_tokens: usage.input_tokens_details?.cached_tokens,
+  });
 }
 
 /**
@@ -138,8 +142,10 @@ export async function* streamAnswer(params: {
   onToolResult?: (name: string, args: Record<string, unknown>, result: string) => void;
   /** Oblige un appel d'outil au premier tour (item 87 : demande classée « série », « comparaison » ou « calcul »). */
   requireToolFirst?: boolean;
+  /** Regroupe les requêtes d'un même corpus sur le même cache de prompt d'OpenAI (item 92), par exemple `chatbot:<id>`. */
+  cacheKey?: string;
 }): AsyncGenerator<string, { truncated: boolean }, void> {
-  const { systemPrompt, history, question, model, tools, maxToolRounds = 1, onToolResult, requireToolFirst = false } = params;
+  const { systemPrompt, history, question, model, tools, maxToolRounds = 1, onToolResult, requireToolFirst = false, cacheKey } = params;
   const openai = getOpenAiClient();
 
   const input: ResponseInputItem[] = [
@@ -167,6 +173,7 @@ export async function* streamAnswer(params: {
       input,
       stream: true,
       store: false,
+      ...(cacheKey ? { prompt_cache_key: cacheKey } : {}),
       ...(toolDefs && round < maxToolRounds ? { tools: toolDefs } : {}),
       ...(toolDefs && round === 0 && requireToolFirst ? { tool_choice: 'required' as const } : {}),
       // gpt-5.6-luna rejected tool calls combined with its default reasoning

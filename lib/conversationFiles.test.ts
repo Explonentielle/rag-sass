@@ -4,7 +4,7 @@ import {
   VISITOR_FILE_ANALYSIS_PROMPT_NOTE,
   VISITOR_FILE_PROMPT_NOTE,
 } from './conversationFiles';
-import { buildSystemPrompt } from './prompts';
+import { buildSystemPrompt, buildUserMessage } from './prompts';
 import { buildFileContextBlock } from './fileContext';
 
 describe('notes de prompt sur les fichiers envoyés', () => {
@@ -22,19 +22,21 @@ describe('notes de prompt sur les fichiers envoyés', () => {
     expect(VISITOR_FILE_PROMPT_NOTE).toContain('ne décris jamais ce qu\'il contient');
   });
 
-  it("le contenu des fichiers arrive après la règle de fondement, avec sa dérogation", () => {
+  it("la note arrive après la règle de fondement, le contenu des fichiers dans le dernier message (item 92)", () => {
     const prompt = buildSystemPrompt({
       systemPromptTemplate: 'Tu es un assistant.',
+      filesNote: VISITOR_FILE_ANALYSIS_PROMPT_NOTE,
+    });
+    const message = buildUserMessage({
+      question: 'Que vaut ce devis ?',
       contextChunks: [],
-      filesNote: [
-        VISITOR_FILE_ANALYSIS_PROMPT_NOTE,
-        buildFileContextBlock([{ filename: 'devis.pdf', status: 'ok', text: 'Total : 1200 €', truncated: false }]),
-      ].join('\n\n'),
+      filesBlock: buildFileContextBlock([{ filename: 'devis.pdf', status: 'ok', text: 'Total : 1200 €', truncated: false }]),
     });
 
     expect(prompt.indexOf("N'utilise aucune connaissance externe")).toBeLessThan(
       prompt.indexOf(VISITOR_FILE_ANALYSIS_PROMPT_NOTE)
     );
-    expect(prompt.indexOf(VISITOR_FILE_ANALYSIS_PROMPT_NOTE)).toBeLessThan(prompt.indexOf('Total : 1200 €'));
+    expect(prompt).not.toContain('Total : 1200 €');
+    expect(message.indexOf('Total : 1200 €')).toBeLessThan(message.indexOf('Que vaut ce devis ?'));
   });
 });

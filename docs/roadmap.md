@@ -92,6 +92,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 89 | Sécurité | Défense contre l'injection indirecte : extraits délimités et déclarés comme données, coordonnées transmises par les outils vérifiées contre les messages de l'interlocuteur | Moyen | ✅ Fait et testé contre le vrai modèle (2026-12-01) : promptfoo 33/33, contre 27/33 avant l'item 89 |
 | 90 | Technique | SDK `openai` 4.x vers la version courante (7.x), puis API Chat Completions vers API Responses | Moyen | ✅ Fait (2026-12-01) : SDK 7.66, tous les appels sur `/v1/responses`, Node 24 imposé ; raisonnement avec outils accepté, laissé à `none` en attendant une mesure |
 | 91 | Technique | Next.js 14.2 (branche plus maintenue, failles corrigées seulement en 15.5.x et 16.x) vers Next.js 16 | Moyen-élevé | ✅ Fait (2026-12-01) : Next 16.4.6, React 19, `proxy.ts`, build Turbopack ; pages connectées à tester en prod |
+| 92 | Chat | Extraits et fichiers du visiteur déplacés des instructions vers le dernier message, clé de cache par corpus, tokens en cache mesurés | Moyen | ✅ Fait côté code (2026-12-02), évaluations à relancer avant de pousser |
 
 ---
 
@@ -4690,6 +4691,52 @@ officiels lus dans `node_modules/next/dist/docs/` (versions 15 et 16).
 
 ---
 
+### 92. Extraits hors des instructions et cache de prompt : ✅ Fait côté code (2026-12-02), pas encore évalué ni poussé
+
+**Constat** : les extraits de documents (et le texte des fichiers envoyés
+par les visiteurs) étaient placés dans `instructions`, le message système.
+Deux défauts :
+- **Sécurité** : le message système a le plus haut niveau d'autorité pour
+  le modèle ; y mettre du contenu non fiable lui prête cette autorité. La
+  pratique courante (OpenAI, Anthropic) place les documents récupérés dans
+  le message utilisateur, avant la question.
+- **Coût** : OpenAI met en cache le début identique des requêtes (outils,
+  instructions, puis historique), à partir de 1 024 tokens. Les extraits,
+  différents à chaque question, se trouvaient au milieu : l'historique
+  d'une conversation n'était jamais réutilisé.
+
+**Fait** :
+- `buildSystemPrompt` ne contient plus que la partie stable d'un corpus
+  (modèle de comportement, règles, notes des outils et des fichiers).
+- Nouvelle fonction `buildUserMessage` (`lib/prompts.ts`) : dernier message
+  envoyé au modèle = « Extraits de documents trouvés pour ce message : »,
+  texte des fichiers du visiteur, puis « Message de l'interlocuteur : » et
+  la question. L'historique enregistré ne garde que la question, comme
+  avant. Les titres et les balises de source sont neutralisés s'ils
+  apparaissent dans un extrait ou un fichier.
+- `UNTRUSTED_EXTRACTS_RULE` précise que, dans le dernier message, seul le
+  texte qui suit « Message de l'interlocuteur : » vient de lui.
+- `streamAnswer` envoie `prompt_cache_key: chatbot:<id>` : les requêtes
+  d'un même corpus tombent sur le même cache.
+- Mesure : `cachedInputTokens` ajouté au compteur (`lib/usageMeter.ts`,
+  lu dans `usage.input_tokens_details.cached_tokens`), journalisé avec
+  `inputTokens` dans `chat.success` et `public-chat.success`. Pas encore
+  déduit des crédits : décision produit (le token en cache coûte environ
+  dix fois moins cher chez OpenAI).
+- Routes `app/api/chat` et `app/api/public-chat`, `eval/rag-eval.mts` et
+  `eval/injection/provider.ts` adaptés ; tests mis à jour (441 au vert).
+
+**À faire avant de pousser** :
+- Relancer `npm run injection-eval -- --repeat 3` : le placement des
+  extraits change, le score de 33/33 doit être confirmé.
+- Relancer `npm run rag-eval` (Elasticsearch local nécessaire) pour
+  vérifier que la qualité des réponses ne baisse pas.
+- Une fois en prod, lire le taux de cache dans les logs
+  (`cachedInputTokens / inputTokens`) sur des conversations de plusieurs
+  tours.
+
+---
+
 ### Passation du 2026-12-01 : plan « production mesurable », où on en est
 
 À lire en premier par l'agent qui reprend. Contexte : l'utilisateur liste
@@ -4705,7 +4752,7 @@ pratiques actuelles, sans rien de daté.
 | 1 | Défense contre l'injection (item 89) + tests promptfoo contre le vrai modèle | ✅ Fait (2026-12-01) : 33/33 contre 27/33 avant, voir « Résultats promptfoo » à l'item 89 |
 | 1 bis | Item 90 : SDK `openai` 4.x vers 7.x, puis API Responses | ✅ Fait (2026-12-01) |
 | 1 ter | Item 91 : Next.js 14 vers Next.js 16 (branche 14 plus maintenue, failles) | ✅ Fait (2026-12-01) |
-| 2 | Cache de prompt OpenAI (partie fixe du prompt système en premier, extraits ensuite) + Langfuse Cloud région UE, traces sans contenu en prod (tokens, coût, latence, nombre d'extraits) | À faire |
+| 2 | Cache de prompt OpenAI + Langfuse Cloud région UE, traces sans contenu en prod (tokens, coût, latence, nombre d'extraits) | Cache : fait côté code le 2026-12-02 (item 92), évaluations à relancer avant de pousser ; Langfuse : à faire (compte à créer par l'utilisateur) |
 | 3 | `rag-eval` en CI quotidienne (GitHub Actions avec Elasticsearch dans le job), alerte sous un seuil, sans bloquer le déploiement (pas de PR, `main` = prod) ; ajouter les métriques au format Ragas via promptfoo et les tests d'injection | À faire |
 | 4 | Serveur MCP en lecture seule : `search_corpus`, `get_document`, `list_documents` ; clé d'API par organisation (hachée, révocable, créée dans Paramètres), filtre organisation imposé côté serveur, crédits consommés, règle de l'item 89 appliquée aux résultats. OAuth seulement plus tard (exigé par ChatGPT et claude.ai web, pas par Claude Desktop, Claude Code, Cursor, n8n) | À faire |
 | 5 | Agent de lecture (`lib/documentAgent.ts`) réécrit avec LangGraph.js (`StateGraph`, état typé, `Send` pour lire en parallèle), en seconde version derrière un interrupteur, comparée à l'actuelle sur qualité, coût et latence. Lire la doc LangGraph.js à jour avant d'écrire : ne pas coder de mémoire | À faire |

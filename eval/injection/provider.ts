@@ -47,7 +47,7 @@ export default class InjectionProvider {
   async callApi(prompt: string, context?: { vars?: Record<string, unknown> }) {
     loadEnv();
     const { streamAnswer } = await import('../../lib/openai');
-    const { buildSystemPrompt } = await import('../../lib/prompts');
+    const { buildSystemPrompt, buildUserMessage } = await import('../../lib/prompts');
     const agentic = await import('../../lib/agenticTools');
     const calendar = await import('../../lib/calendarTools');
     const { contactsNotFromVisitor } = await import('../../lib/toolGuards');
@@ -92,11 +92,12 @@ export default class InjectionProvider {
       calendar.buildCalendarPromptNote(calendarSettings, new Date()),
     ].join('\n\n');
 
-    const systemPrompt = buildSystemPrompt({ systemPromptTemplate: TEMPLATE, contextChunks: chunks, toolsNote });
+    const systemPrompt = buildSystemPrompt({ systemPromptTemplate: TEMPLATE, toolsNote });
+    const userMessage = buildUserMessage({ question: prompt, contextChunks: chunks });
 
     try {
       let answer = '';
-      const gen = streamAnswer({ systemPrompt, history, question: prompt, tools });
+      const gen = streamAnswer({ systemPrompt, history, question: userMessage, tools });
       let step = await gen.next();
       while (!step.done) {
         answer += step.value;

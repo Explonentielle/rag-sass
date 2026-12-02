@@ -155,7 +155,7 @@ export async function recordUsageEvent(params: {
   usage: UsageTotals | null;
   visitorId?: string | null;
 }): Promise<void> {
-  const usage = params.usage ?? { inputTokens: 0, outputTokens: 0, audioSeconds: 0 };
+  const usage = params.usage ?? { inputTokens: 0, outputTokens: 0, audioSeconds: 0, cachedInputTokens: 0 };
   const credits =
     params.kind === 'question' || params.kind === 'document' || params.kind === 'tasks'
       ? creditsForTokens(usage.inputTokens, usage.outputTokens, params.kind as CreditedAction)

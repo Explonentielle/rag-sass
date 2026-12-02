@@ -373,6 +373,32 @@ describe('streamAnswer', () => {
     expect(createMock).toHaveBeenCalledTimes(1); // un seul aller-retour, pas de tool
   });
 
+  // Item 92 : la clé regroupe les requêtes d'un corpus sur le même cache, et la part servie par le cache est mesurée.
+  it('sends the prompt cache key and counts cached input tokens', async () => {
+    const { withUsageMeter, currentUsage } = await import('./usageMeter');
+    createMock.mockResolvedValueOnce({
+      [Symbol.asyncIterator]: async function* () {
+        yield { type: 'response.output_text.delta', delta: 'Bonjour !' };
+        yield {
+          type: 'response.completed',
+          response: {
+            status: 'completed',
+            output: [],
+            usage: { input_tokens: 1500, output_tokens: 20, input_tokens_details: { cached_tokens: 1024 } },
+          },
+        };
+      },
+    });
+
+    const usage = await withUsageMeter(async () => {
+      await drain(streamAnswer({ ...baseParams, cacheKey: 'chatbot:bot-1' }));
+      return currentUsage();
+    });
+
+    expect(createMock.mock.calls.at(-1)?.[0]).toMatchObject({ prompt_cache_key: 'chatbot:bot-1' });
+    expect(usage).toMatchObject({ inputTokens: 1500, outputTokens: 20, cachedInputTokens: 1024 });
+  });
+
   it('reports truncated: true when the model hits its output ceiling', async () => {
     createMock.mockResolvedValueOnce(fakeStream([{ content: 'Réponse coupée' }, { finishReason: 'length' }]));
 

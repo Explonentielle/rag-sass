@@ -11,7 +11,7 @@ import {
   buildLeadQualificationPromptNote,
 } from '@/lib/agenticTools';
 import { hybridSearch } from '@/lib/elasticsearch';
-import { buildSystemPrompt } from '@/lib/prompts';
+import { buildSystemPrompt, buildUserMessage } from '@/lib/prompts';
 import { logInfo, logWarn } from '@/lib/logger';
 import { reportDbError, reportError } from '@/lib/reportError';
 import { checkRateLimit } from '@/lib/rateLimit';
@@ -424,10 +424,11 @@ export async function POST(request: Request) {
 
           const systemPrompt = buildSystemPrompt({
             systemPromptTemplate: chatbot.system_prompt_template,
-            contextChunks: chunks,
             useDocuments,
             toolsNote: toolsNote || undefined,
           });
+          // Extraits dans le dernier message, pas dans les instructions (item 92).
+          const userMessage = buildUserMessage({ question, contextChunks: chunks, useDocuments });
 
           controller.enqueue(encoder.encode(sseEvent('status', { step: 'writing' })));
           let answer = '';
@@ -439,8 +440,9 @@ export async function POST(request: Request) {
           const gen = streamAnswer({
             systemPrompt,
             history,
-            question,
+            question: userMessage,
             tools,
+            cacheKey: `chatbot:${chatbot.id}`,
             maxToolRounds: documentAgent ? AGENT_TOOL_ROUNDS : 1,
             // Item 87 : la demande a été classée à part ; si elle appelle un outil
             // actif, le modèle doit en utiliser un au lieu de répondre de tête.
@@ -484,10 +486,13 @@ export async function POST(request: Request) {
             kind: 'question',
             usage: currentUsage(),
           });
+          const usage = currentUsage();
           logInfo('chat.success', {
             ...logCtx,
             chunkCount: chunks.length,
             sourceCount: sources.length,
+            inputTokens: usage?.inputTokens,
+            cachedInputTokens: usage?.cachedInputTokens,
           });
         } catch (err) {
           // Never the raw exception text — see lib/userErrors.ts.
