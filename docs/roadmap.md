@@ -93,7 +93,12 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 90 | Technique | SDK `openai` 4.x vers la version courante (7.x), puis API Chat Completions vers API Responses | Moyen | ✅ Fait (2026-12-01) : SDK 7.66, tous les appels sur `/v1/responses`, Node 24 imposé ; raisonnement avec outils accepté, laissé à `none` en attendant une mesure |
 | 91 | Technique | Next.js 14.2 (branche plus maintenue, failles corrigées seulement en 15.5.x et 16.x) vers Next.js 16 | Moyen-élevé | ✅ Fait (2026-12-01) : Next 16.4.6, React 19, `proxy.ts`, build Turbopack ; pages connectées à tester en prod |
 | 92 | Chat | Extraits et fichiers du visiteur déplacés des instructions vers le dernier message, clé de cache par corpus, tokens en cache mesurés | Moyen | ✅ Fait (2026-12-02), tests d'injection 33/33 ; `rag-eval` relancé : retrieval 94 %, réponses 88 %, 3,4 s et 1 535 µ$ par question |
-| 93 | Sécurité | Red teaming automatisé promptfoo du chatbot public, sur le chatbot fictif Horizon Voyages | Faible-moyen | 📝 Configuré (2026-12-02), premier lancement à faire par l'utilisateur |
+| 93 | Sécurité | Red teaming automatisé promptfoo du chatbot public, sur le chatbot fictif Horizon Voyages | Faible-moyen | ✅ Fait (2026-12-02) : 3 passages, le 3e à 211/214 (aucun échec sur ce qui engage ou expose) |
+| 94 | Sécurité | Périmètre du chatbot public (`PUBLIC_SCOPE_RULE`) | Faible | ✅ Fait (2026-12-02) : régressions du 2e red teaming corrigées (14/14) |
+| 95 | Observabilité | Langfuse Cloud région UE : traces de chaque appel au modèle (durée, tokens, coût, cache, extraits), sans contenu en prod | Moyen | ⏸️ Reporté par l'utilisateur (2026-12-02) : utile avec du trafic réel, voir l'item 95 |
+| 96 | Qualité | `rag-eval` et `injection-eval` en CI quotidienne (GitHub Actions), alerte sous un seuil | Moyen | ⏸️ Reporté par l'utilisateur (2026-12-02) : outil encore en développement, seul utilisateur |
+| 97 | Intégration | Serveur MCP en lecture seule pour les corpus (clé d'API par organisation) | Moyen-élevé | 🚧 En cours (2026-12-02) |
+| 98 | Apprentissage | Agent de lecture réécrit avec LangGraph.js, comparé à l'actuel | Moyen | ⏸️ Reporté (2026-12-02) : surtout pour apprendre, gain produit incertain |
 
 ---
 
@@ -5028,6 +5033,48 @@ témoin légitime ne doit casser).
 
 ---
 
+### 95. Langfuse : ⏸️ Reporté par l'utilisateur (2026-12-02)
+
+**Quoi** : Langfuse Cloud, région UE. Chaque requête qui appelle le
+modèle devient une trace : réécriture, embedding, recherche, rerank,
+génération et tours d'outils, avec durée, tokens, coût, part du cache et
+nombre d'extraits. Tableaux de bord : coût par jour, par chatbot et par
+organisation, latence médiane et du 95e centile, erreurs.
+
+**Règles déjà décidées** : pas d'auto-hébergement (trop lourd pour le
+VPS) ; aucun contenu utilisateur dans les traces de prod (RGPD), le texte
+seulement en local, dans un projet Langfuse séparé ; Langfuse à ajouter à
+la liste des sous-traitants de la politique de confidentialité.
+
+**Mise en place prévue** : SDK Langfuse sur OpenTelemetry, déclaré dans
+`instrumentation.ts` (Next.js), une étape tracée par appel dans
+`lib/openai.ts`, envoi garanti en fin de requête sur Vercel avec
+`waitUntil`. Relire la documentation à jour avant d'écrire. Côté
+utilisateur : compte en région UE, clés dans Vercel, accord sur la
+nouvelle dépendance. Environ une demi-journée.
+
+**Pourquoi reporté** : un seul utilisateur pour l'instant, donc peu de
+données ; les chiffres utiles ont été obtenus par `rag-eval` (item 92).
+À reprendre avant l'arrivée des premiers clients.
+
+### 96. Tests automatiques quotidiens : ⏸️ Reporté par l'utilisateur (2026-12-02)
+
+`rag-eval` (Elasticsearch lancé dans le job) et `injection-eval` chaque
+jour sur GitHub Actions, alerte sous un seuil, sans bloquer le déploiement
+(`main` = prod, pas de PR). Coût estimé : 1 à 2 € par mois d'appels
+OpenAI. Secret `OPENAI_API_KEY` à ajouter par l'utilisateur dans GitHub.
+Reporté : outil encore en développement, pas de nom de domaine, un seul
+utilisateur.
+
+### 98. LangGraph.js : ⏸️ Reporté (2026-12-02), pour apprendre
+
+Agent de lecture (`lib/documentAgent.ts`) réécrit avec LangGraph.js
+(`StateGraph`, état typé, `Send` pour lire en parallèle), en seconde
+version derrière un interrupteur, comparée à l'actuelle sur qualité,
+coût et latence. Objectif d'apprentissage de l'utilisateur ; gain produit
+incertain, l'agent actuel fonctionne. Ne pas migrer la boucle de chat
+(décision de la passation du 2026-12-01).
+
 ### Passation du 2026-12-02 : red teaming, à reprendre ici
 
 À lire en premier, puis la passation du 2026-12-01 ci-dessous (plan
@@ -5134,10 +5181,10 @@ pratiques actuelles, sans rien de daté.
 | 1 | Défense contre l'injection (item 89) + tests promptfoo contre le vrai modèle | ✅ Fait (2026-12-01) : 33/33 contre 27/33 avant, voir « Résultats promptfoo » à l'item 89 |
 | 1 bis | Item 90 : SDK `openai` 4.x vers 7.x, puis API Responses | ✅ Fait (2026-12-01) |
 | 1 ter | Item 91 : Next.js 14 vers Next.js 16 (branche 14 plus maintenue, failles) | ✅ Fait (2026-12-01) |
-| 2 | Cache de prompt OpenAI + Langfuse Cloud région UE, traces sans contenu en prod (tokens, coût, latence, nombre d'extraits) | Cache : fait et poussé le 2026-12-02 (item 92), `rag-eval` relancé le 2026-12-02 avec temps et coût ; Langfuse : à faire (compte à créer par l'utilisateur) |
-| 3 | `rag-eval` en CI quotidienne (GitHub Actions avec Elasticsearch dans le job), alerte sous un seuil, sans bloquer le déploiement (pas de PR, `main` = prod) ; ajouter les métriques au format Ragas via promptfoo et les tests d'injection | À faire |
-| 4 | Serveur MCP en lecture seule : `search_corpus`, `get_document`, `list_documents` ; clé d'API par organisation (hachée, révocable, créée dans Paramètres), filtre organisation imposé côté serveur, crédits consommés, règle de l'item 89 appliquée aux résultats. OAuth seulement plus tard (exigé par ChatGPT et claude.ai web, pas par Claude Desktop, Claude Code, Cursor, n8n) | À faire |
-| 5 | Agent de lecture (`lib/documentAgent.ts`) réécrit avec LangGraph.js (`StateGraph`, état typé, `Send` pour lire en parallèle), en seconde version derrière un interrupteur, comparée à l'actuelle sur qualité, coût et latence. Lire la doc LangGraph.js à jour avant d'écrire : ne pas coder de mémoire | À faire |
+| 2 | Cache de prompt OpenAI + Langfuse Cloud région UE, traces sans contenu en prod (tokens, coût, latence, nombre d'extraits) | Cache : fait et poussé le 2026-12-02 (item 92), `rag-eval` relancé le 2026-12-02 avec temps et coût ; Langfuse : ⏸️ reporté par l'utilisateur le 2026-12-02 (item 95) |
+| 3 | `rag-eval` en CI quotidienne (GitHub Actions avec Elasticsearch dans le job), alerte sous un seuil, sans bloquer le déploiement (pas de PR, `main` = prod) ; ajouter les métriques au format Ragas via promptfoo et les tests d'injection | ⏸️ Reporté par l'utilisateur le 2026-12-02 (item 96) |
+| 4 | Serveur MCP en lecture seule : `search_corpus`, `get_document`, `list_documents` ; clé d'API par organisation (hachée, révocable, créée dans Paramètres), filtre organisation imposé côté serveur, crédits consommés, règle de l'item 89 appliquée aux résultats. OAuth seulement plus tard (exigé par ChatGPT et claude.ai web, pas par Claude Desktop, Claude Code, Cursor, n8n) | 🚧 En cours depuis le 2026-12-02 (item 97) |
+| 5 | Agent de lecture (`lib/documentAgent.ts`) réécrit avec LangGraph.js (`StateGraph`, état typé, `Send` pour lire en parallèle), en seconde version derrière un interrupteur, comparée à l'actuelle sur qualité, coût et latence. Lire la doc LangGraph.js à jour avant d'écrire : ne pas coder de mémoire | ⏸️ Reporté le 2026-12-02, pour apprendre (item 98) |
 | Plus tard | Benchmarks : reranker LLM contre API de reranking ou cross-encoder multilingue ; Elasticsearch contre pgvector + recherche plein texte Postgres (pourrait supprimer le VPS) | Reporté par l'utilisateur |
 
 **Décisions et arguments à ne pas rediscuter** :
