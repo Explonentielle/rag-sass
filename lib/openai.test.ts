@@ -564,6 +564,38 @@ describe('streamAnswer', () => {
     expect(createMock).toHaveBeenCalledTimes(2);
   });
 
+  it('marks the question and intermediate tool results when another tool round is certain', async () => {
+    const toolRound = (id: string) =>
+      fakeStream([{ toolCall: { index: 0, id, name: 'lister', args: '{}' } }, { finishReason: 'tool_calls' }]);
+    createMock
+      .mockResolvedValueOnce(toolRound('c1'))
+      .mockResolvedValueOnce(toolRound('c2'))
+      .mockResolvedValueOnce(fakeStream([{ content: 'Fini.' }, { finishReason: 'stop' }]));
+    const execute = vi.fn().mockResolvedValueOnce('a.pdf').mockResolvedValueOnce('b.pdf');
+
+    await drain(
+      streamAnswer({
+        ...baseParams,
+        maxToolRounds: 2,
+        requireToolFirst: true,
+        tools: [{ name: 'lister', description: '...', parameters: {}, execute }],
+      })
+    );
+
+    // streamAnswer complète le même tableau `input` d'un tour à l'autre, et la
+    // simulation n'en garde qu'une référence : on lit donc chaque élément à sa
+    // position fixe, jamais « le dernier » au moment d'un appel donné.
+    // [0] partie fixe, [1] question, [2] appel c1, [3] résultat c1, [4] appel c2, [5] résultat c2.
+    const input = createMock.mock.calls[2][0].input;
+    const bp = { mode: 'explicit' };
+    expect(input[1].content[0]).toMatchObject({ text: 'Bonjour', prompt_cache_breakpoint: bp });
+    // Après le tour 0, un tour d'outils reste possible : son résultat sera relu, il est marqué.
+    expect(input[3]).toMatchObject({ type: 'function_call_output', call_id: 'c1' });
+    expect(input[3].output[0]).toMatchObject({ text: 'a.pdf', prompt_cache_breakpoint: bp });
+    // Après le tour 1, seul le tour final suit : résultat envoyé tel quel.
+    expect(input[5]).toEqual({ type: 'function_call_output', call_id: 'c2', output: 'b.pdf' });
+  });
+
   // Item 87 : demande classée à part comme appelant un outil.
   it('requires a tool call on the first round only when asked to', async () => {
     const execute = vi.fn().mockResolvedValueOnce('ok');

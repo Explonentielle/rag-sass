@@ -4786,8 +4786,8 @@ le 2026-12-01 en parallèle de cet item, puis adapté à sa disposition) :
   - Un test de ce complément (« marks the question and intermediate
     tool results when another tool round is certain ») échouait à cause
     du test lui-même : la simulation garde une référence au tableau
-    `input`, complété ensuite. Il n'est pas versionné, en attente de la
-    décision de l'utilisateur.
+    `input`, complété ensuite. Corrigé le 2026-12-02 avec l'accord de
+    l'utilisateur : il lit chaque élément à sa position fixe.
 
 **`rag-eval` relancé le 2026-12-02, avec temps et coût** (accord de
 l'utilisateur ; Elasticsearch local, jeu `volcanic-cloud`, 20 questions).
