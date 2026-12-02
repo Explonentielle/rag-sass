@@ -4776,12 +4776,13 @@ le 2026-12-01 en parallèle de cet item, puis adapté à sa disposition) :
   fixe en message `developer`. Le red teaming (`npm run redteam`) n'a
   pas été relancé après ce changement.
 - **Reste à décider :**
-  - Le dernier tour d'une question avec outils retire les outils, ce
-    qui change le préfixe : il ne relit pas le cache du tour précédent
-    (2 659 tokens écrits sur un échange à 2 tours). Garder les outils
-    avec `tool_choice: 'none'` le corrigerait, mais un test existant
-    vérifie que le dernier tour n'a pas d'outils : à voir avec
-    l'utilisateur.
+  - ~~Le dernier tour d'une question avec outils retire les outils~~ :
+    corrigé le 2026-12-02 avec l'accord de l'utilisateur. Le dernier
+    tour garde les outils avec `tool_choice: 'none'`, et un appel
+    renvoyé malgré tout n'est jamais exécuté. Échange à 2 tours :
+    1 339 tokens relus au lieu de 0, coût 605 µ$ au lieu de 855. Deux
+    tests adaptés (le dernier tour vérifie `tool_choice: 'none'` au
+    lieu de l'absence d'outils), un test ajouté.
   - Un test de ce complément (« marks the question and intermediate
     tool results when another tool round is certain ») échouait à cause
     du test lui-même : la simulation garde une référence au tableau

@@ -186,9 +186,12 @@ export async function* streamAnswer(params: {
   }));
 
   // maxToolRounds + 1 rounds at most: the first maxToolRounds may call tools
-  // (if `tools` is given); the last one never gets `tools` attached, so it
-  // can only produce a final answer — this bounds the loop.
+  // (if `tools` is given); the last one gets `tool_choice: 'none'`, so it can
+  // only produce a final answer — this bounds the loop. The tools stay
+  // attached on that last round: they are part of the cached prefix, and
+  // removing them made it miss the cache written by the previous round.
   for (let round = 0; round <= maxToolRounds; round++) {
+    const lastRound = round === maxToolRounds;
     const stream = await openai.responses.create({
       model: model || DEFAULT_CHAT_MODEL,
       input,
@@ -196,8 +199,12 @@ export async function* streamAnswer(params: {
       store: false,
       prompt_cache_options: { mode: 'explicit' },
       ...(cacheKey ? { prompt_cache_key: cacheKey } : {}),
-      ...(toolDefs && round < maxToolRounds ? { tools: toolDefs } : {}),
-      ...(toolDefs && round === 0 && requireToolFirst ? { tool_choice: 'required' as const } : {}),
+      ...(toolDefs ? { tools: toolDefs } : {}),
+      ...(toolDefs && lastRound
+        ? { tool_choice: 'none' as const }
+        : toolDefs && round === 0 && requireToolFirst
+          ? { tool_choice: 'required' as const }
+          : {}),
       // gpt-5.6-luna rejected tool calls combined with its default reasoning
       // effort on /v1/chat/completions ("Function tools with
       // reasoning_effort are not supported... set reasoning_effort to
@@ -235,7 +242,7 @@ export async function* streamAnswer(params: {
     }
     recordResponseUsage(final?.usage);
 
-    if (calls.length === 0 || !tools || !final) {
+    if (calls.length === 0 || !tools || !final || lastRound) {
       return {
         truncated: final?.status === 'incomplete' && final.incomplete_details?.reason === 'max_output_tokens',
       };

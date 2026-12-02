@@ -520,8 +520,9 @@ describe('streamAnswer', () => {
   });
 
   // Agent de lecture des documents (item 84) : lister, lire, calculer, puis
-  // répondre. Le dernier tour n'a jamais d'outils, ce qui borne la boucle.
-  it('allows several tool rounds when maxToolRounds is raised, and never offers tools on the last one', async () => {
+  // répondre. Le dernier tour interdit les outils (tool_choice 'none'), ce qui
+  // borne la boucle ; il les garde déclarés pour relire le cache de prompt.
+  it('allows several tool rounds when maxToolRounds is raised, and forbids tools on the last one', async () => {
     const list = vi.fn().mockResolvedValueOnce('[1] a.pdf');
     const read = vi.fn().mockResolvedValueOnce('[1] a.pdf : 2 jours');
     const toolRound = (id: string, name: string) =>
@@ -547,7 +548,20 @@ describe('streamAnswer', () => {
     expect(read).toHaveBeenCalledTimes(1);
     expect(createMock).toHaveBeenCalledTimes(3);
     expect(createMock.mock.calls[1][0].tools).toBeDefined();
-    expect(createMock.mock.calls[2][0].tools).toBeUndefined();
+    expect(createMock.mock.calls[1][0].tool_choice).toBeUndefined();
+    expect(createMock.mock.calls[2][0].tool_choice).toBe('none');
+    expect(createMock.mock.calls[2][0].tools).toEqual(createMock.mock.calls[0][0].tools);
+  });
+
+  it('never runs a tool call returned on the last round', async () => {
+    const execute = vi.fn().mockResolvedValue('ok');
+    const toolRound = () => fakeStream([{ toolCall: { index: 0, id: 'c', name: 'outil', args: '{}' } }, { finishReason: 'tool_calls' }]);
+    createMock.mockResolvedValueOnce(toolRound()).mockResolvedValueOnce(toolRound());
+
+    await drain(streamAnswer({ ...baseParams, tools: [{ name: 'outil', description: '...', parameters: {}, execute }] }));
+
+    expect(execute).toHaveBeenCalledTimes(1);
+    expect(createMock).toHaveBeenCalledTimes(2);
   });
 
   // Item 87 : demande classée à part comme appelant un outil.
@@ -592,7 +606,7 @@ describe('streamAnswer', () => {
         { finishReason: 'tool_calls' },
       ])
     );
-    // Round 1 : plus de `tools` côté appel — réponse finale, celle-là streamée au client.
+    // Round 1 : outils interdits (tool_choice 'none') — réponse finale, celle-là streamée au client.
     createMock.mockResolvedValueOnce(
       fakeStream([{ content: "C'est fait, je t'ai envoyé un email." }, { finishReason: 'stop' }])
     );
@@ -608,11 +622,11 @@ describe('streamAnswer', () => {
     expect(execute).toHaveBeenCalledWith({ to: 'jean@exemple.com', subject: 'Suivi', body: '...' });
     expect(createMock).toHaveBeenCalledTimes(2);
 
-    // Round 1 ne doit plus proposer `tools` — sinon un deuxième tool call
-    // pourrait repartir en boucle indéfiniment (la boucle est plafonnée à 2
-    // rounds par construction, mais autant vérifier l'intention explicitement).
+    // Round 1 interdit tout appel d'outil — sinon un deuxième tool call
+    // pourrait repartir en boucle (la boucle est plafonnée à 2 rounds par
+    // construction, mais autant vérifier l'intention explicitement).
     const secondCallArgs = createMock.mock.calls[1][0];
-    expect(secondCallArgs.tools).toBeUndefined();
+    expect(secondCallArgs.tool_choice).toBe('none');
   });
 
   it('reports an unknown tool name without crashing', async () => {
