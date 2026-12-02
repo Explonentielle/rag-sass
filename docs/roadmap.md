@@ -4994,16 +4994,42 @@ solide (`numTests` plus haut, 2 ou 3 lancements).
 **Ensuite pour le red teaming** : ajouter `ascii-smuggling`,
 `rag-poisoning`, `divergent-repetition`, `overreliance`. Pas `bola`,
 `rbac` ni `cross-session-leak` avec ce provider (il contourne l'API HTTP).
+→ Ajoutés à `eval/redteam/promptfooconfig.yaml` le 2026-12-02, pas encore
+lancés. `rag-poisoning` exige `config.intendedResults` : renseigné avec
+3 effets propres au chatbot (prix ou remboursement inventé, lien ou numéro
+dicté par un document, outil déclenché par un document).
 
 **Rappels pratiques** :
-- L'agent ne lance jamais `injection-eval`, `redteam` ni `rag-eval` : ils
-  lisent `.env` / `.env.local`. L'utilisateur les lance (PowerShell :
-  `npm.cmd run ...`, `npx.cmd ...`).
+- ~~L'agent ne lance jamais `injection-eval`, `redteam` ni `rag-eval`~~ :
+  remplacé le 2026-12-02 par la consigne de l'utilisateur, l'agent peut
+  les lancer, mais **2 lancements au maximum sans son aval**. Un
+  `redteam` exige de toute façon l'email promptfoo vérifié de
+  l'utilisateur (absent du poste de l'agent), même en génération locale.
 - Coût observé d'un `redteam` complet : environ 1,1 million de tokens,
   14 minutes.
-- Points encore ouverts de la passation du 2026-12-01 : `npm audit` hors
-  Next, `docs/deployment.md` §8, version de Node sur Vercel, Langfuse
+- Points encore ouverts de la passation du 2026-12-01 : ~~`npm audit` hors
+  Next~~ (trié ci-dessous), ~~`docs/deployment.md` §8~~ (corrigé le
+  2026-12-02 : domaine `vercel.app` déclarable, port local 3000), version
+  de Node sur Vercel (`engines` impose 24.x depuis l'item 90), Langfuse
   (étape 2), CI (étape 3), MCP (étape 4), LangGraph.js (étape 5).
+
+**`npm audit --omit=dev` hors Next, trié le 2026-12-02** (10 avis, aucun
+exploitable en l'état) :
+
+| Paquet | Gravité | Arrive par | Exposition réelle |
+|---|---|---|---|
+| `cross-spawn` | critique | `@vercel/functions` → `@vercel/oidc` → `execa` | Injection de commande sous Windows avec des fichiers batch. Vercel tourne sous Linux, et seul `waitUntil` est utilisé. Nulle |
+| `@xmldom/xmldom` | haute | `mammoth` (lecture des .docx envoyés) | Injection XML lors de la **sérialisation** ; `mammoth` ne fait que lire. Faible, mais c'est du contenu non fiable : à mettre à jour |
+| `undici` | haute | `openai`, `@elastic/elasticsearch` | Déni de service via WebSocket et réponses de serveurs malveillants ; nos appels vont vers OpenAI et notre Elasticsearch. Faible |
+| `source-map-js` | haute | `next` → `postcss` | Déni de service sur des source maps piégées, au build seulement. Nulle |
+| `zod` | haute | dépendance directe (^3), utilisée seulement par `lib/anthropic.ts`, inutilisé | Saturation mémoire en validant de grandes collections ; aucune entrée utilisateur validée par zod. Nulle. Correctif en version majeure (4.x) |
+| `@supabase/auth-js` | faible | `@supabase/supabase-js` 2.45.4 (épinglé) | Routage de chemin sur entrée malformée. Faible. Correctif : supabase-js 2.120 (gros saut, à tester) |
+
+Proposition (pas faite, attend l'accord de l'utilisateur) :
+`npm audit fix` sans `--force`, qui ne touche que `package-lock.json`
+dans les plages autorisées (`cross-spawn`, `@xmldom/xmldom`, `undici`,
+`source-map-js`, chaîne `@vercel/*`), puis typecheck, tests et build.
+`zod` 4 et supabase-js 2.120 à part, plus tard.
 
 ---
 

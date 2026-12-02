@@ -377,9 +377,10 @@ Drive, Gmail).
    - type d'utilisateur **Externe** ;
    - nom de l'application, email d'assistance, logo facultatif (un logo
      déclenche une vérification de la marque, à éviter pour commencer) ;
-   - **domaines autorisés** : le domaine de l'app (`vercel.app` ne peut pas
-     être déclaré : tant que le vrai domaine n'est pas pris, rester en mode
-     test) ;
+   - **domaines autorisés** : le domaine de l'app. Le sous-domaine Vercel
+     (`rag-sass-seven.vercel.app`) s'y déclare sans problème, vérifié le
+     2026-12-01 sur le projet de connexion Google (§ « Connexion avec
+     Google ») ; le remplacer par le vrai domaine une fois pris ;
    - liens vers la page d'accueil et la politique de confidentialité
      (`/legal/confidentialite`) ;
    - **accès (scopes)** : `openid`, `.../auth/userinfo.email`,
@@ -411,8 +412,8 @@ Drive, Gmail).
      (`https://rag-sass-seven.vercel.app`, puis le vrai domaine) ;
    - URI de redirection autorisés :
      `https://<adresse de l'app>/api/connectors/google/callback` (une
-     ligne par adresse, y compris `http://localhost:3001/...` pour tester en
-     local) ;
+     ligne par adresse, y compris `http://localhost:3000/...` pour tester en
+     local, port par défaut de `npm run dev`) ;
    - récupérer l'ID client et le code secret : `GOOGLE_CLIENT_ID`,
      `GOOGLE_CLIENT_SECRET`.
 6. **Clé d'API** pour le sélecteur : « Identifiants » → « Créer des
