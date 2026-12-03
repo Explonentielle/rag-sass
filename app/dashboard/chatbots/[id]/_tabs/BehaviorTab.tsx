@@ -3,9 +3,9 @@ import SystemPromptEditor from '@/components/SystemPromptEditor';
 import EmailToolToggle from '@/components/EmailToolToggle';
 import LoadingMessagesForm from '@/components/LoadingMessagesForm';
 import WidgetAppearanceForm from '@/components/WidgetAppearanceForm';
-import { getLogoPublicUrl } from '@/lib/chatbotLogo';
+import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
 import { logQueryError } from '@/lib/supabaseResult';
-import { corpusKind } from '@/lib/corpusModels';
+import { corpusKind } from '@/lib/ai/corpusModels';
 import { TabSection, type TabProps } from './shared';
 
 // Consignes pour tous les types. Un assistant privé règle ici aussi ses

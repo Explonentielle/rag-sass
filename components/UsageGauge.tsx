@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
-import { PLAN_LABELS, PLAN_LIMITS, PLAN_TRANSCRIPTION_MINUTES } from '@/lib/plans';
-import { formatCredits, usagePercent } from '@/lib/credits';
+import { PLAN_LABELS, PLAN_LIMITS, PLAN_TRANSCRIPTION_MINUTES } from '@/lib/billing/plans';
+import { formatCredits, usagePercent } from '@/lib/billing/credits';
 import type { OrgOverageMode, OrgPlan } from '@/types/database';
 
 function Bar({ percent, over }: { percent: number; over: boolean }) {

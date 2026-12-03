@@ -1,8 +1,8 @@
 import EmailToolToggle from '@/components/EmailToolToggle';
 import LeadQualificationToggle from '@/components/LeadQualificationToggle';
 import LeadWebhookForm from '@/components/LeadWebhookForm';
-import { resolveWebhookTarget } from '@/lib/leadWebhook';
-import { LEAD_WEBHOOK_ALLOWED_PLANS } from '@/lib/plans';
+import { resolveWebhookTarget } from '@/lib/agent/leadWebhook';
+import { LEAD_WEBHOOK_ALLOWED_PLANS } from '@/lib/billing/plans';
 import { TabSection, type TabProps } from './shared';
 
 export default function LeadsTab({ chatbot, plan }: TabProps) {

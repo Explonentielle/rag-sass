@@ -3,8 +3,8 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import ChatWidget from '@/components/ChatWidget';
 import { logQueryError } from '@/lib/supabaseResult';
-import { getLogoPublicUrl } from '@/lib/chatbotLogo';
-import { toWidgetAppearance } from '@/lib/widgetAppearance';
+import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
+import { toWidgetAppearance } from '@/lib/chat/widgetAppearance';
 
 export default async function ChatPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = await paramsPromise;

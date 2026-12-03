@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { transcribeAudio } from '@/lib/openai';
+import { transcribeAudio } from '@/lib/ai/openai';
 import { logWarn } from '@/lib/logger';
 import { getCurrentOrg } from '@/lib/org';
-import { recordUsageEvent } from '@/lib/usage';
-import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
+import { recordUsageEvent } from '@/lib/billing/usage';
+import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 
 // Marge sous la limite de 25 Mo de l'API Whisper, même raisonnement que
-// MAX_AUDIO_BYTES dans lib/extract.ts, mais une dictée de question est
+// MAX_AUDIO_BYTES dans lib/rag/extract.ts, mais une dictée de question est
 // bien plus courte qu'une réunion entière (item 46), d'où une limite plus
 // basse ici.
 const MAX_DICTATION_BYTES = 10 * 1024 * 1024;

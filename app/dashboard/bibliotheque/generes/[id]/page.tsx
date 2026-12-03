@@ -6,8 +6,8 @@ import GeneratedDocView from '@/components/GeneratedDocView';
 import GeneratedDocActions from '@/components/GeneratedDocActions';
 import DeleteGeneratedDocButton from '@/components/DeleteGeneratedDocButton';
 import type { SaveDestination } from '@/components/GeneratedDocSaveCard';
-import { listConnections } from '@/lib/connections';
-import { CONNECTORS_ALLOWED_PLANS } from '@/lib/plans';
+import { listConnections } from '@/lib/connectors/connections';
+import { CONNECTORS_ALLOWED_PLANS } from '@/lib/billing/plans';
 
 export default async function GeneratedDocumentPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = await paramsPromise;

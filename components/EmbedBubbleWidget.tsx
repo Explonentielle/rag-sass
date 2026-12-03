@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import ChatWidget from '@/components/ChatWidget';
 import { Icon, ICONS } from '@/components/icons';
-import type { WidgetAppearance } from '@/lib/widgetAppearance';
+import type { WidgetAppearance } from '@/lib/chat/widgetAppearance';
 
 /**
  * Self-contained bubble+toggle chrome for the iframe embed (see

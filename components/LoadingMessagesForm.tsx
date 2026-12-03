@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Label } from '@/components/ui/Card';
-import { DEFAULT_LOADING_MESSAGES } from '@/lib/loadingMessages';
+import { DEFAULT_LOADING_MESSAGES } from '@/lib/chat/loadingMessages';
 
 export default function LoadingMessagesForm({
   chatbotId,

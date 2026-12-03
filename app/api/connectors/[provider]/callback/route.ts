@@ -12,9 +12,9 @@ import {
   grantedPermissions,
   isConnectionProvider,
   isPermanentToken,
-} from '@/lib/oauthProviders';
-import { normalizePermissions } from '@/lib/connectorPermissions';
-import { appOrigin, checkConnectorAccess, oauthStateCookie } from '@/lib/connectorAccess';
+} from '@/lib/connectors/oauthProviders';
+import { normalizePermissions } from '@/lib/connectors/connectorPermissions';
+import { appOrigin, checkConnectorAccess, oauthStateCookie } from '@/lib/connectors/connectorAccess';
 import { logError, logInfo, logWarn } from '@/lib/logger';
 
 export const dynamic = 'force-dynamic';

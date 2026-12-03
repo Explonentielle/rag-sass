@@ -14,7 +14,7 @@ import {
   PLAN_PRICE_LABELS,
   PLAN_PRICES,
   PLAN_TAGLINES,
-} from '@/lib/plans';
+} from '@/lib/billing/plans';
 import { logQueryError } from '@/lib/supabaseResult';
 import type { OrgPlan } from '@/types/database';
 

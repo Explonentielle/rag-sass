@@ -1,8 +1,8 @@
 import { isIP } from 'node:net';
 import dns from 'node:dns/promises';
 
-// Garde SSRF partagée par l'ingestion d'URL (lib/extract.ts) et les webhooks
-// sortants (lib/leadWebhook.ts). Module volontairement minuscule : les routes
+// Garde SSRF partagée par l'ingestion d'URL (lib/rag/extract.ts) et les webhooks
+// sortants (lib/agent/leadWebhook.ts). Module volontairement minuscule : les routes
 // de chat l'importent, elles ne doivent pas embarquer jsdom ou pdf-parse.
 
 export class BlockedAddressError extends Error {}

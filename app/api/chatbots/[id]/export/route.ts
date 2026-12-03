@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { buildCsv } from '@/lib/csv';
+import { buildCsv } from '@/lib/documents/csv';
 import type { ExtractedFieldsJson } from '@/types/database';
 
 /**

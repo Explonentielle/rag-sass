@@ -36,17 +36,17 @@ for (const line of readFileSync(envFile, 'utf-8').split(/\r?\n/)) {
   if (match) process.env[match[1]] = match[2].trim().replace(/^(['"])(.*)\1$/, '$2');
 }
 
-const { chunkText } = await import('../lib/chunking');
-const { embedTexts, embedText, rewriteQuery, rerankChunks, streamAnswer } = await import('../lib/openai');
-const { ensureChunksIndex, getEsClient, hybridSearch, CHUNKS_INDEX } = await import('../lib/elasticsearch');
-const { buildSystemPrompt, buildUserMessage, PROMPT_TEMPLATES } = await import('../lib/prompts');
-const { withUsageMeter, currentUsage } = await import('../lib/usageMeter');
-const { DEFAULT_CHAT_MODEL } = await import('../lib/openai');
+const { chunkText } = await import('../lib/rag/chunking');
+const { embedTexts, embedText, rewriteQuery, rerankChunks, streamAnswer } = await import('../lib/ai/openai');
+const { ensureChunksIndex, getEsClient, hybridSearch, CHUNKS_INDEX } = await import('../lib/rag/elasticsearch');
+const { buildSystemPrompt, buildUserMessage, PROMPT_TEMPLATES } = await import('../lib/ai/prompts');
+const { withUsageMeter, currentUsage } = await import('../lib/ai/usageMeter');
+const { DEFAULT_CHAT_MODEL } = await import('../lib/ai/openai');
 
 // Prix publics OpenAI de gpt-5.6-luna, en dollars par million de tokens (relevés le 2026-12-02) :
 // entrée, entrée relue depuis le cache, entrée écrite dans le cache (30 min), sortie (raisonnement compris).
 // Les embeddings (text-embedding-3-small, 0,02 $/M, une trentaine de tokens par question) ne sont pas
-// comptés : moins d'un millionième de dollar par question, et lib/openai.ts ne remonte pas leur usage.
+// comptés : moins d'un millionième de dollar par question, et lib/ai/openai.ts ne remonte pas leur usage.
 const PRICES_PER_MILLION = { input: 0.2, cachedInput: 0.02, cacheWrite: 0.25, output: 1.2 };
 const PRICED_MODEL = 'gpt-5.6-luna';
 
@@ -59,7 +59,7 @@ interface StageMeasure {
   usd: number;
 }
 
-/** Durée et tokens d'une étape du pipeline, avec un compteur de consommation propre (lib/usageMeter.ts). */
+/** Durée et tokens d'une étape du pipeline, avec un compteur de consommation propre (lib/ai/usageMeter.ts). */
 async function measure<T>(fn: () => Promise<T>): Promise<{ value: T; m: StageMeasure }> {
   return withUsageMeter(async () => {
     const start = performance.now();

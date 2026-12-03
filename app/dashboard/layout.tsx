@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg, getUserOrgs } from '@/lib/org';
 import DashboardShell from '@/components/DashboardShell';
 import { SIDEBAR_COLLAPSED_COOKIE } from '@/lib/sidebarPrefs';
-import { isTaskOverdue, todayInParis } from '@/lib/taskDates';
+import { isTaskOverdue, todayInParis } from '@/lib/tasks/taskDates';
 import { logWarn } from '@/lib/logger';
 
 const RECENT_CORPUS_COUNT = 5;

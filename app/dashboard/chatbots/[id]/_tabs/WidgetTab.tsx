@@ -4,8 +4,8 @@ import WidgetAppearanceForm from '@/components/WidgetAppearanceForm';
 import VisitorUploadsToggle from '@/components/VisitorUploadsToggle';
 import FileAnalysisToggle from '@/components/FileAnalysisToggle';
 import LoadingMessagesForm from '@/components/LoadingMessagesForm';
-import { getLogoPublicUrl } from '@/lib/chatbotLogo';
-import { VISITOR_FILE_ANALYSIS_ALLOWED_PLANS, WIDGET_BRANDING_PLANS } from '@/lib/plans';
+import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
+import { VISITOR_FILE_ANALYSIS_ALLOWED_PLANS, WIDGET_BRANDING_PLANS } from '@/lib/billing/plans';
 import { TabSection, type TabProps } from './shared';
 
 export default async function WidgetTab({ chatbot, plan }: TabProps) {

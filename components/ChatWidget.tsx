@@ -4,8 +4,8 @@ import { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Card';
-import { validateVisitorFile, VISITOR_FILE_ACCEPT } from '@/lib/visitorFileRules';
-import type { WidgetAppearance } from '@/lib/widgetAppearance';
+import { validateVisitorFile, VISITOR_FILE_ACCEPT } from '@/lib/chat/visitorFileRules';
+import type { WidgetAppearance } from '@/lib/chat/widgetAppearance';
 import { GENERIC_ERROR_MESSAGE, describeFailedResponse } from '@/lib/userErrors';
 import { RecordingIcon } from '@/components/taskIcons';
 import VoiceRecordingStatus from '@/components/VoiceRecordingStatus';
@@ -80,8 +80,8 @@ function ThumbIcon({ className, down }: { className?: string; down?: boolean }) 
     </svg>
   );
 }
-import { resolveLoadingMessages } from '@/lib/loadingMessages';
-import { splitChatTables } from '@/lib/markdownBlocks';
+import { resolveLoadingMessages } from '@/lib/chat/loadingMessages';
+import { splitChatTables } from '@/lib/documents/markdownBlocks';
 
 // How long each message stays on screen before rotating to the next
 // (docs/roadmap.md item 47) — short enough that even a fast answer shows
@@ -483,7 +483,7 @@ export default function ChatWidget({
   // here.
   accentColor?: string;
   // Custom rotation shown while an answer streams in (docs/roadmap.md item
-  // 47) — falls back to lib/loadingMessages.ts's defaults when omitted or
+  // 47) — falls back to lib/chat/loadingMessages.ts's defaults when omitted or
   // empty, same resolution the caller already applied server-side, applied
   // again here defensively in case a caller passes the raw DB column.
   loadingMessages?: string[];

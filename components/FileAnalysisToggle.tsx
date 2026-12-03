@@ -14,7 +14,7 @@ export default function FileAnalysisToggle({
   initialValue: boolean;
   /** Visitor uploads are on — without them there is nothing to read. */
   uploadsEnabled: boolean;
-  // Whether the org's plan entitles it to this feature (lib/plans.ts
+  // Whether the org's plan entitles it to this feature (lib/billing/plans.ts
   // VISITOR_FILE_ANALYSIS_ALLOWED_PLANS) — re-checked server-side on save
   // regardless, this only controls what the checkbox looks like.
   allowed: boolean;

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { sendTaskReminders } from '@/lib/taskReminders';
-import { sendDueScheduledEmails } from '@/lib/generatedDocuments';
+import { sendTaskReminders } from '@/lib/tasks/taskReminders';
+import { sendDueScheduledEmails } from '@/lib/documents/generatedDocuments';
 import { logError } from '@/lib/logger';
 
 // Voir le commentaire équivalent dans app/api/cron/purge-conversations/

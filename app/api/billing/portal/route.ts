@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { getStripeClient, createBillingPortalSession } from '@/lib/stripe';
+import { getStripeClient, createBillingPortalSession } from '@/lib/billing/stripe';
 import { logError } from '@/lib/logger';
 
 export async function POST(request: Request) {

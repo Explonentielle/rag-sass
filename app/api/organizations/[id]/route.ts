@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { reportDbError } from '@/lib/reportError';
 import { createClient } from '@/lib/supabase/server';
-import { deleteOrganizationChunks } from '@/lib/elasticsearch';
-import { removeConversationFiles } from '@/lib/conversationFiles';
+import { deleteOrganizationChunks } from '@/lib/rag/elasticsearch';
+import { removeConversationFiles } from '@/lib/chat/conversationFiles';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { removeChatbotLogos } from '@/lib/chatbotLogo';
+import { removeChatbotLogos } from '@/lib/chat/chatbotLogo';
 import { logInfo, logError } from '@/lib/logger';
 
 /**

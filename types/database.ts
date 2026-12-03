@@ -35,7 +35,7 @@ export type ScheduledEmailStatus = 'scheduled' | 'sending' | 'sent' | 'failed' |
 export type DocumentExportFormat = 'pdf' | 'docx';
 
 // Format choisi à la création d'un digitaliseur de paperasse (item 24),
-// oriente l'extraction (lib/openai.ts extractDocumentFields). Stocké sur
+// oriente l'extraction (lib/ai/openai.ts extractDocumentFields). Stocké sur
 // chatbots.document_format, null pour les autres use_cases. 'contrat' (item
 // 70) remplace l'ancien use_case contract_analyzer : un contrat est
 // désormais un digitaliseur comme un autre, juste limité à un seul document
@@ -51,7 +51,7 @@ export type DocumentFormat =
   | 'planning'
   | 'libre';
 
-// Paires label/valeur extraites d'un document (lib/openai.ts
+// Paires label/valeur extraites d'un document (lib/ai/openai.ts
 // ExtractedField), stockées telles quelles sur documents.extracted_fields —
 // un tableau plutôt qu'un objet pour autoriser des labels non uniques et
 // préserver l'ordre produit par le modèle.
@@ -144,7 +144,7 @@ export interface Database {
           task_reminder_email: string | null;
           generated_auto_memory: boolean;
           allow_document_generation: boolean;
-          /** Outils de l'agent désactivés (lib/agentTools.ts, migration 0044). */
+          /** Outils de l'agent désactivés (lib/agent/agentTools.ts, migration 0044). */
           agent_tools_disabled: string[];
           generated_auto_email: string | null;
           calendar_provider: CalendarProvider | null;

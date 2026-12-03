@@ -3,8 +3,8 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import GeneratedDocComposer from '@/components/GeneratedDocComposer';
-import { listConnections } from '@/lib/connections';
-import { CONNECTORS_ALLOWED_PLANS } from '@/lib/plans';
+import { listConnections } from '@/lib/connectors/connections';
+import { CONNECTORS_ALLOWED_PLANS } from '@/lib/billing/plans';
 import { logQueryError } from '@/lib/supabaseResult';
 import type { GeneratedDocumentOrigin } from '@/types/database';
 

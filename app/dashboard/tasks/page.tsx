@@ -6,9 +6,9 @@ import TaskRow, { type TaskRowData } from '@/components/TaskRow';
 import TaskComposer from '@/components/TaskComposer';
 import TasksToDocumentButton from '@/components/TasksToDocumentButton';
 import { logQueryError } from '@/lib/supabaseResult';
-import { isTaskOverdue, normalizeTime, todayInParis } from '@/lib/taskDates';
-import { listConnections } from '@/lib/connections';
-import { CONNECTORS_ALLOWED_PLANS } from '@/lib/plans';
+import { isTaskOverdue, normalizeTime, todayInParis } from '@/lib/tasks/taskDates';
+import { listConnections } from '@/lib/connectors/connections';
+import { CONNECTORS_ALLOWED_PLANS } from '@/lib/billing/plans';
 
 // Ordre d'affichage : échéance (date puis heure, sans heure en fin de
 // journée), priorité haute d'abord à échéance égale.

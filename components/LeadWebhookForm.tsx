@@ -14,7 +14,7 @@ export default function LeadWebhookForm({
   chatbotId: string;
   initialUrl: string | null;
   initialSecret: string | null;
-  /** The org's plan includes the webhook (lib/plans.ts LEAD_WEBHOOK_ALLOWED_PLANS) —
+  /** The org's plan includes the webhook (lib/billing/plans.ts LEAD_WEBHOOK_ALLOWED_PLANS) —
    * re-checked server-side on save, this only controls what the form looks like. */
   allowed: boolean;
 }) {

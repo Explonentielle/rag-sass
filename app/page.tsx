@@ -8,7 +8,7 @@ import {
   PLAN_ORDER,
   PLAN_PRICES,
   PLAN_TAGLINES,
-} from '@/lib/plans';
+} from '@/lib/billing/plans';
 
 function CheckIcon() {
   return (
@@ -415,7 +415,7 @@ function Catalogue() {
 }
 
 function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
-  // Paliers lus dans lib/plans.ts : le dashboard et la landing décrivent
+  // Paliers lus dans lib/billing/plans.ts : le dashboard et la landing décrivent
   // toujours les mêmes offres.
   return (
     <section id="tarifs" className={styles.pricing}>

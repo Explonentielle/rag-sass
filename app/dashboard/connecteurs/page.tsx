@@ -5,10 +5,10 @@ import { getCurrentOrg } from '@/lib/org';
 import { Card } from '@/components/ui/Card';
 import ConnectorInterestButton from '@/components/ConnectorInterestButton';
 import ConnectionControls from '@/components/ConnectionControls';
-import { CONNECTORS, CONNECTOR_STATUS_LABELS, type ConnectorDef, type ConnectorStatus } from '@/lib/connectors';
-import { CONNECTORS_ALLOWED_PLANS } from '@/lib/plans';
-import { getProviderConfig, isConnectionProvider, providerLabel } from '@/lib/oauthProviders';
-import { listConnections } from '@/lib/connections';
+import { CONNECTORS, CONNECTOR_STATUS_LABELS, type ConnectorDef, type ConnectorStatus } from '@/lib/connectors/connectors';
+import { CONNECTORS_ALLOWED_PLANS } from '@/lib/billing/plans';
+import { getProviderConfig, isConnectionProvider, providerLabel } from '@/lib/connectors/oauthProviders';
+import { listConnections } from '@/lib/connectors/connections';
 import { logQueryError } from '@/lib/supabaseResult';
 
 const STATUS_STYLES: Record<ConnectorStatus, string> = {

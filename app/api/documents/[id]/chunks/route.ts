@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { getDocumentChunks } from '@/lib/elasticsearch';
+import { getDocumentChunks } from '@/lib/rag/elasticsearch';
 import { reportError } from '@/lib/reportError';
 
 // Lets someone inspect what ingestion actually indexed for a document

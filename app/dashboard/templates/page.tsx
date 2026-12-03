@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import { Card } from '@/components/ui/Card';
 import { IconBadge, ICONS } from '@/components/icons';
-import { PROMPT_TEMPLATES } from '@/lib/prompts';
+import { PROMPT_TEMPLATES } from '@/lib/ai/prompts';
 import CreateTemplateForm from '@/components/CreateTemplateForm';
 import DeleteTemplateButton from '@/components/DeleteTemplateButton';
 import EditTemplateButton from '@/components/EditTemplateButton';

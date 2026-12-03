@@ -1,5 +1,5 @@
 import { Card } from '@/components/ui/Card';
-import type { ChatbotStats, QuestionCount } from '@/lib/chatbotStats';
+import type { ChatbotStats, QuestionCount } from '@/lib/chat/chatbotStats';
 
 function formatDay(isoDay: string): string {
   const [, month, day] = isoDay.split('-');

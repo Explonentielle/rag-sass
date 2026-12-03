@@ -10,7 +10,7 @@ import {
   MAX_SUGGESTED_QUESTIONS,
   MAX_SUGGESTED_QUESTION_CHARS,
   MAX_WELCOME_MESSAGE_CHARS,
-} from '@/lib/widgetAppearance';
+} from '@/lib/chat/widgetAppearance';
 
 export default function WidgetAppearanceForm({
   chatbotId,

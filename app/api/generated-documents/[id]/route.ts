@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { addToMemory, removeFromMemory } from '@/lib/generatedDocuments';
+import { addToMemory, removeFromMemory } from '@/lib/documents/generatedDocuments';
 import { reportDbError, reportError } from '@/lib/reportError';
 
 const MAX_CONTENT_CHARS = 100_000;

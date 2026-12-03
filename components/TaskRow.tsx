@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import TaskFields, { draftToPayload, type TaskDraft } from '@/components/TaskFields';
 import { BellIcon, CalendarIcon, FlagIcon, PencilIcon, SourceIcon, TrashIcon } from '@/components/taskIcons';
 import { describeFailedResponse } from '@/lib/userErrors';
-import { formatDue, isTaskOverdue, normalizeTime, reminderLabel, todayInParis } from '@/lib/taskDates';
+import { formatDue, isTaskOverdue, normalizeTime, reminderLabel, todayInParis } from '@/lib/tasks/taskDates';
 import type { TaskPriority, TaskStatus } from '@/types/database';
 
 export interface TaskRowData {

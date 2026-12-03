@@ -1,16 +1,16 @@
 import { NextResponse } from 'next/server';
-import { checkDocumentCap } from '@/lib/documentCaps';
+import { checkDocumentCap } from '@/lib/rag/documentCaps';
 import { reportDbError } from '@/lib/reportError';
 import { File } from 'node:buffer';
 import { v4 as uuidv4 } from 'uuid';
 import { waitUntil } from '@vercel/functions';
 import { createClient } from '@/lib/supabase/server';
-import { detectFileType } from '@/lib/extract';
-import { processDocument } from '@/lib/ingest';
+import { detectFileType } from '@/lib/rag/extract';
+import { processDocument } from '@/lib/rag/ingest';
 import { logWarn, logError } from '@/lib/logger';
-import { remainingTranscriptionMinutes } from '@/lib/usage';
-import { sanitizeFilenameForPath } from '@/lib/visitorFileRules';
-import { AUDIO_TRANSCRIPTION_ALLOWED_PLANS } from '@/lib/plans';
+import { remainingTranscriptionMinutes } from '@/lib/billing/usage';
+import { sanitizeFilenameForPath } from '@/lib/chat/visitorFileRules';
+import { AUDIO_TRANSCRIPTION_ALLOWED_PLANS } from '@/lib/billing/plans';
 import type { OrgPlan } from '@/types/database';
 
 // Ingestion (extraction/chunking/embeddings/indexing) runs in the background

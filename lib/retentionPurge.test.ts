@@ -6,7 +6,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
 
 const removeConversationFilesMock = vi.fn();
-vi.mock('@/lib/conversationFiles', () => ({
+vi.mock('@/lib/chat/conversationFiles', () => ({
   removeConversationFiles: (...args: unknown[]) => removeConversationFilesMock(...args),
 }));
 

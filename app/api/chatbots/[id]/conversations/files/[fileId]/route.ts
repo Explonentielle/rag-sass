@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { CONVERSATION_FILES_BUCKET } from '@/lib/conversationFiles';
+import { CONVERSATION_FILES_BUCKET } from '@/lib/chat/conversationFiles';
 import { logError } from '@/lib/logger';
 
 // Dashboard download of a file a visitor sent in the chat (docs/roadmap.md

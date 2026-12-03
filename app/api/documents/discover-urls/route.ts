@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { discoverSiteUrls, UnsupportedDocumentError } from '@/lib/extract';
-import { normalizePageUrl } from '@/lib/siteLinks';
+import { discoverSiteUrls, UnsupportedDocumentError } from '@/lib/rag/extract';
+import { normalizePageUrl } from '@/lib/connectors/siteLinks';
 import { logWarn, logError } from '@/lib/logger';
 
 // "Scan the whole site" (docs/roadmap.md item 50), step 1: lists the pages of

@@ -5,12 +5,12 @@ import TaskCaptureSettings from '@/components/TaskCaptureSettings';
 import GeneratedDocSettings from '@/components/GeneratedDocSettings';
 import CalendarSettings from '@/components/CalendarSettings';
 import AgentToolsSettings from '@/components/AgentToolsSettings';
-import { agentToolsForKind } from '@/lib/agentTools';
-import { listConnections } from '@/lib/connections';
-import { SLOT_SUGGESTION_ALLOWED_PLANS } from '@/lib/plans';
+import { agentToolsForKind } from '@/lib/agent/agentTools';
+import { listConnections } from '@/lib/connectors/connections';
+import { SLOT_SUGGESTION_ALLOWED_PLANS } from '@/lib/billing/plans';
 import type { CalendarProvider } from '@/types/database';
-import { listCapabilities, type CapabilityStatus } from '@/lib/corpusCapabilities';
-import { corpusKind, corpusTabs } from '@/lib/corpusModels';
+import { listCapabilities, type CapabilityStatus } from '@/lib/chat/corpusCapabilities';
+import { corpusKind, corpusTabs } from '@/lib/ai/corpusModels';
 import { TabSection, type TabProps } from './shared';
 
 const STATUS: Record<CapabilityStatus, { label: string; className: string }> = {

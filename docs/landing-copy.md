@@ -9,13 +9,13 @@ que possible pour survivre à un changement de nom.
 | Où | Actuel | Problème | Correction |
 |---|---|---|---|
 | FAQ « formats » | PDF scannés non supportés, OCR « sur la feuille de route » | L'OCR et les images (png, jpg, webp) fonctionnent | « PDF (y compris scannés), images, Word, texte, CSV, Excel, pages web et enregistrements audio. » |
-| FAQ dépassement, cartes tarifs | ~~2 € les 100 messages~~ | Résolu (2026-12-01) : `OVERAGE_CHARGE_CENTS = 200` dans `lib/plans.ts`, déjà aligné avec la landing | - |
+| FAQ dépassement, cartes tarifs | ~~2 € les 100 messages~~ | Résolu (2026-12-01) : `OVERAGE_CHARGE_CENTS = 200` dans `lib/billing/plans.ts`, déjà aligné avec la landing | - |
 | FAQ dépassement | « sur Solo et PME » | La carte Solo ne mentionne pas le dépassement | L'ajouter à la carte Solo, ou le retirer de la FAQ |
 | Tarif Métier | « Nous contacter » mène à `/signup` | Mauvaise destination | Lien vers le téléphone, WhatsApp ou un email |
 | Témoignages | « Nos Patiens », « nos documentation », « Gros Véronique », virgule manquante après « deux heures » | Fautes | « Nos patients », « notre documentation », « Véronique Gros », « Installé en deux heures, le chatbot… » |
 | Témoignage de Willy | Citation non validée (commentaire du code) | Risque de publier un avis non approuvé | La faire valider avant mise en ligne |
 | Hero | « contrat Dupont », « contrat-dupont.pdf » | Nom propre en exemple | « Contrat de prestation », « contrat-prestation-2026.pdf » |
-| Tarifs | Paliers écrits en dur dans la landing et dans `lib/plans.ts` (`PLAN_FEATURES`) | Deux sources qui divergeront | Lire `PLAN_FEATURES` depuis la landing |
+| Tarifs | Paliers écrits en dur dans la landing et dans `lib/billing/plans.ts` (`PLAN_FEATURES`) | Deux sources qui divergeront | Lire `PLAN_FEATURES` depuis la landing |
 
 ## Hero
 

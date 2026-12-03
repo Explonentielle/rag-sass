@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Toggle from '@/components/Toggle';
-import type { AgentToolDef, AgentToolId } from '@/lib/agentTools';
+import type { AgentToolDef, AgentToolId } from '@/lib/agent/agentTools';
 import { describeFailedResponse } from '@/lib/userErrors';
 
 // Outils de l'agent d'un corpus privé (docs/roadmap.md item 85) : un

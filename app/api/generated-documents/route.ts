@@ -1,18 +1,18 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
-import { draftDocument, embedText } from '@/lib/openai';
-import { hybridSearch } from '@/lib/elasticsearch';
-import { createGeneratedDocument } from '@/lib/generatedDocuments';
-import { formatDue, isTaskOverdue, normalizeTime } from '@/lib/taskDates';
-import { checkQuota, recordUsageEvent } from '@/lib/usage';
-import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
+import { draftDocument, embedText } from '@/lib/ai/openai';
+import { hybridSearch } from '@/lib/rag/elasticsearch';
+import { createGeneratedDocument } from '@/lib/documents/generatedDocuments';
+import { formatDue, isTaskOverdue, normalizeTime } from '@/lib/tasks/taskDates';
+import { checkQuota, recordUsageEvent } from '@/lib/billing/usage';
+import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 import { reportError } from '@/lib/reportError';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { getAccessToken } from '@/lib/connections';
-import { notionPageMarkdown } from '@/lib/connectorSources';
-import { parseNotionId } from '@/lib/notionIds';
-import { splitChatTables } from '@/lib/markdownBlocks';
+import { getAccessToken } from '@/lib/connectors/connections';
+import { notionPageMarkdown } from '@/lib/connectors/connectorSources';
+import { parseNotionId } from '@/lib/connectors/notionIds';
+import { splitChatTables } from '@/lib/documents/markdownBlocks';
 
 export const maxDuration = 120;
 

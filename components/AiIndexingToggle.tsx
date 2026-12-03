@@ -11,7 +11,7 @@ export default function AiIndexingToggle({
 }: {
   chatbotId: string;
   initialValue: boolean;
-  // Whether the org's plan entitles it to this feature (lib/plans.ts
+  // Whether the org's plan entitles it to this feature (lib/billing/plans.ts
   // AI_INDEXING_ALLOWED_PLANS) — re-checked server-side on save regardless,
   // this only controls what the checkbox looks like.
   allowed: boolean;

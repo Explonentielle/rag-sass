@@ -208,7 +208,7 @@ synchronisé avec ce qui se passe côté Stripe :
 - **Self-service, depuis l'app** (2026-10-30) : bouton "Souscrire" dans
   Paramètres > Organisation (`components/SubscribeButton.tsx` →
   `POST /api/billing/checkout` → `createCheckoutSession`,
-  `lib/stripe.ts`) — crée une vraie session Stripe Checkout avec le bon
+  `lib/billing/stripe.ts`) — crée une vraie session Stripe Checkout avec le bon
   `client_reference_id` injecté automatiquement (l'id de l'org
   connectée), pas besoin de lien à partager à la main.
 - **Manuel, via Payment Link** (toujours possible) : voir plus bas,
@@ -217,7 +217,7 @@ synchronisé avec ce qui se passe côté Stripe :
 Une fois abonnée, une org gère elle-même son abonnement (changer de
 palier, mettre à jour sa carte, annuler) via le bouton "Gérer mon
 abonnement" (Paramètres > Organisation), qui ouvre le **portail client
-Stripe** (`lib/stripe.ts` `createBillingPortalSession`). **Configuration
+Stripe** (`lib/billing/stripe.ts` `createBillingPortalSession`). **Configuration
 à faire une fois dans Stripe** (mode test, puis à refaire en mode live) :
 Dashboard → Settings → Billing → Customer portal → active "Update
 subscription" et sélectionne les prix Solo/PME comme destinations de
@@ -227,10 +227,10 @@ l'annulation/moyen de paiement, pas le changement de palier.
 **Dépassement de quota (docs/roadmap.md items 17/36)** : chaque org
 choisit elle-même, dans Paramètres > Organisation, d'être bloquée au
 quota de son plan ou débitée automatiquement par tranche de dépassement
-(`lib/plans.ts` : `OVERAGE_BLOCK_SIZE`/`OVERAGE_CHARGE_CENTS` —
+(`lib/billing/plans.ts` : `OVERAGE_BLOCK_SIZE`/`OVERAGE_CHARGE_CENTS` —
 **valeurs placeholder, à confirmer avant d'activer en mode Stripe live**).
 Le débit automatique réutilise le moyen de paiement déjà enregistré lors
-du paiement via Payment Link (`lib/stripe.ts` `chargeOverage`), facturé
+du paiement via Payment Link (`lib/billing/stripe.ts` `chargeOverage`), facturé
 une fois par jour par le cron `app/api/cron/charge-overage/route.ts`
 (même mécanisme `CRON_SECRET` que `purge-conversations`, déjà dans
 `vercel.json`). Applique la migration
@@ -323,7 +323,7 @@ reçoit la ligne attendue, avant d'envisager un abonnement live.
 configurées sur Vercel, mais sans domaine vérifié sur Resend. En mode
 sandbox (`onboarding@resend.dev`), Resend ne livre que vers l'adresse
 email du compte Resend lui-même, jamais vers un destinataire arbitraire.
-`lib/email.ts` (outil email agentique, item 33) et `lib/taskReminders.ts`
+`lib/email.ts` (outil email agentique, item 33) et `lib/tasks/taskReminders.ts`
 (item 73) tournent donc sans erreur, mais n'atteignent concrètement que
 cette seule adresse pour l'instant. Accepté tel quel tant qu'il n'y a
 qu'un seul pilote ; à lever le jour où un domaine est vérifié sur Resend.

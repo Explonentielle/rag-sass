@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
 import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { CHATBOT_LOGOS_BUCKET, getLogoPublicUrl, removeChatbotLogos } from '@/lib/chatbotLogo';
-import { LOGO_CONTENT_TYPES, MAX_LOGO_BYTES, validateLogoBytes } from '@/lib/widgetAppearance';
+import { CHATBOT_LOGOS_BUCKET, getLogoPublicUrl, removeChatbotLogos } from '@/lib/chat/chatbotLogo';
+import { LOGO_CONTENT_TYPES, MAX_LOGO_BYTES, validateLogoBytes } from '@/lib/chat/widgetAppearance';
 import { logError } from '@/lib/logger';
 
 // Logo du widget (docs/roadmap.md item 60). L'appartenance du chatbot à

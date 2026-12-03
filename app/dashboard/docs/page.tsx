@@ -6,7 +6,7 @@ import { logQueryError } from '@/lib/supabaseResult';
 import { Card } from '@/components/ui/Card';
 import PageSections from '@/components/PageSections';
 import ReplayOnboardingButton from '@/components/ReplayOnboardingButton';
-import { PLAN_DAILY_PUBLIC_LIMITS, PLAN_DOCUMENT_LIMITS, PLAN_LABELS, PLAN_LIMITS, PLAN_ORDER, VISITOR_DAILY_QUESTION_LIMIT } from '@/lib/plans';
+import { PLAN_DAILY_PUBLIC_LIMITS, PLAN_DOCUMENT_LIMITS, PLAN_LABELS, PLAN_LIMITS, PLAN_ORDER, VISITOR_DAILY_QUESTION_LIMIT } from '@/lib/billing/plans';
 
 // Guide d'utilisation du produit (Aide > Documentation). Les sections sont
 // reprises dans le sous-menu de la barre latérale et dans le sommaire.

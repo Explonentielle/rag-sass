@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { reportDbError, reportError } from '@/lib/reportError';
-import { PLAN_MEMBER_LIMITS, PLAN_LABELS } from '@/lib/plans';
+import { PLAN_MEMBER_LIMITS, PLAN_LABELS } from '@/lib/billing/plans';
 import type { OrgPlan } from '@/types/database';
 
 async function requireMembership(supabase: Awaited<ReturnType<typeof createClient>>, orgId: string, userId: string) {

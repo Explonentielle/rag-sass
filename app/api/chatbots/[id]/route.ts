@@ -1,29 +1,29 @@
 import { NextResponse } from 'next/server';
 import { reportDbError } from '@/lib/reportError';
 import { createClient } from '@/lib/supabase/server';
-import { normalizeOrigin } from '@/lib/embedAccess';
-import { deleteChatbotChunks } from '@/lib/elasticsearch';
-import { removeConversationFiles } from '@/lib/conversationFiles';
+import { normalizeOrigin } from '@/lib/chat/embedAccess';
+import { deleteChatbotChunks } from '@/lib/rag/elasticsearch';
+import { removeConversationFiles } from '@/lib/chat/conversationFiles';
 import {
   AI_INDEXING_ALLOWED_PLANS,
   SLOT_SUGGESTION_ALLOWED_PLANS,
   VISITOR_FILE_ANALYSIS_ALLOWED_PLANS,
-} from '@/lib/plans';
+} from '@/lib/billing/plans';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { removeChatbotLogos } from '@/lib/chatbotLogo';
-import { isSourceRefreshFrequency } from '@/lib/sourceRefreshRules';
-import { validateWebhookUrl } from '@/lib/leadWebhook';
-import { prepareWebhookUpdate } from '@/lib/leadWebhookConfig';
+import { removeChatbotLogos } from '@/lib/chat/chatbotLogo';
+import { isSourceRefreshFrequency } from '@/lib/connectors/sourceRefreshRules';
+import { validateWebhookUrl } from '@/lib/agent/leadWebhook';
+import { prepareWebhookUpdate } from '@/lib/agent/leadWebhookConfig';
 import type { CalendarProvider, ChatbotUseCase, SourceRefreshFrequency } from '@/types/database';
-import { isCorpusVisibility, planVisibilityChange, type CorpusVisibility } from '@/lib/corpusVisibility';
+import { isCorpusVisibility, planVisibilityChange, type CorpusVisibility } from '@/lib/chat/corpusVisibility';
 import {
   parseOptionalText,
   parseSuggestedQuestions,
   MAX_BOT_NAME_CHARS,
   MAX_WELCOME_MESSAGE_CHARS,
-} from '@/lib/widgetAppearance';
+} from '@/lib/chat/widgetAppearance';
 import { logInfo, logError } from '@/lib/logger';
-import { isAgentToolId } from '@/lib/agentTools';
+import { isAgentToolId } from '@/lib/agent/agentTools';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -227,7 +227,7 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
 
   // null or empty string clears it (as for notificationEmail above); any
   // other value must be a http(s) URL — this is shared directly in chat
-  // answers (lib/agenticTools.ts buildLeadQualificationPromptNote), not
+  // answers (lib/agent/agenticTools.ts buildLeadQualificationPromptNote), not
   // just stored, so a garbage value would leak straight to visitors.
   let leadQualificationCriteria: string | null | undefined;
   if (leadQualificationCriteriaInput !== undefined) {
@@ -387,7 +387,7 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
   // A 'second_cerveau' or 'paperwork_digitizer' chatbot can never be made
   // public from here — their dashboard UI has no "Widget" section to
   // reach this in the first place (a defense-in-depth check: the real
-  // gate anonymous requests go through is lib/publicChatAccess.ts
+  // gate anonymous requests go through is lib/chat/publicChatAccess.ts
   // getAccessibleChatbot, which ignores is_public entirely for any
   // use_case other than 'site_widget').
   if (isPublic) {

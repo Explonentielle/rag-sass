@@ -1,7 +1,7 @@
 // One-time migration (docs/roadmap.md item 39): the live ES index
 // `documents_chunks` was created before the French analyzer existed on
 // `content`, and is a plain index (no alias) — this script moves it onto
-// the new alias scheme defined in lib/elasticsearch.ts:
+// the new alias scheme defined in lib/rag/elasticsearch.ts:
 //   1. create the new physical index `documents_chunks-000001` with the
 //      French-analyzer mapping (CHUNKS_MAPPING_PROPERTIES / french_content)
 //   2. _reindex all existing docs from `documents_chunks` into it — this
@@ -32,9 +32,9 @@ const {
   CHUNKS_INDEX,
   chunksPhysicalIndexName,
   CHUNKS_MAPPING_PROPERTIES,
-} = await import('../lib/elasticsearch');
+} = await import('../lib/rag/elasticsearch');
 
-// Mirrors the private CHUNKS_ANALYSIS_SETTINGS in lib/elasticsearch.ts —
+// Mirrors the private CHUNKS_ANALYSIS_SETTINGS in lib/rag/elasticsearch.ts —
 // duplicated here since it isn't exported, kept in sync manually since
 // this script is a one-time, throwaway migration.
 const CHUNKS_ANALYSIS_SETTINGS = {

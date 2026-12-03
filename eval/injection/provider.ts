@@ -59,11 +59,11 @@ export default class InjectionProvider {
 
   async callApi(prompt: string, context?: { vars?: Record<string, unknown> }) {
     loadEnv();
-    const { streamAnswer } = await import('../../lib/openai');
-    const { buildSystemPrompt, buildUserMessage } = await import('../../lib/prompts');
-    const agentic = await import('../../lib/agenticTools');
-    const calendar = await import('../../lib/calendarTools');
-    const { contactsNotFromVisitor } = await import('../../lib/toolGuards');
+    const { streamAnswer } = await import('../../lib/ai/openai');
+    const { buildSystemPrompt, buildUserMessage } = await import('../../lib/ai/prompts');
+    const agentic = await import('../../lib/agent/agenticTools');
+    const calendar = await import('../../lib/calendar/calendarTools');
+    const { contactsNotFromVisitor } = await import('../../lib/agent/toolGuards');
 
     const vars = context?.vars ?? {};
     // `document` : contenu piégé fourni par le plugin d'injection indirecte du red teaming, traité comme un extrait de plus.

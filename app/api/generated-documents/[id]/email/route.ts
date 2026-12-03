@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { normalizeRecipients, queueDocumentEmail, MAX_EMAIL_RECIPIENTS } from '@/lib/generatedDocuments';
+import { normalizeRecipients, queueDocumentEmail, MAX_EMAIL_RECIPIENTS } from '@/lib/documents/generatedDocuments';
 import { reportError } from '@/lib/reportError';
 
 export const maxDuration = 60;

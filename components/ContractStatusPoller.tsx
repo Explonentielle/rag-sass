@@ -12,7 +12,7 @@ const POLL_TIMEOUT_MS = 5 * 60 * 1000;
 // pattern as components/DocumentUploader.tsx) and refreshes the server page
 // once it's done, which picks up both the new status and whatever field
 // extraction was attempted alongside it (documents.extracted_fields, set by
-// lib/ingest.ts before the document flips to 'indexed', see
+// lib/rag/ingest.ts before the document flips to 'indexed', see
 // processDocument's Promise.all).
 export default function ContractStatusPoller({ documentId }: { documentId: string }) {
   const router = useRouter();

@@ -1,13 +1,13 @@
 import { createClient } from '@/lib/supabase/server';
 import SystemPromptEditor from '@/components/SystemPromptEditor';
 import { Card } from '@/components/ui/Card';
-import { DOCUMENT_FORMAT_FIELDS } from '@/lib/documentFormatFields';
-import { DOCUMENT_FORMAT_LABELS } from '@/lib/corpusModels';
+import { DOCUMENT_FORMAT_FIELDS } from '@/lib/documents/documentFormatFields';
+import { DOCUMENT_FORMAT_LABELS } from '@/lib/ai/corpusModels';
 import { logQueryError } from '@/lib/supabaseResult';
 import { TabSection, type TabProps } from './shared';
 
 // Analyseur de documents : ce qui est relevé dans chaque pièce (selon son type
-// de documents, lib/documentFormatFields.ts), puis les consignes du chat de
+// de documents, lib/documents/documentFormatFields.ts), puis les consignes du chat de
 // questions sur l'ensemble des documents.
 export default async function FieldsTab({ chatbot }: TabProps) {
   const supabase = await createClient();

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { MAX_FILES_PER_CONVERSATION, MAX_VISITOR_FILE_BYTES } from '@/lib/visitorFileRules';
+import { MAX_FILES_PER_CONVERSATION, MAX_VISITOR_FILE_BYTES } from '@/lib/chat/visitorFileRules';
 
 export default function VisitorUploadsToggle({
   chatbotId,

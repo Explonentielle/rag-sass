@@ -3,8 +3,8 @@ import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import { reportDbError } from '@/lib/reportError';
 import { logInfo } from '@/lib/logger';
-import { normalizeTaskInputs, TASK_BATCH_MAX } from '@/lib/taskInput';
-import { reminderInstant } from '@/lib/taskDates';
+import { normalizeTaskInputs, TASK_BATCH_MAX } from '@/lib/tasks/taskInput';
+import { reminderInstant } from '@/lib/tasks/taskDates';
 
 // Crée une ou plusieurs tâches dans l'organisation active, au nom de
 // l'utilisateur connecté (qui recevra leurs rappels).

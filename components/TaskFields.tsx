@@ -1,7 +1,7 @@
 'use client';
 
-import { REMINDER_OPTIONS, isTaskOverdue, reminderInstant } from '@/lib/taskDates';
-import { DEFAULT_REMINDER_MINUTES, TASK_DESCRIPTION_MAX, TASK_TITLE_MAX, type TaskInput } from '@/lib/taskInput';
+import { REMINDER_OPTIONS, isTaskOverdue, reminderInstant } from '@/lib/tasks/taskDates';
+import { DEFAULT_REMINDER_MINUTES, TASK_DESCRIPTION_MAX, TASK_TITLE_MAX, type TaskInput } from '@/lib/tasks/taskInput';
 import type { TaskPriority } from '@/types/database';
 
 // Formulaire d'une tâche, partagé par l'ajout (brouillons proposés après

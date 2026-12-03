@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { reportDbError } from '@/lib/reportError';
 import { createClient } from '@/lib/supabase/server';
-import { defaultTemplateForModel } from '@/lib/prompts';
-import { PLAN_CHATBOT_LIMITS, PLAN_LABELS, PAPERWORK_DIGITIZER_ALLOWED_PLANS } from '@/lib/plans';
+import { defaultTemplateForModel } from '@/lib/ai/prompts';
+import { PLAN_CHATBOT_LIMITS, PLAN_LABELS, PAPERWORK_DIGITIZER_ALLOWED_PLANS } from '@/lib/billing/plans';
 import type { ChatbotUseCase, DocumentFormat, OrgPlan } from '@/types/database';
 
 const USE_CASES: ChatbotUseCase[] = ['site_widget', 'second_cerveau', 'paperwork_digitizer'];
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     ? (useCaseInput as ChatbotUseCase)
     : 'site_widget';
   // Digitaliseur de paperasse (docs/roadmap.md item 24) : format choisi à la
-  // création, oriente l'extraction par document (lib/openai.ts
+  // création, oriente l'extraction par document (lib/ai/openai.ts
   // extractDocumentFields). Sans valeur reconnue, retombe sur 'libre'
   // plutôt que de bloquer la création.
   const documentFormatInput: string | undefined = body?.documentFormat;
@@ -126,7 +126,7 @@ export async function POST(request: Request) {
       // chatbots.is_public defaults to true at the column level (migration
       // 0007, meant for 'site_widget': no extra step to start embedding).
       // Set explicitly here rather than relying on that default — it's
-      // also the real server-side gate (lib/publicChatAccess.ts
+      // also the real server-side gate (lib/chat/publicChatAccess.ts
       // getAccessibleChatbot), not just a UI convenience.
       is_public: useCase === 'site_widget',
     })

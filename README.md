@@ -26,7 +26,7 @@ Chaque organisation crée des chatbots, y indexe ses documents (ou des pages web
 | Paiement / email | Stripe / Resend |
 | Hébergement | Vercel (app + crons) + VPS OVH (Elasticsearch, OCR, Caddy) |
 
-`lib/anthropic.ts` reste dans le repo mais rien ne l'utilise actuellement.
+`lib/ai/anthropic.ts` reste dans le repo mais rien ne l'utilise actuellement.
 
 ## Démarrage en local
 
@@ -95,7 +95,7 @@ Le pas-à-pas complet est dans `docs/deployment.md`.
 ## Sécurité multi-tenant
 
 - Toutes les tables Postgres ont RLS activé, scopé par organisation. Les buckets Storage sont privés, avec des policies basées sur l'organisation.
-- Elasticsearch n'a **pas** de RLS : chaque requête filtre explicitement sur `organization_id` et `chatbot_id` (`lib/elasticsearch.ts`). Ne jamais contourner ce filtre dans une nouvelle route qui touche l'index.
+- Elasticsearch n'a **pas** de RLS : chaque requête filtre explicitement sur `organization_id` et `chatbot_id` (`lib/rag/elasticsearch.ts`). Ne jamais contourner ce filtre dans une nouvelle route qui touche l'index.
 - Les chatbots publics sont limités par `allowed_origins` (vérification d'origine + CSP `frame-ancestors`) et par un rate limiting.
 - L'ingestion par URL est protégée contre le SSRF (adresses privées bloquées, redirections revalidées).
 

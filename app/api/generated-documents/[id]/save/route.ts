@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { renderGeneratedDocument } from '@/lib/generatedDocuments';
-import { createNotionPage, saveFileToCloud, type FileExportProvider } from '@/lib/cloudExports';
-import { checkConnectorAccess } from '@/lib/connectorAccess';
+import { renderGeneratedDocument } from '@/lib/documents/generatedDocuments';
+import { createNotionPage, saveFileToCloud, type FileExportProvider } from '@/lib/connectors/cloudExports';
+import { checkConnectorAccess } from '@/lib/connectors/connectorAccess';
 import { reportError } from '@/lib/reportError';
 import { logInfo } from '@/lib/logger';
 import type { GeneratedDocumentExport } from '@/types/database';

@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
-import { renderGeneratedDocument } from '@/lib/generatedDocuments';
+import { renderGeneratedDocument } from '@/lib/documents/generatedDocuments';
 import { reportError } from '@/lib/reportError';
 
 // Téléchargement d'un document généré en PDF ou en Word.

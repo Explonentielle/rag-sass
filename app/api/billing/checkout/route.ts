@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { getStripeClient, createCheckoutSession } from '@/lib/stripe';
+import { getStripeClient, createCheckoutSession } from '@/lib/billing/stripe';
 import { logError } from '@/lib/logger';
 
 const PRICE_ENV_BY_PLAN: Record<'solo' | 'pro' | 'pme', string | undefined> = {

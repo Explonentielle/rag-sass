@@ -13,7 +13,7 @@ import {
   isCorpusKind,
   KIND_LABELS,
   type CorpusKind,
-} from '@/lib/corpusModels';
+} from '@/lib/ai/corpusModels';
 import type { DocumentFormat } from '@/types/database';
 
 const KIND_ICONS: Record<CorpusKind, React.ReactNode> = {

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { addToMemory, removeFromMemory } from '@/lib/generatedDocuments';
+import { addToMemory, removeFromMemory } from '@/lib/documents/generatedDocuments';
 import { reportError } from '@/lib/reportError';
 
 export const maxDuration = 120;

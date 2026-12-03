@@ -5075,6 +5075,46 @@ coût et latence. Objectif d'apprentissage de l'utilisateur ; gain produit
 incertain, l'agent actuel fonctionne. Ne pas migrer la boucle de chat
 (décision de la passation du 2026-12-01).
 
+### Rangement de `lib/` par domaine (2026-12-03)
+
+`lib/` comptait 129 fichiers à plat. Rangés par domaine, chaque test
+reste à côté de son fichier (convention Vitest et Next.js) :
+
+| Dossier | Contenu |
+|---|---|
+| `lib/ai/` | `openai`, `anthropic`, `prompts`, `corpusModels`, `usageMeter`, `smallTalk` (+ `rewriteQuery.test`) |
+| `lib/rag/` | `chunking`, `elasticsearch`, `ingest`, `extract`, `normalizeText`, `ocrService`, `fileContext`, `documentCaps` |
+| `lib/agent/` | `agentTools`, `agenticTools`, `toolGuards`, `documentAgent`, `agentDates`, `leadWebhook`, `leadWebhookConfig` |
+| `lib/calendar/` | `calendars`, `calendarSlots`, `calendarTools` |
+| `lib/connectors/` | `connectors`, `connections`, `connectorAccess`, `connectorPermissions`, `connectorRefresh`, `connectorSources`, `googleDrive`, `googleOAuth`, `oauthProviders`, `notionBlocks`, `notionIds`, `sourceRefresh`, `sourceRefreshRules`, `siteLinks`, `cloudExports` |
+| `lib/chat/` | `conversations`, `conversationFiles`, `feedback`, `publicChatAccess`, `embedAccess`, `rateLimit`, `visitorFileAnalysis`, `visitorFileRules`, `widgetAppearance`, `chatbotLogo`, `chatbotStats`, `corpusCapabilities`, `corpusVisibility`, `loadingMessages` (+ `conversationNotes.test`) |
+| `lib/documents/` | `docRender`, `documentFormatFields`, `generatedDocuments`, `markdownBlocks`, `csv`, `clientDocumentUpload` (+ `docRenderTables.test`, `markdownTables.test`) |
+| `lib/billing/` | `credits`, `plans`, `stripe`, `usage` |
+| `lib/tasks/` | `taskDates`, `taskInput`, `taskReminderRules`, `taskReminders` |
+| `lib/` (racine) | utilitaires transverses : `logger`, `reportError`, `crypto`, `org`, `email`, `supabase/`, `supabaseResult`, `userErrors`, `retentionPurge`, `ssrfGuard`, `sidebarPrefs`, `useOnClickOutside`, `clientBundleSafety.test` |
+
+Fichiers déplacés avec `git mv` (historique conservé), imports réécrits
+partout (`app/`, `components/`, `eval/`, `scripts/`, `vi.mock`, `import()`
+dynamiques), chemins cités mis à jour dans les commentaires et les docs.
+**Seule exception : cette roadmap**, dont les items antérieurs gardent les
+anciens chemins (`lib/openai.ts` = `lib/ai/openai.ts`, etc.). Aucun
+changement de comportement ; typecheck et 448 tests au vert.
+
+**Point ouvert, relevé au pull du 2026-12-03 (non vérifié)** : le cache de
+prompt explicite (`streamAnswer`, `lib/ai/openai.ts`) pose un point de cache
+sur chaque réponse de l'historique, et `loadHistory` charge tout
+l'historique. Or la doc du SDK indique « Each request can write up to four
+breakpoints ». Une longue conversation reprise après expiration du cache
+(30 min par défaut) en écrirait plus de quatre d'un coup. À vérifier dans
+la doc OpenAI ou par un test réel : refus de la requête (chat cassé) ou
+simple plafonnement.
+
+**Item 97 (MCP)** : marqué « en cours » dans le tableau de la passation
+du 2026-12-01, mais aucune section ni aucun code dans le dépôt au
+2026-12-03. Travail local non poussé, ou statut erroné : à clarifier.
+
+---
+
 ### Passation du 2026-12-02 : red teaming, à reprendre ici
 
 À lire en premier, puis la passation du 2026-12-01 ci-dessous (plan

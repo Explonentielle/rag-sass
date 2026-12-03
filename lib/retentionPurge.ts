@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
-import { removeConversationFiles } from '@/lib/conversationFiles';
+import { removeConversationFiles } from '@/lib/chat/conversationFiles';
 import { logInfo, logError } from '@/lib/logger';
 
 // Kept in sync by hand with the interval in supabase/migrations/0006 (now

@@ -7,10 +7,10 @@ import DocumentFieldsList from '@/components/DocumentFieldsList';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import DeleteDocumentButton from '@/components/DeleteDocumentButton';
 import { Card } from '@/components/ui/Card';
-import { getLogoPublicUrl } from '@/lib/chatbotLogo';
-import { toWidgetAppearance } from '@/lib/widgetAppearance';
+import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
+import { toWidgetAppearance } from '@/lib/chat/widgetAppearance';
 import { logQueryError } from '@/lib/supabaseResult';
-import { corpusKind } from '@/lib/corpusModels';
+import { corpusKind } from '@/lib/ai/corpusModels';
 import { TabSection, type TabProps } from './shared';
 
 /** Chat de test (site) ou de travail (équipe), dans la page. */

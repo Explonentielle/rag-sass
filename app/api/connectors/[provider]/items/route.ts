@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { getAccessToken } from '@/lib/connections';
-import { isConnectionProvider } from '@/lib/oauthProviders';
-import { BROWSABLE_SOURCES, listItems } from '@/lib/connectorSources';
-import { checkConnectorAccess } from '@/lib/connectorAccess';
+import { getAccessToken } from '@/lib/connectors/connections';
+import { isConnectionProvider } from '@/lib/connectors/oauthProviders';
+import { BROWSABLE_SOURCES, listItems } from '@/lib/connectors/connectorSources';
+import { checkConnectorAccess } from '@/lib/connectors/connectorAccess';
 import { reportError } from '@/lib/reportError';
 
 export const dynamic = 'force-dynamic';

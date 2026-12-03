@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { defaultTemplateForModel, PROMPT_TEMPLATES, templatesForModel } from '@/lib/prompts';
-import { PLAN_LABELS, PLAN_ORDER } from '@/lib/plans';
-import { CORPUS_MODELS, DOCUMENT_FORMAT_LABELS, type CorpusModel, type CorpusModelId } from '@/lib/corpusModels';
+import { defaultTemplateForModel, PROMPT_TEMPLATES, templatesForModel } from '@/lib/ai/prompts';
+import { PLAN_LABELS, PLAN_ORDER } from '@/lib/billing/plans';
+import { CORPUS_MODELS, DOCUMENT_FORMAT_LABELS, type CorpusModel, type CorpusModelId } from '@/lib/ai/corpusModels';
 import { describeFailedResponse } from '@/lib/userErrors';
 import { Button } from '@/components/ui/Button';
 import { Card, Input, Label } from '@/components/ui/Card';

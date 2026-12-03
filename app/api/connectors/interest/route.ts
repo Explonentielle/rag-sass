@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { getCurrentOrg } from '@/lib/org';
-import { acceptsInterest, CONNECTORS } from '@/lib/connectors';
+import { acceptsInterest, CONNECTORS } from '@/lib/connectors/connectors';
 import { sendEmail } from '@/lib/email';
 import { reportDbError } from '@/lib/reportError';
 import { logWarn } from '@/lib/logger';

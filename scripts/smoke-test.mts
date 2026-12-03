@@ -11,10 +11,10 @@ for (const line of readFileSync('.env', 'utf-8').split(/\r?\n/)) {
 }
 process.env.ELASTICSEARCH_URL = 'http://localhost:9201';
 
-const { chunkText } = await import('../lib/chunking');
-const { embedTexts } = await import('../lib/openai');
+const { chunkText } = await import('../lib/rag/chunking');
+const { embedTexts } = await import('../lib/ai/openai');
 const { ensureChunksIndex, getEsClient, hybridSearch, CHUNKS_INDEX } = await import(
-  '../lib/elasticsearch'
+  '../lib/rag/elasticsearch'
 );
 
 const sampleDoc = `

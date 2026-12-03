@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { parseTasksFromText } from '@/lib/openai';
-import { TASK_TEXT_MAX } from '@/lib/taskInput';
-import { TASK_TIME_ZONE, todayInParis } from '@/lib/taskDates';
+import { parseTasksFromText } from '@/lib/ai/openai';
+import { TASK_TEXT_MAX } from '@/lib/tasks/taskInput';
+import { TASK_TIME_ZONE, todayInParis } from '@/lib/tasks/taskDates';
 import { logWarn } from '@/lib/logger';
 import { getCurrentOrg } from '@/lib/org';
-import { recordUsageEvent } from '@/lib/usage';
-import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
+import { recordUsageEvent } from '@/lib/billing/usage';
+import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 
 // Transforme un texte écrit ou dicté en tâches à relire avant
 // enregistrement. N'écrit rien en base.

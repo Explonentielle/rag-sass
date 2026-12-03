@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { SOURCE_REFRESH_LABELS, isSourceRefreshFrequency } from '@/lib/sourceRefreshRules';
+import { SOURCE_REFRESH_LABELS, isSourceRefreshFrequency } from '@/lib/connectors/sourceRefreshRules';
 import type { SourceRefreshFrequency } from '@/types/database';
 
 export default function SourceRefreshSelect({

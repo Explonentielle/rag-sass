@@ -10,8 +10,8 @@ import DeleteOrgSection from '@/components/DeleteOrgSection';
 import UsageGauge from '@/components/UsageGauge';
 import { Badge, Card } from '@/components/ui/Card';
 import PageSections from '@/components/PageSections';
-import { OVERAGE_MODE_LABELS, PLAN_FEATURES, PLAN_LABELS, PLAN_MEMBER_LIMITS } from '@/lib/plans';
-import { getMonthlyUsage } from '@/lib/usage';
+import { OVERAGE_MODE_LABELS, PLAN_FEATURES, PLAN_LABELS, PLAN_MEMBER_LIMITS } from '@/lib/billing/plans';
+import { getMonthlyUsage } from '@/lib/billing/usage';
 
 const ROLE_LABELS: Record<string, string> = {
   owner: 'Propriétaire',

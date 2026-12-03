@@ -1,9 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { buildAuthUrl, connectorRedirectUri, getProviderConfig, isConnectionProvider } from '@/lib/oauthProviders';
-import { normalizePermissions } from '@/lib/connectorPermissions';
-import { appOrigin, checkConnectorAccess, oauthStateCookie } from '@/lib/connectorAccess';
+import { buildAuthUrl, connectorRedirectUri, getProviderConfig, isConnectionProvider } from '@/lib/connectors/oauthProviders';
+import { normalizePermissions } from '@/lib/connectors/connectorPermissions';
+import { appOrigin, checkConnectorAccess, oauthStateCookie } from '@/lib/connectors/connectorAccess';
 
 export const dynamic = 'force-dynamic';
 

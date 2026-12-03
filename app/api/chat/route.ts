@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/feedback';
-import { embedText, streamAnswer, rewriteQuery, rerankChunks, type AgentIntent } from '@/lib/openai';
+import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/chat/feedback';
+import { embedText, streamAnswer, rewriteQuery, rerankChunks, type AgentIntent } from '@/lib/ai/openai';
 import {
   createNotifyOwnerOfLeadTool,
   NOTIFY_OWNER_PROMPT_NOTE,
@@ -9,22 +9,22 @@ import {
   createGenerateDocumentTool,
   GENERATE_DOCUMENT_PROMPT_NOTE,
   buildLeadQualificationPromptNote,
-} from '@/lib/agenticTools';
-import { hybridSearch } from '@/lib/elasticsearch';
-import { buildSystemPrompt, buildUserMessage } from '@/lib/prompts';
+} from '@/lib/agent/agenticTools';
+import { hybridSearch } from '@/lib/rag/elasticsearch';
+import { buildSystemPrompt, buildUserMessage } from '@/lib/ai/prompts';
 import { logInfo, logWarn } from '@/lib/logger';
 import { reportDbError, reportError } from '@/lib/reportError';
-import { checkRateLimit } from '@/lib/rateLimit';
-import { checkQuota, recordUsageEvent } from '@/lib/usage';
-import { createGeneratedDocument } from '@/lib/generatedDocuments';
-import { buildAssistantCalendarPromptNote, createAssistantCalendarTools } from '@/lib/calendarTools';
-import { listConnections } from '@/lib/connections';
-import { CONNECTORS_ALLOWED_PLANS, DOCUMENT_AGENT_ALLOWED_PLANS } from '@/lib/plans';
-import { AGENT_TOOL_ROUNDS, buildAgentPromptNote, createDocumentAgentTools } from '@/lib/documentAgent';
-import { enabledAgentTools, intentNeedsTool, type AgentToolId } from '@/lib/agentTools';
-import { corpusKind } from '@/lib/corpusModels';
-import { reminderInstant } from '@/lib/taskDates';
-import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
+import { checkRateLimit } from '@/lib/chat/rateLimit';
+import { checkQuota, recordUsageEvent } from '@/lib/billing/usage';
+import { createGeneratedDocument } from '@/lib/documents/generatedDocuments';
+import { buildAssistantCalendarPromptNote, createAssistantCalendarTools } from '@/lib/calendar/calendarTools';
+import { listConnections } from '@/lib/connectors/connections';
+import { CONNECTORS_ALLOWED_PLANS, DOCUMENT_AGENT_ALLOWED_PLANS } from '@/lib/billing/plans';
+import { AGENT_TOOL_ROUNDS, buildAgentPromptNote, createDocumentAgentTools } from '@/lib/agent/documentAgent';
+import { enabledAgentTools, intentNeedsTool, type AgentToolId } from '@/lib/agent/agentTools';
+import { corpusKind } from '@/lib/ai/corpusModels';
+import { reminderInstant } from '@/lib/tasks/taskDates';
+import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 import {
   createConversation,
   listConversations,
@@ -34,9 +34,9 @@ import {
   appendTurn,
   saveWorkingNotes,
   WORKING_NOTES_MAX_CHARS,
-} from '@/lib/conversations';
+} from '@/lib/chat/conversations';
 
-// No cap on answer length (see lib/openai.ts) means a genuinely long answer
+// No cap on answer length (see lib/ai/openai.ts) means a genuinely long answer
 // can take a while to stream — give it more room than a typical short reply
 // would need, so the platform doesn't kill the invocation mid-stream.
 export const maxDuration = 120;

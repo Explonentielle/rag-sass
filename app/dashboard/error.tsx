@@ -8,7 +8,7 @@ import { IconBadge, ICONS } from '@/components/icons';
 // Next.js wraps every page under app/dashboard/** with this boundary — one
 // file covers all of them, instead of a try/catch repeated per page. Kicks
 // in whenever a Server Component throws while rendering (e.g. lib/org.ts's
-// getCurrentOrg, lib/conversations.ts, lib/usage.ts all throw on a genuine
+// getCurrentOrg, lib/chat/conversations.ts, lib/billing/usage.ts all throw on a genuine
 // DB error rather than silently hiding it — see docs/roadmap.md item 38).
 // The real error detail never reaches this component in production (Next.js
 // redacts it, keeping only `digest`) — it's logged server-side at the throw

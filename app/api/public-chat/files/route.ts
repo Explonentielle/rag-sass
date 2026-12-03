@@ -1,14 +1,14 @@
 import { getAdminClient } from '@/lib/supabase/admin';
-import { getAccessibleChatbot, isValidVisitorId } from '@/lib/publicChatAccess';
-import { checkPublicChatRateLimit, getClientIp } from '@/lib/rateLimit';
-import { createConversation, getConversationForIdentity } from '@/lib/conversations';
-import { countConversationFiles, saveFileExtraction, storeVisitorFile } from '@/lib/conversationFiles';
-import { analyzeVisitorFile } from '@/lib/visitorFileAnalysis';
+import { getAccessibleChatbot, isValidVisitorId } from '@/lib/chat/publicChatAccess';
+import { checkPublicChatRateLimit, getClientIp } from '@/lib/chat/rateLimit';
+import { createConversation, getConversationForIdentity } from '@/lib/chat/conversations';
+import { countConversationFiles, saveFileExtraction, storeVisitorFile } from '@/lib/chat/conversationFiles';
+import { analyzeVisitorFile } from '@/lib/chat/visitorFileAnalysis';
 import {
   validateVisitorFile,
   MAX_FILES_PER_CONVERSATION,
   MAX_VISITOR_FILE_BYTES,
-} from '@/lib/visitorFileRules';
+} from '@/lib/chat/visitorFileRules';
 import { logInfo, logWarn } from '@/lib/logger';
 import { reportError } from '@/lib/reportError';
 

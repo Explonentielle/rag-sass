@@ -8,7 +8,7 @@ import { MicIcon, RecordingIcon } from '@/components/taskIcons';
 import { useDictation } from '@/components/useDictation';
 import VoiceRecordingStatus from '@/components/VoiceRecordingStatus';
 import { describeFailedResponse } from '@/lib/userErrors';
-import { normalizeTaskInputs, TASK_TEXT_MAX } from '@/lib/taskInput';
+import { normalizeTaskInputs, TASK_TEXT_MAX } from '@/lib/tasks/taskInput';
 
 // Exemples affichés sous le champ : des situations de travail réalistes,
 // sans nom de personne.

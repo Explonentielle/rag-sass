@@ -4,7 +4,7 @@ import {
   listAllConversationsForChatbot,
   deleteConversationForChatbot,
   loadHistoryForChatbot,
-} from '@/lib/conversations';
+} from '@/lib/chat/conversations';
 import { reportError } from '@/lib/reportError';
 
 // Dashboard admin tool (roadmap.md item 20-B): lists and deletes any

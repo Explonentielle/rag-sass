@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Toggle from '@/components/Toggle';
 import { describeFailedResponse } from '@/lib/userErrors';
-import { PROVIDER_PERMISSIONS, normalizePermissions } from '@/lib/connectorPermissions';
+import { PROVIDER_PERMISSIONS, normalizePermissions } from '@/lib/connectors/connectorPermissions';
 import type { ConnectionProvider, ConnectorPermission } from '@/types/database';
 
 // Connexion d'un compte externe et choix de ses droits (docs/roadmap.md item

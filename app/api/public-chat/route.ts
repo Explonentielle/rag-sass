@@ -1,31 +1,31 @@
 import { getAdminClient } from '@/lib/supabase/admin';
-import { embedText, streamAnswer, rewriteQuery, rerankChunks } from '@/lib/openai';
+import { embedText, streamAnswer, rewriteQuery, rerankChunks } from '@/lib/ai/openai';
 import {
   createNotifyOwnerOfLeadTool,
   NOTIFY_OWNER_PROMPT_NOTE,
   createLeadQualificationTool,
   buildLeadQualificationPromptNote,
-} from '@/lib/agenticTools';
-import { hybridSearch } from '@/lib/elasticsearch';
-import { buildSystemPrompt, buildUserMessage } from '@/lib/prompts';
+} from '@/lib/agent/agenticTools';
+import { hybridSearch } from '@/lib/rag/elasticsearch';
+import { buildSystemPrompt, buildUserMessage } from '@/lib/ai/prompts';
 import { logInfo, logWarn } from '@/lib/logger';
 import { reportDbError, reportError } from '@/lib/reportError';
-import { checkPublicChatRateLimit, checkRateLimit, getClientIp } from '@/lib/rateLimit';
-import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/feedback';
-import { createLeadWebhookNotifier, resolveWebhookTarget } from '@/lib/leadWebhook';
-import { checkPublicLimits, checkQuota, recordUsageEvent } from '@/lib/usage';
-import { buildCalendarPromptNote, createCalendarTools } from '@/lib/calendarTools';
-import { CONNECTORS_ALLOWED_PLANS, SLOT_SUGGESTION_ALLOWED_PLANS } from '@/lib/plans';
-import { currentUsage, withUsageMeter } from '@/lib/usageMeter';
-import { getAccessibleChatbot, isValidVisitorId } from '@/lib/publicChatAccess';
+import { checkPublicChatRateLimit, checkRateLimit, getClientIp } from '@/lib/chat/rateLimit';
+import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/chat/feedback';
+import { createLeadWebhookNotifier, resolveWebhookTarget } from '@/lib/agent/leadWebhook';
+import { checkPublicLimits, checkQuota, recordUsageEvent } from '@/lib/billing/usage';
+import { buildCalendarPromptNote, createCalendarTools } from '@/lib/calendar/calendarTools';
+import { CONNECTORS_ALLOWED_PLANS, SLOT_SUGGESTION_ALLOWED_PLANS } from '@/lib/billing/plans';
+import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
+import { getAccessibleChatbot, isValidVisitorId } from '@/lib/chat/publicChatAccess';
 import {
   loadConversationAttachments,
   loadConversationFileContents,
   removeConversationFiles,
   VISITOR_FILE_ANALYSIS_PROMPT_NOTE,
   VISITOR_FILE_PROMPT_NOTE,
-} from '@/lib/conversationFiles';
-import { buildFileContextBlock, hasReadableText } from '@/lib/fileContext';
+} from '@/lib/chat/conversationFiles';
+import { buildFileContextBlock, hasReadableText } from '@/lib/rag/fileContext';
 import {
   createConversation,
   listConversations,
@@ -33,9 +33,9 @@ import {
   loadHistory,
   toChatTurns,
   appendTurn,
-} from '@/lib/conversations';
+} from '@/lib/chat/conversations';
 
-// No cap on answer length (see lib/openai.ts) means a genuinely long answer
+// No cap on answer length (see lib/ai/openai.ts) means a genuinely long answer
 // can take a while to stream — give it more room than a typical short reply
 // would need, so the platform doesn't kill the invocation mid-stream.
 export const maxDuration = 120;
@@ -46,7 +46,7 @@ export const maxDuration = 120;
 // `is_public` flag, and (if the owner configured any) `allowed_origins`
 // (see getAccessibleChatbot below and docs/integration.md). Rate-limited
 // per chatbot+visitor, with auto-blacklist of IPs that exhaust the window
-// twice in a row (see lib/rateLimit.ts).
+// twice in a row (see lib/chat/rateLimit.ts).
 //
 // Conversation history is keyed by a client-generated visitorId (UUID kept
 // in the widget's localStorage, see components/ChatWidget.tsx) instead of

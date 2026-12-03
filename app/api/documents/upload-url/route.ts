@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
-import { checkDocumentCap } from '@/lib/documentCaps';
+import { checkDocumentCap } from '@/lib/rag/documentCaps';
 import { waitUntil } from '@vercel/functions';
 import { createClient } from '@/lib/supabase/server';
-import { processUrlDocument } from '@/lib/ingest';
+import { processUrlDocument } from '@/lib/rag/ingest';
 import { logWarn, logError } from '@/lib/logger';
 import { reportError } from '@/lib/reportError';
 

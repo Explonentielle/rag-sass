@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { refreshUrlDocument } from '@/lib/sourceRefresh';
-import { isRefreshDue } from '@/lib/sourceRefreshRules';
-import { refreshConnectorDocuments } from '@/lib/connectorRefresh';
+import { refreshUrlDocument } from '@/lib/connectors/sourceRefresh';
+import { isRefreshDue } from '@/lib/connectors/sourceRefreshRules';
+import { refreshConnectorDocuments } from '@/lib/connectors/connectorRefresh';
 import { logInfo, logError } from '@/lib/logger';
 import type { DocumentStatus, SourceRefreshFrequency } from '@/types/database';
 

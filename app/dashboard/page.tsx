@@ -7,13 +7,13 @@ import OnboardingTour from '@/components/OnboardingTour';
 import UsageGauge from '@/components/UsageGauge';
 import { Card } from '@/components/ui/Card';
 import { IconBadge, ICONS } from '@/components/icons';
-import { corpusKind, KIND_LABELS, type CorpusKind } from '@/lib/corpusModels';
-import { getMonthlyUsage, startOfCurrentMonthDate } from '@/lib/usage';
-import { listConnections } from '@/lib/connections';
-import { providerLabel } from '@/lib/oauthProviders';
-import { addDays, formatDue, isTaskOverdue, normalizeTime, todayInParis } from '@/lib/taskDates';
-import { formatCredits } from '@/lib/credits';
-import { PLAN_LIMITS } from '@/lib/plans';
+import { corpusKind, KIND_LABELS, type CorpusKind } from '@/lib/ai/corpusModels';
+import { getMonthlyUsage, startOfCurrentMonthDate } from '@/lib/billing/usage';
+import { listConnections } from '@/lib/connectors/connections';
+import { providerLabel } from '@/lib/connectors/oauthProviders';
+import { addDays, formatDue, isTaskOverdue, normalizeTime, todayInParis } from '@/lib/tasks/taskDates';
+import { formatCredits } from '@/lib/billing/credits';
+import { PLAN_LIMITS } from '@/lib/billing/plans';
 import { logQueryError } from '@/lib/supabaseResult';
 
 const KIND_ICONS: Record<CorpusKind, React.ReactNode> = {

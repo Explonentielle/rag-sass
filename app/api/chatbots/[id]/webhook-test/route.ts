@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { deliverWebhook, resolveWebhookTarget } from '@/lib/leadWebhook';
+import { deliverWebhook, resolveWebhookTarget } from '@/lib/agent/leadWebhook';
 
 // Sends a `test.ping` event to the chatbot's configured webhook
 // (docs/roadmap.md item 62) so the owner can wire up Zapier/Make and check

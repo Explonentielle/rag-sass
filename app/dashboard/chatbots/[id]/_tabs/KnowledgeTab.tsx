@@ -10,11 +10,11 @@ import DeleteDocumentButton from '@/components/DeleteDocumentButton';
 import ViewChunksButton from '@/components/ViewChunksButton';
 import RefreshDocumentButton from '@/components/RefreshDocumentButton';
 import { logQueryError } from '@/lib/supabaseResult';
-import { AI_INDEXING_ALLOWED_PLANS, AUDIO_TRANSCRIPTION_ALLOWED_PLANS, CONNECTORS_ALLOWED_PLANS } from '@/lib/plans';
+import { AI_INDEXING_ALLOWED_PLANS, AUDIO_TRANSCRIPTION_ALLOWED_PLANS, CONNECTORS_ALLOWED_PLANS } from '@/lib/billing/plans';
 import Link from 'next/link';
 import DriveImportButton from '@/components/DriveImportButton';
 import RemoteImportButton from '@/components/RemoteImportButton';
-import { listConnections } from '@/lib/connections';
+import { listConnections } from '@/lib/connectors/connections';
 import type { DocumentSourceProvider } from '@/types/database';
 import { TabSection, type TabProps } from './shared';
 

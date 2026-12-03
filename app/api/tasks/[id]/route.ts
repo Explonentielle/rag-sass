@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 import { reportDbError } from '@/lib/reportError';
 import { createClient } from '@/lib/supabase/server';
 import { logInfo } from '@/lib/logger';
-import { parseTaskPatch } from '@/lib/taskInput';
-import { normalizeTime, reminderInstant } from '@/lib/taskDates';
+import { parseTaskPatch } from '@/lib/tasks/taskInput';
+import { normalizeTime, reminderInstant } from '@/lib/tasks/taskDates';
 import type { Database } from '@/types/database';
 
 type TaskUpdate = Database['public']['Tables']['tasks']['Update'];

@@ -132,7 +132,7 @@ function isValid(secret, timestamp, rawBody, header) {
   (bloque le chargement de l'iframe elle-même, couvre aussi bien le mode
   `widget.js` que l'iframe brute puisque les deux passent par cette même
   route), et vérification `Origin`/`Referer` côté `/api/public-chat` pour
-  les appels directs. Voir `lib/embedAccess.ts`.
+  les appels directs. Voir `lib/chat/embedAccess.ts`.
 - **Toggle "chatbot public/privé" ✅ fait** (même item) : colonne
   `is_public` (défaut `true`, rétrocompatible). Désactivé, `/api/public-chat`
   et `/embed/[chatbotId]` (donc aussi `widget.js`, qui charge cette même

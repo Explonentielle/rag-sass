@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { disconnect, restrictPermissions } from '@/lib/connections';
-import { normalizePermissions } from '@/lib/connectorPermissions';
-import { isConnectionProvider } from '@/lib/oauthProviders';
-import { checkConnectorAccess } from '@/lib/connectorAccess';
+import { disconnect, restrictPermissions } from '@/lib/connectors/connections';
+import { normalizePermissions } from '@/lib/connectors/connectorPermissions';
+import { isConnectionProvider } from '@/lib/connectors/oauthProviders';
+import { checkConnectorAccess } from '@/lib/connectors/connectorAccess';
 import { reportError } from '@/lib/reportError';
 import { logInfo } from '@/lib/logger';
 

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type Stripe from 'stripe';
-import { getStripeClient, planForPriceId } from '@/lib/stripe';
+import { getStripeClient, planForPriceId } from '@/lib/billing/stripe';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { logInfo, logWarn, logError } from '@/lib/logger';
 
@@ -10,7 +10,7 @@ import { logInfo, logWarn, logError } from '@/lib/logger';
  * happens on Stripe's side (a payment, a cancellation, a failed
  * renewal), regardless of how the subscription was created — a manually
  * shared Payment Link, or the in-app self-service Checkout
- * (createCheckoutSession, lib/stripe.ts) both fire the same
+ * (createCheckoutSession, lib/billing/stripe.ts) both fire the same
  * `checkout.session.completed` event handled below, no branching needed.
  *
  * Needs the RAW request body (not JSON-parsed) for signature

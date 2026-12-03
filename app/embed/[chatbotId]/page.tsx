@@ -1,9 +1,9 @@
 import ChatWidget from '@/components/ChatWidget';
 import EmbedBubbleWidget from '@/components/EmbedBubbleWidget';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { getLogoPublicUrl } from '@/lib/chatbotLogo';
-import { WIDGET_BRANDING_PLANS } from '@/lib/plans';
-import { toWidgetAppearance } from '@/lib/widgetAppearance';
+import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
+import { WIDGET_BRANDING_PLANS } from '@/lib/billing/plans';
+import { toWidgetAppearance } from '@/lib/chat/widgetAppearance';
 
 // Only #rgb / #rrggbb / #rrggbbaa — the value flows into inline styles, so
 // this keeps it to a harmless CSS color instead of trusting an arbitrary

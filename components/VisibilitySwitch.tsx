@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { describeFailedResponse } from '@/lib/userErrors';
-import type { CorpusVisibility } from '@/lib/corpusVisibility';
+import type { CorpusVisibility } from '@/lib/chat/corpusVisibility';
 
 const OPTIONS: { value: CorpusVisibility; title: string; body: string }[] = [
   {

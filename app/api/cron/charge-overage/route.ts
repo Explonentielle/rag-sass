@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { getStripeClient, chargeOverage } from '@/lib/stripe';
-import { getMonthlyUsage, startOfCurrentMonthDate } from '@/lib/usage';
-import { PLAN_LIMITS, OVERAGE_BLOCK_SIZE, OVERAGE_CHARGE_CENTS } from '@/lib/plans';
+import { getStripeClient, chargeOverage } from '@/lib/billing/stripe';
+import { getMonthlyUsage, startOfCurrentMonthDate } from '@/lib/billing/usage';
+import { PLAN_LIMITS, OVERAGE_BLOCK_SIZE, OVERAGE_CHARGE_CENTS } from '@/lib/billing/plans';
 import { logInfo, logWarn, logError } from '@/lib/logger';
 import type { OrgPlan } from '@/types/database';
 

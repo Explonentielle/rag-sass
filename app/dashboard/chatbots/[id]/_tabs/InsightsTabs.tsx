@@ -2,8 +2,8 @@ import { createClient } from '@/lib/supabase/server';
 import ChatbotStatsPanel from '@/components/ChatbotStatsPanel';
 import ConversationsPanel from '@/components/ConversationsPanel';
 import { Card } from '@/components/ui/Card';
-import { listAllConversationsForChatbot } from '@/lib/conversations';
-import { loadChatbotStats } from '@/lib/chatbotStats';
+import { listAllConversationsForChatbot } from '@/lib/chat/conversations';
+import { loadChatbotStats } from '@/lib/chat/chatbotStats';
 import { TabSection, type TabProps } from './shared';
 
 export async function StatsTab({ chatbot }: TabProps) {

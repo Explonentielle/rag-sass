@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { reportDbError } from '@/lib/reportError';
 import { createClient } from '@/lib/supabase/server';
-import { deleteDocumentChunks } from '@/lib/elasticsearch';
+import { deleteDocumentChunks } from '@/lib/rag/elasticsearch';
 import { logInfo, logError } from '@/lib/logger';
 
 // Polled by DocumentUploader while a document is being processed in the

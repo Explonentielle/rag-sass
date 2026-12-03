@@ -9,11 +9,11 @@ import {
   uploadDocumentFile,
   pollDocumentUntilDone,
   DOCUMENT_POLL_TIMEOUT_MS,
-} from '@/lib/clientDocumentUpload';
+} from '@/lib/documents/clientDocumentUpload';
 
 // Débit fixé explicitement (plutôt que le défaut du navigateur, variable) :
 // assez pour de la voix, et prévisible pour tenir sous la limite de 24 Mo de
-// lib/extract.ts (MAX_AUDIO_BYTES) sur tout l'intervalle ci-dessous.
+// lib/rag/extract.ts (MAX_AUDIO_BYTES) sur tout l'intervalle ci-dessous.
 const AUDIO_BITS_PER_SECOND = 32_000;
 const MAX_RECORDING_MS = 90 * 60 * 1000;
 
@@ -25,7 +25,7 @@ function extensionForMimeType(mimeType: string): string {
 
 // Enregistre une réunion depuis le navigateur et l'envoie à la route
 // d'upload générique comme n'importe quel document (docs/roadmap.md item
-// 46) : transcrite (lib/openai.ts transcribeAudio) puis indexée normalement
+// 46) : transcrite (lib/ai/openai.ts transcribeAudio) puis indexée normalement
 // — à côté de components/DocumentUploader.tsx et components/UrlUploader.tsx,
 // une troisième façon de nourrir le RAG.
 export default function AudioRecorder({ chatbotId, allowed }: { chatbotId: string; allowed: boolean }) {

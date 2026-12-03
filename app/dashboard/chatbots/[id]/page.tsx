@@ -13,7 +13,7 @@ import {
   resolveCorpusTab,
   type CorpusKind,
   type CorpusTab,
-} from '@/lib/corpusModels';
+} from '@/lib/ai/corpusModels';
 import type { ChatbotRow, TabProps } from './_tabs/shared';
 import KnowledgeTab from './_tabs/KnowledgeTab';
 import BehaviorTab from './_tabs/BehaviorTab';

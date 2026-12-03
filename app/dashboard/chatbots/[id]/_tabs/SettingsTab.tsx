@@ -1,9 +1,9 @@
 import CorpusNameForm from '@/components/CorpusNameForm';
 import DeleteChatbotSection from '@/components/DeleteChatbotSection';
 import { Card } from '@/components/ui/Card';
-import { CORPUS_MODELS, corpusKind, DOCUMENT_FORMAT_LABELS } from '@/lib/corpusModels';
+import { CORPUS_MODELS, corpusKind, DOCUMENT_FORMAT_LABELS } from '@/lib/ai/corpusModels';
 import VisibilitySwitch from '@/components/VisibilitySwitch';
-import { visibilityOf } from '@/lib/corpusVisibility';
+import { visibilityOf } from '@/lib/chat/corpusVisibility';
 import { TabSection, type TabProps } from './shared';
 
 export default function SettingsTab({ chatbot }: TabProps) {

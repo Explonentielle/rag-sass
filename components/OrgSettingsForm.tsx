@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Card';
-import { OVERAGE_MODE_LABELS } from '@/lib/plans';
+import { OVERAGE_MODE_LABELS } from '@/lib/billing/plans';
 import { describeDbError } from '@/lib/userErrors';
 import type { OrgOverageMode } from '@/types/database';
 
