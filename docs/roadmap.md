@@ -5210,6 +5210,14 @@ Proposition (pas faite, attend l'accord de l'utilisateur) :
 dans les plages autorisées (`cross-spawn`, `@xmldom/xmldom`, `undici`,
 `source-map-js`, chaîne `@vercel/*`), puis typecheck, tests et build.
 `zod` 4 et supabase-js 2.120 à part, plus tard.
+→ **Fait le 2026-12-04** (`package-lock.json` seul) : `@vercel/functions`
+3.12.1 (`@vercel/oidc` 5.0.1), `@xmldom/xmldom` 0.8.15, `undici` 6.29.2,
+`source-map-js` 1.3.0. Typecheck et 448 tests au vert ; build à lancer par
+l'utilisateur (il charge les `.env`). Reste en prod : `zod` 3 et
+`@supabase/auth-js` (prévus à part), et `cross-spawn` 7.0.6, que
+`@opencode-ai/sdk` (tiré par promptfoo, dépendance de dev) épingle à cette
+version exacte. Exposition nulle en prod (Linux) ; le monter exigerait un
+`overrides` dans `package.json`.
 
 ---
 
