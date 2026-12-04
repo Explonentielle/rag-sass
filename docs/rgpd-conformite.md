@@ -35,6 +35,13 @@ est envoyé à OpenAI à chaque question de la conversation, et stocké chiffré
 dans Supabase avec la conversation (supprimé avec elle, rétention de 90 jours
 comprise). Le propriétaire doit en informer ses visiteurs dans sa mention.
 
+**Accès MCP (item 97)** : quand un client crée une clé d'API et branche un
+outil IA (Claude, Cursor, n8n…), les extraits et documents demandés par cet
+outil lui sont envoyés. Cet outil est choisi et contrôlé par le client, sous
+sa responsabilité : ce n'est pas un sous-traitant de Corpus.ai. La clé peut
+être limitée à certains corpus et révoquée à tout moment ; les journaux ne
+gardent ni question ni extrait.
+
 **À faire avant le premier client pilote réel** :
 - Confirmer/choisir la région Supabase (UE si possible).
 - Télécharger le Data Processing Addendum d'OpenAI (disponible sur leur

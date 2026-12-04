@@ -115,6 +115,17 @@ sequenceDiagram
     API->>PG: appendTurn (question + réponse chiffrées)
 ```
 
+## Flux : outil IA du client via MCP (item 97)
+
+`/api/mcp` (guide : `docs/mcp.md`) : l'outil envoie une clé d'API
+(`Authorization: Bearer corpus_…`). La route vérifie son hachage dans
+`api_keys` (client admin, aucune session), puis crée une instance du serveur
+MCP pour cette requête. `search_corpus` reprend le début du flux de chat
+(reformulation, embedding, `hybridSearch` filtré org + corpus, rerank) et
+renvoie les extraits sans rédiger : c'est le modèle du client qui répond.
+`list_documents` et `get_document` lisent Postgres et Elasticsearch, filtrés
+sur l'organisation de la clé et les corpus qu'elle ouvre.
+
 ## Isolation multi-tenant — récapitulatif
 
 - **Postgres** : RLS sur chaque table, scopée par `organization_id`.

@@ -97,7 +97,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 94 | Sécurité | Périmètre du chatbot public (`PUBLIC_SCOPE_RULE`) | Faible | ✅ Fait (2026-12-02) : régressions du 2e red teaming corrigées (14/14) |
 | 95 | Observabilité | Langfuse Cloud région UE : traces de chaque appel au modèle (durée, tokens, coût, cache, extraits), sans contenu en prod | Moyen | ⏸️ Reporté par l'utilisateur (2026-12-02) : utile avec du trafic réel, voir l'item 95 |
 | 96 | Qualité | `rag-eval` et `injection-eval` en CI quotidienne (GitHub Actions), alerte sous un seuil | Moyen | ⏸️ Reporté par l'utilisateur (2026-12-02) : outil encore en développement, seul utilisateur |
-| 97 | Intégration | Serveur MCP en lecture seule pour les corpus (clé d'API par organisation) | Moyen-élevé | 🚧 En cours (2026-12-02) |
+| 97 | Intégration | Serveur MCP en lecture seule pour les corpus (clé d'API par organisation) | Moyen-élevé | 🚀 Fait (2026-12-04), migration `0046` à appliquer, test avec un vrai client à faire |
 | 98 | Apprentissage | Agent de lecture réécrit avec LangGraph.js, comparé à l'actuel | Moyen | ⏸️ Reporté (2026-12-02) : surtout pour apprendre, gain produit incertain |
 
 ---
@@ -5066,6 +5066,60 @@ OpenAI. Secret `OPENAI_API_KEY` à ajouter par l'utilisateur dans GitHub.
 Reporté : outil encore en développement, pas de nom de domaine, un seul
 utilisateur.
 
+### 97. Serveur MCP en lecture seule : 🚀 Fait (2026-12-04, migration `0046`)
+
+Réponse au point ouvert du 2026-12-03 (« item 97 en cours, aucun code ») :
+le statut annonçait le travail du jour même ; il est livré ici.
+
+**Choix de l'utilisateur (2026-12-04)** : clé d'API par organisation, avec
+choix des corpus ouverts (tous par défaut, y compris les futurs) ; paliers
+Solo et au-dessus (`MCP_ALLOWED_PLANS`) ; une recherche compte comme une
+question (crédits sur les tokens réels, quota respecté), lister et lire un
+document sont gratuits (aucun appel au modèle). Accord donné pour les deux
+dépendances et la migration.
+
+**Fait** :
+- Dépendances : `@modelcontextprotocol/server` 2.4.0 (SDK officiel v2) et
+  `zod` 3 → 4.6.7, exigé par ce SDK. zod n'était utilisé que par
+  `lib/ai/anthropic.ts` (import `zod/v4`, inchangé) : l'avis `npm audit`
+  sur zod 3 disparaît. Pas de `mcp-handler` (Vercel) : il n'apporte que
+  `withMcpAuth` (pensé pour OAuth) et tire des dépendances OpenTelemetry ;
+  le `createMcpHandler` du SDK suffit, une clé se vérifie avant lui.
+- Migration `0046_api_keys.sql` : table `api_keys` (hachage SHA-256 unique,
+  préfixe visible, `chatbot_ids` null = tous, créateur, dernière
+  utilisation, révocation datée). RLS : lecture, création et révocation
+  réservées aux propriétaires et administrateurs ; le serveur MCP lit avec
+  le client admin.
+- `app/api/mcp/route.ts` : `Authorization: Bearer corpus_…` → `verifyApiKey`
+  (format, hachage, non révoquée, palier) → `createMcpHandler` avec une
+  instance par requête. 401 + `WWW-Authenticate` sans clé valide, 403 sous
+  le palier Solo. `proxy.ts` laisse passer `/api/mcp` sans appel à
+  Supabase Auth.
+- `lib/mcp/server.ts` : `list_corpora`, `list_documents`, `search_corpus`
+  (même début de pipeline que le chat, sans génération ; 20 recherches par
+  minute et par clé), `get_document` (morceaux recollés sans leurs
+  recouvrements, coupé à 100 000 caractères). Tous `readOnlyHint`. Chaque
+  requête filtre sur l'organisation de la clé et ses corpus. Extraits
+  encadrés comme données non fiables, balises neutralisées
+  (`neutralizeMarkers`, exportée de `lib/ai/prompts.ts`).
+- Paramètres > Accès MCP (`components/McpAccessKeys.tsx`, API
+  `app/api/organizations/[id]/api-keys`) : création (clé montrée une fois,
+  avec les commandes Claude Code et Cursor), liste, révocation.
+- Tests : 21 ajoutés (clés, cloisonnement entre organisations et entre
+  corpus à travers le vrai transport HTTP du SDK, quota, crédits, route
+  sans clé). 469 tests au vert, typecheck et build OK.
+- Docs : `docs/mcp.md` (guide client), README, `docs/architecture.md`,
+  `docs/rgpd-conformite.md` (l'outil du client n'est pas un sous-traitant),
+  `docs/deployment.md` (migration 46).
+
+**Reste** :
+- Appliquer `0046_api_keys.sql` sur Supabase (utilisateur).
+- Test réel : créer une clé, brancher Claude Code ou Cursor, appeler les
+  quatre outils, vérifier la révocation et les crédits.
+- Plus tard : OAuth (ChatGPT, claude.ai web), `mcp-handler` à reconsidérer à
+  ce moment ; red teaming du contenu renvoyé si un client branche un agent
+  qui agit (documents piégés).
+
 ### 98. LangGraph.js : ⏸️ Reporté (2026-12-02), pour apprendre
 
 Agent de lecture (`lib/documentAgent.ts`) réécrit avec LangGraph.js
@@ -5238,7 +5292,7 @@ pratiques actuelles, sans rien de daté.
 | 1 ter | Item 91 : Next.js 14 vers Next.js 16 (branche 14 plus maintenue, failles) | ✅ Fait (2026-12-01) |
 | 2 | Cache de prompt OpenAI + Langfuse Cloud région UE, traces sans contenu en prod (tokens, coût, latence, nombre d'extraits) | Cache : fait et poussé le 2026-12-02 (item 92), `rag-eval` relancé le 2026-12-02 avec temps et coût ; Langfuse : ⏸️ reporté par l'utilisateur le 2026-12-02 (item 95) |
 | 3 | `rag-eval` en CI quotidienne (GitHub Actions avec Elasticsearch dans le job), alerte sous un seuil, sans bloquer le déploiement (pas de PR, `main` = prod) ; ajouter les métriques au format Ragas via promptfoo et les tests d'injection | ⏸️ Reporté par l'utilisateur le 2026-12-02 (item 96) |
-| 4 | Serveur MCP en lecture seule : `search_corpus`, `get_document`, `list_documents` ; clé d'API par organisation (hachée, révocable, créée dans Paramètres), filtre organisation imposé côté serveur, crédits consommés, règle de l'item 89 appliquée aux résultats. OAuth seulement plus tard (exigé par ChatGPT et claude.ai web, pas par Claude Desktop, Claude Code, Cursor, n8n) | 🚧 En cours depuis le 2026-12-02 (item 97) |
+| 4 | Serveur MCP en lecture seule : `search_corpus`, `get_document`, `list_documents` ; clé d'API par organisation (hachée, révocable, créée dans Paramètres), filtre organisation imposé côté serveur, crédits consommés, règle de l'item 89 appliquée aux résultats. OAuth seulement plus tard (exigé par ChatGPT et claude.ai web, pas par Claude Desktop, Claude Code, Cursor, n8n) | 🚀 Fait le 2026-12-04 (item 97), migration `0046` à appliquer |
 | 5 | Agent de lecture (`lib/documentAgent.ts`) réécrit avec LangGraph.js (`StateGraph`, état typé, `Send` pour lire en parallèle), en seconde version derrière un interrupteur, comparée à l'actuelle sur qualité, coût et latence. Lire la doc LangGraph.js à jour avant d'écrire : ne pas coder de mémoire | ⏸️ Reporté le 2026-12-02, pour apprendre (item 98) |
 | Plus tard | Benchmarks : reranker LLM contre API de reranking ou cross-encoder multilingue ; Elasticsearch contre pgvector + recherche plein texte Postgres (pourrait supprimer le VPS) | Reporté par l'utilisateur |
 

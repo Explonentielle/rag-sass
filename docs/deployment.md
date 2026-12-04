@@ -138,6 +138,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 43 | `0043_connector_permissions.sql` | Sans effet si déjà appliquée (`if not exists`, droits des comptes déjà connectés repris une seule fois) |
 | 44 | `0044_agent_tools.sql` | Sans effet si déjà appliquée (`if not exists`, contrainte recréée). Avant elle, le chat fonctionne avec tous les outils actifs, seuls les interrupteurs ne s'enregistrent pas |
 | 45 | `0045_message_working_notes.sql` | Sans effet si déjà appliquée (`if not exists`). Avant elle, les réponses s'affichent normalement mais les données lues ne sont pas gardées d'un tour à l'autre |
+| 46 | `0046_api_keys.sql` | Sans effet si déjà appliquée (`if not exists`, règles recréées). Avant elle, la section Accès MCP des Paramètres affiche une erreur et `/api/mcp` refuse toutes les clés (401) ; le reste fonctionne |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au

@@ -9,6 +9,7 @@ Chaque organisation crée des chatbots, y indexe ses documents (ou des pages web
 - **Recherche** : hybride (BM25 + vecteurs, fusion RRF), reformulation de la question, reranking, analyseur français.
 - **Chat** : streaming SSE, historique chiffré, conversations consultables dans le dashboard, étapes de chargement personnalisables ou réelles, envoi de fichiers par le visiteur (réglable par chatbot).
 - **Outils agentiques** : email au propriétaire sur demande du visiteur (avec confirmation), qualification de leads.
+- **Serveur MCP** : les corpus ouverts en lecture seule aux outils IA du client (Claude, Cursor, n8n), clé d'API par organisation (`docs/mcp.md`).
 - **Modules** : analyseur de contrats, digitaliseur de paperasse, transcription de réunions (« Second cerveau »).
 - **Compte** : multi-organisations, équipe (rôles, invitations), onboarding guidé, suppression d'organisation.
 - **Facturation** : Stripe (plans Gratuit / Solo / PME / Métier, portail client, dépassement au choix : blocage ou débit automatique).
@@ -49,7 +50,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-**Base de données** : dans le *SQL Editor* de Supabase, exécuter **toutes** les migrations de `supabase/migrations/` dans l'ordre (`0001` à `0045`). Pour un pilote, désactiver « Confirm email » dans Authentication > Providers > Email évite la friction des tests.
+**Base de données** : dans le *SQL Editor* de Supabase, exécuter **toutes** les migrations de `supabase/migrations/` dans l'ordre (`0001` à `0046`). Pour un pilote, désactiver « Confirm email » dans Authentication > Providers > Email évite la friction des tests.
 
 Ouvrir [http://localhost:3000](http://localhost:3000), créer un compte (`/signup`, cela crée aussi l'organisation), créer un chatbot, uploader un document puis poser une question.
 
@@ -108,6 +109,7 @@ L'API `retriever.rrf` native d'Elasticsearch exige une licence Platinum. `hybrid
 - `docs/architecture.md` : composants, flux d'ingestion et de chat, bases de données.
 - `docs/deployment.md` : mise en production (VPS, migrations, Vercel).
 - `docs/integration.md` : intégrer un chatbot sur un site tiers (widget, iframe).
+- `docs/mcp.md` : brancher ses corpus sur ses outils IA (serveur MCP, clés d'API).
 - `docs/guide-utilisateur.md` : guide d'utilisation du dashboard.
 - `docs/metrics.md` : suivi d'usage et de coût.
 - `docs/rgpd-conformite.md` : sous-traitants, registre de traitement, mentions visiteur.
