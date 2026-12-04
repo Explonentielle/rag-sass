@@ -5108,6 +5108,13 @@ breakpoints ». Une longue conversation reprise après expiration du cache
 (30 min par défaut) en écrirait plus de quatre d'un coup. À vérifier dans
 la doc OpenAI ou par un test réel : refus de la requête (chat cassé) ou
 simple plafonnement.
+→ **Clos le 2026-12-04, aucun changement de code** : la spécification du SDK
+(`node_modules/openai/resources/responses/responses.d.ts`,
+`prompt_cache_options.mode`) précise : « With `explicit`, OpenAI [...] writes
+up to the latest four explicit breakpoints », et la correspondance porte sur
+« the latest 80 breakpoints in the conversation ». Les points en trop ne sont
+donc pas écrits, sans erreur, et ce sont les plus récents (ceux qui servent au
+tour suivant) qui le sont. Plafonner dans `streamAnswer` n'apporterait rien.
 
 **Item 97 (MCP)** : marqué « en cours » dans le tableau de la passation
 du 2026-12-01, mais aucune section ni aucun code dans le dépôt au
