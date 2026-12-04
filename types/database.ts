@@ -596,6 +596,38 @@ export interface Database {
           created_at?: string;
         };
       };
+      api_keys: {
+        Row: {
+          id: string;
+          organization_id: string;
+          name: string;
+          key_prefix: string;
+          key_hash: string;
+          chatbot_ids: string[] | null;
+          created_by: string | null;
+          created_at: string;
+          last_used_at: string | null;
+          revoked_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          name: string;
+          key_prefix: string;
+          key_hash: string;
+          chatbot_ids?: string[] | null;
+          created_by?: string | null;
+          created_at?: string;
+          last_used_at?: string | null;
+          revoked_at?: string | null;
+        };
+        Update: {
+          name?: string;
+          chatbot_ids?: string[] | null;
+          last_used_at?: string | null;
+          revoked_at?: string | null;
+        };
+      };
       usage_events: {
         Row: {
           id: string;

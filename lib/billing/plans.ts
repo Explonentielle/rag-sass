@@ -196,6 +196,10 @@ export const CONNECTORS_ALLOWED_PLANS: OrgPlan[] = ['solo', 'pro', 'pme', 'metie
  */
 export const DOCUMENT_AGENT_ALLOWED_PLANS: OrgPlan[] = ['solo', 'pro', 'pme', 'metier'];
 
+// Serveur MCP (docs/roadmap.md item 97) : les outils IA du client lisent ses
+// corpus avec une clé d'API. Mêmes paliers que les connecteurs et l'agent.
+export const MCP_ALLOWED_PLANS: OrgPlan[] = ['solo', 'pro', 'pme', 'metier'];
+
 /**
  * Dépassement (docs/roadmap.md items 17/36/81) : crédits par tranche et prix
  * par tranche une fois le quota inclus dépassé, en overage_mode 'auto_bill'

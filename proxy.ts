@@ -35,6 +35,10 @@ async function checkEmbedAccess(
 // renomme la convention en « proxy », qui tourne sur le runtime Node.js
 // (docs/roadmap.md item 91). Rien ici ne dépendait du runtime Edge.
 export async function proxy(request: NextRequest) {
+  // Serveur MCP (item 97) : authentifié par clé d'API, sans session ni cookie à
+  // rafraîchir. Évite un appel à Supabase Auth à chaque requête d'outil.
+  if (request.nextUrl.pathname === '/api/mcp') return NextResponse.next();
+
   // /embed/[chatbotId]: gate on is_public, and set the CSP frame-ancestors
   // header that's the actual browser-enforced restriction on which sites
   // may iframe this page (see the long comment in

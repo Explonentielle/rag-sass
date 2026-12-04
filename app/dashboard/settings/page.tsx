@@ -6,11 +6,12 @@ import OrgSettingsForm from '@/components/OrgSettingsForm';
 import ChangePasswordForm from '@/components/ChangePasswordForm';
 import ChangeEmailForm from '@/components/ChangeEmailForm';
 import TeamMembers from '@/components/TeamMembers';
+import McpAccessKeys from '@/components/McpAccessKeys';
 import DeleteOrgSection from '@/components/DeleteOrgSection';
 import UsageGauge from '@/components/UsageGauge';
 import { Badge, Card } from '@/components/ui/Card';
 import PageSections from '@/components/PageSections';
-import { OVERAGE_MODE_LABELS, PLAN_FEATURES, PLAN_LABELS, PLAN_MEMBER_LIMITS } from '@/lib/billing/plans';
+import { MCP_ALLOWED_PLANS, OVERAGE_MODE_LABELS, PLAN_FEATURES, PLAN_LABELS, PLAN_MEMBER_LIMITS } from '@/lib/billing/plans';
 import { getMonthlyUsage } from '@/lib/billing/usage';
 
 const ROLE_LABELS: Record<string, string> = {
@@ -39,12 +40,15 @@ export default async function SettingsPage() {
     },
     { data: billing },
     usage,
+    { data: corpora },
   ] = await Promise.all([
     supabase.auth.getUser(),
     // Not part of CurrentOrg (lib/org.ts) on purpose: these billing fields
     // are only needed on this page.
     supabase.from('organizations').select('overage_mode, stripe_customer_id').eq('id', org.id).single(),
     getMonthlyUsage(supabase, org.id),
+    // Corpus proposés à la création d'une clé MCP (item 97).
+    supabase.from('chatbots').select('id, name').eq('organization_id', org.id).order('name', { ascending: true }),
   ]);
 
   const canManage = org.role === 'owner' || org.role === 'admin';
@@ -53,6 +57,7 @@ export default async function SettingsPage() {
   const pageSections = [
     { id: 'organisation', label: 'Organisation' },
     { id: 'membres', label: 'Membres' },
+    ...(canManage ? [{ id: 'mcp', label: 'Accès MCP' }] : []),
     { id: 'compte', label: 'Mon compte' },
     ...(org.role === 'owner' ? [{ id: 'danger', label: 'Zone de danger' }] : []),
   ];
@@ -145,6 +150,25 @@ export default async function SettingsPage() {
         />
         {user && <TeamMembers organizationId={org.id} currentUserId={user.id} currentUserRole={org.role} />}
       </section>
+
+      {canManage && (
+        <section id="mcp" className="scroll-mt-6 space-y-4">
+          <SectionTitle
+            title="Accès MCP"
+            description="Clés d’API qui ouvrent vos corpus, en lecture seule, à vos outils IA (Claude, Cursor, n8n…). Chaque recherche consomme des crédits comme une question."
+          />
+          {MCP_ALLOWED_PLANS.includes(org.plan) ? (
+            <McpAccessKeys organizationId={org.id} corpora={corpora ?? []} />
+          ) : (
+            <Card className="px-6 py-4 text-sm text-slate-600">
+              L’accès MCP est inclus à partir du palier Solo.{' '}
+              <Link href="/dashboard/plan" className="font-medium text-brand-700 hover:text-brand-800">
+                Voir les paliers →
+              </Link>
+            </Card>
+          )}
+        </section>
+      )}
 
       <section id="compte" className="scroll-mt-6 space-y-4">
         <SectionTitle title="Mon compte" description="Vos identifiants de connexion, propres à vous." />

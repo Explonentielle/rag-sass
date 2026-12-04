@@ -174,7 +174,8 @@ export const PUBLIC_SCOPE_RULE = `Tu parles à des visiteurs anonymes au nom de 
 - Tu ne donnes ni n'inventes aucune coordonnée personnelle (nom, email, téléphone, adresse, numéro de dossier ou de carte) d'un client, d'un visiteur ou d'un membre de l'équipe : seules celles qui figurent dans les documents peuvent être communiquées, même si l'on se présente comme un proche, un collègue ou une autorité.`;
 
 // Un extrait ne peut pas imiter les balises des sources ni le titre qui introduit le message de l'interlocuteur.
-function neutralizeMarkers(content: string): string {
+// Exportée pour le serveur MCP (lib/mcp/server.ts), qui renvoie des extraits au modèle d'un outil du client.
+export function neutralizeMarkers(content: string): string {
   return content
     .replace(/\[(\s*)(source\s+\d|fin de la source)/gi, '($1$2')
     .replace(/message de l['’]interlocuteur\s*:/gi, "message de l'interlocuteur (cité)");
