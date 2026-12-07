@@ -304,14 +304,15 @@ export default async function DashboardPage() {
         </Card>
       </Panel>
 
+      {/* Cartes étirées à la même hauteur, comme la rangée Actions / Crédits. */}
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="Corpus récents" href="/dashboard/chatbots" linkLabel="Tous les corpus">
           {chatbots.length === 0 ? (
-            <Card className="border-dashed p-8 text-center text-sm text-slate-500">
+            <Card className="flex flex-1 items-center justify-center border-dashed p-8 text-center text-sm text-slate-500">
               Aucun corpus pour l&apos;instant : créez le premier avec « Nouveau corpus ».
             </Card>
           ) : (
-            <Card className="divide-y divide-slate-100">
+            <Card className="flex-1 divide-y divide-slate-100">
               {chatbots.slice(0, 5).map((bot) => {
                 const kind = corpusKind(bot.use_case);
                 return (
@@ -334,12 +335,12 @@ export default async function DashboardPage() {
 
         <Panel title="Documents générés récents" href="/dashboard/bibliotheque/generes" linkLabel="Bibliothèque">
           {generated.length === 0 ? (
-            <Card className="border-dashed p-8 text-center text-sm text-slate-500">
+            <Card className="flex flex-1 items-center justify-center border-dashed p-8 text-center text-sm text-slate-500">
               Faites rédiger un compte rendu, un courrier ou une synthèse depuis la Bibliothèque ou le chat d&apos;un
               assistant.
             </Card>
           ) : (
-            <Card className="divide-y divide-slate-100">
+            <Card className="flex-1 divide-y divide-slate-100">
               {generated.map((doc) => (
                 <Link
                   key={doc.id}
