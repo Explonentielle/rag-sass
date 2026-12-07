@@ -29,7 +29,7 @@ export interface SourceContent {
 }
 
 /** Connexion nécessaire pour chaque source de document. */
-export const SOURCE_CONNECTION: Record<Exclude<DocumentSourceProvider, 'generated'>, ConnectionProvider> = {
+export const SOURCE_CONNECTION: Record<Exclude<DocumentSourceProvider, 'generated' | 'mcp'>, ConnectionProvider> = {
   google_drive: 'google',
   onedrive: 'microsoft',
   dropbox: 'dropbox',

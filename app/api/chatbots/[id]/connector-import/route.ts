@@ -17,7 +17,7 @@ import type { DocumentSourceProvider, OrgPlan } from '@/types/database';
 export const maxDuration = 300;
 
 const MAX_ITEMS_PER_IMPORT = 20;
-const IMPORTABLE_SOURCES = Object.keys(SOURCE_CONNECTION) as Exclude<DocumentSourceProvider, 'generated'>[];
+const IMPORTABLE_SOURCES = Object.keys(SOURCE_CONNECTION) as Exclude<DocumentSourceProvider, 'generated' | 'mcp'>[];
 
 interface ImportResult {
   id: string;
@@ -39,7 +39,7 @@ export async function POST(request: Request, { params: paramsPromise }: { params
   if (!user) return NextResponse.json({ error: 'Non authentifié.' }, { status: 401 });
 
   const body = await request.json().catch(() => null);
-  const source = body?.source as Exclude<DocumentSourceProvider, 'generated'>;
+  const source = body?.source as Exclude<DocumentSourceProvider, 'generated' | 'mcp'>;
   if (!IMPORTABLE_SOURCES.includes(source)) return NextResponse.json({ error: 'Source inconnue.' }, { status: 400 });
   const itemIds: string[] = Array.isArray(body?.itemIds)
     ? Array.from(

@@ -7,13 +7,14 @@ import { Icon, ICONS } from '@/components/icons';
 import { useOnClickOutside } from '@/lib/useOnClickOutside';
 
 // Connecteurs > Vos corpus dans vos assistants IA (docs/roadmap.md item 97,
-// guide docs/mcp.md) : une clé par outil, qui ouvre des corpus en lecture seule.
+// guide docs/mcp.md) : une clé par outil, qui ouvre des corpus en lecture, ou aussi en ajout (item 99).
 
 interface ApiKey {
   id: string;
   name: string;
   key_prefix: string;
   chatbot_ids: string[] | null;
+  can_write: boolean;
   created_at: string;
   last_used_at: string | null;
   revoked_at: string | null;
@@ -135,6 +136,7 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
   const [name, setName] = useState('');
   const [allCorpora, setAllCorpora] = useState(true);
   const [selected, setSelected] = useState<string[]>([]);
+  const [canWrite, setCanWrite] = useState(false);
   const [creating, setCreating] = useState(false);
   const [busyKeyId, setBusyKeyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -170,7 +172,7 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
     const res = await fetch(`/api/organizations/${organizationId}/api-keys`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, chatbotIds: allCorpora ? null : selected }),
+      body: JSON.stringify({ name, chatbotIds: allCorpora ? null : selected, canWrite }),
     });
     setCreating(false);
     const body = await res.json().catch(() => ({}));
@@ -182,6 +184,7 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
     setName('');
     setSelected([]);
     setAllCorpora(true);
+    setCanWrite(false);
     loadKeys();
   }
 
@@ -265,8 +268,10 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
       {keys?.map((k) => (
         <div key={k.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-sm">
           <div className="min-w-0 space-y-0.5">
-            <p className="truncate font-medium text-slate-900">
-              {k.name} <span className="font-mono text-xs font-normal text-slate-400">{k.key_prefix}…</span>
+            <p className="flex min-w-0 items-center gap-2 font-medium text-slate-900">
+              <span className="truncate">{k.name}</span>
+              <span className="font-mono text-xs font-normal text-slate-400">{k.key_prefix}…</span>
+              {k.can_write && <Badge tone="amber">Lecture et ajout</Badge>}
             </p>
             <p className="text-xs text-slate-500">
               {k.chatbot_ids === null
@@ -319,6 +324,25 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
             />
           </div>
         </div>
+        <fieldset className="space-y-2 text-sm text-slate-700">
+          <legend className="mb-1 font-medium">Droits</legend>
+          <label className="flex items-start gap-2">
+            <input type="radio" className="mt-0.5" checked={!canWrite} onChange={() => setCanWrite(false)} />
+            <span>
+              Lecture seule <span className="text-slate-500">: chercher et lire les documents.</span>
+            </span>
+          </label>
+          <label className="flex items-start gap-2">
+            <input type="radio" className="mt-0.5" checked={canWrite} onChange={() => setCanWrite(true)} />
+            <span>
+              Lecture et ajout de documents{' '}
+              <span className="text-slate-500">
+                : l’outil peut aussi ajouter un texte ou une page web, seulement dans les corpus Assistant (jamais dans un
+                corpus Site web, servi aux visiteurs). Chaque ajout est marqué « Ajouté via MCP » dans le corpus.
+              </span>
+            </span>
+          </label>
+        </fieldset>
         <div className="flex flex-wrap items-center justify-end gap-3">
           {missingCorpora && <p className="text-xs text-slate-500">Choisissez au moins un corpus.</p>}
           {error && <p className="text-sm text-red-600">{error}</p>}

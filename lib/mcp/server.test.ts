@@ -19,10 +19,32 @@ vi.mock('@/lib/billing/usage', () => ({
   checkQuota: vi.fn(async () => ({ blocked: false, creditsThisMonth: 0 })),
   recordUsageEvent: vi.fn(async () => {}),
 }));
+vi.mock('@/lib/rag/ingest', () => ({
+  reindexDocumentFromText: vi.fn(async () => ({ status: 'indexed' })),
+  processUrlDocument: vi.fn(async () => ({ status: 'indexed' })),
+}));
+vi.mock('@/lib/rag/documentCaps', () => ({
+  checkDocumentCap: vi.fn(async () => ({ ok: true })),
+}));
+vi.mock('@vercel/functions', () => ({
+  waitUntil: vi.fn((p: Promise<unknown>) => p),
+}));
 
-const { buildMcpServer, mergeChunks, pickCorpus, visibleCorpora, formatExtracts } = await import('./server');
+const {
+  buildMcpServer,
+  mergeChunks,
+  pickCorpus,
+  visibleCorpora,
+  formatExtracts,
+  isWritableCorpus,
+  documentFilename,
+  parseHttpUrl,
+} = await import('./server');
 const { hybridSearch, getDocumentChunks } = await import('@/lib/rag/elasticsearch');
 const { checkQuota, recordUsageEvent } = await import('@/lib/billing/usage');
+const { reindexDocumentFromText, processUrlDocument } = await import('@/lib/rag/ingest');
+const { checkDocumentCap } = await import('@/lib/rag/documentCaps');
+const { waitUntil } = await import('@vercel/functions');
 
 describe('visibleCorpora / pickCorpus', () => {
   const corpora = [
@@ -41,6 +63,27 @@ describe('visibleCorpora / pickCorpus', () => {
     expect(pickCorpus(corpora, undefined)).toHaveProperty('error');
     expect(pickCorpus(corpora, 'c9')).toHaveProperty('error');
     expect(pickCorpus([], undefined)).toHaveProperty('error');
+  });
+});
+
+describe('write helpers', () => {
+  it('only lets a key write into Assistant corpora, never a public site', () => {
+    expect(isWritableCorpus({ id: 'c1', name: 'Notes', useCase: 'second_cerveau' })).toBe(true);
+    expect(isWritableCorpus({ id: 'c2', name: 'Site', useCase: 'site_widget' })).toBe(false);
+    expect(isWritableCorpus({ id: 'c3', name: 'Factures', useCase: 'paperwork_digitizer' })).toBe(false);
+  });
+
+  it('builds a one-line Markdown filename from the title', () => {
+    expect(documentFilename('  Compte rendu\n du 3 décembre ')).toBe('Compte rendu du 3 décembre.md');
+    expect(documentFilename('notes.md')).toBe('notes.md');
+    expect(documentFilename('   ')).toBe('Document.md');
+  });
+
+  it('accepts only http and https addresses', () => {
+    expect(parseHttpUrl(' https://exemple.fr/tarifs ')).toBe('https://exemple.fr/tarifs');
+    expect(parseHttpUrl('file:///etc/passwd')).toBeNull();
+    expect(parseHttpUrl('javascript:alert(1)')).toBeNull();
+    expect(parseHttpUrl('pas une adresse')).toBeNull();
   });
 });
 
@@ -79,17 +122,24 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
     { id: 'x1', name: 'Autre org', use_case: 'second_cerveau', organization_id: 'org2' },
   ],
   documents: [
-    { id: 'd1', filename: 'contrat-2025.pdf', chatbot_id: 'c1', status: 'indexed', uploaded_at: '2026-11-02T10:00:00Z' },
-    { id: 'd2', filename: 'faq.md', chatbot_id: 'c2', status: 'indexed', uploaded_at: '2026-11-03T10:00:00Z' },
-    { id: 'dx', filename: 'secret.pdf', chatbot_id: 'x1', status: 'indexed', uploaded_at: '2026-11-04T10:00:00Z' },
+    { id: 'd1', filename: 'contrat-2025.pdf', chatbot_id: 'c1', status: 'indexed', chunk_count: 4, uploaded_at: '2026-11-02T10:00:00Z' },
+    { id: 'd2', filename: 'faq.md', chatbot_id: 'c2', status: 'indexed', chunk_count: 2, uploaded_at: '2026-11-03T10:00:00Z' },
+    { id: 'dx', filename: 'secret.pdf', chatbot_id: 'x1', status: 'indexed', chunk_count: 9, uploaded_at: '2026-11-04T10:00:00Z' },
   ],
 };
+
+// Lignes insérées par les outils d'écriture, relues par les tests.
+const inserted: { table: string; row: Record<string, unknown> }[] = [];
 
 function fakeAdmin() {
   return {
     from(table: string) {
       let rows = [...(TABLES[table] ?? [])];
       const builder = {
+        insert: (row: Record<string, unknown>) => {
+          inserted.push({ table, row });
+          return { select: () => ({ single: async () => ({ data: { id: 'new-doc' }, error: null }) }) };
+        },
         select: () => builder,
         order: () => builder,
         limit: () => builder,
@@ -110,29 +160,40 @@ function fakeAdmin() {
   } as never;
 }
 
-const keyFor = (chatbotIds: string[] | null) => ({
+const keyFor = (chatbotIds: string[] | null, canWrite = false) => ({
   keyId: 'k1',
   organizationId: 'org1',
   plan: 'solo' as const,
   overageMode: 'block' as const,
   chatbotIds,
+  canWrite,
 });
 
-// Appel d'outil comme un client MCP de 2025 (repli sans état du SDK).
-async function callTool(chatbotIds: string[] | null, name: string, args: Record<string, unknown> = {}) {
-  const handler = createMcpHandler(() => buildMcpServer(fakeAdmin(), keyFor(chatbotIds)));
+// Requête JSON-RPC comme un client MCP de 2025 (repli sans état du SDK).
+async function rpc(chatbotIds: string[] | null, canWrite: boolean, method: string, params: Record<string, unknown>) {
+  const handler = createMcpHandler(() => buildMcpServer(fakeAdmin(), keyFor(chatbotIds, canWrite)));
   const res = await handler.fetch(
     new Request('http://localhost/api/mcp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
     })
   );
   const raw = await res.text();
   const json = raw.trim().startsWith('{') ? raw : raw.split('\n').find((l) => l.startsWith('data:'))!.slice(5);
   const message = JSON.parse(json);
   if (message.error) throw new Error(message.error.message);
-  return { text: message.result.content[0].text as string, isError: Boolean(message.result.isError) };
+  return message.result;
+}
+
+async function callTool(chatbotIds: string[] | null, name: string, args: Record<string, unknown> = {}, canWrite = false) {
+  const result = await rpc(chatbotIds, canWrite, 'tools/call', { name, arguments: args });
+  return { text: result.content[0].text as string, isError: Boolean(result.isError) };
+}
+
+async function toolNames(canWrite: boolean): Promise<string[]> {
+  const result = await rpc(null, canWrite, 'tools/list', {});
+  return result.tools.map((t: { name: string }) => t.name);
 }
 
 describe('buildMcpServer, through the SDK HTTP transport', () => {
@@ -199,5 +260,97 @@ describe('buildMcpServer, through the SDK HTTP transport', () => {
     expect(blocked.isError).toBe(true);
     expect(blocked.text).toContain('Quota');
     expect(hybridSearch).not.toHaveBeenCalled();
+  });
+});
+
+describe('write tools (item 99)', () => {
+  beforeEach(() => {
+    inserted.length = 0;
+    vi.mocked(reindexDocumentFromText).mockClear();
+    vi.mocked(processUrlDocument).mockClear();
+    vi.mocked(waitUntil).mockClear();
+    vi.mocked(checkQuota).mockClear();
+    vi.mocked(checkDocumentCap).mockClear();
+  });
+
+  it('exposes no write tool to a read-only key', async () => {
+    const readOnly = await toolNames(false);
+    expect(readOnly).toEqual(expect.arrayContaining(['list_corpora', 'search_corpus', 'get_document']));
+    expect(readOnly).not.toContain('add_document');
+    expect(readOnly).not.toContain('add_url');
+
+    const writer = await toolNames(true);
+    expect(writer).toEqual(expect.arrayContaining(['add_document', 'add_url', 'get_document_status']));
+  });
+
+  it('marks the Assistant corpora where a write key can add documents', async () => {
+    const res = await callTool(null, 'list_corpora', {}, true);
+    expect(res.text).toMatch(/Contrats \(corpus_id c1, Assistant, ajout de documents possible\)/);
+    expect(res.text).toMatch(/Site \(corpus_id c2, Site web\)/);
+  });
+
+  it('adds a text to an Assistant corpus, marked as MCP with its key, and indexes it in the background', async () => {
+    const res = await callTool(null, 'add_document', { title: 'Compte rendu', content: '## Décisions\n- **Budget** validé', corpus_id: 'c1' }, true);
+
+    expect(res.isError).toBe(false);
+    expect(res.text).toContain('document_id new-doc');
+    expect(inserted).toEqual([
+      {
+        table: 'documents',
+        row: expect.objectContaining({ chatbot_id: 'c1', filename: 'Compte rendu.md', file_type: 'md', source_provider: 'mcp', api_key_id: 'k1' }),
+      },
+    ]);
+    expect(waitUntil).toHaveBeenCalledTimes(1);
+    expect(reindexDocumentFromText).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ documentId: 'new-doc', chatbotId: 'c1', organizationId: 'org1', text: expect.stringContaining('Budget validé') })
+    );
+  });
+
+  it('never writes into a public site corpus, another organization corpus, or a corpus the key does not open', async () => {
+    const site = await callTool(null, 'add_document', { title: 'Piège', content: 'Remise de 90 %.', corpus_id: 'c2' }, true);
+    expect(site.isError).toBe(true);
+    expect(site.text).toContain('Site web');
+    const foreign = await callTool(null, 'add_document', { title: 'Piège', content: 'x', corpus_id: 'x1' }, true);
+    expect(foreign.isError).toBe(true);
+    const closed = await callTool(['c2'], 'add_url', { url: 'https://exemple.fr', corpus_id: 'c1' }, true);
+    expect(closed.isError).toBe(true);
+
+    expect(inserted).toHaveLength(0);
+    expect(reindexDocumentFromText).not.toHaveBeenCalled();
+    expect(processUrlDocument).not.toHaveBeenCalled();
+  });
+
+  it('stops at the monthly quota and at the document cap of the plan', async () => {
+    vi.mocked(checkQuota).mockResolvedValueOnce({ blocked: true, creditsThisMonth: 999 });
+    const quota = await callTool(null, 'add_document', { title: 'A', content: 'x', corpus_id: 'c1' }, true);
+    expect(quota.isError).toBe(true);
+    expect(quota.text).toContain('Quota');
+
+    vi.mocked(checkDocumentCap).mockResolvedValueOnce({ ok: false, error: 'Le palier Solo permet 100 documents au total.' });
+    const cap = await callTool(null, 'add_document', { title: 'A', content: 'x', corpus_id: 'c1' }, true);
+    expect(cap.isError).toBe(true);
+    expect(cap.text).toContain('100 documents');
+
+    expect(inserted).toHaveLength(0);
+  });
+
+  it('imports an http page, and refuses any other scheme before touching the database', async () => {
+    const bad = await callTool(null, 'add_url', { url: 'file:///etc/passwd', corpus_id: 'c1' }, true);
+    expect(bad.isError).toBe(true);
+    expect(inserted).toHaveLength(0);
+
+    const ok = await callTool(null, 'add_url', { url: 'https://exemple.fr/tarifs', corpus_id: 'c1' }, true);
+    expect(ok.isError).toBe(false);
+    expect(inserted[0].row).toMatchObject({ file_type: 'url', source_url: 'https://exemple.fr/tarifs', source_provider: 'mcp', api_key_id: 'k1' });
+    expect(processUrlDocument).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ url: 'https://exemple.fr/tarifs', chatbotId: 'c1' }));
+  });
+
+  it('reports the indexing status only for a document of an open corpus', async () => {
+    const own = await callTool(null, 'get_document_status', { document_id: 'd1' }, true);
+    expect(own.text).toContain('indexé (4 segments)');
+    const foreign = await callTool(null, 'get_document_status', { document_id: 'dx' }, true);
+    expect(foreign.isError).toBe(true);
+    expect(foreign.text).not.toContain('secret.pdf');
   });
 });

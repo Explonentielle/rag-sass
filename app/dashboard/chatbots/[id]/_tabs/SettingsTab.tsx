@@ -58,7 +58,7 @@ export default function SettingsTab({ chatbot }: TabProps) {
 
       <TabSection
         title="Dans vos assistants IA"
-        description="Claude, Cursor ou n8n peuvent chercher dans ce corpus et lire ses documents, en lecture seule, avec une clé créée dans Connecteurs."
+        description="Claude, Cursor ou n8n peuvent chercher dans ce corpus et lire ses documents, avec une clé créée dans Connecteurs. Une clé en écriture peut aussi y ajouter des documents, si c'est un corpus Assistant."
       >
         <p className="text-sm">
           <Link href="/dashboard/connecteurs#assistants-ia" className="font-medium text-brand-700 hover:text-brand-800">

@@ -40,7 +40,10 @@ outil IA (Claude, Cursor, n8n…), les extraits et documents demandés par cet
 outil lui sont envoyés. Cet outil est choisi et contrôlé par le client, sous
 sa responsabilité : ce n'est pas un sous-traitant de Corpus.ai. La clé peut
 être limitée à certains corpus et révoquée à tout moment ; les journaux ne
-gardent ni question ni extrait.
+gardent ni question ni extrait. Une clé en écriture (item 99) peut aussi
+ajouter des documents à un corpus Assistant : ce sont des données que le
+client choisit de confier à Corpus.ai, traitées comme un envoi de fichier ;
+chaque document ajouté ainsi garde la clé qui l'a ajouté.
 
 **À faire avant le premier client pilote réel** :
 - Confirmer/choisir la région Supabase (UE si possible).

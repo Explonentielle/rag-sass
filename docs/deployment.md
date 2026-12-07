@@ -139,6 +139,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 44 | `0044_agent_tools.sql` | Sans effet si déjà appliquée (`if not exists`, contrainte recréée). Avant elle, le chat fonctionne avec tous les outils actifs, seuls les interrupteurs ne s'enregistrent pas |
 | 45 | `0045_message_working_notes.sql` | Sans effet si déjà appliquée (`if not exists`). Avant elle, les réponses s'affichent normalement mais les données lues ne sont pas gardées d'un tour à l'autre |
 | 46 | `0046_api_keys.sql` | Sans effet si déjà appliquée (`if not exists`, règles recréées). Avant elle, la section « Vos corpus dans vos assistants IA » de la page Connecteurs affiche une erreur et `/api/mcp` refuse toutes les clés (401) ; le reste fonctionne |
+| 47 | `0047_mcp_write.sql` | Sans effet si déjà appliquée (`if not exists`, contrainte recréée). **À appliquer avant de déployer le code de l'item 99** : sans `api_keys.can_write`, `/api/mcp` refuse toutes les clés (401) et la liste des clés ne se charge plus ; le reste fonctionne |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au

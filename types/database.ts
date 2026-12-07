@@ -19,7 +19,7 @@ export type ChatbotUseCase = 'site_widget' | 'second_cerveau' | 'paperwork_digit
 // rappel (item 73) surveille.
 export type TaskStatus = 'pending' | 'done';
 export type TaskPriority = 'normal' | 'high';
-export type DocumentSourceProvider = 'google_drive' | 'onedrive' | 'dropbox' | 'notion' | 'generated';
+export type DocumentSourceProvider = 'google_drive' | 'onedrive' | 'dropbox' | 'notion' | 'generated' | 'mcp';
 export type ConnectionProvider = 'google' | 'microsoft' | 'notion' | 'dropbox';
 export type CalendarProvider = 'google' | 'microsoft';
 export type ConnectorPermission = 'files_read' | 'files_write' | 'calendar_read' | 'calendar_write';
@@ -272,6 +272,7 @@ export interface Database {
           source_provider: DocumentSourceProvider | null;
           external_id: string | null;
           external_modified_at: string | null;
+          api_key_id: string | null;
           uploaded_at: string;
           indexed_at: string | null;
         };
@@ -291,6 +292,7 @@ export interface Database {
           source_provider?: DocumentSourceProvider | null;
           external_id?: string | null;
           external_modified_at?: string | null;
+          api_key_id?: string | null;
           uploaded_at?: string;
           indexed_at?: string | null;
         };
@@ -310,6 +312,7 @@ export interface Database {
           source_provider?: DocumentSourceProvider | null;
           external_id?: string | null;
           external_modified_at?: string | null;
+          api_key_id?: string | null;
           uploaded_at?: string;
           indexed_at?: string | null;
         };
@@ -604,6 +607,7 @@ export interface Database {
           key_prefix: string;
           key_hash: string;
           chatbot_ids: string[] | null;
+          can_write: boolean;
           created_by: string | null;
           created_at: string;
           last_used_at: string | null;
@@ -616,6 +620,7 @@ export interface Database {
           key_prefix: string;
           key_hash: string;
           chatbot_ids?: string[] | null;
+          can_write?: boolean;
           created_by?: string | null;
           created_at?: string;
           last_used_at?: string | null;

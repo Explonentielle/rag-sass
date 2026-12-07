@@ -24,6 +24,7 @@ const SOURCE_LABELS: Record<DocumentSourceProvider, string> = {
   dropbox: 'Dropbox',
   notion: 'Notion',
   generated: 'Document généré',
+  mcp: 'Ajouté via MCP',
 };
 
 function formatCheckedAt(iso: string): string {

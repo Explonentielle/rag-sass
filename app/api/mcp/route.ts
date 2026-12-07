@@ -15,8 +15,8 @@ import { reportError } from '@/lib/reportError';
 // Code, Cursor et n8n acceptent un en-tête ; ChatGPT et claude.ai web
 // exigeraient OAuth, prévu plus tard).
 
-// Une recherche enchaîne réécriture, embedding, recherche et tri : quelques secondes.
-export const maxDuration = 60;
+// Une recherche prend quelques secondes ; l'indexation d'un ajout (item 99) se poursuit après la réponse, comme un envoi de fichier.
+export const maxDuration = 300;
 
 function unauthorized(message: string, status: 401 | 403) {
   return Response.json(

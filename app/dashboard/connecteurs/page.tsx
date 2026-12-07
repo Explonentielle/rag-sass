@@ -151,9 +151,10 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
             Vos corpus dans vos assistants IA <Badge tone="blue">MCP</Badge>
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            Claude, Cursor ou n8n peuvent chercher dans vos corpus et lire vos documents, sans jamais rien modifier. Chaque
-            outil a sa propre clé, révocable à tout moment. Une recherche coûte des crédits comme une question ; lister ou
-            lire un document est gratuit.
+            Claude, Cursor ou n8n peuvent chercher dans vos corpus et lire vos documents. Si vous le permettez, ils peuvent
+            aussi ajouter des documents à vos corpus Assistant, jamais modifier ni supprimer. Chaque outil a sa propre clé,
+            révocable à tout moment. Une recherche coûte des crédits comme une question ; lister ou lire un document est
+            gratuit.
           </p>
         </div>
         {!MCP_ALLOWED_PLANS.includes(org.plan) ? (

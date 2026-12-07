@@ -1,10 +1,12 @@
 # Serveur MCP : brancher ses corpus sur ses outils IA
 
 Corpus.ai expose un serveur [MCP](https://modelcontextprotocol.io)
-(Model Context Protocol) en **lecture seule**. Un outil IA compatible
-(Claude Code, Claude Desktop, Cursor, n8n…) peut alors chercher dans les
-corpus d'une organisation et lire ses documents, puis rédiger lui-même la
-réponse. Disponible à partir du palier **Solo** (docs/roadmap.md item 97).
+(Model Context Protocol). Un outil IA compatible (Claude Code, Claude
+Desktop, Cursor, n8n…) peut alors chercher dans les corpus d'une
+organisation et lire ses documents, puis rédiger lui-même la réponse. Avec
+une clé qui le permet, il peut aussi **ajouter** des documents (texte ou
+page web) aux corpus Assistant ; jamais modifier ni supprimer. Disponible à
+partir du palier **Solo** (docs/roadmap.md items 97 et 99).
 
 ## 1. Créer une clé
 
@@ -16,7 +18,10 @@ aussi (« Brancher un assistant IA »).
    Desktop de Marie »).
 2. Choisir les corpus accessibles dans le menu : tous (y compris ceux créés
    plus tard), ou une sélection. Une clé ne voit jamais rien d'autre.
-3. Générer la clé, puis la copier (`corpus_…`) : elle n'est **affichée
+3. Choisir les droits : **lecture seule** (par défaut), ou **lecture et
+   ajout de documents**. Le droit est fixé à la création : pour en changer,
+   générer une autre clé et révoquer l'ancienne.
+4. Générer la clé, puis la copier (`corpus_…`) : elle n'est **affichée
    qu'une fois**, avec la configuration prête à copier pour Claude Code,
    Cursor et Claude Desktop. La base n'en garde qu'un hachage.
 
@@ -85,14 +90,37 @@ ChatGPT et claude.ai (web) exigent OAuth : pas encore pris en charge.
 | `search_corpus` | Extraits les plus pertinents pour une question : même recherche que le chat (reformulation, recherche hybride, tri par pertinence), sans rédaction | Oui, comme une question |
 | `get_document` | Texte indexé d'un document, coupé au-delà de 100 000 caractères | Non |
 
-`corpus_id` est facultatif quand la clé n'ouvre qu'un corpus. Les recherches
-sont limitées à 20 par minute et par clé, et s'arrêtent au quota mensuel de
-l'organisation (sauf débit automatique activé).
+Avec une clé **lecture et ajout** seulement :
+
+| Outil | Rôle | Crédits |
+|---|---|---|
+| `add_document` | Ajoute un texte (titre et contenu en Markdown, 200 000 caractères au plus) à un corpus Assistant, puis l'indexe | Comme un document envoyé depuis l'application |
+| `add_url` | Importe une page web publique (http ou https) dans un corpus Assistant, puis l'indexe | Idem |
+| `get_document_status` | Où en est l'indexation d'un document : en attente, en cours, indexé, en erreur | Non |
+
+`corpus_id` est facultatif quand la clé n'ouvre qu'un corpus (pour un ajout :
+qu'un corpus Assistant). Les recherches sont limitées à 20 par minute et par
+clé, les ajouts aussi ; les deux s'arrêtent au quota mensuel de
+l'organisation (sauf débit automatique activé), et un ajout au plafond de
+documents du palier. L'indexation d'un ajout se termine après la réponse :
+l'outil la suit avec `get_document_status`.
 
 ## 4. Sécurité
 
-- Lecture seule : aucun outil n'écrit, n'envoie ni ne supprime quoi que ce
-  soit.
+- Aucun outil ne modifie ni ne supprime quoi que ce soit, et aucun n'envoie
+  d'email. Une clé en lecture seule (le défaut) n'écrit rien du tout : les
+  outils d'ajout ne lui sont même pas proposés.
+- Ajout réservé aux corpus **Assistant**, privés : jamais un corpus Site
+  web, servi aux visiteurs, ni une analyse de documents. Sans cette règle,
+  une page ou un email piégé lu par l'outil du client pourrait lui faire
+  publier son texte dans le chatbot public. Les outils d'ajout ne sont pas
+  marqués « lecture seule » : Claude Code et les autres clients demandent
+  l'accord de l'utilisateur avant chaque appel, et leur description demande
+  au modèle de n'ajouter que sur demande explicite.
+- Chaque document ajouté porte la mention « Ajouté via MCP » dans le corpus
+  et garde en base la clé qui l'a ajouté (`documents.api_key_id`), pour le
+  retrouver et le retirer. Attention : un corpus Assistant passé plus tard
+  en public garde ces documents.
 - Chaque requête vérifie la clé (hachage SHA-256, non révoquée, palier qui
   inclut le MCP), puis filtre sur l'organisation de la clé et sur ses corpus
   (Postgres et Elasticsearch).
@@ -111,10 +139,12 @@ l'organisation (sauf débit automatique activé).
   du SDK officiel `@modelcontextprotocol/server` (v2), une instance par
   requête. Sert le protocole 2026-07-28 et, en repli sans état, les clients
   de 2025.
-- `lib/mcp/server.ts` : les quatre outils. `lib/mcp/apiKeys.ts` : création,
-  hachage et vérification des clés.
+- `lib/mcp/server.ts` : les outils (quatre en lecture, trois de plus pour
+  une clé en écriture). `lib/mcp/apiKeys.ts` : création, hachage et
+  vérification des clés.
 - `app/api/organizations/[id]/api-keys` : liste, création, révocation.
   `components/McpAccessKeys.tsx` : la section de la page Connecteurs
   (`app/dashboard/connecteurs/page.tsx`).
 - Migration `0046_api_keys.sql` : table `api_keys`, règles RLS réservées
-  aux propriétaires et administrateurs.
+  aux propriétaires et administrateurs. Migration `0047_mcp_write.sql` :
+  `api_keys.can_write`, `documents.api_key_id`, source `mcp`.

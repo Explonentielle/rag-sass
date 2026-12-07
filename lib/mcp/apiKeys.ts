@@ -64,6 +64,8 @@ export interface McpKeyContext {
   overageMode: OrgOverageMode;
   /** null = tous les corpus de l'organisation. */
   chatbotIds: string[] | null;
+  /** Ajout de documents permis (item 99) ; sinon, lecture seule. */
+  canWrite: boolean;
 }
 
 export type ApiKeyCheck =
@@ -82,7 +84,7 @@ export async function verifyApiKey(admin: SupabaseClient<Database>, token: strin
   const hash = hashApiKey(token);
   const { data, error } = await admin
     .from('api_keys')
-    .select('id, organization_id, key_hash, chatbot_ids, last_used_at, revoked_at, organizations!inner(plan, overage_mode)')
+    .select('id, organization_id, key_hash, chatbot_ids, can_write, last_used_at, revoked_at, organizations!inner(plan, overage_mode)')
     .eq('key_hash', hash)
     .maybeSingle();
   if (error) {
@@ -115,6 +117,7 @@ export async function verifyApiKey(admin: SupabaseClient<Database>, token: strin
       plan: org.plan,
       overageMode: org.overage_mode,
       chatbotIds: data.chatbot_ids,
+      canWrite: data.can_write === true,
     },
   };
 }

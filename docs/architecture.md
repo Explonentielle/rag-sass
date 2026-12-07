@@ -126,6 +126,15 @@ renvoie les extraits sans rédiger : c'est le modèle du client qui répond.
 `list_documents` et `get_document` lisent Postgres et Elasticsearch, filtrés
 sur l'organisation de la clé et les corpus qu'elle ouvre.
 
+Écriture (item 99), seulement avec une clé `can_write` : `add_document` et
+`add_url` créent une ligne `documents` (`source_provider = 'mcp'`,
+`api_key_id`) dans un corpus Assistant ouvert à la clé, après les mêmes
+contrôles qu'un envoi depuis l'application (quota de crédits, plafond de
+documents), puis lancent l'indexation après la réponse (`waitUntil`) :
+`reindexDocumentFromText` pour un texte, `processUrlDocument` (garde-fou
+SSRF compris) pour une page. Jamais dans un corpus Site web.
+`get_document_status` en donne l'issue.
+
 ## Isolation multi-tenant — récapitulatif
 
 - **Postgres** : RLS sur chaque table, scopée par `organization_id`.

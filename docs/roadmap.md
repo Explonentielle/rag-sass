@@ -99,6 +99,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 96 | Qualité | `rag-eval` et `injection-eval` en CI quotidienne (GitHub Actions), alerte sous un seuil | Moyen | ⏸️ Reporté par l'utilisateur (2026-12-02) : outil encore en développement, seul utilisateur |
 | 97 | Intégration | Serveur MCP en lecture seule pour les corpus (clé d'API par organisation) | Moyen-élevé | 🚀 Fait (2026-12-04), migration `0046` appliquée (2026-12-07), section déplacée dans Connecteurs (2026-12-07), test avec un vrai client à faire |
 | 98 | Apprentissage | Agent de lecture réécrit avec LangGraph.js, comparé à l'actuel | Moyen | ⏸️ Reporté (2026-12-02) : surtout pour apprendre, gain produit incertain |
+| 99 | Intégration | MCP en écriture : ajout de documents (texte, page web) dans les corpus Assistant, avec une clé « lecture et ajout » | Moyen | 🚧 Codé (2026-12-07), migration `0047` à appliquer avant le déploiement, test réel à faire |
 
 ---
 
@@ -5134,6 +5135,58 @@ réel. Aucun changement d'API ni de base.
 - Plus tard : OAuth (ChatGPT, claude.ai web), `mcp-handler` à reconsidérer à
   ce moment ; red teaming du contenu renvoyé si un client branche un agent
   qui agit (documents piégés).
+
+### 99. MCP en écriture : 🚧 Codé (2026-12-07), migration `0047` à appliquer
+
+**Demande de l'utilisateur (2026-12-07)**, après le test réel des outils en
+lecture depuis Claude Code (les 4 outils fonctionnent) : permettre à Claude
+Code d'ajouter et d'indexer des documents dans un corpus.
+
+**Choix validés avec l'utilisateur** :
+- droit par clé, fixé à la création : « lecture seule » (défaut, et toutes
+  les clés existantes) ou « lecture et ajout » ;
+- ajout seulement dans les corpus **Assistant** (`second_cerveau`), jamais
+  Site web (servi aux visiteurs : un contenu piégé lu par l'outil du client
+  pourrait y être publié) ni Analyse de documents ;
+- texte et page web seulement, pas de PDF : un fichier passerait en base64
+  dans le JSON, et Vercel refuse les requêtes de plus de 4,5 Mo ;
+- pas de suppression ni de modification ;
+- chaque document ajouté marqué « Ajouté via MCP », avec la clé en base.
+
+**Fait** :
+- Migration `0047_mcp_write.sql` : `api_keys.can_write` (faux par défaut),
+  `documents.api_key_id` (clé qui a ajouté le document, `on delete set
+  null`), source `mcp` ajoutée à `documents_source_provider_check`.
+- `lib/mcp/server.ts` : `add_document` (titre + Markdown, 200 000
+  caractères au plus, indexé par `reindexDocumentFromText` comme un document
+  généré mis en mémoire), `add_url` (http/https, `processUrlDocument` avec
+  son garde-fou SSRF), `get_document_status`. Ces trois outils ne sont
+  enregistrés que pour une clé `can_write` : une clé en lecture seule ne les
+  voit pas. Contrôles avant tout ajout : 20 ajouts par minute et par clé,
+  corpus ouvert à la clé et de type Assistant, quota de crédits, plafond de
+  documents du palier. Indexation après la réponse (`waitUntil`, comme un
+  envoi de fichier ; `maxDuration` de `/api/mcp` passé de 60 à 300 s).
+  Outils non marqués `readOnlyHint` : le client demande l'accord de
+  l'utilisateur avant chaque appel. `list_corpora` signale les corpus où
+  l'ajout est possible.
+- Création de clé : choix « Lecture seule » / « Lecture et ajout de
+  documents », badge « Lecture et ajout » dans la liste.
+- Onglet Connaissances : mention « Ajouté via MCP ».
+- Textes « en lecture seule » corrigés (Connecteurs, réglages du corpus,
+  README, `docs/mcp.md`, architecture, RGPD).
+- Tests : 11 ajoutés, 480 au vert (outils d'ajout absents pour une clé en lecture seule,
+  refus sur un corpus Site web, d'une autre organisation ou non ouvert,
+  quota et plafond, schémas d'adresse refusés, statut d'indexation cloisonné,
+  droit lu depuis la clé).
+
+**Reste** :
+- Appliquer `0047_mcp_write.sql` **avant** de pousser : sans la colonne
+  `can_write`, la vérification des clés échoue et `/api/mcp` refuse tout.
+- Test réel : clé « lecture et ajout », `add_document` puis
+  `get_document_status`, `search_corpus` qui retrouve le texte, refus sur
+  MonAcompagnateur (Site web), vérifier la demande d'accord dans Claude Code.
+- Limite connue : un corpus Assistant passé plus tard en public garde les
+  documents ajoutés par MCP (mention visible dans la liste).
 
 ### 98. LangGraph.js : ⏸️ Reporté (2026-12-02), pour apprendre
 

@@ -9,7 +9,7 @@ Chaque organisation crée des chatbots, y indexe ses documents (ou des pages web
 - **Recherche** : hybride (BM25 + vecteurs, fusion RRF), reformulation de la question, reranking, analyseur français.
 - **Chat** : streaming SSE, historique chiffré, conversations consultables dans le dashboard, étapes de chargement personnalisables ou réelles, envoi de fichiers par le visiteur (réglable par chatbot).
 - **Outils agentiques** : email au propriétaire sur demande du visiteur (avec confirmation), qualification de leads.
-- **Serveur MCP** : les corpus ouverts en lecture seule aux outils IA du client (Claude, Cursor, n8n), clé d'API par organisation (`docs/mcp.md`).
+- **Serveur MCP** : les corpus ouverts aux outils IA du client (Claude, Cursor, n8n) en lecture, et en ajout de documents dans les corpus Assistant si la clé le permet ; clé d'API par organisation (`docs/mcp.md`).
 - **Modules** : analyseur de contrats, digitaliseur de paperasse, transcription de réunions (« Second cerveau »).
 - **Compte** : multi-organisations, équipe (rôles, invitations), onboarding guidé, suppression d'organisation.
 - **Facturation** : Stripe (plans Gratuit / Solo / PME / Métier, portail client, dépassement au choix : blocage ou débit automatique).

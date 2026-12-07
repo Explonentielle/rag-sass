@@ -84,9 +84,16 @@ describe('verifyApiKey', () => {
     const check = await verifyApiKey(admin, key);
     expect(check).toEqual({
       ok: true,
-      context: { keyId: 'k1', organizationId: 'org1', plan: 'solo', overageMode: 'block', chatbotIds: ['c1'] },
+      context: { keyId: 'k1', organizationId: 'org1', plan: 'solo', overageMode: 'block', chatbotIds: ['c1'], canWrite: false },
     });
     expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it('carries the write permission of the key, read-only when absent', async () => {
+    const writer = await verifyApiKey(fakeAdmin(row({ can_write: true })).admin, key);
+    expect(writer).toMatchObject({ ok: true, context: { canWrite: true } });
+    const older = await verifyApiKey(fakeAdmin(row({ can_write: undefined })).admin, key);
+    expect(older).toMatchObject({ ok: true, context: { canWrite: false } });
   });
 
   it('does not rewrite the last use date on every call', async () => {
