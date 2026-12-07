@@ -100,6 +100,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 97 | Intégration | Serveur MCP en lecture seule pour les corpus (clé d'API par organisation) | Moyen-élevé | 🚀 Fait (2026-12-04), migration `0046` appliquée (2026-12-07), section déplacée dans Connecteurs (2026-12-07), test avec un vrai client à faire |
 | 98 | Apprentissage | Agent de lecture réécrit avec LangGraph.js, comparé à l'actuel | Moyen | ⏸️ Reporté (2026-12-02) : surtout pour apprendre, gain produit incertain |
 | 99 | Intégration | MCP en écriture : ajout de documents (texte, page web) dans les corpus Assistant, avec une clé « lecture et ajout » | Moyen | 🚧 Codé (2026-12-07), migration `0047` à appliquer avant le déploiement, test réel à faire |
+| 100 | Documents | Garder l'original de chaque source (pas seulement le texte indexé), le rouvrir depuis le corpus et depuis une citation, espace de stockage par palier | Moyen | 📝 Backlog (2026-12-07), rien de codé |
 
 ---
 
@@ -5187,6 +5188,42 @@ Code d'ajouter et d'indexer des documents dans un corpus.
   MonAcompagnateur (Site web), vérifier la demande d'accord dans Claude Code.
 - Limite connue : un corpus Assistant passé plus tard en public garde les
   documents ajoutés par MCP (mention visible dans la liste).
+
+### 100. Originaux des sources et espace de stockage : 📝 Backlog (2026-12-07)
+
+**Demande de l'utilisateur** : stocker les documents originaux, pas seulement
+le texte extrait et découpé, pour avoir un petit espace de stockage et garder
+la source qui correspond à chaque index.
+
+**Existant, vérifié dans le code le 2026-12-07** :
+- Fichier envoyé depuis l'app (`app/api/documents/upload`) et import d'un
+  connecteur (`connector-import`, `connectorRefresh`) : l'original est déjà
+  gardé dans le bucket Storage `documents` (`documents.storage_path`), et
+  supprimé avec le document.
+- Document généré mis en mémoire : l'original est dans `generated_documents`.
+- **Pas d'original** : page web (`upload-url`, seulement le texte extrait et
+  son `content_hash`) ; texte ajouté par MCP (`add_document`, item 99 :
+  seulement les morceaux indexés dans Elasticsearch).
+- **Aucun moyen de rouvrir un original** : ni dans la liste des documents du
+  corpus (seulement « Voir les segments »), ni depuis une citation du chat,
+  ni par MCP.
+- Aucun plafond en taille : seul le nombre de documents est limité par
+  palier (`PLAN_DOCUMENT_LIMITS`).
+
+**À prévoir** :
+- Garder un original pour toutes les sources : le Markdown d'`add_document`
+  en `.md` dans Storage, un instantané HTML ou PDF de chaque page web à
+  l'import et à chaque actualisation qui change son contenu.
+- Rouvrir l'original : bouton « Ouvrir l'original » dans l'onglet
+  Connaissances (lien signé de courte durée, comme les fichiers de
+  conversation), lien depuis une citation du chat, et lecture de l'original
+  par MCP (lien signé plutôt que les octets, même raison que l'envoi).
+- Espace de stockage : taille de chaque original en base, total par
+  organisation, plafond par palier affiché dans Paramètres à côté des crédits.
+- À décider avec l'utilisateur : page « Fichiers » qui liste tous les
+  originaux de l'organisation (tous corpus), ou seulement par corpus ;
+  rétention (`lib/retentionPurge.ts`) et RGPD (originaux = données
+  personnelles possibles, déjà le cas des fichiers envoyés).
 
 ### 98. LangGraph.js : ⏸️ Reporté (2026-12-02), pour apprendre
 
