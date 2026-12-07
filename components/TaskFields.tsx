@@ -48,6 +48,8 @@ export function draftToPayload(draft: TaskDraft) {
 
 const fieldClass =
   'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-50';
+// Safari iOS impose une largeur minimale aux champs date et heure, qui débordaient sur la colonne voisine.
+const dateFieldClass = `${fieldClass} mt-1 min-h-[2.375rem] min-w-0 max-w-full appearance-none`;
 
 export default function TaskFields({
   value,
@@ -109,7 +111,7 @@ export default function TaskFields({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div>
+        <div className="min-w-0">
           <label htmlFor={`${idPrefix}-date`} className="text-xs font-medium text-slate-600">
             Échéance
           </label>
@@ -126,10 +128,10 @@ export default function TaskFields({
               else if (!hasDate) set({ dueDate, reminder: String(DEFAULT_REMINDER_MINUTES) });
               else set({ dueDate });
             }}
-            className={`${fieldClass} mt-1`}
+            className={dateFieldClass}
           />
         </div>
-        <div>
+        <div className="min-w-0">
           <label htmlFor={`${idPrefix}-time`} className="text-xs font-medium text-slate-600">
             Heure
           </label>
@@ -140,7 +142,7 @@ export default function TaskFields({
             disabled={disabled || !hasDate}
             onChange={(e) => set({ dueTime: e.target.value })}
             title={hasDate ? undefined : "Choisissez d'abord une date"}
-            className={`${fieldClass} mt-1`}
+            className={dateFieldClass}
           />
         </div>
         <div>
