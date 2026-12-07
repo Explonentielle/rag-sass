@@ -11,7 +11,7 @@ import { reportError } from '@/lib/reportError';
 // époques du protocole : 2026-07-28 et, en repli sans état, les clients de
 // 2025 (GET et DELETE y répondent 405, normal sans session).
 // Authentification : `Authorization: Bearer corpus_...`, clé créée dans
-// Paramètres > Accès MCP. Pas d'OAuth pour l'instant (Claude Desktop, Claude
+// Connecteurs > Vos corpus dans vos assistants IA. Pas d'OAuth pour l'instant (Claude Desktop, Claude
 // Code, Cursor et n8n acceptent un en-tête ; ChatGPT et claude.ai web
 // exigeraient OAuth, prévu plus tard).
 

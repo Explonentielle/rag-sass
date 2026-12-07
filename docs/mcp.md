@@ -8,17 +8,20 @@ réponse. Disponible à partir du palier **Solo** (docs/roadmap.md item 97).
 
 ## 1. Créer une clé
 
-Paramètres > **Accès MCP** (propriétaires et administrateurs) :
+**Connecteurs** > section **Vos corpus dans vos assistants IA**
+(propriétaires et administrateurs). Les réglages de chaque corpus y mènent
+aussi (« Brancher un assistant IA »).
 
 1. Donner un nom à la clé, celui de l'outil qui l'utilisera (« Claude
    Desktop de Marie »).
-2. Choisir les corpus ouverts : tous (y compris ceux créés plus tard), ou
-   une sélection. Une clé ne voit jamais rien d'autre.
-3. Copier la clé (`corpus_…`) : elle n'est **affichée qu'une fois**. La
-   base n'en garde qu'un hachage.
+2. Choisir les corpus accessibles dans le menu : tous (y compris ceux créés
+   plus tard), ou une sélection. Une clé ne voit jamais rien d'autre.
+3. Générer la clé, puis la copier (`corpus_…`) : elle n'est **affichée
+   qu'une fois**, avec la configuration prête à copier pour Claude Code,
+   Cursor et Claude Desktop. La base n'en garde qu'un hachage.
 
-Une clé se révoque en un clic dans la même section : l'accès est coupé à la
-requête suivante.
+Une clé se révoque en un clic dans la même section (« Révoquer l'accès ») :
+l'accès est coupé à la requête suivante.
 
 ## 2. Brancher l'outil
 
@@ -46,14 +49,17 @@ claude mcp add --transport http corpus-ai https://<domaine>/api/mcp --header "Au
 ```
 
 **Claude Desktop** : le plus simple est le relais `mcp-remote`, déclaré
-dans `claude_desktop_config.json` (il transmet l'en-tête au serveur) :
+dans `claude_desktop_config.json` (il transmet l'en-tête au serveur). L'en-tête
+passe par une variable d'environnement : un argument qui contient une espace
+peut être mal transmis sous Windows.
 
 ```json
 {
   "mcpServers": {
     "corpus-ai": {
       "command": "npx",
-      "args": ["mcp-remote", "https://<domaine>/api/mcp", "--header", "Authorization: Bearer corpus_…"]
+      "args": ["mcp-remote", "https://<domaine>/api/mcp", "--header", "Authorization:${AUTH_HEADER}"],
+      "env": { "AUTH_HEADER": "Bearer corpus_…" }
     }
   }
 }
@@ -103,6 +109,7 @@ l'organisation (sauf débit automatique activé).
 - `lib/mcp/server.ts` : les quatre outils. `lib/mcp/apiKeys.ts` : création,
   hachage et vérification des clés.
 - `app/api/organizations/[id]/api-keys` : liste, création, révocation.
-  `components/McpAccessKeys.tsx` : la section des Paramètres.
+  `components/McpAccessKeys.tsx` : la section de la page Connecteurs
+  (`app/dashboard/connecteurs/page.tsx`).
 - Migration `0046_api_keys.sql` : table `api_keys`, règles RLS réservées
   aux propriétaires et administrateurs.

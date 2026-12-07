@@ -2,11 +2,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
-import { Card } from '@/components/ui/Card';
+import { Badge, Card } from '@/components/ui/Card';
 import ConnectorInterestButton from '@/components/ConnectorInterestButton';
 import ConnectionControls from '@/components/ConnectionControls';
+import McpAccessKeys from '@/components/McpAccessKeys';
 import { CONNECTORS, CONNECTOR_STATUS_LABELS, type ConnectorDef, type ConnectorStatus } from '@/lib/connectors/connectors';
-import { CONNECTORS_ALLOWED_PLANS } from '@/lib/billing/plans';
+import { CONNECTORS_ALLOWED_PLANS, MCP_ALLOWED_PLANS } from '@/lib/billing/plans';
 import { getProviderConfig, isConnectionProvider, providerLabel } from '@/lib/connectors/oauthProviders';
 import { listConnections } from '@/lib/connectors/connections';
 import { logQueryError } from '@/lib/supabaseResult';
@@ -39,10 +40,14 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
   if (!org) notFound();
 
   const supabase = await createClient();
-  const [connections, interestsResult] = await Promise.all([
+  const [connections, interestsResult, corporaResult] = await Promise.all([
     listConnections(supabase, org.id),
     supabase.from('connector_interests').select('connector').eq('organization_id', org.id),
+    // Corpus proposés à la création d'une clé MCP (item 97).
+    supabase.from('chatbots').select('id, name').eq('organization_id', org.id).order('name', { ascending: true }),
   ]);
+  const corpora =
+    logQueryError('connectors_page.corpora_failed', { orgId: org.id }, corporaResult.data, corporaResult.error) ?? [];
   const interests = new Set(
     (logQueryError('connectors_page.interests_failed', { orgId: org.id }, interestsResult.data, interestsResult.error) ?? []).map(
       (i) => i.connector
@@ -139,6 +144,33 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
           </div>
         </section>
       ))}
+
+      <section id="assistants-ia" className="scroll-mt-6 space-y-3">
+        <div className="max-w-3xl">
+          <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+            Vos corpus dans vos assistants IA <Badge tone="blue">MCP</Badge>
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Claude, Cursor ou n8n peuvent chercher dans vos corpus et lire vos documents, sans jamais rien modifier. Chaque
+            outil a sa propre clé, révocable à tout moment. Une recherche coûte des crédits comme une question ; lister ou
+            lire un document est gratuit.
+          </p>
+        </div>
+        {!MCP_ALLOWED_PLANS.includes(org.plan) ? (
+          <Card className="px-6 py-4 text-sm text-slate-600">
+            Inclus à partir du palier Solo.{' '}
+            <Link href="/dashboard/plan" className="font-medium text-brand-700 hover:text-brand-800">
+              Voir les paliers →
+            </Link>
+          </Card>
+        ) : canManage ? (
+          <McpAccessKeys organizationId={org.id} corpora={corpora} />
+        ) : (
+          <Card className="px-6 py-4 text-sm text-slate-600">
+            Seuls les propriétaires et administrateurs de l&apos;organisation peuvent brancher un outil.
+          </Card>
+        )}
+      </section>
     </div>
   );
 }

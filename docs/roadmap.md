@@ -97,7 +97,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 94 | Sécurité | Périmètre du chatbot public (`PUBLIC_SCOPE_RULE`) | Faible | ✅ Fait (2026-12-02) : régressions du 2e red teaming corrigées (14/14) |
 | 95 | Observabilité | Langfuse Cloud région UE : traces de chaque appel au modèle (durée, tokens, coût, cache, extraits), sans contenu en prod | Moyen | ⏸️ Reporté par l'utilisateur (2026-12-02) : utile avec du trafic réel, voir l'item 95 |
 | 96 | Qualité | `rag-eval` et `injection-eval` en CI quotidienne (GitHub Actions), alerte sous un seuil | Moyen | ⏸️ Reporté par l'utilisateur (2026-12-02) : outil encore en développement, seul utilisateur |
-| 97 | Intégration | Serveur MCP en lecture seule pour les corpus (clé d'API par organisation) | Moyen-élevé | 🚀 Fait (2026-12-04), migration `0046` à appliquer, test avec un vrai client à faire |
+| 97 | Intégration | Serveur MCP en lecture seule pour les corpus (clé d'API par organisation) | Moyen-élevé | 🚀 Fait (2026-12-04), migration `0046` appliquée (2026-12-07), section déplacée dans Connecteurs (2026-12-07), test avec un vrai client à faire |
 | 98 | Apprentissage | Agent de lecture réécrit avec LangGraph.js, comparé à l'actuel | Moyen | ⏸️ Reporté (2026-12-02) : surtout pour apprendre, gain produit incertain |
 
 ---
@@ -5112,8 +5112,23 @@ dépendances et la migration.
   `docs/rgpd-conformite.md` (l'outil du client n'est pas un sous-traitant),
   `docs/deployment.md` (migration 46).
 
+**Déplacé le 2026-12-07, à la demande de l'utilisateur** (« je vois pas ce
+que ça fait dans organisation ») : la section passe des Paramètres à la page
+**Connecteurs** (`#assistants-ia`, « Vos corpus dans vos assistants IA »),
+qui parle déjà de brancher ses outils. Pas dans les réglages d'un corpus :
+une clé peut en ouvrir plusieurs, ou tous, y compris les futurs ; un lien
+« Brancher un assistant IA » y mène depuis l'onglet Réglages de chaque
+corpus. Choix des corpus dans un menu déroulant à cases (au lieu de boutons
+radio et d'une grille de cases), bouton « Générer la clé » placé après ce
+choix, textes revus sans jargon (« clé d'API » → « outil branché »), onglets
+Claude Code, Cursor et Claude Desktop après la création. Configuration
+Claude Desktop : en-tête via la variable `AUTH_HEADER` de `mcp-remote` (une
+espace dans un argument peut être mal transmise sous Windows), non testée en
+réel. Aucun changement d'API ni de base.
+
 **Reste** :
-- Appliquer `0046_api_keys.sql` sur Supabase (utilisateur).
+- ~~Appliquer `0046_api_keys.sql` sur Supabase (utilisateur).~~ Fait le
+  2026-12-07 (table, RLS et 3 règles vérifiées).
 - Test réel : créer une clé, brancher Claude Code ou Cursor, appeler les
   quatre outils, vérifier la révocation et les crédits.
 - Plus tard : OAuth (ChatGPT, claude.ai web), `mcp-handler` à reconsidérer à

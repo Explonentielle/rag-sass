@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import CorpusNameForm from '@/components/CorpusNameForm';
 import DeleteChatbotSection from '@/components/DeleteChatbotSection';
 import { Card } from '@/components/ui/Card';
@@ -53,6 +54,17 @@ export default function SettingsTab({ chatbot }: TabProps) {
         }
       >
         {kind !== 'analyse' && <VisibilitySwitch chatbotId={chatbot.id} initialValue={visibilityOf(chatbot.use_case)} />}
+      </TabSection>
+
+      <TabSection
+        title="Dans vos assistants IA"
+        description="Claude, Cursor ou n8n peuvent chercher dans ce corpus et lire ses documents, en lecture seule, avec une clé créée dans Connecteurs."
+      >
+        <p className="text-sm">
+          <Link href="/dashboard/connecteurs#assistants-ia" className="font-medium text-brand-700 hover:text-brand-800">
+            Brancher un assistant IA →
+          </Link>
+        </p>
       </TabSection>
 
       <TabSection title="Zone de danger">

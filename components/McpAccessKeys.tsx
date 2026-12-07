@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Badge, Card, Input, Label } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { Icon, ICONS } from '@/components/icons';
+import { useOnClickOutside } from '@/lib/useOnClickOutside';
 
-// Paramètres > Accès MCP (docs/roadmap.md item 97, guide docs/mcp.md) : clés
-// d'API qui ouvrent les corpus, en lecture seule, aux outils IA du client.
+// Connecteurs > Vos corpus dans vos assistants IA (docs/roadmap.md item 97,
+// guide docs/mcp.md) : une clé par outil, qui ouvre des corpus en lecture seule.
 
 interface ApiKey {
   id: string;
@@ -22,8 +24,111 @@ interface Corpus {
   name: string;
 }
 
+type Client = 'claude-code' | 'cursor' | 'claude-desktop';
+
+const CLIENT_LABELS: Record<Client, string> = {
+  'claude-code': 'Claude Code',
+  cursor: 'Cursor',
+  'claude-desktop': 'Claude Desktop',
+};
+
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+
+// Claude Desktop passe par le relais mcp-remote ; l'en-tête via une variable évite les espaces dans les arguments, mal transmis sous Windows.
+function setupSnippet(client: Client, endpoint: string, secret: string): { hint: string; code: string } {
+  if (client === 'claude-code') {
+    return {
+      hint: 'Dans un terminal :',
+      code: `claude mcp add --transport http corpus-ai ${endpoint} --header "Authorization: Bearer ${secret}"`,
+    };
+  }
+  if (client === 'cursor') {
+    return {
+      hint: 'Dans .cursor/mcp.json (un projet) ou ~/.cursor/mcp.json (tous les projets) :',
+      code: JSON.stringify({ mcpServers: { 'corpus-ai': { url: endpoint, headers: { Authorization: `Bearer ${secret}` } } } }, null, 2),
+    };
+  }
+  return {
+    hint: 'Dans claude_desktop_config.json (Réglages > Développeur > Modifier la configuration), puis redémarrer Claude Desktop :',
+    code: JSON.stringify(
+      {
+        mcpServers: {
+          'corpus-ai': {
+            command: 'npx',
+            args: ['mcp-remote', endpoint, '--header', 'Authorization:${AUTH_HEADER}'],
+            env: { AUTH_HEADER: `Bearer ${secret}` },
+          },
+        },
+      },
+      null,
+      2
+    ),
+  };
+}
+
+/** Menu déroulant à cases : tous les corpus (y compris les futurs), ou une sélection. */
+function CorpusPicker({
+  corpora,
+  allCorpora,
+  selected,
+  onChange,
+}: {
+  corpora: Corpus[];
+  allCorpora: boolean;
+  selected: string[];
+  onChange: (allCorpora: boolean, selected: string[]) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useOnClickOutside(ref, close);
+
+  const summary = allCorpora
+    ? 'Tous les corpus, y compris les futurs'
+    : selected.length === 0
+      ? 'Choisir des corpus'
+      : corpora.filter((c) => selected.includes(c.id)).map((c) => c.name).join(', ');
+
+  function toggle(id: string) {
+    const next = selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id];
+    onChange(false, next);
+  }
+
+  return (
+    <div ref={ref} className="relative" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+      <button
+        type="button"
+        id="mcp-key-corpora"
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+      >
+        <span className={`truncate ${!allCorpora && selected.length === 0 ? 'text-slate-400' : ''}`}>{summary}</span>
+        <Icon className="h-4 w-4 flex-shrink-0 text-slate-400">{ICONS.chevronDown}</Icon>
+      </button>
+
+      {open && (
+        <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-card">
+          <label className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm text-slate-900 hover:bg-slate-50">
+            <input type="checkbox" checked={allCorpora} onChange={() => onChange(!allCorpora, [])} />
+            <span>
+              Tous les corpus <span className="text-slate-400">(y compris les futurs)</span>
+            </span>
+          </label>
+          <div className="my-1 border-t border-slate-100" />
+          {corpora.map((c) => (
+            <label key={c.id} className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
+              <input type="checkbox" checked={!allCorpora && selected.includes(c.id)} onChange={() => toggle(c.id)} />
+              <span className="truncate">{c.name}</span>
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function McpAccessKeys({ organizationId, corpora }: { organizationId: string; corpora: Corpus[] }) {
   const [keys, setKeys] = useState<ApiKey[] | null>(null);
@@ -33,12 +138,14 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
   const [creating, setCreating] = useState(false);
   const [busyKeyId, setBusyKeyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [secret, setSecret] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [created, setCreated] = useState<{ name: string; secret: string } | null>(null);
+  const [client, setClient] = useState<Client>('claude-code');
+  const [copied, setCopied] = useState<'key' | 'snippet' | null>(null);
   const [origin, setOrigin] = useState('');
 
   const corpusName = new Map(corpora.map((c) => [c.id, c.name]));
   const endpoint = `${origin}/api/mcp`;
+  const missingCorpora = !allCorpora && selected.length === 0;
 
   async function loadKeys() {
     const res = await fetch(`/api/organizations/${organizationId}/api-keys`);
@@ -54,10 +161,11 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
+    if (missingCorpora) return;
     setCreating(true);
     setError(null);
-    setSecret(null);
-    setCopied(false);
+    setCreated(null);
+    setCopied(null);
 
     const res = await fetch(`/api/organizations/${organizationId}/api-keys`, {
       method: 'POST',
@@ -67,10 +175,10 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
     setCreating(false);
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
-      setError(body.error || 'Erreur lors de la création de la clé.');
+      setError(body.error || 'La clé n’a pas pu être générée.');
       return;
     }
-    setSecret(body.secret);
+    setCreated({ name: body.key?.name ?? name, secret: body.secret });
     setName('');
     setSelected([]);
     setAllCorpora(true);
@@ -78,61 +186,82 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
   }
 
   async function handleRevoke(key: ApiKey) {
-    if (!confirm(`Révoquer la clé « ${key.name} » ? Les outils qui l’utilisent perdront l’accès immédiatement.`)) return;
+    if (!confirm(`Révoquer l’accès de « ${key.name} » ? L’outil qui utilise cette clé ne pourra plus lire vos corpus.`)) return;
     setBusyKeyId(key.id);
     setError(null);
     const res = await fetch(`/api/organizations/${organizationId}/api-keys/${key.id}`, { method: 'DELETE' });
     setBusyKeyId(null);
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      setError(body.error || 'Erreur lors de la révocation.');
+      setError(body.error || 'La révocation a échoué.');
       return;
     }
     loadKeys();
   }
 
-  async function copySecret() {
-    if (!secret) return;
+  async function copy(value: string, what: 'key' | 'snippet') {
     try {
-      await navigator.clipboard.writeText(secret);
-      setCopied(true);
+      await navigator.clipboard.writeText(value);
+      setCopied(what);
     } catch {
-      setCopied(false);
+      setCopied(null);
     }
   }
 
+  const snippet = created ? setupSnippet(client, endpoint, created.secret) : null;
+
   return (
     <Card className="divide-y divide-slate-100">
-      {secret && (
+      {created && snippet && (
         <div className="space-y-3 bg-emerald-50 px-6 py-4 text-sm">
           <p className="font-medium text-emerald-800">
-            Clé créée. Copiez-la maintenant : elle ne sera plus jamais affichée.
+            Clé de « {created.name} » générée. Copiez-la maintenant : elle ne sera plus jamais affichée.
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <code className="min-w-0 flex-1 break-all rounded-lg bg-white px-3 py-2 font-mono text-xs text-slate-900">{secret}</code>
-            <Button type="button" size="sm" variant="secondary" onClick={copySecret}>
-              {copied ? 'Copiée' : 'Copier'}
+            <code className="min-w-0 flex-1 break-all rounded-lg bg-white px-3 py-2 font-mono text-xs text-slate-900">{created.secret}</code>
+            <Button type="button" size="sm" variant="secondary" onClick={() => copy(created.secret, 'key')}>
+              {copied === 'key' ? 'Copiée' : 'Copier la clé'}
             </Button>
           </div>
+
           <div className="space-y-2 text-xs text-slate-600">
-            <p>
-              Adresse du serveur : <code className="font-mono text-slate-900">{endpoint}</code>, avec l’en-tête{' '}
-              <code className="font-mono text-slate-900">Authorization: Bearer &lt;clé&gt;</code>.
-            </p>
-            <p>Claude Code :</p>
-            <pre className="overflow-x-auto rounded-lg bg-white px-3 py-2 font-mono text-slate-900">
-              {`claude mcp add --transport http corpus-ai ${endpoint} --header "Authorization: Bearer ${secret}"`}
-            </pre>
-            <p>Cursor (fichier mcp.json) :</p>
-            <pre className="overflow-x-auto rounded-lg bg-white px-3 py-2 font-mono text-slate-900">
-              {JSON.stringify({ mcpServers: { 'corpus-ai': { url: endpoint, headers: { Authorization: `Bearer ${secret}` } } } }, null, 2)}
-            </pre>
+            <p className="font-medium text-slate-700">Brancher l’outil :</p>
+            <div role="tablist" className="flex flex-wrap gap-1">
+              {(Object.keys(CLIENT_LABELS) as Client[]).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="tab"
+                  aria-selected={client === c}
+                  onClick={() => {
+                    setClient(c);
+                    setCopied(null);
+                  }}
+                  className={`rounded-full px-3 py-1 font-medium ${
+                    client === c ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:bg-white/60'
+                  }`}
+                >
+                  {CLIENT_LABELS[c]}
+                </button>
+              ))}
+            </div>
+            <p>{snippet.hint}</p>
+            <pre className="overflow-x-auto rounded-lg bg-white px-3 py-2 font-mono text-slate-900">{snippet.code}</pre>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p>
+                Autre outil (n8n…) : adresse <code className="font-mono text-slate-900">{endpoint}</code>, en-tête{' '}
+                <code className="font-mono text-slate-900">Authorization: Bearer &lt;clé&gt;</code>.
+              </p>
+              <Button type="button" size="sm" variant="secondary" onClick={() => copy(snippet.code, 'snippet')}>
+                {copied === 'snippet' ? 'Copié' : 'Copier'}
+              </Button>
+            </div>
           </div>
         </div>
       )}
 
       {keys === null && <div className="px-6 py-4 text-sm text-slate-400">Chargement...</div>}
-      {keys?.length === 0 && <div className="px-6 py-4 text-sm text-slate-500">Aucune clé pour l’instant.</div>}
+      {keys?.length === 0 && <div className="px-6 py-4 text-sm text-slate-500">Aucun outil branché pour l’instant.</div>}
       {keys?.map((k) => (
         <div key={k.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-sm">
           <div className="min-w-0 space-y-0.5">
@@ -157,62 +286,46 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
               onClick={() => handleRevoke(k)}
               className="text-xs font-medium text-red-600 hover:text-red-700 disabled:opacity-50"
             >
-              Révoquer
+              Révoquer l’accès
             </button>
           )}
         </div>
       ))}
 
-      <form onSubmit={handleCreate} className="space-y-3 px-6 py-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-          <div className="flex-1 space-y-1">
-            <Label htmlFor="mcp-key-name">Nouvelle clé</Label>
+      <form onSubmit={handleCreate} className="space-y-4 px-6 py-4">
+        <p className="text-sm font-medium text-slate-900">Brancher un outil</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1">
+            <Label htmlFor="mcp-key-name">Nom de l’outil</Label>
             <Input
               id="mcp-key-name"
               required
               maxLength={80}
-              placeholder="Nom de l’outil, par exemple « Claude Desktop »"
+              placeholder="Par exemple : Claude Desktop de Marie"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
           </div>
-          <Button
-            type="submit"
-            size="sm"
-            disabled={creating || (!allCorpora && selected.length === 0)}
-            className="flex-shrink-0 whitespace-nowrap"
-          >
-            {creating ? 'Création...' : '+ Créer la clé'}
+          <div className="space-y-1">
+            <Label htmlFor="mcp-key-corpora">Corpus accessibles</Label>
+            <CorpusPicker
+              corpora={corpora}
+              allCorpora={allCorpora}
+              selected={selected}
+              onChange={(all, ids) => {
+                setAllCorpora(all);
+                setSelected(ids);
+              }}
+            />
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          {missingCorpora && <p className="text-xs text-slate-500">Choisissez au moins un corpus.</p>}
+          {error && <p className="text-sm text-red-600">{error}</p>}
+          <Button type="submit" size="sm" disabled={creating || missingCorpora} className="whitespace-nowrap">
+            {creating ? 'Génération...' : 'Générer la clé'}
           </Button>
         </div>
-        <fieldset className="space-y-2 text-sm text-slate-700">
-          <legend className="sr-only">Corpus ouverts à la clé</legend>
-          <label className="flex items-center gap-2">
-            <input type="radio" checked={allCorpora} onChange={() => setAllCorpora(true)} />
-            Tous les corpus, y compris ceux créés plus tard
-          </label>
-          <label className="flex items-center gap-2">
-            <input type="radio" checked={!allCorpora} onChange={() => setAllCorpora(false)} disabled={corpora.length === 0} />
-            Seulement certains corpus
-          </label>
-          {!allCorpora && (
-            <div className="ml-6 grid gap-1 sm:grid-cols-2">
-              {corpora.map((c) => (
-                <label key={c.id} className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(c.id)}
-                    onChange={(e) =>
-                      setSelected((prev) => (e.target.checked ? [...prev, c.id] : prev.filter((id) => id !== c.id)))
-                    }
-                  />
-                  <span className="truncate">{c.name}</span>
-                </label>
-              ))}
-            </div>
-          )}
-        </fieldset>
-        {error && <p className="text-sm text-red-600">{error}</p>}
       </form>
     </Card>
   );
