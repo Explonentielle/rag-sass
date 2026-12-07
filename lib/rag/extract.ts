@@ -366,6 +366,11 @@ async function fetchPublicHtml(rawUrl: string): Promise<{ html: string; url: URL
  * chunk/embed/index pipeline as an uploaded file's extracted text.
  */
 export async function extractFromUrl(rawUrl: string): Promise<string> {
+  return (await extractPageFromUrl(rawUrl)).text;
+}
+
+/** Comme extractFromUrl, avec en plus le HTML lu, gardé comme original de la page (item 100). */
+export async function extractPageFromUrl(rawUrl: string): Promise<{ text: string; html: string }> {
   const { html, url } = await fetchPublicHtml(rawUrl);
 
   const dom = new JSDOM(html, { url: url.toString() });
@@ -375,7 +380,7 @@ export async function extractFromUrl(rawUrl: string): Promise<string> {
     throw new UnsupportedDocumentError("Aucun contenu principal exploitable n'a été trouvé sur cette page.");
   }
 
-  return article.textContent.trim();
+  return { text: article.textContent.trim(), html };
 }
 
 // ---------------------------------------------------------------------------

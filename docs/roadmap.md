@@ -100,7 +100,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 97 | Intégration | Serveur MCP en lecture seule pour les corpus (clé d'API par organisation) | Moyen-élevé | 🚀 Fait (2026-12-04), migration `0046` appliquée (2026-12-07), section déplacée dans Connecteurs (2026-12-07), test avec un vrai client à faire |
 | 98 | Apprentissage | Agent de lecture réécrit avec LangGraph.js, comparé à l'actuel | Moyen | ⏸️ Reporté (2026-12-02) : surtout pour apprendre, gain produit incertain |
 | 99 | Intégration | MCP en écriture : ajout de documents (texte, page web) dans les corpus Assistant, avec une clé « lecture et ajout » | Moyen | 🚧 Codé (2026-12-07), migration `0047` à appliquer avant le déploiement, test réel à faire |
-| 100 | Documents | Garder l'original de chaque source (pas seulement le texte indexé), le rouvrir depuis le corpus et depuis une citation, espace de stockage par palier | Moyen | 📝 Backlog (2026-12-07), rien de codé |
+| 100 | Documents | Garder l'original de chaque source (pas seulement le texte indexé), le rouvrir depuis le corpus et depuis une citation, espace de stockage par palier | Moyen | 🚧 Partiel (2026-12-07) : originaux pour toutes les sources et bouton dans Documents et Connaissances codés ; citations, MCP et espace par palier restent à faire |
 
 ---
 
@@ -5224,6 +5224,32 @@ la source qui correspond à chaque index.
   originaux de l'organisation (tous corpus), ou seulement par corpus ;
   rétention (`lib/retentionPurge.ts`) et RGPD (originaux = données
   personnelles possibles, déjà le cas des fichiers envoyés).
+
+**Fait le 2026-12-07 (première partie, demandée par l'utilisateur)** :
+- `lib/rag/originals.ts` : `storeOriginal` écrit l'original dans le bucket
+  `documents` (`{organisation}/{corpus}/…`) et le rattache au document
+  (`storage_path`). Chemin toujours neuf, puis suppression de l'ancien : le
+  bucket n'a pas de règle de mise à jour (migration 0002). Sans effet
+  bloquant : en cas d'échec, le document reste indexé, sans original.
+- Page web : le HTML lu est gardé à l'import (`processUrlDocument`, via
+  `extractPageFromUrl`) et remplacé à chaque actualisation qui change le
+  contenu (`refreshUrlDocument`). Une page importée avant reçoit son premier
+  instantané à sa prochaine actualisation, même inchangée.
+- Texte ajouté par MCP (`add_document`, item 99) : le Markdown reçu est
+  gardé en `.md` avant l'indexation.
+- `app/api/documents/[id]/original` : lien signé d'une minute vers
+  l'original (PDF et images ouverts dans le navigateur, le reste
+  téléchargé, dont le HTML, jamais affiché depuis le domaine de Storage) ;
+  document généré : sa page de la bibliothèque ; page sans instantané : la
+  page en ligne.
+- Bouton `components/OpenOriginalButton.tsx` (« Original », « Page
+  enregistrée », « Page en ligne », « Document généré ») dans Bibliothèque >
+  Documents importés et dans l'onglet Connaissances de chaque corpus.
+- Tests : `lib/rag/originals.test.ts` (6), `add_document` garde son
+  original ; 486 au vert.
+
+**Reste** : lien depuis une citation du chat, lecture de l'original par MCP,
+taille des originaux et espace par palier, décisions ci-dessus.
 
 ### 98. LangGraph.js : ⏸️ Reporté (2026-12-02), pour apprendre
 

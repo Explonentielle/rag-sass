@@ -55,10 +55,10 @@ export async function POST(request: Request) {
     if (!cap.ok) return NextResponse.json({ error: cap.error }, { status: 403 });
 
     // The URL itself is stored as the filename (shown in the documents
-    // table and cited as the source in chat answers) — more useful here
+    // table and cited as the source in chat answers): more useful here
     // than a scraped page title, and known upfront unlike the title
-    // (which only exists after extraction). No storage_path: nothing was
-    // uploaded, see migration 0013.
+    // (which only exists after extraction). storage_path is set after
+    // indexing, to the HTML snapshot of the page (item 100).
     const { data: document, error: insertError } = await supabase
       .from('documents')
       .insert({

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, DocumentFormat } from '@/types/database';
-import { extractText, extractFromUrl, UnsupportedDocumentError, type SupportedFileType } from '@/lib/rag/extract';
+import { extractText, extractPageFromUrl, UnsupportedDocumentError, type SupportedFileType } from '@/lib/rag/extract';
+import { pageSnapshotName, storeOriginal } from '@/lib/rag/originals';
 import { chunkText } from '@/lib/rag/chunking';
 import { embedTexts, structureChunksWithAI, extractDocumentFields, extractTasksFromText } from '@/lib/ai/openai';
 import {
@@ -335,7 +336,7 @@ export interface ProcessUrlDocumentParams {
 /**
  * Runs the full ingestion pipeline for one URL (docs/roadmap.md item 18,
  * point 5): fetches it, extracts its main content (lib/rag/extract.ts's
- * extractFromUrl, Readability-based), then shares the exact same
+ * extractPageFromUrl, Readability-based; the HTML read is kept as the page original, item 100), then shares the exact same
  * chunk/embed/index tail as processDocument. The URL itself is stored as
  * the document's filename (see app/api/documents/upload-url/route.ts) —
  * also what ends up as the cited source in chat answers, which is more
@@ -347,11 +348,12 @@ export async function processUrlDocument(
 ): Promise<{ status: 'indexed' | 'error'; errorMessage?: string; chunkCount?: number }> {
   const { documentId, chatbotId, organizationId, url, useAiIndexing } = params;
 
-  const captured: { hash: string | null } = { hash: null };
+  const captured: { hash: string | null; html: string | null } = { hash: null, html: null };
   const result = await runIngestion(supabase, { documentId, chatbotId, organizationId, filename: url }, async () => {
-    const text = await extractFromUrl(url);
-    captured.hash = hashText(text);
-    return resolveChunks(text, useAiIndexing);
+    const page = await extractPageFromUrl(url);
+    captured.hash = hashText(page.text);
+    captured.html = page.html;
+    return resolveChunks(page.text, useAiIndexing);
   });
 
   // Remembered so the automatic refresh (docs/roadmap.md item 61) can tell
@@ -361,6 +363,17 @@ export async function processUrlDocument(
       .from('documents')
       .update({ content_hash: captured.hash, last_checked_at: new Date().toISOString() })
       .eq('id', documentId);
+  }
+  // La page telle qu'elle a été lue, à rouvrir depuis le dashboard (item 100).
+  if (result.status === 'indexed' && captured.html) {
+    await storeOriginal(supabase, {
+      organizationId,
+      chatbotId,
+      documentId,
+      filename: pageSnapshotName(url),
+      body: captured.html,
+      contentType: 'text/html; charset=utf-8',
+    });
   }
   return result;
 }

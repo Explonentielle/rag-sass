@@ -10,6 +10,7 @@ import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 import { getDocumentChunks, hybridSearch } from '@/lib/rag/elasticsearch';
 import { checkDocumentCap } from '@/lib/rag/documentCaps';
 import { processUrlDocument, reindexDocumentFromText } from '@/lib/rag/ingest';
+import { storeOriginal } from '@/lib/rag/originals';
 import { markdownToPlainText } from '@/lib/documents/markdownBlocks';
 import { checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { checkRateLimit } from '@/lib/chat/rateLimit';
@@ -361,13 +362,24 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         return failure('Le document n’a pas pu être enregistré.');
       }
 
+      // Le Markdown reçu est l'original du document, à rouvrir depuis le dashboard (item 100).
+      const markdown = `# ${title.trim()}\n\n${content}`;
+      await storeOriginal(admin, {
+        organizationId: key.organizationId,
+        chatbotId: corpus.id,
+        documentId: doc.id,
+        filename,
+        body: markdown,
+        contentType: 'text/markdown; charset=utf-8',
+      });
+
       indexInBackground(doc.id, () =>
         reindexDocumentFromText(admin, {
           documentId: doc.id,
           chatbotId: corpus.id,
           organizationId: key.organizationId,
           filename,
-          text: markdownToPlainText(`# ${title.trim()}\n\n${content}`),
+          text: markdownToPlainText(markdown),
           useAiIndexing: corpus.useAiIndexing ?? false,
         })
       );

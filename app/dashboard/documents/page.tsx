@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import DeleteDocumentButton from '@/components/DeleteDocumentButton';
+import OpenOriginalButton from '@/components/OpenOriginalButton';
 import { Card } from '@/components/ui/Card';
 import { logQueryError } from '@/lib/supabaseResult';
 import type { DocumentStatus } from '@/types/database';
@@ -16,7 +17,7 @@ export default async function DocumentsPage() {
   const { data: documentsData, error: documentsError } = await supabase
     .from('documents')
     .select(
-      'id, filename, status, error_message, chunk_count, uploaded_at, chatbot_id, chatbots!inner(id, name, organization_id, use_case)'
+      'id, filename, status, error_message, chunk_count, uploaded_at, chatbot_id, file_type, storage_path, source_url, source_provider, chatbots!inner(id, name, organization_id, use_case)'
     )
     .eq('chatbots.organization_id', org.id)
     .order('uploaded_at', { ascending: false });
@@ -62,6 +63,7 @@ export default async function DocumentsPage() {
                 )}
               </div>
               <div className="flex flex-shrink-0 items-center gap-3">
+                <OpenOriginalButton documentId={doc.id} doc={doc} />
                 <DocumentStatusBadge status={doc.status as DocumentStatus} />
                 <DeleteDocumentButton documentId={doc.id} />
               </div>

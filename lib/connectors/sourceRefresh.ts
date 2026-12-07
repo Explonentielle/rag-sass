@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, DocumentStatus } from '@/types/database';
-import { extractFromUrl } from '@/lib/rag/extract';
+import { extractPageFromUrl } from '@/lib/rag/extract';
 import { reindexDocumentFromText } from '@/lib/rag/ingest';
+import { pageSnapshotName, storeOriginal } from '@/lib/rag/originals';
 import { hashText } from '@/lib/connectors/sourceRefreshRules';
 import { logInfo, logWarn } from '@/lib/logger';
 
@@ -14,6 +15,8 @@ export interface RefreshableDocument {
   source_url: string | null;
   content_hash: string | null;
   status: DocumentStatus;
+  /** Instantané actuel de la page (item 100), remplacé quand son contenu change. */
+  storage_path?: string | null;
 }
 
 export interface RefreshChatbot {
@@ -39,8 +42,9 @@ export async function refreshUrlDocument(
   // Fetch first: a page that is down or blocked must leave the existing
   // chunks untouched (the old content is still better than none).
   let text: string;
+  let html: string;
   try {
-    text = await extractFromUrl(url);
+    ({ text, html } = await extractPageFromUrl(url));
   } catch (err) {
     const error = err instanceof Error ? err.message : 'Lecture de la page impossible.';
     logWarn('source_refresh.fetch_failed', { ...logCtx, error });
@@ -48,8 +52,21 @@ export async function refreshUrlDocument(
     return { outcome: 'failed', error };
   }
 
+  const snapshot = () =>
+    storeOriginal(supabase, {
+      organizationId: chatbot.organization_id,
+      chatbotId: chatbot.id,
+      documentId: doc.id,
+      filename: pageSnapshotName(url),
+      body: html,
+      contentType: 'text/html; charset=utf-8',
+      previousPath: doc.storage_path,
+    });
+
   const hash = hashText(text);
   if (doc.status === 'indexed' && doc.content_hash === hash) {
+    // Page importée avant l'item 100 : son premier instantané est pris ici.
+    if (!doc.storage_path) await snapshot();
     await markChecked();
     logInfo('source_refresh.unchanged', logCtx);
     return { outcome: 'unchanged' };
@@ -73,6 +90,7 @@ export async function refreshUrlDocument(
     .from('documents')
     .update({ content_hash: hash, last_checked_at: new Date().toISOString() })
     .eq('id', doc.id);
+  await snapshot();
   logInfo('source_refresh.updated', { ...logCtx, chunkCount: result.chunkCount });
   return { outcome: 'updated' };
 }

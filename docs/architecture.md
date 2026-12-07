@@ -90,6 +90,14 @@ sequenceDiagram
     API-->>U: statut à jour
 ```
 
+Originaux (item 100) : chaque document garde dans Storage ce qui a été
+réellement lu, rattaché par `documents.storage_path` : le fichier envoyé (ci-
+dessus) ou importé d'un connecteur, le HTML d'une page web au moment de sa
+lecture (remplacé quand une actualisation change son contenu), le Markdown
+d'un texte ajouté par MCP (`lib/rag/originals.ts`). Le dashboard le rouvre
+par `GET /api/documents/[id]/original`, qui redirige vers un lien signé
+d'une minute (lecture filtrée par la RLS du document et du bucket).
+
 ## Flux : question dans le chat (RAG)
 
 ```mermaid

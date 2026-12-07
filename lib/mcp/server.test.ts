@@ -29,6 +29,9 @@ vi.mock('@/lib/rag/documentCaps', () => ({
 vi.mock('@vercel/functions', () => ({
   waitUntil: vi.fn((p: Promise<unknown>) => p),
 }));
+vi.mock('@/lib/rag/originals', () => ({
+  storeOriginal: vi.fn(async () => 'org1/c1/original.md'),
+}));
 
 const {
   buildMcpServer,
@@ -45,6 +48,7 @@ const { checkQuota, recordUsageEvent } = await import('@/lib/billing/usage');
 const { reindexDocumentFromText, processUrlDocument } = await import('@/lib/rag/ingest');
 const { checkDocumentCap } = await import('@/lib/rag/documentCaps');
 const { waitUntil } = await import('@vercel/functions');
+const { storeOriginal } = await import('@/lib/rag/originals');
 
 describe('visibleCorpora / pickCorpus', () => {
   const corpora = [
@@ -300,6 +304,10 @@ describe('write tools (item 99)', () => {
         row: expect.objectContaining({ chatbot_id: 'c1', filename: 'Compte rendu.md', file_type: 'md', source_provider: 'mcp', api_key_id: 'k1' }),
       },
     ]);
+    expect(storeOriginal).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ organizationId: 'org1', chatbotId: 'c1', documentId: 'new-doc', body: '# Compte rendu\n\n## Décisions\n- **Budget** validé' })
+    );
     expect(waitUntil).toHaveBeenCalledTimes(1);
     expect(reindexDocumentFromText).toHaveBeenCalledWith(
       expect.anything(),

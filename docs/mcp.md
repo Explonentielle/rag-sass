@@ -94,7 +94,7 @@ Avec une clé **lecture et ajout** seulement :
 
 | Outil | Rôle | Crédits |
 |---|---|---|
-| `add_document` | Ajoute un texte (titre et contenu en Markdown, 200 000 caractères au plus) à un corpus Assistant, puis l'indexe | Comme un document envoyé depuis l'application |
+| `add_document` | Ajoute un texte (titre et contenu en Markdown, 200 000 caractères au plus) à un corpus Assistant, puis l'indexe ; le Markdown est gardé comme original, à rouvrir depuis le dashboard | Comme un document envoyé depuis l'application |
 | `add_url` | Importe une page web publique (http ou https) dans un corpus Assistant, puis l'indexe | Idem |
 | `get_document_status` | Où en est l'indexation d'un document : en attente, en cours, indexé, en erreur | Non |
 

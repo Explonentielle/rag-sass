@@ -24,6 +24,7 @@ interface CandidateRow {
   content_hash: string | null;
   status: DocumentStatus;
   last_checked_at: string | null;
+  storage_path: string | null;
   chatbots: {
     id: string;
     organization_id: string;
@@ -56,7 +57,7 @@ export async function GET(request: Request) {
     const { data, error } = await admin
       .from('documents')
       .select(
-        'id, chatbot_id, source_url, content_hash, status, last_checked_at, chatbots!inner(id, organization_id, use_ai_indexing, source_refresh)'
+        'id, chatbot_id, source_url, content_hash, status, last_checked_at, storage_path, chatbots!inner(id, organization_id, use_ai_indexing, source_refresh)'
       )
       .eq('file_type', 'url')
       .in('status', ['indexed', 'error'])

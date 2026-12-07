@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import DeleteDocumentButton from '@/components/DeleteDocumentButton';
 import ViewChunksButton from '@/components/ViewChunksButton';
+import OpenOriginalButton from '@/components/OpenOriginalButton';
 import RefreshDocumentButton from '@/components/RefreshDocumentButton';
 import { logQueryError } from '@/lib/supabaseResult';
 import { AI_INDEXING_ALLOWED_PLANS, AUDIO_TRANSCRIPTION_ALLOWED_PLANS, CONNECTORS_ALLOWED_PLANS } from '@/lib/billing/plans';
@@ -43,7 +44,7 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
   const [{ data, error }, connections] = await Promise.all([
     supabase
       .from('documents')
-      .select('id, filename, file_type, status, error_message, chunk_count, last_checked_at, uploaded_at, source_provider')
+      .select('id, filename, file_type, status, error_message, chunk_count, last_checked_at, uploaded_at, source_provider, storage_path, source_url')
       .eq('chatbot_id', chatbot.id)
       .order('uploaded_at', { ascending: false }),
     connectorsAllowed ? listConnections(supabase, chatbot.organization_id) : Promise.resolve([]),
@@ -121,6 +122,7 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
                   <RefreshDocumentButton documentId={doc.id} />
                 )}
                 <DocumentStatusBadge status={doc.status} />
+                <OpenOriginalButton documentId={doc.id} doc={doc} />
                 {doc.status === 'indexed' && <ViewChunksButton documentId={doc.id} />}
                 <DeleteDocumentButton documentId={doc.id} />
               </div>

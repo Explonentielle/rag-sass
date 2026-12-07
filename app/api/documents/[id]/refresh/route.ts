@@ -20,7 +20,7 @@ export async function POST(_request: Request, { params: paramsPromise }: { param
   // RLS scopes both reads to the caller's organization.
   const { data: document } = await supabase
     .from('documents')
-    .select('id, chatbot_id, file_type, source_url, content_hash, status')
+    .select('id, chatbot_id, file_type, source_url, content_hash, status, storage_path')
     .eq('id', params.id)
     .single();
   if (!document) {

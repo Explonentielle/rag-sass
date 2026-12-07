@@ -16,6 +16,8 @@ vi.mock('@/lib/rag/extract', async () => {
     UnsupportedDocumentError: actual.UnsupportedDocumentError,
     extractText: (...args: unknown[]) => extractTextMock(...args),
     extractFromUrl: (...args: unknown[]) => extractFromUrlMock(...args),
+    // Même texte que extractFromUrlMock, avec un HTML factice pour l'instantané de la page (item 100).
+    extractPageFromUrl: async (...args: unknown[]) => ({ text: await extractFromUrlMock(...args), html: '<html></html>' }),
   };
 });
 

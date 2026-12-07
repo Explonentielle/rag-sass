@@ -63,8 +63,7 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
     });
   }
 
-  // URL-sourced documents (docs/roadmap.md item 18, point 5) have no
-  // storage_path — nothing was ever uploaded to Storage for them.
+  // Une page web importée avant l'item 100 n'a pas d'instantané : rien à supprimer dans Storage.
   if (document.storage_path) {
     const { error: storageError } = await supabase.storage
       .from('documents')
