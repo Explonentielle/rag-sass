@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { checkDocumentCap } from '@/lib/rag/documentCaps';
+import { checkStorageCap } from '@/lib/billing/storage';
 import { reportDbError } from '@/lib/reportError';
 import { File } from 'node:buffer';
 import { v4 as uuidv4 } from 'uuid';
@@ -122,6 +123,10 @@ export async function POST(request: Request) {
 
     const storagePath = `${chatbot.organization_id}/${chatbot.id}/${uuidv4()}-${sanitizeFilenameForPath(file.name)}`;
     const buffer = Buffer.from(await file.arrayBuffer());
+
+    // Espace de stockage des originaux du palier (docs/roadmap.md item 100).
+    const space = await checkStorageCap(supabase, chatbot.organization_id, buffer.length);
+    if (!space.ok) return NextResponse.json({ error: space.error }, { status: 403 });
 
     const { error: uploadError } = await supabase.storage
       .from('documents')

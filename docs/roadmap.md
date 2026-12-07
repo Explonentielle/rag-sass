@@ -100,7 +100,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 97 | Intégration | Serveur MCP en lecture seule pour les corpus (clé d'API par organisation) | Moyen-élevé | 🚀 Fait (2026-12-04), migration `0046` appliquée (2026-12-07), section déplacée dans Connecteurs (2026-12-07), test avec un vrai client à faire |
 | 98 | Apprentissage | Agent de lecture réécrit avec LangGraph.js, comparé à l'actuel | Moyen | ⏸️ Reporté (2026-12-02) : surtout pour apprendre, gain produit incertain |
 | 99 | Intégration | MCP en écriture : ajout de documents (texte, page web) dans les corpus Assistant, avec une clé « lecture et ajout » | Moyen | 🚧 Codé (2026-12-07), migration `0047` à appliquer avant le déploiement, test réel à faire |
-| 100 | Documents | Garder l'original de chaque source (pas seulement le texte indexé), le rouvrir depuis le corpus et depuis une citation, espace de stockage par palier | Moyen | 🚧 Partiel (2026-12-07) : originaux pour toutes les sources et bouton dans Documents et Connaissances codés ; citations, MCP et espace par palier restent à faire |
+| 100 | Documents | Garder l'original de chaque source (pas seulement le texte indexé), le rouvrir depuis le corpus et depuis une citation, espace de stockage par palier | Moyen | 🚧 Partiel (2026-12-07) : originaux pour toutes les sources, bouton dans Documents et Connaissances, `get_original` par MCP, espace par palier (migration `0048`) codés ; lien depuis les citations reste à faire |
 
 ---
 
@@ -5248,8 +5248,33 @@ la source qui correspond à chaque index.
 - Tests : `lib/rag/originals.test.ts` (6), `add_document` garde son
   original ; 486 au vert.
 
-**Reste** : lien depuis une citation du chat, lecture de l'original par MCP,
-taille des originaux et espace par palier, décisions ci-dessus.
+**Fait le 2026-12-07 (deuxième partie, demandée par l'utilisateur)** :
+- Espace de stockage : migration `0048_storage_usage.sql`, fonction
+  `org_original_sizes` qui lit la taille de chaque original dans
+  `storage.objects` (`metadata.size`, déjà enregistrée par Storage : pas de
+  colonne à tenir à jour, juste aussi pour les fichiers anciens ; `security
+  invoker`, la règle du bucket limite un membre à son organisation).
+  `lib/billing/storage.ts` : tailles, total, `checkStorageCap`.
+- Plafond par palier `PLAN_STORAGE_LIMITS` (`lib/billing/plans.ts`) :
+  gratuit 100 Mo, Solo 1 Go, Pro 5 Go, PME 20 Go, Métier sans plafond.
+  **Valeurs proposées par l'agent, à valider par l'utilisateur.** Bloque un
+  envoi de fichier depuis l'app, un import de connecteur et un
+  `add_document` MCP ; jamais l'instantané d'une page web (petit, et sans
+  lui la page resterait sans original).
+- Affichage : ligne « Stockage des documents » (avec jauge) sous les crédits
+  dans Paramètres, total en tête de Bibliothèque > Documents importés,
+  taille de chaque original dans cette liste et dans l'onglet Connaissances.
+- MCP : `get_original`, pour toutes les clés (lecture) : lien de
+  téléchargement signé de 5 minutes vers l'original, Markdown d'un document
+  généré, adresse d'une page sans instantané. Cloisonné comme
+  `get_document`.
+- Tests : 10 ajoutés, 496 au vert.
+
+**Reste** : lien vers l'original depuis une citation du chat ; mention de
+l'espace dans la page des paliers (`PLAN_FEATURES`) ; décisions ci-dessus
+(page « Fichiers », rétention). À savoir : l'offre Supabase du projet
+plafonne elle-même le stockage total, toutes organisations confondues
+(environ 10 Mo utilisés au 2026-12-07, 33 fichiers).
 
 ### 98. LangGraph.js : ⏸️ Reporté (2026-12-02), pour apprendre
 

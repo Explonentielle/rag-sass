@@ -89,6 +89,11 @@ ChatGPT et claude.ai (web) exigent OAuth : pas encore pris en charge.
 | `list_documents` | Documents indexés d'un corpus, filtre facultatif sur le nom | Non |
 | `search_corpus` | Extraits les plus pertinents pour une question : même recherche que le chat (reformulation, recherche hybride, tri par pertinence), sans rédaction | Oui, comme une question |
 | `get_document` | Texte indexé d'un document, coupé au-delà de 100 000 caractères | Non |
+| `get_original` | Original du document tel qu'il a été ajouté (PDF, Word, image, page enregistrée…) : lien de téléchargement signé, valable 5 minutes | Non |
+
+Le lien de `get_original` donne accès au fichier à quiconque le détient
+pendant ses 5 minutes : l'outil doit le télécharger aussitôt, pas le
+recopier ailleurs.
 
 Avec une clé **lecture et ajout** seulement :
 
@@ -139,7 +144,7 @@ l'outil la suit avec `get_document_status`.
   du SDK officiel `@modelcontextprotocol/server` (v2), une instance par
   requête. Sert le protocole 2026-07-28 et, en repli sans état, les clients
   de 2025.
-- `lib/mcp/server.ts` : les outils (quatre en lecture, trois de plus pour
+- `lib/mcp/server.ts` : les outils (cinq en lecture, trois de plus pour
   une clé en écriture). `lib/mcp/apiKeys.ts` : création, hachage et
   vérification des clés.
 - `app/api/organizations/[id]/api-keys` : liste, création, révocation.

@@ -722,6 +722,10 @@ export interface Database {
         Args: { p_organization_id: string; p_since: string };
         Returns: { credits: number; transcription_seconds: number }[];
       };
+      org_original_sizes: {
+        Args: { p_organization_id: string };
+        Returns: { path: string; size_bytes: number }[];
+      };
       create_organization: {
         Args: { org_name: string };
         Returns: Database['public']['Tables']['organizations']['Row'];

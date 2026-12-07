@@ -96,7 +96,10 @@ dessus) ou importé d'un connecteur, le HTML d'une page web au moment de sa
 lecture (remplacé quand une actualisation change son contenu), le Markdown
 d'un texte ajouté par MCP (`lib/rag/originals.ts`). Le dashboard le rouvre
 par `GET /api/documents/[id]/original`, qui redirige vers un lien signé
-d'une minute (lecture filtrée par la RLS du document et du bucket).
+d'une minute (lecture filtrée par la RLS du document et du bucket), et le
+serveur MCP par `get_original`. L'espace occupé se lit dans
+`storage.objects` (fonction `org_original_sizes`, migration 0048) et se
+compare au plafond du palier (`PLAN_STORAGE_LIMITS`).
 
 ## Flux : question dans le chat (RAG)
 

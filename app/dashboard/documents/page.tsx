@@ -8,19 +8,27 @@ import OpenOriginalButton from '@/components/OpenOriginalButton';
 import { Card } from '@/components/ui/Card';
 import { logQueryError } from '@/lib/supabaseResult';
 import type { DocumentStatus } from '@/types/database';
+import { getOriginalSizes, totalBytes } from '@/lib/billing/storage';
+import { formatBytes } from '@/lib/billing/credits';
+import { PLAN_STORAGE_LIMITS } from '@/lib/billing/plans';
 
 export default async function DocumentsPage() {
   const org = await getCurrentOrg();
   if (!org) notFound();
 
   const supabase = await createClient();
-  const { data: documentsData, error: documentsError } = await supabase
-    .from('documents')
-    .select(
-      'id, filename, status, error_message, chunk_count, uploaded_at, chatbot_id, file_type, storage_path, source_url, source_provider, chatbots!inner(id, name, organization_id, use_case)'
-    )
-    .eq('chatbots.organization_id', org.id)
-    .order('uploaded_at', { ascending: false });
+  const [{ data: documentsData, error: documentsError }, originalSizes] = await Promise.all([
+    supabase
+      .from('documents')
+      .select(
+        'id, filename, status, error_message, chunk_count, uploaded_at, chatbot_id, file_type, storage_path, source_url, source_provider, chatbots!inner(id, name, organization_id, use_case)'
+      )
+      .eq('chatbots.organization_id', org.id)
+      .order('uploaded_at', { ascending: false }),
+    // Taille des originaux (item 100), lue dans Storage.
+    getOriginalSizes(supabase, org.id),
+  ]);
+  const storageLimit = PLAN_STORAGE_LIMITS[org.plan];
   const documents = logQueryError(
     'documents_page.documents_failed',
     { orgId: org.id },
@@ -35,7 +43,9 @@ export default async function DocumentsPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Documents</h1>
         <p className="mt-1 text-sm text-slate-500">
-          {allDocuments.length} document{allDocuments.length > 1 ? 's' : ''} sur tous vos chatbots
+          {allDocuments.length} document{allDocuments.length > 1 ? 's' : ''} sur tous vos chatbots · originaux :{' '}
+          {formatBytes(totalBytes(originalSizes))}
+          {storageLimit !== null ? ` sur ${formatBytes(storageLimit)}` : ''}
         </p>
       </div>
 
@@ -56,6 +66,9 @@ export default async function DocumentsPage() {
                 <p className="truncate font-medium text-slate-900">{doc.filename}</p>
                 <p className="mt-0.5 text-xs text-slate-400">
                   {chatbot?.name} · {new Date(doc.uploaded_at).toLocaleDateString('fr-FR')}
+                  {doc.storage_path && originalSizes.has(doc.storage_path)
+                    ? ` · ${formatBytes(originalSizes.get(doc.storage_path) ?? 0)}`
+                    : ''}
                   {doc.status === 'indexed' && ` · ${doc.chunk_count} segments`}
                 </p>
                 {doc.status === 'error' && doc.error_message && (

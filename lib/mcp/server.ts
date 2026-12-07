@@ -9,8 +9,10 @@ import { corpusKind, KIND_LABELS } from '@/lib/ai/corpusModels';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 import { getDocumentChunks, hybridSearch } from '@/lib/rag/elasticsearch';
 import { checkDocumentCap } from '@/lib/rag/documentCaps';
+import { checkStorageCap, getOriginalSizes } from '@/lib/billing/storage';
+import { formatBytes } from '@/lib/billing/credits';
 import { processUrlDocument, reindexDocumentFromText } from '@/lib/rag/ingest';
-import { storeOriginal } from '@/lib/rag/originals';
+import { pageSnapshotName, storeOriginal } from '@/lib/rag/originals';
 import { markdownToPlainText } from '@/lib/documents/markdownBlocks';
 import { checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { checkRateLimit } from '@/lib/chat/rateLimit';
@@ -34,6 +36,8 @@ import type { McpKeyContext } from '@/lib/mcp/apiKeys';
 const LIST_DOCUMENTS_MAX = 200;
 /** Taille maximale d'un texte ajouté par add_document. */
 export const ADD_DOCUMENT_MAX_CHARS = 200_000;
+/** Durée du lien de téléchargement d'un original (item 100) : le temps de le télécharger, pas de le partager. */
+const ORIGINAL_LINK_SECONDS = 300;
 /** Au-delà, le texte d'un document est coupé (fenêtre de contexte du modèle client). */
 export const DOCUMENT_TEXT_MAX_CHARS = 100_000;
 /** Recouvrement maximal cherché entre deux morceaux consécutifs (lib/rag/chunking.ts : ~80 tokens). */
@@ -324,6 +328,63 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
     }
   );
 
+  server.registerTool(
+    'get_original',
+    {
+      title: 'Récupérer l’original',
+      description: `Donne l’original d’un document tel qu’il a été ajouté (PDF, Word, image, page web enregistrée…) : un lien de téléchargement valable ${ORIGINAL_LINK_SECONDS / 60} minutes, à télécharger tout de suite (par exemple curl -L -o <nom> "<lien>"). Pour le texte indexé, utilise plutôt get_document.`,
+      inputSchema: z.object({
+        document_id: z.string().describe('Identifiant du document.'),
+      }),
+      annotations: READ_ONLY,
+    },
+    async ({ document_id }) => {
+      const corpora = await loadCorpora();
+      const { data: doc, error } = await admin
+        .from('documents')
+        .select('id, filename, chatbot_id, file_type, storage_path, source_url, source_provider, external_id')
+        .eq('id', document_id)
+        .maybeSingle();
+      const corpus = doc ? corpora.find((c) => c.id === doc.chatbot_id) : undefined;
+      if (error || !doc || !corpus) return failure('Document introuvable dans les corpus ouverts à cette clé.');
+
+      if (doc.storage_path) {
+        const name = doc.file_type === 'url' ? pageSnapshotName(doc.source_url ?? '') : doc.filename;
+        const { data: signed, error: signError } = await admin.storage
+          .from('documents')
+          .createSignedUrl(doc.storage_path, ORIGINAL_LINK_SECONDS, { download: name });
+        if (signError || !signed) {
+          logWarn('mcp.get_original_failed', { ...logCtx, documentId: doc.id, error: signError?.message });
+          return failure('Original indisponible pour le moment.');
+        }
+        const size = (await getOriginalSizes(admin, key.organizationId)).get(doc.storage_path);
+        logInfo('mcp.get_original', { ...logCtx, chatbotId: corpus.id, documentId: doc.id });
+        return text(
+          `Original de « ${doc.filename} » (corpus « ${corpus.name} ») : fichier « ${name} »${size !== undefined ? `, ${formatBytes(size)}` : ''}.\nLien de téléchargement, valable ${ORIGINAL_LINK_SECONDS / 60} minutes : ${signed.signedUrl}`
+        );
+      }
+
+      // Document généré mis en mémoire : son original est le Markdown de la bibliothèque.
+      if (doc.source_provider === 'generated' && doc.external_id) {
+        const { data: generated } = await admin
+          .from('generated_documents')
+          .select('title, content, organization_id')
+          .eq('id', doc.external_id)
+          .eq('organization_id', key.organizationId)
+          .maybeSingle();
+        if (generated) {
+          const body = `# ${generated.title}\n\n${generated.content}`;
+          return text(`Original de « ${doc.filename} » (document généré, en Markdown) :\n\n${body.slice(0, DOCUMENT_TEXT_MAX_CHARS)}`);
+        }
+      }
+
+      if (doc.file_type === 'url' && doc.source_url) {
+        return text(`Aucune copie enregistrée de cette page (importée avant leur conservation). Adresse d’origine : ${doc.source_url}`);
+      }
+      return failure('Aucun original conservé pour ce document.');
+    }
+  );
+
   if (!key.canWrite) return server;
 
   server.registerTool(
@@ -344,6 +405,10 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       if ('error' in ready) return failure(ready.error);
       const { corpus } = ready;
 
+      const markdown = `# ${title.trim()}\n\n${content}`;
+      const space = await checkStorageCap(admin, key.organizationId, Buffer.byteLength(markdown, 'utf-8'));
+      if (!space.ok) return failure(space.error);
+
       const filename = documentFilename(title);
       const { data: doc, error } = await admin
         .from('documents')
@@ -363,7 +428,6 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       }
 
       // Le Markdown reçu est l'original du document, à rouvrir depuis le dashboard (item 100).
-      const markdown = `# ${title.trim()}\n\n${content}`;
       await storeOriginal(admin, {
         organizationId: key.organizationId,
         chatbotId: corpus.id,

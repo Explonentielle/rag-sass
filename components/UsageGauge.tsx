@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
-import { PLAN_LABELS, PLAN_LIMITS, PLAN_TRANSCRIPTION_MINUTES } from '@/lib/billing/plans';
-import { formatCredits, usagePercent } from '@/lib/billing/credits';
+import { PLAN_LABELS, PLAN_LIMITS, PLAN_STORAGE_LIMITS, PLAN_TRANSCRIPTION_MINUTES } from '@/lib/billing/plans';
+import { formatBytes, formatCredits, usagePercent } from '@/lib/billing/credits';
 import type { OrgOverageMode, OrgPlan } from '@/types/database';
 
 function Bar({ percent, over }: { percent: number; over: boolean }) {
@@ -30,6 +30,7 @@ export default function UsageGauge({
   overageMode,
   overageChargedCents = 0,
   compact = false,
+  storageBytes,
 }: {
   plan: OrgPlan;
   credits: number;
@@ -37,7 +38,11 @@ export default function UsageGauge({
   overageMode: OrgOverageMode;
   overageChargedCents?: number;
   compact?: boolean;
+  /** Espace occupé par les originaux (item 100) ; non affiché si absent. */
+  storageBytes?: number;
 }) {
+  const storageLimit = PLAN_STORAGE_LIMITS[plan];
+  const storagePercent = storageBytes === undefined ? null : usagePercent(storageBytes, storageLimit);
   const limit = PLAN_LIMITS[plan];
   const percent = usagePercent(credits, limit);
   const over = limit !== null && credits >= limit;
@@ -123,6 +128,24 @@ export default function UsageGauge({
               </span>
             </div>
             {minutesPercent !== null && <Bar percent={minutesPercent} over={minutesPercent >= 100} />}
+          </div>
+        )}
+
+        {storageBytes !== undefined && (
+          <div className="mt-4 border-t border-slate-100 pt-4">
+            <div className="flex items-baseline justify-between gap-2 text-sm">
+              <span className="text-slate-600">Stockage des documents</span>
+              <span className="tabular-nums text-slate-900">
+                {formatBytes(storageBytes)}
+                {storageLimit !== null ? ` / ${formatBytes(storageLimit)}` : ''}
+              </span>
+            </div>
+            {storagePercent !== null && <Bar percent={storagePercent} over={storagePercent >= 100} />}
+            {storagePercent !== null && storagePercent >= 100 && (
+              <p className="mt-2 text-xs font-medium text-red-700">
+                Espace plein : supprimez des documents ou changez de palier pour en envoyer d&apos;autres.
+              </p>
+            )}
           </div>
         )}
       </Card>

@@ -31,6 +31,11 @@ vi.mock('@vercel/functions', () => ({
 }));
 vi.mock('@/lib/rag/originals', () => ({
   storeOriginal: vi.fn(async () => 'org1/c1/original.md'),
+  pageSnapshotName: (url: string) => `${new URL(url).hostname}.html`,
+}));
+vi.mock('@/lib/billing/storage', () => ({
+  checkStorageCap: vi.fn(async () => ({ ok: true })),
+  getOriginalSizes: vi.fn(async () => new Map([['org1/c1/contrat.pdf', 2048]])),
 }));
 
 const {
@@ -49,6 +54,7 @@ const { reindexDocumentFromText, processUrlDocument } = await import('@/lib/rag/
 const { checkDocumentCap } = await import('@/lib/rag/documentCaps');
 const { waitUntil } = await import('@vercel/functions');
 const { storeOriginal } = await import('@/lib/rag/originals');
+const { checkStorageCap } = await import('@/lib/billing/storage');
 
 describe('visibleCorpora / pickCorpus', () => {
   const corpora = [
@@ -126,17 +132,61 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
     { id: 'x1', name: 'Autre org', use_case: 'second_cerveau', organization_id: 'org2' },
   ],
   documents: [
-    { id: 'd1', filename: 'contrat-2025.pdf', chatbot_id: 'c1', status: 'indexed', chunk_count: 4, uploaded_at: '2026-11-02T10:00:00Z' },
+    {
+      id: 'd1',
+      filename: 'contrat-2025.pdf',
+      chatbot_id: 'c1',
+      status: 'indexed',
+      chunk_count: 4,
+      file_type: 'pdf',
+      storage_path: 'org1/c1/contrat.pdf',
+      uploaded_at: '2026-11-02T10:00:00Z',
+    },
     { id: 'd2', filename: 'faq.md', chatbot_id: 'c2', status: 'indexed', chunk_count: 2, uploaded_at: '2026-11-03T10:00:00Z' },
-    { id: 'dx', filename: 'secret.pdf', chatbot_id: 'x1', status: 'indexed', chunk_count: 9, uploaded_at: '2026-11-04T10:00:00Z' },
+    {
+      id: 'd3',
+      filename: 'Synthèse.md',
+      chatbot_id: 'c1',
+      status: 'indexed',
+      chunk_count: 1,
+      file_type: 'md',
+      storage_path: null,
+      source_provider: 'generated',
+      external_id: 'g1',
+      uploaded_at: '2026-11-05T10:00:00Z',
+    },
+    {
+      id: 'dx',
+      filename: 'secret.pdf',
+      chatbot_id: 'x1',
+      status: 'indexed',
+      chunk_count: 9,
+      storage_path: 'org2/x1/secret.pdf',
+      uploaded_at: '2026-11-04T10:00:00Z',
+    },
+  ],
+  generated_documents: [
+    { id: 'g1', title: 'Synthèse', content: 'Trois points clés.', organization_id: 'org1' },
+    { id: 'g2', title: 'Autre org', content: 'Secret.', organization_id: 'org2' },
   ],
 };
+
+// Liens signés demandés au Storage simulé.
+const signed: { path: string; seconds: number; options: unknown }[] = [];
 
 // Lignes insérées par les outils d'écriture, relues par les tests.
 const inserted: { table: string; row: Record<string, unknown> }[] = [];
 
 function fakeAdmin() {
   return {
+    storage: {
+      from: () => ({
+        createSignedUrl: async (path: string, seconds: number, options: unknown) => {
+          signed.push({ path, seconds, options });
+          return { data: { signedUrl: `https://storage.test/${path}?token=t` }, error: null };
+        },
+      }),
+    },
     from(table: string) {
       let rows = [...(TABLES[table] ?? [])];
       const builder = {
@@ -267,6 +317,32 @@ describe('buildMcpServer, through the SDK HTTP transport', () => {
   });
 });
 
+describe('get_original (item 100)', () => {
+  beforeEach(() => {
+    signed.length = 0;
+  });
+
+  it('gives a short download link to the original of an open document', async () => {
+    const res = await callTool(null, 'get_original', { document_id: 'd1' });
+    expect(res.isError).toBe(false);
+    expect(res.text).toContain('https://storage.test/org1/c1/contrat.pdf?token=t');
+    expect(res.text).toContain('2 Ko');
+    expect(signed).toEqual([{ path: 'org1/c1/contrat.pdf', seconds: 300, options: { download: 'contrat-2025.pdf' } }]);
+  });
+
+  it('never signs a link for a document of another organization or a closed corpus', async () => {
+    expect((await callTool(null, 'get_original', { document_id: 'dx' })).isError).toBe(true);
+    expect((await callTool(['c2'], 'get_original', { document_id: 'd1' })).isError).toBe(true);
+    expect(signed).toHaveLength(0);
+  });
+
+  it('returns the Markdown of a generated document kept in memory', async () => {
+    const res = await callTool(null, 'get_original', { document_id: 'd3' });
+    expect(res.text).toContain('# Synthèse');
+    expect(res.text).toContain('Trois points clés.');
+  });
+});
+
 describe('write tools (item 99)', () => {
   beforeEach(() => {
     inserted.length = 0;
@@ -279,7 +355,7 @@ describe('write tools (item 99)', () => {
 
   it('exposes no write tool to a read-only key', async () => {
     const readOnly = await toolNames(false);
-    expect(readOnly).toEqual(expect.arrayContaining(['list_corpora', 'search_corpus', 'get_document']));
+    expect(readOnly).toEqual(expect.arrayContaining(['list_corpora', 'search_corpus', 'get_document', 'get_original']));
     expect(readOnly).not.toContain('add_document');
     expect(readOnly).not.toContain('add_url');
 
@@ -352,6 +428,14 @@ describe('write tools (item 99)', () => {
     expect(ok.isError).toBe(false);
     expect(inserted[0].row).toMatchObject({ file_type: 'url', source_url: 'https://exemple.fr/tarifs', source_provider: 'mcp', api_key_id: 'k1' });
     expect(processUrlDocument).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ url: 'https://exemple.fr/tarifs', chatbotId: 'c1' }));
+  });
+
+  it('refuses a text that no longer fits in the storage space of the plan', async () => {
+    vi.mocked(checkStorageCap).mockResolvedValueOnce({ ok: false, error: 'Espace de stockage plein : le palier Solo inclut 1 Go.' });
+    const full = await callTool(null, 'add_document', { title: 'A', content: 'x', corpus_id: 'c1' }, true);
+    expect(full.isError).toBe(true);
+    expect(full.text).toContain('Espace de stockage plein');
+    expect(inserted).toHaveLength(0);
   });
 
   it('reports the indexing status only for a document of an open corpus', async () => {

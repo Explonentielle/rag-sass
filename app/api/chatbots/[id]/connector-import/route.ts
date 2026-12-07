@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { getAccessToken } from '@/lib/connectors/connections';
 import { checkDocumentCap } from '@/lib/rag/documentCaps';
+import { checkStorageCap } from '@/lib/billing/storage';
 import { fetchContent, SOURCE_CONNECTION, SourceItemGoneError } from '@/lib/connectors/connectorSources';
 import { DriveFileGoneError } from '@/lib/connectors/googleDrive';
 import { CONNECTORS_ALLOWED_PLANS } from '@/lib/billing/plans';
@@ -100,6 +101,12 @@ export async function POST(request: Request, { params: paramsPromise }: { params
 
       const content = await fetchContent(source, token, itemId);
       name = content.filename;
+      // Espace de stockage des originaux du palier (docs/roadmap.md item 100).
+      const space = await checkStorageCap(supabase, chatbot.organization_id, content.buffer.length);
+      if (!space.ok) {
+        results.push({ id: itemId, name, ok: false, message: space.error });
+        continue;
+      }
       const storagePath = `${chatbot.organization_id}/${chatbot.id}/${uuidv4()}-${sanitizeFilenameForPath(content.filename)}`;
       const { error: uploadError } = await supabase.storage.from('documents').upload(storagePath, content.buffer);
       if (uploadError) throw new Error(`storage: ${uploadError.message}`);

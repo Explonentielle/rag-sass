@@ -12,6 +12,7 @@ import { Badge, Card } from '@/components/ui/Card';
 import PageSections from '@/components/PageSections';
 import { OVERAGE_MODE_LABELS, PLAN_FEATURES, PLAN_LABELS, PLAN_MEMBER_LIMITS } from '@/lib/billing/plans';
 import { getMonthlyUsage } from '@/lib/billing/usage';
+import { getOriginalSizes, totalBytes } from '@/lib/billing/storage';
 
 const ROLE_LABELS: Record<string, string> = {
   owner: 'Propriétaire',
@@ -39,12 +40,15 @@ export default async function SettingsPage() {
     },
     { data: billing },
     usage,
+    originalSizes,
   ] = await Promise.all([
     supabase.auth.getUser(),
     // Not part of CurrentOrg (lib/org.ts) on purpose: these billing fields
     // are only needed on this page.
     supabase.from('organizations').select('overage_mode, stripe_customer_id').eq('id', org.id).single(),
     getMonthlyUsage(supabase, org.id),
+    // Espace occupé par les originaux des documents (item 100).
+    getOriginalSizes(supabase, org.id),
   ]);
 
   const canManage = org.role === 'owner' || org.role === 'admin';
@@ -129,6 +133,7 @@ export default async function SettingsPage() {
             credits={usage.credits}
             transcriptionMinutes={usage.transcriptionMinutes}
             overageMode={billing?.overage_mode ?? 'block'}
+            storageBytes={totalBytes(originalSizes)}
           />
           {canManage && planCard}
         </div>

@@ -56,6 +56,18 @@ export function formatCredits(value: number): string {
   return value.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 }
 
+/** Taille lisible d'un fichier ou d'un espace de stockage (item 100) : Ko, Mo ou Go, au plus une décimale. */
+export function formatBytes(bytes: number): string {
+  const units = ['octets', 'Ko', 'Mo', 'Go'];
+  let value = Math.max(0, bytes);
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${value.toLocaleString('fr-FR', { maximumFractionDigits: unit === 0 ? 0 : 1 })} ${units[unit]}`;
+}
+
 /** Nombre approximatif de questions courantes couvertes par un quota. */
 export function approxQuestions(credits: number): number {
   return Math.round(credits * QUESTIONS_PER_CREDIT);

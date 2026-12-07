@@ -17,6 +17,8 @@ import DriveImportButton from '@/components/DriveImportButton';
 import RemoteImportButton from '@/components/RemoteImportButton';
 import { listConnections } from '@/lib/connectors/connections';
 import type { DocumentSourceProvider } from '@/types/database';
+import { getOriginalSizes } from '@/lib/billing/storage';
+import { formatBytes } from '@/lib/billing/credits';
 import { TabSection, type TabProps } from './shared';
 
 const SOURCE_LABELS: Record<DocumentSourceProvider, string> = {
@@ -41,13 +43,15 @@ function formatCheckedAt(iso: string): string {
 export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
   const supabase = await createClient();
   const connectorsAllowed = !!plan && CONNECTORS_ALLOWED_PLANS.includes(plan);
-  const [{ data, error }, connections] = await Promise.all([
+  const [{ data, error }, connections, originalSizes] = await Promise.all([
     supabase
       .from('documents')
       .select('id, filename, file_type, status, error_message, chunk_count, last_checked_at, uploaded_at, source_provider, storage_path, source_url')
       .eq('chatbot_id', chatbot.id)
       .order('uploaded_at', { ascending: false }),
     connectorsAllowed ? listConnections(supabase, chatbot.organization_id) : Promise.resolve([]),
+    // Taille des originaux (item 100), lue dans Storage.
+    getOriginalSizes(supabase, chatbot.organization_id),
   ]);
   const documents = logQueryError('corpus_knowledge.documents_failed', { chatbotId: chatbot.id }, data, error) ?? [];
   const connected = new Set(connections.map((c) => c.provider));
@@ -110,6 +114,9 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
                 {doc.status === 'indexed' && (
                   <p className="mt-0.5 text-xs text-slate-400">
                     {doc.source_provider ? `${SOURCE_LABELS[doc.source_provider as DocumentSourceProvider]} · ` : ''}
+                    {doc.storage_path && originalSizes.has(doc.storage_path)
+                      ? `${formatBytes(originalSizes.get(doc.storage_path) ?? 0)} · `
+                      : ''}
                     {doc.chunk_count} segments indexés
                     {doc.file_type === 'url' && doc.last_checked_at
                       ? ` · page vérifiée le ${formatCheckedAt(doc.last_checked_at)}`

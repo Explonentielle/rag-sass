@@ -230,6 +230,22 @@ export const PLAN_DOCUMENT_LIMITS: Record<OrgPlan, number | null> = {
   metier: null,
 };
 
+const MB = 1024 * 1024;
+
+/**
+ * Espace de stockage des originaux par organisation, en octets (docs/roadmap.md
+ * item 100) : fichiers envoyés ou importés, pages web enregistrées, textes
+ * ajoutés par MCP. Bloque un nouvel envoi de fichier au-delà. null = sans
+ * plafond (volume sur devis).
+ */
+export const PLAN_STORAGE_LIMITS: Record<OrgPlan, number | null> = {
+  free: 100 * MB,
+  solo: 1024 * MB,
+  pro: 5 * 1024 * MB,
+  pme: 20 * 1024 * MB,
+  metier: null,
+};
+
 /**
  * Le chatbot de site peut proposer lui-même des créneaux libres de l'agenda
  * connecté (décision du 2026-11-12, docs/roadmap.md item 80). Sans cette
