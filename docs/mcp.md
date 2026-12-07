@@ -49,16 +49,21 @@ claude mcp add --transport http corpus-ai https://<domaine>/api/mcp --header "Au
 ```
 
 **Claude Desktop** : le plus simple est le relais `mcp-remote`, déclaré
-dans `claude_desktop_config.json` (il transmet l'en-tête au serveur). L'en-tête
-passe par une variable d'environnement : un argument qui contient une espace
-peut être mal transmis sous Windows.
+dans `claude_desktop_config.json` (il transmet l'en-tête au serveur). Forme
+reprise du README de `mcp-remote` (relu le 2026-12-07) :
+- l'en-tête passe par une variable d'environnement : Claude Desktop sous
+  Windows n'échappe pas les espaces des arguments quand il lance `npx` ;
+- `--no-oauth` : sans lui, une clé refusée (401) déclenche une connexion
+  OAuth dans le navigateur, que ce serveur ne propose pas ; avec lui, le
+  démarrage s'arrête sur une erreur claire ;
+- Node.js 18 ou plus : Claude Desktop utilise la version de Node du système.
 
 ```json
 {
   "mcpServers": {
     "corpus-ai": {
       "command": "npx",
-      "args": ["mcp-remote", "https://<domaine>/api/mcp", "--header", "Authorization:${AUTH_HEADER}"],
+      "args": ["mcp-remote", "https://<domaine>/api/mcp", "--header", "Authorization:${AUTH_HEADER}", "--no-oauth"],
       "env": { "AUTH_HEADER": "Bearer corpus_…" }
     }
   }

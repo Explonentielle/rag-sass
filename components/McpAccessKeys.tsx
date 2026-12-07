@@ -35,7 +35,7 @@ const CLIENT_LABELS: Record<Client, string> = {
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 
-// Claude Desktop passe par le relais mcp-remote ; l'en-tête via une variable évite les espaces dans les arguments, mal transmis sous Windows.
+// Claude Desktop passe par le relais mcp-remote (README) : en-tête via une variable (espaces mal transmis sous Windows), --no-oauth sinon un 401 ouvre une connexion OAuth.
 function setupSnippet(client: Client, endpoint: string, secret: string): { hint: string; code: string } {
   if (client === 'claude-code') {
     return {
@@ -50,13 +50,13 @@ function setupSnippet(client: Client, endpoint: string, secret: string): { hint:
     };
   }
   return {
-    hint: 'Dans claude_desktop_config.json (Réglages > Développeur > Modifier la configuration), puis redémarrer Claude Desktop :',
+    hint: 'Dans claude_desktop_config.json (Réglages > Développeur > Modifier la configuration), puis redémarrer Claude Desktop. Node.js 18 ou plus doit être installé :',
     code: JSON.stringify(
       {
         mcpServers: {
           'corpus-ai': {
             command: 'npx',
-            args: ['mcp-remote', endpoint, '--header', 'Authorization:${AUTH_HEADER}'],
+            args: ['mcp-remote', endpoint, '--header', 'Authorization:${AUTH_HEADER}', '--no-oauth'],
             env: { AUTH_HEADER: `Bearer ${secret}` },
           },
         },
