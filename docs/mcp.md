@@ -34,10 +34,11 @@ l'accès est coupé à la requête suivante.
 - **Transport** : HTTP « streamable » (sans état)
 - **Authentification** : en-tête `Authorization: Bearer corpus_…`
 
-**Claude Code**
+**Claude Code** (`--scope user` : disponible dans tous les projets ; sans
+lui, Claude Code ne l'ouvre que dans le dossier où la commande a été lancée)
 
 ```bash
-claude mcp add --transport http corpus-ai https://<domaine>/api/mcp --header "Authorization: Bearer corpus_…"
+claude mcp add --scope user --transport http corpus-ai https://<domaine>/api/mcp --header "Authorization: Bearer corpus_…"
 ```
 
 **Cursor** (`.cursor/mcp.json` ou `~/.cursor/mcp.json`)

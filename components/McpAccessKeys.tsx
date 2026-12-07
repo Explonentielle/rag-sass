@@ -40,8 +40,8 @@ const formatDate = (iso: string) =>
 function setupSnippet(client: Client, endpoint: string, secret: string): { hint: string; code: string } {
   if (client === 'claude-code') {
     return {
-      hint: 'Dans un terminal :',
-      code: `claude mcp add --transport http corpus-ai ${endpoint} --header "Authorization: Bearer ${secret}"`,
+      hint: 'Dans un terminal (avec --scope user, le serveur est disponible dans tous vos projets ; sans, seulement dans le dossier courant) :',
+      code: `claude mcp add --scope user --transport http corpus-ai ${endpoint} --header "Authorization: Bearer ${secret}"`,
     };
   }
   if (client === 'cursor') {
