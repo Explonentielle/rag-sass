@@ -105,7 +105,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 102 | Ingestion | Connecteur « Catalogue produits » : flux du client, un produit = une fiche, prix et stock en champs structurés, synchro par différence, temps réel par outil | Élevé | 📝 Backlog (2026-12-08) |
 | 103 | Ingestion | Import de site : respecter `robots.txt`, lire les sitemaps qu'il déclare, filtre par chemin, limite par palier, import en vagues, originaux HTML trop lourds | Moyen | 📝 Backlog (2026-12-08), dont un défaut à corriger (`robots.txt` ignoré) |
 | 104 | MCP / Documents | Droits de modification et de suppression par clé : `update_document` (réindexation automatique, rien si contenu identique), `delete_document`, `delete_documents` (lot), cases à cocher dans Connecteurs ; sélection multiple et suppression en lot dans Documents et Connaissances | Moyen | 🚀 Poussé (2026-12-08), migration `0049` appliquée ; suppression en lot depuis l'interface testée et validée en prod par l'utilisateur (2026-12-08) ; sécurité contre un document piégé à renforcer ailleurs (corbeille, versions, plafond) |
-| 105 | Ingestion / RAG | Indexation en masse au moindre coût : contexte par segment, envoi direct de fichiers par MCP, file d'attente des imports, import de site côté serveur, synchronisation par différence, tarifs et plafonds de documents relevés | Élevé | 🛠️ En cours (2026-12-08) : F, A, indexation standard MCP poussés ; C + D (import de catalogue, travailleur VPS) codés, migration `0050` à appliquer ; B, E à faire |
+| 105 | Ingestion / RAG | Indexation en masse au moindre coût : contexte par segment, envoi direct de fichiers par MCP, file d'attente des imports, import de site côté serveur, synchronisation par différence, tarifs et plafonds de documents relevés | Élevé | 🛠️ En cours (2026-12-08) : F, A, indexation standard MCP poussés ; C + D (import de catalogue) poussés, migration `0050` appliquée, travailleur VPS à déployer ; B, E à faire |
 | 106 | Produit / Architecture | Après les items 105 et 102 : gros ménage du code et des fonctions inutiles, landing clarifiée, outil de base décliné en versions (voyage ; bâtiment et négoce de matériaux) qui coexistent dans une architecture propre, adaptable à chaque typologie de clientèle | Élevé | 📝 À planifier (demande du 2026-12-08), après 105 puis 102 |
 
 ---
@@ -5549,7 +5549,7 @@ de plusieurs produits dans un même segment.
   À concevoir avant C et B : le travailleur de la file d'attente vit sur le
   VPS, les gros fichiers vont directement dans Storage (comme A) puis sont
   lus par ce travailleur, sans limite de taille de requête ni de durée.
-- **C + D. Import de catalogue en file d'attente, travailleur sur le VPS, réimport par différence** : 🛠️ codé (2026-12-08), **migration `0050` refusée à l'application par l'agent, à appliquer** ; travailleur à déployer sur le VPS (`docs/deployment.md` §1c).
+- **C + D. Import de catalogue en file d'attente, travailleur sur le VPS, réimport par différence** : 🚀 poussé (2026-12-08), migration `0050` appliquée par l'utilisateur dans l'éditeur SQL (le connecteur Supabase refuse les migrations avec `drop`/`revoke` sans confirmation possible) et vérifiée ; travailleur à déployer sur le VPS (`docs/deployment.md` §1c).
   - Onglet Connaissances : « Importer un catalogue » (CSV avec séparateur
     détecté, JSON ou JSON Lines, Excel ; 200 Mo et 100 000 produits au plus).
     Le fichier part directement dans Storage (adresse signée), puis la tâche
