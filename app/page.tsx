@@ -654,14 +654,16 @@ function Footer() {
           </div>
         </div>
       </div>
-      <div className={styles.wrap}>
-        <div className={styles.footerBottom}>
-          <p>© {new Date().getFullYear()} Corpus.ai. Tous droits réservés.</p>
-          <nav className={styles.footerLinks}>
-            <Link href="/legal/mentions-legales">Mentions légales</Link>
-            <Link href="/legal/confidentialite">Confidentialité</Link>
-            <Link href="/legal/cgu">CGU</Link>
-          </nav>
+      <div className={styles.footerBottomBar}>
+        <div className={styles.wrap}>
+          <div className={styles.footerBottom}>
+            <p>© {new Date().getFullYear()} Corpus.ai. Tous droits réservés.</p>
+            <nav className={styles.footerLinks}>
+              <Link href="/legal/mentions-legales">Mentions légales</Link>
+              <Link href="/legal/confidentialite">Confidentialité</Link>
+              <Link href="/legal/cgu">CGU</Link>
+            </nav>
+          </div>
         </div>
       </div>
     </footer>

@@ -454,13 +454,15 @@
 /* ---------- footer ---------- */
 .footer { background: var(--surface); border-top: 1px solid var(--line); padding: 64px 0 32px; }
 .footerGrid { display: grid; gap: 40px; padding-bottom: 40px; }
-@media (min-width: 720px) { .footerGrid { grid-template-columns: 1.4fr 1fr 1fr; } }
+/* Colonnes de liens calées sur le bord droit, alignées sur les liens légaux du bas. */
+@media (min-width: 720px) { .footerGrid { grid-template-columns: 1fr auto auto; column-gap: 80px; } }
 .footerBrand p { max-width: 300px; margin: 14px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--inkSoft); }
 .footerColTitle { margin-bottom: 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.01em; color: var(--ink); }
 .footerCol { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .footerCol a { padding: 2px 0; font-size: 14.5px; color: var(--inkSoft); text-decoration: none; transition: color 0.15s ease; }
 .footerCol a:hover { color: var(--primary); }
-.footerBottom { display: flex; flex-direction: column; gap: 10px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--inkFaint); }
+.footerBottomBar { border-top: 1px solid var(--line); }
+.footerBottom { display: flex; flex-direction: column; gap: 10px; padding-top: 28px; font-size: 13.5px; color: var(--inkFaint); }
 @media (min-width: 640px) { .footerBottom { flex-direction: row; justify-content: space-between; } }
 .footerLinks { display: flex; gap: 20px; }
 .footerLinks a { color: var(--inkFaint); text-decoration: none; }
