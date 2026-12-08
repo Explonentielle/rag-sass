@@ -101,6 +101,7 @@ Avec le droit **ajout** :
 | Outil | Rôle | Crédits |
 |---|---|---|
 | `add_document` | Ajoute un texte (titre et contenu en Markdown, 200 000 caractères au plus) à un corpus Assistant, puis l'indexe ; le Markdown est gardé comme original, à rouvrir depuis le dashboard | Comme un document envoyé depuis l'application |
+| `add_documents` | Ajoute jusqu'à 50 textes en un appel (2 millions de caractères au plus en tout), indexés en arrière-plan ; à préférer pour un import | Idem, par document |
 | `add_url` | Importe une page web publique (http ou https) dans un corpus Assistant, puis l'indexe | Idem |
 | `get_document_status` | Où en est l'indexation d'un document : en attente, en cours, indexé, en erreur | Non |
 
@@ -115,10 +116,12 @@ création de la clé, item 104), sur tout document d'un corpus Assistant ouvert
 | `delete_documents` | Supprime plusieurs documents en une fois (200 au plus) ; indique ceux supprimés, en échec et introuvables | Non |
 
 `corpus_id` est facultatif quand la clé n'ouvre qu'un corpus (pour un ajout :
-qu'un corpus Assistant). Les recherches sont limitées à 20 par minute et par
-clé, les ajouts aussi ; les deux s'arrêtent au quota mensuel de
-l'organisation (sauf débit automatique activé), et un ajout au plafond de
-documents du palier. L'indexation d'un ajout se termine après la réponse :
+qu'un corpus Assistant). Par clé et par minute : 300 recherches, 120
+écritures (ajout, modification, suppression ; un appel en lot compte pour une
+seule). Compteur en mémoire, par instance du serveur : une limite approchée,
+à passer dans un stockage partagé (base, Redis) si besoin d'une limite exacte.
+Recherches et ajouts s'arrêtent au quota mensuel de l'organisation (sauf
+débit automatique activé), et un ajout au plafond de documents du palier. L'indexation d'un ajout se termine après la réponse :
 l'outil la suit avec `get_document_status`.
 
 ## 4. Sécurité

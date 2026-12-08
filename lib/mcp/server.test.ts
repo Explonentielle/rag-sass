@@ -610,3 +610,55 @@ describe('delete_documents (bulk delete)', () => {
     expect(res.text).toContain('2 introuvables');
   });
 });
+
+describe('add_documents (bulk add)', () => {
+  beforeEach(() => {
+    inserted.length = 0;
+    vi.mocked(reindexDocumentFromText).mockClear();
+    vi.mocked(waitUntil).mockClear();
+    vi.mocked(checkDocumentCap).mockClear();
+  });
+
+  const docs = [
+    { title: 'Fiche A', content: 'Circuit au Maroc, 8 jours.' },
+    { title: 'Fiche B', content: 'Séjour en Crète, 5 jours.' },
+  ];
+
+  it('is exposed only with the add right', async () => {
+    expect(await toolNames(true)).toContain('add_documents');
+    expect(await toolNames({ canUpdate: true, canDelete: true })).not.toContain('add_documents');
+  });
+
+  it('adds every document to an Assistant corpus, checks the cap for the whole batch, and indexes them in one background task', async () => {
+    const res = await callTool(null, 'add_documents', { documents: docs, corpus_id: 'c1' }, { canWrite: true, keyId: 'k3' });
+
+    expect(res.isError).toBe(false);
+    expect(res.text).toContain('2 documents ajoutés');
+    expect(checkDocumentCap).toHaveBeenCalledWith(expect.anything(), 'org1', 2);
+    expect(inserted.map((i) => i.row.filename)).toEqual(['Fiche A.md', 'Fiche B.md']);
+    expect(inserted.every((i) => i.row.source_provider === 'mcp' && i.row.chatbot_id === 'c1')).toBe(true);
+    expect(waitUntil).toHaveBeenCalledTimes(1);
+    await vi.mocked(waitUntil).mock.calls[0][0];
+    expect(reindexDocumentFromText).toHaveBeenCalledTimes(2);
+  });
+
+  it('never adds a batch to a site corpus, nor beyond the document cap', async () => {
+    const site = await callTool(null, 'add_documents', { documents: docs, corpus_id: 'c2' }, { canWrite: true, keyId: 'k3' });
+    expect(site.isError).toBe(true);
+
+    vi.mocked(checkDocumentCap).mockResolvedValueOnce({ ok: false, error: 'Le palier Solo permet 200 documents au total.' });
+    const cap = await callTool(null, 'add_documents', { documents: docs, corpus_id: 'c1' }, { canWrite: true, keyId: 'k3' });
+    expect(cap.isError).toBe(true);
+    expect(cap.text).toContain('200 documents');
+
+    expect(inserted).toHaveLength(0);
+  });
+
+  it('refuses a batch heavier than the total size limit, before touching the database', async () => {
+    const heavy = Array.from({ length: 11 }, (_, i) => ({ title: `F${i}`, content: 'x'.repeat(190_000) }));
+    const res = await callTool(null, 'add_documents', { documents: heavy, corpus_id: 'c1' }, { canWrite: true, keyId: 'k3' });
+    expect(res.isError).toBe(true);
+    expect(res.text).toContain('Lot trop lourd');
+    expect(inserted).toHaveLength(0);
+  });
+});

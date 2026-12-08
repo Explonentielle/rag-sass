@@ -26,7 +26,10 @@ setInterval(() => {
   }
 }, WINDOW_MS).unref();
 
-export function checkRateLimit(key: string): { allowed: boolean; retryAfterSeconds?: number } {
+export function checkRateLimit(
+  key: string,
+  maxPerWindow = MAX_REQUESTS_PER_WINDOW
+): { allowed: boolean; retryAfterSeconds?: number } {
   const now = Date.now();
   const bucket = buckets.get(key);
 
@@ -35,7 +38,7 @@ export function checkRateLimit(key: string): { allowed: boolean; retryAfterSecon
     return { allowed: true };
   }
 
-  if (bucket.count >= MAX_REQUESTS_PER_WINDOW) {
+  if (bucket.count >= maxPerWindow) {
     return { allowed: false, retryAfterSeconds: Math.ceil((bucket.windowStart + WINDOW_MS - now) / 1000) };
   }
 

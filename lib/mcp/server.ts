@@ -40,6 +40,15 @@ import type { McpKeyContext } from '@/lib/mcp/apiKeys';
 const LIST_DOCUMENTS_MAX = 200;
 /** Taille maximale d'un texte ajouté par add_document. */
 export const ADD_DOCUMENT_MAX_CHARS = 200_000;
+/** add_documents : documents par appel, et taille cumulée (un appel tient dans une requête HTTP). */
+export const ADD_DOCUMENTS_MAX = 50;
+export const ADD_DOCUMENTS_MAX_TOTAL_CHARS = 2_000_000;
+/** Indexations menées en parallèle après un add_documents (débit des embeddings OpenAI). */
+const BATCH_INDEX_CONCURRENCY = 3;
+// Débit par clé et par minute : un lot compte pour une écriture. Le quota de
+// crédits protège déjà le coût ; ces limites arrêtent un agent qui boucle.
+export const MCP_WRITES_PER_MINUTE = 120;
+export const MCP_SEARCHES_PER_MINUTE = 300;
 /** Durée du lien de téléchargement d'un original (item 100) : le temps de le télécharger, pas de le partager. */
 const ORIGINAL_LINK_SECONDS = 300;
 /** Au-delà, le texte d'un document est coupé (fenêtre de contexte du modèle client). */
@@ -170,10 +179,16 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
     );
   }
 
+  // Une écriture de plus sur le débit de la clé ; un lot n'en compte qu'une.
+  function checkWriteRate(): string | null {
+    const limit = checkRateLimit(`mcp-write:${key.keyId}`, MCP_WRITES_PER_MINUTE);
+    return limit.allowed ? null : `Trop d’écritures, réessaie dans ${limit.retryAfterSeconds ?? 60} secondes.`;
+  }
+
   // Contrôles communs aux ajouts : débit, corpus ouvert et de type Assistant, quota de crédits, plafond de documents.
-  async function prepareWrite(corpusId: string | undefined): Promise<{ corpus: McpCorpus } | { error: string }> {
-    const limit = checkRateLimit(`mcp-write:${key.keyId}`);
-    if (!limit.allowed) return { error: `Trop d’ajouts, réessaie dans ${limit.retryAfterSeconds ?? 60} secondes.` };
+  async function prepareWrite(corpusId: string | undefined, adding = 1): Promise<{ corpus: McpCorpus } | { error: string }> {
+    const rateError = checkWriteRate();
+    if (rateError) return { error: rateError };
 
     const picked = pickCorpus((await loadCorpora()).filter(isWritableCorpus), corpusId);
     if ('error' in picked) {
@@ -189,9 +204,51 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
     });
     if (blocked) return { error: 'Quota de crédits du mois atteint pour cette organisation (Paramètres > Organisation).' };
 
-    const cap = await checkDocumentCap(admin, key.organizationId);
+    const cap = await checkDocumentCap(admin, key.organizationId, adding);
     if (!cap.ok) return { error: cap.error };
     return picked;
+  }
+
+  // Crée la ligne et l'original d'un texte Markdown ajouté ; l'indexation est lancée par l'appelant.
+  async function createMarkdownDocument(corpus: McpCorpus, title: string, content: string) {
+    const markdown = `# ${title.trim()}\n\n${content}`;
+    const filename = documentFilename(title);
+    const { data: doc, error } = await admin
+      .from('documents')
+      .insert({
+        chatbot_id: corpus.id,
+        filename,
+        file_type: 'md',
+        status: 'pending',
+        source_provider: 'mcp',
+        api_key_id: key.keyId,
+        content_hash: hashText(markdown),
+      })
+      .select('id')
+      .single();
+    if (error || !doc) {
+      logWarn('mcp.add_document_failed', { ...logCtx, chatbotId: corpus.id, error: error?.message });
+      return null;
+    }
+    // Le Markdown reçu est l'original du document, à rouvrir depuis le dashboard (item 100).
+    await storeOriginal(admin, {
+      organizationId: key.organizationId,
+      chatbotId: corpus.id,
+      documentId: doc.id,
+      filename,
+      body: markdown,
+      contentType: 'text/markdown; charset=utf-8',
+    });
+    const index = () =>
+      reindexDocumentFromText(admin, {
+        documentId: doc.id,
+        chatbotId: corpus.id,
+        organizationId: key.organizationId,
+        filename,
+        text: markdownToPlainText(markdown),
+        useAiIndexing: corpus.useAiIndexing ?? false,
+      });
+    return { id: doc.id, filename, index };
   }
 
   // Document visé par une modification ou une suppression : dans un corpus Assistant ouvert à la clé, sinon introuvable.
@@ -291,7 +348,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       annotations: READ_ONLY,
     },
     async ({ query, corpus_id }) => {
-      const limit = checkRateLimit(`mcp-search:${key.keyId}`);
+      const limit = checkRateLimit(`mcp-search:${key.keyId}`, MCP_SEARCHES_PER_MINUTE);
       if (!limit.allowed) return failure(`Trop de recherches, réessaie dans ${limit.retryAfterSeconds ?? 60} secondes.`);
 
       const picked = pickCorpus(await loadCorpora(), corpus_id);
@@ -438,8 +495,8 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         annotations: REPLACES_CONTENT,
       },
       async ({ document_id, content, title }) => {
-        const limit = checkRateLimit(`mcp-write:${key.keyId}`);
-        if (!limit.allowed) return failure(`Trop de modifications, réessaie dans ${limit.retryAfterSeconds ?? 60} secondes.`);
+        const rateError = checkWriteRate();
+        if (rateError) return failure(rateError);
 
         const found = await findWritableDocument(document_id);
         if (!found) return failure('Document introuvable dans les corpus Assistant ouverts à cette clé.');
@@ -523,8 +580,8 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         annotations: { ...REPLACES_CONTENT, idempotentHint: false },
       },
       async ({ document_id }) => {
-        const limit = checkRateLimit(`mcp-write:${key.keyId}`);
-        if (!limit.allowed) return failure(`Trop de suppressions, réessaie dans ${limit.retryAfterSeconds ?? 60} secondes.`);
+        const rateError = checkWriteRate();
+        if (rateError) return failure(rateError);
 
         const found = await findWritableDocument(document_id);
         if (!found) return failure('Document introuvable dans les corpus Assistant ouverts à cette clé.');
@@ -551,8 +608,8 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         annotations: { ...REPLACES_CONTENT, idempotentHint: false },
       },
       async ({ document_ids }) => {
-        const limit = checkRateLimit(`mcp-write:${key.keyId}`);
-        if (!limit.allowed) return failure(`Trop de suppressions, réessaie dans ${limit.retryAfterSeconds ?? 60} secondes.`);
+        const rateError = checkWriteRate();
+        if (rateError) return failure(rateError);
 
         const ids = [...new Set(document_ids)];
         const writable = new Map((await loadCorpora()).filter(isWritableCorpus).map((c) => [c.id, c]));
@@ -629,52 +686,84 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       if ('error' in ready) return failure(ready.error);
       const { corpus } = ready;
 
-      const markdown = `# ${title.trim()}\n\n${content}`;
-      const space = await checkStorageCap(admin, key.organizationId, Buffer.byteLength(markdown, 'utf-8'));
+      const space = await checkStorageCap(admin, key.organizationId, Buffer.byteLength(`# ${title.trim()}\n\n${content}`, 'utf-8'));
       if (!space.ok) return failure(space.error);
 
-      const filename = documentFilename(title);
-      const { data: doc, error } = await admin
-        .from('documents')
-        .insert({
-          chatbot_id: corpus.id,
-          filename,
-          file_type: 'md',
-          status: 'pending',
-          source_provider: 'mcp',
-          api_key_id: key.keyId,
-          content_hash: hashText(markdown),
-        })
-        .select('id')
-        .single();
-      if (error || !doc) {
-        logWarn('mcp.add_document_failed', { ...logCtx, chatbotId: corpus.id, error: error?.message });
-        return failure('Le document n’a pas pu être enregistré.');
-      }
-
-      // Le Markdown reçu est l'original du document, à rouvrir depuis le dashboard (item 100).
-      await storeOriginal(admin, {
-        organizationId: key.organizationId,
-        chatbotId: corpus.id,
-        documentId: doc.id,
-        filename,
-        body: markdown,
-        contentType: 'text/markdown; charset=utf-8',
-      });
-
-      indexInBackground(doc.id, () =>
-        reindexDocumentFromText(admin, {
-          documentId: doc.id,
-          chatbotId: corpus.id,
-          organizationId: key.organizationId,
-          filename,
-          text: markdownToPlainText(markdown),
-          useAiIndexing: corpus.useAiIndexing ?? false,
-        })
-      );
+      const doc = await createMarkdownDocument(corpus, title, content);
+      if (!doc) return failure('Le document n’a pas pu être enregistré.');
+      indexInBackground(doc.id, doc.index);
       // Longueur, pas contenu (lib/logger.ts).
       logInfo('mcp.add_document', { ...logCtx, chatbotId: corpus.id, documentId: doc.id, length: content.length });
-      return text(`Document « ${filename} » ajouté au corpus « ${corpus.name} » (document_id ${doc.id}). Indexation en cours.`);
+      return text(`Document « ${doc.filename} » ajouté au corpus « ${corpus.name} » (document_id ${doc.id}). Indexation en cours.`);
+    }
+  );
+
+  server.registerTool(
+    'add_documents',
+    {
+      title: 'Ajouter plusieurs documents',
+      description: `Ajoute jusqu’à ${ADD_DOCUMENTS_MAX} textes (Markdown) d’un coup dans un corpus Assistant, comme add_document pour chacun, puis les indexe en arrière-plan. À préférer à des add_document successifs pour un import : un seul appel, compté comme une seule écriture. N’ajoute que ce que l’utilisateur t’a explicitement demandé d’ajouter. Suivi de chaque document avec get_document_status.`,
+      inputSchema: z.object({
+        documents: z
+          .array(
+            z.object({
+              title: z.string().min(1).max(200).describe('Titre du document.'),
+              content: z.string().min(1).max(ADD_DOCUMENT_MAX_CHARS).describe('Contenu du document, en Markdown ou en texte brut.'),
+            })
+          )
+          .min(1)
+          .max(ADD_DOCUMENTS_MAX)
+          .describe('Les documents à ajouter.'),
+        corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus Assistant est ouvert.'),
+      }),
+      annotations: ADDS_CONTENT,
+    },
+    async ({ documents, corpus_id }) => {
+      const totalChars = documents.reduce((sum, d) => sum + d.content.length, 0);
+      if (totalChars > ADD_DOCUMENTS_MAX_TOTAL_CHARS) {
+        return failure(
+          `Lot trop lourd : ${totalChars.toLocaleString('fr-FR')} caractères, ${ADD_DOCUMENTS_MAX_TOTAL_CHARS.toLocaleString('fr-FR')} au plus par appel. Découpe-le en plusieurs appels.`
+        );
+      }
+
+      const ready = await prepareWrite(corpus_id, documents.length);
+      if ('error' in ready) return failure(ready.error);
+      const { corpus } = ready;
+
+      const bytes = documents.reduce((sum, d) => sum + Buffer.byteLength(`# ${d.title.trim()}\n\n${d.content}`, 'utf-8'), 0);
+      const space = await checkStorageCap(admin, key.organizationId, bytes);
+      if (!space.ok) return failure(space.error);
+
+      const created: NonNullable<Awaited<ReturnType<typeof createMarkdownDocument>>>[] = [];
+      const failedTitles: string[] = [];
+      for (const d of documents) {
+        const doc = await createMarkdownDocument(corpus, d.title, d.content);
+        if (doc) created.push(doc);
+        else failedTitles.push(d.title);
+      }
+
+      // Une seule tâche de fond pour le lot, quelques indexations à la fois.
+      waitUntil(
+        (async () => {
+          for (let i = 0; i < created.length; i += BATCH_INDEX_CONCURRENCY) {
+            await Promise.all(
+              created.slice(i, i + BATCH_INDEX_CONCURRENCY).map((doc) =>
+                doc.index().catch((err) =>
+                  logError('mcp.index_uncaught', { ...logCtx, documentId: doc.id, error: err instanceof Error ? err.message : String(err) })
+                )
+              )
+            );
+          }
+        })()
+      );
+      logInfo('mcp.add_documents', { ...logCtx, chatbotId: corpus.id, created: created.length, failed: failedTitles.length, length: totalChars });
+
+      const lines = created.map((doc) => `- ${doc.filename} (document_id ${doc.id})`);
+      return text(
+        `${created.length} document${created.length > 1 ? 's' : ''} ajouté${created.length > 1 ? 's' : ''} au corpus « ${corpus.name} », indexation en cours :\n${lines.join('\n')}${
+          failedTitles.length > 0 ? `\nNon enregistrés : ${failedTitles.join(', ')}.` : ''
+        }`
+      );
     }
   );
 

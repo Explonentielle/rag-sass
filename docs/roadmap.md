@@ -5461,6 +5461,29 @@ cinquantaine de documents un par un)** :
   corpus Assistant, compte rendu supprimés / en échec / introuvables. Une
   seule écriture décomptée par lot pour le débit.
 
+**Débit et ajout en lot (validé le 2026-12-08)** : la limite de 20 appels
+par minute et par clé (notre garde-fou de `lib/chat/rateLimit.ts`, pas une
+limite de Supabase) rendait un import de 300 fiches interminable, très en
+dessous des usages courants (GitHub ~80/min, Notion ~180/min). Passée à 120
+écritures et 300 recherches par minute et par clé (`checkRateLimit` accepte
+désormais un plafond, 20 par défaut pour le chat). Le quota de crédits
+protège déjà le coût. Nouvel outil `add_documents` : jusqu'à 50 textes par
+appel (2 millions de caractères au total), plafond de documents vérifié pour
+tout le lot, une seule écriture décomptée, indexation en arrière-plan 3 par
+3. Reste à faire : compteur partagé (base ou Redis) pour une limite exacte
+sur plusieurs instances Vercel.
+
+**Indexer en masse au moindre coût (analyse du 2026-12-08, pistes non
+faites)** : l'indexation standard (embeddings `text-embedding-3-small`) coûte
+~0,03 $ pour 300 fiches et n'est pas décomptée en crédits ; l'indexation IA
+coûte ~150 à 250 crédits pour le même lot ; le vrai frein est le plafond de
+documents par palier (200 en Solo) et, côté client, les tokens de sortie de
+l'agent qui recopie chaque contenu. Pistes : outil `get_upload_url` (envoi
+direct du fichier par `curl`, aucun token de contenu), import côté serveur
+(`import_site`, `add_urls`, item 103), file d'attente pour les gros volumes,
+synchronisation par différence (`content_hash`), plafond de documents
+distinct pour les produits d'un catalogue (item 102).
+
 **À sécuriser ailleurs (demandé par l'utilisateur, pas fait)** : sans
 portée restreinte, un document ou une page piégés lus par l'outil du client
 peuvent lui faire supprimer ou réécrire n'importe quel document Assistant.

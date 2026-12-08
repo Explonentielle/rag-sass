@@ -64,6 +64,14 @@ describe('checkRateLimit', () => {
     expect(blocked.retryAfterSeconds).toBeGreaterThan(0);
   });
 
+  it('accepts a higher limit for a given key (serveur MCP : 120 écritures par minute)', () => {
+    const key = uniqueKey('custom');
+    for (let i = 0; i < 120; i++) {
+      expect(checkRateLimit(key, 120).allowed).toBe(true);
+    }
+    expect(checkRateLimit(key, 120).allowed).toBe(false);
+  });
+
   it('resets the count once the window has elapsed', () => {
     // La fenêtre de rate limiting dure 60 secondes réelles — hors de
     // question d'attendre 60 vraies secondes à chaque test (ça rendrait la
