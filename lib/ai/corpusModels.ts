@@ -149,7 +149,7 @@ export function corpusTabs(kind: CorpusKind): CorpusTabDef[] {
     // Assistant privé : peu de volume, statistiques et conversations tiennent
     // dans un seul onglet.
     return [
-      { id: 'utiliser', label: 'Discuter' },
+      { id: 'utiliser', label: 'Interroger' },
       { id: 'connaissances', label: 'Connaissances' },
       { id: 'comportement', label: 'Comportement' },
       { id: 'capacites', label: 'Capacités' },

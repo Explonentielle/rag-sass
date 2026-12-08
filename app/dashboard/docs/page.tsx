@@ -136,7 +136,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
                 {
                   n: '3',
                   t: 'Tester puis publier',
-                  b: 'Posez vos questions dans l’onglet Tester ou Discuter. Pour un chatbot de site, publiez ensuite le widget depuis l’onglet Widget.',
+                  b: 'Posez vos questions dans l’onglet Tester ou Interroger. Pour un chatbot de site, publiez ensuite le widget depuis l’onglet Widget.',
                 },
               ].map((s) => (
                 <Card key={s.n} className="p-5">

@@ -20,11 +20,11 @@ export async function ChatTab({ chatbot }: TabProps) {
 
   return (
     <TabSection
-      title={isSite ? 'Tester les réponses' : 'Discuter avec vos documents'}
+      title={isSite ? 'Tester les réponses' : 'Interroger le corpus'}
       description={
         isSite
           ? 'Posez les questions de vos visiteurs pour vérifier les réponses avant de publier le widget. Ces échanges ne comptent pas dans les statistiques.'
-          : 'Posez vos questions : les réponses citent les documents du corpus.'
+          : 'Les réponses s’appuient uniquement sur les documents du corpus et en citent les sources.'
       }
     >
       <div className="flex h-[36rem] flex-col">
