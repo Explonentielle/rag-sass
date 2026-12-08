@@ -36,6 +36,10 @@ vi.mock('@/lib/rag/originals', () => ({
 vi.mock('@/lib/documents/deleteDocument', () => ({
   deleteDocument: vi.fn(async () => ({ ok: true })),
 }));
+vi.mock('@/lib/documents/deleteDocuments', () => ({
+  BULK_DELETE_MAX: 200,
+  deleteDocuments: vi.fn(async (_s: unknown, docs: { id: string }[]) => ({ deleted: docs.map((d) => d.id), failed: [] })),
+}));
 vi.mock('@/lib/billing/storage', () => ({
   checkStorageCap: vi.fn(async () => ({ ok: true })),
   getOriginalSizes: vi.fn(async () => new Map([['org1/c1/contrat.pdf', 2048]])),
@@ -59,6 +63,7 @@ const { waitUntil } = await import('@vercel/functions');
 const { storeOriginal } = await import('@/lib/rag/originals');
 const { checkStorageCap } = await import('@/lib/billing/storage');
 const { deleteDocument } = await import('@/lib/documents/deleteDocument');
+const { deleteDocuments } = await import('@/lib/documents/deleteDocuments');
 const { hashText } = await import('@/lib/connectors/sourceRefreshRules');
 
 describe('visibleCorpora / pickCorpus', () => {
@@ -230,6 +235,10 @@ function fakeAdmin() {
           rows = rows.filter((r) => r[col] === value);
           return builder;
         },
+        in: (col: string, values: unknown[]) => {
+          rows = rows.filter((r) => values.includes(r[col]));
+          return builder;
+        },
         maybeSingle: async () => ({ data: rows[0] ?? null, error: null }),
         then: (resolve: (v: { data: unknown; error: null }) => unknown) => resolve({ data: rows, error: null }),
       };
@@ -239,12 +248,13 @@ function fakeAdmin() {
 }
 
 // Droits d'une clé : `true` = ajout seul (item 99), ou le détail ajout / modification / suppression (item 104).
-type Rights = boolean | { canWrite?: boolean; canUpdate?: boolean; canDelete?: boolean };
+// `keyId` change la clé simulée : la limite d'écritures par minute est comptée par clé, et partagée par tout le fichier.
+type Rights = boolean | { canWrite?: boolean; canUpdate?: boolean; canDelete?: boolean; keyId?: string };
 
 const keyFor = (chatbotIds: string[] | null, rights: Rights = false) => {
   const r = typeof rights === 'boolean' ? { canWrite: rights } : rights;
   return {
-    keyId: 'k1',
+    keyId: r.keyId ?? 'k1',
     organizationId: 'org1',
     plan: 'solo' as const,
     overageMode: 'block' as const,
@@ -576,5 +586,27 @@ describe('update and delete tools (item 104)', () => {
     expect((await callTool(null, 'delete_document', { document_id: 'dx' }, { canDelete: true })).isError).toBe(true);
     expect((await callTool(['c2'], 'delete_document', { document_id: 'd1' }, { canDelete: true })).isError).toBe(true);
     expect(deleteDocument).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('delete_documents (bulk delete)', () => {
+  beforeEach(() => {
+    vi.mocked(deleteDocuments).mockClear();
+  });
+
+  it('is exposed only with the delete right', async () => {
+    expect(await toolNames({ canDelete: true })).toContain('delete_documents');
+    expect(await toolNames({ canWrite: true, canUpdate: true })).not.toContain('delete_documents');
+  });
+
+  it('deletes only the documents of open Assistant corpora, and reports the others as not found', async () => {
+    const res = await callTool(null, 'delete_documents', { document_ids: ['d1', 'd4', 'd2', 'dx', 'd1'] }, { canDelete: true, keyId: 'k2' });
+
+    expect(res.isError).toBe(false);
+    expect(deleteDocuments).toHaveBeenCalledTimes(1);
+    const docs = vi.mocked(deleteDocuments).mock.calls[0][1].map((d) => d.id);
+    expect(docs.sort()).toEqual(['d1', 'd4']);
+    expect(res.text).toContain('2 documents supprimés');
+    expect(res.text).toContain('2 introuvables');
   });
 });

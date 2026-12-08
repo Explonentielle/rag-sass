@@ -153,6 +153,9 @@ Modification et suppression (item 104), chacune avec son droit
 `content_hash` est inchangée, rien n'est réindexé. `delete_document` passe
 par `lib/documents/deleteDocument.ts`, le même code que la suppression depuis
 l'application (segments Elasticsearch, original Storage, ligne).
+`delete_documents` et la route `POST /api/documents/bulk-delete` (sélection
+multiple des pages Documents et Connaissances) passent par
+`lib/documents/deleteDocuments.ts`, qui applique la même suppression 5 par 5.
 
 ## Isolation multi-tenant — récapitulatif
 

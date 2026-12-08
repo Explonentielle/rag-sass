@@ -112,6 +112,7 @@ création de la clé, item 104), sur tout document d'un corpus Assistant ouvert
 |---|---|---|
 | `update_document` | Remplace le contenu d'un document Markdown (contenu complet sans le titre, titre facultatif), puis le réindexe en écrasant l'ancien index ; sans changement de contenu, rien n'est réindexé | Comme un ajout, sauf contenu identique (aucun) |
 | `delete_document` | Supprime définitivement un document : texte indexé, segments, original | Non |
+| `delete_documents` | Supprime plusieurs documents en une fois (200 au plus) ; indique ceux supprimés, en échec et introuvables | Non |
 
 `corpus_id` est facultatif quand la clé n'ouvre qu'un corpus (pour un ajout :
 qu'un corpus Assistant). Les recherches sont limitées à 20 par minute et par

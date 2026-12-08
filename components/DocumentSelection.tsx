@@ -1,0 +1,117 @@
+'use client';
+
+import { createContext, useContext, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+// Sélection multiple de documents (pages Documents et Connaissances) : la liste
+// reste rendue côté serveur, seules les cases et la barre d'action sont ici.
+
+interface SelectionState {
+  selected: Set<string>;
+  toggle: (id: string) => void;
+}
+
+const SelectionContext = createContext<SelectionState | null>(null);
+
+export function DocumentSelectionProvider({ documentIds, children }: { documentIds: string[]; children: React.ReactNode }) {
+  const router = useRouter();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const idsKey = documentIds.join(',');
+
+  // Après une suppression ou un rafraîchissement, on oublie les documents qui ne sont plus listés.
+  useEffect(() => {
+    const present = new Set(idsKey ? idsKey.split(',') : []);
+    setSelected((prev) => new Set([...prev].filter((id) => present.has(id))));
+  }, [idsKey]);
+
+  function toggle(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  const allSelected = documentIds.length > 0 && selected.size === documentIds.length;
+
+  async function handleDelete() {
+    const count = selected.size;
+    if (!confirm(`Supprimer ${count} document${count > 1 ? 's' : ''} ? Ils seront retirés du corpus et de l'index de recherche.`)) return;
+    setDeleting(true);
+    setError(null);
+    const res = await fetch('/api/documents/bulk-delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ documentIds: [...selected] }),
+    }).catch(() => null);
+    setDeleting(false);
+    const body = res ? await res.json().catch(() => ({})) : {};
+    if (!res?.ok) {
+      setError(body.error || 'La suppression a échoué.');
+      return;
+    }
+    if (body.failed > 0) setError(`${body.failed} document${body.failed > 1 ? 's' : ''} n’ont pas pu être supprimés.`);
+    setSelected(new Set());
+    router.refresh();
+  }
+
+  return (
+    <SelectionContext.Provider value={{ selected, toggle }}>
+      {documentIds.length > 0 && (
+        <div className="mb-2 flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2 px-5 text-sm">
+          <label className="flex items-center gap-2 text-slate-600">
+            <input
+              type="checkbox"
+              checked={allSelected}
+              onChange={() => setSelected(allSelected ? new Set() : new Set(documentIds))}
+              className="h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500"
+            />
+            Tout sélectionner
+          </label>
+          {selected.size > 0 && (
+            <>
+              <span className="text-slate-500">
+                {selected.size} sélectionné{selected.size > 1 ? 's' : ''}
+              </span>
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={deleting}
+                className="rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-600 transition-colors hover:bg-red-100 hover:text-red-700 disabled:opacity-50"
+              >
+                {deleting ? 'Suppression...' : 'Supprimer la sélection'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelected(new Set())}
+                disabled={deleting}
+                className="text-xs font-medium text-slate-500 hover:text-slate-700"
+              >
+                Annuler
+              </button>
+            </>
+          )}
+          {error && <span className="text-xs text-red-600">{error}</span>}
+        </div>
+      )}
+      {children}
+    </SelectionContext.Provider>
+  );
+}
+
+export function DocumentCheckbox({ documentId, label }: { documentId: string; label: string }) {
+  const selection = useContext(SelectionContext);
+  if (!selection) return null;
+  return (
+    <input
+      type="checkbox"
+      aria-label={`Sélectionner ${label}`}
+      checked={selection.selected.has(documentId)}
+      onChange={() => selection.toggle(documentId)}
+      className="h-4 w-4 flex-shrink-0 rounded border-slate-300 text-brand-700 focus:ring-brand-500"
+    />
+  );
+}

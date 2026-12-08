@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import DeleteDocumentButton from '@/components/DeleteDocumentButton';
+import { DocumentCheckbox, DocumentSelectionProvider } from '@/components/DocumentSelection';
 import OpenOriginalButton from '@/components/OpenOriginalButton';
 import { Card } from '@/components/ui/Card';
 import { logQueryError } from '@/lib/supabaseResult';
@@ -49,47 +50,52 @@ export default async function DocumentsPage() {
         </p>
       </div>
 
-      <Card className="divide-y divide-slate-100">
-        {allDocuments.map((doc) => {
-          const chatbot = Array.isArray(doc.chatbots) ? doc.chatbots[0] : doc.chatbots;
-          // Un analyseur montre ses documents dans son onglet Analyse, les
-          // autres corpus dans l'onglet Connaissances.
-          const tab = chatbot?.use_case === 'paperwork_digitizer' ? 'utiliser' : 'connaissances';
-          const href = `/dashboard/chatbots/${doc.chatbot_id}?tab=${tab}`;
-          return (
-            <Link
-              key={doc.id}
-              href={href}
-              className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 text-sm hover:bg-slate-50"
-            >
-              <div className="min-w-0">
-                <p className="truncate font-medium text-slate-900">{doc.filename}</p>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  {chatbot?.name} · {new Date(doc.uploaded_at).toLocaleDateString('fr-FR')}
-                  {doc.storage_path && originalSizes.has(doc.storage_path)
-                    ? ` · ${formatBytes(originalSizes.get(doc.storage_path) ?? 0)}`
-                    : ''}
-                  {doc.status === 'indexed' && ` · ${doc.chunk_count} segments`}
-                </p>
-                {doc.status === 'error' && doc.error_message && (
-                  <p className="mt-0.5 text-xs text-red-600">{doc.error_message}</p>
-                )}
+      <DocumentSelectionProvider documentIds={allDocuments.map((d) => d.id)}>
+        <Card className="divide-y divide-slate-100">
+          {allDocuments.map((doc) => {
+            const chatbot = Array.isArray(doc.chatbots) ? doc.chatbots[0] : doc.chatbots;
+            // Un analyseur montre ses documents dans son onglet Analyse, les
+            // autres corpus dans l'onglet Connaissances.
+            const tab = chatbot?.use_case === 'paperwork_digitizer' ? 'utiliser' : 'connaissances';
+            const href = `/dashboard/chatbots/${doc.chatbot_id}?tab=${tab}`;
+            return (
+              <div key={doc.id} className="flex items-center gap-3 pl-5 hover:bg-slate-50">
+                {/* Case hors du lien : cocher ne doit pas ouvrir le corpus. */}
+                <DocumentCheckbox documentId={doc.id} label={doc.filename} />
+                <Link
+                  href={href}
+                  className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-4 py-4 pr-5 text-sm"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-slate-900">{doc.filename}</p>
+                    <p className="mt-0.5 text-xs text-slate-400">
+                      {chatbot?.name} · {new Date(doc.uploaded_at).toLocaleDateString('fr-FR')}
+                      {doc.storage_path && originalSizes.has(doc.storage_path)
+                        ? ` · ${formatBytes(originalSizes.get(doc.storage_path) ?? 0)}`
+                        : ''}
+                      {doc.status === 'indexed' && ` · ${doc.chunk_count} segments`}
+                    </p>
+                    {doc.status === 'error' && doc.error_message && (
+                      <p className="mt-0.5 text-xs text-red-600">{doc.error_message}</p>
+                    )}
+                  </div>
+                  <div className="flex flex-shrink-0 items-center gap-3">
+                    <OpenOriginalButton documentId={doc.id} doc={doc} />
+                    <DocumentStatusBadge status={doc.status as DocumentStatus} />
+                    <DeleteDocumentButton documentId={doc.id} />
+                  </div>
+                </Link>
               </div>
-              <div className="flex flex-shrink-0 items-center gap-3">
-                <OpenOriginalButton documentId={doc.id} doc={doc} />
-                <DocumentStatusBadge status={doc.status as DocumentStatus} />
-                <DeleteDocumentButton documentId={doc.id} />
-              </div>
-            </Link>
-          );
-        })}
-        {allDocuments.length === 0 && (
-          <div className="px-5 py-16 text-center text-sm text-slate-400">
-            Aucun document uploadé pour l'instant. Uploade des documents depuis la page d'un
-            chatbot.
-          </div>
-        )}
-      </Card>
+            );
+          })}
+          {allDocuments.length === 0 && (
+            <div className="px-5 py-16 text-center text-sm text-slate-400">
+              Aucun document uploadé pour l'instant. Uploade des documents depuis la page d'un
+              chatbot.
+            </div>
+          )}
+        </Card>
+      </DocumentSelectionProvider>
     </div>
   );
 }

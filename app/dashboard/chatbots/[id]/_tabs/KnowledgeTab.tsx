@@ -7,6 +7,7 @@ import SourceRefreshSelect from '@/components/SourceRefreshSelect';
 import { Card } from '@/components/ui/Card';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import DeleteDocumentButton from '@/components/DeleteDocumentButton';
+import { DocumentCheckbox, DocumentSelectionProvider } from '@/components/DocumentSelection';
 import ViewChunksButton from '@/components/ViewChunksButton';
 import OpenOriginalButton from '@/components/OpenOriginalButton';
 import RefreshDocumentButton from '@/components/RefreshDocumentButton';
@@ -103,44 +104,47 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
       </TabSection>
 
       <TabSection title={`Documents (${documents.length})`}>
-        <Card className="divide-y divide-slate-100">
-          {documents.map((doc) => (
-            <div key={doc.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-sm">
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-slate-900">{doc.filename}</p>
-                {doc.status === 'error' && doc.error_message && (
-                  <p className="mt-0.5 text-xs text-red-600">{doc.error_message}</p>
-                )}
-                {doc.status === 'indexed' && (
-                  <p className="mt-0.5 text-xs text-slate-400">
-                    {doc.source_provider ? `${SOURCE_LABELS[doc.source_provider as DocumentSourceProvider]} · ` : ''}
-                    {doc.storage_path && originalSizes.has(doc.storage_path)
-                      ? `${formatBytes(originalSizes.get(doc.storage_path) ?? 0)} · `
-                      : ''}
-                    {doc.chunk_count} segments indexés
-                    {doc.file_type === 'url' && doc.last_checked_at
-                      ? ` · page vérifiée le ${formatCheckedAt(doc.last_checked_at)}`
-                      : ''}
-                  </p>
-                )}
+        <DocumentSelectionProvider documentIds={documents.map((d) => d.id)}>
+          <Card className="divide-y divide-slate-100">
+            {documents.map((doc) => (
+              <div key={doc.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-sm">
+                <DocumentCheckbox documentId={doc.id} label={doc.filename} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium text-slate-900">{doc.filename}</p>
+                  {doc.status === 'error' && doc.error_message && (
+                    <p className="mt-0.5 text-xs text-red-600">{doc.error_message}</p>
+                  )}
+                  {doc.status === 'indexed' && (
+                    <p className="mt-0.5 text-xs text-slate-400">
+                      {doc.source_provider ? `${SOURCE_LABELS[doc.source_provider as DocumentSourceProvider]} · ` : ''}
+                      {doc.storage_path && originalSizes.has(doc.storage_path)
+                        ? `${formatBytes(originalSizes.get(doc.storage_path) ?? 0)} · `
+                        : ''}
+                      {doc.chunk_count} segments indexés
+                      {doc.file_type === 'url' && doc.last_checked_at
+                        ? ` · page vérifiée le ${formatCheckedAt(doc.last_checked_at)}`
+                        : ''}
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  {doc.file_type === 'url' && (doc.status === 'indexed' || doc.status === 'error') && (
+                    <RefreshDocumentButton documentId={doc.id} />
+                  )}
+                  <DocumentStatusBadge status={doc.status} />
+                  <OpenOriginalButton documentId={doc.id} doc={doc} />
+                  {doc.status === 'indexed' && <ViewChunksButton documentId={doc.id} />}
+                  <DeleteDocumentButton documentId={doc.id} />
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-3">
-                {doc.file_type === 'url' && (doc.status === 'indexed' || doc.status === 'error') && (
-                  <RefreshDocumentButton documentId={doc.id} />
-                )}
-                <DocumentStatusBadge status={doc.status} />
-                <OpenOriginalButton documentId={doc.id} doc={doc} />
-                {doc.status === 'indexed' && <ViewChunksButton documentId={doc.id} />}
-                <DeleteDocumentButton documentId={doc.id} />
+            ))}
+            {documents.length === 0 && (
+              <div className="px-5 py-10 text-center text-sm text-slate-500">
+                Aucun document pour l&apos;instant. Commencez par ajouter un fichier ou l&apos;adresse d&apos;une page.
               </div>
-            </div>
-          ))}
-          {documents.length === 0 && (
-            <div className="px-5 py-10 text-center text-sm text-slate-500">
-              Aucun document pour l&apos;instant. Commencez par ajouter un fichier ou l&apos;adresse d&apos;une page.
-            </div>
-          )}
-        </Card>
+            )}
+          </Card>
+        </DocumentSelectionProvider>
       </TabSection>
 
       <TabSection title="Indexation">

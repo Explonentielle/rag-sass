@@ -104,7 +104,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 101 | Produit | Positionnement : étude de marché, secteur cible (négoces et fabricants du bâtiment), une landing par secteur et une « édition » par organisation | Moyen | 📝 Décision en cours (2026-12-08) : appels de validation à faire avant tout code |
 | 102 | Ingestion | Connecteur « Catalogue produits » : flux du client, un produit = une fiche, prix et stock en champs structurés, synchro par différence, temps réel par outil | Élevé | 📝 Backlog (2026-12-08) |
 | 103 | Ingestion | Import de site : respecter `robots.txt`, lire les sitemaps qu'il déclare, filtre par chemin, limite par palier, import en vagues, originaux HTML trop lourds | Moyen | 📝 Backlog (2026-12-08), dont un défaut à corriger (`robots.txt` ignoré) |
-| 104 | MCP | Droits de modification et de suppression par clé : `update_document` (réindexation automatique, rien si contenu identique) et `delete_document`, cases à cocher dans Connecteurs | Moyen | 🛠️ Codé (2026-12-08), migration `0049` à appliquer avant le déploiement ; sécurité contre un document piégé à renforcer ailleurs (corbeille, versions, plafond) |
+| 104 | MCP / Documents | Droits de modification et de suppression par clé : `update_document` (réindexation automatique, rien si contenu identique), `delete_document`, `delete_documents` (lot), cases à cocher dans Connecteurs ; sélection multiple et suppression en lot dans Documents et Connaissances | Moyen | 🚀 Poussé (2026-12-08), migration `0049` appliquée ; suppression en lot à tester en prod ; sécurité contre un document piégé à renforcer ailleurs (corbeille, versions, plafond) |
 
 ---
 
@@ -5409,7 +5409,7 @@ Rendu par navigateur sans écran (Playwright sur le VPS) seulement si un site
 ne met rien dans son HTML : lourd, souvent bloqué par les protections
 anti-robots.
 
-### 104. MCP : modification et suppression : 🛠️ Codé (2026-12-08), migration `0049` à appliquer
+### 104. MCP : modification et suppression : 🚀 Poussé (2026-12-08), migration `0049` appliquée
 
 **Demande de l'utilisateur (2026-12-08)** : en plus de la lecture et de
 l'ajout, pouvoir modifier et supprimer par MCP. Cas typique : un utilisateur
@@ -5447,6 +5447,19 @@ chaque modification doit réindexer le document en écrasant l'ancien index
 - `list_corpora` affiche les droits de la clé sur chaque corpus Assistant ;
 - page Connecteurs : cases Ajout / Modification / Suppression, un badge
   par droit sur chaque clé.
+
+**Suppression en lot (demande du 2026-12-08, en nettoyant un corpus d'une
+cinquantaine de documents un par un)** :
+- pages Documents et Connaissances : case par document, « Tout
+  sélectionner », « Supprimer la sélection »
+  (`components/DocumentSelection.tsx`, la liste reste rendue côté serveur) ;
+- `POST /api/documents/bulk-delete` : 200 documents au plus, lus sous RLS
+  (un identifiant d'une autre organisation n'est jamais trouvé), supprimés
+  5 par 5 avec le même code qu'une suppression unitaire
+  (`lib/documents/deleteDocuments.ts`) ;
+- MCP `delete_documents(document_ids)`, avec le droit suppression : mêmes
+  corpus Assistant, compte rendu supprimés / en échec / introuvables. Une
+  seule écriture décomptée par lot pour le débit.
 
 **À sécuriser ailleurs (demandé par l'utilisateur, pas fait)** : sans
 portée restreinte, un document ou une page piégés lus par l'outil du client

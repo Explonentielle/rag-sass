@@ -15,6 +15,7 @@ import { processUrlDocument, reindexDocumentFromText } from '@/lib/rag/ingest';
 import { pageSnapshotName, storeOriginal } from '@/lib/rag/originals';
 import { markdownToPlainText } from '@/lib/documents/markdownBlocks';
 import { deleteDocument } from '@/lib/documents/deleteDocument';
+import { BULK_DELETE_MAX, deleteDocuments } from '@/lib/documents/deleteDocuments';
 import { hashText } from '@/lib/connectors/sourceRefreshRules';
 import { checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { checkRateLimit } from '@/lib/chat/rateLimit';
@@ -536,6 +537,41 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         }
         logInfo('mcp.delete_document', { ...logCtx, chatbotId: corpus.id, documentId: doc.id });
         return text(`Document « ${doc.filename} » supprimé du corpus « ${corpus.name} ».`);
+      }
+    );
+
+    server.registerTool(
+      'delete_documents',
+      {
+        title: 'Supprimer plusieurs documents',
+        description: `Supprime définitivement plusieurs documents de corpus Assistant en une fois (${BULK_DELETE_MAX} au plus), comme delete_document pour chacun. Mêmes précautions : seulement les documents que l’utilisateur t’a explicitement demandé de supprimer.`,
+        inputSchema: z.object({
+          document_ids: z.array(z.string()).min(1).max(BULK_DELETE_MAX).describe('Identifiants des documents (list_documents).'),
+        }),
+        annotations: { ...REPLACES_CONTENT, idempotentHint: false },
+      },
+      async ({ document_ids }) => {
+        const limit = checkRateLimit(`mcp-write:${key.keyId}`);
+        if (!limit.allowed) return failure(`Trop de suppressions, réessaie dans ${limit.retryAfterSeconds ?? 60} secondes.`);
+
+        const ids = [...new Set(document_ids)];
+        const writable = new Map((await loadCorpora()).filter(isWritableCorpus).map((c) => [c.id, c]));
+        const { data, error } = await admin.from('documents').select('id, filename, chatbot_id, storage_path').in('id', ids);
+        if (error) return failure('Liste des documents indisponible.');
+        const docs = (data ?? []).filter((d) => writable.has(d.chatbot_id));
+
+        const { deleted, failed } = await deleteDocuments(admin, docs);
+        const notFound = ids.length - docs.length;
+        logInfo('mcp.delete_documents', { ...logCtx, requested: ids.length, deleted: deleted.length, failed: failed.length });
+        return text(
+          [
+            `${deleted.length} document${deleted.length > 1 ? 's' : ''} supprimé${deleted.length > 1 ? 's' : ''}.`,
+            failed.length > 0 ? `Échec de la suppression : ${failed.join(', ')}.` : '',
+            notFound > 0 ? `${notFound} introuvable${notFound > 1 ? 's' : ''} dans les corpus Assistant ouverts à cette clé.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+        );
       }
     );
   }
