@@ -107,6 +107,8 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 104 | MCP / Documents | Droits de modification et de suppression par clé : `update_document` (réindexation automatique, rien si contenu identique), `delete_document`, `delete_documents` (lot), cases à cocher dans Connecteurs ; sélection multiple et suppression en lot dans Documents et Connaissances | Moyen | 🚀 Poussé (2026-12-08), migration `0049` appliquée ; suppression en lot depuis l'interface testée et validée en prod par l'utilisateur (2026-12-08) ; sécurité contre un document piégé à renforcer ailleurs (corbeille, versions, plafond) |
 | 105 | Ingestion / RAG | Indexation en masse au moindre coût : contexte par segment, envoi direct de fichiers par MCP, file d'attente des imports, import de site côté serveur, synchronisation par différence, tarifs et plafonds de documents relevés | Élevé | 🛠️ En cours (2026-12-08) : F, A, indexation standard MCP poussés ; C + D (import de catalogue) poussés, migration `0050` appliquée, travailleur VPS à déployer ; B, E à faire |
 | 106 | Produit / Architecture | Après les items 105 et 102 : gros ménage du code et des fonctions inutiles, landing clarifiée, outil de base décliné en versions (voyage ; bâtiment et négoce de matériaux) qui coexistent dans une architecture propre, adaptable à chaque typologie de clientèle | Élevé | 📝 À planifier (demande du 2026-12-08), après 105 puis 102 |
+| 107 | MCP / RAG | Régler un bot depuis l'outil IA : `ask_corpus` (vraie réponse du bot, détail de la recherche), `get_behavior` et `set_behavior` (droit « configuration », migration 0051) | Moyen | 🛠️ Codé (2026-12-08), migration `0051` appliquée ; à pousser puis tester dans une nouvelle session Claude Code |
+| 108 | RAG / Produit | Refonte de l'indexation : critères structurés dans Elasticsearch (continent, pays, région, prix, durée, départ…) filtrés avant la recherche hybride, critères lus dans la question, indexation intelligente = extraction de critères et enrichissement géographique, catégories de documents et choix d'indexation, deux usages (agent documentaire interne ; moteur de recherche de catalogue) | Élevé | 📝 À concevoir (demande du 2026-12-08), après l'outil de réglage (107) ; remplace l'approche de l'item 102 |
 
 ---
 
@@ -5575,6 +5577,62 @@ de plusieurs produits dans un même segment.
     produit (lots de produits à regrouper si 15 000 produits sont trop longs).
 - **B. Import côté serveur** (`add_urls`, `import_site`, robots.txt et sitemaps de l'item 103) : à faire, sur le même travailleur.
 - **E. Tarifs** (« indexation standard incluse », indexation IA en option) **et plafonds relevés** : à faire.
+
+### 107. Régler un bot depuis l'outil IA : 🛠️ Codé (2026-12-08), migration `0051` appliquée
+
+**Constat de l'utilisateur (2026-12-08)**, en testant le corpus Perso avec
+les 300 fiches voyage : le bot cherche mal (une seule offre pour « des idées
+de voyage », prix et liens « absents de l'extrait », aucune alternative
+cherchée). Diagnostic : une seule recherche par question, 15 candidats, 5
+extraits au plus après tri (souvent de la même fiche) ; fiches indexées avant
+l'en-tête de contexte (item 105 F) ; comportement « Assistant personnel ».
+Pas d'Asie dans l'échantillon (construit à mi-scraping) : sur ce point le bot
+avait raison. L'utilisateur veut que Claude puisse interroger le bot et le
+régler lui-même, plutôt que de servir d'intermédiaire.
+
+**Fait** :
+- `lib/chat/testAnswer.ts` : réponse d'essai avec exactement le pipeline du
+  chat (reformulation, recherche hybride, tri, pré-prompt du corpus, règle du
+  widget public pour un corpus Site web), sans aucun outil qui agit, sans
+  conversation enregistrée ; crédits décomptés comme une question ; trace
+  (reformulation, candidats avec score et aperçu, extraits gardés).
+- MCP `ask_corpus` (toutes les clés, `debug` facultatif, historique simulé),
+  `get_behavior` et `set_behavior` (nouveau droit « configuration »,
+  `api_keys.can_configure`, migration 0051 ; case et badge dans
+  Connecteurs ; l'ancien texte est renvoyé pour revenir en arrière).
+
+**Pour s'en servir** : clé avec le droit « configuration », puis une
+nouvelle session Claude Code dans `rag-sass` (les outils MCP se chargent à
+l'ouverture).
+
+### 108. Refonte de l'indexation : critères structurés et deux usages : 📝 À concevoir
+
+**Vision de l'utilisateur (2026-12-08)** : l'outil doit viser les
+entreprises, pas un usage perso, avec deux usages :
+1. **agent documentaire interne** (process, procédures, contrats,
+   factures…) : un agent conversationnel qui ressort les bons extraits, de
+   façon fiable ;
+2. **moteur de recherche de catalogue** (voyages, fiches produits du
+   bâtiment à partir d'un cahier des charges ou d'exigences RGE…) : le bot
+   doit « connaître » tout le catalogue et filtrer finement.
+
+Il faut pouvoir choisir des **catégories de documents** et un **mode
+d'indexation** adaptés. Pistes retenues en conversation :
+- critères structurés stockés à côté du texte dans Elasticsearch (et en base,
+  `documents.facets`) : type, continent, pays, région, ville, prix, durée,
+  départ, formule, disponibilité… ; copiés sur chaque segment, filtrables ;
+- critères lus dans la question (dans l'appel de reformulation existant,
+  sans appel de plus), filtre appliqué avant la recherche hybride RRF, puis
+  relâché s'il ne reste rien (le bot le dit) ;
+- **indexation intelligente redéfinie** : extraction de critères en JSON et
+  enrichissement géographique (pays vers continent par table fixe), au lieu
+  de réécrire tout le texte (~10 fois moins cher) ;
+- variété des résultats (2 segments au plus par fiche, jusqu'à 8 fiches),
+  recherches multiples par le modèle, comportement « Conseiller voyage » ;
+- réglage et mesure avec `ask_corpus` (item 107) avant/après chaque étape.
+
+Remplace l'approche de l'item 102 (table produits à part) : un seul moteur
+pour le filtre et la recherche hybride.
 
 ### Passation du 2026-12-08 : positionnement, jeu de test catalogue
 

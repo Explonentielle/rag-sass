@@ -41,6 +41,15 @@ vi.mock('@/lib/documents/deleteDocuments', () => ({
   BULK_DELETE_MAX: 200,
   deleteDocuments: vi.fn(async (_s: unknown, docs: { id: string }[]) => ({ deleted: docs.map((d) => d.id), failed: [] })),
 }));
+vi.mock('@/lib/chat/testAnswer', () => ({
+  answerTestQuestion: vi.fn(async () => ({
+    answer: 'Voici deux circuits.',
+    sources: ['Circuit Maroc.md'],
+    truncated: false,
+    trace: { semanticQuery: 'circuit Maroc', keywordQuery: 'circuit Maroc', isSmallTalk: false, agentIntent: 'aucun', candidates: [], kept: [], credits: 0.4 },
+  })),
+  formatTrace: () => 'Reformulation : circuit Maroc',
+}));
 vi.mock('@/lib/billing/storage', () => ({
   checkStorageCap: vi.fn(async () => ({ ok: true })),
   getOriginalSizes: vi.fn(async () => new Map([['org1/c1/contrat.pdf', 2048]])),
@@ -66,6 +75,7 @@ const { checkStorageCap, getOriginalSizes } = await import('@/lib/billing/storag
 const { deleteDocument } = await import('@/lib/documents/deleteDocument');
 const { deleteDocuments } = await import('@/lib/documents/deleteDocuments');
 const { hashText } = await import('@/lib/connectors/sourceRefreshRules');
+const { answerTestQuestion } = await import('@/lib/chat/testAnswer');
 
 describe('visibleCorpora / pickCorpus', () => {
   const corpora = [
@@ -138,9 +148,9 @@ describe('formatExtracts', () => {
 // Base simulée : chaque `from(table)` filtre ces lignes selon les `eq` reçus.
 const TABLES: Record<string, Record<string, unknown>[]> = {
   chatbots: [
-    { id: 'c1', name: 'Contrats', use_case: 'second_cerveau', organization_id: 'org1' },
-    { id: 'c2', name: 'Site', use_case: 'site_widget', organization_id: 'org1' },
-    { id: 'x1', name: 'Autre org', use_case: 'second_cerveau', organization_id: 'org2' },
+    { id: 'c1', name: 'Contrats', use_case: 'second_cerveau', organization_id: 'org1', system_prompt_template: 'Tu es l’assistant des contrats.', use_documents: true },
+    { id: 'c2', name: 'Site', use_case: 'site_widget', organization_id: 'org1', system_prompt_template: 'Tu es le conseiller du site.', use_documents: true },
+    { id: 'x1', name: 'Autre org', use_case: 'second_cerveau', organization_id: 'org2', system_prompt_template: 'Secret.', use_documents: true },
   ],
   documents: [
     {
@@ -232,12 +242,21 @@ function fakeAdmin() {
           inserted.push({ table, row });
           return { select: () => ({ single: async () => ({ data: { id: 'new-doc' }, error: null }) }) };
         },
-        update: (row: Record<string, unknown>) => ({
-          eq: async (_col: string, id: unknown) => {
-            updated.push({ table, row, id });
-            return { error: null };
-          },
-        }),
+        // Un ou plusieurs `.eq()` à la suite ; la ligne visée est la valeur du premier.
+        update: (row: Record<string, unknown>) => {
+          const values: unknown[] = [];
+          const chain = {
+            eq: (_col: string, value: unknown) => {
+              values.push(value);
+              return chain;
+            },
+            then: (resolve: (v: { error: null }) => unknown) => {
+              updated.push({ table, row, id: values[0] });
+              return resolve({ error: null });
+            },
+          };
+          return chain;
+        },
         select: () => builder,
         order: () => builder,
         limit: () => builder,
@@ -264,7 +283,7 @@ function fakeAdmin() {
 
 // Droits d'une clé : `true` = ajout seul (item 99), ou le détail ajout / modification / suppression (item 104).
 // `keyId` change la clé simulée : la limite d'écritures par minute est comptée par clé, et partagée par tout le fichier.
-type Rights = boolean | { canWrite?: boolean; canUpdate?: boolean; canDelete?: boolean; keyId?: string };
+type Rights = boolean | { canWrite?: boolean; canUpdate?: boolean; canDelete?: boolean; canConfigure?: boolean; keyId?: string };
 
 const keyFor = (chatbotIds: string[] | null, rights: Rights = false) => {
   const r = typeof rights === 'boolean' ? { canWrite: rights } : rights;
@@ -277,6 +296,7 @@ const keyFor = (chatbotIds: string[] | null, rights: Rights = false) => {
     canWrite: r.canWrite ?? false,
     canUpdate: r.canUpdate ?? false,
     canDelete: r.canDelete ?? false,
+    canConfigure: r.canConfigure ?? false,
   };
 };
 
@@ -769,5 +789,54 @@ describe('catalog import tools (item 105)', () => {
     const foreign = await callTool(null, 'get_import_status', { import_id: 'ix' }, { canWrite: true, keyId: 'k6' });
     expect(foreign.isError).toBe(true);
     expect(foreign.text).not.toContain('secret.csv');
+  });
+});
+
+describe('bot tuning tools (item 107)', () => {
+  beforeEach(() => {
+    updated.length = 0;
+    vi.mocked(answerTestQuestion).mockClear();
+  });
+
+  it('answers with the real bot of an open corpus, with its settings, and gives the detail on request', async () => {
+    const res = await callTool(null, 'ask_corpus', { question: 'Un circuit au Maroc ?', corpus_id: 'c2', debug: true });
+
+    expect(res.isError).toBe(false);
+    expect(res.text).toContain('Réponse du bot « Site »');
+    expect(res.text).toContain('Voici deux circuits.');
+    expect(res.text).toContain('--- Détail ---');
+    expect(answerTestQuestion).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ id: 'c2', organizationId: 'org1', useCase: 'site_widget', systemPromptTemplate: 'Tu es le conseiller du site.' }),
+      'Un circuit au Maroc ?',
+      []
+    );
+  });
+
+  it('never answers with a corpus of another organization', async () => {
+    const res = await callTool(null, 'ask_corpus', { question: 'x', corpus_id: 'x1' });
+    expect(res.isError).toBe(true);
+    expect(answerTestQuestion).not.toHaveBeenCalled();
+  });
+
+  it('exposes the behavior tools only with the configuration right', async () => {
+    expect(await toolNames(false)).toContain('ask_corpus');
+    expect(await toolNames(false)).not.toContain('set_behavior');
+    expect(await toolNames({ canConfigure: true })).toEqual(expect.arrayContaining(['get_behavior', 'set_behavior']));
+  });
+
+  it('reads and replaces the behavior of an open corpus, and gives the previous text back', async () => {
+    const read = await callTool(null, 'get_behavior', { corpus_id: 'c2' }, { canConfigure: true });
+    expect(read.text).toContain('Tu es le conseiller du site.');
+
+    const nouveau = 'Tu es un conseiller voyage : pose une question si la demande est vague, propose trois offres.';
+    const set = await callTool(null, 'set_behavior', { corpus_id: 'c2', system_prompt: nouveau }, { canConfigure: true, keyId: 'k7' });
+    expect(set.isError).toBe(false);
+    expect(set.text).toContain('Tu es le conseiller du site.');
+    expect(updated).toEqual([{ table: 'chatbots', row: { system_prompt_template: nouveau }, id: 'c2' }]);
+
+    const foreign = await callTool(null, 'set_behavior', { corpus_id: 'x1', system_prompt: nouveau }, { canConfigure: true, keyId: 'k7' });
+    expect(foreign.isError).toBe(true);
+    expect(updated).toHaveLength(1);
   });
 });

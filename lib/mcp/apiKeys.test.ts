@@ -112,6 +112,13 @@ describe('verifyApiKey', () => {
     expect(older).toMatchObject({ ok: true, context: { canWrite: true, canUpdate: false, canDelete: false } });
   });
 
+  it('carries the configuration permission of the key, off when absent (item 107)', async () => {
+    const configurer = await verifyApiKey(fakeAdmin(row({ can_configure: true })).admin, key);
+    expect(configurer).toMatchObject({ ok: true, context: { canConfigure: true } });
+    const older = await verifyApiKey(fakeAdmin(row()).admin, key);
+    expect(older).toMatchObject({ ok: true, context: { canConfigure: false } });
+  });
+
   it('does not rewrite the last use date on every call', async () => {
     const { admin, update } = fakeAdmin(row({ last_used_at: new Date().toISOString() }));
     await verifyApiKey(admin, key);

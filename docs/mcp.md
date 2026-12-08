@@ -120,6 +120,14 @@ création de la clé, item 104), sur tout document d'un corpus Assistant ouvert
 | `delete_document` | Supprime définitivement un document : texte indexé, segments, original | Non |
 | `delete_documents` | Supprime plusieurs documents en une fois (200 au plus) ; indique ceux supprimés, en échec et introuvables | Non |
 
+Régler un bot depuis l'outil IA (item 107) :
+
+| Outil | Rôle | Crédits |
+|---|---|---|
+| `ask_corpus` | **Toutes les clés.** Pose une question au bot d'un corpus et renvoie sa vraie réponse (même pré-prompt, même recherche hybride, même tri ; règle du widget public pour un corpus Site web), avec un historique simulé facultatif. Aucun outil qui agit (courriel, tâche, agenda, document généré), aucune conversation enregistrée. Avec `debug`, détaille la reformulation, les candidats de la recherche et les extraits gardés | Comme une question |
+| `get_behavior` | Droit **configuration**. Lit le comportement (pré-prompt) d'un corpus | Non |
+| `set_behavior` | Droit **configuration**. Remplace le comportement d'un corpus, effet immédiat (widget en ligne compris) ; renvoie l'ancien texte pour revenir en arrière | Non |
+
 Tout ajout ou modification par MCP passe par l'indexation standard, jamais
 par l'indexation IA du corpus (item 105) : l'outil du client prépare lui-même
 des documents propres, et l'indexation IA coûte environ 0,5 crédit par

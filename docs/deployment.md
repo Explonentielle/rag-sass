@@ -176,6 +176,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 48 | `0048_storage_usage.sql` | Sans effet si déjà appliquée (`create or replace`). Avant elle, les tailles et l'espace de stockage ne s'affichent pas (0) et le plafond d'espace ne bloque rien ; le reste fonctionne |
 | 49 | `0049_mcp_update_delete.sql` | Sans effet si déjà appliquée (`if not exists`). **À appliquer avant de déployer le code de l'item 104** : sans `api_keys.can_update` et `can_delete`, `/api/mcp` refuse toutes les clés (401) et la liste des clés ne se charge plus ; le reste fonctionne |
 | 50 | `0050_import_jobs.sql` | Sans effet si déjà appliquée (`if not exists`, règles et contrainte recréées). Avant elle, le bouton « Importer un catalogue » échoue et les outils MCP d'import répondent « introuvable » ; la liste des imports de l'onglet Connaissances reste vide ; le reste fonctionne. Le travailleur du VPS (étape 1c) en a besoin pour démarrer |
+| 51 | `0051_mcp_configure.sql` | Sans effet si déjà appliquée (`if not exists`). **À appliquer avant de déployer le code de l'item 107** : sans `api_keys.can_configure`, `/api/mcp` refuse toutes les clés (401) et la liste des clés ne se charge plus ; le reste fonctionne |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au

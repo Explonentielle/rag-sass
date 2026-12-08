@@ -637,6 +637,7 @@ export interface Database {
           can_write: boolean;
           can_update: boolean;
           can_delete: boolean;
+          can_configure: boolean;
           created_by: string | null;
           created_at: string;
           last_used_at: string | null;
@@ -652,6 +653,7 @@ export interface Database {
           can_write?: boolean;
           can_update?: boolean;
           can_delete?: boolean;
+          can_configure?: boolean;
           created_by?: string | null;
           created_at?: string;
           last_used_at?: string | null;

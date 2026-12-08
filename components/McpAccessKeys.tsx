@@ -18,6 +18,7 @@ interface ApiKey {
   can_write: boolean;
   can_update: boolean;
   can_delete: boolean;
+  can_configure: boolean;
   created_at: string;
   last_used_at: string | null;
   revoked_at: string | null;
@@ -28,10 +29,10 @@ interface Corpus {
   name: string;
 }
 
-type Right = 'canWrite' | 'canUpdate' | 'canDelete';
+type Right = 'canWrite' | 'canUpdate' | 'canDelete' | 'canConfigure';
 type Rights = Record<Right, boolean>;
 
-const NO_RIGHTS: Rights = { canWrite: false, canUpdate: false, canDelete: false };
+const NO_RIGHTS: Rights = { canWrite: false, canUpdate: false, canDelete: false, canConfigure: false };
 
 const RIGHTS: { id: Right; label: string; hint: string }[] = [
   { id: 'canWrite', label: 'Ajout', hint: 'ajouter un texte ou une page web. Chaque ajout est marqué « Ajouté via MCP » dans le corpus.' },
@@ -41,6 +42,11 @@ const RIGHTS: { id: Right; label: string; hint: string }[] = [
     hint: 'remplacer le contenu d’un document Markdown ; il est réindexé aussitôt, l’ancien texte est écrasé.',
   },
   { id: 'canDelete', label: 'Suppression', hint: 'supprimer définitivement un document, son texte indexé et son original.' },
+  {
+    id: 'canConfigure',
+    label: 'Configuration',
+    hint: 'lire et modifier le comportement (pré-prompt) des corpus ouverts, y compris un corpus Site web, pour régler le bot depuis l’outil IA.',
+  },
 ];
 
 type Client = 'claude-code' | 'cursor' | 'claude-desktop';
@@ -292,7 +298,8 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
               {k.can_write && <Badge tone="amber">Ajout</Badge>}
               {k.can_update && <Badge tone="amber">Modification</Badge>}
               {k.can_delete && <Badge tone="amber">Suppression</Badge>}
-              {!k.can_write && !k.can_update && !k.can_delete && <Badge tone="neutral">Lecture seule</Badge>}
+              {k.can_configure && <Badge tone="amber">Configuration</Badge>}
+              {!k.can_write && !k.can_update && !k.can_delete && !k.can_configure && <Badge tone="neutral">Lecture seule</Badge>}
             </p>
             <p className="text-xs text-slate-500">
               {k.chatbot_ids === null

@@ -70,6 +70,8 @@ export interface McpKeyContext {
   canUpdate: boolean;
   /** Suppression d'un document (item 104). */
   canDelete: boolean;
+  /** Lecture et modification du comportement (pré-prompt) des corpus (item 107). */
+  canConfigure: boolean;
 }
 
 export type ApiKeyCheck =
@@ -88,7 +90,7 @@ export async function verifyApiKey(admin: SupabaseClient<Database>, token: strin
   const hash = hashApiKey(token);
   const { data, error } = await admin
     .from('api_keys')
-    .select('id, organization_id, key_hash, chatbot_ids, can_write, can_update, can_delete, last_used_at, revoked_at, organizations!inner(plan, overage_mode)')
+    .select('id, organization_id, key_hash, chatbot_ids, can_write, can_update, can_delete, can_configure, last_used_at, revoked_at, organizations!inner(plan, overage_mode)')
     .eq('key_hash', hash)
     .maybeSingle();
   if (error) {
@@ -124,6 +126,7 @@ export async function verifyApiKey(admin: SupabaseClient<Database>, token: strin
       canWrite: data.can_write === true,
       canUpdate: data.can_update === true,
       canDelete: data.can_delete === true,
+      canConfigure: data.can_configure === true,
     },
   };
 }

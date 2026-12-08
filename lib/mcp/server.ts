@@ -21,6 +21,7 @@ import { deleteDocument } from '@/lib/documents/deleteDocument';
 import { BULK_DELETE_MAX, deleteDocuments } from '@/lib/documents/deleteDocuments';
 import { stripContextHeader } from '@/lib/rag/chunkContext';
 import { describeImportJob, prepareCatalogImport, startCatalogImport } from '@/lib/catalog/importJobs';
+import { answerTestQuestion, formatTrace } from '@/lib/chat/testAnswer';
 import { hashText } from '@/lib/connectors/sourceRefreshRules';
 import { checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { checkRateLimit } from '@/lib/chat/rateLimit';
@@ -57,6 +58,8 @@ const BATCH_INDEX_CONCURRENCY = 3;
 // crédits protège déjà le coût ; ces limites arrêtent un agent qui boucle.
 export const MCP_WRITES_PER_MINUTE = 120;
 export const MCP_SEARCHES_PER_MINUTE = 300;
+/** Longueur maximale d'un comportement (pré-prompt) envoyé par set_behavior. */
+export const BEHAVIOR_MAX_CHARS = 20_000;
 /** Durée du lien de téléchargement d'un original (item 100) : le temps de le télécharger, pas de le partager. */
 const ORIGINAL_LINK_SECONDS = 300;
 /** Au-delà, le texte d'un document est coupé (fenêtre de contexte du modèle client). */
@@ -486,6 +489,125 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       return failure('Aucun original conservé pour ce document.');
     }
   );
+
+  // Réglage d'un bot depuis l'outil IA (item 107) : sa vraie réponse, et son comportement.
+  async function loadCorpusSettings(corpusId: string | undefined) {
+    const picked = pickCorpus(await loadCorpora(), corpusId);
+    if ('error' in picked) return picked;
+    const { data, error } = await admin
+      .from('chatbots')
+      .select('id, organization_id, name, use_case, system_prompt_template, use_documents')
+      .eq('id', picked.corpus.id)
+      .eq('organization_id', key.organizationId)
+      .maybeSingle();
+    if (error || !data) return { error: 'Réglages du corpus indisponibles.' };
+    return {
+      corpus: {
+        id: data.id,
+        organizationId: data.organization_id,
+        name: data.name,
+        useCase: data.use_case,
+        systemPromptTemplate: data.system_prompt_template,
+        useDocuments: data.use_documents,
+      },
+    };
+  }
+
+  server.registerTool(
+    'ask_corpus',
+    {
+      title: 'Interroger le bot d’un corpus',
+      description:
+        'Pose une question au bot d’un corpus et renvoie sa vraie réponse : même pré-prompt, même recherche, mêmes réglages que dans Corpus.ai (règle du widget public pour un corpus Site web). Sert à tester et régler un bot. Aucun outil qui agit (courriel, tâche, agenda) n’est utilisé, et l’essai n’est pas enregistré comme conversation. Avec debug, détaille la reformulation, les extraits trouvés par la recherche hybride et ceux gardés. Consomme des crédits comme une question.',
+      inputSchema: z.object({
+        question: z.string().min(1).max(4000).describe('La question, comme un utilisateur la poserait.'),
+        corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus est ouvert.'),
+        history: z
+          .array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().max(8000) }))
+          .max(20)
+          .optional()
+          .describe('Échanges précédents de la conversation simulée, du plus ancien au plus récent.'),
+        debug: z.boolean().optional().describe('Ajoute le détail de la recherche (reformulation, candidats, extraits gardés).'),
+      }),
+      annotations: { ...READ_ONLY, idempotentHint: false },
+    },
+    async ({ question, corpus_id, history, debug }) => {
+      const limit = checkRateLimit(`mcp-search:${key.keyId}`, MCP_SEARCHES_PER_MINUTE);
+      if (!limit.allowed) return failure(`Trop de questions, réessaie dans ${limit.retryAfterSeconds ?? 60} secondes.`);
+      const loaded = await loadCorpusSettings(corpus_id);
+      if ('error' in loaded) return failure(loaded.error);
+
+      const { blocked } = await checkQuota(admin, { organizationId: key.organizationId, plan: key.plan, overageMode: key.overageMode });
+      if (blocked) return failure('Quota de crédits du mois atteint pour cette organisation (Paramètres > Organisation).');
+
+      const result = await answerTestQuestion(admin, loaded.corpus, question, history ?? []);
+      logInfo('mcp.ask_corpus', { ...logCtx, chatbotId: loaded.corpus.id, questionLength: question.length, kept: result.trace.kept.length });
+      return text(
+        [
+          `Réponse du bot « ${loaded.corpus.name} »${result.truncated ? ' (coupée : longueur maximale atteinte)' : ''} :`,
+          result.answer,
+          `Sources citées : ${result.sources.join(', ') || 'aucune'}.`,
+          debug ? `\n--- Détail ---\n${formatTrace(result.trace)}` : '',
+        ]
+          .filter(Boolean)
+          .join('\n\n')
+      );
+    }
+  );
+
+  if (key.canConfigure) {
+    server.registerTool(
+      'get_behavior',
+      {
+        title: 'Lire le comportement d’un corpus',
+        description: 'Renvoie le comportement (pré-prompt) d’un corpus tel qu’il est réglé dans l’onglet Comportement, et s’il répond à partir de ses documents.',
+        inputSchema: z.object({
+          corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus est ouvert.'),
+        }),
+        annotations: READ_ONLY,
+      },
+      async ({ corpus_id }) => {
+        const loaded = await loadCorpusSettings(corpus_id);
+        if ('error' in loaded) return failure(loaded.error);
+        const { corpus } = loaded;
+        return text(
+          `Corpus « ${corpus.name} » (${KIND_LABELS[corpusKind(corpus.useCase)]}), ${corpus.useDocuments ? 'répond à partir de ses documents' : 'répond seulement à partir de ce texte'}.\nComportement actuel :\n\n${corpus.systemPromptTemplate}`
+        );
+      }
+    );
+
+    server.registerTool(
+      'set_behavior',
+      {
+        title: 'Modifier le comportement d’un corpus',
+        description: `Remplace le comportement (pré-prompt) d’un corpus. Prend effet immédiatement pour tous ses utilisateurs, y compris le widget en ligne d’un corpus Site web. Lis-le d’abord avec get_behavior, teste ensuite avec ask_corpus. L’ancien texte est renvoyé, pour pouvoir revenir en arrière. ${BEHAVIOR_MAX_CHARS.toLocaleString('fr-FR')} caractères au plus.`,
+        inputSchema: z.object({
+          system_prompt: z.string().min(20).max(BEHAVIOR_MAX_CHARS).describe('Nouveau comportement complet du bot.'),
+          corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus est ouvert.'),
+        }),
+        annotations: REPLACES_CONTENT,
+      },
+      async ({ system_prompt, corpus_id }) => {
+        const rateError = checkWriteRate();
+        if (rateError) return failure(rateError);
+        const loaded = await loadCorpusSettings(corpus_id);
+        if ('error' in loaded) return failure(loaded.error);
+        const { corpus } = loaded;
+
+        const { error } = await admin
+          .from('chatbots')
+          .update({ system_prompt_template: system_prompt })
+          .eq('id', corpus.id)
+          .eq('organization_id', key.organizationId);
+        if (error) {
+          logWarn('mcp.set_behavior_failed', { ...logCtx, chatbotId: corpus.id, error: error.message });
+          return failure('Le comportement n’a pas pu être enregistré.');
+        }
+        logInfo('mcp.set_behavior', { ...logCtx, chatbotId: corpus.id, length: system_prompt.length, previousLength: corpus.systemPromptTemplate.length });
+        return text(`Comportement du corpus « ${corpus.name} » remplacé. Ancien texte, pour revenir en arrière :\n\n${corpus.systemPromptTemplate}`);
+      }
+    );
+  }
 
   if (key.canUpdate) {
     server.registerTool(

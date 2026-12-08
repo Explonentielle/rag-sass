@@ -1,0 +1,129 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { ChatbotUseCase, Database } from '@/types/database';
+import { embedText, rerankChunks, rewriteQuery, streamAnswer, type ChatTurn } from '@/lib/ai/openai';
+import { buildSystemPrompt, buildUserMessage } from '@/lib/ai/prompts';
+import { hybridSearch } from '@/lib/rag/elasticsearch';
+import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
+import { recordUsageEvent } from '@/lib/billing/usage';
+import { creditsForTokens } from '@/lib/billing/credits';
+
+// Réponse d'essai d'un corpus (docs/roadmap.md item 107), pour régler un bot
+// depuis un outil IA (MCP `ask_corpus`) : même pipeline que le chat (même
+// reformulation, même recherche hybride, même tri, même pré-prompt, règle du
+// widget public pour un corpus Site web), mais sans aucun outil qui agit
+// (courriel, tâches, agenda, documents générés) et sans conversation
+// enregistrée : un essai ne laisse aucune trace dans l'historique ni les
+// statistiques. Les crédits sont décomptés comme une question.
+
+export interface TestCorpus {
+  id: string;
+  organizationId: string;
+  name: string;
+  useCase: ChatbotUseCase;
+  systemPromptTemplate: string;
+  useDocuments: boolean;
+}
+
+export interface TestAnswerTrace {
+  semanticQuery: string;
+  keywordQuery: string;
+  isSmallTalk: boolean;
+  agentIntent: string;
+  candidates: { filename: string; chunkIndex: number; score: number; preview: string }[];
+  kept: { filename: string; chunkIndex: number }[];
+  credits: number;
+}
+
+export interface TestAnswer {
+  answer: string;
+  sources: string[];
+  truncated: boolean;
+  trace: TestAnswerTrace;
+}
+
+const PREVIEW_CHARS = 160;
+
+export async function answerTestQuestion(
+  admin: SupabaseClient<Database>,
+  corpus: TestCorpus,
+  question: string,
+  history: ChatTurn[] = []
+): Promise<TestAnswer> {
+  return withUsageMeter(async () => {
+    // Un analyseur répond toujours à partir de ses documents, comme dans le chat.
+    const useDocuments = corpus.useDocuments || corpus.useCase === 'paperwork_digitizer';
+    const trace: TestAnswerTrace = {
+      semanticQuery: question,
+      keywordQuery: question,
+      isSmallTalk: false,
+      agentIntent: 'aucun',
+      candidates: [],
+      kept: [],
+      credits: 0,
+    };
+
+    let chunks: Awaited<ReturnType<typeof hybridSearch>> = [];
+    if (useDocuments) {
+      const rewritten = await rewriteQuery(question, history);
+      trace.semanticQuery = rewritten.semanticQuery;
+      trace.keywordQuery = rewritten.keywordQuery;
+      trace.isSmallTalk = rewritten.isSmallTalk;
+      trace.agentIntent = rewritten.agentIntent ?? 'aucun';
+      const candidates = await hybridSearch({
+        organizationId: corpus.organizationId,
+        chatbotId: corpus.id,
+        queryText: rewritten.keywordQuery,
+        queryEmbedding: await embedText(rewritten.semanticQuery),
+      });
+      trace.candidates = candidates.map((c) => ({
+        filename: c.document_filename,
+        chunkIndex: c.chunk_index,
+        score: Math.round(c.score * 10000) / 10000,
+        preview: c.content.replace(/\s+/g, ' ').slice(0, PREVIEW_CHARS),
+      }));
+      chunks = await rerankChunks(question, candidates);
+      trace.kept = chunks.map((c) => ({ filename: c.document_filename, chunkIndex: c.chunk_index }));
+    }
+
+    const systemPrompt = buildSystemPrompt({
+      systemPromptTemplate: corpus.systemPromptTemplate,
+      useDocuments,
+      publicScope: corpus.useCase === 'site_widget',
+    });
+    const gen = streamAnswer({
+      systemPrompt,
+      history,
+      question: buildUserMessage({ question, contextChunks: chunks, useDocuments }),
+      cacheKey: `chatbot:${corpus.id}`,
+    });
+    let answer = '';
+    let step = await gen.next();
+    while (!step.done) {
+      answer += step.value;
+      step = await gen.next();
+    }
+
+    const usage = currentUsage();
+    await recordUsageEvent({ organizationId: corpus.organizationId, chatbotId: corpus.id, kind: 'question', usage });
+    trace.credits = usage ? creditsForTokens(usage.inputTokens, usage.outputTokens, 'question') : 0;
+
+    return {
+      answer,
+      sources: Array.from(new Set(chunks.map((c) => c.document_filename))),
+      truncated: step.value.truncated,
+      trace,
+    };
+  });
+}
+
+/** Le détail d'un essai, en texte lisible par l'outil IA qui règle le bot. */
+export function formatTrace(trace: TestAnswerTrace): string {
+  const lines = [
+    `Reformulation : sens « ${trace.semanticQuery} » ; mots-clés « ${trace.keywordQuery} »${trace.isSmallTalk ? ' ; échange de politesse' : ''} ; intention ${trace.agentIntent}.`,
+    `Candidats de la recherche hybride (${trace.candidates.length}) :`,
+    ...trace.candidates.map((c, i) => `  ${i + 1}. ${c.filename} #${c.chunkIndex} (score ${c.score}) : ${c.preview}`),
+    `Gardés après le tri par pertinence (${trace.kept.length}) : ${trace.kept.map((k) => `${k.filename} #${k.chunkIndex}`).join(', ') || 'aucun'}.`,
+    `Crédits consommés : ${trace.credits}.`,
+  ];
+  return lines.join('\n');
+}
