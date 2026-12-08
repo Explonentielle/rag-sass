@@ -60,8 +60,15 @@ export default function AiIndexingToggle({
         <span className="block text-xs text-slate-500">
           Un modèle nettoie (en-têtes répétés, menus, bruit) et segmente le document selon ses
           frontières logiques avant indexation, au lieu d'un découpage mécanique par taille. Utile
-          pour des documents mal formatés. Léger surcoût par document, repli automatique sur le
-          découpage classique en cas d'échec.
+          pour des documents mal formatés. Repli automatique sur le découpage classique en cas
+          d'échec.
+        </span>
+        {/* Mesuré le 2026-12-08 : 174,6 crédits pour 330 documents (docs/roadmap.md item 105). */}
+        <span className="mt-1 block text-xs text-slate-700">
+          Coût : environ 0,5 crédit par document de 10 pages (une fiche produit, un contrat
+          court), contre presque rien en indexation standard. À éviter pour un catalogue ou un
+          import de centaines de documents. Les ajouts par MCP utilisent toujours l'indexation
+          standard.
         </span>
         {!allowed && (
           <span className="mt-1 block text-xs text-amber-600">

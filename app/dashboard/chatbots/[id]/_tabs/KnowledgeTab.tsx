@@ -103,6 +103,18 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
         )}
       </TabSection>
 
+      {/* Avant la liste : ces réglages s'appliquent aux prochains ajouts, et la liste peut être longue. */}
+      <TabSection title="Indexation">
+        <div className="space-y-3">
+          <AiIndexingToggle
+            chatbotId={chatbot.id}
+            initialValue={chatbot.use_ai_indexing}
+            allowed={!!plan && AI_INDEXING_ALLOWED_PLANS.includes(plan)}
+          />
+          <SourceRefreshSelect chatbotId={chatbot.id} initialValue={chatbot.source_refresh} />
+        </div>
+      </TabSection>
+
       <TabSection title={`Documents (${documents.length})`}>
         <DocumentSelectionProvider documentIds={documents.map((d) => d.id)}>
           <Card className="divide-y divide-slate-100">
@@ -145,17 +157,6 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
             )}
           </Card>
         </DocumentSelectionProvider>
-      </TabSection>
-
-      <TabSection title="Indexation">
-        <div className="space-y-3">
-          <AiIndexingToggle
-            chatbotId={chatbot.id}
-            initialValue={chatbot.use_ai_indexing}
-            allowed={!!plan && AI_INDEXING_ALLOWED_PLANS.includes(plan)}
-          />
-          <SourceRefreshSelect chatbotId={chatbot.id} initialValue={chatbot.source_refresh} />
-        </div>
       </TabSection>
     </div>
   );

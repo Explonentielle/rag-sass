@@ -5536,6 +5536,18 @@ de plusieurs produits dans un même segment.
   modification par MCP (`add_document(s)`, `update_document`, `add_url`,
   `finish_upload`) passe par l'indexation standard, quel que soit le réglage
   du corpus : l'outil du client prépare lui-même des documents propres.
+- **Interface** : 🛠️ codé. L'interrupteur « Indexation assistée par IA »
+  affiche son coût (~0,5 crédit par document de 10 pages, à éviter pour un
+  catalogue) ; la section « Indexation » est remontée au-dessus de la liste
+  des documents (l'utilisateur ne la trouvait pas, tout en bas d'une longue
+  liste).
+- **Décision de l'utilisateur (2026-12-08) : se détacher de Vercel autant que
+  possible** pour les traitements lourds (gros fichiers catalogue, file
+  d'attente, imports de site) et les faire tourner sur son VPS, plus simple à
+  dimensionner. Vercel ne garderait que l'interface et les requêtes courtes.
+  À concevoir avant C et B : le travailleur de la file d'attente vit sur le
+  VPS, les gros fichiers vont directement dans Storage (comme A) puis sont
+  lus par ce travailleur, sans limite de taille de requête ni de durée.
 - **C. File d'attente des imports** et `get_import_status` : à faire.
 - **B. Import côté serveur** (`add_urls`, `import_site`, robots.txt et sitemaps de l'item 103) : à faire.
 - **D. Synchronisation par différence** des réimports : à faire.
