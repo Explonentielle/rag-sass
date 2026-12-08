@@ -5525,6 +5525,17 @@ de plusieurs produits dans un même segment.
   quota de minutes propres). Un envoi jamais terminé laisse un document « en
   attente » : à supprimer à la main pour l'instant. **À vérifier en prod** :
   l'envoi `curl -X PUT` en binaire brut vers l'adresse signée.
+- **Mesure réelle (2026-12-08, corpus Perso, indexation IA activée)** :
+  330 documents (300 fiches + 30 pages) indexés pour **174,6 crédits**
+  (~1 M de tokens envoyés et ~1 M générés, ~0,53 crédit par document, ~3,5 €
+  au tarif de dépassement de 2 € les 100 crédits), contre 3,6 crédits pour 23
+  recherches. Tout ce coût vient de l'indexation IA : les embeddings ne sont
+  pas décomptés. Projection pour 15 000 produits : ~7 900 crédits avec
+  l'indexation IA (au-delà de tous les quotas mensuels), quasi nul sans.
+- **Indexation IA désactivée pour le MCP** : 🛠️ codé. Tout ajout ou
+  modification par MCP (`add_document(s)`, `update_document`, `add_url`,
+  `finish_upload`) passe par l'indexation standard, quel que soit le réglage
+  du corpus : l'outil du client prépare lui-même des documents propres.
 - **C. File d'attente des imports** et `get_import_status` : à faire.
 - **B. Import côté serveur** (`add_urls`, `import_site`, robots.txt et sitemaps de l'item 103) : à faire.
 - **D. Synchronisation par différence** des réimports : à faire.

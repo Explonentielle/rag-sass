@@ -40,6 +40,9 @@ import type { McpKeyContext } from '@/lib/mcp/apiKeys';
 // Site web, servi aux visiteurs : un document piégé lu par l'outil du client
 // pourrait sinon y faire publier son texte. Modification et suppression
 // (item 104) : mêmes corpus, droits distincts sur la clé.
+// Toujours l'indexation standard, jamais l'indexation IA du corpus (item 105) :
+// l'outil du client prépare lui-même des documents propres, et l'indexation IA
+// coûte ~0,5 crédit par fiche (174 crédits pour 330 documents le 2026-12-08).
 
 const LIST_DOCUMENTS_MAX = 200;
 /** Taille maximale d'un texte ajouté par add_document. */
@@ -67,7 +70,6 @@ export interface McpCorpus {
   id: string;
   name: string;
   useCase: ChatbotUseCase;
-  useAiIndexing?: boolean;
 }
 
 /** Corpus où une clé en écriture peut ajouter des documents : les Assistants, privés. */
@@ -173,12 +175,12 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
   async function loadCorpora(): Promise<McpCorpus[]> {
     const { data, error } = await admin
       .from('chatbots')
-      .select('id, name, use_case, use_ai_indexing')
+      .select('id, name, use_case')
       .eq('organization_id', key.organizationId)
       .order('name', { ascending: true });
     if (error) throw new Error('Liste des corpus indisponible');
     return visibleCorpora(
-      (data ?? []).map((c) => ({ id: c.id, name: c.name, useCase: c.use_case, useAiIndexing: c.use_ai_indexing })),
+      (data ?? []).map((c) => ({ id: c.id, name: c.name, useCase: c.use_case })),
       key.chatbotIds
     );
   }
@@ -250,7 +252,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         organizationId: key.organizationId,
         filename,
         text: markdownToPlainText(markdown, { keepHeadings: true }),
-        useAiIndexing: corpus.useAiIndexing ?? false,
+        useAiIndexing: false,
       });
     return { id: doc.id, filename, index };
   }
@@ -562,7 +564,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
             organizationId: key.organizationId,
             filename,
             text: markdownToPlainText(markdown, { keepHeadings: true }),
-            useAiIndexing: corpus.useAiIndexing ?? false,
+            useAiIndexing: false,
           })
         );
         logInfo('mcp.update_document', { ...logCtx, chatbotId: corpus.id, documentId: doc.id, length: content.length });
@@ -815,7 +817,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
           chatbotId: corpus.id,
           organizationId: key.organizationId,
           url: parsed,
-          useAiIndexing: corpus.useAiIndexing ?? false,
+          useAiIndexing: false,
         })
       );
       logInfo('mcp.add_url', { ...logCtx, chatbotId: corpus.id, documentId: doc.id });
@@ -930,7 +932,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
           storagePath: doc.storage_path!,
           fileType,
           filename: doc.filename,
-          useAiIndexing: corpus.useAiIndexing ?? false,
+          useAiIndexing: false,
         })
       );
       logInfo('mcp.finish_upload', { ...logCtx, chatbotId: corpus.id, documentId: doc.id, size });

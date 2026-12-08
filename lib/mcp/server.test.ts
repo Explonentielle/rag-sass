@@ -737,3 +737,17 @@ describe('direct file upload (item 105 A)', () => {
     expect(processDocument).not.toHaveBeenCalled();
   });
 });
+
+describe('indexing cost (item 105)', () => {
+  it('always indexes MCP additions with standard indexing, even when the corpus has AI indexing on', async () => {
+    const corpus = TABLES.chatbots.find((c) => c.id === 'c1')!;
+    corpus.use_ai_indexing = true;
+    vi.mocked(reindexDocumentFromText).mockClear();
+    try {
+      await callTool(null, 'add_document', { title: 'Fiche', content: 'Prix : 500 €.', corpus_id: 'c1' }, { canWrite: true, keyId: 'k5' });
+      expect(reindexDocumentFromText).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ useAiIndexing: false }));
+    } finally {
+      delete corpus.use_ai_indexing;
+    }
+  });
+});

@@ -117,6 +117,11 @@ création de la clé, item 104), sur tout document d'un corpus Assistant ouvert
 | `delete_document` | Supprime définitivement un document : texte indexé, segments, original | Non |
 | `delete_documents` | Supprime plusieurs documents en une fois (200 au plus) ; indique ceux supprimés, en échec et introuvables | Non |
 
+Tout ajout ou modification par MCP passe par l'indexation standard, jamais
+par l'indexation IA du corpus (item 105) : l'outil du client prépare lui-même
+des documents propres, et l'indexation IA coûte environ 0,5 crédit par
+document de taille moyenne.
+
 `corpus_id` est facultatif quand la clé n'ouvre qu'un corpus (pour un ajout :
 qu'un corpus Assistant). Par clé et par minute : 300 recherches, 120
 écritures (ajout, modification, suppression ; un appel en lot compte pour une
