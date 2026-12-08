@@ -141,6 +141,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 46 | `0046_api_keys.sql` | Sans effet si déjà appliquée (`if not exists`, règles recréées). Avant elle, la section « Vos corpus dans vos assistants IA » de la page Connecteurs affiche une erreur et `/api/mcp` refuse toutes les clés (401) ; le reste fonctionne |
 | 47 | `0047_mcp_write.sql` | Sans effet si déjà appliquée (`if not exists`, contrainte recréée). **À appliquer avant de déployer le code de l'item 99** : sans `api_keys.can_write`, `/api/mcp` refuse toutes les clés (401) et la liste des clés ne se charge plus ; le reste fonctionne |
 | 48 | `0048_storage_usage.sql` | Sans effet si déjà appliquée (`create or replace`). Avant elle, les tailles et l'espace de stockage ne s'affichent pas (0) et le plafond d'espace ne bloque rien ; le reste fonctionne |
+| 49 | `0049_mcp_update_delete.sql` | Sans effet si déjà appliquée (`if not exists`). **À appliquer avant de déployer le code de l'item 104** : sans `api_keys.can_update` et `can_delete`, `/api/mcp` refuse toutes les clés (401) et la liste des clés ne se charge plus ; le reste fonctionne |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au

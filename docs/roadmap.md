@@ -104,6 +104,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 101 | Produit | Positionnement : étude de marché, secteur cible (négoces et fabricants du bâtiment), une landing par secteur et une « édition » par organisation | Moyen | 📝 Décision en cours (2026-12-08) : appels de validation à faire avant tout code |
 | 102 | Ingestion | Connecteur « Catalogue produits » : flux du client, un produit = une fiche, prix et stock en champs structurés, synchro par différence, temps réel par outil | Élevé | 📝 Backlog (2026-12-08) |
 | 103 | Ingestion | Import de site : respecter `robots.txt`, lire les sitemaps qu'il déclare, filtre par chemin, limite par palier, import en vagues, originaux HTML trop lourds | Moyen | 📝 Backlog (2026-12-08), dont un défaut à corriger (`robots.txt` ignoré) |
+| 104 | MCP | Droits de modification et de suppression par clé : `update_document` (réindexation automatique, rien si contenu identique) et `delete_document`, cases à cocher dans Connecteurs | Moyen | 🛠️ Codé (2026-12-08), migration `0049` à appliquer avant le déploiement ; sécurité contre un document piégé à renforcer ailleurs (corbeille, versions, plafond) |
 
 ---
 
@@ -5407,6 +5408,55 @@ Elasticsearch, raisonnable pour le VPS.
 Rendu par navigateur sans écran (Playwright sur le VPS) seulement si un site
 ne met rien dans son HTML : lourd, souvent bloqué par les protections
 anti-robots.
+
+### 104. MCP : modification et suppression : 🛠️ Codé (2026-12-08), migration `0049` à appliquer
+
+**Demande de l'utilisateur (2026-12-08)** : en plus de la lecture et de
+l'ajout, pouvoir modifier et supprimer par MCP. Cas typique : un utilisateur
+de Claude Code génère des fichiers, les ajoute, puis les modifie souvent ;
+chaque modification doit réindexer le document en écrasant l'ancien index
+(on peut changer un texte, pas ses vecteurs sans repasser par l'embedding).
+
+**Choix validés avec l'utilisateur** :
+- trois droits séparés sur la clé, en cases à cocher à la création : ajout
+  (`can_write`, item 99), modification (`can_update`), suppression
+  (`can_delete`) ; la lecture est toujours incluse. Faux par défaut, clés
+  existantes inchangées ; pour changer les droits, on recrée une clé ;
+- **pas de portée restreinte** : modification et suppression valent pour
+  tous les documents des corpus Assistant ouverts à la clé, pas seulement
+  ceux ajoutés via MCP (jugé trop limitant). Toujours jamais un corpus Site
+  web ;
+- modification réservée aux documents Markdown envoyés en `.md` ou ajoutés
+  via MCP : un PDF, une page web ou un document de connecteur se supprime et
+  se rajoute (un connecteur réécrirait de toute façon la modification).
+
+**Fait** :
+- migration `0049_mcp_update_delete.sql` : `api_keys.can_update`,
+  `api_keys.can_delete` ;
+- `update_document(document_id, content, title?)` : même forme
+  qu'`add_document` (contenu sans le titre), réécrit l'original (l'ancien
+  est retiré de Storage), passe le document en attente puis
+  `reindexDocumentFromText` après la réponse, qui supprime les anciens
+  segments avant d'écrire les nouveaux. Contenu identique (empreinte
+  `documents.content_hash`, désormais posée aussi par `add_document`) :
+  rien n'est réindexé, aucun crédit consommé. Contrôles : débit d'écriture,
+  quota de crédits, espace de stockage sur la différence de taille ;
+- `delete_document(document_id)` : segments Elasticsearch, original,
+  ligne ; même code que la suppression depuis l'application, sorti dans
+  `lib/documents/deleteDocument.ts` ;
+- `list_corpora` affiche les droits de la clé sur chaque corpus Assistant ;
+- page Connecteurs : cases Ajout / Modification / Suppression, un badge
+  par droit sur chaque clé.
+
+**À sécuriser ailleurs (demandé par l'utilisateur, pas fait)** : sans
+portée restreinte, un document ou une page piégés lus par l'outil du client
+peuvent lui faire supprimer ou réécrire n'importe quel document Assistant.
+Protections actuelles : droits décochés par défaut, outils marqués
+destructeurs (le client MCP demande l'accord de l'utilisateur avant
+l'appel), consignes dans la description des outils. Pistes : corbeille
+(suppression douce, restaurable N jours), historique des versions d'un
+document modifié, plafond de suppressions par heure et par clé, journal des
+écritures MCP visible dans le dashboard.
 
 ### Passation du 2026-12-08 : positionnement, jeu de test catalogue
 

@@ -96,13 +96,22 @@ Le lien de `get_original` donne accès au fichier à quiconque le détient
 pendant ses 5 minutes : l'outil doit le télécharger aussitôt, pas le
 recopier ailleurs.
 
-Avec une clé **lecture et ajout** seulement :
+Avec le droit **ajout** :
 
 | Outil | Rôle | Crédits |
 |---|---|---|
 | `add_document` | Ajoute un texte (titre et contenu en Markdown, 200 000 caractères au plus) à un corpus Assistant, puis l'indexe ; le Markdown est gardé comme original, à rouvrir depuis le dashboard | Comme un document envoyé depuis l'application |
 | `add_url` | Importe une page web publique (http ou https) dans un corpus Assistant, puis l'indexe | Idem |
 | `get_document_status` | Où en est l'indexation d'un document : en attente, en cours, indexé, en erreur | Non |
+
+Avec le droit **modification** ou **suppression** (cases à cocher à la
+création de la clé, item 104), sur tout document d'un corpus Assistant ouvert
+à la clé :
+
+| Outil | Rôle | Crédits |
+|---|---|---|
+| `update_document` | Remplace le contenu d'un document Markdown (contenu complet sans le titre, titre facultatif), puis le réindexe en écrasant l'ancien index ; sans changement de contenu, rien n'est réindexé | Comme un ajout, sauf contenu identique (aucun) |
+| `delete_document` | Supprime définitivement un document : texte indexé, segments, original | Non |
 
 `corpus_id` est facultatif quand la clé n'ouvre qu'un corpus (pour un ajout :
 qu'un corpus Assistant). Les recherches sont limitées à 20 par minute et par
@@ -153,4 +162,5 @@ l'outil la suit avec `get_document_status`.
   (`app/dashboard/connecteurs/page.tsx`).
 - Migration `0046_api_keys.sql` : table `api_keys`, règles RLS réservées
   aux propriétaires et administrateurs. Migration `0047_mcp_write.sql` :
-  `api_keys.can_write`, `documents.api_key_id`, source `mcp`.
+  `api_keys.can_write`, `documents.api_key_id`, source `mcp`. Migration
+  `0049_mcp_update_delete.sql` : `api_keys.can_update`, `api_keys.can_delete`.

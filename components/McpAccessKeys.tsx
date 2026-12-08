@@ -7,7 +7,8 @@ import { Icon, ICONS } from '@/components/icons';
 import { useOnClickOutside } from '@/lib/useOnClickOutside';
 
 // Connecteurs > Vos corpus dans vos assistants IA (docs/roadmap.md item 97,
-// guide docs/mcp.md) : une clé par outil, qui ouvre des corpus en lecture, ou aussi en ajout (item 99).
+// guide docs/mcp.md) : une clé par outil, qui ouvre des corpus en lecture, et
+// au choix en ajout (item 99), modification et suppression (item 104).
 
 interface ApiKey {
   id: string;
@@ -15,6 +16,8 @@ interface ApiKey {
   key_prefix: string;
   chatbot_ids: string[] | null;
   can_write: boolean;
+  can_update: boolean;
+  can_delete: boolean;
   created_at: string;
   last_used_at: string | null;
   revoked_at: string | null;
@@ -24,6 +27,21 @@ interface Corpus {
   id: string;
   name: string;
 }
+
+type Right = 'canWrite' | 'canUpdate' | 'canDelete';
+type Rights = Record<Right, boolean>;
+
+const NO_RIGHTS: Rights = { canWrite: false, canUpdate: false, canDelete: false };
+
+const RIGHTS: { id: Right; label: string; hint: string }[] = [
+  { id: 'canWrite', label: 'Ajout', hint: 'ajouter un texte ou une page web. Chaque ajout est marqué « Ajouté via MCP » dans le corpus.' },
+  {
+    id: 'canUpdate',
+    label: 'Modification',
+    hint: 'remplacer le contenu d’un document Markdown ; il est réindexé aussitôt, l’ancien texte est écrasé.',
+  },
+  { id: 'canDelete', label: 'Suppression', hint: 'supprimer définitivement un document, son texte indexé et son original.' },
+];
 
 type Client = 'claude-code' | 'cursor' | 'claude-desktop';
 
@@ -136,7 +154,7 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
   const [name, setName] = useState('');
   const [allCorpora, setAllCorpora] = useState(true);
   const [selected, setSelected] = useState<string[]>([]);
-  const [canWrite, setCanWrite] = useState(false);
+  const [rights, setRights] = useState<Rights>(NO_RIGHTS);
   const [creating, setCreating] = useState(false);
   const [busyKeyId, setBusyKeyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -172,7 +190,7 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
     const res = await fetch(`/api/organizations/${organizationId}/api-keys`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, chatbotIds: allCorpora ? null : selected, canWrite }),
+      body: JSON.stringify({ name, chatbotIds: allCorpora ? null : selected, ...rights }),
     });
     setCreating(false);
     const body = await res.json().catch(() => ({}));
@@ -184,7 +202,7 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
     setName('');
     setSelected([]);
     setAllCorpora(true);
-    setCanWrite(false);
+    setRights(NO_RIGHTS);
     loadKeys();
   }
 
@@ -271,7 +289,10 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
             <p className="flex min-w-0 items-center gap-2 font-medium text-slate-900">
               <span className="truncate">{k.name}</span>
               <span className="font-mono text-xs font-normal text-slate-400">{k.key_prefix}…</span>
-              {k.can_write && <Badge tone="amber">Lecture et ajout</Badge>}
+              {k.can_write && <Badge tone="amber">Ajout</Badge>}
+              {k.can_update && <Badge tone="amber">Modification</Badge>}
+              {k.can_delete && <Badge tone="amber">Suppression</Badge>}
+              {!k.can_write && !k.can_update && !k.can_delete && <Badge tone="neutral">Lecture seule</Badge>}
             </p>
             <p className="text-xs text-slate-500">
               {k.chatbot_ids === null
@@ -327,21 +348,28 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
         <fieldset className="space-y-2 text-sm text-slate-700">
           <legend className="mb-1 font-medium">Droits</legend>
           <label className="flex items-start gap-2">
-            <input type="radio" className="mt-0.5" checked={!canWrite} onChange={() => setCanWrite(false)} />
+            <input type="checkbox" className="mt-0.5" checked disabled />
             <span>
-              Lecture seule <span className="text-slate-500">: chercher et lire les documents.</span>
+              Lecture <span className="text-slate-500">: chercher et lire les documents, toujours inclus.</span>
             </span>
           </label>
-          <label className="flex items-start gap-2">
-            <input type="radio" className="mt-0.5" checked={canWrite} onChange={() => setCanWrite(true)} />
-            <span>
-              Lecture et ajout de documents{' '}
-              <span className="text-slate-500">
-                : l’outil peut aussi ajouter un texte ou une page web, seulement dans les corpus Assistant (jamais dans un
-                corpus Site web, servi aux visiteurs). Chaque ajout est marqué « Ajouté via MCP » dans le corpus.
+          {RIGHTS.map((r) => (
+            <label key={r.id} className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={rights[r.id]}
+                onChange={(e) => setRights({ ...rights, [r.id]: e.target.checked })}
+              />
+              <span>
+                {r.label} <span className="text-slate-500">: {r.hint}</span>
               </span>
-            </span>
-          </label>
+            </label>
+          ))}
+          <p className="text-xs text-slate-500">
+            Ajout, modification et suppression ne s’appliquent qu’aux corpus Assistant, jamais à un corpus Site web servi aux
+            visiteurs.
+          </p>
         </fieldset>
         <div className="flex flex-wrap items-center justify-end gap-3">
           {missingCorpora && <p className="text-xs text-slate-500">Choisissez au moins un corpus.</p>}

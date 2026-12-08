@@ -38,7 +38,7 @@ export async function GET(_request: Request, { params: paramsPromise }: { params
 
   const { data, error } = await supabase
     .from('api_keys')
-    .select('id, name, key_prefix, chatbot_ids, can_write, created_at, last_used_at, revoked_at')
+    .select('id, name, key_prefix, chatbot_ids, can_write, can_update, can_delete, created_at, last_used_at, revoked_at')
     .eq('organization_id', orgId)
     .order('created_at', { ascending: false });
   if (error) {
@@ -71,8 +71,10 @@ export async function POST(request: Request, { params: paramsPromise }: { params
   const corpora = resolveKeyCorpora(body?.chatbotIds ?? null, (chatbots ?? []).map((c) => c.id));
   if (!corpora.ok) return NextResponse.json({ error: corpora.error }, { status: 400 });
 
-  // Ajout de documents (item 99) : seulement sur demande explicite, lecture seule sinon.
+  // Ajout (item 99), modification et suppression (item 104) : chacun sur demande explicite, lecture seule sinon.
   const canWrite = body?.canWrite === true;
+  const canUpdate = body?.canUpdate === true;
+  const canDelete = body?.canDelete === true;
 
   const { key, prefix, hash } = generateApiKey();
   const { data, error } = await supabase
@@ -84,16 +86,18 @@ export async function POST(request: Request, { params: paramsPromise }: { params
       key_hash: hash,
       chatbot_ids: corpora.chatbotIds,
       can_write: canWrite,
+      can_update: canUpdate,
+      can_delete: canDelete,
       created_by: auth.user.id,
     })
-    .select('id, name, key_prefix, chatbot_ids, can_write, created_at, last_used_at, revoked_at')
+    .select('id, name, key_prefix, chatbot_ids, can_write, can_update, can_delete, created_at, last_used_at, revoked_at')
     .single();
   if (error) {
     const { message } = reportDbError('api_keys.create_failed', error, { organizationId: orgId });
     return NextResponse.json({ error: message }, { status: 400 });
   }
 
-  logInfo('api_keys.created', { organizationId: orgId, keyId: data.id, allCorpora: corpora.chatbotIds === null, canWrite });
+  logInfo('api_keys.created', { organizationId: orgId, keyId: data.id, allCorpora: corpora.chatbotIds === null, canWrite, canUpdate, canDelete });
   // La clé en clair n'est renvoyée qu'ici, une seule fois.
   return NextResponse.json({ key: data, secret: key });
 }

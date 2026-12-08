@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { reportDbError } from '@/lib/reportError';
 import { createClient } from '@/lib/supabase/server';
-import { deleteDocumentChunks } from '@/lib/rag/elasticsearch';
-import { logInfo, logError } from '@/lib/logger';
+import { deleteDocument } from '@/lib/documents/deleteDocument';
 
 // Polled by DocumentUploader while a document is being processed in the
 // background (see waitUntil in app/api/documents/upload/route.ts).
@@ -51,37 +50,10 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
     return NextResponse.json({ error: 'Document introuvable.' }, { status: 404 });
   }
 
-  try {
-    await deleteDocumentChunks(document.id);
-  } catch (err) {
-    // Don't block the delete on an ES hiccup — better to clean up the DB
-    // row and storage file than leave the user stuck with an undeletable
-    // document. Log it so orphaned chunks can be traced later.
-    logError('document.delete_es_failed', {
-      documentId: document.id,
-      error: err instanceof Error ? err.message : String(err),
-    });
-  }
-
-  // Une page web importée avant l'item 100 n'a pas d'instantané : rien à supprimer dans Storage.
-  if (document.storage_path) {
-    const { error: storageError } = await supabase.storage
-      .from('documents')
-      .remove([document.storage_path]);
-    if (storageError) {
-      logError('document.delete_storage_failed', {
-        documentId: document.id,
-        error: storageError.message,
-      });
-    }
-  }
-
-  const { error: deleteError } = await supabase.from('documents').delete().eq('id', document.id);
-  if (deleteError) {
-    const { message } = reportDbError('document.delete_failed', deleteError, { documentId: document.id });
+  const deleted = await deleteDocument(supabase, document);
+  if (!deleted.ok) {
+    const { message } = reportDbError('document.delete_failed', deleted.error, { documentId: document.id });
     return NextResponse.json({ error: message }, { status: 400 });
   }
-
-  logInfo('document.deleted', { documentId: document.id, chatbotId: document.chatbot_id });
   return NextResponse.json({ ok: true });
 }

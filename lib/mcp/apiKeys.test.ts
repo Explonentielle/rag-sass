@@ -84,7 +84,16 @@ describe('verifyApiKey', () => {
     const check = await verifyApiKey(admin, key);
     expect(check).toEqual({
       ok: true,
-      context: { keyId: 'k1', organizationId: 'org1', plan: 'solo', overageMode: 'block', chatbotIds: ['c1'], canWrite: false },
+      context: {
+        keyId: 'k1',
+        organizationId: 'org1',
+        plan: 'solo',
+        overageMode: 'block',
+        chatbotIds: ['c1'],
+        canWrite: false,
+        canUpdate: false,
+        canDelete: false,
+      },
     });
     expect(update).toHaveBeenCalledTimes(1);
   });
@@ -94,6 +103,13 @@ describe('verifyApiKey', () => {
     expect(writer).toMatchObject({ ok: true, context: { canWrite: true } });
     const older = await verifyApiKey(fakeAdmin(row({ can_write: undefined })).admin, key);
     expect(older).toMatchObject({ ok: true, context: { canWrite: false } });
+  });
+
+  it('carries the update and delete permissions of the key, off when absent (item 104)', async () => {
+    const full = await verifyApiKey(fakeAdmin(row({ can_write: true, can_update: true, can_delete: true })).admin, key);
+    expect(full).toMatchObject({ ok: true, context: { canWrite: true, canUpdate: true, canDelete: true } });
+    const older = await verifyApiKey(fakeAdmin(row({ can_write: true })).admin, key);
+    expect(older).toMatchObject({ ok: true, context: { canWrite: true, canUpdate: false, canDelete: false } });
   });
 
   it('does not rewrite the last use date on every call', async () => {

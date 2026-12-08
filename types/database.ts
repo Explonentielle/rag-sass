@@ -608,6 +608,8 @@ export interface Database {
           key_hash: string;
           chatbot_ids: string[] | null;
           can_write: boolean;
+          can_update: boolean;
+          can_delete: boolean;
           created_by: string | null;
           created_at: string;
           last_used_at: string | null;
@@ -621,6 +623,8 @@ export interface Database {
           key_hash: string;
           chatbot_ids?: string[] | null;
           can_write?: boolean;
+          can_update?: boolean;
+          can_delete?: boolean;
           created_by?: string | null;
           created_at?: string;
           last_used_at?: string | null;

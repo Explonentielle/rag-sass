@@ -146,6 +146,14 @@ documents), puis lancent l'indexation après la réponse (`waitUntil`) :
 SSRF compris) pour une page. Jamais dans un corpus Site web.
 `get_document_status` en donne l'issue.
 
+Modification et suppression (item 104), chacune avec son droit
+(`can_update`, `can_delete`), sur tout document d'un corpus Assistant ouvert
+à la clé. `update_document` (Markdown seulement) réécrit l'original, puis
+`reindexDocumentFromText` remplace les segments ; si l'empreinte
+`content_hash` est inchangée, rien n'est réindexé. `delete_document` passe
+par `lib/documents/deleteDocument.ts`, le même code que la suppression depuis
+l'application (segments Elasticsearch, original Storage, ligne).
+
 ## Isolation multi-tenant — récapitulatif
 
 - **Postgres** : RLS sur chaque table, scopée par `organization_id`.

@@ -33,6 +33,9 @@ vi.mock('@/lib/rag/originals', () => ({
   storeOriginal: vi.fn(async () => 'org1/c1/original.md'),
   pageSnapshotName: (url: string) => `${new URL(url).hostname}.html`,
 }));
+vi.mock('@/lib/documents/deleteDocument', () => ({
+  deleteDocument: vi.fn(async () => ({ ok: true })),
+}));
 vi.mock('@/lib/billing/storage', () => ({
   checkStorageCap: vi.fn(async () => ({ ok: true })),
   getOriginalSizes: vi.fn(async () => new Map([['org1/c1/contrat.pdf', 2048]])),
@@ -55,6 +58,8 @@ const { checkDocumentCap } = await import('@/lib/rag/documentCaps');
 const { waitUntil } = await import('@vercel/functions');
 const { storeOriginal } = await import('@/lib/rag/originals');
 const { checkStorageCap } = await import('@/lib/billing/storage');
+const { deleteDocument } = await import('@/lib/documents/deleteDocument');
+const { hashText } = await import('@/lib/connectors/sourceRefreshRules');
 
 describe('visibleCorpora / pickCorpus', () => {
   const corpora = [
@@ -156,6 +161,18 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
       uploaded_at: '2026-11-05T10:00:00Z',
     },
     {
+      id: 'd4',
+      filename: 'Note.md',
+      chatbot_id: 'c1',
+      status: 'indexed',
+      chunk_count: 1,
+      file_type: 'md',
+      storage_path: 'org1/c1/note.md',
+      source_provider: 'mcp',
+      content_hash: hashText('# Note\n\nAncien texte.'),
+      uploaded_at: '2026-11-06T10:00:00Z',
+    },
+    {
       id: 'dx',
       filename: 'secret.pdf',
       chatbot_id: 'x1',
@@ -174,8 +191,9 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
 // Liens signés demandés au Storage simulé.
 const signed: { path: string; seconds: number; options: unknown }[] = [];
 
-// Lignes insérées par les outils d'écriture, relues par les tests.
+// Lignes insérées ou modifiées par les outils d'écriture, relues par les tests.
 const inserted: { table: string; row: Record<string, unknown> }[] = [];
+const updated: { table: string; row: Record<string, unknown>; id: unknown }[] = [];
 
 function fakeAdmin() {
   return {
@@ -194,6 +212,12 @@ function fakeAdmin() {
           inserted.push({ table, row });
           return { select: () => ({ single: async () => ({ data: { id: 'new-doc' }, error: null }) }) };
         },
+        update: (row: Record<string, unknown>) => ({
+          eq: async (_col: string, id: unknown) => {
+            updated.push({ table, row, id });
+            return { error: null };
+          },
+        }),
         select: () => builder,
         order: () => builder,
         limit: () => builder,
@@ -214,17 +238,25 @@ function fakeAdmin() {
   } as never;
 }
 
-const keyFor = (chatbotIds: string[] | null, canWrite = false) => ({
-  keyId: 'k1',
-  organizationId: 'org1',
-  plan: 'solo' as const,
-  overageMode: 'block' as const,
-  chatbotIds,
-  canWrite,
-});
+// Droits d'une clé : `true` = ajout seul (item 99), ou le détail ajout / modification / suppression (item 104).
+type Rights = boolean | { canWrite?: boolean; canUpdate?: boolean; canDelete?: boolean };
+
+const keyFor = (chatbotIds: string[] | null, rights: Rights = false) => {
+  const r = typeof rights === 'boolean' ? { canWrite: rights } : rights;
+  return {
+    keyId: 'k1',
+    organizationId: 'org1',
+    plan: 'solo' as const,
+    overageMode: 'block' as const,
+    chatbotIds,
+    canWrite: r.canWrite ?? false,
+    canUpdate: r.canUpdate ?? false,
+    canDelete: r.canDelete ?? false,
+  };
+};
 
 // Requête JSON-RPC comme un client MCP de 2025 (repli sans état du SDK).
-async function rpc(chatbotIds: string[] | null, canWrite: boolean, method: string, params: Record<string, unknown>) {
+async function rpc(chatbotIds: string[] | null, canWrite: Rights, method: string, params: Record<string, unknown>) {
   const handler = createMcpHandler(() => buildMcpServer(fakeAdmin(), keyFor(chatbotIds, canWrite)));
   const res = await handler.fetch(
     new Request('http://localhost/api/mcp', {
@@ -240,12 +272,12 @@ async function rpc(chatbotIds: string[] | null, canWrite: boolean, method: strin
   return message.result;
 }
 
-async function callTool(chatbotIds: string[] | null, name: string, args: Record<string, unknown> = {}, canWrite = false) {
+async function callTool(chatbotIds: string[] | null, name: string, args: Record<string, unknown> = {}, canWrite: Rights = false) {
   const result = await rpc(chatbotIds, canWrite, 'tools/call', { name, arguments: args });
   return { text: result.content[0].text as string, isError: Boolean(result.isError) };
 }
 
-async function toolNames(canWrite: boolean): Promise<string[]> {
+async function toolNames(canWrite: Rights): Promise<string[]> {
   const result = await rpc(null, canWrite, 'tools/list', {});
   return result.tools.map((t: { name: string }) => t.name);
 }
@@ -444,5 +476,105 @@ describe('write tools (item 99)', () => {
     const foreign = await callTool(null, 'get_document_status', { document_id: 'dx' }, true);
     expect(foreign.isError).toBe(true);
     expect(foreign.text).not.toContain('secret.pdf');
+  });
+});
+
+describe('update and delete tools (item 104)', () => {
+  const all = { canWrite: true, canUpdate: true, canDelete: true };
+
+  beforeEach(() => {
+    updated.length = 0;
+    vi.mocked(reindexDocumentFromText).mockClear();
+    vi.mocked(storeOriginal).mockClear();
+    vi.mocked(deleteDocument).mockClear();
+    vi.mocked(checkQuota).mockClear();
+  });
+
+  it('exposes each tool only with its own right', async () => {
+    const updateOnly = await toolNames({ canUpdate: true });
+    expect(updateOnly).toEqual(expect.arrayContaining(['update_document', 'get_document_status']));
+    expect(updateOnly).not.toContain('add_document');
+    expect(updateOnly).not.toContain('delete_document');
+
+    const deleteOnly = await toolNames({ canDelete: true });
+    expect(deleteOnly).toContain('delete_document');
+    expect(deleteOnly).not.toContain('update_document');
+
+    const readOnly = await toolNames(false);
+    expect(readOnly).not.toContain('update_document');
+    expect(readOnly).not.toContain('delete_document');
+  });
+
+  it('lists every right of the key on the Assistant corpora only', async () => {
+    const res = await callTool(null, 'list_corpora', {}, all);
+    expect(res.text).toMatch(/Contrats \(corpus_id c1, Assistant, ajout de documents, modification, suppression possibles\)/);
+    expect(res.text).toMatch(/Site \(corpus_id c2, Site web\)/);
+  });
+
+  it('replaces a Markdown document, keeps its title, and reindexes it over the old segments', async () => {
+    const res = await callTool(null, 'update_document', { document_id: 'd4', content: 'Nouveau **texte**.' }, { canUpdate: true });
+
+    expect(res.isError).toBe(false);
+    expect(updated).toEqual([
+      {
+        table: 'documents',
+        row: { filename: 'Note.md', status: 'pending', content_hash: hashText('# Note\n\nNouveau **texte**.'), error_message: null },
+        id: 'd4',
+      },
+    ]);
+    expect(storeOriginal).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ documentId: 'd4', body: '# Note\n\nNouveau **texte**.', previousPath: 'org1/c1/note.md' })
+    );
+    expect(reindexDocumentFromText).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ documentId: 'd4', chatbotId: 'c1', filename: 'Note.md', text: expect.stringContaining('Nouveau texte.') })
+    );
+  });
+
+  it('renames the document when a new title is given', async () => {
+    await callTool(null, 'update_document', { document_id: 'd4', content: 'Ancien texte.', title: 'Note révisée' }, { canUpdate: true });
+    expect(updated[0].row).toMatchObject({ filename: 'Note révisée.md' });
+    expect(reindexDocumentFromText).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not reindex, nor spend credits, when the content is unchanged', async () => {
+    const res = await callTool(null, 'update_document', { document_id: 'd4', content: 'Ancien texte.' }, { canUpdate: true });
+    expect(res.isError).toBe(false);
+    expect(res.text).toContain('inchangé');
+    expect(updated).toHaveLength(0);
+    expect(checkQuota).not.toHaveBeenCalled();
+    expect(reindexDocumentFromText).not.toHaveBeenCalled();
+  });
+
+  it('never modifies a PDF, a generated document, a site corpus document or another organization document', async () => {
+    const pdf = await callTool(null, 'update_document', { document_id: 'd1', content: 'x' }, { canUpdate: true });
+    expect(pdf.isError).toBe(true);
+    expect(pdf.text).toContain('ne se modifie pas');
+    expect((await callTool(null, 'update_document', { document_id: 'd3', content: 'x' }, { canUpdate: true })).isError).toBe(true);
+    expect((await callTool(null, 'update_document', { document_id: 'd2', content: 'x' }, { canUpdate: true })).isError).toBe(true);
+    expect((await callTool(null, 'update_document', { document_id: 'dx', content: 'x' }, { canUpdate: true })).isError).toBe(true);
+
+    expect(updated).toHaveLength(0);
+    expect(reindexDocumentFromText).not.toHaveBeenCalled();
+  });
+
+  it('stops at the monthly quota before touching the document', async () => {
+    vi.mocked(checkQuota).mockResolvedValueOnce({ blocked: true, creditsThisMonth: 999 });
+    const res = await callTool(null, 'update_document', { document_id: 'd4', content: 'Autre texte.' }, { canUpdate: true });
+    expect(res.isError).toBe(true);
+    expect(res.text).toContain('Quota');
+    expect(updated).toHaveLength(0);
+  });
+
+  it('deletes any document of an open Assistant corpus, and nothing else', async () => {
+    const ok = await callTool(null, 'delete_document', { document_id: 'd1' }, { canDelete: true });
+    expect(ok.isError).toBe(false);
+    expect(deleteDocument).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ id: 'd1', storage_path: 'org1/c1/contrat.pdf' }));
+
+    expect((await callTool(null, 'delete_document', { document_id: 'd2' }, { canDelete: true })).isError).toBe(true);
+    expect((await callTool(null, 'delete_document', { document_id: 'dx' }, { canDelete: true })).isError).toBe(true);
+    expect((await callTool(['c2'], 'delete_document', { document_id: 'd1' }, { canDelete: true })).isError).toBe(true);
+    expect(deleteDocument).toHaveBeenCalledTimes(1);
   });
 });
