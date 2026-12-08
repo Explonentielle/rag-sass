@@ -22,6 +22,7 @@ vi.mock('@/lib/billing/usage', () => ({
 vi.mock('@/lib/rag/ingest', () => ({
   reindexDocumentFromText: vi.fn(async () => ({ status: 'indexed' })),
   processUrlDocument: vi.fn(async () => ({ status: 'indexed' })),
+  processDocument: vi.fn(async () => ({ status: 'indexed' })),
 }));
 vi.mock('@/lib/rag/documentCaps', () => ({
   checkDocumentCap: vi.fn(async () => ({ ok: true })),
@@ -57,11 +58,11 @@ const {
 } = await import('./server');
 const { hybridSearch, getDocumentChunks } = await import('@/lib/rag/elasticsearch');
 const { checkQuota, recordUsageEvent } = await import('@/lib/billing/usage');
-const { reindexDocumentFromText, processUrlDocument } = await import('@/lib/rag/ingest');
+const { reindexDocumentFromText, processUrlDocument, processDocument } = await import('@/lib/rag/ingest');
 const { checkDocumentCap } = await import('@/lib/rag/documentCaps');
 const { waitUntil } = await import('@vercel/functions');
 const { storeOriginal } = await import('@/lib/rag/originals');
-const { checkStorageCap } = await import('@/lib/billing/storage');
+const { checkStorageCap, getOriginalSizes } = await import('@/lib/billing/storage');
 const { deleteDocument } = await import('@/lib/documents/deleteDocument');
 const { deleteDocuments } = await import('@/lib/documents/deleteDocuments');
 const { hashText } = await import('@/lib/connectors/sourceRefreshRules');
@@ -178,6 +179,16 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
       uploaded_at: '2026-11-06T10:00:00Z',
     },
     {
+      id: 'd5',
+      filename: 'tarifs 2026.pdf',
+      chatbot_id: 'c1',
+      status: 'pending',
+      file_type: 'pdf',
+      storage_path: 'org1/c1/upload-tarifs.pdf',
+      source_provider: 'mcp',
+      uploaded_at: '2026-11-07T10:00:00Z',
+    },
+    {
       id: 'dx',
       filename: 'secret.pdf',
       chatbot_id: 'x1',
@@ -204,6 +215,10 @@ function fakeAdmin() {
   return {
     storage: {
       from: () => ({
+        createSignedUploadUrl: async (path: string) => ({
+          data: { signedUrl: `https://storage.test/upload/${path}?token=u`, path, token: 'u' },
+          error: null,
+        }),
         createSignedUrl: async (path: string, seconds: number, options: unknown) => {
           signed.push({ path, seconds, options });
           return { data: { signedUrl: `https://storage.test/${path}?token=t` }, error: null };
@@ -660,5 +675,65 @@ describe('add_documents (bulk add)', () => {
     expect(res.isError).toBe(true);
     expect(res.text).toContain('Lot trop lourd');
     expect(inserted).toHaveLength(0);
+  });
+});
+
+describe('direct file upload (item 105 A)', () => {
+  beforeEach(() => {
+    inserted.length = 0;
+    vi.mocked(processDocument).mockClear();
+    vi.mocked(deleteDocument).mockClear();
+  });
+
+  it('prepares a signed upload address and a pending document, without the file content', async () => {
+    const res = await callTool(null, 'get_upload_url', { filename: 'Tarifs 2026.pdf', corpus_id: 'c1' }, { canWrite: true, keyId: 'k4' });
+
+    expect(res.isError).toBe(false);
+    expect(res.text).toContain('curl -X PUT');
+    expect(res.text).toMatch(/https:\/\/storage\.test\/upload\/org1\/c1\/.+\?token=u/);
+    expect(inserted).toEqual([
+      {
+        table: 'documents',
+        row: expect.objectContaining({ chatbot_id: 'c1', filename: 'Tarifs 2026.pdf', file_type: 'pdf', status: 'pending', source_provider: 'mcp' }),
+      },
+    ]);
+    expect(String(inserted[0].row.storage_path)).toMatch(/^org1\/c1\//);
+  });
+
+  it('refuses an unsupported format, audio, and a site corpus', async () => {
+    expect((await callTool(null, 'get_upload_url', { filename: 'virus.exe', corpus_id: 'c1' }, { canWrite: true, keyId: 'k4' })).isError).toBe(true);
+    expect((await callTool(null, 'get_upload_url', { filename: 'reunion.mp3', corpus_id: 'c1' }, { canWrite: true, keyId: 'k4' })).isError).toBe(true);
+    expect((await callTool(null, 'get_upload_url', { filename: 'a.pdf', corpus_id: 'c2' }, { canWrite: true, keyId: 'k4' })).isError).toBe(true);
+    expect(inserted).toHaveLength(0);
+  });
+
+  it('indexes the file once it has been received', async () => {
+    vi.mocked(getOriginalSizes).mockResolvedValueOnce(new Map([['org1/c1/upload-tarifs.pdf', 4096]]));
+    const res = await callTool(null, 'finish_upload', { document_id: 'd5' }, { canWrite: true, keyId: 'k4' });
+
+    expect(res.isError).toBe(false);
+    expect(processDocument).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ documentId: 'd5', chatbotId: 'c1', storagePath: 'org1/c1/upload-tarifs.pdf', fileType: 'pdf' })
+    );
+  });
+
+  it('waits for the file, and removes it when it does not fit in the storage of the plan', async () => {
+    const missing = await callTool(null, 'finish_upload', { document_id: 'd5' }, { canWrite: true, keyId: 'k4' });
+    expect(missing.isError).toBe(true);
+    expect(missing.text).toContain('Aucun fichier reçu');
+
+    vi.mocked(getOriginalSizes).mockResolvedValueOnce(new Map([['org1/c1/upload-tarifs.pdf', 4096]]));
+    vi.mocked(checkStorageCap).mockResolvedValueOnce({ ok: false, error: 'Espace de stockage plein.' });
+    const full = await callTool(null, 'finish_upload', { document_id: 'd5' }, { canWrite: true, keyId: 'k4' });
+    expect(full.isError).toBe(true);
+    expect(deleteDocument).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ id: 'd5' }));
+    expect(processDocument).not.toHaveBeenCalled();
+  });
+
+  it('never indexes a document that was not prepared by get_upload_url', async () => {
+    expect((await callTool(null, 'finish_upload', { document_id: 'd1' }, { canWrite: true, keyId: 'k4' })).isError).toBe(true);
+    expect((await callTool(null, 'finish_upload', { document_id: 'dx' }, { canWrite: true, keyId: 'k4' })).isError).toBe(true);
+    expect(processDocument).not.toHaveBeenCalled();
   });
 });

@@ -103,6 +103,8 @@ Avec le droit **ajout** :
 | `add_document` | Ajoute un texte (titre et contenu en Markdown, 200 000 caractères au plus) à un corpus Assistant, puis l'indexe ; le Markdown est gardé comme original, à rouvrir depuis le dashboard | Comme un document envoyé depuis l'application |
 | `add_documents` | Ajoute jusqu'à 50 textes en un appel (2 millions de caractères au plus en tout), indexés en arrière-plan ; à préférer pour un import | Idem, par document |
 | `add_url` | Importe une page web publique (http ou https) dans un corpus Assistant, puis l'indexe | Idem |
+| `get_upload_url` | Prépare l'envoi direct d'un fichier local (PDF, Word, texte, Markdown, tableur, image) : renvoie une adresse signée valable 2 heures et la commande `curl` ; le contenu ne passe pas par la conversation (aucun token) | Non |
+| `finish_upload` | Lance l'indexation d'un fichier envoyé avec `get_upload_url` (vérifie qu'il est bien arrivé et qu'il tient dans l'espace du palier) | Comme un document envoyé depuis l'application |
 | `get_document_status` | Où en est l'indexation d'un document : en attente, en cours, indexé, en erreur | Non |
 
 Avec le droit **modification** ou **suppression** (cases à cocher à la

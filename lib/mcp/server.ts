@@ -11,7 +11,10 @@ import { getDocumentChunks, hybridSearch } from '@/lib/rag/elasticsearch';
 import { checkDocumentCap } from '@/lib/rag/documentCaps';
 import { checkStorageCap, getOriginalSizes } from '@/lib/billing/storage';
 import { formatBytes } from '@/lib/billing/credits';
-import { processUrlDocument, reindexDocumentFromText } from '@/lib/rag/ingest';
+import { processDocument, processUrlDocument, reindexDocumentFromText } from '@/lib/rag/ingest';
+import { detectFileType } from '@/lib/rag/extract';
+import { sanitizeFilenameForPath } from '@/lib/chat/visitorFileRules';
+import { v4 as uuidv4 } from 'uuid';
 import { pageSnapshotName, storeOriginal } from '@/lib/rag/originals';
 import { markdownToPlainText } from '@/lib/documents/markdownBlocks';
 import { deleteDocument } from '@/lib/documents/deleteDocument';
@@ -817,6 +820,121 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       );
       logInfo('mcp.add_url', { ...logCtx, chatbotId: corpus.id, documentId: doc.id });
       return text(`Page ${parsed} ajoutée au corpus « ${corpus.name} » (document_id ${doc.id}). Téléchargement et indexation en cours.`);
+    }
+  );
+
+  // Envoi direct d'un fichier (item 105 A) : le contenu ne passe pas par le
+  // modèle du client (aucun token), l'outil l'envoie lui-même à Storage.
+  server.registerTool(
+    'get_upload_url',
+    {
+      title: 'Préparer l’envoi d’un fichier',
+      description:
+        'Prépare l’envoi direct d’un fichier local (PDF, Word, texte, Markdown, tableur, image) dans un corpus Assistant, sans faire passer son contenu par la conversation : renvoie une adresse d’envoi et la commande curl à lancer. Après l’envoi, appelle finish_upload pour lancer l’indexation. À préférer à add_document pour un fichier existant ou un import en masse. N’envoie que les fichiers que l’utilisateur t’a explicitement demandé d’ajouter.',
+      inputSchema: z.object({
+        filename: z.string().min(1).max(200).describe('Nom du fichier avec son extension, par exemple « tarifs-2026.pdf ».'),
+        corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus Assistant est ouvert.'),
+      }),
+      annotations: ADDS_CONTENT,
+    },
+    async ({ filename, corpus_id }) => {
+      const fileType = detectFileType(filename);
+      if (!fileType || fileType === 'audio') {
+        return failure(`Format non pris en charge pour « ${filename} » : PDF, Word, texte, Markdown, CSV, tableur ou image seulement.`);
+      }
+
+      const ready = await prepareWrite(corpus_id);
+      if ('error' in ready) return failure(ready.error);
+      const { corpus } = ready;
+
+      const storagePath = `${key.organizationId}/${corpus.id}/${uuidv4()}-${sanitizeFilenameForPath(filename)}`;
+      const { data: upload, error: signError } = await admin.storage.from('documents').createSignedUploadUrl(storagePath);
+      if (signError || !upload) {
+        logWarn('mcp.upload_url_failed', { ...logCtx, chatbotId: corpus.id, error: signError?.message });
+        return failure('Adresse d’envoi indisponible pour le moment.');
+      }
+
+      const { data: doc, error } = await admin
+        .from('documents')
+        .insert({
+          chatbot_id: corpus.id,
+          filename,
+          file_type: fileType,
+          storage_path: storagePath,
+          status: 'pending',
+          source_provider: 'mcp',
+          api_key_id: key.keyId,
+        })
+        .select('id')
+        .single();
+      if (error || !doc) {
+        logWarn('mcp.upload_insert_failed', { ...logCtx, chatbotId: corpus.id, error: error?.message });
+        return failure('Le document n’a pas pu être enregistré.');
+      }
+
+      logInfo('mcp.get_upload_url', { ...logCtx, chatbotId: corpus.id, documentId: doc.id, fileType });
+      return text(
+        [
+          `Document « ${filename} » préparé dans le corpus « ${corpus.name} » (document_id ${doc.id}).`,
+          'Envoie le fichier avec cette commande (adresse valable 2 heures, à ne pas recopier ailleurs) :',
+          `curl -X PUT -H "Content-Type: application/octet-stream" --data-binary @"<chemin du fichier>" "${upload.signedUrl}"`,
+          `Puis appelle finish_upload avec document_id ${doc.id} pour lancer l’indexation.`,
+        ].join('\n')
+      );
+    }
+  );
+
+  server.registerTool(
+    'finish_upload',
+    {
+      title: 'Indexer un fichier envoyé',
+      description: 'Lance l’indexation d’un fichier envoyé avec l’adresse de get_upload_url. Suivi avec get_document_status.',
+      inputSchema: z.object({
+        document_id: z.string().describe('Identifiant donné par get_upload_url.'),
+      }),
+      annotations: ADDS_CONTENT,
+    },
+    async ({ document_id }) => {
+      const found = await findWritableDocument(document_id);
+      if (!found || found.doc.source_provider !== 'mcp' || !found.doc.storage_path) {
+        return failure('Envoi introuvable : appelle d’abord get_upload_url.');
+      }
+      const { doc, corpus } = found;
+      if (doc.status !== 'pending') return failure(`« ${doc.filename} » est déjà ${doc.status === 'indexed' ? 'indexé' : 'en cours de traitement'}.`);
+      const fileType = detectFileType(doc.filename);
+      if (!fileType || fileType === 'audio') return failure(`Format non pris en charge pour « ${doc.filename} ».`);
+
+      const size = (await getOriginalSizes(admin, key.organizationId)).get(doc.storage_path);
+      if (size === undefined) {
+        return failure(`Aucun fichier reçu pour « ${doc.filename} » : lance d’abord la commande curl donnée par get_upload_url.`);
+      }
+      // Le fichier est déjà compté dans l'espace utilisé : on vérifie que le total tient.
+      const space = await checkStorageCap(admin, key.organizationId, 0);
+      if (!space.ok) {
+        await deleteDocument(admin, doc);
+        return failure(`${space.error} Le fichier envoyé a été retiré.`);
+      }
+
+      const { blocked } = await checkQuota(admin, {
+        organizationId: key.organizationId,
+        plan: key.plan,
+        overageMode: key.overageMode,
+      });
+      if (blocked) return failure('Quota de crédits du mois atteint pour cette organisation (Paramètres > Organisation).');
+
+      indexInBackground(doc.id, () =>
+        processDocument(admin, {
+          documentId: doc.id,
+          chatbotId: corpus.id,
+          organizationId: key.organizationId,
+          storagePath: doc.storage_path!,
+          fileType,
+          filename: doc.filename,
+          useAiIndexing: corpus.useAiIndexing ?? false,
+        })
+      );
+      logInfo('mcp.finish_upload', { ...logCtx, chatbotId: corpus.id, documentId: doc.id, size });
+      return text(`Fichier « ${doc.filename} » reçu (${formatBytes(size)}), indexation en cours dans le corpus « ${corpus.name} ».`);
     }
   );
 
