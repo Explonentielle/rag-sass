@@ -751,3 +751,23 @@ describe('indexing cost (item 105)', () => {
     }
   });
 });
+
+describe('catalog import tools (item 105)', () => {
+  TABLES.import_jobs = [
+    { id: 'i1', organization_id: 'org1', chatbot_id: 'c1', status: 'running', filename: 'catalogue.csv', total: 300, processed: 120, created_count: 100, updated_count: 10, unchanged_count: 10, failed_count: 0, error_message: null },
+    { id: 'ix', organization_id: 'org2', chatbot_id: 'x1', status: 'running', filename: 'secret.csv', total: 9, processed: 1, created_count: 1, updated_count: 0, unchanged_count: 0, failed_count: 0, error_message: null },
+  ];
+
+  it('is exposed only with the add right', async () => {
+    expect(await toolNames(true)).toEqual(expect.arrayContaining(['import_catalog', 'start_import', 'get_import_status']));
+    expect(await toolNames({ canDelete: true })).not.toContain('import_catalog');
+  });
+
+  it('gives the progress of an import of the key organization, never of another one', async () => {
+    const own = await callTool(null, 'get_import_status', { import_id: 'i1' }, { canWrite: true, keyId: 'k6' });
+    expect(own.text).toContain('120 produits traités sur 300');
+    const foreign = await callTool(null, 'get_import_status', { import_id: 'ix' }, { canWrite: true, keyId: 'k6' });
+    expect(foreign.isError).toBe(true);
+    expect(foreign.text).not.toContain('secret.csv');
+  });
+});

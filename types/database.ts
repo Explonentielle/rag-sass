@@ -19,7 +19,34 @@ export type ChatbotUseCase = 'site_widget' | 'second_cerveau' | 'paperwork_digit
 // rappel (item 73) surveille.
 export type TaskStatus = 'pending' | 'done';
 export type TaskPriority = 'normal' | 'high';
-export type DocumentSourceProvider = 'google_drive' | 'onedrive' | 'dropbox' | 'notion' | 'generated' | 'mcp';
+export type DocumentSourceProvider = 'google_drive' | 'onedrive' | 'dropbox' | 'notion' | 'generated' | 'mcp' | 'catalog';
+
+/** Import de catalogue en masse (migration 0050, docs/roadmap.md item 105). */
+export type ImportJobStatus = 'awaiting_upload' | 'queued' | 'running' | 'done' | 'error' | 'cancelled';
+export type CatalogFileFormat = 'csv' | 'json' | 'xlsx';
+export interface ImportJobRow {
+  id: string;
+  organization_id: string;
+  chatbot_id: string;
+  kind: 'catalog';
+  status: ImportJobStatus;
+  filename: string;
+  file_format: CatalogFileFormat;
+  storage_path: string;
+  total: number;
+  processed: number;
+  created_count: number;
+  updated_count: number;
+  unchanged_count: number;
+  failed_count: number;
+  error_message: string | null;
+  created_by: string | null;
+  api_key_id: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  heartbeat_at: string | null;
+}
 export type ConnectionProvider = 'google' | 'microsoft' | 'notion' | 'dropbox';
 export type CalendarProvider = 'google' | 'microsoft';
 export type ConnectorPermission = 'files_read' | 'files_write' | 'calendar_read' | 'calendar_write';
@@ -720,8 +747,28 @@ export interface Database {
           created_at?: string;
         };
       };
+      import_jobs: {
+        Row: ImportJobRow;
+        Insert: {
+          id?: string;
+          organization_id: string;
+          chatbot_id: string;
+          kind?: 'catalog';
+          status?: ImportJobStatus;
+          filename: string;
+          file_format: CatalogFileFormat;
+          storage_path: string;
+          created_by?: string | null;
+          api_key_id?: string | null;
+        };
+        Update: Partial<Omit<ImportJobRow, 'id' | 'organization_id' | 'chatbot_id'>>;
+      };
     };
     Functions: {
+      claim_import_job: {
+        Args: Record<string, never>;
+        Returns: ImportJobRow[];
+      };
       org_usage_totals: {
         Args: { p_organization_id: string; p_since: string };
         Returns: { credits: number; transcription_seconds: number }[];

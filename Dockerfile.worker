@@ -1,0 +1,11 @@
+# Travailleur des imports en masse (scripts/import-worker.mts, item 105) :
+# seulement le code serveur partagé (lib/, types/), pas l'application Next.
+FROM node:24-alpine
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY tsconfig.json ./
+COPY lib ./lib
+COPY types ./types
+COPY scripts ./scripts
+CMD ["npx", "tsx", "scripts/import-worker.mts"]

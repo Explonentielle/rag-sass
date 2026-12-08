@@ -1,0 +1,120 @@
+// Tests pour lib/catalog/runCatalogImport.ts : import de catalogue par le travailleur, synchronisation par différence (item 105).
+
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/lib/rag/ingest', () => ({ reindexDocumentFromText: vi.fn(async () => ({ status: 'indexed' })) }));
+vi.mock('@/lib/rag/documentCaps', () => ({ checkDocumentCap: vi.fn(async () => ({ ok: true })) }));
+vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
+
+const { runCatalogImport } = await import('./runCatalogImport');
+const { catalogProducts } = await import('./parseCatalog');
+const { reindexDocumentFromText } = await import('@/lib/rag/ingest');
+const { checkDocumentCap } = await import('@/lib/rag/documentCaps');
+const { hashText } = await import('@/lib/connectors/sourceRefreshRules');
+
+const CSV = 'nom;ref;prix\nCircuit Maroc;M1;576 €\nSéjour Crète;C1;562 €\nCamping Bretagne;B1;108 €\n';
+
+const job = {
+  id: 'job1',
+  organization_id: 'org1',
+  chatbot_id: 'c1',
+  kind: 'catalog' as const,
+  status: 'running' as const,
+  filename: 'catalogue.csv',
+  file_format: 'csv' as const,
+  storage_path: 'org1/c1/imports/catalogue.csv',
+  total: 0,
+  processed: 0,
+  created_count: 0,
+  updated_count: 0,
+  unchanged_count: 0,
+  failed_count: 0,
+  error_message: null,
+  created_by: 'u1',
+  api_key_id: null,
+  created_at: '2026-12-08T10:00:00Z',
+  started_at: null,
+  finished_at: null,
+  heartbeat_at: null,
+};
+
+function fakeAdmin(options: { existing?: { id: string; external_id: string; content_hash: string }[]; status?: string } = {}) {
+  const jobUpdates: Record<string, unknown>[] = [];
+  const inserted: Record<string, unknown>[] = [];
+  const docUpdates: { row: Record<string, unknown>; id: unknown }[] = [];
+  const admin = {
+    storage: { from: () => ({ download: async () => ({ data: new Blob([CSV]), error: null }) }) },
+    from(table: string) {
+      if (table === 'import_jobs') {
+        return {
+          select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { status: options.status ?? 'running' } }) }) }),
+          update: (row: Record<string, unknown>) => ({ eq: async () => (jobUpdates.push(row), { error: null }) }),
+        };
+      }
+      return {
+        select: () => ({ eq: () => ({ eq: () => ({ range: async () => ({ data: options.existing ?? [], error: null }) }) }) }),
+        insert: (row: Record<string, unknown>) => ({
+          select: () => ({ single: async () => (inserted.push(row), { data: { id: `doc-${inserted.length}` }, error: null }) }),
+        }),
+        update: (row: Record<string, unknown>) => ({ eq: async (_c: string, id: unknown) => (docUpdates.push({ row, id }), { error: null }) }),
+      };
+    },
+  };
+  return { admin: admin as never, jobUpdates, inserted, docUpdates };
+}
+
+const products = catalogProducts([
+  { nom: 'Circuit Maroc', ref: 'M1', prix: '576 €' },
+  { nom: 'Séjour Crète', ref: 'C1', prix: '562 €' },
+]).products;
+
+describe('runCatalogImport', () => {
+  beforeEach(() => {
+    vi.mocked(reindexDocumentFromText).mockClear();
+    vi.mocked(checkDocumentCap).mockClear();
+  });
+
+  it('creates and indexes one catalog document per product, with standard indexing, and finishes the job', async () => {
+    const { admin, inserted, jobUpdates } = fakeAdmin();
+    await runCatalogImport(admin, job);
+
+    expect(inserted.map((r) => r.external_id)).toEqual(['M1', 'C1', 'B1']);
+    expect(inserted.every((r) => r.source_provider === 'catalog' && r.chatbot_id === 'c1')).toBe(true);
+    expect(checkDocumentCap).toHaveBeenCalledWith(admin, 'org1', 3);
+    expect(reindexDocumentFromText).toHaveBeenCalledTimes(3);
+    expect(vi.mocked(reindexDocumentFromText).mock.calls.every(([, p]) => p.useAiIndexing === false)).toBe(true);
+    expect(jobUpdates.at(-1)).toMatchObject({ status: 'done', processed: 3, created_count: 3, unchanged_count: 0 });
+  });
+
+  it('leaves an unchanged product alone and updates a changed one in place', async () => {
+    const { admin, inserted, docUpdates, jobUpdates } = fakeAdmin({
+      existing: [
+        { id: 'd-maroc', external_id: 'M1', content_hash: hashText(products[0].markdown) },
+        { id: 'd-crete', external_id: 'C1', content_hash: 'ancienne empreinte' },
+      ],
+    });
+    await runCatalogImport(admin, job);
+
+    expect(docUpdates.map((u) => u.id)).toEqual(['d-crete']);
+    expect(inserted.map((r) => r.external_id)).toEqual(['B1']);
+    expect(checkDocumentCap).toHaveBeenCalledWith(admin, 'org1', 1);
+    expect(reindexDocumentFromText).toHaveBeenCalledTimes(2);
+    expect(jobUpdates.at(-1)).toMatchObject({ status: 'done', created_count: 1, updated_count: 1, unchanged_count: 1 });
+  });
+
+  it('stops before writing anything when the new products exceed the document cap of the plan', async () => {
+    vi.mocked(checkDocumentCap).mockResolvedValueOnce({ ok: false, error: 'Le palier Solo permet 200 documents au total.' });
+    const { admin, inserted, jobUpdates } = fakeAdmin();
+    await runCatalogImport(admin, job);
+
+    expect(inserted).toHaveLength(0);
+    expect(jobUpdates.at(-1)).toMatchObject({ status: 'error', error_message: 'Le palier Solo permet 200 documents au total.' });
+  });
+
+  it('stops at the next batch when the job has been cancelled', async () => {
+    const { admin, inserted } = fakeAdmin({ status: 'cancelled' });
+    await runCatalogImport(admin, job);
+    expect(inserted).toHaveLength(0);
+    expect(reindexDocumentFromText).not.toHaveBeenCalled();
+  });
+});

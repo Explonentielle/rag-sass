@@ -105,7 +105,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 102 | Ingestion | Connecteur « Catalogue produits » : flux du client, un produit = une fiche, prix et stock en champs structurés, synchro par différence, temps réel par outil | Élevé | 📝 Backlog (2026-12-08) |
 | 103 | Ingestion | Import de site : respecter `robots.txt`, lire les sitemaps qu'il déclare, filtre par chemin, limite par palier, import en vagues, originaux HTML trop lourds | Moyen | 📝 Backlog (2026-12-08), dont un défaut à corriger (`robots.txt` ignoré) |
 | 104 | MCP / Documents | Droits de modification et de suppression par clé : `update_document` (réindexation automatique, rien si contenu identique), `delete_document`, `delete_documents` (lot), cases à cocher dans Connecteurs ; sélection multiple et suppression en lot dans Documents et Connaissances | Moyen | 🚀 Poussé (2026-12-08), migration `0049` appliquée ; suppression en lot depuis l'interface testée et validée en prod par l'utilisateur (2026-12-08) ; sécurité contre un document piégé à renforcer ailleurs (corbeille, versions, plafond) |
-| 105 | Ingestion / RAG | Indexation en masse au moindre coût : contexte par segment, envoi direct de fichiers par MCP, file d'attente des imports, import de site côté serveur, synchronisation par différence, tarifs et plafonds de documents relevés | Élevé | 🛠️ En cours (2026-12-08) : F (contexte par segment) et A (envoi direct de fichiers) codés ; C, B, D, E à faire |
+| 105 | Ingestion / RAG | Indexation en masse au moindre coût : contexte par segment, envoi direct de fichiers par MCP, file d'attente des imports, import de site côté serveur, synchronisation par différence, tarifs et plafonds de documents relevés | Élevé | 🛠️ En cours (2026-12-08) : F, A, indexation standard MCP poussés ; C + D (import de catalogue, travailleur VPS) codés, migration `0050` à appliquer ; B, E à faire |
 | 106 | Produit / Architecture | Après les items 105 et 102 : gros ménage du code et des fonctions inutiles, landing clarifiée, outil de base décliné en versions (voyage ; bâtiment et négoce de matériaux) qui coexistent dans une architecture propre, adaptable à chaque typologie de clientèle | Élevé | 📝 À planifier (demande du 2026-12-08), après 105 puis 102 |
 
 ---
@@ -5549,9 +5549,31 @@ de plusieurs produits dans un même segment.
   À concevoir avant C et B : le travailleur de la file d'attente vit sur le
   VPS, les gros fichiers vont directement dans Storage (comme A) puis sont
   lus par ce travailleur, sans limite de taille de requête ni de durée.
-- **C. File d'attente des imports** et `get_import_status` : à faire.
-- **B. Import côté serveur** (`add_urls`, `import_site`, robots.txt et sitemaps de l'item 103) : à faire.
-- **D. Synchronisation par différence** des réimports : à faire.
+- **C + D. Import de catalogue en file d'attente, travailleur sur le VPS, réimport par différence** : 🛠️ codé (2026-12-08), **migration `0050` refusée à l'application par l'agent, à appliquer** ; travailleur à déployer sur le VPS (`docs/deployment.md` §1c).
+  - Onglet Connaissances : « Importer un catalogue » (CSV avec séparateur
+    détecté, JSON ou JSON Lines, Excel ; 200 Mo et 100 000 produits au plus).
+    Le fichier part directement dans Storage (adresse signée), puis la tâche
+    `import_jobs` passe en file ; avancement affiché toutes les 3 secondes,
+    annulation possible (`components/CatalogImport.tsx`, routes
+    `/api/imports`).
+  - Une ligne = une fiche Markdown (`lib/catalog/parseCatalog.ts`) : titre,
+    lien, clé produit et descriptif repérés par le nom des colonnes (nom,
+    titre, désignation, url, lien, ref, sku, code article…), autres colonnes
+    en lignes « Clé : valeur », reprises dans l'en-tête de chaque segment (F).
+  - Travailleur `scripts/import-worker.mts` (service `worker`,
+    `Dockerfile.worker`) : prend la tâche par `claim_import_job` (`for update
+    skip locked`), traite par lots de 25 avec 4 indexations en parallèle,
+    toujours en indexation standard. D : chaque produit est retrouvé par sa
+    clé (`external_id`, `source_provider = 'catalog'`) ; même empreinte = rien
+    à faire, sinon mise à jour à sa place. Le plafond de documents est vérifié
+    sur les seuls produits nouveaux. Une tâche sans signe de vie depuis 10
+    minutes est reprise depuis le début, sans doublon.
+  - MCP : `import_catalog` (adresse d'envoi et `curl`), `start_import`,
+    `get_import_status`, avec le droit ajout, corpus Assistant seulement.
+  - Limites connues : un produit retiré du catalogue reste dans le corpus
+    (pas de suppression des absents pour l'instant) ; un embedding par
+    produit (lots de produits à regrouper si 15 000 produits sont trop longs).
+- **B. Import côté serveur** (`add_urls`, `import_site`, robots.txt et sitemaps de l'item 103) : à faire, sur le même travailleur.
 - **E. Tarifs** (« indexation standard incluse », indexation IA en option) **et plafonds relevés** : à faire.
 
 ### Passation du 2026-12-08 : positionnement, jeu de test catalogue

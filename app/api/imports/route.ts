@@ -1,0 +1,38 @@
+import { NextResponse } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
+import { acceptsCatalog, prepareCatalogImport } from '@/lib/catalog/importJobs';
+import { logInfo } from '@/lib/logger';
+
+// Import de catalogue (docs/roadmap.md item 105), étape 1 : crée la tâche et
+// une adresse d'envoi signée ; le navigateur dépose le fichier directement
+// dans Storage, sans passer par cette route (aucune limite de taille ici).
+export async function POST(request: Request) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: 'Non authentifié.' }, { status: 401 });
+
+  const body = await request.json().catch(() => null);
+  const chatbotId = typeof body?.chatbotId === 'string' ? body.chatbotId : '';
+  const filename = typeof body?.filename === 'string' ? body.filename.trim().slice(0, 200) : '';
+  if (!chatbotId || !filename) return NextResponse.json({ error: 'chatbotId et filename sont requis.' }, { status: 400 });
+
+  // RLS : un corpus d'une autre organisation n'est jamais trouvé.
+  const { data: chatbot } = await supabase.from('chatbots').select('id, organization_id, use_case').eq('id', chatbotId).maybeSingle();
+  if (!chatbot) return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
+  if (!acceptsCatalog(chatbot.use_case)) {
+    return NextResponse.json({ error: 'Un corpus d’analyse de documents n’accepte pas de catalogue.' }, { status: 400 });
+  }
+
+  const prepared = await prepareCatalogImport(supabase, {
+    organizationId: chatbot.organization_id,
+    chatbotId: chatbot.id,
+    filename,
+    createdBy: user.id,
+  });
+  if (!prepared.ok) return NextResponse.json({ error: prepared.error }, { status: 400 });
+
+  logInfo('catalog_import.prepared', { jobId: prepared.job.id, chatbotId: chatbot.id, format: prepared.job.file_format });
+  return NextResponse.json({ job: prepared.job, upload: { path: prepared.upload.path, token: prepared.upload.token } });
+}

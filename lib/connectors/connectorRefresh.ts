@@ -13,7 +13,7 @@ import { logError, logInfo, logWarn } from '@/lib/logger';
 // qui garde son dernier contenu.
 
 const MAX_DOCUMENTS_PER_RUN = 40;
-type ImportedSource = Exclude<DocumentSourceProvider, 'generated' | 'mcp'>;
+type ImportedSource = Exclude<DocumentSourceProvider, 'generated' | 'mcp' | 'catalog'>;
 const SOURCES = Object.keys(SOURCE_CONNECTION) as ImportedSource[];
 
 interface SourceDocumentRow {

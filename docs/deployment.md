@@ -80,6 +80,39 @@ Garder `OCR_SERVICE_SECRET` — à recopier dans les variables Vercel à
 l'étape 5 (`OCR_SERVICE_URL=https://<ES_DOMAIN>:8443`,
 `OCR_SERVICE_SECRET=<même valeur>`).
 
+### 1c. Même VPS — travailleur des imports de catalogue (item 105 du roadmap)
+
+Un troisième service, `worker` (même `docker-compose.prod.yml`, image
+`Dockerfile.worker`), traite les imports de catalogue : il lit le fichier
+déposé dans Supabase Storage, crée une fiche par produit et l'indexe dans
+l'Elasticsearch voisin par le réseau Docker interne. Il tourne ici plutôt que
+sur Vercel pour n'avoir ni limite de taille de requête ni limite de durée.
+Sans lui, l'import se prépare dans l'application mais reste « en file
+d'attente » ; tout le reste fonctionne.
+
+**Prérequis** : la migration `0050_import_jobs.sql` appliquée, et le dépôt
+cloné sur le VPS (l'image est construite à partir de `lib/`, `types/`,
+`scripts/`, pas seulement des 3 fichiers de l'étape 1).
+
+```bash
+# Dans .env.prod, en plus des variables des étapes 1 et 1b, ajouter :
+#   NEXT_PUBLIC_SUPABASE_URL   (même valeur que sur Vercel)
+#   SUPABASE_SERVICE_ROLE_KEY  (même valeur que sur Vercel, jamais côté client)
+#   OPENAI_API_KEY             (même valeur que sur Vercel)
+#   OPENAI_EMBEDDING_MODEL et ELASTICSEARCH_INDEX : seulement s'ils sont
+#   définis sur Vercel, avec la même valeur (sinon des vecteurs incomparables)
+
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker
+
+# Vérifier : le conteneur tourne, et son journal du jour existe
+docker ps --filter name=rag-saas-import-worker
+tail -n 20 logs/$(date +%F).log   # doit contenir import_worker.started
+```
+
+Après chaque mise à jour du code qui touche `lib/` (ingestion, découpage,
+catalogue), reconstruire le service : `git pull` puis la même commande
+`up -d --build worker`.
+
 ---
 
 ## 2. Supabase — appliquer les migrations
@@ -142,6 +175,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 47 | `0047_mcp_write.sql` | Sans effet si déjà appliquée (`if not exists`, contrainte recréée). **À appliquer avant de déployer le code de l'item 99** : sans `api_keys.can_write`, `/api/mcp` refuse toutes les clés (401) et la liste des clés ne se charge plus ; le reste fonctionne |
 | 48 | `0048_storage_usage.sql` | Sans effet si déjà appliquée (`create or replace`). Avant elle, les tailles et l'espace de stockage ne s'affichent pas (0) et le plafond d'espace ne bloque rien ; le reste fonctionne |
 | 49 | `0049_mcp_update_delete.sql` | Sans effet si déjà appliquée (`if not exists`). **À appliquer avant de déployer le code de l'item 104** : sans `api_keys.can_update` et `can_delete`, `/api/mcp` refuse toutes les clés (401) et la liste des clés ne se charge plus ; le reste fonctionne |
+| 50 | `0050_import_jobs.sql` | Sans effet si déjà appliquée (`if not exists`, règles et contrainte recréées). Avant elle, le bouton « Importer un catalogue » échoue et les outils MCP d'import répondent « introuvable » ; la liste des imports de l'onglet Connaissances reste vide ; le reste fonctionne. Le travailleur du VPS (étape 1c) en a besoin pour démarrer |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au

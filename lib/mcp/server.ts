@@ -20,6 +20,7 @@ import { markdownToPlainText } from '@/lib/documents/markdownBlocks';
 import { deleteDocument } from '@/lib/documents/deleteDocument';
 import { BULK_DELETE_MAX, deleteDocuments } from '@/lib/documents/deleteDocuments';
 import { stripContextHeader } from '@/lib/rag/chunkContext';
+import { describeImportJob, prepareCatalogImport, startCatalogImport } from '@/lib/catalog/importJobs';
 import { hashText } from '@/lib/connectors/sourceRefreshRules';
 import { checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { checkRateLimit } from '@/lib/chat/rateLimit';
@@ -937,6 +938,94 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       );
       logInfo('mcp.finish_upload', { ...logCtx, chatbotId: corpus.id, documentId: doc.id, size });
       return text(`Fichier « ${doc.filename} » reçu (${formatBytes(size)}), indexation en cours dans le corpus « ${corpus.name} ».`);
+    }
+  );
+
+  // Import de catalogue (item 105) : une fiche par produit, traitée par le
+  // travailleur du VPS, sans limite de taille ni de durée, réimport sans doublon.
+  async function findImportJob(importId: string) {
+    const writable = (await loadCorpora()).filter(isWritableCorpus);
+    const { data: job } = await admin
+      .from('import_jobs')
+      .select('*')
+      .eq('id', importId)
+      .eq('organization_id', key.organizationId)
+      .maybeSingle();
+    const corpus = job ? writable.find((c) => c.id === job.chatbot_id) : undefined;
+    return job && corpus ? { job, corpus } : null;
+  }
+
+  server.registerTool(
+    'import_catalog',
+    {
+      title: 'Importer un catalogue',
+      description:
+        'Prépare l’import d’un catalogue (fichier CSV, JSON ou Excel, une ligne par produit) dans un corpus Assistant : chaque produit devient une fiche, avec son titre, son lien et ses autres colonnes en champs « Clé : valeur ». Renvoie la commande curl pour envoyer le fichier directement (son contenu ne passe pas par la conversation), puis appelle start_import. Un réimport du même catalogue ne réindexe que les produits modifiés. À préférer à add_documents pour plus de quelques dizaines de produits.',
+      inputSchema: z.object({
+        filename: z.string().min(1).max(200).describe('Nom du fichier avec son extension, par exemple « catalogue.csv ».'),
+        corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus Assistant est ouvert.'),
+      }),
+      annotations: ADDS_CONTENT,
+    },
+    async ({ filename, corpus_id }) => {
+      const rateError = checkWriteRate();
+      if (rateError) return failure(rateError);
+      const picked = pickCorpus((await loadCorpora()).filter(isWritableCorpus), corpus_id);
+      if ('error' in picked) return failure(`${picked.error} Seuls les corpus de type Assistant acceptent un import par MCP.`);
+
+      const prepared = await prepareCatalogImport(admin, {
+        organizationId: key.organizationId,
+        chatbotId: picked.corpus.id,
+        filename,
+        apiKeyId: key.keyId,
+      });
+      if (!prepared.ok) return failure(prepared.error);
+      logInfo('mcp.import_catalog', { ...logCtx, chatbotId: picked.corpus.id, importId: prepared.job.id });
+      return text(
+        [
+          `Import « ${filename} » préparé dans le corpus « ${picked.corpus.name} » (import_id ${prepared.job.id}).`,
+          'Envoie le fichier avec cette commande (adresse valable 2 heures, à ne pas recopier ailleurs) :',
+          `curl -X PUT -H "Content-Type: application/octet-stream" --data-binary @"<chemin du fichier>" "${prepared.upload.signedUrl}"`,
+          `Puis appelle start_import avec import_id ${prepared.job.id}, et suis l’avancement avec get_import_status.`,
+        ].join('\n')
+      );
+    }
+  );
+
+  server.registerTool(
+    'start_import',
+    {
+      title: 'Lancer un import de catalogue',
+      description: 'Lance le traitement d’un catalogue envoyé avec l’adresse de import_catalog. Suivi avec get_import_status.',
+      inputSchema: z.object({
+        import_id: z.string().describe('Identifiant donné par import_catalog.'),
+      }),
+      annotations: ADDS_CONTENT,
+    },
+    async ({ import_id }) => {
+      const found = await findImportJob(import_id);
+      if (!found) return failure('Import introuvable dans les corpus Assistant ouverts à cette clé.');
+      const started = await startCatalogImport(admin, found.job);
+      if (!started.ok) return failure(started.error);
+      logInfo('mcp.start_import', { ...logCtx, chatbotId: found.corpus.id, importId: found.job.id });
+      return text(`Import « ${found.job.filename} » lancé dans le corpus « ${found.corpus.name} ». Suis-le avec get_import_status.`);
+    }
+  );
+
+  server.registerTool(
+    'get_import_status',
+    {
+      title: 'Suivre un import de catalogue',
+      description: 'Indique où en est un import de catalogue : produits traités sur le total, ajoutés, mis à jour, inchangés, en échec.',
+      inputSchema: z.object({
+        import_id: z.string().describe('Identifiant donné par import_catalog.'),
+      }),
+      annotations: READ_ONLY,
+    },
+    async ({ import_id }) => {
+      const found = await findImportJob(import_id);
+      if (!found) return failure('Import introuvable dans les corpus Assistant ouverts à cette clé.');
+      return text(describeImportJob(found.job));
     }
   );
 

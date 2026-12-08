@@ -1,0 +1,151 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database, ImportJobRow } from '@/types/database';
+import { CATALOG_MAX_BYTES, catalogProducts, parseCatalog, type CatalogProduct } from '@/lib/catalog/parseCatalog';
+import { hashText } from '@/lib/connectors/sourceRefreshRules';
+import { markdownToPlainText } from '@/lib/documents/markdownBlocks';
+import { checkDocumentCap } from '@/lib/rag/documentCaps';
+import { reindexDocumentFromText } from '@/lib/rag/ingest';
+import { reportError } from '@/lib/reportError';
+import { logInfo } from '@/lib/logger';
+
+// Traitement d'une tâche d'import de catalogue par le travailleur du VPS
+// (scripts/import-worker.mts, docs/roadmap.md item 105). Synchronisation par
+// différence : chaque produit est retrouvé par sa clé (`external_id`) ; un
+// produit inchangé (même empreinte) n'est ni réécrit ni réindexé. Toujours
+// l'indexation standard : aucun crédit consommé.
+
+const BATCH_SIZE = 25;
+const INDEX_CONCURRENCY = 4;
+const SOURCE = 'catalog';
+
+type Admin = SupabaseClient<Database>;
+type Counters = Pick<ImportJobRow, 'processed' | 'created_count' | 'updated_count' | 'unchanged_count' | 'failed_count'>;
+
+async function existingProducts(admin: Admin, chatbotId: string): Promise<Map<string, { id: string; hash: string | null }>> {
+  const found = new Map<string, { id: string; hash: string | null }>();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await admin
+      .from('documents')
+      .select('id, external_id, content_hash')
+      .eq('chatbot_id', chatbotId)
+      .eq('source_provider', SOURCE)
+      .range(from, from + 999);
+    if (error) throw new Error(`Lecture des produits existants : ${error.message}`);
+    for (const d of data ?? []) if (d.external_id) found.set(d.external_id, { id: d.id, hash: d.content_hash });
+    if (!data || data.length < 1000) return found;
+  }
+}
+
+async function isCancelled(admin: Admin, jobId: string): Promise<boolean> {
+  const { data } = await admin.from('import_jobs').select('status').eq('id', jobId).maybeSingle();
+  return data?.status === 'cancelled';
+}
+
+/** Écrit (création ou mise à jour) puis indexe un produit ; renvoie ce qui a été fait. */
+async function syncProduct(
+  admin: Admin,
+  job: ImportJobRow,
+  product: CatalogProduct,
+  existing: { id: string; hash: string | null } | undefined
+): Promise<'created' | 'updated' | 'unchanged' | 'failed'> {
+  const hash = hashText(product.markdown);
+  if (existing && existing.hash === hash) return 'unchanged';
+
+  let documentId: string;
+  if (existing) {
+    documentId = existing.id;
+    const { error } = await admin
+      .from('documents')
+      .update({ filename: product.filename, content_hash: hash, status: 'pending', error_message: null })
+      .eq('id', documentId);
+    if (error) return 'failed';
+  } else {
+    const { data, error } = await admin
+      .from('documents')
+      .insert({
+        chatbot_id: job.chatbot_id,
+        filename: product.filename,
+        file_type: 'md',
+        status: 'pending',
+        source_provider: SOURCE,
+        external_id: product.key,
+        content_hash: hash,
+      })
+      .select('id')
+      .single();
+    if (error || !data) return 'failed';
+    documentId = data.id;
+  }
+
+  const result = await reindexDocumentFromText(admin, {
+    documentId,
+    chatbotId: job.chatbot_id,
+    organizationId: job.organization_id,
+    filename: product.filename,
+    text: markdownToPlainText(product.markdown, { keepHeadings: true }),
+    useAiIndexing: false,
+  });
+  if (result.status !== 'indexed') return 'failed';
+  return existing ? 'updated' : 'created';
+}
+
+export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise<void> {
+  const logCtx = { jobId: job.id, organizationId: job.organization_id, chatbotId: job.chatbot_id };
+  const finish = (fields: Database['public']['Tables']['import_jobs']['Update']) =>
+    admin.from('import_jobs').update({ ...fields, finished_at: new Date().toISOString(), heartbeat_at: new Date().toISOString() }).eq('id', job.id);
+
+  try {
+    const { data: file, error: downloadError } = await admin.storage.from('documents').download(job.storage_path);
+    if (downloadError || !file) throw new Error(`Fichier introuvable dans Storage : ${downloadError?.message ?? 'vide'}`);
+    if (file.size > CATALOG_MAX_BYTES) {
+      await finish({ status: 'error', error_message: `Fichier trop lourd (${Math.round(file.size / 1024 / 1024)} Mo, 200 Mo au plus).` });
+      return;
+    }
+
+    const { products, skipped } = catalogProducts(parseCatalog(Buffer.from(await file.arrayBuffer()), job.file_format));
+    if (products.length === 0) {
+      await finish({ status: 'error', error_message: 'Aucun produit trouvé : il faut une colonne de titre (nom, titre, name, désignation…).' });
+      return;
+    }
+
+    const existing = await existingProducts(admin, job.chatbot_id);
+    const newCount = products.filter((p) => !existing.has(p.key)).length;
+    const cap = await checkDocumentCap(admin, job.organization_id, newCount);
+    if (!cap.ok) {
+      await finish({ status: 'error', error_message: cap.error, total: products.length });
+      return;
+    }
+
+    // Une reprise après un redémarrage repart du début : les produits déjà écrits sont reconnus inchangés.
+    const counters: Counters = { processed: 0, created_count: 0, updated_count: 0, unchanged_count: 0, failed_count: skipped };
+    await admin.from('import_jobs').update({ total: products.length, ...counters }).eq('id', job.id);
+    logInfo('catalog_import.start', { ...logCtx, products: products.length, newCount, skipped });
+
+    for (let i = 0; i < products.length; i += BATCH_SIZE) {
+      if (await isCancelled(admin, job.id)) {
+        logInfo('catalog_import.cancelled', { ...logCtx, ...counters });
+        return;
+      }
+      const batch = products.slice(i, i + BATCH_SIZE);
+      for (let j = 0; j < batch.length; j += INDEX_CONCURRENCY) {
+        const results = await Promise.all(
+          batch.slice(j, j + INDEX_CONCURRENCY).map((p) => syncProduct(admin, job, p, existing.get(p.key)))
+        );
+        for (const r of results) {
+          if (r === 'created') counters.created_count++;
+          else if (r === 'updated') counters.updated_count++;
+          else if (r === 'unchanged') counters.unchanged_count++;
+          else counters.failed_count++;
+        }
+      }
+      counters.processed += batch.length;
+      await admin.from('import_jobs').update({ ...counters, heartbeat_at: new Date().toISOString() }).eq('id', job.id);
+    }
+
+    await finish({ status: 'done', ...counters });
+    logInfo('catalog_import.done', { ...logCtx, ...counters });
+  } catch (err) {
+    const { message } = reportError('catalog_import.failed', err, logCtx);
+    await finish({ status: 'error', error_message: message });
+  }
+}

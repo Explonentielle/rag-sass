@@ -8,6 +8,8 @@ import { Card } from '@/components/ui/Card';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import DeleteDocumentButton from '@/components/DeleteDocumentButton';
 import { DocumentCheckbox, DocumentSelectionProvider } from '@/components/DocumentSelection';
+import CatalogImport from '@/components/CatalogImport';
+import { acceptsCatalog, describeImportJob } from '@/lib/catalog/importJobs';
 import ViewChunksButton from '@/components/ViewChunksButton';
 import OpenOriginalButton from '@/components/OpenOriginalButton';
 import RefreshDocumentButton from '@/components/RefreshDocumentButton';
@@ -29,6 +31,7 @@ const SOURCE_LABELS: Record<DocumentSourceProvider, string> = {
   notion: 'Notion',
   generated: 'Document généré',
   mcp: 'Ajouté via MCP',
+  catalog: 'Import de catalogue',
 };
 
 function formatCheckedAt(iso: string): string {
@@ -44,7 +47,7 @@ function formatCheckedAt(iso: string): string {
 export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
   const supabase = await createClient();
   const connectorsAllowed = !!plan && CONNECTORS_ALLOWED_PLANS.includes(plan);
-  const [{ data, error }, connections, originalSizes] = await Promise.all([
+  const [{ data, error }, connections, originalSizes, importsResult] = await Promise.all([
     supabase
       .from('documents')
       .select('id, filename, file_type, status, error_message, chunk_count, last_checked_at, uploaded_at, source_provider, storage_path, source_url')
@@ -53,8 +56,13 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
     connectorsAllowed ? listConnections(supabase, chatbot.organization_id) : Promise.resolve([]),
     // Taille des originaux (item 100), lue dans Storage.
     getOriginalSizes(supabase, chatbot.organization_id),
+    // Derniers imports de catalogue (item 105), pour suivre ceux en cours.
+    supabase.from('import_jobs').select('*').eq('chatbot_id', chatbot.id).order('created_at', { ascending: false }).limit(3),
   ]);
   const documents = logQueryError('corpus_knowledge.documents_failed', { chatbotId: chatbot.id }, data, error) ?? [];
+  const recentImports = (logQueryError('corpus_knowledge.imports_failed', { chatbotId: chatbot.id }, importsResult.data, importsResult.error) ?? []).map(
+    (job) => ({ id: job.id, status: job.status, summary: describeImportJob(job) })
+  );
   const connected = new Set(connections.map((c) => c.provider));
 
   return (
@@ -75,6 +83,11 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
               />
             )}
           </div>
+          {acceptsCatalog(chatbot.use_case) && (
+            <div className="border-t border-slate-100 pt-4">
+              <CatalogImport chatbotId={chatbot.id} initialJobs={recentImports} />
+            </div>
+          )}
           {connectorsAllowed && (
             <div className="flex flex-wrap items-start gap-x-4 gap-y-3 border-t border-slate-100 pt-4">
               <DriveImportButton chatbotId={chatbot.id} connected={connected.has('google')} />

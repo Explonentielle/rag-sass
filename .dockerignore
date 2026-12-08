@@ -1,0 +1,8 @@
+node_modules
+.next
+.env
+.env.*
+logs
+.git
+promptfoo
+eval

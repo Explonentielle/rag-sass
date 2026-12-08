@@ -40,7 +40,7 @@ export async function POST(request: Request, { params: paramsPromise }: { params
   if (!user) return NextResponse.json({ error: 'Non authentifié.' }, { status: 401 });
 
   const body = await request.json().catch(() => null);
-  const source = body?.source as Exclude<DocumentSourceProvider, 'generated' | 'mcp'>;
+  const source = body?.source as Exclude<DocumentSourceProvider, 'generated' | 'mcp' | 'catalog'>;
   if (!IMPORTABLE_SOURCES.includes(source)) return NextResponse.json({ error: 'Source inconnue.' }, { status: 400 });
   const itemIds: string[] = Array.isArray(body?.itemIds)
     ? Array.from(

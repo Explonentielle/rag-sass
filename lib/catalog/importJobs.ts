@@ -1,0 +1,86 @@
+import { v4 as uuidv4 } from 'uuid';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { ChatbotUseCase, Database, ImportJobRow } from '@/types/database';
+import { detectCatalogFormat } from '@/lib/catalog/parseCatalog';
+import { sanitizeFilenameForPath } from '@/lib/chat/visitorFileRules';
+import { checkStorageCap, getOriginalSizes } from '@/lib/billing/storage';
+
+// Préparation et lancement d'un import de catalogue, partagés par les routes
+// /api/imports (application, client sous RLS) et le serveur MCP (client admin
+// après vérification de la clé). Le fichier ne transite jamais par Vercel : il
+// est déposé directement dans Storage, puis lu par le travailleur du VPS.
+
+type Client = SupabaseClient<Database>;
+
+/** Corpus qui acceptent un catalogue : tous sauf l'analyse de documents (un document par analyse). */
+export function acceptsCatalog(useCase: ChatbotUseCase): boolean {
+  return useCase !== 'paperwork_digitizer';
+}
+
+/** Ce que l'interface et le MCP montrent de l'avancement d'un import. */
+export function describeImportJob(job: Pick<ImportJobRow, 'status' | 'filename' | 'total' | 'processed' | 'created_count' | 'updated_count' | 'unchanged_count' | 'failed_count' | 'error_message'>): string {
+  const counts = `${job.created_count} ajoutés, ${job.updated_count} mis à jour, ${job.unchanged_count} inchangés, ${job.failed_count} en échec`;
+  switch (job.status) {
+    case 'awaiting_upload':
+      return `« ${job.filename} » : en attente du fichier.`;
+    case 'queued':
+      return `« ${job.filename} » : en file d'attente, le traitement va commencer.`;
+    case 'running':
+      return job.total > 0
+        ? `« ${job.filename} » : ${job.processed} produits traités sur ${job.total} (${counts}).`
+        : `« ${job.filename} » : lecture du fichier en cours.`;
+    case 'done':
+      return `« ${job.filename} » : terminé, ${job.total} produits (${counts}).`;
+    case 'error':
+      return `« ${job.filename} » : échec. ${job.error_message ?? ''}`.trim();
+    case 'cancelled':
+      return `« ${job.filename} » : annulé après ${job.processed} produits (${counts}).`;
+  }
+}
+
+export async function prepareCatalogImport(
+  client: Client,
+  params: { organizationId: string; chatbotId: string; filename: string; createdBy?: string | null; apiKeyId?: string | null }
+): Promise<{ ok: true; job: ImportJobRow; upload: { path: string; token: string; signedUrl: string } } | { ok: false; error: string }> {
+  const format = detectCatalogFormat(params.filename);
+  if (!format) return { ok: false, error: 'Format non pris en charge : CSV, JSON (ou JSON Lines) ou Excel.' };
+
+  const storagePath = `${params.organizationId}/${params.chatbotId}/imports/${uuidv4()}-${sanitizeFilenameForPath(params.filename)}`;
+  const { data: upload, error: signError } = await client.storage.from('documents').createSignedUploadUrl(storagePath);
+  if (signError || !upload) return { ok: false, error: 'Adresse d’envoi indisponible pour le moment.' };
+
+  const { data: job, error } = await client
+    .from('import_jobs')
+    .insert({
+      organization_id: params.organizationId,
+      chatbot_id: params.chatbotId,
+      filename: params.filename,
+      file_format: format,
+      storage_path: storagePath,
+      created_by: params.createdBy ?? null,
+      api_key_id: params.apiKeyId ?? null,
+    })
+    .select('*')
+    .single();
+  if (error || !job) return { ok: false, error: 'L’import n’a pas pu être enregistré.' };
+  return { ok: true, job, upload: { path: upload.path, token: upload.token, signedUrl: upload.signedUrl } };
+}
+
+/** Met l'import en file une fois le fichier reçu ; le retire s'il dépasse l'espace du palier. */
+export async function startCatalogImport(client: Client, job: ImportJobRow): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (job.status !== 'awaiting_upload') return { ok: false, error: describeImportJob(job) };
+  const size = (await getOriginalSizes(client, job.organization_id)).get(job.storage_path);
+  if (size === undefined) return { ok: false, error: `Aucun fichier reçu pour « ${job.filename} » : envoyez-le d'abord.` };
+
+  // Le fichier est déjà compté dans l'espace utilisé : on vérifie que le total tient.
+  const space = await checkStorageCap(client, job.organization_id, 0);
+  if (!space.ok) {
+    await client.storage.from('documents').remove([job.storage_path]);
+    await client.from('import_jobs').update({ status: 'error', error_message: space.error }).eq('id', job.id);
+    return { ok: false, error: `${space.error} Le fichier envoyé a été retiré.` };
+  }
+
+  const { error } = await client.from('import_jobs').update({ status: 'queued' }).eq('id', job.id);
+  if (error) return { ok: false, error: 'L’import n’a pas pu être lancé.' };
+  return { ok: true };
+}

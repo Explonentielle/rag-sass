@@ -60,6 +60,31 @@ services:
     expose:
       - "8080"
 
+  # Travailleur des imports de catalogue (docs/roadmap.md item 105) : lit les
+  # fichiers dans Supabase Storage, indexe dans l'Elasticsearch ci-dessus par
+  # le réseau interne. Les mêmes valeurs que sur Vercel pour l'index et le
+  # modèle d'embedding, sinon ses vecteurs ne seraient pas comparables.
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: rag-saas-import-worker
+    restart: unless-stopped
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_EMBEDDING_MODEL=${OPENAI_EMBEDDING_MODEL:-}
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+      - ELASTICSEARCH_USERNAME=elastic
+      - ELASTICSEARCH_PASSWORD=${ELASTIC_PASSWORD}
+      - ELASTICSEARCH_INDEX=${ELASTICSEARCH_INDEX:-}
+    volumes:
+      - ./logs:/app/logs
+
   caddy:
     image: caddy:2-alpine
     container_name: rag-saas-caddy

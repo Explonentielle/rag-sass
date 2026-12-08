@@ -90,6 +90,20 @@ sequenceDiagram
     API-->>U: statut à jour
 ```
 
+Import de catalogue (item 105) : le fichier (CSV, JSON, Excel) ne passe pas
+par Vercel. `POST /api/imports` (ou l'outil MCP `import_catalog`) crée une
+ligne `import_jobs` et une adresse d'envoi signée ; le navigateur (ou `curl`)
+dépose le fichier dans Storage ; `POST /api/imports/[id]/start` le met en
+file. Le travailleur du VPS (`scripts/import-worker.mts`, service `worker` de
+`docker-compose.prod.yml`) prend la tâche (`claim_import_job`, `for update
+skip locked`), lit le fichier (`lib/catalog/parseCatalog.ts`) et crée une
+fiche Markdown par produit (`source_provider = 'catalog'`, `external_id` =
+clé du produit). Synchronisation par différence (`lib/catalog/
+runCatalogImport.ts`) : un produit de même empreinte n'est pas réindexé, un
+produit modifié est mis à jour à sa place. Indexation standard uniquement.
+L'avancement est enregistré à chaque lot de 25 ; une tâche sans signe de vie
+depuis 10 minutes est reprise depuis le début, sans doublon.
+
 Contexte par segment (item 105) : avant l'embedding, chaque segment reçoit
 un en-tête court (`lib/rag/chunkContext.ts`) : `Document : <titre>`, plus les
 lignes « Clé : valeur » qui ouvrent le document (prix, durée, lien d'une
