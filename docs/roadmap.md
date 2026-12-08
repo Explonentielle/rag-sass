@@ -99,8 +99,11 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 96 | Qualité | `rag-eval` et `injection-eval` en CI quotidienne (GitHub Actions), alerte sous un seuil | Moyen | ⏸️ Reporté par l'utilisateur (2026-12-02) : outil encore en développement, seul utilisateur |
 | 97 | Intégration | Serveur MCP en lecture seule pour les corpus (clé d'API par organisation) | Moyen-élevé | 🚀 Fait (2026-12-04), migration `0046` appliquée (2026-12-07), section déplacée dans Connecteurs (2026-12-07), test avec un vrai client à faire |
 | 98 | Apprentissage | Agent de lecture réécrit avec LangGraph.js, comparé à l'actuel | Moyen | ⏸️ Reporté (2026-12-02) : surtout pour apprendre, gain produit incertain |
-| 99 | Intégration | MCP en écriture : ajout de documents (texte, page web) dans les corpus Assistant, avec une clé « lecture et ajout » | Moyen | 🚧 Codé (2026-12-07), migration `0047` à appliquer avant le déploiement, test réel à faire |
-| 100 | Documents | Garder l'original de chaque source (pas seulement le texte indexé), le rouvrir depuis le corpus et depuis une citation, espace de stockage par palier | Moyen | 🚧 Partiel (2026-12-07) : originaux pour toutes les sources, bouton dans Documents et Connaissances, `get_original` par MCP, espace par palier (migration `0048`) codés ; lien depuis les citations reste à faire |
+| 99 | Intégration | MCP en écriture : ajout de documents (texte, page web) dans les corpus Assistant, avec une clé « lecture et ajout » | Moyen | 🚀 Poussé (2026-12-07), migration `0047` appliquée ; clé « lecture et ajout » créée, test réel en cours (2026-12-08) |
+| 100 | Documents | Garder l'original de chaque source (pas seulement le texte indexé), le rouvrir depuis le corpus et depuis une citation, espace de stockage par palier | Moyen | 🚧 Partiel (2026-12-07) : originaux pour toutes les sources, bouton dans Documents et Connaissances, `get_original` par MCP, espace par palier (migration `0048` appliquée) poussés et vérifiés en prod ; lien depuis les citations reste à faire |
+| 101 | Produit | Positionnement : étude de marché, secteur cible (négoces et fabricants du bâtiment), une landing par secteur et une « édition » par organisation | Moyen | 📝 Décision en cours (2026-12-08) : appels de validation à faire avant tout code |
+| 102 | Ingestion | Connecteur « Catalogue produits » : flux du client, un produit = une fiche, prix et stock en champs structurés, synchro par différence, temps réel par outil | Élevé | 📝 Backlog (2026-12-08) |
+| 103 | Ingestion | Import de site : respecter `robots.txt`, lire les sitemaps qu'il déclare, filtre par chemin, limite par palier, import en vagues, originaux HTML trop lourds | Moyen | 📝 Backlog (2026-12-08), dont un défaut à corriger (`robots.txt` ignoré) |
 
 ---
 
@@ -5137,7 +5140,7 @@ réel. Aucun changement d'API ni de base.
   ce moment ; red teaming du contenu renvoyé si un client branche un agent
   qui agit (documents piégés).
 
-### 99. MCP en écriture : 🚧 Codé (2026-12-07), migration `0047` à appliquer
+### 99. MCP en écriture : 🚀 Poussé (2026-12-07), migration `0047` appliquée
 
 **Demande de l'utilisateur (2026-12-07)**, après le test réel des outils en
 lecture depuis Claude Code (les 4 outils fonctionnent) : permettre à Claude
@@ -5189,7 +5192,7 @@ Code d'ajouter et d'indexer des documents dans un corpus.
 - Limite connue : un corpus Assistant passé plus tard en public garde les
   documents ajoutés par MCP (mention visible dans la liste).
 
-### 100. Originaux des sources et espace de stockage : 📝 Backlog (2026-12-07)
+### 100. Originaux des sources et espace de stockage : 🚧 Partiel (2026-12-07), migration `0048` appliquée
 
 **Demande de l'utilisateur** : stocker les documents originaux, pas seulement
 le texte extrait et découpé, pour avoir un petit espace de stockage et garder
@@ -5275,6 +5278,164 @@ l'espace dans la page des paliers (`PLAN_FEATURES`) ; décisions ci-dessus
 (page « Fichiers », rétention). À savoir : l'offre Supabase du projet
 plafonne elle-même le stockage total, toutes organisations confondues
 (environ 10 Mo utilisés au 2026-12-07, 33 fichiers).
+
+### 101. Positionnement et secteur cible : 📝 Décision en cours (2026-12-08)
+
+**Constat de départ** : montré à des indépendants qui codent avec l'IA, le
+retour est « Claude Code fait déjà presque tout ça ». Vrai pour l'usage
+interne (« second cerveau ») : face à Claude, ChatGPT ou Notion AI, Corpus.ai
+n'a pas de différence défendable. Le slogan actuel de la landing (« assistant
+de travail des professionnels ») le place justement sur ce terrain.
+
+**Ce qu'un abonnement Claude ou ChatGPT ne fait pas** : servir les clients de
+l'entreprise (widget public, qualification de leads, prise de rendez-vous,
+réponses limitées au corpus et sourcées, conformité pensée pour un usage face
+au public), avec un prix par organisation plutôt que par siège, pour des
+utilisateurs sans équipe technique. Le MCP fait de Corpus.ai la base
+documentaire partagée que l'outil IA de chaque membre interroge : complément,
+pas concurrent.
+
+**Étude de marché express (recherches web du 2026-12-08, chiffres d'éditeurs
+et de presse, non vérifiés à la source)** :
+- **Agences de voyage** : environ 4 000 à 4 200 immatriculées (Atout France),
+  76 % de TPE, 68 % sans salarié, dossiers vendus en recul de 3,8 % en 2025
+  (baromètre EDV-Orchestra). Concurrents : spécialistes sur devis (Maya,
+  agentique, web, WhatsApp et email ; Heeya ; Felicia ; KlyoChat),
+  généralistes en libre-service (Chatbase autour de 150 $/mois en entrée selon
+  les sources récentes, Tidio, Trengo dès 29 € par agent), freelances qui
+  installent des agents IA. Petit marché, budgets serrés. **Écarté pour
+  l'instant** par l'utilisateur (raisons propres à sa situation, hors dépôt).
+- **Bâtiment** : environ 500 000 entreprises artisanales (CAPEB), activité en
+  recul de 3,8 % en 2025, 15 % des entreprises du BTP utilisent l'IA contre
+  25,6 % tous secteurs (France Num 2025). Le devis et la facture par IA pour
+  artisans est saturé (Obat, Vulko dès 19 €, Renalto dès 25 €, Notim,
+  BatiSigne, Tolteck, Batappli) : à ne pas viser.
+
+**Cible retenue (à valider)** : les **négoces indépendants régionaux et
+fabricants de matériaux de taille moyenne**. Gros corpus technique (fiches
+techniques, notices, déclarations de performance, catalogues), questions de
+comptoir répétitives, commerciaux sur les chantiers : widget pour les
+clients artisans, assistant interne avec dictée vocale pour les commerciaux.
+Panier visé de 200 à 1 000 € par mois, une dizaine de clients suffit.
+Avantage : l'utilisateur a vendu du matériel aux artisans (réseau,
+vocabulaire). Aucun acteur trouvé sur ce créneau en une recherche, ce qui ne
+prouve pas qu'il est libre. Cible secondaire : entreprises de rénovation
+énergétique certifiées RGE (déjà testé sur un chatbot de démonstration,
+item 21). Les grands groupes (Point.P, Saint-Gobain) ont leur propre
+informatique : hors cible.
+
+**Architecture décidée** : une seule application, **deux landings** (`/`
+générale, une page par secteur), **pas deux dashboards**. Un champ
+« édition » sur l'organisation, fixé par la landing d'inscription, décide de
+l'onboarding, du modèle d'assistant par défaut (consignes, critères de
+qualification, questions d'accueil), du vocabulaire et des modules visibles
+(le MCP reste dans l'édition générale).
+
+**Plan d'action** :
+1. **Débloquer la vente** (sans code) : nom de domaine, domaine vérifié chez
+   Resend (sans lui, les emails de leads ne partent vers aucune vraie
+   adresse), Stripe en mode live, hypothèse de prix.
+2. **Valider** : 5 appels à d'anciens contacts du bâtiment (nombre d'appels
+   techniques au comptoir, où sont les fiches, prix acceptable). Si 2 sur 5
+   veulent une démo, passer à l'étape 3.
+3. **Offre secteur** : landing dédiée, édition, modèle d'assistant,
+   onboarding raccourci, démo « je charge 50 de vos fiches techniques ».
+4. **Terrain** : 10 à 15 démos, pilote gratuit d'un mois. Critère d'arrêt :
+   moins de 3 clients payants en 8 semaines, changer de secteur sans rien
+   jeter du code.
+5. Selon la demande : connecteur catalogue (item 102), WhatsApp, palier
+   « revendeur » pour les agences web (marque blanche, plusieurs clients).
+
+**À vérifier** : depuis le 2 août 2026, un chatbot doit indiquer à
+l'utilisateur qu'il échange avec une IA (article 50 du règlement européen
+sur l'IA). Contrôler que le widget l'affiche.
+
+**Pas fait** : la réécriture de la landing pour le voyage, commencée le
+2026-12-08, a été arrêtée avant toute modification, quand la cible a changé.
+
+### 102. Connecteur « Catalogue produits » : 📝 Backlog (2026-12-08)
+
+**Besoin** : un négoce (ou tout client marchand) veut que l'assistant
+conseille à partir de son catalogue : caractéristiques, prix, disponibilité.
+Un catalogue n'est pas une pile de documents, et l'aspirer page par page
+coûte trop cher (item 103 : environ 600 Ko de HTML gardé par page).
+
+**Proposition** :
+1. **Entrée** : le flux que le client a déjà (export CSV ou Excel de son ERP
+   ou de son site, flux Google Shopping, ou sitemap avec données JSON-LD
+   `Product`), importé et relu chaque jour.
+2. **Un produit = une petite fiche** indexée pour la recherche (description,
+   caractéristiques). Prix, stock, catégorie et référence rangés à part en
+   champs structurés : filtres (« moins de 500 € », « en stock ») et dernier
+   prix connu, sans passer par les vecteurs.
+3. **Synchronisation par différence** : seuls les produits modifiés sont
+   réindexés (`content_hash` existe déjà).
+4. **Pas d'original par produit** : le fichier du flux est gardé une fois.
+5. **Temps réel** (prix du jour, stock par agence) : un outil appelé pendant
+   la conversation, qui interroge l'API du client (même mécanisme que
+   l'outil Agenda, item 83).
+6. **Plafond par palier** en nombre de produits.
+
+Ordre de grandeur : 20 000 références, environ 20 000 petits morceaux dans
+Elasticsearch, raisonnable pour le VPS.
+
+### 103. Import de site : robots.txt, sitemaps et volume : 📝 Backlog (2026-12-08)
+
+**Constaté le 2026-12-08** en important un site de voyagiste (30 pages) :
+- **Défaut** : l'import ne lit pas `robots.txt`. Il a récupéré une page de
+  résultats de recherche (`/serp`) que le site interdit aux robots. À
+  corriger avant d'agrandir l'import.
+- `discoverSiteUrls` (`lib/rag/extract.ts`) ne cherche que `/sitemap.xml` à
+  la racine, puis les liens de la page d'accueil, et s'arrête à 30 pages
+  (`MAX_SITE_PAGES`). Sur un gros site, les 30 places partent dans le menu :
+  pages de catégories (« 642 offres, dès 0 € »), aucune fiche produit.
+  L'assistant, testé dessus, n'a rien inventé et a signalé le prix d'appel.
+- Les originaux HTML pèsent lourd : 30 pages, 276 morceaux, environ 18 Mo
+  dans le stockage, soit près de 20 % des 100 Mo de l'offre gratuite.
+
+**À faire** :
+1. respecter `robots.txt` ;
+2. lire les sitemaps déclarés dans `robots.txt` et les parcourir en entier
+   (aujourd'hui 3 sous-sitemaps au plus) ;
+3. filtre par chemin (« seulement `/circuits/…` ») ;
+4. limite par palier, import en vagues en arrière-plan (mille pages ne
+   tiennent pas dans une requête Vercel) ;
+5. lire les données structurées JSON-LD des fiches (nom, prix, disponibilité)
+   plutôt que Readability, qui écarte les listes ;
+6. pour les gros imports, ne pas garder le HTML complet, ou le compresser.
+
+Rendu par navigateur sans écran (Playwright sur le VPS) seulement si un site
+ne met rien dans son HTML : lourd, souvent bloqué par les protections
+anti-robots.
+
+### Passation du 2026-12-08 : positionnement, jeu de test catalogue
+
+**Poussé** :
+- commande Claude Code de la section MCP en `--scope user` (sans elle, le
+  serveur n'est visible que dans le dossier où la commande a été lancée),
+  dans l'application et `docs/mcp.md` ;
+- pied de page de la landing : colonnes de liens calées à droite,
+  séparateur du bas sur toute la largeur.
+
+**Jeu de test catalogue (hors dépôt, à supprimer après les tests)** : pour
+calibrer le RAG sur de vraies fiches produits, un script local
+(`Desktop/Alex/catalog-test/catalog-sample.mjs`, jamais commité) a tiré 300
+fiches d'un sitemap de produits public (13 548 fiches), réparties entre 8
+types, à une requête toutes les 2 secondes, `robots.txt` respecté. Résultat :
+299 fiches Markdown (programme, ce que le prix comprend ou non, formalités,
+prix d'appel, durée, départ, disponibilité) et `fiches.json`, la vérité
+terrain d'un futur script d'évaluation. 13 fiches sans description (autre
+gabarit de page), 120 sans prix (dont 94 épuisées). Ni dates ni prix par
+date (chargés à part sur le site). Import prévu par
+`catalog-test/mcp-import.mjs`, qui appelle `add_document` en HTTP sans
+passer par un modèle (zéro token, 20 ajouts par minute), clé lue dans une
+variable d'environnement. Données réservées au test : ni publiées, ni
+montrées à un prospect. Un second site testé refuse les scripts (protection
+anti-robots Cloudflare) : pas de contournement.
+
+**À reprendre** : tests MCP en écriture (points 7 à 14 de la liste du
+2026-12-07), import des fiches puis script d'évaluation, appels de
+validation de l'item 101.
 
 ### 98. LangGraph.js : ⏸️ Reporté (2026-12-02), pour apprendre
 
