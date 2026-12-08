@@ -93,6 +93,7 @@ describe('verifyApiKey', () => {
         canWrite: false,
         canUpdate: false,
         canDelete: false,
+        canConfigure: false,
       },
     });
     expect(update).toHaveBeenCalledTimes(1);
