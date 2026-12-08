@@ -105,6 +105,7 @@ fixe — sert de mémoire centralisée plutôt que de planning strict.
 | 102 | Ingestion | Connecteur « Catalogue produits » : flux du client, un produit = une fiche, prix et stock en champs structurés, synchro par différence, temps réel par outil | Élevé | 📝 Backlog (2026-12-08) |
 | 103 | Ingestion | Import de site : respecter `robots.txt`, lire les sitemaps qu'il déclare, filtre par chemin, limite par palier, import en vagues, originaux HTML trop lourds | Moyen | 📝 Backlog (2026-12-08), dont un défaut à corriger (`robots.txt` ignoré) |
 | 104 | MCP / Documents | Droits de modification et de suppression par clé : `update_document` (réindexation automatique, rien si contenu identique), `delete_document`, `delete_documents` (lot), cases à cocher dans Connecteurs ; sélection multiple et suppression en lot dans Documents et Connaissances | Moyen | 🚀 Poussé (2026-12-08), migration `0049` appliquée ; suppression en lot à tester en prod ; sécurité contre un document piégé à renforcer ailleurs (corbeille, versions, plafond) |
+| 105 | Ingestion / RAG | Indexation en masse au moindre coût : contexte par segment, envoi direct de fichiers par MCP, file d'attente des imports, import de site côté serveur, synchronisation par différence, tarifs et plafonds de documents relevés | Élevé | 🛠️ En cours (2026-12-08) : F (contexte par segment) fait ; A, C, B, D, E à faire |
 
 ---
 
@@ -5493,6 +5494,32 @@ l'appel), consignes dans la description des outils. Pistes : corbeille
 (suppression douce, restaurable N jours), historique des versions d'un
 document modifié, plafond de suppressions par heure et par clé, journal des
 écritures MCP visible dans le dashboard.
+
+### 105. Indexation en masse au moindre coût, contexte par segment : 🛠️ En cours (2026-12-08)
+
+**Demande de l'utilisateur (2026-12-08)**, après l'analyse des coûts
+d'indexation (item 104) : tout faire, dans l'ordre F, A, C, B, D, E.
+Plafonds de documents relevés validés : gratuit 50, Solo 2 000, Pro 10 000,
+PME sans limite. Migration de la file d'attente appliquée par l'agent.
+
+**Granularité, question de l'utilisateur** : un document par produit reste
+le bon choix (unité de mise à jour, de suppression et de citation) ; le
+découpage en segments (~2 600 caractères, recouvrement de 320, coupe aux
+intertitres) se fait à l'intérieur. Regrouper par pays mélangerait les prix
+de plusieurs produits dans un même segment.
+
+- **F. Contexte par segment** : 🚀 fait. Chaque segment est précédé de
+  `Document : <titre>` et des lignes « Clé : valeur » qui ouvrent le
+  document (`lib/rag/chunkContext.ts`), pour qu'un segment du milieu d'une
+  fiche dise de quel produit, à quel prix et avec quel lien il parle. Le
+  Markdown MCP et les documents générés gardent leurs intertitres pour le
+  découpage (`markdownToPlainText(…, { keepHeadings: true })`). Les
+  documents déjà indexés n'en profitent qu'après réindexation.
+- **A. Envoi direct de fichier par MCP** (`get_upload_url`, `finish_upload`) : à faire.
+- **C. File d'attente des imports** et `get_import_status` : à faire.
+- **B. Import côté serveur** (`add_urls`, `import_site`, robots.txt et sitemaps de l'item 103) : à faire.
+- **D. Synchronisation par différence** des réimports : à faire.
+- **E. Tarifs** (« indexation standard incluse », indexation IA en option) **et plafonds relevés** : à faire.
 
 ### Passation du 2026-12-08 : positionnement, jeu de test catalogue
 

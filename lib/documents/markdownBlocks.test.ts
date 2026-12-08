@@ -39,4 +39,8 @@ describe('markdownToPlainText', () => {
   it('keeps list markers and drops formatting', () => {
     expect(markdownToPlainText('## Points\n- **Budget** validé\n1. Envoyer')).toBe('Points\n- Budget validé\n1. Envoyer');
   });
+
+  it('keeps heading markers for indexing, so the chunker can split by section', () => {
+    expect(markdownToPlainText('## Points\n- **Budget** validé', { keepHeadings: true })).toBe('## Points\n- Budget validé');
+  });
 });

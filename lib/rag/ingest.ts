@@ -3,6 +3,7 @@ import type { Database, DocumentFormat } from '@/types/database';
 import { extractText, extractPageFromUrl, UnsupportedDocumentError, type SupportedFileType } from '@/lib/rag/extract';
 import { pageSnapshotName, storeOriginal } from '@/lib/rag/originals';
 import { chunkText } from '@/lib/rag/chunking';
+import { contextHeader, withContext } from '@/lib/rag/chunkContext';
 import { embedTexts, structureChunksWithAI, extractDocumentFields, extractTasksFromText } from '@/lib/ai/openai';
 import {
   ensureChunksIndex,
@@ -105,9 +106,11 @@ async function runIngestionUnmetered(
 
     const es = getEsClient();
     let indexedCount = 0;
+    const header = contextHeader(filename, chunks[0]);
+    const contents = chunks.map((chunk) => withContext(header, chunk));
 
-    for (let i = 0; i < chunks.length; i += EMBEDDING_BATCH_SIZE) {
-      const batch = chunks.slice(i, i + EMBEDDING_BATCH_SIZE);
+    for (let i = 0; i < contents.length; i += EMBEDDING_BATCH_SIZE) {
+      const batch = contents.slice(i, i + EMBEDDING_BATCH_SIZE);
       const embeddings = await embedTexts(batch);
 
       const operations = batch.flatMap((content, j) => {

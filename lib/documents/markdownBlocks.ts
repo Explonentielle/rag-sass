@@ -187,13 +187,15 @@ export function tableToLines(table: { header: TextRun[][]; rows: TextRun[][][] }
 }
 
 /** Texte brut d'un document, pour l'indexer dans la mémoire d'un corpus. */
-export function markdownToPlainText(markdown: string): string {
+export function markdownToPlainText(markdown: string, options: { keepHeadings?: boolean } = {}): string {
   return parseMarkdown(markdown)
     .map((b) => {
       if (b.type === 'rule') return '';
       if (b.type === 'table') return tableToLines(b).join('\n');
       const text = b.runs.map((r) => r.text).join('');
       if (b.type === 'bullet') return b.ordered ? `${b.index}. ${text}` : `- ${text}`;
+      // Pour l'indexation : le découpeur coupe aux intertitres « # » (lib/rag/chunking.ts).
+      if (b.type === 'heading' && options.keepHeadings) return `${'#'.repeat(b.level)} ${text}`;
       return text;
     })
     .join('\n');

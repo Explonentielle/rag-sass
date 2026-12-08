@@ -175,7 +175,7 @@ export async function addToMemory(supabase: Client, documentId: string, chatbotI
     chatbotId,
     organizationId: chatbot.organization_id,
     filename,
-    text: markdownToPlainText(`# ${doc.title}\n\n${doc.content}`),
+    text: markdownToPlainText(`# ${doc.title}\n\n${doc.content}`, { keepHeadings: true }),
     useAiIndexing: false,
   });
   if (result.status !== 'indexed') throw new UserFacingError(result.errorMessage ?? "L'indexation a échoué.");

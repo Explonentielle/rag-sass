@@ -16,6 +16,7 @@ import { pageSnapshotName, storeOriginal } from '@/lib/rag/originals';
 import { markdownToPlainText } from '@/lib/documents/markdownBlocks';
 import { deleteDocument } from '@/lib/documents/deleteDocument';
 import { BULK_DELETE_MAX, deleteDocuments } from '@/lib/documents/deleteDocuments';
+import { stripContextHeader } from '@/lib/rag/chunkContext';
 import { hashText } from '@/lib/connectors/sourceRefreshRules';
 import { checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { checkRateLimit } from '@/lib/chat/rateLimit';
@@ -245,7 +246,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         chatbotId: corpus.id,
         organizationId: key.organizationId,
         filename,
-        text: markdownToPlainText(markdown),
+        text: markdownToPlainText(markdown, { keepHeadings: true }),
         useAiIndexing: corpus.useAiIndexing ?? false,
       });
     return { id: doc.id, filename, index };
@@ -412,7 +413,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         logWarn('mcp.get_document_failed', { ...logCtx, error: err instanceof Error ? err.message : String(err) });
         return failure('Texte du document indisponible pour le moment.');
       }
-      const full = mergeChunks(chunks.map((c) => c.content));
+      const full = mergeChunks(stripContextHeader(chunks.map((c) => c.content)));
       const cut = full.length > DOCUMENT_TEXT_MAX_CHARS;
       logInfo('mcp.get_document', { ...logCtx, chatbotId: corpus.id, length: full.length });
       return text(
@@ -557,7 +558,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
             chatbotId: corpus.id,
             organizationId: key.organizationId,
             filename,
-            text: markdownToPlainText(markdown),
+            text: markdownToPlainText(markdown, { keepHeadings: true }),
             useAiIndexing: corpus.useAiIndexing ?? false,
           })
         );

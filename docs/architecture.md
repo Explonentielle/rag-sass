@@ -90,6 +90,14 @@ sequenceDiagram
     API-->>U: statut à jour
 ```
 
+Contexte par segment (item 105) : avant l'embedding, chaque segment reçoit
+un en-tête court (`lib/rag/chunkContext.ts`) : `Document : <titre>`, plus les
+lignes « Clé : valeur » qui ouvrent le document (prix, durée, lien d'une
+fiche produit), 600 caractères au plus. Un segment du milieu d'un document
+reste ainsi trouvable et citable seul. `get_document` (MCP) retire cet
+en-tête avant de recoller le texte. Un Markdown ajouté par MCP ou généré
+garde ses intertitres `#` pour que le découpage se fasse par section.
+
 Originaux (item 100) : chaque document garde dans Storage ce qui a été
 réellement lu, rattaché par `documents.storage_path` : le fichier envoyé (ci-
 dessus) ou importé d'un connecteur, le HTML d'une page web au moment de sa
