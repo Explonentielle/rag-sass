@@ -322,6 +322,65 @@ locaux.
 **P5.5** : reporté. La landing générique et les deux démos passent d'abord ;
 une édition par secteur seulement si un secteur décolle.
 
+## Phase 6 : un produit simple, organisé par type de corpus (décidée le 2026-12-09)
+
+**Constat** (retour d'usage du 2026-12-09) : l'outil marche, mais tout est
+mélangé. L'onglet Connaissances montre à tout le monde l'enregistrement
+vocal, l'import de catalogue, les champs du catalogue, les connecteurs ;
+l'import de catalogue est un bouton parmi d'autres, introuvable pour qui
+cherche « mon catalogue » ; les modèles Voyage / Matériaux s'affichent en
+boutons côte à côte. Le modèle choisi à la création (`lib/ai/corpusModels.ts`)
+ne fixe que le comportement et les onglets, pas ce qui est affiché.
+
+**Principe** : le **type de corpus**, choisi à la création, décide de ce qui
+s'affiche. Ce qui ne sert pas au cas d'usage est masqué (jamais supprimé),
+derrière « Afficher tous les réglages ». Plus de types pourront être ajoutés.
+
+| # | Item | Statut |
+|---|---|---|
+| P6.1 | Types de corpus et affichage par type | 📝 |
+| P6.2 | Section Catalogue à part (import, champs, produits) | 📝 |
+| P6.3 | Création assistée par l'IA (« Décrivez votre besoin ») | 📝 |
+
+**Les 4 types** :
+
+| Type | Pour qui | Sections affichées |
+|---|---|---|
+| Catalogue produits | voyagiste, négoce, e-commerce | Catalogue (import ou flux, champs, produits, réimport), pages web, documents, widget, prospects, statistiques |
+| Site et FAQ | site vitrine | pages web, documents, widget, prospects, statistiques |
+| Documents internes | procédures, contrats, notes | documents, connecteurs, enregistrements vocaux et actions, agent |
+| Analyse de documents | factures, devis | envoi de documents, champs extraits, export CSV |
+
+Décisions (2026-12-09) :
+- Voyage et Matériaux ne sont pas des types : ce sont des déclinaisons du
+  type Catalogue, choisies à la création (« Voyage / Matériaux / Autre »),
+  qui pré-règlent les champs du catalogue et le comportement. Dans la section
+  Catalogue, le modèle de champs devient une liste déroulante.
+- Les enregistrements vocaux sont réservés au type Documents internes et
+  sortent du premier plan (comme l'assistant interne dans le positionnement
+  V2) ; la création assistée par l'IA peut les activer pour un autre type si
+  la demande le justifie.
+- Création assistée par l'IA **après** la réorganisation (P6.3) : elle
+  s'appuie sur la liste des types et des sections de P6.1 ; un appel au
+  modèle reçoit tous les réglages disponibles et renvoie une configuration
+  complète (type, champs du catalogue, comportement, capacités, sections en
+  plus), que l'utilisateur relit avant la création. Un seul appel, à la
+  création.
+
+Plan (P6.1 et P6.2) :
+1. Migration `0053` : `chatbots.corpus_type` (`catalogue`, `site`,
+   `documents`, `analyse`) et `chatbots.extra_sections` (sections affichées
+   en plus de celles du type). `use_case` reste ce qu'il est (sécurité :
+   widget public ou corpus privé). Corpus existants : type déduit de leur
+   `use_case`, et `catalogue` pour un site qui contient des produits importés.
+2. `lib/ai/corpusModels.ts` : les types, leurs sections, leurs déclinaisons ;
+   le dialogue de création (`components/CreateCorpusDialog.tsx`) propose les 4
+   types, puis la déclinaison pour un Catalogue.
+3. Onglet Connaissances : sections affichées selon le type ; section
+   Catalogue à part ; « Afficher tous les réglages » pour le reste.
+4. Libellés et parcours relus pour un utilisateur sans connaissances
+   techniques ; tests ; documentation.
+
 ## Écarts fonctionnels avec Genial : ce qu'on devra développer
 
 Relevé le 2026-12-09 d'après leurs pages publiques (accueil, tarifs, AI
