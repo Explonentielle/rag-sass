@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { Button } from '@/components/ui/Button';
 import type { ImportJobStatus } from '@/types/database';
 
 // Import d'un catalogue (docs/roadmap.md item 105) : le fichier part directement
@@ -90,31 +91,25 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
   }
 
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          disabled={busy}
-          className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-        >
-          {busy ? 'Envoi...' : 'Importer un catalogue'}
-        </button>
-        <span className="text-xs text-slate-500">
-          CSV, JSON ou Excel, une ligne par produit : une fiche par produit, indexation standard, réimport sans doublon.
-        </span>
-        <input
-          ref={inputRef}
-          type="file"
-          accept=".csv,.tsv,.json,.jsonl,.ndjson,.xlsx,.xls"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) handleFile(file);
-          }}
-        />
-      </div>
-      {error && <p className="text-xs text-red-600">{error}</p>}
+    <div className="flex flex-col items-start gap-1">
+      <Button variant="secondary" size="sm" onClick={() => inputRef.current?.click()} disabled={busy}>
+        {busy ? 'Envoi en cours...' : '+ Importer un catalogue produits'}
+      </Button>
+      <p className="max-w-xl text-xs text-slate-400">
+        Un tableau .csv, .xlsx ou .json avec un produit par ligne : chaque produit devient un document. Réimporter le
+        fichier à jour ne met à jour que les produits modifiés, sans doublon.
+      </p>
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".csv,.tsv,.json,.jsonl,.ndjson,.xlsx,.xls"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) handleFile(file);
+        }}
+      />
+      {error && <p className="text-sm text-red-600">{error}</p>}
       {jobs.length > 0 && (
         <ul className="space-y-1 text-xs text-slate-600">
           {jobs.map((job) => (
