@@ -64,6 +64,20 @@ qui est dev-only).
 | **Elasticsearch** | Index de recherche hybride | `documents_chunks` (alias) → chunks de texte + vecteurs d'embedding (1536 dims), `organization_id`/`chatbot_id`/`document_id` en `keyword` | **Pas de RLS native** — l'isolation multi-tenant est appliquée à la main dans `lib/rag/elasticsearch.ts` (filtre obligatoire sur `organization_id` + `chatbot_id` à chaque requête). Point critique à ne jamais contourner. Analyseur français (stemming) depuis l'item 39 du roadmap. |
 | **Service OCR** | Fallback OCR pour les PDF scannés (`ocr-service/`, item 7 du roadmap) | Ne stocke rien — reçoit un PDF, renvoie le texte reconnu (Tesseract), rien de persisté côté service | Appelé uniquement quand `lib/rag/extract.ts` détecte un PDF sans texte natif. Optionnel : non configuré, un tel PDF est simplement rejeté. Secret partagé (`OCR_SERVICE_SECRET`), pas de RLS applicable (pas de base de données). |
 
+## Type de corpus et visibilité (roadmap V2 P6.1)
+
+Un corpus (ligne de `chatbots`) porte deux notions distinctes :
+- `use_case` : la **visibilité** et les onglets (`site_widget` public avec
+  widget, `second_cerveau` privé, `paperwork_digitizer` analyseur). C'est elle
+  que vérifient les accès publics (`lib/chat/publicChatAccess.ts`) ; le bouton
+  public / privé la fait basculer.
+- `corpus_type` (migration 0053) : le **type** choisi à la création
+  (`catalogue`, `site`, `equipe` pour Documents internes, `analyse`), qui
+  décide seulement de ce que la page affiche (sections de l'onglet
+  Connaissances, `knowledgeSections` dans `lib/ai/corpusModels.ts`) ;
+  `extra_sections` en ajoute. Sans la colonne, `corpusTypeOf` le déduit de la
+  visibilité et des champs du catalogue.
+
 ## Flux : ingestion d'un document
 
 ```mermaid

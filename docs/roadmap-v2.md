@@ -338,8 +338,8 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 
 | # | Item | Statut |
 |---|---|---|
-| P6.1 | Types de corpus et affichage par type | 📝 |
-| P6.2 | Section Catalogue à part (import, champs, produits) | 📝 |
+| P6.1 | Types de corpus et affichage par type | 🛠️ codé le 2026-12-09, migration 0053 à appliquer |
+| P6.2 | Section Catalogue à part (import, champs, produits) | 🛠️ codé le 2026-12-09 |
 | P6.3 | Création assistée par l'IA (« Décrivez votre besoin ») | 📝 |
 
 **Les 4 types** :
@@ -369,7 +369,7 @@ Décisions (2026-12-09) :
 
 Plan (P6.1 et P6.2) :
 1. Migration `0053` : `chatbots.corpus_type` (`catalogue`, `site`,
-   `documents`, `analyse`) et `chatbots.extra_sections` (sections affichées
+   `equipe` pour Documents internes, `analyse`) et `chatbots.extra_sections` (sections affichées
    en plus de celles du type). `use_case` reste ce qu'il est (sécurité :
    widget public ou corpus privé). Corpus existants : type déduit de leur
    `use_case`, et `catalogue` pour un site qui contient des produits importés.
@@ -380,6 +380,24 @@ Plan (P6.1 et P6.2) :
    Catalogue à part ; « Afficher tous les réglages » pour le reste.
 4. Libellés et parcours relus pour un utilisateur sans connaissances
    techniques ; tests ; documentation.
+
+Fait le 2026-12-09 (codé, à vérifier en prod après la migration 0053) :
+- Création : 4 cartes (Catalogue produits, Site et FAQ, Documents internes,
+  Analyse de documents) ; pour un catalogue, « Quel est votre catalogue ? »
+  (Voyage, Matériaux, Autre) choisit le comportement de départ (3 nouveaux
+  comportements : Conseiller catalogue, voyage, matériaux). Les champs du
+  catalogue restent proposés à l'import, d'après le fichier : les fixer à la
+  création empêcherait de proposer les colonnes propres au fichier. « Corpus
+  vierge » n'est plus proposé (remplacé plus tard par P6.3).
+- Onglet Connaissances par sections, dans l'ordre du type : Catalogue (import
+  et critères de recherche, modèle de champs en liste déroulante), Pages web
+  (avec la mise à jour automatique), Documents, Connecteurs, Enregistrements,
+  Indexation. Les autres derrière « Afficher tous les réglages ». Produits du
+  catalogue et autres documents listés à part, chacun avec sa sélection.
+- Réglages : « Type de corpus » modifiable (sauf analyseur), ne touche ni aux
+  documents ni à la visibilité. Listes de corpus et en-tête : libellé du type,
+  filtres par type.
+- Non vérifié dans un navigateur.
 
 ## Écarts fonctionnels avec Genial : ce qu'on devra développer
 
