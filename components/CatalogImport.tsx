@@ -38,13 +38,12 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
             .catch(() => null)
         )
       );
-      let finished = false;
+      // Calculé hors de setJobs : React peut différer la fonction de mise à jour, l'indicateur y resterait à false.
+      const finished = updates.some((u) => u?.job && !ACTIVE.includes(u.job.status));
       setJobs((prev) =>
         prev.map((job) => {
           const next = updates.find((u) => u?.job?.id === job.id);
-          if (!next) return job;
-          if (ACTIVE.includes(job.status) && !ACTIVE.includes(next.job.status)) finished = true;
-          return { id: job.id, status: next.job.status, summary: next.summary };
+          return next ? { id: job.id, status: next.job.status, summary: next.summary } : job;
         })
       );
       if (finished) router.refresh();
