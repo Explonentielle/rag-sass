@@ -1225,14 +1225,18 @@ export default function ChatWidget({
           Envoyer
         </Button>
       </form>
-      {appearance?.showBranding && (
-        <p className="border-t border-slate-100 py-1.5 text-center text-[11px] text-slate-400">
-          Propulsé par{' '}
-          <a href="/" target="_blank" rel="noopener noreferrer" className="font-medium hover:text-slate-600">
-            Corpus.ai
-          </a>
-        </p>
-      )}
+      {/* Règlement européen sur l'IA, article 50 (roadmap V2 P0.1) : toujours affiché, jamais désactivable. */}
+      <p className="border-t border-slate-100 py-1.5 text-center text-[11px] text-slate-400">
+        Vous échangez avec un assistant IA
+        {appearance?.showBranding && (
+          <>
+            {' · '}Propulsé par{' '}
+            <a href="/" target="_blank" rel="noopener noreferrer" className="font-medium hover:text-slate-600">
+              Corpus.ai
+            </a>
+          </>
+        )}
+      </p>
     </div>
   );
 }

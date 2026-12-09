@@ -56,7 +56,7 @@ export const CATALOG_PRESETS: CatalogPreset[] = [
       field('Catégorie', 'liste', ['catégorie', 'categorie', 'type', 'famille', 'rayon', 'category']),
       field('Marque', 'liste', ['marque', 'fabricant', 'brand']),
       field('Prix', 'prix', ['prix', 'tarif', 'price', 'prix ttc', 'prix ht', 'price from', 'prix à partir de', 'sale price']),
-      field('Disponibilité', 'liste', ['disponibilité', 'stock', 'availability', 'en stock']),
+      field('Disponibilité', 'liste', ['disponibilité', 'stock', 'availability', 'en stock', 'in stock', 'stock status']),
     ],
   },
   {

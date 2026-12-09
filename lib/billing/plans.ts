@@ -219,13 +219,14 @@ export const PLAN_ORDER: OrgPlan[] = ['free', 'solo', 'pro', 'pme', 'metier'];
 
 /**
  * Nombre maximal de documents par organisation, tous corpus confondus
- * (docs/roadmap.md item 81). Volontairement large : un garde-fou contre
+ * (docs/roadmap.md item 81 ; relevés le 2026-12-09, roadmap V2 P1.2 : un produit
+ * de catalogue = un document). Volontairement large : un garde-fou contre
  * l'abus, pas un argument de vente. null = sans plafond.
  */
 export const PLAN_DOCUMENT_LIMITS: Record<OrgPlan, number | null> = {
-  free: 25,
-  solo: 200,
-  pro: 1000,
+  free: 50,
+  solo: 2000,
+  pro: 10000,
   pme: null,
   metier: null,
 };

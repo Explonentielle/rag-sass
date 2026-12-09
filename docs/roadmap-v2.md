@@ -67,7 +67,7 @@ recherche sur catalogue, en libre-service et à prix affiché, pour les PME.
 
 | # | Item | Statut |
 |---|---|---|
-| P0.1 | Mention « vous échangez avec une IA » dans le widget public | 📝 |
+| P0.1 | Mention « vous échangez avec une IA » dans le widget public | 🚀 2026-12-09 : « Vous échangez avec un assistant IA » en pied du widget, toujours affiché |
 | P0.2 | Nom de domaine | 📝 |
 | P0.3 | Domaine vérifié chez Resend | 📝 |
 | P0.4 | Stripe en mode live | 📝 |
@@ -86,7 +86,7 @@ vers l'adresse du compte Resend, jamais vers un vrai client.
 | # | Item | Statut |
 |---|---|---|
 | P1.1 | Niveau de prix des paliers | ❓ |
-| P1.2 | Plafonds en nombre de produits, pas de documents | ❓ puis 📝 |
+| P1.2 | Plafonds en nombre de produits, pas de documents | 🚀 2026-12-09 : gratuit 50, Solo 2 000, Pro 10 000 documents (un produit = un document), PME et Métier sans limite |
 | P1.3 | Forfait « mise en route catalogue » | ❓ |
 | P1.4 | Page tarifs : indexation standard incluse, indexation IA en option | 📝 |
 

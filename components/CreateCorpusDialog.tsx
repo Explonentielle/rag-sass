@@ -72,7 +72,6 @@ export default function CreateCorpusDialog({
   const [model, setModel] = useState<CorpusModel | null>(null);
   const [name, setName] = useState('');
   const [templateKey, setTemplateKey] = useState(`default:${PROMPT_TEMPLATES[0].id}`);
-  const [useDocuments, setUseDocuments] = useState(true);
   const [format, setFormat] = useState<DocumentFormat>('facture');
   const [variant, setVariant] = useState<CatalogVariant['id']>('catalogue');
   const [error, setError] = useState<string | null>(null);
@@ -130,7 +129,7 @@ export default function CreateCorpusDialog({
                 }
               : {
                   systemPromptTemplate: resolveTemplateText(templateKey),
-                  useDocuments,
+                  useDocuments: true,
                   allowTaskCreation: model.taskCreation,
                 }),
         }),
@@ -344,22 +343,6 @@ export default function CreateCorpusDialog({
                     Le texte complet reste modifiable dans l&apos;onglet Comportement.
                   </p>
                 </div>
-
-                <label className="flex items-start gap-3 rounded-md border border-slate-200 bg-slate-50 px-4 py-3">
-                  <input
-                    type="checkbox"
-                    checked={useDocuments}
-                    onChange={(e) => setUseDocuments(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500"
-                  />
-                  <span>
-                    <span className="block text-sm font-medium text-slate-900">Répondre à partir de documents</span>
-                    <span className="block text-xs text-slate-500">
-                      Décochez si vous n&apos;avez pas de documents : les réponses s&apos;appuieront uniquement sur le
-                      texte de comportement, où vous pourrez écrire vos informations.
-                    </span>
-                  </span>
-                </label>
               </>
             )}
 
@@ -367,7 +350,7 @@ export default function CreateCorpusDialog({
 
             <div className="flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-5">
               <Button type="button" variant="ghost" onClick={() => setModel(null)} disabled={loading}>
-                ← Changer de modèle
+                ← Changer de type
               </Button>
               <Button type="submit" disabled={loading || !name.trim()}>
                 {loading ? 'Création…' : 'Créer le corpus'}
