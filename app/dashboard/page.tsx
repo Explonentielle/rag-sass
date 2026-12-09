@@ -7,7 +7,7 @@ import OnboardingTour from '@/components/OnboardingTour';
 import UsageGauge from '@/components/UsageGauge';
 import { Card } from '@/components/ui/Card';
 import { IconBadge, ICONS } from '@/components/icons';
-import { corpusKind, KIND_LABELS, type CorpusKind } from '@/lib/ai/corpusModels';
+import { CORPUS_TYPE_LABELS, corpusKind, corpusTypeOf, type CorpusKind } from '@/lib/ai/corpusModels';
 import { getMonthlyUsage, startOfCurrentMonthDate } from '@/lib/billing/usage';
 import { listConnections } from '@/lib/connectors/connections';
 import { providerLabel } from '@/lib/connectors/oauthProviders';
@@ -107,7 +107,7 @@ export default async function DashboardPage() {
     supabase.auth.getUser(),
     supabase
       .from('chatbots')
-      .select('id, name, created_at, use_case')
+      .select('id, name, created_at, use_case, corpus_type, catalog_fields')
       .eq('organization_id', org.id)
       .order('created_at', { ascending: false }),
     supabase
@@ -325,7 +325,7 @@ export default async function DashboardPage() {
                       {KIND_ICONS[kind]}
                     </IconBadge>
                     <span className="min-w-0 flex-1 truncate font-medium text-slate-900">{bot.name}</span>
-                    <span className="flex-shrink-0 text-xs text-slate-500">{KIND_LABELS[kind]}</span>
+                    <span className="flex-shrink-0 text-xs text-slate-500">{CORPUS_TYPE_LABELS[corpusTypeOf(bot)]}</span>
                   </Link>
                 );
               })}

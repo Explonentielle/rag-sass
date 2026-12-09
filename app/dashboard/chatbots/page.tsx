@@ -7,40 +7,37 @@ import { Card } from '@/components/ui/Card';
 import ChatbotCard from '@/components/ChatbotCard';
 import { ICONS } from '@/components/icons';
 import { logQueryError } from '@/lib/supabaseResult';
-import {
-  corpusKind,
-  DOCUMENT_FORMAT_LABELS,
-  isCorpusKind,
-  KIND_LABELS,
-  type CorpusKind,
-} from '@/lib/ai/corpusModels';
-import type { DocumentFormat } from '@/types/database';
+import { CORPUS_MODELS, CORPUS_TYPE_LABELS, corpusTypeOf, DOCUMENT_FORMAT_LABELS } from '@/lib/ai/corpusModels';
+import type { CorpusTypeId, DocumentFormat } from '@/types/database';
 
-const KIND_ICONS: Record<CorpusKind, React.ReactNode> = {
+const TYPE_ICONS: Record<CorpusTypeId, React.ReactNode> = {
+  catalogue: ICONS.grid,
   site: ICONS.globe,
   equipe: ICONS.index,
   analyse: ICONS.layers,
 };
 
-const FILTERS: { value: CorpusKind | null; label: string }[] = [
+const FILTERS: { value: CorpusTypeId | null; label: string }[] = [
   { value: null, label: 'Tous' },
-  { value: 'site', label: KIND_LABELS.site },
-  { value: 'equipe', label: KIND_LABELS.equipe },
-  { value: 'analyse', label: KIND_LABELS.analyse },
+  ...CORPUS_MODELS.map((m) => ({ value: m.id, label: m.label })),
 ];
+
+function isCorpusType(value: unknown): value is CorpusTypeId {
+  return CORPUS_MODELS.some((m) => m.id === value);
+}
 
 export default async function CorpusListPage({ searchParams: searchParamsPromise }: { searchParams: Promise<{ type?: string }> }) {
   const searchParams = await searchParamsPromise;
   const org = await getCurrentOrg();
   if (!org) notFound();
 
-  const filter = isCorpusKind(searchParams.type) ? searchParams.type : null;
+  const filter = isCorpusType(searchParams.type) ? searchParams.type : null;
 
   const supabase = await createClient();
   const [chatbotsResult, customTemplatesResult] = await Promise.all([
     supabase
       .from('chatbots')
-      .select('id, name, created_at, use_case, document_format')
+      .select('id, name, created_at, use_case, document_format, corpus_type, catalog_fields')
       .eq('organization_id', org.id)
       .order('created_at', { ascending: false }),
     supabase
@@ -58,9 +55,9 @@ export default async function CorpusListPage({ searchParams: searchParamsPromise
     customTemplatesResult.error
   );
 
-  const counts: Record<CorpusKind, number> = { site: 0, equipe: 0, analyse: 0 };
-  for (const bot of chatbots) counts[corpusKind(bot.use_case)] += 1;
-  const shown = filter ? chatbots.filter((bot) => corpusKind(bot.use_case) === filter) : chatbots;
+  const counts: Record<CorpusTypeId, number> = { catalogue: 0, site: 0, equipe: 0, analyse: 0 };
+  for (const bot of chatbots) counts[corpusTypeOf(bot)] += 1;
+  const shown = filter ? chatbots.filter((bot) => corpusTypeOf(bot) === filter) : chatbots;
 
   return (
     <div className="space-y-6">
@@ -103,8 +100,8 @@ export default async function CorpusListPage({ searchParams: searchParamsPromise
         <Card className="flex flex-col items-center justify-center gap-2 border-dashed p-16 text-center">
           <p className="text-sm font-medium text-slate-700">Aucun corpus pour l&apos;instant</p>
           <p className="max-w-md text-sm text-slate-500">
-            Créez-en un à partir d&apos;un modèle : chatbot pour votre site, assistant pour votre équipe ou
-            analyseur de documents.
+            Créez-en un selon votre usage : catalogue produits, site et FAQ, documents internes ou analyse de
+            documents.
           </p>
         </Card>
       ) : shown.length === 0 ? (
@@ -114,7 +111,7 @@ export default async function CorpusListPage({ searchParams: searchParamsPromise
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((bot) => {
-            const kind = corpusKind(bot.use_case);
+            const type = corpusTypeOf(bot);
             const format: DocumentFormat | null = bot.document_format;
             return (
               <ChatbotCard
@@ -122,9 +119,9 @@ export default async function CorpusListPage({ searchParams: searchParamsPromise
                 id={bot.id}
                 name={bot.name}
                 createdAt={bot.created_at}
-                icon={KIND_ICONS[kind]}
-                kindLabel={KIND_LABELS[kind]}
-                detail={kind === 'analyse' && format ? DOCUMENT_FORMAT_LABELS[format] : undefined}
+                icon={TYPE_ICONS[type]}
+                kindLabel={CORPUS_TYPE_LABELS[type]}
+                detail={type === 'analyse' && format ? DOCUMENT_FORMAT_LABELS[format] : undefined}
               />
             );
           })}

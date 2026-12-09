@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { defaultTemplateForModel, PROMPT_TEMPLATES, templatesForModel } from '@/lib/ai/prompts';
 import { PLAN_LABELS, PLAN_ORDER } from '@/lib/billing/plans';
-import { CORPUS_MODELS, DOCUMENT_FORMAT_LABELS, type CorpusModel, type CorpusModelId } from '@/lib/ai/corpusModels';
+import { CORPUS_MODELS, DOCUMENT_FORMAT_LABELS, type CatalogVariant, type CorpusModel } from '@/lib/ai/corpusModels';
 import { describeFailedResponse } from '@/lib/userErrors';
 import { Button } from '@/components/ui/Button';
 import { Card, Input, Label } from '@/components/ui/Card';
 import { Icon, ICONS } from '@/components/icons';
-import type { DocumentFormat, OrgPlan } from '@/types/database';
+import type { CorpusTypeId, DocumentFormat, OrgPlan } from '@/types/database';
 
 interface CustomTemplate {
   id: string;
@@ -18,18 +18,18 @@ interface CustomTemplate {
   template: string;
 }
 
-const MODEL_ICONS: Record<CorpusModelId, React.ReactNode> = {
+const MODEL_ICONS: Record<CorpusTypeId, React.ReactNode> = {
+  catalogue: ICONS.grid,
   site: ICONS.globe,
   equipe: ICONS.index,
   analyse: ICONS.layers,
-  vierge: ICONS.settings,
 };
 
-const NAME_PLACEHOLDERS: Record<CorpusModelId, string> = {
+const NAME_PLACEHOLDERS: Record<CorpusTypeId, string> = {
+  catalogue: 'Ex. : Catalogue 2026',
   site: 'Ex. : Accueil du site',
   equipe: 'Ex. : Procédures internes',
   analyse: 'Ex. : Factures fournisseurs 2026',
-  vierge: 'Ex. : Veille réglementaire',
 };
 
 const FORMAT_ORDER: DocumentFormat[] = [
@@ -74,6 +74,7 @@ export default function CreateCorpusDialog({
   const [templateKey, setTemplateKey] = useState(`default:${PROMPT_TEMPLATES[0].id}`);
   const [useDocuments, setUseDocuments] = useState(true);
   const [format, setFormat] = useState<DocumentFormat>('facture');
+  const [variant, setVariant] = useState<CatalogVariant['id']>('catalogue');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -110,6 +111,7 @@ export default function CreateCorpusDialog({
     setError(null);
 
     const isAnalyzer = model.kind === 'analyse';
+    const catalogVariant = model.variants?.find((v) => v.id === variant);
     try {
       const res = await fetch('/api/chatbots', {
         method: 'POST',
@@ -118,13 +120,19 @@ export default function CreateCorpusDialog({
           organizationId,
           name,
           useCase: model.useCase,
+          corpusType: model.id,
           ...(isAnalyzer
             ? { documentFormat: format }
-            : {
-                systemPromptTemplate: resolveTemplateText(templateKey),
-                useDocuments,
-                allowTaskCreation: model.taskCreation,
-              }),
+            : catalogVariant
+              ? {
+                  systemPromptTemplate: resolveTemplateText(`default:${catalogVariant.templateId}`),
+                  useDocuments: true,
+                }
+              : {
+                  systemPromptTemplate: resolveTemplateText(templateKey),
+                  useDocuments,
+                  allowTaskCreation: model.taskCreation,
+                }),
         }),
       });
       if (!res.ok) {
@@ -175,7 +183,7 @@ export default function CreateCorpusDialog({
             <p className="mt-1 text-sm text-slate-500">
               {model
                 ? 'Donnez-lui un nom. Tous les autres réglages se font ensuite depuis sa page.'
-                : 'Choisissez un point de départ. Chaque modèle pré-règle ses fonctionnalités, que vous ajusterez ensuite.'}
+                : 'Choisissez un type : la page du corpus n’affichera que ce qui lui sert. Tout reste modifiable ensuite.'}
             </p>
           </div>
           <button
@@ -282,6 +290,26 @@ export default function CreateCorpusDialog({
                     Un contrat par analyse : pour en étudier un autre, créez un nouveau corpus.
                   </p>
                 )}
+              </div>
+            ) : model.variants ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="corpus-variant">Quel est votre catalogue ?</Label>
+                <select
+                  id="corpus-variant"
+                  value={variant}
+                  onChange={(e) => setVariant(e.target.value as CatalogVariant['id'])}
+                  className={selectClass}
+                >
+                  {model.variants.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-xs text-slate-500">
+                  Règle la façon de répondre. Les caractéristiques sur lesquelles vos clients chercheront (prix, dimensions,
+                  destination…) seront proposées à l’import de votre catalogue. Tout reste modifiable ensuite.
+                </p>
               </div>
             ) : (
               <>

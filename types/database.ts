@@ -88,6 +88,9 @@ export type DocumentFormat =
 // préserver l'ordre produit par le modèle.
 export type ExtractedFieldsJson = { label: string; value: string }[];
 
+/** Type de corpus (chatbots.corpus_type, migration 0053, roadmap V2 P6.1) : décide de ce que sa page affiche. */
+export type CorpusTypeId = 'catalogue' | 'site' | 'equipe' | 'analyse';
+
 /** Champ filtrable d'un catalogue, réglé par corpus (chatbots.catalog_fields, migration 0052, roadmap V2 P3.1 bis). */
 export type CatalogFieldType = 'texte' | 'liste' | 'nombre' | 'prix' | 'duree' | 'lieu';
 export interface CatalogField {
@@ -191,6 +194,8 @@ export interface Database {
           /** Outils de l'agent désactivés (lib/agent/agentTools.ts, migration 0044). */
           agent_tools_disabled: string[];
           catalog_fields: CatalogField[] | null;
+          corpus_type: CorpusTypeId | null;
+          extra_sections: string[];
           generated_auto_email: string | null;
           calendar_provider: CalendarProvider | null;
           calendar_suggest_slots: boolean;
@@ -231,6 +236,8 @@ export interface Database {
           allow_document_generation?: boolean;
           agent_tools_disabled?: string[];
           catalog_fields?: CatalogField[] | null;
+          corpus_type?: CorpusTypeId | null;
+          extra_sections?: string[];
           generated_auto_email?: string | null;
           calendar_provider?: CalendarProvider | null;
           calendar_suggest_slots?: boolean;
@@ -271,6 +278,8 @@ export interface Database {
           allow_document_generation?: boolean;
           agent_tools_disabled?: string[];
           catalog_fields?: CatalogField[] | null;
+          corpus_type?: CorpusTypeId | null;
+          extra_sections?: string[];
           generated_auto_email?: string | null;
           calendar_provider?: CalendarProvider | null;
           calendar_suggest_slots?: boolean;

@@ -2,8 +2,9 @@ import { NextResponse } from 'next/server';
 import { reportDbError } from '@/lib/reportError';
 import { createClient } from '@/lib/supabase/server';
 import { defaultTemplateForModel } from '@/lib/ai/prompts';
+import { CORPUS_MODELS, corpusTypeOf } from '@/lib/ai/corpusModels';
 import { PLAN_CHATBOT_LIMITS, PLAN_LABELS, PAPERWORK_DIGITIZER_ALLOWED_PLANS } from '@/lib/billing/plans';
-import type { ChatbotUseCase, DocumentFormat, OrgPlan } from '@/types/database';
+import type { ChatbotUseCase, CorpusTypeId, DocumentFormat, OrgPlan } from '@/types/database';
 
 const USE_CASES: ChatbotUseCase[] = ['site_widget', 'second_cerveau', 'paperwork_digitizer'];
 const DOCUMENT_FORMATS: DocumentFormat[] = [
@@ -57,6 +58,14 @@ export async function POST(request: Request) {
   // privé, et seulement si le modèle de départ le demande (docs/roadmap.md
   // item 76 : « Assistant d'équipe » oui, « Corpus vierge » non).
   const allowTaskCreation = useCase === 'second_cerveau' && body?.allowTaskCreation === true;
+
+  // Type de corpus (roadmap V2 P6.1) : décide de ce que sa page affiche ; sans
+  // valeur reconnue, déduit de la visibilité comme pour un corpus existant.
+  const corpusTypeInput: unknown = body?.corpusType;
+  const corpusType: CorpusTypeId =
+    typeof corpusTypeInput === 'string' && CORPUS_MODELS.some((m) => m.id === corpusTypeInput)
+      ? (corpusTypeInput as CorpusTypeId)
+      : corpusTypeOf({ use_case: useCase });
 
   if (!organizationId || !name) {
     return NextResponse.json({ error: 'organizationId et name sont requis.' }, { status: 400 });
@@ -116,13 +125,12 @@ export async function POST(request: Request) {
       name,
       system_prompt_template:
         systemPromptTemplate ||
-        defaultTemplateForModel(
-          useCase === 'paperwork_digitizer' ? 'analyse' : useCase === 'second_cerveau' ? 'equipe' : 'site'
-        ).template,
+        defaultTemplateForModel(corpusType).template,
       use_documents: useDocuments,
       use_case: useCase,
       document_format: useCase === 'paperwork_digitizer' ? documentFormat : null,
       allow_task_creation: allowTaskCreation,
+      corpus_type: corpusType,
       // chatbots.is_public defaults to true at the column level (migration
       // 0007, meant for 'site_widget': no extra step to start embedding).
       // Set explicitly here rather than relying on that default — it's

@@ -75,21 +75,24 @@ export default function CatalogFieldsEditor({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-slate-500">Partir d’un modèle :</span>
-        {CATALOG_PRESETS.map((preset) => (
-          <Button
-            key={preset.id}
-            type="button"
-            variant="ghost"
-            size="sm"
-            title={preset.description}
-            onClick={() => setRows(preset.fields.map(toRow))}
-          >
-            {preset.label}
-          </Button>
-        ))}
-      </div>
+      <label className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+        Partir d’un modèle :
+        <select
+          className={`${inputClass} w-auto`}
+          value=""
+          onChange={(e) => {
+            const preset = CATALOG_PRESETS.find((p) => p.id === e.target.value);
+            if (preset) setRows(preset.fields.map(toRow));
+          }}
+        >
+          <option value="">Choisir…</option>
+          {CATALOG_PRESETS.map((preset) => (
+            <option key={preset.id} value={preset.id}>
+              {preset.label} : {preset.description}
+            </option>
+          ))}
+        </select>
+      </label>
 
       {rows.length > 0 && (
         <div className="overflow-x-auto">

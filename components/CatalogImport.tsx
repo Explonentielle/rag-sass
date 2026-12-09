@@ -114,10 +114,6 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
       <Button variant="secondary" size="sm" onClick={() => inputRef.current?.click()} disabled={busy}>
         {busy ? 'Envoi en cours...' : '+ Importer un catalogue produits'}
       </Button>
-      <p className="max-w-xl text-xs text-slate-400">
-        Un tableau .csv, .xlsx ou .json avec un produit par ligne : chaque produit devient un document. Réimporter le
-        fichier à jour ne met à jour que les produits modifiés, sans doublon.
-      </p>
       <input
         ref={inputRef}
         type="file"

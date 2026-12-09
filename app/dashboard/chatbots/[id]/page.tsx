@@ -9,7 +9,8 @@ import {
   corpusKind,
   corpusTabs,
   DOCUMENT_FORMAT_LABELS,
-  KIND_LABELS,
+  CORPUS_TYPE_LABELS,
+  corpusTypeOf,
   resolveCorpusTab,
   type CorpusKind,
   type CorpusTab,
@@ -115,7 +116,7 @@ export default async function CorpusPage({ params: paramsPromise, searchParams: 
             </Link>
             <h1 className="mt-1 truncate text-2xl font-semibold tracking-tight text-slate-900">{chatbot.name}</h1>
             <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-slate-500">
-              <span>{KIND_LABELS[kind]}</span>
+              <span>{CORPUS_TYPE_LABELS[corpusTypeOf(chatbot)]}</span>
               {kind === 'analyse' && chatbot.document_format && (
                 <>
                   <span aria-hidden>·</span>

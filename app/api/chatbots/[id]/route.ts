@@ -14,7 +14,7 @@ import { removeChatbotLogos } from '@/lib/chat/chatbotLogo';
 import { isSourceRefreshFrequency } from '@/lib/connectors/sourceRefreshRules';
 import { validateWebhookUrl } from '@/lib/agent/leadWebhook';
 import { prepareWebhookUpdate } from '@/lib/agent/leadWebhookConfig';
-import type { CalendarProvider, ChatbotUseCase, SourceRefreshFrequency } from '@/types/database';
+import type { CalendarProvider, ChatbotUseCase, CorpusTypeId, SourceRefreshFrequency } from '@/types/database';
 import { isCorpusVisibility, planVisibilityChange, type CorpusVisibility } from '@/lib/chat/corpusVisibility';
 import {
   parseOptionalText,
@@ -443,6 +443,22 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
     visibilityUpdate = change.update;
   }
 
+  // Type de corpus (roadmap V2 P6.1) : change seulement ce que sa page affiche.
+  // Un analyseur de documents garde son type, et aucun autre corpus ne le devient.
+  const corpusTypeInput: unknown = body?.corpusType;
+  let corpusType: CorpusTypeId | undefined;
+  if (corpusTypeInput !== undefined) {
+    if (corpusTypeInput !== 'catalogue' && corpusTypeInput !== 'site' && corpusTypeInput !== 'equipe') {
+      return NextResponse.json({ error: 'Type de corpus inconnu.' }, { status: 400 });
+    }
+    const { data: current } = await supabase.from('chatbots').select('use_case').eq('id', params.id).single();
+    if (!current) return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
+    if (current.use_case === 'paperwork_digitizer') {
+      return NextResponse.json({ error: 'Un analyseur de documents garde son type.' }, { status: 400 });
+    }
+    corpusType = corpusTypeInput;
+  }
+
   // RLS (chatbots_update: is_org_member) enforces tenant scoping.
   const { error } = await supabase
     .from('chatbots')
@@ -478,6 +494,7 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
       ...(welcomeMessage !== undefined ? { welcome_message: welcomeMessage } : {}),
       ...(suggestedQuestions !== undefined ? { suggested_questions: suggestedQuestions } : {}),
       ...(sourceRefresh !== undefined ? { source_refresh: sourceRefresh } : {}),
+      ...(corpusType !== undefined ? { corpus_type: corpusType } : {}),
       ...webhookChange.update,
       // En dernier : un changement de visibilité impose is_public.
       ...(visibilityUpdate ?? {}),

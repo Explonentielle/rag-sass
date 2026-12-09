@@ -2,14 +2,15 @@ import Link from 'next/link';
 import CorpusNameForm from '@/components/CorpusNameForm';
 import DeleteChatbotSection from '@/components/DeleteChatbotSection';
 import { Card } from '@/components/ui/Card';
-import { CORPUS_MODELS, corpusKind, DOCUMENT_FORMAT_LABELS } from '@/lib/ai/corpusModels';
+import { CORPUS_TYPE_LABELS, corpusKind, corpusTypeOf, DOCUMENT_FORMAT_LABELS } from '@/lib/ai/corpusModels';
+import CorpusTypeSelect from '@/components/CorpusTypeSelect';
 import VisibilitySwitch from '@/components/VisibilitySwitch';
 import { visibilityOf } from '@/lib/chat/corpusVisibility';
 import { TabSection, type TabProps } from './shared';
 
 export default function SettingsTab({ chatbot }: TabProps) {
   const kind = corpusKind(chatbot.use_case);
-  const model = CORPUS_MODELS.find((m) => m.kind === kind);
+  const type = corpusTypeOf(chatbot);
 
   return (
     <div className="space-y-10">
@@ -17,8 +18,15 @@ export default function SettingsTab({ chatbot }: TabProps) {
         <CorpusNameForm chatbotId={chatbot.id} initialName={chatbot.name} />
         <Card className="divide-y divide-slate-100 text-sm">
           <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
-            <span className="text-slate-500">Modèle de départ</span>
-            <span className="font-medium text-slate-900">{model?.label}</span>
+            <span className="text-slate-500">
+              Type de corpus
+              <span className="block text-xs text-slate-400">Décide de ce que la page affiche ; ne touche ni aux documents ni à la visibilité.</span>
+            </span>
+            {type === 'analyse' ? (
+              <span className="font-medium text-slate-900">{CORPUS_TYPE_LABELS[type]}</span>
+            ) : (
+              <CorpusTypeSelect chatbotId={chatbot.id} initialValue={type} />
+            )}
           </div>
           {kind === 'analyse' && chatbot.document_format && (
             <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
