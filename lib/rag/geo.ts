@@ -222,6 +222,8 @@ export function normalizeTerm(value: string): string {
   return value
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
+    // Noms de colonnes en camelCase (export JSON) : « priceFrom » se lit « price from ».
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();

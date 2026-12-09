@@ -9,7 +9,7 @@ import {
   type CatalogField,
   type CatalogFieldType,
 } from '@/lib/catalog/catalogFields';
-import { parseDays, parsePrice } from '@/lib/rag/facets';
+import { parseDays, parseNumber, parsePrice } from '@/lib/rag/facets';
 import { isKnownPlace, normalizeTerm } from '@/lib/rag/geo';
 
 // Champs proposés à l'import d'un catalogue sans champs réglés (roadmap V2
@@ -21,7 +21,15 @@ const MIN_FILLED_SHARE = 0.1;
 const MAX_AVERAGE_LENGTH = 80;
 const MAX_LIST_VALUES = 40;
 const IDENTIFIER_NAME = /^(?:r[ée]f(?:[ée]rence)?s?|id|identifiant|code|sku|ean|gtin|isbn|code barre|code article)$/;
-const NUMBER_WITH_UNIT = /^-?\d+(?:[.,]\d+)?\s*([a-zA-Zµ²³%°/.]{1,8})?$/;
+// Colonnes techniques d'un export (fichier source, compteurs, horodatages) : jamais un critère de client.
+const TECHNICAL_NAME = /\b(?:file|fichier|path|chemin|hash|checksum|lines?|count|fetched|created|updated|modified|timestamp|horodatage)\b/;
+const NAME_HINTS: [RegExp, CatalogFieldType][] = [
+  [/\b(?:prix|price|tarif|cost|cout)\b/, 'prix'],
+  [/\b(?:duree|duration)\b/, 'duree'],
+];
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}(?:[T ]\d|$)/;
+const FILENAME = /^[^\s/]+\.[a-z0-9]{2,4}$/i;
+const NUMBER_WITH_UNIT =/^-?\d+(?:[.,]\d+)?\s*([a-zA-Zµ²³%°/.]{1,8})?$/;
 
 const TYPE_ORDER: Record<CatalogFieldType, number> = { lieu: 0, liste: 1, prix: 2, duree: 3, nombre: 4, texte: 5 };
 const PRESET_FIELDS = CATALOG_PRESETS.flatMap((p) => p.fields);
@@ -59,22 +67,31 @@ export function detectCatalogFields(rows: CatalogRow[], columns: CatalogColumns)
 
   const fields: CatalogField[] = [];
   for (const column of names) {
-    if (IDENTIFIER_NAME.test(normalizeTerm(column))) continue;
+    const name = normalizeTerm(column);
+    if (IDENTIFIER_NAME.test(name) || TECHNICAL_NAME.test(name)) continue;
     const values = sample.map((r) => r[column]?.trim() ?? '').filter(Boolean);
     if (values.length < Math.max(1, sample.length * MIN_FILLED_SHARE)) continue;
     if (values.some((v) => v.includes('\n')) || values.reduce((n, v) => n + v.length, 0) / values.length > MAX_AVERAGE_LENGTH) continue;
     if (share(values, (v) => /^https?:\/\//i.test(v)) > 0.5) continue;
+    if (share(values, (v) => ISO_DATE.test(v) || FILENAME.test(v)) >= 0.8) continue;
 
     const preset = fieldForColumn(PRESET_FIELDS, column);
-    const type = preset?.type ?? inferType(values);
+    const hint = NAME_HINTS.find(([pattern]) => pattern.test(name))?.[1];
+    const parses = (v: string) => (hint === 'duree' ? (parseDays(v) ?? parseNumber(v)) : parsePrice(v)) !== undefined;
+    const type = preset?.type ?? (hint && share(values, parses) >= 0.8 ? hint : inferType(values));
     if (!type) continue;
-    const label = column.replace(/\s+/g, ' ').trim().slice(0, 60);
+    // Valeurs toutes différentes (noms, références libres) : pas une liste sur laquelle filtrer.
+    if (!preset && type === 'liste' && values.length >= 3 && new Set(values.map((v) => normalizeTerm(v))).size === values.length) continue;
+    const columnName = column.replace(/\s+/g, ' ').trim().slice(0, 60);
+    // Reconnue par un modèle : son nom de champ et ses autres noms de colonne, pour lire aussi
+    // les fiches écrites autrement dans le même corpus (« Prix » et « priceFrom »).
+    const label = preset?.label ?? columnName;
     fields.push({
       key: fieldKey(label),
       label,
       type,
       unit: type === 'nombre' ? (preset?.unit ?? inferUnit(values)) : null,
-      columns: [label],
+      columns: [columnName, ...(preset?.columns ?? [])],
       examples: type === 'liste' ? mostCommon(values, EXAMPLES_MAX).map((v) => v.slice(0, 60)) : [],
     });
   }

@@ -23,7 +23,7 @@ describe('detectCatalogFields', () => {
     expect(fields.map((f) => `${f.key}:${f.type}`)).toEqual([
       'destination:lieu',
       'depart:lieu',
-      'type:liste',
+      'categorie:liste',
       'formule:liste',
       'prix:prix',
       'duree:duree',
@@ -34,7 +34,7 @@ describe('detectCatalogFields', () => {
   it('proposes technical fields with their unit, and leaves out identifiers and long descriptions', () => {
     const fields = detectCatalogFields(materials, detectColumns(materials));
     expect(fields.map((f) => `${f.key}:${f.type}${f.unit ? `:${f.unit}` : ''}`)).toEqual([
-      'gamme:liste',
+      'categorie:liste',
       'epaisseur:nombre:mm',
       'lambda_w_m_k:nombre',
     ]);
@@ -42,5 +42,27 @@ describe('detectCatalogFields', () => {
 
   it('proposes nothing for an empty file', () => {
     expect(detectCatalogFields([], { title: null, url: null, key: null, description: null })).toEqual([]);
+  });
+});
+
+describe('detectCatalogFields on a JSON export', () => {
+  const rows: CatalogRow[] = [
+    { pid: '222606', url: 'https://exemple.fr/1', name: 'Hôtel Ibis Londres', category: "séjour à l'étranger", destination: 'Europe du Nord > Grande Bretagne > Londres', duration: '3 jours / 2 nuits', departure: 'Nantes', priceFrom: '193', availability: 'InStock', file: '222606-hotel-ibis.md', fetchedAt: '2026-12-08T15:56:55.502Z', detailLines: '175' },
+    { pid: '738334', url: 'https://exemple.fr/2', name: 'Hotel Stalis Resort', category: "séjour à l'étranger", destination: 'Bassin Méditerranéen > Grèce > Crète', duration: '5 jours / 4 nuits', departure: 'Bâle/Mulhouse', priceFrom: '282', availability: 'InStock', file: '738334-hotel-stalis.md', fetchedAt: '2026-12-08T15:56:57.629Z', detailLines: '137' },
+    { pid: '636665', url: 'https://exemple.fr/3', name: 'Hôtel Amari Pattaya', category: "séjour à l'étranger", destination: 'Asie > Thailande > Pattaya', duration: '8 jours / 5 nuits', departure: 'Francfort', priceFrom: '', availability: 'OutOfStock', file: '636665-hotel-amari.md', fetchedAt: '2026-12-08T15:56:59.734Z', detailLines: '239' },
+  ];
+
+  it('reads English and camelCase column names, and leaves out source files, timestamps and counters', () => {
+    const fields = detectCatalogFields(rows, detectColumns(rows));
+    expect(fields.map((f) => `${f.label}:${f.type}`)).toEqual([
+      'Destination:lieu',
+      'Départ:lieu',
+      'Catégorie:liste',
+      'Disponibilité:liste',
+      'Prix:prix',
+      'Durée:duree',
+    ]);
+    // Les fiches écrites en français dans le même corpus sont lues avec les mêmes champs.
+    expect(fields.find((f) => f.label === 'Prix')?.columns).toEqual(expect.arrayContaining(['priceFrom', 'prix']));
   });
 });
