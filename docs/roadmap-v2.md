@@ -139,7 +139,7 @@ d'eux-mêmes.
 
 | # | Item | Statut |
 |---|---|---|
-| P3.1 | Critères structurés et filtres (item 108) | 🚀 |
+| P3.1 | Critères structurés et filtres (item 108) : version voyage 🚀, version générique 📝 plan à valider |
 | P3.2 | Variété des résultats : plusieurs fiches par réponse | 🚀 |
 | P3.3 | Réimport : retirer les produits absents du fichier | 📝 |
 | P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | 📝 |
@@ -188,6 +188,63 @@ connues : seules les clés d'en-tête reconnues comptent (type, destination,
 départ, formule, prix, durée) ; dimensions, usage et caractéristiques
 techniques du négoce viendront avec P4 et la démo matériaux. Le pré-prompt
 de Perso interdit « le moins cher » : à revoir avec la note de recherche.
+
+**P3.1 bis : version générique des critères** (décidée le 2026-12-09, plan
+à valider avant le code). La version livrée reconnaît des clés propres au
+voyage (destination, départ, formule, durée), codées en dur dans
+`lib/rag/facets.ts`. Or l'outil est générique : le voyage et le bâtiment
+sont des **intégrations** (des réglages), jamais des déclinaisons du code.
+
+Décisions :
+- **Le corpus porte la définition de ses champs**, pas le code : nom
+  affiché, type (texte, liste, nombre, prix, durée, lieu), unité, noms de
+  colonnes reconnus, filtrable ou non, ordre d'importance (le moins
+  important est relâché en premier).
+- **Presets** = listes de champs pré-remplies : « Catalogue » (catégorie,
+  prix, disponibilité, marque, référence), « Voyage » (destination et départ
+  en lieu, formule en liste, durée, prix), « Matériaux » (catégorie, marque,
+  dimensions et performances en nombre avec unité, certification en liste,
+  prix).
+- **Sans preset**, à l'import : l'outil propose les champs d'après les noms
+  de colonnes et les valeurs (nombres, montants en €, durées, peu de valeurs
+  distinctes → liste, lieux reconnus par `lib/rag/geo.ts`), le client
+  confirme ou corrige sur un écran avant le lancement.
+- **Elasticsearch : un seul index commun**, des emplacements génériques au
+  lieu d'un champ par colonne (un index partagé par tous les clients ne peut
+  pas recevoir un champ par colonne de chaque client) : `facet_terms`
+  (paires clé/valeur texte, lieux enrichis par la géographie) et
+  `facet_numbers` (paires clé/valeur numériques), en type `nested` pour
+  filtrer et trier sur une clé précise. Le sens des clés vient de la
+  définition du corpus, lue en base. Plus tard, si un gros client le
+  justifie : un alias filtré par organisation, repointable vers un index
+  dédié sans changer le code de recherche.
+
+Plan (fichiers) :
+1. Migration `0052` : `chatbots.catalog_fields jsonb` (définition des
+   champs) ; `import_jobs.detected_fields jsonb` et statut
+   `awaiting_confirmation` (champs proposés à confirmer).
+2. `lib/catalog/fieldPresets.ts` (presets), `lib/catalog/detectFields.ts`
+   (proposition depuis les colonnes et un échantillon de valeurs).
+3. `lib/rag/facets.ts` : lecture de l'en-tête selon les champs du corpus,
+   vers `facet_terms` / `facet_numbers` ; filtres, tri `nested`,
+   relâchement selon l'ordre d'importance. Les champs `facet_types`,
+   `facet_board`… de la version voyage disparaissent (réindexation).
+4. `lib/rag/ingest.ts` : charge les champs du corpus avant d'indexer.
+5. `lib/ai/openai.ts` (`rewriteQuery`) : reçoit les champs du corpus et
+   renvoie des filtres génériques (champ, égal / min / max, valeurs) et un
+   tri (champ, sens) ; schéma de sortie construit pour le corpus. Un corpus
+   sans champs garde la reformulation actuelle, sans surcoût.
+6. `lib/rag/retrieve.ts` et la note au modèle : noms affichés des champs.
+7. Travailleur (`runCatalogImport.ts`, `scripts/import-worker.mts`) :
+   analyse du fichier, champs proposés dans le job, attente de confirmation,
+   puis import.
+8. Écrans : section « Champs du catalogue » de l'onglet Connaissances
+   (preset, tableau des champs modifiable) ; étape de confirmation dans
+   `components/CatalogImport.tsx`.
+9. MCP : `get_catalog_fields` / `set_catalog_fields` (droit configuration) ;
+   `import_catalog` utilise les champs du corpus.
+10. Tests, puis réindexation et mesure avec `ask_corpus` sur un corpus voyage
+    et un corpus matériaux (P3.5 dans la foulée).
 
 **P3.2** : fait avec P3.1 : 2 segments au plus par document dans la
 recherche hybride, et jusqu'à 8 fiches résumées en plus des 5 extraits
