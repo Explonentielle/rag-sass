@@ -204,6 +204,51 @@ locaux.
 **P5.5** : reporté. La landing générique et les deux démos passent d'abord ;
 une édition par secteur seulement si un secteur décolle.
 
+## Écarts fonctionnels avec Genial : ce qu'on devra développer
+
+Relevé le 2026-12-09 d'après leurs pages publiques (accueil, tarifs, AI
+Search, agents, intégrations, assistant téléphonique) et le script public de
+leur moteur de recherche. Ce qu'ils annoncent n'est pas vérifié à l'usage.
+Chaque ligne a été comparée au code du jour.
+
+Priorité : **A** = sert directement le positionnement catalogue, à faire ;
+**B** = utile, après les premiers clients ; **C** = hors cible pour
+l'instant, noté pour mémoire.
+
+| # | Fonction chez Genial | Chez nous aujourd'hui | Priorité |
+|---|---|---|---|
+| G1 | **Résultats de recherche visuels** sur le site du client : fiches produits en cartes (image, prix, lien), carte géographique, partage | Réponse en texte sourcé dans le widget, aucune image produit ni carte | A |
+| G2 | **Barre de recherche conversationnelle** qui remplace le moteur par mots-clés du site (intégrée dans la page, pas une bulle de chat) | Widget en bulle ou en page `/embed` seulement | A |
+| G3 | **Connecteurs en nombre** (194 prêts, plus de 1 500 au catalogue, via un agrégateur MCP) : Salesforce, SAP, Sage, Cegid, HubSpot, Slack… | Google Drive et Agenda, Microsoft 365, Notion, Dropbox, webhook CRM, serveur MCP ; HubSpot prévu | A pour les ERP et logiciels de gestion commerciale (Sage, Cegid, EBP) qui portent les catalogues des PME ; B pour le reste |
+| G4 | **Agents qui agissent dans les outils** du client (mettre à jour un CRM, envoyer un email depuis sa propre adresse…), le client valide | Actions, documents générés, rendez-vous et webhook ; pas d'écriture dans un CRM ni d'envoi depuis l'adresse du client (prévu, item 80) | B |
+| G5 | **Assistants métier préréglés** (« 8 Genis » : achats, commercial, marketing, RH, finance, service client, juridique, SI) | Modèles de comportement par usage (site, équipe, analyse) et capacités à activer une à une ; aucun assistant prêt par métier | B (faire d'abord « Conseiller catalogue », « Conseiller voyage », « Comptoir négoce », cf. P2.3) |
+| G6 | **Assistant de réunion complet** : brief avant (agenda et dossiers), notes pendant, mise à jour des outils après ; distinction des intervenants | Enregistrement depuis le navigateur (90 min), transcription, actions avec rappel, compte rendu ; ni brief, ni prise de notes en direct, ni intervenants distingués, ni participation automatique à une visio | B |
+| G7 | **Choix du modèle** par l'utilisateur (ChatGPT, Claude, Gemini, Mistral, DeepSeek, Grok) | Modèles OpenAI choisis par nous, pas de choix côté client | C (argument de vente faible pour un widget client ; garder un seul modèle bien réglé) |
+| G8 | **Application mobile et extension navigateur** | Application web (responsive) seulement | B pour l'usage terrain des commerciaux ; C pour l'extension |
+| G9 | **Générateur de présentations** (slides) | Documents générés en PDF et Word | C |
+| G10 | **Assistant téléphonique** (appels entrants traités par l'IA, 0,40 € la minute) | Aucun | C (gros chantier, téléphonie et voix temps réel) ; à reconsidérer si les négoces le demandent |
+| G11 | **Espaces et droits par service**, **SSO**, **journal d'activité** (offre Entreprise) | Rôles propriétaire, administrateur, membre par organisation ; ni SSO ni journal d'activité consultable | B pour le journal (rejoint la dette MCP : journal des écritures) ; C pour SSO et espaces |
+| G12 | **API publique documentée** (référence en ligne) | Serveur MCP documenté (`docs/mcp.md`) ; aucune API REST publique | B (utile aux agences web revendeuses, P5.4) |
+| G13 | **Formation et bibliothèque de prompts** (espace « Academy ») | Aucun contenu de formation | C côté produit ; une page d'aide et 3 tutoriels vidéo suffisent au départ |
+| G14 | **Hébergement européen affiché** | VPS et Supabase : région à vérifier et à afficher (`docs/rgpd-conformite.md` recommande l'UE) | A (vérifier, puis l'écrire sur la landing et dans la confidentialité) |
+| G15 | **Page d'état du service** publique | Aucune | C |
+
+**Déjà chez nous, inutile de développer** : réponses sourcées, dictée
+vocale et lecture à voix haute dans le widget, réponse affichée au fur et à
+mesure, prix par organisation (pas par siège), crédits avec dépassement
+facturé, marque du client sur le widget, qualification de prospects,
+rendez-vous selon l'agenda, MCP en lecture et écriture.
+
+**Ce qu'on fait et qu'ils n'affichent pas** (à garder comme différence) :
+import de catalogue en libre-service avec réimport par différence, prix
+publics de la recherche sur le site, extraction des factures, devis et
+contrats avec calculs exacts, questions sans réponse comme information
+commerciale.
+
+**Ordre conseillé pour les A** : G14 (vérification rapide), puis G1 et G2
+avec les démos (P2), puis G3 sur un premier ERP choisi avec un client
+pilote.
+
 ## Terrain
 
 1. **Valider** : 5 appels par secteur de démo (questions répétitives des
