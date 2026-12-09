@@ -1,7 +1,11 @@
 # Roadmap technique : optimisations & évolutions
 
 Backlog des améliorations identifiées mais non implémentées. Pas de date
-fixe — sert de mémoire centralisée plutôt que de planning strict.
+fixe : sert de mémoire centralisée plutôt que de planning strict.
+
+**Depuis le 2026-12-09, la suite se planifie dans `docs/roadmap-v2.md`**
+(repositionnement « catalogue et documents »). Ce fichier reste l'historique :
+les « item N » cités dans le code y renvoient toujours.
 
 ## Vue d'ensemble
 
