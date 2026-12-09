@@ -32,9 +32,9 @@ const label = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Corpus.ai : votre assistant de travail, nourri de vos documents',
+  title: 'Corpus.ai : l’assistant qui connaît votre catalogue et répond à vos clients',
   description:
-    "Corpus.ai réunit vos documents, vos notes vocales et vos actions à mener dans un assistant qui répond à vos clients, retrouve vos informations internes et relève les données de vos factures et contrats. Réponses sourcées.",
+    "Corpus.ai transforme votre catalogue produits, vos fiches techniques et les pages de votre site en un assistant qui conseille vos visiteurs à toute heure, cite ses sources et vous transmet les demandes sérieuses. Prix affichés, sans engagement.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -69,6 +69,40 @@ function ArrowIcon() {
   );
 }
 
+function PlugIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M9 2v6M15 2v6" />
+      <path d="M6 8h12v3a6 6 0 0 1-12 0z" />
+      <path d="M12 17v5" />
+    </svg>
+  );
+}
+
+interface Demo {
+  sector: string;
+  question: string;
+  body: string;
+  href: string | null;
+}
+
+// Démos publiques (corpus Site web, /embed/<id>) : section et liens masqués tant qu'aucune adresse n'est renseignée.
+const DEMOS: Demo[] = [
+  {
+    sector: 'Voyage',
+    question: 'Un séjour pour deux en Asie mi-février, autour de 3 000 € ?',
+    body: 'Un catalogue de séjours et de circuits : destinations, durées, prix d’appel, ce qui est compris ou non.',
+    href: null,
+  },
+  {
+    sector: 'Matériaux du bâtiment',
+    question: 'Ce rail est-il compatible avec mes montants de 48 ?',
+    body: 'Un catalogue de négoce et ses fiches techniques : compatibilités, usages, conditionnements, délais.',
+    href: null,
+  },
+];
+const DEMOS_READY = DEMOS.some((d) => d.href);
+
 function LogoMark() {
   return (
     <span className={styles.mark}>
@@ -92,8 +126,10 @@ export default async function LandingPage() {
       <main>
         <Hero isLoggedIn={!!user} />
         <TrustBar />
+        {DEMOS_READY && <Demos />}
         <HowItWorks />
         <Features />
+        <WhyUs />
         <Catalogue />
         <Pricing isLoggedIn={!!user} />
         <Testimonials />
@@ -115,6 +151,7 @@ function Nav({ isLoggedIn }: { isLoggedIn: boolean }) {
         </Link>
         <div className={styles.navRight}>
           <nav className={styles.navLinks}>
+            {DEMOS_READY && <a href="#demos">Démos</a>}
             <a href="#comment-ca-marche">Comment ça marche</a>
             <a href="#fonctionnalites">Usages</a>
             <a href="#catalogue">Fonctionnalités</a>
@@ -152,26 +189,25 @@ function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
             Pilote gratuit, sans engagement
           </span>
           <h1 className={styles.heroTitle}>
-            Votre assistant de travail,
+            Vos clients posent la question,
             <br />
-            <span className={styles.accent}>nourri de vos documents</span>
+            <span className={styles.accent}>votre catalogue répond</span>
           </h1>
           <p className={styles.heroLede}>
-            Corpus.ai réunit vos documents, vos notes vocales et vos actions à mener dans un assistant qui répond,
-            analyse et vous rappelle l&apos;essentiel. Il renseigne vos clients sur votre site, retrouve
-            une information interne en quelques secondes et relève les données de vos factures et
-            contrats. Chaque réponse cite sa source.
+            Corpus.ai transforme votre catalogue produits, vos fiches techniques et les pages de votre site en un
+            assistant qui conseille vos visiteurs à toute heure, cite ses sources et vous transmet les demandes
+            sérieuses. Le même savoir sert aussi à votre équipe, en privé.
           </p>
           <div className={styles.heroCtas}>
             <Link
               href={isLoggedIn ? '/dashboard' : '/signup'}
               className={`${styles.btn} ${styles.btnPrimary}`}
             >
-              {isLoggedIn ? 'Aller au dashboard' : 'Créer mon assistant'}
+              {isLoggedIn ? 'Aller au dashboard' : 'Essayer sur mon catalogue'}
               <ArrowIcon />
             </Link>
-            <a href="#comment-ca-marche" className={`${styles.btn} ${styles.btnGhost}`}>
-              Voir comment ça marche
+            <a href={DEMOS_READY ? '#demos' : '#comment-ca-marche'} className={`${styles.btn} ${styles.btnGhost}`}>
+              {DEMOS_READY ? 'Voir les démos' : 'Voir comment ça marche'}
             </a>
           </div>
         </div>
@@ -181,7 +217,7 @@ function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
             <div className={styles.chatHead}>
               <span className={styles.chatFile}>
                 <DocIcon />
-                Contrats · contrat-prestation-2026.pdf
+                Catalogue · fiche PLA-H1
               </span>
               <span className={styles.chatBadge}>
                 <CheckIcon />
@@ -189,11 +225,14 @@ function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
               </span>
             </div>
             <div className={styles.heroChatBubbleUser}>
-              Quel est le préavis pour résilier notre contrat de prestation ?
+              Quelle plaque de plâtre pour une salle de bain ?
             </div>
             <div className={styles.heroChatBubbleBot}>
-              <span>3 mois avant la date anniversaire, par lettre recommandée.</span>
-              <span className={styles.heroChatCite}>contrat-prestation-2026.pdf · article 4.2</span>
+              <span>
+                La BA13 hydrofuge H1, à 12,40 € HT la plaque. Elle ne remplace pas l&apos;étanchéité en zone de
+                douche : prévoyez un système d&apos;étanchéité liquide sous le carrelage.
+              </span>
+              <span className={styles.heroChatCite}>Plaque de plâtre hydrofuge BA13 H1 · fiche PLA-H1</span>
             </div>
           </div>
         </div>
@@ -204,9 +243,9 @@ function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
 
 function TrustBar() {
   const items = [
-    { stat: 'Chaque réponse', title: 'Sourcée', body: 'Un renvoi vers le passage exact du document utilisé.' },
-    { stat: '100 %', title: 'Données cloisonnées', body: "Vos documents ne servent qu'à vous, jamais à entraîner un modèle." },
-    { stat: '< 5 min', title: 'Prêt à l’emploi', body: 'Déposez vos fichiers : la mise en route est automatique.' },
+    { stat: 'Chaque réponse', title: 'Sourcée', body: 'Un renvoi vers la fiche ou le passage exact utilisé.' },
+    { stat: 'Sans doublon', title: 'Catalogue à jour', body: 'Réimportez votre fichier : seuls les produits modifiés sont mis à jour.' },
+    { stat: 'Prix affichés', title: 'Ni devis ni engagement', body: 'Essai gratuit, puis un abonnement mensuel résiliable à tout moment.' },
   ];
   return (
     <section className={styles.trust}>
@@ -225,22 +264,57 @@ function TrustBar() {
   );
 }
 
+function Demos() {
+  return (
+    <section id="demos" className={styles.features}>
+      <div className={styles.wrap}>
+        <div className={styles.featuresHead}>
+          <span className={styles.sectionLabel}>Démos</span>
+          <h2>Le même produit, deux métiers</h2>
+          <p>Posez vos propres questions à deux assistants en ligne. Le vôtre est le prochain.</p>
+        </div>
+        <div className={`${styles.featureGrid} ${styles.demoGrid}`}>
+          {DEMOS.filter((d) => d.href).map((d) => (
+            <div key={d.sector} className={styles.featureCard}>
+              <span className={styles.featureIcon}>
+                <LeadIcon />
+              </span>
+              <h3>{d.sector}</h3>
+              <p className={styles.featureQuote}>« {d.question} »</p>
+              <p className={styles.featureText}>{d.body}</p>
+              <a
+                href={d.href ?? undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${styles.btn} ${styles.btnGhost} ${styles.btnSm}`}
+              >
+                Essayer la démo
+                <ArrowIcon />
+              </a>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function HowItWorks() {
   const steps = [
     {
       k: '01',
-      title: 'Choisissez un usage',
-      body: 'Un chatbot pour votre site, un assistant pour votre équipe ou un analyseur de documents. Tout reste ajustable ensuite.',
+      title: 'Importez vos contenus',
+      body: 'Votre catalogue en CSV ou Excel, les pages de votre site, vos PDF techniques et vos documents. Rien à préparer : une fiche par produit, indexée automatiquement.',
     },
     {
       k: '02',
-      title: 'Ajoutez vos contenus',
-      body: "Fichiers, documents scannés, pages de votre site, notes vocales et enregistrements. Rien à préparer : l'assistant s'en charge en quelques minutes.",
+      title: 'Réglez son comportement',
+      body: 'Ton, consignes, questions à poser à un prospect, demandes de rendez-vous : vous décidez de ce qu’il dit et de ce qu’il peut faire.',
     },
     {
       k: '03',
-      title: 'Laissez-le travailler',
-      body: 'Il répond à vos clients, retrouve vos informations, relève les données de vos pièces et transforme vos enregistrements en actions à mener, avec rappel.',
+      title: 'Publiez-le',
+      body: 'Un extrait de code à coller sur votre site. Il répond à vos visiteurs, vous transmet les demandes sérieuses et vous montre ce qu’ils cherchent.',
     },
   ];
   return (
@@ -248,7 +322,7 @@ function HowItWorks() {
       <div className={styles.wrap}>
         <div className={`${styles.sectionHead} ${styles.sectionHeadCenter}`}>
           <span className={styles.sectionLabel}>Comment ça marche</span>
-          <h2>Un assistant opérationnel en trois étapes</h2>
+          <h2>En ligne en trois étapes</h2>
         </div>
         <div className={styles.steps}>
           {steps.map((s) => (
@@ -272,27 +346,27 @@ function Features() {
       title: 'Sur votre site',
       Icon: LeadIcon,
       points: [
-        'Répond à vos visiteurs à toute heure, à partir de vos documents et de vos pages.',
+        'Conseille vos visiteurs à toute heure, à partir de votre catalogue, de vos fiches techniques et de vos pages.',
         'Repère les prospects sérieux, leur pose les bonnes questions et vous les transmet par email ou vers votre CRM.',
-        'Statistiques et questions restées sans réponse, pour savoir quoi compléter.',
+        'Les questions posées et celles restées sans réponse : ce que cherchent vos clients, et ce qui manque à votre catalogue.',
       ],
     },
     {
-      title: 'Pour vous et votre équipe',
+      title: 'Pour votre équipe',
       Icon: ShieldIcon,
       points: [
-        'Procédures, notes et enregistrements vocaux, interrogeables en langage naturel.',
-        'Les actions mentionnées dans un enregistrement deviennent des actions à mener, avec un rappel par email à l’échéance.',
+        'Le même savoir en privé, pour le comptoir, les commerciaux ou le support.',
+        'Procédures, notes et enregistrements vocaux interrogeables en langage naturel, avec actions à mener et rappels.',
         "Réservé à votre organisation : rien n'est accessible depuis l'extérieur.",
       ],
     },
     {
-      title: 'Pour vos documents administratifs',
-      Icon: DocIcon,
+      title: 'Dans vos outils IA',
+      Icon: PlugIcon,
       points: [
-        'Factures, devis, bons de commande, notes de frais, contrats, plannings : les informations clés relevées à chaque ajout.',
-        "Un export CSV prêt pour votre tableur ou votre comptabilité.",
-        'Des questions sur l’ensemble des pièces : totaux, échéances, écarts.',
+        'Vos corpus branchés sur Claude, Cursor ou n8n par le protocole MCP, à partir du palier Solo.',
+        'Ils cherchent dans vos contenus et citent leurs sources ; avec une clé qui le permet, ils ajoutent ou mettent à jour vos documents.',
+        'Une clé par outil, limitée aux corpus choisis, révocable en un clic.',
       ],
     },
   ];
@@ -300,10 +374,10 @@ function Features() {
     <section id="fonctionnalites" className={styles.features}>
       <div className={styles.wrap}>
         <div className={styles.featuresHead}>
-          <span className={styles.sectionLabel}>Un seul outil</span>
-          <h2>Trois usages, un même assistant</h2>
+          <span className={styles.sectionLabel}>Usages</span>
+          <h2>Un savoir, trois façons de s&apos;en servir</h2>
           <p>
-            Créez autant d&apos;assistants que d&apos;usages, chacun avec ses documents et ses réglages.
+            Créez autant d&apos;assistants que d&apos;usages, chacun avec ses contenus et ses réglages.
           </p>
         </div>
         <div className={styles.featureGrid}>
@@ -340,6 +414,44 @@ function Features() {
   );
 }
 
+function WhyUs() {
+  const options = [
+    {
+      title: 'Un assistant généraliste',
+      body: 'Excellent pour rédiger, mais il ne connaît ni votre catalogue ni vos fiches techniques, et ne répond pas aux visiteurs de votre site.',
+      featured: false,
+    },
+    {
+      title: 'Une solution grands comptes',
+      body: 'Puissante, mais sur devis, après une démo et un projet de plusieurs semaines.',
+      featured: false,
+    },
+    {
+      title: 'Corpus.ai',
+      body: 'Votre catalogue, vos documents et votre site, avec des prix affichés : vous essayez aujourd’hui, sur vos propres données.',
+      featured: true,
+    },
+  ];
+  return (
+    <section id="pourquoi" className={styles.features}>
+      <div className={styles.wrap}>
+        <div className={styles.featuresHead}>
+          <span className={styles.sectionLabel}>Pourquoi Corpus.ai</span>
+          <h2>Entre l&apos;assistant généraliste et le projet sur devis</h2>
+        </div>
+        <div className={styles.featureGrid}>
+          {options.map((o) => (
+            <div key={o.title} className={`${styles.featureCard} ${o.featured ? styles.featureCardFeatured : ''}`}>
+              <h3>{o.title}</h3>
+              <p className={styles.featureText}>{o.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 interface CatalogueEntry {
   title: string;
   body: string;
@@ -347,11 +459,13 @@ interface CatalogueEntry {
 }
 
 function Catalogue() {
-  // Cas d'usage par métier volontairement retirés d'ici (2026-10-30) — liste
+  // Cas d'usage par métier volontairement retirés d'ici (2026-10-30) : liste
   // à part, générale par capacité plutôt que par secteur : le détail par
   // industrie (santé, immobilier, vente, conformité...) ira sur une page
   // dédiée plus tard, pas ici.
   const available: CatalogueEntry[] = [
+    { title: 'Import de catalogue produits', body: 'Un tableau CSV, Excel ou JSON avec un produit par ligne : chaque produit devient une fiche. Réimportez le fichier à jour, seuls les produits modifiés sont réindexés.', who: 'Commerce, négoce, voyage' },
+    { title: 'Serveur MCP', body: 'Vos corpus accessibles depuis Claude, Cursor ou n8n : recherche, lecture et, avec le droit voulu, ajout ou mise à jour de documents.', who: 'Équipes équipées en IA' },
     { title: 'Tous vos formats', body: 'PDF, y compris scannés, images, Word, Excel, CSV, pages web et enregistrements audio : tout devient consultable.', who: 'Tous les assistants' },
     { title: 'Notes vocales transcrites', body: 'Enregistrez une idée, un appel ou une réunion depuis le navigateur : c’est transcrit, interrogeable, et les actions décidées rejoignent votre suivi.', who: 'Indépendants, équipes' },
     { title: 'Actions et rappels', body: 'Rendez-vous à planifier, relances, livrables : écrivez ou dictez ce que vous avez à faire ; échéance, heure et rappel par email sont repérés pour vous.', who: 'Indépendants, équipes' },
@@ -366,6 +480,7 @@ function Catalogue() {
   ];
 
   const roadmap: CatalogueEntry[] = [
+    { title: 'Prix et stock en temps réel', body: 'L’assistant interroge votre système au moment de la question, pour un prix ou une disponibilité toujours exacts.', who: 'Commerce, négoce, voyage' },
     { title: 'WhatsApp et Telegram', body: 'Le même assistant, joignable sur la messagerie de vos clients.', who: 'Commerces de proximité' },
     { title: 'HubSpot', body: 'Les prospects qualifiés créés directement comme contacts dans votre CRM.', who: 'Équipes commerciales' },
     { title: 'Envoi depuis votre adresse', body: 'Rappels et documents envoyés depuis votre propre Gmail ou Outlook.', who: 'Tous les assistants' },
@@ -532,6 +647,14 @@ function Testimonials() {
 function Faq() {
   const items = [
     {
+      q: 'Mon catalogue change souvent : faut-il tout refaire ?',
+      a: 'Non. Réimportez votre fichier à jour : les nouveaux produits sont ajoutés, les produits modifiés mis à jour, les autres laissés tels quels. Les pages de votre site peuvent aussi être relues automatiquement.',
+    },
+    {
+      q: 'Que se passe-t-il quand il ne trouve pas la réponse ?',
+      a: 'Il répond à partir de vos contenus seulement. Les questions restées sans réponse apparaissent dans vos statistiques : vous savez quoi ajouter à votre catalogue ou à vos documents.',
+    },
+    {
       q: 'Mes documents servent-ils à entraîner un modèle ?',
       a: "Non. Vos documents servent uniquement à répondre à vos propres questions et à celles de vos clients. Ils ne servent jamais à entraîner un modèle et ne sont jamais partagés.",
     },
@@ -606,9 +729,9 @@ function FinalCta({ isLoggedIn }: { isLoggedIn: boolean }) {
         <div className={styles.closingInner}>
           <div className={styles.closingContent}>
             <h3>
-              Et si vos documents <span className={styles.accent}>travaillaient pour vous</span> ?
+              Testez-le sur <span className={styles.accent}>votre propre catalogue</span>
             </h3>
-            <p>Pilote gratuit et sans engagement pour les premières entreprises. Votre premier assistant est prêt en quelques minutes.</p>
+            <p>Pilote gratuit et sans engagement pour les premières entreprises. Importez votre fichier, posez vos questions, jugez sur pièce.</p>
             <div className={styles.closingCtas}>
               <Link
                 href={isLoggedIn ? '/dashboard' : '/signup'}
@@ -638,7 +761,7 @@ function Footer() {
               <LogoMark />
               Corpus.ai
             </span>
-            <p>L&apos;assistant de travail des professionnels : vos documents, vos notes vocales et vos actions à mener, au même endroit.</p>
+            <p>L&apos;assistant qui connaît votre catalogue et vos documents : il répond à vos clients sur votre site et à votre équipe en privé.</p>
           </div>
           <div className={styles.footerCol}>
             <span className={styles.footerColTitle}>Navigation</span>

@@ -290,6 +290,12 @@
 }
 .featureIcon svg { width: 26px; height: 26px; }
 .featureCard h3 { font-size: 21px; line-height: 1.25; letter-spacing: -0.025em; margin-bottom: 18px; }
+.featureText { margin: 0 0 14px; font-size: 15px; line-height: 1.6; color: var(--inkSoft); }
+.featureQuote { margin: 0 0 14px; font-size: 15.5px; line-height: 1.5; font-style: italic; color: var(--ink); }
+.featureCard .btn { margin-top: auto; align-self: flex-start; }
+.featureCardFeatured { border-color: var(--primary); box-shadow: var(--shadowMd); }
+.featureCardFeatured h3 { color: var(--primary); }
+@media (min-width: 900px) { .demoGrid { grid-template-columns: repeat(2, 1fr); } }
 
 .featureCta {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;
