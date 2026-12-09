@@ -139,7 +139,7 @@ d'eux-mêmes.
 
 | # | Item | Statut |
 |---|---|---|
-| P3.1 | Critères structurés et filtres (item 108) : version voyage 🚀, version générique 📝 plan à valider |
+| P3.1 | Critères structurés et filtres (item 108) : version voyage 🚀, version générique 🚀 (migration 0052 à appliquer avant) |
 | P3.2 | Variété des résultats : plusieurs fiches par réponse | 🚀 |
 | P3.3 | Réimport : retirer les produits absents du fichier | 📝 |
 | P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | 📝 |
@@ -245,6 +245,25 @@ Plan (fichiers) :
    `import_catalog` utilise les champs du corpus.
 10. Tests, puis réindexation et mesure avec `ask_corpus` sur un corpus voyage
     et un corpus matériaux (P3.5 dans la foulée).
+
+État au 2026-12-09 (poussé, à vérifier en prod) : migration
+`0052_catalog_fields.sql` ; `lib/catalog/catalogFields.ts` (presets,
+validation, lecture et écriture) et `detectFields.ts` (vérifié sur le CSV
+voyage 03 : Destination et Départ en lieux, Type, Formule, Disponibilité en
+listes avec leurs valeurs, Prix, Prix barré, Durée) ; `lib/rag/facets.ts`
+générique (`facet_terms` / `facet_numbers` nested, texte trouvé par
+expression et racine des mots) ; `lib/rag/refreshFacets.ts` (recalcul des
+critères dans Elasticsearch quand les champs changent : les produits
+importés n'ont pas d'original gardé, et rien n'est réembeddé) ;
+reformulation construite sur les champs du corpus ; travailleur : champs
+proposés puis `awaiting_confirmation` depuis l'application, appliqués
+directement par MCP ; routes `POST /api/imports/[id]/confirm` et `PUT
+/api/chatbots/[id]/catalog-fields` ; section « Champs du catalogue » de
+l'onglet Connaissances et étape de confirmation de l'import ; outils MCP
+`get_catalog_fields` / `set_catalog_fields`. Les tests de la version voyage
+ont été remplacés par ceux de la version générique (décision du 2026-12-09) ;
+612 tests verts. Non vérifié dans un navigateur : la section « Champs du
+catalogue » et l'étape de confirmation de l'import.
 
 **P3.2** : fait avec P3.1 : 2 segments au plus par document dans la
 recherche hybride, et jusqu'à 8 fiches résumées en plus des 5 extraits

@@ -190,6 +190,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 49 | `0049_mcp_update_delete.sql` | Sans effet si déjà appliquée (`if not exists`). **À appliquer avant de déployer le code de l'item 104** : sans `api_keys.can_update` et `can_delete`, `/api/mcp` refuse toutes les clés (401) et la liste des clés ne se charge plus ; le reste fonctionne |
 | 50 | `0050_import_jobs.sql` | Sans effet si déjà appliquée (`if not exists`, règles et contrainte recréées). Avant elle, le bouton « Importer un catalogue » échoue et les outils MCP d'import répondent « introuvable » ; la liste des imports de l'onglet Connaissances reste vide ; le reste fonctionne. Le travailleur du VPS (étape 1c) en a besoin pour démarrer |
 | 51 | `0051_mcp_configure.sql` | Sans effet si déjà appliquée (`if not exists`). **À appliquer avant de déployer le code de l'item 107** : sans `api_keys.can_configure`, `/api/mcp` refuse toutes les clés (401) et la liste des clés ne se charge plus ; le reste fonctionne |
+| 52 | `0052_catalog_fields.sql` | Rejouable (`if not exists`, contrainte retirée puis recréée). Contient un `drop constraint` : à coller dans l'éditeur SQL. **À appliquer avant de déployer le code de la roadmap V2 P3.1 bis** : sans `import_jobs.confirm_fields`, un import de catalogue lancé depuis l'application échoue dès sa création ; sans `chatbots.catalog_fields`, les corpus sont traités sans champs (recherche comme avant) |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au

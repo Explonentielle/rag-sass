@@ -128,6 +128,8 @@ Régler un bot depuis l'outil IA (item 107) :
 | `ask_corpus` | **Toutes les clés.** Pose une question au bot d'un corpus et renvoie sa vraie réponse (même pré-prompt, même recherche hybride, même tri ; règle du widget public pour un corpus Site web), avec un historique simulé facultatif. Aucun outil qui agit (courriel, tâche, agenda, document généré), aucune conversation enregistrée. Avec `debug`, détaille la reformulation, les candidats de la recherche et les extraits gardés | Comme une question |
 | `get_behavior` | Droit **configuration**. Lit le comportement (pré-prompt) d'un corpus | Non |
 | `set_behavior` | Droit **configuration**. Remplace le comportement d'un corpus, effet immédiat (widget en ligne compris) ; renvoie l'ancien texte pour revenir en arrière | Non |
+| `get_catalog_fields` | Droit **configuration**. Lit les champs du catalogue d'un corpus (ce sur quoi il filtre et trie), dans l'ordre d'importance, et les modèles disponibles | Non |
+| `set_catalog_fields` | Droit **configuration**. Remplace les champs par un modèle (`catalogue`, `voyage`, `materiaux`) ou une liste, puis recalcule les critères de tous les documents du corpus dans Elasticsearch (sans relire les textes) | Non |
 
 Tout ajout ou modification par MCP passe par l'indexation standard, jamais
 par l'indexation IA du corpus (item 105) : l'outil du client prépare lui-même

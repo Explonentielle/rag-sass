@@ -150,15 +150,24 @@ sequenceDiagram
     API->>PG: appendTurn (question + réponse chiffrées)
 ```
 
-Recherche commune (roadmap V2 P3.1/P3.2) : `lib/rag/retrieve.ts`
+Recherche commune (roadmap V2 P3.1, P3.1 bis, P3.2) : `lib/rag/retrieve.ts`
 (`retrieveForQuestion`) sert le chat, le widget, `ask_corpus` et
-`search_corpus`. À l'indexation, `lib/rag/facets.ts` lit les lignes
-« Clé : valeur » d'en-tête d'un document (type, destination, départ, formule,
-prix, durée) et les recopie sur chacun de ses segments en champs `facet_*` ;
-les lieux sont enrichis de leur pays, zone et continent par la table de
-`lib/rag/geo.ts`. Un document sans en-tête n'a aucun champ `facet_*` et reste
-toujours cherchable : le filtre ne s'applique qu'aux documents à critères.
-Les champs sont ajoutés au mapping de l'index existant à la première
+`search_corpus`. Chaque corpus porte ses **champs du catalogue**
+(`chatbots.catalog_fields`, migration 0052, `lib/catalog/catalogFields.ts`) :
+nom, type (liste, texte, lieu, prix, nombre, durée), unité, colonnes reconnues,
+dans l'ordre d'importance ; choisis dans un modèle (catalogue, voyage,
+matériaux) ou proposés à l'import d'un fichier (`lib/catalog/detectFields.ts`).
+À l'indexation, `lib/rag/facets.ts` lit les lignes « Clé : valeur » d'en-tête
+selon ces champs et les recopie sur chaque segment, dans deux emplacements
+génériques `nested` de l'index commun : `facet_terms` (texte, listes, lieux
+enrichis de leur pays, zone et continent par `lib/rag/geo.ts`) et
+`facet_numbers` (prix, nombres, durées) ; jamais un champ Elasticsearch par
+colonne de client. La reformulation reçoit les champs du corpus et renvoie les
+filtres et le tri de la question. Un document sans en-tête n'a pas de
+critères et reste toujours cherchable. Changer les champs recalcule les
+critères de tout le corpus directement dans Elasticsearch
+(`lib/rag/refreshFacets.ts`), sans relire les textes ni recalculer les
+vecteurs. Les champs sont ajoutés au mapping de l'index existant à la première
 indexation (`ensureChunksIndex`), sans réindexation Elasticsearch.
 
 ## Flux : outil IA du client via MCP (item 97)
