@@ -1,4 +1,5 @@
 import { Client } from '@elastic/elasticsearch';
+import { FACET_MAPPING_PROPERTIES, type ChunkFacets } from '@/lib/rag/facets';
 
 const EMBEDDING_DIMS = 1536;
 
@@ -67,6 +68,7 @@ export const CHUNKS_MAPPING_PROPERTIES = {
   document_id: { type: 'keyword' as const },
   document_filename: { type: 'keyword' as const },
   chunk_index: { type: 'integer' as const },
+  ...FACET_MAPPING_PROPERTIES,
 };
 
 let client: Client | null = null;
@@ -96,7 +98,7 @@ export function getEsClient(): Client {
   return client;
 }
 
-export interface ChunkDoc {
+export interface ChunkDoc extends ChunkFacets {
   content: string;
   embedding: number[];
   organization_id: string;
@@ -116,7 +118,10 @@ export interface ChunkDoc {
 export async function ensureChunksIndex(): Promise<void> {
   const es = getEsClient();
   const aliasExists = await es.indices.existsAlias({ name: CHUNKS_INDEX });
-  if (aliasExists) return;
+  if (aliasExists) {
+    await ensureFacetMapping();
+    return;
+  }
 
   await es.indices.create({
     index: chunksPhysicalIndexName(1),
@@ -124,6 +129,16 @@ export async function ensureChunksIndex(): Promise<void> {
     mappings: { properties: CHUNKS_MAPPING_PROPERTIES },
     aliases: { [CHUNKS_INDEX]: {} },
   });
+}
+
+let facetMappingReady = false;
+
+// Champs des critères structurés (roadmap V2 P3.1) ajoutés à un index
+// déjà en place : Elasticsearch accepte de nouveaux champs sans réindexer.
+async function ensureFacetMapping(): Promise<void> {
+  if (facetMappingReady) return;
+  await getEsClient().indices.putMapping({ index: CHUNKS_INDEX, properties: FACET_MAPPING_PROPERTIES });
+  facetMappingReady = true;
 }
 
 const DOCUMENT_CHUNKS_MAX = 500; // generous ceiling for a single document's chunk count, not a real-world limit
@@ -223,6 +238,10 @@ export async function hybridSearch(params: {
   queryEmbedding: number[];
   maxChunks?: number;
   minScoreRatio?: number;
+  /** Filtre de critères en plus du périmètre (lib/rag/facets.ts, hybridCriteriaFilter). */
+  criteriaFilter?: Record<string, unknown> | null;
+  /** Segments gardés au plus par document, pour voir plus de documents différents. */
+  maxPerDocument?: number;
 }): Promise<RetrievedChunk[]> {
   const {
     organizationId,
@@ -231,12 +250,15 @@ export async function hybridSearch(params: {
     queryEmbedding,
     maxChunks = CANDIDATE_POOL_SIZE,
     minScoreRatio = MIN_SCORE_RATIO,
+    criteriaFilter,
+    maxPerDocument,
   } = params;
   const es = getEsClient();
 
-  const filter = [
+  const filter: Record<string, unknown>[] = [
     { term: { organization_id: organizationId } },
     { term: { chatbot_id: chatbotId } },
+    ...(criteriaFilter ? [criteriaFilter] : []),
   ];
 
   const rankWindowSize = Math.max(CANDIDATE_POOL_SIZE, maxChunks);
@@ -288,9 +310,16 @@ export async function hybridSearch(params: {
   const ranked = Array.from(fused.values()).sort((a, b) => b.score - a.score);
   const topScore = ranked[0]?.score ?? 0;
   const scoreFloor = topScore * minScoreRatio;
+  const perDocument = new Map<string, number>();
 
   return ranked
     .filter((r) => r.score >= scoreFloor)
+    .filter((r) => {
+      if (!maxPerDocument) return true;
+      const seen = perDocument.get(r.source.document_id) ?? 0;
+      perDocument.set(r.source.document_id, seen + 1);
+      return seen < maxPerDocument;
+    })
     .slice(0, maxChunks)
     .map(({ source, score }) => ({
       content: source.content,
@@ -299,4 +328,61 @@ export async function hybridSearch(params: {
       chunk_index: source.chunk_index,
       score,
     }));
+}
+
+const FACET_SORT_FIELDS: Record<string, { field: string; order: 'asc' | 'desc'; unmapped: 'float' | 'integer' }> = {
+  prix_croissant: { field: 'facet_price', order: 'asc', unmapped: 'float' },
+  prix_decroissant: { field: 'facet_price', order: 'desc', unmapped: 'float' },
+  duree_croissante: { field: 'facet_days', order: 'asc', unmapped: 'integer' },
+  duree_decroissante: { field: 'facet_days', order: 'desc', unmapped: 'integer' },
+};
+
+/**
+ * Recherche structurée sur les documents qui ont des critères (roadmap V2
+ * P3.1) : un résultat par document (son premier segment, celui de
+ * l'en-tête), filtré sur tout le corpus, trié par prix ou durée si demandé,
+ * sinon par pertinence des mots-clés, avec le nombre exact de documents qui
+ * remplissent les critères.
+ */
+export async function facetSearch(params: {
+  organizationId: string;
+  chatbotId: string;
+  clauses: Record<string, unknown>[];
+  queryText: string;
+  sort: string;
+  size: number;
+}): Promise<{ total: number; hits: RetrievedChunk[] }> {
+  const { organizationId, chatbotId, clauses, queryText, sort, size } = params;
+  const sortField = FACET_SORT_FIELDS[sort];
+  const result = await getEsClient().search({
+    index: CHUNKS_INDEX,
+    size,
+    track_total_hits: true,
+    query: {
+      bool: {
+        filter: [
+          { term: { organization_id: organizationId } },
+          { term: { chatbot_id: chatbotId } },
+          { term: { chunk_index: 0 } },
+          { term: { facet_indexed: true } },
+          ...clauses,
+        ],
+        ...(queryText.trim() && { should: [{ match: { content: queryText } }] }),
+      },
+    },
+    ...(sortField && {
+      sort: [
+        { [sortField.field]: { order: sortField.order, missing: '_last', unmapped_type: sortField.unmapped } },
+        '_score',
+      ],
+    }),
+    _source: ['content', 'document_id', 'document_filename', 'chunk_index'],
+  });
+
+  const total = typeof result.hits.total === 'number' ? result.hits.total : (result.hits.total?.value ?? 0);
+  const hits = result.hits.hits.map((hit) => {
+    const source = hit._source as { content: string; document_id: string; document_filename: string; chunk_index: number };
+    return { ...source, score: hit._score ?? 0 };
+  });
+  return { total, hits };
 }

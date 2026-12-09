@@ -240,11 +240,15 @@ export function buildUserMessage(params: {
   contextChunks: { content: string; document_filename: string }[];
   useDocuments?: boolean;
   filesBlock?: string;
+  /** Résultat de la recherche structurée sur tout le corpus (lib/rag/retrieve.ts, catalogNote). */
+  catalogNote?: string | null;
 }): string {
-  const { question, contextChunks, useDocuments = true, filesBlock } = params;
+  const { question, contextChunks, useDocuments = true, filesBlock, catalogNote } = params;
   const parts: string[] = [];
 
   if (useDocuments) {
+    // Les critères repris dans la note viennent de la question : mêmes marqueurs neutralisés.
+    if (catalogNote) parts.push(neutralizeMarkers(catalogNote));
     const context = contextChunks.length
       ? contextChunks
           .map(

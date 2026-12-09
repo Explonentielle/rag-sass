@@ -16,7 +16,7 @@ export function documentTitle(filename: string): string {
 }
 
 /** Lignes « Clé : valeur » qui suivent le titre au début du document. */
-function leadingMetaLines(text: string, title: string): string[] {
+export function leadingMetaLines(text: string, title: string): string[] {
   const lines = text.split('\n').map((l) => l.trim());
   let i = 0;
   while (i < lines.length && lines[i] === '') i++;
@@ -43,6 +43,19 @@ export function contextHeader(filename: string, firstChunk: string): string {
     header += `\n${line}`;
   }
   return header;
+}
+
+/** Le segment sans son en-tête de contexte (segment indexé avant l'en-tête : rendu tel quel). */
+export function chunkBody(content: string): string {
+  if (!content.startsWith(CONTEXT_PREFIX)) return content;
+  const end = content.indexOf('\n\n');
+  return end === -1 ? content : content.slice(end + 2);
+}
+
+/** Fiche résumée d'un document : titre et toutes ses lignes « Clé : valeur », lues dans son premier segment. */
+export function documentCard(filename: string, firstChunk: string): string {
+  const title = documentTitle(filename);
+  return [`${CONTEXT_PREFIX}${title}`, ...leadingMetaLines(chunkBody(firstChunk), title)].join('\n');
 }
 
 export function withContext(header: string, chunk: string): string {

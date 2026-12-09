@@ -1,7 +1,7 @@
 // Tests pour lib/rag/chunkContext.ts : en-tête de contexte répété en tête de chaque segment (item 105).
 
 import { describe, expect, it } from 'vitest';
-import { contextHeader, documentTitle, stripContextHeader, withContext } from './chunkContext';
+import { chunkBody, contextHeader, documentCard, documentTitle, stripContextHeader, withContext } from './chunkContext';
 
 const FICHE = `# Circuit Coralia Grand Sud Marocain
 - Type : circuit
@@ -54,5 +54,20 @@ describe('stripContextHeader', () => {
 
   it('leaves segments indexed before the header untouched', () => {
     expect(stripContextHeader(['Ancien segment.', 'Autre.'])).toEqual(['Ancien segment.', 'Autre.']);
+  });
+});
+
+describe('chunkBody / documentCard', () => {
+  const first = `# Circuit Maroc\n- Type : circuit\n- Prix : à partir de 576 €\n- Lien : https://exemple.fr/c?id=1\n## Descriptif\nTexte.`;
+
+  it('removes the context header, and leaves a chunk indexed without one as it is', () => {
+    expect(chunkBody(withContext('Document : Circuit Maroc', first))).toBe(first);
+    expect(chunkBody(first)).toBe(first);
+  });
+
+  it('sums a document up as its title and every key-value line of its header', () => {
+    const expected = 'Document : Circuit Maroc\n- Type : circuit\n- Prix : à partir de 576 €\n- Lien : https://exemple.fr/c?id=1';
+    expect(documentCard('Circuit Maroc.md', withContext(contextHeader('Circuit Maroc.md', first), first))).toBe(expected);
+    expect(documentCard('Circuit Maroc.md', first)).toBe(expected);
   });
 });

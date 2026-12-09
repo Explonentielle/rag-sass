@@ -214,6 +214,9 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
   ],
 };
 
+// Originaux lus dans le Storage simulé.
+const ORIGINALS: Record<string, string> = { 'org1/c1/note.md': '# Note\n\n- Type : circuit\n\nAncien texte.' };
+
 // Liens signés demandés au Storage simulé.
 const signed: { path: string; seconds: number; options: unknown }[] = [];
 
@@ -233,6 +236,10 @@ function fakeAdmin() {
           signed.push({ path, seconds, options });
           return { data: { signedUrl: `https://storage.test/${path}?token=t` }, error: null };
         },
+        download: async (path: string) =>
+          ORIGINALS[path] !== undefined
+            ? { data: new Blob([ORIGINALS[path]]), error: null }
+            : { data: null, error: { message: 'introuvable' } },
       }),
     },
     from(table: string) {
@@ -271,6 +278,10 @@ function fakeAdmin() {
         },
         in: (col: string, values: unknown[]) => {
           rows = rows.filter((r) => values.includes(r[col]));
+          return builder;
+        },
+        gt: (col: string, value: string) => {
+          rows = rows.filter((r) => String(r[col]) > value);
           return builder;
         },
         maybeSingle: async () => ({ data: rows[0] ?? null, error: null }),
@@ -838,5 +849,43 @@ describe('bot tuning tools (item 107)', () => {
     const foreign = await callTool(null, 'set_behavior', { corpus_id: 'x1', system_prompt: nouveau }, { canConfigure: true, keyId: 'k7' });
     expect(foreign.isError).toBe(true);
     expect(updated).toHaveLength(1);
+  });
+});
+
+describe('reindex_documents (roadmap V2 P3.1)', () => {
+  beforeEach(() => {
+    vi.mocked(reindexDocumentFromText).mockClear();
+  });
+
+  it('is offered only to a key that may modify documents', async () => {
+    expect(await toolNames({ canUpdate: true })).toContain('reindex_documents');
+    expect(await toolNames({ canWrite: true, canDelete: true })).not.toContain('reindex_documents');
+  });
+
+  it('reindexes the Markdown documents from their original, with standard indexing, and skips the others', async () => {
+    const res = await callTool(null, 'reindex_documents', { corpus_id: 'c1' }, { canUpdate: true, keyId: 'k8' });
+
+    expect(res.isError).toBe(false);
+    expect(reindexDocumentFromText).toHaveBeenCalledTimes(1);
+    expect(reindexDocumentFromText).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ documentId: 'd4', chatbotId: 'c1', organizationId: 'org1', filename: 'Note.md', useAiIndexing: false })
+    );
+    expect(vi.mocked(reindexDocumentFromText).mock.calls[0][1].text).toContain('- Type : circuit');
+    expect(res.text).toContain('1 document réindexé');
+    expect(res.text).toContain('3 ignorés');
+    expect(res.text).toContain('Terminé');
+  });
+
+  it('goes on after the last document of the previous batch', async () => {
+    const res = await callTool(null, 'reindex_documents', { corpus_id: 'c1', after: 'd4' }, { canUpdate: true, keyId: 'k8' });
+    expect(reindexDocumentFromText).not.toHaveBeenCalled();
+    expect(res.text).toContain('1 ignoré');
+  });
+
+  it('never touches a public site corpus', async () => {
+    const res = await callTool(null, 'reindex_documents', { corpus_id: 'c2' }, { canUpdate: true, keyId: 'k8' });
+    expect(res.isError).toBe(true);
+    expect(reindexDocumentFromText).not.toHaveBeenCalled();
   });
 });

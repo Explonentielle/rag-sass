@@ -1,7 +1,8 @@
 import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/chat/feedback';
-import { embedText, streamAnswer, rewriteQuery, rerankChunks, type AgentIntent } from '@/lib/ai/openai';
+import { streamAnswer, type AgentIntent } from '@/lib/ai/openai';
+import { catalogNote, retrieveForQuestion } from '@/lib/rag/retrieve';
 import {
   createNotifyOwnerOfLeadTool,
   NOTIFY_OWNER_PROMPT_NOTE,
@@ -10,7 +11,7 @@ import {
   GENERATE_DOCUMENT_PROMPT_NOTE,
   buildLeadQualificationPromptNote,
 } from '@/lib/agent/agenticTools';
-import { hybridSearch } from '@/lib/rag/elasticsearch';
+import type { RetrievedChunk } from '@/lib/rag/elasticsearch';
 import { buildSystemPrompt, buildUserMessage } from '@/lib/ai/prompts';
 import { logInfo, logWarn } from '@/lib/logger';
 import { reportDbError, reportError } from '@/lib/reportError';
@@ -268,26 +269,25 @@ export async function POST(request: Request) {
           // entirely — no documents to search, and forcing the "answer only
           // from documents" instruction with zero chunks would make the model
           // refuse every question instead of using what's in the prompt.
-          let chunks: Awaited<ReturnType<typeof hybridSearch>> = [];
+          let chunks: RetrievedChunk[] = [];
           let isSmallTalk = false;
           let agentIntent: AgentIntent = 'aucun';
+          let note: string | null = null;
           if (useDocuments) {
-            const rewritten = await rewriteQuery(question, history);
-            const { semanticQuery, keywordQuery } = rewritten;
-            isSmallTalk = rewritten.isSmallTalk;
-            agentIntent = rewritten.agentIntent ?? 'aucun';
-            // Real progress for widgets that show steps instead of rotating
-            // messages (docs/roadmap.md item 51).
-            controller.enqueue(encoder.encode(sseEvent('status', { step: 'searching', topic: keywordQuery })));
-            const queryEmbedding = await embedText(semanticQuery);
-
-            chunks = await hybridSearch({
+            const retrieval = await retrieveForQuestion({
               organizationId: chatbot.organization_id,
               chatbotId: chatbot.id,
-              queryText: keywordQuery,
-              queryEmbedding,
+              question,
+              history,
+              // Real progress for widgets that show steps instead of rotating
+              // messages (docs/roadmap.md item 51).
+              onSearching: (topic) =>
+                controller.enqueue(encoder.encode(sseEvent('status', { step: 'searching', topic }))),
             });
-            chunks = await rerankChunks(question, chunks);
+            chunks = retrieval.chunks;
+            isSmallTalk = retrieval.rewritten.isSmallTalk;
+            agentIntent = retrieval.rewritten.agentIntent ?? 'aucun';
+            note = retrieval.catalog ? catalogNote(retrieval.catalog) : null;
           }
 
           let sources = Array.from(
@@ -428,7 +428,7 @@ export async function POST(request: Request) {
             toolsNote: toolsNote || undefined,
           });
           // Extraits dans le dernier message, pas dans les instructions (item 92).
-          const userMessage = buildUserMessage({ question, contextChunks: chunks, useDocuments });
+          const userMessage = buildUserMessage({ question, contextChunks: chunks, useDocuments, catalogNote: note });
 
           controller.enqueue(encoder.encode(sseEvent('status', { step: 'writing' })));
           let answer = '';

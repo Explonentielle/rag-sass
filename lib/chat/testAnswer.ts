@@ -1,8 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ChatbotUseCase, Database } from '@/types/database';
-import { embedText, rerankChunks, rewriteQuery, streamAnswer, type ChatTurn } from '@/lib/ai/openai';
+import { streamAnswer, type ChatTurn } from '@/lib/ai/openai';
 import { buildSystemPrompt, buildUserMessage } from '@/lib/ai/prompts';
-import { hybridSearch } from '@/lib/rag/elasticsearch';
+import type { RetrievedChunk } from '@/lib/rag/elasticsearch';
+import { catalogNote, retrieveForQuestion } from '@/lib/rag/retrieve';
+import { describeCriteria } from '@/lib/rag/facets';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 import { recordUsageEvent } from '@/lib/billing/usage';
 import { creditsForTokens } from '@/lib/billing/credits';
@@ -29,6 +31,7 @@ export interface TestAnswerTrace {
   keywordQuery: string;
   isSmallTalk: boolean;
   agentIntent: string;
+  catalog?: { requested: string; applied: string; relaxed: string[]; total: number; cards: string[] } | null;
   candidates: { filename: string; chunkIndex: number; score: number; preview: string }[];
   kept: { filename: string; chunkIndex: number }[];
   credits: number;
@@ -62,27 +65,38 @@ export async function answerTestQuestion(
       credits: 0,
     };
 
-    let chunks: Awaited<ReturnType<typeof hybridSearch>> = [];
+    let chunks: RetrievedChunk[] = [];
+    let note: string | null = null;
     if (useDocuments) {
-      const rewritten = await rewriteQuery(question, history);
+      const retrieval = await retrieveForQuestion({
+        organizationId: corpus.organizationId,
+        chatbotId: corpus.id,
+        question,
+        history,
+      });
+      const { rewritten, candidates, catalog } = retrieval;
+      chunks = retrieval.chunks;
+      note = catalog ? catalogNote(catalog) : null;
       trace.semanticQuery = rewritten.semanticQuery;
       trace.keywordQuery = rewritten.keywordQuery;
       trace.isSmallTalk = rewritten.isSmallTalk;
       trace.agentIntent = rewritten.agentIntent ?? 'aucun';
-      const candidates = await hybridSearch({
-        organizationId: corpus.organizationId,
-        chatbotId: corpus.id,
-        queryText: rewritten.keywordQuery,
-        queryEmbedding: await embedText(rewritten.semanticQuery),
-      });
+      trace.catalog = catalog && {
+        requested: describeCriteria(catalog.requested),
+        applied: describeCriteria(catalog.applied),
+        relaxed: catalog.relaxed,
+        total: catalog.total,
+        cards: catalog.cards.map((c) => c.document_filename),
+      };
       trace.candidates = candidates.map((c) => ({
         filename: c.document_filename,
         chunkIndex: c.chunk_index,
         score: Math.round(c.score * 10000) / 10000,
         preview: c.content.replace(/\s+/g, ' ').slice(0, PREVIEW_CHARS),
       }));
-      chunks = await rerankChunks(question, candidates);
-      trace.kept = chunks.map((c) => ({ filename: c.document_filename, chunkIndex: c.chunk_index }));
+      trace.kept = chunks
+        .slice(catalog?.cards.length ?? 0)
+        .map((c) => ({ filename: c.document_filename, chunkIndex: c.chunk_index }));
     }
 
     const systemPrompt = buildSystemPrompt({
@@ -93,7 +107,7 @@ export async function answerTestQuestion(
     const gen = streamAnswer({
       systemPrompt,
       history,
-      question: buildUserMessage({ question, contextChunks: chunks, useDocuments }),
+      question: buildUserMessage({ question, contextChunks: chunks, useDocuments, catalogNote: note }),
       cacheKey: `chatbot:${corpus.id}`,
     });
     let answer = '';
@@ -116,10 +130,17 @@ export async function answerTestQuestion(
   });
 }
 
+function catalogTraceLine(catalog: NonNullable<TestAnswerTrace['catalog']>): string {
+  const relaxed = catalog.relaxed.length ? ` ; élargie sans ${catalog.relaxed.join(', ')} (${catalog.applied || 'aucun critère'})` : '';
+  const cards = catalog.cards.length ? ` : ${catalog.cards.join(', ')}` : '';
+  return `Recherche structurée : critères « ${catalog.requested} »${relaxed} ; ${catalog.total} fiche(s), ${catalog.cards.length} donnée(s)${cards}.`;
+}
+
 /** Le détail d'un essai, en texte lisible par l'outil IA qui règle le bot. */
 export function formatTrace(trace: TestAnswerTrace): string {
   const lines = [
     `Reformulation : sens « ${trace.semanticQuery} » ; mots-clés « ${trace.keywordQuery} »${trace.isSmallTalk ? ' ; échange de politesse' : ''} ; intention ${trace.agentIntent}.`,
+    ...(trace.catalog ? [catalogTraceLine(trace.catalog)] : []),
     `Candidats de la recherche hybride (${trace.candidates.length}) :`,
     ...trace.candidates.map((c, i) => `  ${i + 1}. ${c.filename} #${c.chunkIndex} (score ${c.score}) : ${c.preview}`),
     `Gardés après le tri par pertinence (${trace.kept.length}) : ${trace.kept.map((k) => `${k.filename} #${k.chunkIndex}`).join(', ') || 'aucun'}.`,

@@ -3,11 +3,11 @@ import * as z from 'zod/v4';
 import { waitUntil } from '@vercel/functions';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ChatbotUseCase, Database, DocumentStatus } from '@/types/database';
-import { embedText, rerankChunks, rewriteQuery } from '@/lib/ai/openai';
+import { catalogNote, retrieveForQuestion } from '@/lib/rag/retrieve';
 import { neutralizeMarkers } from '@/lib/ai/prompts';
 import { corpusKind, KIND_LABELS } from '@/lib/ai/corpusModels';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
-import { getDocumentChunks, hybridSearch } from '@/lib/rag/elasticsearch';
+import { getDocumentChunks } from '@/lib/rag/elasticsearch';
 import { checkDocumentCap } from '@/lib/rag/documentCaps';
 import { checkStorageCap, getOriginalSizes } from '@/lib/billing/storage';
 import { formatBytes } from '@/lib/billing/credits';
@@ -60,6 +60,9 @@ export const MCP_WRITES_PER_MINUTE = 120;
 export const MCP_SEARCHES_PER_MINUTE = 300;
 /** Longueur maximale d'un comportement (pré-prompt) envoyé par set_behavior. */
 export const BEHAVIOR_MAX_CHARS = 20_000;
+// Réindexation par lots synchrones : un lot tient dans la durée d'une requête (maxDuration 300 s).
+export const REINDEX_BATCH = 25;
+const REINDEX_CONCURRENCY = 4;
 /** Durée du lien de téléchargement d'un original (item 100) : le temps de le télécharger, pas de le partager. */
 const ORIGINAL_LINK_SECONDS = 300;
 /** Au-delà, le texte d'un document est coupé (fenêtre de contexte du modèle client). */
@@ -372,14 +375,11 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       if (blocked) return failure('Quota de crédits du mois atteint pour cette organisation (Paramètres > Organisation).');
 
       return withUsageMeter(async () => {
-        const { semanticQuery, keywordQuery } = await rewriteQuery(query);
-        const retrieved = await hybridSearch({
+        const { chunks, catalog } = await retrieveForQuestion({
           organizationId: key.organizationId,
           chatbotId: picked.corpus.id,
-          queryText: keywordQuery,
-          queryEmbedding: await embedText(semanticQuery),
+          question: query,
         });
-        const chunks = await rerankChunks(query, retrieved);
         await recordUsageEvent({
           organizationId: key.organizationId,
           chatbotId: picked.corpus.id,
@@ -388,7 +388,8 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         });
         // Longueur, pas contenu (lib/logger.ts).
         logInfo('mcp.search', { ...logCtx, chatbotId: picked.corpus.id, queryLength: query.length, chunks: chunks.length });
-        return text(formatExtracts(picked.corpus.name, query, chunks));
+        const extracts = formatExtracts(picked.corpus.name, query, chunks);
+        return text(catalog ? `${neutralizeMarkers(catalogNote(catalog))}\n\n${extracts}` : extracts);
       });
     }
   );
@@ -692,6 +693,83 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         );
         logInfo('mcp.update_document', { ...logCtx, chatbotId: corpus.id, documentId: doc.id, length: content.length });
         return text(`Document « ${filename} » modifié dans le corpus « ${corpus.name} » (document_id ${doc.id}). Réindexation en cours.`);
+      }
+    );
+
+    // Réindexation à l'identique, pour qu'un document indexé avant une évolution
+    // de l'indexation en profite (roadmap V2 P3.1 : critères structurés).
+    server.registerTool(
+      'reindex_documents',
+      {
+        title: 'Réindexer des documents',
+        description: `Réindexe à l’identique les documents Markdown d’un corpus Assistant (ajoutés via MCP, par import de catalogue ou envoyés en .md), à partir de leur original : le contenu ne change pas, seuls les segments et leurs critères sont recalculés. Indexation standard, sans crédits. ${REINDEX_BATCH} documents par appel, dans l’ordre ; rappelle l’outil avec « after » tant qu’il indique une suite. Les autres documents (PDF, pages web, connecteurs) sont ignorés.`,
+        inputSchema: z.object({
+          corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus Assistant est ouvert.'),
+          document_ids: z.array(z.string()).min(1).max(REINDEX_BATCH).optional().describe('Documents précis à réindexer ; sinon tout le corpus, par lots.'),
+          after: z.string().optional().describe('Suite d’un appel précédent : la valeur « after » qu’il a renvoyée.'),
+        }),
+        annotations: { ...REPLACES_CONTENT, destructiveHint: false },
+      },
+      async ({ corpus_id, document_ids, after }) => {
+        const rateError = checkWriteRate();
+        if (rateError) return failure(rateError);
+
+        const picked = pickCorpus((await loadCorpora()).filter(isWritableCorpus), corpus_id);
+        if ('error' in picked) return failure(picked.error);
+        const corpus = picked.corpus;
+
+        let query = admin
+          .from('documents')
+          .select('id, filename, status, file_type, storage_path, source_provider')
+          .eq('chatbot_id', corpus.id)
+          .order('id', { ascending: true })
+          .limit(REINDEX_BATCH);
+        if (document_ids) query = query.in('id', [...new Set(document_ids)]);
+        else if (after) query = query.gt('id', after);
+        const { data, error } = await query;
+        if (error) return failure('Liste des documents indisponible.');
+        const docs = data ?? [];
+
+        let reindexed = 0;
+        let skipped = 0;
+        const failed: string[] = [];
+        const reindexOne = async (doc: (typeof docs)[number]) => {
+          if (doc.file_type !== 'md' || !doc.storage_path || doc.status === 'pending' || doc.status === 'processing') {
+            skipped++;
+            return;
+          }
+          const { data: blob, error: downloadError } = await admin.storage.from('documents').download(doc.storage_path);
+          if (downloadError || !blob) {
+            failed.push(doc.filename);
+            return;
+          }
+          const result = await reindexDocumentFromText(admin, {
+            documentId: doc.id,
+            chatbotId: corpus.id,
+            organizationId: key.organizationId,
+            filename: doc.filename,
+            text: markdownToPlainText(await blob.text(), { keepHeadings: true }),
+            useAiIndexing: false,
+          });
+          if (result.status === 'indexed') reindexed++;
+          else failed.push(doc.filename);
+        };
+        for (let i = 0; i < docs.length; i += REINDEX_CONCURRENCY) {
+          await Promise.all(docs.slice(i, i + REINDEX_CONCURRENCY).map(reindexOne));
+        }
+
+        const next = !document_ids && docs.length === REINDEX_BATCH ? docs[docs.length - 1].id : null;
+        logInfo('mcp.reindex_documents', { ...logCtx, chatbotId: corpus.id, reindexed, skipped, failed: failed.length });
+        return text(
+          [
+            `Corpus « ${corpus.name} » : ${reindexed} document${reindexed > 1 ? 's' : ''} réindexé${reindexed > 1 ? 's' : ''}.`,
+            skipped > 0 ? `${skipped} ignoré${skipped > 1 ? 's' : ''} (pas en Markdown, ou indexation en cours).` : '',
+            failed.length > 0 ? `Échec : ${failed.join(', ')}.` : '',
+            next ? `Suite : rappelle reindex_documents avec after = ${next}.` : 'Terminé : plus aucun document à réindexer.',
+          ]
+            .filter(Boolean)
+            .join(' ')
+        );
       }
     );
   }

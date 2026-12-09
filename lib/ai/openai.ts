@@ -4,6 +4,7 @@ import { logWarn } from '@/lib/logger';
 import { recordAudioSeconds, recordTokenUsage } from '@/lib/ai/usageMeter';
 import type { DocumentFormat } from '@/types/database';
 import { normalizeTaskInputs, TASK_TEXT_MAX, type TaskInput } from '@/lib/tasks/taskInput';
+import { hasCriteria, parseCriteria, type QueryCriteria } from '@/lib/rag/facets';
 
 let client: OpenAI | null = null;
 
@@ -298,6 +299,8 @@ export interface RewrittenQuery {
    * ses outils. Absent = « aucun ».
    */
   agentIntent?: AgentIntent;
+  /** Critères filtrables de la demande (roadmap V2 P3.1) ; absent quand elle n'en exprime aucun. */
+  criteria?: QueryCriteria;
 }
 
 export type AgentIntent = 'aucun' | 'serie' | 'comparaison' | 'calcul';
@@ -316,7 +319,34 @@ Si la conversation récente est fournie, le dernier message peut y faire référ
   - "serie" : une information à relever dans toute une série de documents (un total, un décompte, une évolution, « depuis », « chaque mois », « tous les », « combien de fois »), ou la liste des documents où elle manque.
   - "comparaison" : comparer deux documents précis entre eux (deux versions, deux mois, deux devis).
   - "calcul" : un calcul ou un regroupement sur des chiffres déjà donnés dans la conversation (« et par année ? », « fais le total », « la moyenne ? »), ou un calcul de dates ou de durée (ancienneté, jours ouvrés, échéance).
-  - "aucun" : tout le reste, y compris une question sur un seul document, une rédaction, un tableau des chiffres déjà donnés.`;
+  - "aucun" : tout le reste, y compris une question sur un seul document, une rédaction, un tableau des chiffres déjà donnés.
+
+- criteria : les critères de sélection que l'utilisateur exprime, pour filtrer un catalogue (offres, produits, fiches). Ne remplis un champ que si la demande l'exprime clairement, dans le dernier message ou plus tôt dans la conversation quand le dernier message la prolonge (« et au départ de Paris ? » garde la destination et le type déjà demandés). Sinon : liste vide, null, ou "pertinence". Une question qui ne cherche pas dans un catalogue (procédure, contrat, explication) n'a aucun critère.
+  - places : lieux de destination demandés, tels que dits (pays, région, ville, île, continent, zone : « Asie », « Bretagne », « Méditerranée »). Pas la ville de départ.
+  - departures : villes ou aéroports de départ demandés (« au départ de Nantes »).
+  - types : type de produit demandé explicitement (circuit, croisière, location, camping, week-end, séjour, parc d'attractions, ou un type de produit d'un autre catalogue). Vide pour un mot générique comme « voyage », « offre », « produit ».
+  - board : formule de repas demandée (« tout compris », « demi-pension », « pension complète », « petit déjeuner », « logement seul »), sinon null.
+  - minPrice / maxPrice : bornes de prix en euros, par personne ou par unité (un budget total pour N personnes est divisé par N). « moins de 800 € » donne maxPrice 800.
+  - minDays / maxDays : durée en jours. « une semaine » : minDays 7, maxDays 9 ; « un week-end » : minDays 2, maxDays 3 ; « 10 jours » : 9 à 11.
+  - sort : "prix_croissant" pour « le moins cher », « petit budget », « les moins chers » ; "prix_decroissant" pour « le plus cher », « haut de gamme » ; "duree_croissante" ou "duree_decroissante" pour « le plus court » ou « le plus long » ; sinon "pertinence".`;
+
+const nullableNumber = { type: ['number', 'null'] };
+const CRITERIA_SCHEMA = {
+  type: 'object',
+  properties: {
+    places: { type: 'array', items: { type: 'string' } },
+    departures: { type: 'array', items: { type: 'string' } },
+    types: { type: 'array', items: { type: 'string' } },
+    board: { type: ['string', 'null'] },
+    minPrice: nullableNumber,
+    maxPrice: nullableNumber,
+    minDays: nullableNumber,
+    maxDays: nullableNumber,
+    sort: { type: 'string', enum: ['pertinence', 'prix_croissant', 'prix_decroissant', 'duree_croissante', 'duree_decroissante'] },
+  },
+  required: ['places', 'departures', 'types', 'board', 'minPrice', 'maxPrice', 'minDays', 'maxDays', 'sort'],
+  additionalProperties: false,
+};
 
 /** Derniers échanges passés à la reformulation, tronqués : assez pour résoudre « fais-le ». */
 const REWRITE_HISTORY_TURNS = 4;
@@ -342,7 +372,7 @@ export async function rewriteQuery(question: string, history: ChatTurn[] = []): 
   try {
     const raw = await structuredOutput({
       name: 'query_rewrite',
-      maxOutputTokens: 300,
+      maxOutputTokens: 500,
       schema: {
         type: 'object',
         properties: {
@@ -350,8 +380,9 @@ export async function rewriteQuery(question: string, history: ChatTurn[] = []): 
           keywordQuery: { type: 'string' },
           isSmallTalk: { type: 'boolean' },
           agentIntent: { type: 'string', enum: ['aucun', 'serie', 'comparaison', 'calcul'] },
+          criteria: CRITERIA_SCHEMA,
         },
-        required: ['semanticQuery', 'keywordQuery', 'isSmallTalk', 'agentIntent'],
+        required: ['semanticQuery', 'keywordQuery', 'isSmallTalk', 'agentIntent', 'criteria'],
         additionalProperties: false,
       },
       system: QUERY_REWRITE_SYSTEM_PROMPT,
@@ -362,6 +393,7 @@ export async function rewriteQuery(question: string, history: ChatTurn[] = []): 
     if (!parsed.semanticQuery || !parsed.keywordQuery) {
       throw new Error('Champs manquants dans la sortie structurée');
     }
+    const criteria = parseCriteria(parsed.criteria);
 
     return {
       semanticQuery: parsed.semanticQuery,
@@ -370,6 +402,7 @@ export async function rewriteQuery(question: string, history: ChatTurn[] = []): 
       // the message counted as a real question.
       isSmallTalk: parsed.isSmallTalk === true,
       agentIntent: ['serie', 'comparaison', 'calcul'].includes(parsed.agentIntent) ? parsed.agentIntent : 'aucun',
+      criteria: hasCriteria(criteria) ? criteria : undefined,
     };
   } catch (err) {
     logWarn('query_rewrite.failed', {

@@ -1,12 +1,13 @@
 import { getAdminClient } from '@/lib/supabase/admin';
-import { embedText, streamAnswer, rewriteQuery, rerankChunks } from '@/lib/ai/openai';
+import { streamAnswer } from '@/lib/ai/openai';
+import { catalogNote, retrieveForQuestion } from '@/lib/rag/retrieve';
 import {
   createNotifyOwnerOfLeadTool,
   NOTIFY_OWNER_PROMPT_NOTE,
   createLeadQualificationTool,
   buildLeadQualificationPromptNote,
 } from '@/lib/agent/agenticTools';
-import { hybridSearch } from '@/lib/rag/elasticsearch';
+import type { RetrievedChunk } from '@/lib/rag/elasticsearch';
 import { buildSystemPrompt, buildUserMessage } from '@/lib/ai/prompts';
 import { logInfo, logWarn } from '@/lib/logger';
 import { reportDbError, reportError } from '@/lib/reportError';
@@ -281,24 +282,23 @@ export async function POST(request: Request) {
 
           // Prompt-only chatbots (docs/roadmap.md item 23) skip retrieval
           // entirely — see the matching comment in app/api/chat/route.ts.
-          let chunks: Awaited<ReturnType<typeof hybridSearch>> = [];
+          let chunks: RetrievedChunk[] = [];
           let isSmallTalk = false;
+          let note: string | null = null;
           if (chatbot.use_documents) {
-            const rewritten = await rewriteQuery(question, history);
-            const { semanticQuery, keywordQuery } = rewritten;
-            isSmallTalk = rewritten.isSmallTalk;
-            // Real progress for widgets that show steps instead of rotating
-            // messages (docs/roadmap.md item 51).
-            controller.enqueue(encoder.encode(sseEvent('status', { step: 'searching', topic: keywordQuery })));
-            const queryEmbedding = await embedText(semanticQuery);
-
-            chunks = await hybridSearch({
+            const retrieval = await retrieveForQuestion({
               organizationId: chatbot.organization_id,
               chatbotId: chatbot.id,
-              queryText: keywordQuery,
-              queryEmbedding,
+              question,
+              history,
+              // Real progress for widgets that show steps instead of rotating
+              // messages (docs/roadmap.md item 51).
+              onSearching: (topic) =>
+                controller.enqueue(encoder.encode(sseEvent('status', { step: 'searching', topic }))),
             });
-            chunks = await rerankChunks(question, chunks);
+            chunks = retrieval.chunks;
+            isSmallTalk = retrieval.rewritten.isSmallTalk;
+            note = retrieval.catalog ? catalogNote(retrieval.catalog) : null;
           }
 
           const sources = Array.from(
@@ -396,6 +396,7 @@ export async function POST(request: Request) {
             contextChunks: chunks,
             useDocuments: chatbot.use_documents,
             filesBlock: readsFiles ? fileContextBlock : undefined,
+            catalogNote: note,
           });
 
           controller.enqueue(encoder.encode(sseEvent('status', { step: 'writing' })));

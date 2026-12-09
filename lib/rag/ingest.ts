@@ -4,6 +4,7 @@ import { extractText, extractPageFromUrl, UnsupportedDocumentError, type Support
 import { pageSnapshotName, storeOriginal } from '@/lib/rag/originals';
 import { chunkText } from '@/lib/rag/chunking';
 import { contextHeader, withContext } from '@/lib/rag/chunkContext';
+import { extractFacets } from '@/lib/rag/facets';
 import { embedTexts, structureChunksWithAI, extractDocumentFields, extractTasksFromText } from '@/lib/ai/openai';
 import {
   ensureChunksIndex,
@@ -108,6 +109,7 @@ async function runIngestionUnmetered(
     let indexedCount = 0;
     const header = contextHeader(filename, chunks[0]);
     const contents = chunks.map((chunk) => withContext(header, chunk));
+    const facets = extractFacets(filename, chunks[0]);
 
     for (let i = 0; i < contents.length; i += EMBEDDING_BATCH_SIZE) {
       const batch = contents.slice(i, i + EMBEDDING_BATCH_SIZE);
@@ -122,6 +124,7 @@ async function runIngestionUnmetered(
           document_id: documentId,
           document_filename: filename,
           chunk_index: i + j,
+          ...facets,
         };
         return [{ index: { _index: CHUNKS_INDEX } }, doc];
       });
@@ -142,7 +145,7 @@ async function runIngestionUnmetered(
       })
       .eq('id', documentId);
 
-    logInfo('ingest.success', { ...logCtx, chunkCount: indexedCount });
+    logInfo('ingest.success', { ...logCtx, chunkCount: indexedCount, facetFields: Object.keys(facets).length });
     return { status: 'indexed', chunkCount: indexedCount };
   } catch (err) {
     // This text is stored and shown in the documents list: only our own
