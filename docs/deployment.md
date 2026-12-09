@@ -110,8 +110,21 @@ tail -n 20 logs/$(date +%F).log   # doit contenir import_worker.started
 ```
 
 Après chaque mise à jour du code qui touche `lib/` (ingestion, découpage,
-catalogue), reconstruire le service : `git pull` puis la même commande
-`up -d --build worker`.
+catalogue), reconstruire le service : `git pull` puis la même commande, **avec
+`--env-file .env.prod`** :
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker
+```
+
+**Ne jamais omettre `--env-file .env.prod`** (incident du 2026-12-09) : sans
+lui, Docker Compose recrée le conteneur Elasticsearch avec un
+`ELASTIC_PASSWORD` vide. Les données et le mot de passe enregistré ne
+changent pas (Vercel continue de passer par Caddy), mais le contrôle de santé
+échoue (« failed to authenticate user [elastic] » dans `docker logs
+rag-saas-es-prod`), Elasticsearch reste « unhealthy » et le travailleur, qui
+l'attend, ne démarre pas (« Created »). Correction : relancer la commande
+avec `--env-file .env.prod`.
 
 ---
 
