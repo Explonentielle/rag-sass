@@ -139,7 +139,7 @@ d'eux-mêmes.
 
 | # | Item | Statut |
 |---|---|---|
-| P3.1 | Critères structurés et filtres (item 108) : version voyage 🚀, version générique 🚀 (migration 0052 à appliquer avant) |
+| P3.1 | Critères structurés et filtres (item 108) : version générique 🚀, migration 0052 appliquée, import JSON avec confirmation des champs validé le 2026-12-09 |
 | P3.2 | Variété des résultats : plusieurs fiches par réponse | 🚀 |
 | P3.3 | Réimport : retirer les produits absents du fichier | 📝 |
 | P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | 📝 |
@@ -407,7 +407,7 @@ l'instant, noté pour mémoire.
 | G11 | **Espaces et droits par service**, **SSO**, **journal d'activité** (offre Entreprise) | Rôles propriétaire, administrateur, membre par organisation ; ni SSO ni journal d'activité consultable | B pour le journal (rejoint la dette MCP : journal des écritures) ; C pour SSO et espaces |
 | G12 | **API publique documentée** (référence en ligne) | Serveur MCP documenté (`docs/mcp.md`) ; aucune API REST publique | B (utile aux agences web revendeuses, P5.4) |
 | G13 | **Formation et bibliothèque de prompts** (espace « Academy ») | Aucun contenu de formation | C côté produit ; une page d'aide et 3 tutoriels vidéo suffisent au départ |
-| G14 | **Hébergement européen affiché** | VPS et Supabase : région à vérifier et à afficher (`docs/rgpd-conformite.md` recommande l'UE) | A (vérifier, puis l'écrire sur la landing et dans la confidentialité) |
+| G14 | **Hébergement européen affiché** | Supabase vérifié le 2026-12-09 : région `eu-west-3` (Paris). VPS : région à confirmer (hébergeur et datacenter). `docs/rgpd-conformite.md` recommande l'UE | A (vérifier, puis l'écrire sur la landing et dans la confidentialité) |
 | G15 | **Page d'état du service** publique | Aucune | C |
 
 **Déjà chez nous, inutile de développer** : réponses sourcées, dictée
