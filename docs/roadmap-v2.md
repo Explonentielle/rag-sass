@@ -338,8 +338,8 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 
 | # | Item | Statut |
 |---|---|---|
-| P6.1 | Types de corpus et affichage par type | 🛠️ codé le 2026-12-09, migration 0053 à appliquer |
-| P6.2 | Section Catalogue à part (import, champs, produits) | 🛠️ codé le 2026-12-09 |
+| P6.1 | Types de corpus et affichage par type | 🚀 poussé le 2026-12-09, migration 0053 appliquée |
+| P6.2 | Section Catalogue à part (import, champs, produits) | 🚀 poussé le 2026-12-09 |
 | P6.3 | Création assistée par l'IA (« Décrivez votre besoin ») | 📝 |
 
 **Les 4 types** :
