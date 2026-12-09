@@ -69,6 +69,7 @@ export async function answerTestQuestion(
     let note: string | null = null;
     if (useDocuments) {
       const retrieval = await retrieveForQuestion({
+        client: admin,
         organizationId: corpus.organizationId,
         chatbotId: corpus.id,
         question,
@@ -82,8 +83,8 @@ export async function answerTestQuestion(
       trace.isSmallTalk = rewritten.isSmallTalk;
       trace.agentIntent = rewritten.agentIntent ?? 'aucun';
       trace.catalog = catalog && {
-        requested: describeCriteria(catalog.requested),
-        applied: describeCriteria(catalog.applied),
+        requested: describeCriteria(catalog.requested, catalog.fields),
+        applied: describeCriteria(catalog.applied, catalog.fields),
         relaxed: catalog.relaxed,
         total: catalog.total,
         cards: catalog.cards.map((c) => c.document_filename),

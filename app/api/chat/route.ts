@@ -275,6 +275,7 @@ export async function POST(request: Request) {
           let note: string | null = null;
           if (useDocuments) {
             const retrieval = await retrieveForQuestion({
+              client: supabase,
               organizationId: chatbot.organization_id,
               chatbotId: chatbot.id,
               question,

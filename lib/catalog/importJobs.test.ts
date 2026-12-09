@@ -32,6 +32,8 @@ const baseJob = {
   started_at: null,
   finished_at: null,
   heartbeat_at: null,
+  detected_fields: null,
+  confirm_fields: false,
 };
 
 function fakeClient() {

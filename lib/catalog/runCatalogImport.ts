@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, ImportJobRow } from '@/types/database';
-import { CATALOG_MAX_BYTES, catalogProducts, parseCatalog, type CatalogProduct } from '@/lib/catalog/parseCatalog';
+import { CATALOG_MAX_BYTES, catalogProducts, detectColumns, parseCatalog, type CatalogProduct } from '@/lib/catalog/parseCatalog';
+import { loadCatalogFields, saveCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
+import { detectCatalogFields } from '@/lib/catalog/detectFields';
 import { hashText } from '@/lib/connectors/sourceRefreshRules';
 import { markdownToPlainText } from '@/lib/documents/markdownBlocks';
 import { checkDocumentCap } from '@/lib/rag/documentCaps';
@@ -46,7 +48,8 @@ async function syncProduct(
   admin: Admin,
   job: ImportJobRow,
   product: CatalogProduct,
-  existing: { id: string; hash: string | null } | undefined
+  existing: { id: string; hash: string | null } | undefined,
+  catalogFields: CatalogField[] | null
 ): Promise<'created' | 'updated' | 'unchanged' | 'failed'> {
   const hash = hashText(product.markdown);
   if (existing && existing.hash === hash) return 'unchanged';
@@ -84,6 +87,7 @@ async function syncProduct(
     filename: product.filename,
     text: markdownToPlainText(product.markdown, { keepHeadings: true }),
     useAiIndexing: false,
+    catalogFields,
   });
   if (result.status !== 'indexed') return 'failed';
   return existing ? 'updated' : 'created';
@@ -102,10 +106,29 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
       return;
     }
 
-    const { products, skipped } = catalogProducts(parseCatalog(Buffer.from(await file.arrayBuffer()), job.file_format));
+    const rows = parseCatalog(Buffer.from(await file.arrayBuffer()), job.file_format);
+    const { products, skipped } = catalogProducts(rows);
     if (products.length === 0) {
       await finish({ status: 'error', error_message: 'Aucun produit trouvé : il faut une colonne de titre (nom, titre, name, désignation…).' });
       return;
+    }
+
+    // Champs du catalogue (roadmap V2 P3.1 bis) : jamais réglés sur ce corpus,
+    // ils sont proposés d'après le fichier ; depuis l'application, l'import
+    // attend leur confirmation, par MCP ils s'appliquent directement.
+    let catalogFields = await loadCatalogFields(admin, job.chatbot_id);
+    if (catalogFields === null) {
+      const detected = detectCatalogFields(rows, detectColumns(rows));
+      if (job.confirm_fields) {
+        await admin
+          .from('import_jobs')
+          .update({ status: 'awaiting_confirmation', detected_fields: detected, total: products.length, heartbeat_at: new Date().toISOString() })
+          .eq('id', job.id);
+        logInfo('catalog_import.awaiting_confirmation', { ...logCtx, fields: detected.length });
+        return;
+      }
+      if (await saveCatalogFields(admin, job.chatbot_id, detected)) catalogFields = detected;
+      logInfo('catalog_import.fields_detected', { ...logCtx, fields: detected.length });
     }
 
     const existing = await existingProducts(admin, job.chatbot_id);
@@ -129,7 +152,7 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
       const batch = products.slice(i, i + BATCH_SIZE);
       for (let j = 0; j < batch.length; j += INDEX_CONCURRENCY) {
         const results = await Promise.all(
-          batch.slice(j, j + INDEX_CONCURRENCY).map((p) => syncProduct(admin, job, p, existing.get(p.key)))
+          batch.slice(j, j + INDEX_CONCURRENCY).map((p) => syncProduct(admin, job, p, existing.get(p.key), catalogFields))
         );
         for (const r of results) {
           if (r === 'created') counters.created_count++;

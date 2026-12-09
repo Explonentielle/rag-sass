@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
-import type { ImportJobStatus } from '@/types/database';
+import CatalogFieldsEditor from '@/components/CatalogFieldsEditor';
+import type { CatalogField, ImportJobStatus } from '@/types/database';
 
 // Import d'un catalogue (docs/roadmap.md item 105) : le fichier part directement
 // dans Storage (adresse signée), puis le travailleur du VPS crée une fiche par
-// produit, en indexation standard. Ce composant n'affiche que l'avancement.
+// produit, en indexation standard. Ce composant affiche l'avancement, et les
+// champs proposés à confirmer pour un corpus sans champs (roadmap V2 P3.1 bis).
 
 const POLL_MS = 3000;
 const ACTIVE: ImportJobStatus[] = ['awaiting_upload', 'queued', 'running'];
@@ -17,6 +19,7 @@ interface JobView {
   id: string;
   status: ImportJobStatus;
   summary: string;
+  detectedFields?: CatalogField[] | null;
 }
 
 export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: string; initialJobs: JobView[] }) {
@@ -43,7 +46,9 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
       setJobs((prev) =>
         prev.map((job) => {
           const next = updates.find((u) => u?.job?.id === job.id);
-          return next ? { id: job.id, status: next.job.status, summary: next.summary } : job;
+          return next
+            ? { id: job.id, status: next.job.status, summary: next.summary, detectedFields: next.job.detected_fields ?? null }
+            : job;
         })
       );
       if (finished) router.refresh();
@@ -84,6 +89,21 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
     }
   }
 
+  async function handleConfirm(id: string, fields: CatalogField[]): Promise<string | null> {
+    const res = await fetch(`/api/imports/${id}/confirm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields }),
+    }).catch(() => null);
+    const body = await res?.json().catch(() => ({}));
+    if (!res?.ok) return body?.error || 'Les champs n’ont pas pu être confirmés.';
+    setJobs((prev) =>
+      prev.map((j) => (j.id === id ? { ...j, status: 'queued', summary: 'Champs confirmés : l’import est en file d’attente.' } : j))
+    );
+    router.refresh();
+    return null;
+  }
+
   async function handleCancel(id: string) {
     const res = await fetch(`/api/imports/${id}`, { method: 'DELETE' }).catch(() => null);
     if (res?.ok) setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, status: 'cancelled', summary: `${j.summary} Annulation demandée.` } : j)));
@@ -118,6 +138,24 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
                 <button type="button" onClick={() => handleCancel(job.id)} className="font-medium text-slate-500 hover:text-slate-700">
                   Annuler
                 </button>
+              )}
+              {job.status === 'awaiting_confirmation' && (
+                <div className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3">
+                  <p className="mb-2 text-sm text-slate-700">
+                    Champs proposés d’après les colonnes du fichier : ce sont les caractéristiques sur lesquelles le corpus pourra
+                    filtrer et trier. Corrigez-les si besoin, puis lancez l’import.
+                  </p>
+                  <CatalogFieldsEditor
+                    initialFields={job.detectedFields ?? []}
+                    submitLabel="Confirmer et importer"
+                    onSubmit={(fields) => handleConfirm(job.id, fields)}
+                    extraAction={
+                      <Button type="button" variant="ghost" size="sm" onClick={() => handleCancel(job.id)}>
+                        Annuler l’import
+                      </Button>
+                    }
+                  />
+                </div>
               )}
             </li>
           ))}

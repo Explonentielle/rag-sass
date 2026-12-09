@@ -30,6 +30,7 @@ export async function POST(request: Request) {
     chatbotId: chatbot.id,
     filename,
     createdBy: user.id,
+    confirmFields: true,
   });
   if (!prepared.ok) return NextResponse.json({ error: prepared.error }, { status: 400 });
 

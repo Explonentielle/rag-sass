@@ -20,6 +20,8 @@ import { markdownToPlainText } from '@/lib/documents/markdownBlocks';
 import { deleteDocument } from '@/lib/documents/deleteDocument';
 import { BULK_DELETE_MAX, deleteDocuments } from '@/lib/documents/deleteDocuments';
 import { stripContextHeader } from '@/lib/rag/chunkContext';
+import { CATALOG_FIELDS_MAX, CATALOG_PRESETS, loadCatalogFields, parseCatalogFields, saveCatalogFields } from '@/lib/catalog/catalogFields';
+import { refreshCorpusFacets } from '@/lib/rag/refreshFacets';
 import { describeImportJob, prepareCatalogImport, startCatalogImport } from '@/lib/catalog/importJobs';
 import { answerTestQuestion, formatTrace } from '@/lib/chat/testAnswer';
 import { hashText } from '@/lib/connectors/sourceRefreshRules';
@@ -376,6 +378,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
 
       return withUsageMeter(async () => {
         const { chunks, catalog } = await retrieveForQuestion({
+          client: admin,
           organizationId: key.organizationId,
           chatbotId: picked.corpus.id,
           question: query,
@@ -606,6 +609,72 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         }
         logInfo('mcp.set_behavior', { ...logCtx, chatbotId: corpus.id, length: system_prompt.length, previousLength: corpus.systemPromptTemplate.length });
         return text(`Comportement du corpus « ${corpus.name} » remplacé. Ancien texte, pour revenir en arrière :\n\n${corpus.systemPromptTemplate}`);
+      }
+    );
+
+    // Champs du catalogue (roadmap V2 P3.1 bis) : ce sur quoi le corpus filtre et trie.
+    server.registerTool(
+      'get_catalog_fields',
+      {
+        title: 'Lire les champs du catalogue',
+        description:
+          'Renvoie les champs du catalogue d’un corpus (ce sur quoi il peut filtrer et trier : nom, type, unité, colonnes reconnues, valeurs connues), dans l’ordre d’importance, et les modèles disponibles.',
+        inputSchema: z.object({
+          corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus est ouvert.'),
+        }),
+        annotations: READ_ONLY,
+      },
+      async ({ corpus_id }) => {
+        const picked = pickCorpus(await loadCorpora(), corpus_id);
+        if ('error' in picked) return failure(picked.error);
+        const fields = await loadCatalogFields(admin, picked.corpus.id);
+        const presets = CATALOG_PRESETS.map((p) => `${p.id} (${p.label} : ${p.description})`).join(' ; ');
+        return text(
+          `Corpus « ${picked.corpus.name} » : ${
+            fields === null ? 'champs jamais réglés (proposés au premier import de catalogue).' : `${fields.length} champ(s).`
+          }\n${JSON.stringify(fields ?? [], null, 2)}\nModèles pour set_catalog_fields : ${presets}.`
+        );
+      }
+    );
+
+    server.registerTool(
+      'set_catalog_fields',
+      {
+        title: 'Régler les champs du catalogue',
+        description: `Remplace les champs du catalogue d’un corpus, soit par un modèle (preset), soit par une liste (${CATALOG_FIELDS_MAX} au plus, la plus importante en premier : quand rien ne correspond, le critère du dernier champ est retiré en premier). Les critères de tous les documents du corpus sont ensuite recalculés, sans crédits. Lis d’abord get_catalog_fields ; teste ensuite avec ask_corpus.`,
+        inputSchema: z.object({
+          corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus est ouvert.'),
+          preset: z.enum(['catalogue', 'voyage', 'materiaux']).optional().describe('Modèle de champs, à la place de « fields ».'),
+          fields: z
+            .array(
+              z.object({
+                label: z.string().min(1).max(60).describe('Nom du champ, tel qu’en tête des fiches (« Prix », « Épaisseur »).'),
+                type: z.enum(['liste', 'texte', 'lieu', 'prix', 'nombre', 'duree']),
+                unit: z.string().max(20).nullable().optional().describe('Unité d’un champ nombre (mm, kg…).'),
+                columns: z.array(z.string().max(60)).max(10).optional().describe('Autres noms de colonne reconnus pour ce champ.'),
+                examples: z.array(z.string().max(60)).max(12).optional().describe('Valeurs connues d’un champ liste.'),
+              })
+            )
+            .max(CATALOG_FIELDS_MAX)
+            .optional(),
+        }),
+        annotations: REPLACES_CONTENT,
+      },
+      async ({ corpus_id, preset, fields: input }) => {
+        const rateError = checkWriteRate();
+        if (rateError) return failure(rateError);
+        const picked = pickCorpus(await loadCorpora(), corpus_id);
+        if ('error' in picked) return failure(picked.error);
+        const source = preset ? CATALOG_PRESETS.find((p) => p.id === preset)?.fields : input;
+        const fields = source ? parseCatalogFields(source) : null;
+        if (!fields) return failure('Donne un modèle (preset) ou une liste de champs valide.');
+
+        if (!(await saveCatalogFields(admin, picked.corpus.id, fields))) return failure('Les champs n’ont pas pu être enregistrés.');
+        const refreshed = await refreshCorpusFacets({ organizationId: key.organizationId, chatbotId: picked.corpus.id }, fields);
+        logInfo('mcp.set_catalog_fields', { ...logCtx, chatbotId: picked.corpus.id, fields: fields.length, ...refreshed });
+        return text(
+          `Champs du corpus « ${picked.corpus.name} » enregistrés (${fields.map((f) => f.label).join(', ') || 'aucun'}). Critères recalculés sur ${refreshed.documents} document(s), dont ${refreshed.withCriteria} avec des critères.`
+        );
       }
     );
   }

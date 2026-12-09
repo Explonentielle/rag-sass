@@ -4,7 +4,8 @@ import { logWarn } from '@/lib/logger';
 import { recordAudioSeconds, recordTokenUsage } from '@/lib/ai/usageMeter';
 import type { DocumentFormat } from '@/types/database';
 import { normalizeTaskInputs, TASK_TEXT_MAX, type TaskInput } from '@/lib/tasks/taskInput';
-import { hasCriteria, parseCriteria, type QueryCriteria } from '@/lib/rag/facets';
+import { EMPTY_CRITERIA, hasCriteria, parseCriteria, type QueryCriteria } from '@/lib/rag/facets';
+import type { CatalogField } from '@/types/database';
 
 let client: OpenAI | null = null;
 
@@ -299,7 +300,7 @@ export interface RewrittenQuery {
    * ses outils. Absent = « aucun ».
    */
   agentIntent?: AgentIntent;
-  /** Critères filtrables de la demande (roadmap V2 P3.1) ; absent quand elle n'en exprime aucun. */
+  /** Critères de la demande sur les champs du catalogue (roadmap V2 P3.1 bis) ; absent sans champs ni critère. */
   criteria?: QueryCriteria;
 }
 
@@ -319,34 +320,74 @@ Si la conversation récente est fournie, le dernier message peut y faire référ
   - "serie" : une information à relever dans toute une série de documents (un total, un décompte, une évolution, « depuis », « chaque mois », « tous les », « combien de fois »), ou la liste des documents où elle manque.
   - "comparaison" : comparer deux documents précis entre eux (deux versions, deux mois, deux devis).
   - "calcul" : un calcul ou un regroupement sur des chiffres déjà donnés dans la conversation (« et par année ? », « fais le total », « la moyenne ? »), ou un calcul de dates ou de durée (ancienneté, jours ouvrés, échéance).
-  - "aucun" : tout le reste, y compris une question sur un seul document, une rédaction, un tableau des chiffres déjà donnés.
+  - "aucun" : tout le reste, y compris une question sur un seul document, une rédaction, un tableau des chiffres déjà donnés.`;
 
-- criteria : les critères de sélection que l'utilisateur exprime, pour filtrer un catalogue (offres, produits, fiches). Ne remplis un champ que si la demande l'exprime clairement, dans le dernier message ou plus tôt dans la conversation quand le dernier message la prolonge (« et au départ de Paris ? » garde la destination et le type déjà demandés). Sinon : liste vide, null, ou "pertinence". Une question qui ne cherche pas dans un catalogue (procédure, contrat, explication) n'a aucun critère.
-  - places : lieux de destination demandés, tels que dits (pays, région, ville, île, continent, zone : « Asie », « Bretagne », « Méditerranée »). Pas la ville de départ.
-  - departures : villes ou aéroports de départ demandés (« au départ de Nantes »).
-  - types : type de produit demandé explicitement (circuit, croisière, location, camping, week-end, séjour, parc d'attractions, ou un type de produit d'un autre catalogue). Vide pour un mot générique comme « voyage », « offre », « produit ».
-  - board : formule de repas demandée (« tout compris », « demi-pension », « pension complète », « petit déjeuner », « logement seul »), sinon null.
-  - minPrice / maxPrice : bornes de prix en euros, par personne ou par unité (un budget total pour N personnes est divisé par N). « moins de 800 € » donne maxPrice 800.
-  - minDays / maxDays : durée en jours. « une semaine » : minDays 7, maxDays 9 ; « un week-end » : minDays 2, maxDays 3 ; « 10 jours » : 9 à 11.
-  - sort : "prix_croissant" pour « le moins cher », « petit budget », « les moins chers » ; "prix_decroissant" pour « le plus cher », « haut de gamme » ; "duree_croissante" ou "duree_decroissante" pour « le plus court » ou « le plus long » ; sinon "pertinence".`;
+// Critères de sélection (roadmap V2 P3.1 bis), seulement pour un corpus dont
+// les champs du catalogue sont réglés : instructions et format de sortie sont
+// construits sur ses champs. Un corpus sans champs garde la reformulation
+// d'origine, sans surcoût.
+function fieldLine(field: CatalogField): string {
+  const kind =
+    field.type === 'prix'
+      ? 'prix en euros, min / max'
+      : field.type === 'duree'
+        ? 'durée en jours, min / max'
+        : field.type === 'nombre'
+          ? `nombre${field.unit ? ` en ${field.unit}` : ''}, min / max`
+          : field.type === 'lieu'
+            ? 'lieu (pays, région, ville, île, continent ou zone, tel que dit), values'
+            : 'texte, values';
+  const examples = field.examples.length ? ` ; valeurs du catalogue : ${field.examples.join(' | ')}` : '';
+  return `  - ${field.key} « ${field.label} » (${kind}${examples})`;
+}
 
-const nullableNumber = { type: ['number', 'null'] };
-const CRITERIA_SCHEMA = {
-  type: 'object',
-  properties: {
-    places: { type: 'array', items: { type: 'string' } },
-    departures: { type: 'array', items: { type: 'string' } },
-    types: { type: 'array', items: { type: 'string' } },
-    board: { type: ['string', 'null'] },
-    minPrice: nullableNumber,
-    maxPrice: nullableNumber,
-    minDays: nullableNumber,
-    maxDays: nullableNumber,
-    sort: { type: 'string', enum: ['pertinence', 'prix_croissant', 'prix_decroissant', 'duree_croissante', 'duree_decroissante'] },
-  },
-  required: ['places', 'departures', 'types', 'board', 'minPrice', 'maxPrice', 'minDays', 'maxDays', 'sort'],
-  additionalProperties: false,
-};
+function criteriaInstructions(fields: CatalogField[]): string {
+  return `
+
+- criteria : les critères de sélection exprimés dans la demande, pour filtrer le catalogue de ce corpus. Champs disponibles :
+${fields.map(fieldLine).join('\n')}
+  Règles :
+  - filters : un élément par champ que la demande exprime clairement, dans le dernier message ou plus tôt dans la conversation quand le dernier message la prolonge (« et au départ de Paris ? » garde les critères déjà demandés). values pour un champ texte, liste ou lieu (les valeurs demandées, au plus près des valeurs du catalogue) ; min et max pour un champ numérique, dans l'unité du champ (convertis si besoin : 10 cm = 100 mm). Champs non exprimés : absents. Une question qui ne cherche pas dans le catalogue (procédure, conditions, explication) n'a aucun filtre.
+  - Prix : par personne ou par unité, comme dans le catalogue (un budget total pour N personnes est divisé par N). « moins de 800 € » : max 800.
+  - Durée en jours : « une semaine » 7 à 9 ; « un week-end » 2 à 3 ; « 10 jours » 9 à 11.
+  - Un mot générique (« voyage », « produit », « offre ») n'est pas une valeur à filtrer.
+  - sort : le champ numérique et le sens pour « le moins cher » (prix, asc), « le plus cher » (prix, desc), « le plus épais », « le plus court »… ; sinon field "aucun".`;
+}
+
+function criteriaSchema(fields: CatalogField[]) {
+  const nullableNumber = { type: ['number', 'null'] };
+  const numericKeys = fields.filter((f) => f.type === 'prix' || f.type === 'nombre' || f.type === 'duree').map((f) => f.key);
+  return {
+    type: 'object',
+    properties: {
+      filters: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            field: { type: 'string', enum: fields.map((f) => f.key) },
+            values: { type: 'array', items: { type: 'string' } },
+            min: nullableNumber,
+            max: nullableNumber,
+          },
+          required: ['field', 'values', 'min', 'max'],
+          additionalProperties: false,
+        },
+      },
+      sort: {
+        type: 'object',
+        properties: {
+          field: { type: 'string', enum: ['aucun', ...numericKeys] },
+          order: { type: 'string', enum: ['asc', 'desc'] },
+        },
+        required: ['field', 'order'],
+        additionalProperties: false,
+      },
+    },
+    required: ['filters', 'sort'],
+    additionalProperties: false,
+  };
+}
 
 /** Derniers échanges passés à la reformulation, tronqués : assez pour résoudre « fais-le ». */
 const REWRITE_HISTORY_TURNS = 4;
@@ -366,13 +407,18 @@ function rewriteInput(question: string, history: ChatTurn[]): string {
  * query. Falls back to returning the original question for both if the
  * rewrite call fails or returns something unusable.
  */
-export async function rewriteQuery(question: string, history: ChatTurn[] = []): Promise<RewrittenQuery> {
+export async function rewriteQuery(
+  question: string,
+  history: ChatTurn[] = [],
+  catalogFields: CatalogField[] | null = null
+): Promise<RewrittenQuery> {
   const fallback: RewrittenQuery = { semanticQuery: question, keywordQuery: question, isSmallTalk: false };
+  const fields = catalogFields && catalogFields.length > 0 ? catalogFields : null;
 
   try {
     const raw = await structuredOutput({
       name: 'query_rewrite',
-      maxOutputTokens: 500,
+      maxOutputTokens: fields ? 500 : 300,
       schema: {
         type: 'object',
         properties: {
@@ -380,12 +426,12 @@ export async function rewriteQuery(question: string, history: ChatTurn[] = []): 
           keywordQuery: { type: 'string' },
           isSmallTalk: { type: 'boolean' },
           agentIntent: { type: 'string', enum: ['aucun', 'serie', 'comparaison', 'calcul'] },
-          criteria: CRITERIA_SCHEMA,
+          ...(fields && { criteria: criteriaSchema(fields) }),
         },
-        required: ['semanticQuery', 'keywordQuery', 'isSmallTalk', 'agentIntent', 'criteria'],
+        required: ['semanticQuery', 'keywordQuery', 'isSmallTalk', 'agentIntent', ...(fields ? ['criteria'] : [])],
         additionalProperties: false,
       },
-      system: QUERY_REWRITE_SYSTEM_PROMPT,
+      system: fields ? QUERY_REWRITE_SYSTEM_PROMPT + criteriaInstructions(fields) : QUERY_REWRITE_SYSTEM_PROMPT,
       user: rewriteInput(question, history),
     });
 
@@ -393,7 +439,7 @@ export async function rewriteQuery(question: string, history: ChatTurn[] = []): 
     if (!parsed.semanticQuery || !parsed.keywordQuery) {
       throw new Error('Champs manquants dans la sortie structurée');
     }
-    const criteria = parseCriteria(parsed.criteria);
+    const criteria = fields ? parseCriteria(parsed.criteria, fields) : EMPTY_CRITERIA;
 
     return {
       semanticQuery: parsed.semanticQuery,

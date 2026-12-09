@@ -36,6 +36,8 @@ const job = {
   started_at: null,
   finished_at: null,
   heartbeat_at: null,
+  detected_fields: null,
+  confirm_fields: false,
 };
 
 function fakeAdmin(options: { existing?: { id: string; external_id: string; content_hash: string }[]; status?: string } = {}) {
@@ -45,6 +47,10 @@ function fakeAdmin(options: { existing?: { id: string; external_id: string; cont
   const admin = {
     storage: { from: () => ({ download: async () => ({ data: new Blob([CSV]), error: null }) }) },
     from(table: string) {
+      // Champs du catalogue déjà réglés sur le corpus : l'import n'en propose pas (cas couvert par runCatalogImport.fields.test.ts).
+      if (table === 'chatbots') {
+        return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { catalog_fields: [] }, error: null }) }) }) };
+      }
       if (table === 'import_jobs') {
         return {
           select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { status: options.status ?? 'running' } }) }) }),

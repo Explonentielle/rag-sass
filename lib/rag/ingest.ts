@@ -5,6 +5,7 @@ import { pageSnapshotName, storeOriginal } from '@/lib/rag/originals';
 import { chunkText } from '@/lib/rag/chunking';
 import { contextHeader, withContext } from '@/lib/rag/chunkContext';
 import { extractFacets } from '@/lib/rag/facets';
+import { loadCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
 import { embedTexts, structureChunksWithAI, extractDocumentFields, extractTasksFromText } from '@/lib/ai/openai';
 import {
   ensureChunksIndex,
@@ -28,6 +29,8 @@ interface IngestionContext {
   chatbotId: string;
   organizationId: string;
   filename: string;
+  /** Champs du catalogue déjà lus par l'appelant (import) ; sinon lus sur le corpus. */
+  catalogFields?: CatalogField[] | null;
 }
 
 interface ResolvedChunks {
@@ -109,7 +112,7 @@ async function runIngestionUnmetered(
     let indexedCount = 0;
     const header = contextHeader(filename, chunks[0]);
     const contents = chunks.map((chunk) => withContext(header, chunk));
-    const facets = extractFacets(filename, chunks[0]);
+    const facets = extractFacets(filename, chunks[0], ctx.catalogFields !== undefined ? ctx.catalogFields : await loadCatalogFields(supabase, chatbotId));
 
     for (let i = 0; i < contents.length; i += EMBEDDING_BATCH_SIZE) {
       const batch = contents.slice(i, i + EMBEDDING_BATCH_SIZE);
@@ -391,6 +394,7 @@ export interface ReindexFromTextParams {
   filename: string;
   text: string;
   useAiIndexing?: boolean;
+  catalogFields?: CatalogField[] | null;
 }
 
 /**
@@ -404,9 +408,9 @@ export async function reindexDocumentFromText(
   supabase: SupabaseClient<Database>,
   params: ReindexFromTextParams
 ): Promise<{ status: 'indexed' | 'error'; errorMessage?: string; chunkCount?: number }> {
-  const { documentId, chatbotId, organizationId, filename, text, useAiIndexing } = params;
+  const { documentId, chatbotId, organizationId, filename, text, useAiIndexing, catalogFields } = params;
   await deleteDocumentChunks(documentId);
-  return runIngestion(supabase, { documentId, chatbotId, organizationId, filename }, () =>
+  return runIngestion(supabase, { documentId, chatbotId, organizationId, filename, catalogFields }, () =>
     resolveChunks(text, useAiIndexing)
   );
 }

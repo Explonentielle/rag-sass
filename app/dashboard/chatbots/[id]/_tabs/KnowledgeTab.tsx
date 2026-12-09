@@ -9,6 +9,7 @@ import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import DeleteDocumentButton from '@/components/DeleteDocumentButton';
 import { DocumentCheckbox, DocumentSelectionProvider } from '@/components/DocumentSelection';
 import CatalogImport from '@/components/CatalogImport';
+import CatalogFieldsSection from '@/components/CatalogFieldsSection';
 import { acceptsCatalog, describeImportJob } from '@/lib/catalog/importJobs';
 import ViewChunksButton from '@/components/ViewChunksButton';
 import OpenOriginalButton from '@/components/OpenOriginalButton';
@@ -61,7 +62,7 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
   ]);
   const documents = logQueryError('corpus_knowledge.documents_failed', { chatbotId: chatbot.id }, data, error) ?? [];
   const recentImports = (logQueryError('corpus_knowledge.imports_failed', { chatbotId: chatbot.id }, importsResult.data, importsResult.error) ?? []).map(
-    (job) => ({ id: job.id, status: job.status, summary: describeImportJob(job) })
+    (job) => ({ id: job.id, status: job.status, summary: describeImportJob(job), detectedFields: job.detected_fields ?? null })
   );
   const connected = new Set(connections.map((c) => c.provider));
 
@@ -127,6 +128,17 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
           <SourceRefreshSelect chatbotId={chatbot.id} initialValue={chatbot.source_refresh} />
         </div>
       </TabSection>
+
+      {acceptsCatalog(chatbot.use_case) && (
+        <TabSection
+          title="Champs du catalogue"
+          description="Les caractéristiques de vos fiches produits sur lesquelles le corpus peut filtrer et trier (« moins de 800 € », « épaisseur 100 mm », « le moins cher »). Elles sont lues dans les lignes « Champ : valeur » en tête de chaque fiche. Le premier champ est le plus important : quand rien ne correspond, le critère du dernier champ est retiré en premier."
+        >
+          <Card className="p-5">
+            <CatalogFieldsSection chatbotId={chatbot.id} initialFields={chatbot.catalog_fields ?? null} />
+          </Card>
+        </TabSection>
+      )}
 
       <TabSection title={`Documents (${documents.length})`}>
         <DocumentSelectionProvider documentIds={documents.map((d) => d.id)}>

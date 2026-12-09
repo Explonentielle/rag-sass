@@ -22,7 +22,7 @@ export type TaskPriority = 'normal' | 'high';
 export type DocumentSourceProvider = 'google_drive' | 'onedrive' | 'dropbox' | 'notion' | 'generated' | 'mcp' | 'catalog';
 
 /** Import de catalogue en masse (migration 0050, docs/roadmap.md item 105). */
-export type ImportJobStatus = 'awaiting_upload' | 'queued' | 'running' | 'done' | 'error' | 'cancelled';
+export type ImportJobStatus = 'awaiting_upload' | 'awaiting_confirmation' | 'queued' | 'running' | 'done' | 'error' | 'cancelled';
 export type CatalogFileFormat = 'csv' | 'json' | 'xlsx';
 export interface ImportJobRow {
   id: string;
@@ -46,6 +46,10 @@ export interface ImportJobRow {
   started_at: string | null;
   finished_at: string | null;
   heartbeat_at: string | null;
+  /** Champs proposés par l'analyse du fichier (migration 0052). */
+  detected_fields: CatalogField[] | null;
+  /** Import lancé depuis l'application : les champs proposés attendent une confirmation. */
+  confirm_fields: boolean;
 }
 export type ConnectionProvider = 'google' | 'microsoft' | 'notion' | 'dropbox';
 export type CalendarProvider = 'google' | 'microsoft';
@@ -83,6 +87,19 @@ export type DocumentFormat =
 // un tableau plutôt qu'un objet pour autoriser des labels non uniques et
 // préserver l'ordre produit par le modèle.
 export type ExtractedFieldsJson = { label: string; value: string }[];
+
+/** Champ filtrable d'un catalogue, réglé par corpus (chatbots.catalog_fields, migration 0052, roadmap V2 P3.1 bis). */
+export type CatalogFieldType = 'texte' | 'liste' | 'nombre' | 'prix' | 'duree' | 'lieu';
+export interface CatalogField {
+  key: string;
+  label: string;
+  type: CatalogFieldType;
+  unit: string | null;
+  /** Noms de colonnes ou de clés d'en-tête reconnus pour ce champ. */
+  columns: string[];
+  /** Valeurs connues d'un champ liste, données au modèle pour lire la question. */
+  examples: string[];
+}
 
 export interface Database {
   public: {
@@ -173,6 +190,7 @@ export interface Database {
           allow_document_generation: boolean;
           /** Outils de l'agent désactivés (lib/agent/agentTools.ts, migration 0044). */
           agent_tools_disabled: string[];
+          catalog_fields: CatalogField[] | null;
           generated_auto_email: string | null;
           calendar_provider: CalendarProvider | null;
           calendar_suggest_slots: boolean;
@@ -212,6 +230,7 @@ export interface Database {
           generated_auto_memory?: boolean;
           allow_document_generation?: boolean;
           agent_tools_disabled?: string[];
+          catalog_fields?: CatalogField[] | null;
           generated_auto_email?: string | null;
           calendar_provider?: CalendarProvider | null;
           calendar_suggest_slots?: boolean;
@@ -251,6 +270,7 @@ export interface Database {
           generated_auto_memory?: boolean;
           allow_document_generation?: boolean;
           agent_tools_disabled?: string[];
+          catalog_fields?: CatalogField[] | null;
           generated_auto_email?: string | null;
           calendar_provider?: CalendarProvider | null;
           calendar_suggest_slots?: boolean;
@@ -762,6 +782,7 @@ export interface Database {
           storage_path: string;
           created_by?: string | null;
           api_key_id?: string | null;
+          confirm_fields?: boolean;
         };
         Update: Partial<Omit<ImportJobRow, 'id' | 'organization_id' | 'chatbot_id'>>;
       };

@@ -4,6 +4,8 @@ import type { ChatbotUseCase, Database, ImportJobRow } from '@/types/database';
 import { detectCatalogFormat } from '@/lib/catalog/parseCatalog';
 import { sanitizeFilenameForPath } from '@/lib/chat/visitorFileRules';
 import { checkStorageCap, getOriginalSizes } from '@/lib/billing/storage';
+import { saveCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
+import { refreshCorpusFacets } from '@/lib/rag/refreshFacets';
 
 // Préparation et lancement d'un import de catalogue, partagés par les routes
 // /api/imports (application, client sous RLS) et le serveur MCP (client admin
@@ -23,6 +25,8 @@ export function describeImportJob(job: Pick<ImportJobRow, 'status' | 'filename' 
   switch (job.status) {
     case 'awaiting_upload':
       return `« ${job.filename} » : en attente du fichier.`;
+    case 'awaiting_confirmation':
+      return `« ${job.filename} » : ${job.total} produits lus, champs du catalogue proposés à confirmer avant l'import.`;
     case 'queued':
       return `« ${job.filename} » : en file d'attente, le traitement va commencer.`;
     case 'running':
@@ -40,7 +44,15 @@ export function describeImportJob(job: Pick<ImportJobRow, 'status' | 'filename' 
 
 export async function prepareCatalogImport(
   client: Client,
-  params: { organizationId: string; chatbotId: string; filename: string; createdBy?: string | null; apiKeyId?: string | null }
+  params: {
+    organizationId: string;
+    chatbotId: string;
+    filename: string;
+    createdBy?: string | null;
+    apiKeyId?: string | null;
+    /** Depuis l'application : les champs proposés pour un corpus sans champs attendent une confirmation. */
+    confirmFields?: boolean;
+  }
 ): Promise<{ ok: true; job: ImportJobRow; upload: { path: string; token: string; signedUrl: string } } | { ok: false; error: string }> {
   const format = detectCatalogFormat(params.filename);
   if (!format) return { ok: false, error: 'Format non pris en charge : CSV, JSON (ou JSON Lines) ou Excel.' };
@@ -59,6 +71,7 @@ export async function prepareCatalogImport(
       storage_path: storagePath,
       created_by: params.createdBy ?? null,
       api_key_id: params.apiKeyId ?? null,
+      ...(params.confirmFields && { confirm_fields: true }),
     })
     .select('*')
     .single();
@@ -82,5 +95,25 @@ export async function startCatalogImport(client: Client, job: ImportJobRow): Pro
 
   const { error } = await client.from('import_jobs').update({ status: 'queued' }).eq('id', job.id);
   if (error) return { ok: false, error: 'L’import n’a pas pu être lancé.' };
+  return { ok: true };
+}
+
+/**
+ * Confirme les champs proposés pour un import (roadmap V2 P3.1 bis) : ils
+ * deviennent les champs du corpus, les critères des documents déjà présents
+ * sont recalculés, puis l'import reprend sa place dans la file.
+ */
+export async function confirmCatalogImport(
+  client: Client,
+  job: ImportJobRow,
+  fields: CatalogField[]
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (job.status !== 'awaiting_confirmation') return { ok: false, error: describeImportJob(job) };
+  if (!(await saveCatalogFields(client, job.chatbot_id, fields))) {
+    return { ok: false, error: 'Les champs du catalogue n’ont pas pu être enregistrés.' };
+  }
+  await refreshCorpusFacets({ organizationId: job.organization_id, chatbotId: job.chatbot_id }, fields);
+  const { error } = await client.from('import_jobs').update({ status: 'queued' }).eq('id', job.id);
+  if (error) return { ok: false, error: 'L’import n’a pas pu être relancé.' };
   return { ok: true };
 }

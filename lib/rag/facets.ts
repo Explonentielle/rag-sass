@@ -1,91 +1,53 @@
-import { documentTitle, leadingMetaLines } from '@/lib/rag/chunkContext';
+import { documentTitle, leadingMetaLines, MAX_CARD_LINES } from '@/lib/rag/chunkContext';
 import { normalizeTerm, placeTerms, resolvePlace } from '@/lib/rag/geo';
+import { fieldForColumn, isNumericField, type CatalogField } from '@/lib/catalog/catalogFields';
 
-// Critères structurés (roadmap V2 P3.1) : une recherche par
-// similarité ne sait ni filtrer (« moins de 800 € », « au départ de Nantes »)
-// ni trier (« le moins cher ») sur tout un catalogue. Les lignes « Clé :
-// valeur » qui ouvrent une fiche (en-tête d'un import de catalogue, d'un
-// Markdown) deviennent des champs Elasticsearch filtrables, recopiés sur
-// chaque segment du document. Aucun appel au modèle : lecture mécanique.
+// Critères structurés (roadmap V2 P3.1 bis) : une recherche par similarité ne
+// sait ni filtrer (« moins de 800 € », « épaisseur 100 mm ») ni trier (« le
+// moins cher ») sur tout un catalogue. Les lignes « Clé : valeur » qui ouvrent
+// une fiche sont lues selon les champs réglés sur son corpus
+// (lib/catalog/catalogFields.ts) et rangées dans deux emplacements génériques
+// de l'index commun : `facet_terms` (texte, listes, lieux) et `facet_numbers`
+// (prix, nombres, durées), en paires clé/valeur `nested`. Un index partagé par
+// tous les clients ne peut pas recevoir un champ par colonne de chaque client.
+// Aucun appel au modèle : lecture mécanique.
 
-/** Champs Elasticsearch des critères, absents d'un document sans en-tête. */
+export interface FacetTerm {
+  key: string;
+  value: string;
+  text?: string;
+}
+
+export interface FacetNumber {
+  key: string;
+  value: number;
+}
+
+/** Champs Elasticsearch des critères, absents d'un document sans en-tête ni champs réglés. */
 export interface ChunkFacets {
-  facet_indexed?: boolean;
-  facet_types?: string[];
-  facet_places?: string[];
-  facet_departures?: string[];
-  facet_board?: string;
-  facet_price?: number;
-  facet_days?: number;
+  facet_indexed?: boolean | null;
+  facet_terms?: FacetTerm[];
+  facet_numbers?: FacetNumber[];
 }
 
 export const FACET_MAPPING_PROPERTIES = {
   facet_indexed: { type: 'boolean' as const },
-  facet_types: { type: 'keyword' as const },
-  facet_places: { type: 'keyword' as const },
-  facet_departures: { type: 'keyword' as const },
-  facet_board: { type: 'keyword' as const },
-  facet_price: { type: 'float' as const },
-  facet_days: { type: 'integer' as const },
+  facet_terms: {
+    type: 'nested' as const,
+    properties: {
+      key: { type: 'keyword' as const },
+      value: { type: 'keyword' as const },
+      text: { type: 'text' as const, analyzer: 'french_content' },
+    },
+  },
+  facet_numbers: {
+    type: 'nested' as const,
+    properties: {
+      key: { type: 'keyword' as const },
+      value: { type: 'double' as const },
+    },
+  },
 };
-
-type FacetKind = 'type' | 'place' | 'departure' | 'board' | 'price' | 'days';
-
-const KEY_KINDS: Record<string, FacetKind> = {
-  type: 'type',
-  'type de produit': 'type',
-  'type de sejour': 'type',
-  categorie: 'type',
-  destination: 'place',
-  lieu: 'place',
-  pays: 'place',
-  region: 'place',
-  ville: 'place',
-  localisation: 'place',
-  depart: 'departure',
-  'ville de depart': 'departure',
-  'aeroport de depart': 'departure',
-  'depart de': 'departure',
-  formule: 'board',
-  pension: 'board',
-  'formule repas': 'board',
-  prix: 'price',
-  tarif: 'price',
-  'prix ttc': 'price',
-  'prix par personne': 'price',
-  duree: 'days',
-};
-
-/** Pluriel simple ramené au singulier, mot à mot : « circuits » et « circuit » se rejoignent. */
-function singular(term: string): string {
-  return term
-    .split(' ')
-    .map((w) => (w.length > 3 && /[sx]$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w))
-    .join(' ');
-}
-
-/** Type de produit : la valeur entière et son premier mot (« séjour à l'étranger » répond à « séjour »). */
-export function typeTerms(value: string): string[] {
-  const term = singular(normalizeTerm(value));
-  if (!term) return [];
-  const first = term.split(' ')[0];
-  return first !== term && first.length >= 4 ? [term, first] : [term];
-}
-
-const BOARD_FAMILIES: [RegExp, string][] = [
-  [/tout (?:compris|inclus)|all inclusive|ultra inclusive/, 'tout compris'],
-  [/pension complete/, 'pension complete'],
-  [/demi pension/, 'demi pension'],
-  [/petit dejeuner/, 'petit dejeuner'],
-  [/logement seul|sans repas|hebergement seul/, 'logement seul'],
-];
-
-/** Formule ramenée à sa famille (« Tout compris avec une offre culinaire » → « tout compris »). */
-export function normalizeBoard(value: string): string {
-  const term = normalizeTerm(value);
-  for (const [pattern, family] of BOARD_FAMILIES) if (pattern.test(term)) return family;
-  return term.slice(0, 60);
-}
 
 /** Premier montant d'un texte de prix : « à partir de 1 234,50 € par personne » → 1234.5. */
 export function parsePrice(value: string): number | undefined {
@@ -107,72 +69,67 @@ export function parseDays(value: string): number | undefined {
   return undefined;
 }
 
-function departureTerms(value: string): string[] {
-  return value
-    .split(/\s*(?:,|\/|;|\bou\b|\bet\b)\s*/)
-    .map((v) => normalizeTerm(v))
-    .filter(Boolean);
+/** Premier nombre d'une valeur technique : « 100 mm » → 100, « 0,032 W/m.K » → 0.032, « 1 200 kg » → 1200. */
+export function parseNumber(value: string): number | undefined {
+  const match = value.match(/-?\d{1,3}(?:[\s  ]\d{3})+(?:[.,]\d+)?|-?\d+(?:[.,]\d+)?/);
+  if (!match) return undefined;
+  const amount = Number(match[0].replace(/[\s  ]/g, '').replace(',', '.'));
+  return Number.isFinite(amount) ? amount : undefined;
 }
 
-/** Critères d'un document, lus dans les lignes « Clé : valeur » de son premier segment. */
-export function extractFacets(filename: string, firstChunk: string): ChunkFacets {
-  const facets: ChunkFacets = {};
-  const types = new Set<string>();
-  const places: string[] = [];
-  const departures = new Set<string>();
+function numericValue(field: CatalogField, value: string): number | undefined {
+  if (field.type === 'prix') return parsePrice(value);
+  if (field.type === 'duree') return parseDays(value) ?? parseNumber(value);
+  return parseNumber(value);
+}
 
-  for (const line of leadingMetaLines(firstChunk, documentTitle(filename))) {
+/** Critères d'un document, lus dans les lignes « Clé : valeur » de son premier segment selon les champs du corpus. */
+export function extractFacets(filename: string, firstChunk: string, fields: CatalogField[] | null): ChunkFacets {
+  if (!fields || fields.length === 0) return {};
+  const terms: FacetTerm[] = [];
+  const numbers: FacetNumber[] = [];
+  const seen = new Set<string>();
+
+  for (const line of leadingMetaLines(firstChunk, documentTitle(filename), MAX_CARD_LINES)) {
     const separator = line.indexOf(':');
-    const kind = KEY_KINDS[normalizeTerm(line.slice(0, separator).replace(/^[-*•]\s*/, ''))];
+    const field = fieldForColumn(fields, line.slice(0, separator).replace(/^[-*•]\s*/, ''));
     const value = line.slice(separator + 1).trim();
-    if (!kind || !value) continue;
-    if (kind === 'type') typeTerms(value).forEach((t) => types.add(t));
-    else if (kind === 'place') places.push(value);
-    else if (kind === 'departure') departureTerms(value).forEach((d) => departures.add(d));
-    else if (kind === 'board' && facets.facet_board === undefined) facets.facet_board = normalizeBoard(value);
-    else if (kind === 'price' && facets.facet_price === undefined) facets.facet_price = parsePrice(value);
-    else if (kind === 'days' && facets.facet_days === undefined) facets.facet_days = parseDays(value);
+    if (!field || !value || seen.has(field.key)) continue;
+    seen.add(field.key);
+
+    if (isNumericField(field)) {
+      const amount = numericValue(field, value);
+      if (amount !== undefined) numbers.push({ key: field.key, value: amount });
+    } else if (field.type === 'lieu') {
+      for (const term of placeTerms([value])) terms.push({ key: field.key, value: term });
+    } else {
+      terms.push({ key: field.key, value: normalizeTerm(value).slice(0, 200), text: value.slice(0, 300) });
+    }
   }
 
-  if (types.size) facets.facet_types = Array.from(types);
-  if (places.length) facets.facet_places = placeTerms(places);
-  if (departures.size) facets.facet_departures = Array.from(departures);
-  for (const key of Object.keys(facets) as (keyof ChunkFacets)[]) if (facets[key] === undefined) delete facets[key];
-  if (Object.keys(facets).length > 0) facets.facet_indexed = true;
-  return facets;
+  if (terms.length === 0 && numbers.length === 0) return {};
+  return { facet_indexed: true, facet_terms: terms, facet_numbers: numbers };
 }
 
 // ---------------------------------------------------------------------------
-// Côté question : critères extraits par la reformulation (lib/ai/openai.ts).
+// Côté question : critères extraits par la reformulation (lib/ai/openai.ts),
+// exprimés sur les champs du corpus.
 // ---------------------------------------------------------------------------
 
-export type CatalogSort = 'pertinence' | 'prix_croissant' | 'prix_decroissant' | 'duree_croissante' | 'duree_decroissante';
+export interface FieldFilter {
+  field: string;
+  /** Valeurs acceptées d'un champ texte, liste ou lieu (l'une ou l'autre). */
+  values: string[];
+  min: number | null;
+  max: number | null;
+}
 
 export interface QueryCriteria {
-  places: string[];
-  departures: string[];
-  types: string[];
-  board: string | null;
-  minPrice: number | null;
-  maxPrice: number | null;
-  minDays: number | null;
-  maxDays: number | null;
-  sort: CatalogSort;
+  filters: FieldFilter[];
+  sort: { field: string; order: 'asc' | 'desc' } | null;
 }
 
-export const EMPTY_CRITERIA: QueryCriteria = {
-  places: [],
-  departures: [],
-  types: [],
-  board: null,
-  minPrice: null,
-  maxPrice: null,
-  minDays: null,
-  maxDays: null,
-  sort: 'pertinence',
-};
-
-const SORTS: CatalogSort[] = ['pertinence', 'prix_croissant', 'prix_decroissant', 'duree_croissante', 'duree_decroissante'];
+export const EMPTY_CRITERIA: QueryCriteria = { filters: [], sort: null };
 
 function stringList(value: unknown): string[] {
   return Array.isArray(value)
@@ -180,55 +137,64 @@ function stringList(value: unknown): string[] {
     : [];
 }
 
-function positiveNumber(value: unknown): number | null {
-  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
+function finiteNumber(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
-/** Critères lus dans la sortie du modèle, tout champ invalide étant ignoré. */
-export function parseCriteria(raw: unknown): QueryCriteria {
+/** Critères lus dans la sortie du modèle : champ inconnu, valeur absente ou tri sur un texte sont ignorés. */
+export function parseCriteria(raw: unknown, fields: CatalogField[]): QueryCriteria {
   if (!raw || typeof raw !== 'object') return { ...EMPTY_CRITERIA };
   const r = raw as Record<string, unknown>;
-  return {
-    places: stringList(r.places),
-    departures: stringList(r.departures),
-    types: stringList(r.types),
-    board: typeof r.board === 'string' && r.board.trim() ? r.board.trim() : null,
-    minPrice: positiveNumber(r.minPrice),
-    maxPrice: positiveNumber(r.maxPrice),
-    minDays: positiveNumber(r.minDays),
-    maxDays: positiveNumber(r.maxDays),
-    sort: SORTS.includes(r.sort as CatalogSort) ? (r.sort as CatalogSort) : 'pertinence',
-  };
+  const byKey = new Map(fields.map((f) => [f.key, f]));
+  const filters: FieldFilter[] = [];
+  for (const item of Array.isArray(r.filters) ? r.filters : []) {
+    if (!item || typeof item !== 'object') continue;
+    const f = item as Record<string, unknown>;
+    const field = byKey.get(f.field as string);
+    if (!field || filters.some((x) => x.field === field.key)) continue;
+    const filter: FieldFilter = isNumericField(field)
+      ? { field: field.key, values: [], min: finiteNumber(f.min), max: finiteNumber(f.max) }
+      : { field: field.key, values: stringList(f.values), min: null, max: null };
+    if (filter.values.length > 0 || filter.min !== null || filter.max !== null) filters.push(filter);
+  }
+  const s = r.sort as Record<string, unknown> | null | undefined;
+  const sortField = s && typeof s === 'object' ? byKey.get(s.field as string) : undefined;
+  const sort = sortField && isNumericField(sortField) ? { field: sortField.key, order: s!.order === 'desc' ? ('desc' as const) : ('asc' as const) } : null;
+  return { filters, sort };
 }
 
 export function hasCriteria(c: QueryCriteria): boolean {
-  return (
-    c.places.length > 0 ||
-    c.departures.length > 0 ||
-    c.types.length > 0 ||
-    c.board !== null ||
-    c.minPrice !== null ||
-    c.maxPrice !== null ||
-    c.minDays !== null ||
-    c.maxDays !== null ||
-    c.sort !== 'pertinence'
-  );
+  return c.filters.length > 0 || c.sort !== null;
 }
 
 type EsClause = Record<string, unknown>;
 
+function nested(path: 'facet_terms' | 'facet_numbers', must: EsClause[]): EsClause {
+  return { nested: { path, ignore_unmapped: true, query: { bool: { filter: must } } } };
+}
+
 /** Clauses de filtre Elasticsearch des critères (le tri n'en fait pas partie). */
-export function criteriaClauses(c: QueryCriteria): EsClause[] {
+export function criteriaClauses(c: QueryCriteria, fields: CatalogField[]): EsClause[] {
+  const byKey = new Map(fields.map((f) => [f.key, f]));
   const clauses: EsClause[] = [];
-  if (c.places.length) clauses.push({ terms: { facet_places: c.places.map(resolvePlace) } });
-  if (c.departures.length) clauses.push({ terms: { facet_departures: c.departures.map((d) => normalizeTerm(d)) } });
-  if (c.types.length) clauses.push({ terms: { facet_types: c.types.flatMap(typeTerms) } });
-  if (c.board) clauses.push({ term: { facet_board: normalizeBoard(c.board) } });
-  if (c.minPrice !== null || c.maxPrice !== null) {
-    clauses.push({ range: { facet_price: { ...(c.minPrice !== null && { gte: c.minPrice }), ...(c.maxPrice !== null && { lte: c.maxPrice }) } } });
-  }
-  if (c.minDays !== null || c.maxDays !== null) {
-    clauses.push({ range: { facet_days: { ...(c.minDays !== null && { gte: c.minDays }), ...(c.maxDays !== null && { lte: c.maxDays }) } } });
+  for (const filter of c.filters) {
+    const field = byKey.get(filter.field);
+    if (!field) continue;
+    if (isNumericField(field)) {
+      const range = { ...(filter.min !== null && { gte: filter.min }), ...(filter.max !== null && { lte: filter.max }) };
+      clauses.push(nested('facet_numbers', [{ term: { 'facet_numbers.key': field.key } }, { range: { 'facet_numbers.value': range } }]));
+    } else if (field.type === 'lieu') {
+      clauses.push(nested('facet_terms', [{ term: { 'facet_terms.key': field.key } }, { terms: { 'facet_terms.value': filter.values.map(resolvePlace) } }]));
+    } else {
+      // Expression dans la valeur, mots ramenés à leur racine : « tout compris »
+      // trouve « Tout compris avec une offre culinaire », « circuits » trouve « Circuit ».
+      clauses.push(
+        nested('facet_terms', [
+          { term: { 'facet_terms.key': field.key } },
+          { bool: { should: filter.values.map((v) => ({ match_phrase: { 'facet_terms.text': v } })), minimum_should_match: 1 } },
+        ])
+      );
+    }
   }
   return clauses;
 }
@@ -238,8 +204,8 @@ export function criteriaClauses(c: QueryCriteria): EsClause[] {
  * cherchable (une FAQ, des conditions de vente à côté des fiches), un
  * document qui en a doit les remplir.
  */
-export function hybridCriteriaFilter(c: QueryCriteria): EsClause | null {
-  const clauses = criteriaClauses(c);
+export function hybridCriteriaFilter(c: QueryCriteria, fields: CatalogField[]): EsClause | null {
+  const clauses = criteriaClauses(c, fields);
   if (clauses.length === 0) return null;
   return {
     bool: {
@@ -256,42 +222,54 @@ export interface Relaxation {
 
 /**
  * Critères de plus en plus larges quand rien ne remplit la demande entière :
- * la formule d'abord, la destination en dernier (une offre ailleurs n'est
- * plus une alternative). Le premier élément est la demande telle quelle.
+ * le champ le moins important (le dernier du corpus) d'abord ; le critère du
+ * champ le plus important est toujours gardé (une offre hors de la
+ * destination demandée n'est plus une alternative). Le premier élément est la
+ * demande telle quelle. Un budget retiré trie par ce montant, pour montrer
+ * d'abord les offres les plus proches.
  */
-export function relaxations(c: QueryCriteria): Relaxation[] {
+export function relaxations(c: QueryCriteria, fields: CatalogField[]): Relaxation[] {
+  const rank = (key: string) => fields.findIndex((f) => f.key === key);
+  const byImportance = [...c.filters].sort((a, b) => rank(a.field) - rank(b.field));
   const steps: Relaxation[] = [{ criteria: c, relaxed: [] }];
   let current = c;
   const relaxed: string[] = [];
-  const drop = (label: string, active: boolean, change: Partial<QueryCriteria>) => {
-    if (!active) return;
-    current = { ...current, ...change };
-    relaxed.push(label);
+  for (const dropped of byImportance.slice(1).reverse()) {
+    const field = fields.find((f) => f.key === dropped.field);
+    const sort =
+      current.sort ??
+      (field && isNumericField(field) && (dropped.max !== null || dropped.min !== null)
+        ? { field: dropped.field, order: dropped.max !== null ? ('asc' as const) : ('desc' as const) }
+        : null);
+    current = { filters: current.filters.filter((f) => f !== dropped), sort };
+    relaxed.push(field?.label ?? dropped.field);
     steps.push({ criteria: current, relaxed: [...relaxed] });
-  };
-  drop('formule', c.board !== null, { board: null });
-  drop('durée', c.minDays !== null || c.maxDays !== null, { minDays: null, maxDays: null });
-  drop('budget', c.minPrice !== null || c.maxPrice !== null, {
-    minPrice: null,
-    maxPrice: null,
-    sort: c.sort === 'pertinence' && c.maxPrice !== null ? 'prix_croissant' : c.sort,
-  });
-  drop('ville de départ', c.departures.length > 0, { departures: [] });
-  drop('type', c.types.length > 0, { types: [] });
+  }
   return steps;
 }
 
-/** Critères en clair, pour la note donnée au modèle et la trace d'un essai. */
-export function describeCriteria(c: QueryCriteria): string {
-  const parts: string[] = [];
-  if (c.places.length) parts.push(`destination : ${c.places.join(' ou ')}`);
-  if (c.types.length) parts.push(`type : ${c.types.join(' ou ')}`);
-  if (c.departures.length) parts.push(`départ : ${c.departures.join(' ou ')}`);
-  if (c.board) parts.push(`formule : ${c.board}`);
-  const range = (min: number | null, max: number | null, unit: string) =>
-    min !== null && max !== null ? `${min} à ${max} ${unit}` : min !== null ? `au moins ${min} ${unit}` : `au plus ${max} ${unit}`;
-  if (c.minPrice !== null || c.maxPrice !== null) parts.push(`prix : ${range(c.minPrice, c.maxPrice, '€')}`);
-  if (c.minDays !== null || c.maxDays !== null) parts.push(`durée : ${range(c.minDays, c.maxDays, 'jours')}`);
-  if (c.sort !== 'pertinence') parts.push(`tri : ${c.sort.replace('_', ' ')}`);
+function unitOf(field: CatalogField): string {
+  if (field.type === 'prix') return ' €';
+  if (field.type === 'duree') return ' jours';
+  return field.unit ? ` ${field.unit}` : '';
+}
+
+/** Critères en clair, avec les noms des champs, pour la note donnée au modèle et la trace d'un essai. */
+export function describeCriteria(c: QueryCriteria, fields: CatalogField[]): string {
+  const byKey = new Map(fields.map((f) => [f.key, f]));
+  const parts = c.filters.map((filter) => {
+    const field = byKey.get(filter.field);
+    const label = field?.label ?? filter.field;
+    if (filter.values.length > 0) return `${label} : ${filter.values.join(' ou ')}`;
+    const unit = field ? unitOf(field) : '';
+    const { min, max } = filter;
+    const range =
+      min !== null && max !== null ? `${min} à ${max}${unit}` : min !== null ? `au moins ${min}${unit}` : `au plus ${max}${unit}`;
+    return `${label} : ${range}`;
+  });
+  if (c.sort) {
+    const label = byKey.get(c.sort.field)?.label ?? c.sort.field;
+    parts.push(`tri : ${label} ${c.sort.order === 'asc' ? 'croissant' : 'décroissant'}`);
+  }
   return parts.join(' ; ');
 }

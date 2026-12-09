@@ -41,6 +41,7 @@ vi.mock('@/lib/documents/deleteDocuments', () => ({
   BULK_DELETE_MAX: 200,
   deleteDocuments: vi.fn(async (_s: unknown, docs: { id: string }[]) => ({ deleted: docs.map((d) => d.id), failed: [] })),
 }));
+vi.mock('@/lib/rag/refreshFacets', () => ({ refreshCorpusFacets: vi.fn(async () => ({ documents: 12, withCriteria: 10 })) }));
 vi.mock('@/lib/chat/testAnswer', () => ({
   answerTestQuestion: vi.fn(async () => ({
     answer: 'Voici deux circuits.',
@@ -887,5 +888,50 @@ describe('reindex_documents (roadmap V2 P3.1)', () => {
     const res = await callTool(null, 'reindex_documents', { corpus_id: 'c2' }, { canUpdate: true, keyId: 'k8' });
     expect(res.isError).toBe(true);
     expect(reindexDocumentFromText).not.toHaveBeenCalled();
+  });
+});
+
+const { refreshCorpusFacets } = await import('@/lib/rag/refreshFacets');
+
+describe('catalog fields tools (roadmap V2 P3.1 bis)', () => {
+  beforeEach(() => {
+    updated.length = 0;
+    vi.mocked(refreshCorpusFacets).mockClear();
+  });
+
+  it('are offered only to a key with the configuration right', async () => {
+    expect(await toolNames({ canConfigure: true })).toEqual(expect.arrayContaining(['get_catalog_fields', 'set_catalog_fields']));
+    expect(await toolNames({ canWrite: true, canUpdate: true, canDelete: true })).not.toContain('set_catalog_fields');
+  });
+
+  it('reads the fields of a corpus, never set yet', async () => {
+    const res = await callTool(null, 'get_catalog_fields', { corpus_id: 'c1' }, { canConfigure: true, keyId: 'k9' });
+    expect(res.text).toContain('champs jamais réglés');
+    expect(res.text).toContain('voyage (Voyage');
+  });
+
+  it('applies a preset, then recomputes the criteria of the corpus documents', async () => {
+    const res = await callTool(null, 'set_catalog_fields', { corpus_id: 'c2', preset: 'voyage' }, { canConfigure: true, keyId: 'k9' });
+    expect(res.isError).toBe(false);
+    expect(updated).toHaveLength(1);
+    expect(updated[0]).toMatchObject({ table: 'chatbots', id: 'c2' });
+    expect((updated[0].row.catalog_fields as { key: string }[]).map((f) => f.key)).toEqual([
+      'destination',
+      'type',
+      'depart',
+      'formule',
+      'prix',
+      'duree',
+      'disponibilite',
+    ]);
+    expect(refreshCorpusFacets).toHaveBeenCalledWith({ organizationId: 'org1', chatbotId: 'c2' }, expect.any(Array));
+    expect(res.text).toContain('12 document(s), dont 10 avec des critères');
+  });
+
+  it('refuses a call without preset nor fields, and a corpus of another organization', async () => {
+    expect((await callTool(null, 'set_catalog_fields', { corpus_id: 'c1' }, { canConfigure: true, keyId: 'k9' })).isError).toBe(true);
+    expect((await callTool(null, 'set_catalog_fields', { corpus_id: 'x1', preset: 'catalogue' }, { canConfigure: true, keyId: 'k9' })).isError).toBe(true);
+    expect(updated).toEqual([]);
+    expect(refreshCorpusFacets).not.toHaveBeenCalled();
   });
 });

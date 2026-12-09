@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import { detectColumns, type CatalogRow } from '@/lib/catalog/parseCatalog';
+import { detectCatalogFields } from '@/lib/catalog/detectFields';
+
+const travel: CatalogRow[] = [
+  { Titre: 'Camping Les Pins', Référence: '703463', Type: 'camping', Destination: 'France > Bretagne', Départ: '', Formule: 'Logement seul', Prix: 'à partir de 201 €', Durée: '4 jours / 3 nuits', URL: 'https://exemple.fr/1' },
+  { Titre: 'Circuit Maroc', Référence: '146347', Type: 'circuit', Destination: 'Maghreb > Maroc > Marrakech', Départ: 'Paris', Formule: 'Pension complète', Prix: 'à partir de 576 €', Durée: '8 jours / 7 nuits', URL: 'https://exemple.fr/2' },
+  { Titre: 'Hôtel Lanzarote', Référence: '264327', Type: "séjour à l'étranger", Destination: 'Péninsule Ibérique > Canaries > Lanzarote', Départ: 'Nantes', Formule: 'Tout compris', Prix: 'à partir de 240 €', Durée: '4 jours / 2 nuits', URL: 'https://exemple.fr/3' },
+];
+
+const materials: CatalogRow[] = Array.from({ length: 30 }, (_, i) => ({
+  Désignation: `Panneau isolant ${i}`,
+  Gamme: i % 2 ? 'Laine de verre' : 'Laine de roche',
+  Épaisseur: `${60 + i * 10} mm`,
+  'Lambda (W/m.K)': `0,0${30 + (i % 5)}`,
+  'Code article': `ISO-${1000 + i}`,
+  Descriptif: `Panneau semi-rigide pour l'isolation des combles et des murs par l'intérieur, référence ${i}, conforme aux exigences de la réglementation thermique en vigueur.`,
+}));
+
+describe('detectCatalogFields', () => {
+  it('proposes the travel fields, places first, with the values of the lists', () => {
+    const fields = detectCatalogFields(travel, detectColumns(travel));
+    expect(fields.map((f) => `${f.key}:${f.type}`)).toEqual([
+      'destination:lieu',
+      'depart:lieu',
+      'type:liste',
+      'formule:liste',
+      'prix:prix',
+      'duree:duree',
+    ]);
+    expect(fields.find((f) => f.key === 'formule')?.examples).toEqual(['Logement seul', 'Pension complète', 'Tout compris']);
+  });
+
+  it('proposes technical fields with their unit, and leaves out identifiers and long descriptions', () => {
+    const fields = detectCatalogFields(materials, detectColumns(materials));
+    expect(fields.map((f) => `${f.key}:${f.type}${f.unit ? `:${f.unit}` : ''}`)).toEqual([
+      'gamme:liste',
+      'epaisseur:nombre:mm',
+      'lambda_w_m_k:nombre',
+    ]);
+  });
+
+  it('proposes nothing for an empty file', () => {
+    expect(detectCatalogFields([], { title: null, url: null, key: null, description: null })).toEqual([]);
+  });
+});

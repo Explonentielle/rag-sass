@@ -6,6 +6,9 @@
 
 export const CONTEXT_PREFIX = 'Document : ';
 const MAX_META_LINES = 12;
+// Fiche résumée et critères : toutes les lignes d'en-tête d'un produit, dans la limite de la fiche résumée.
+export const MAX_CARD_LINES = 30;
+const MAX_CARD_CHARS = 1500;
 const MAX_HEADER_CHARS = 600;
 const META_LINE = /^[-*•]?\s*[\p{L}][^:\n]{0,40}\s?:\s?\S.{0,300}$/u;
 
@@ -16,14 +19,14 @@ export function documentTitle(filename: string): string {
 }
 
 /** Lignes « Clé : valeur » qui suivent le titre au début du document. */
-export function leadingMetaLines(text: string, title: string): string[] {
+export function leadingMetaLines(text: string, title: string, maxLines = MAX_META_LINES): string[] {
   const lines = text.split('\n').map((l) => l.trim());
   let i = 0;
   while (i < lines.length && lines[i] === '') i++;
   const first = lines[i]?.replace(/^#+\s*/, '');
   if (first && (lines[i].startsWith('#') || first === title)) i++;
   const meta: string[] = [];
-  for (; i < lines.length && meta.length < MAX_META_LINES; i++) {
+  for (; i < lines.length && meta.length < maxLines; i++) {
     if (lines[i] === '') {
       if (meta.length > 0) break;
       continue;
@@ -55,7 +58,12 @@ export function chunkBody(content: string): string {
 /** Fiche résumée d'un document : titre et toutes ses lignes « Clé : valeur », lues dans son premier segment. */
 export function documentCard(filename: string, firstChunk: string): string {
   const title = documentTitle(filename);
-  return [`${CONTEXT_PREFIX}${title}`, ...leadingMetaLines(chunkBody(firstChunk), title)].join('\n');
+  let card = `${CONTEXT_PREFIX}${title}`;
+  for (const line of leadingMetaLines(chunkBody(firstChunk), title, MAX_CARD_LINES)) {
+    if (card.length + line.length + 1 > MAX_CARD_CHARS) break;
+    card += `\n${line}`;
+  }
+  return card;
 }
 
 export function withContext(header: string, chunk: string): string {

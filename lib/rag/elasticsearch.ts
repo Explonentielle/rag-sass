@@ -330,17 +330,10 @@ export async function hybridSearch(params: {
     }));
 }
 
-const FACET_SORT_FIELDS: Record<string, { field: string; order: 'asc' | 'desc'; unmapped: 'float' | 'integer' }> = {
-  prix_croissant: { field: 'facet_price', order: 'asc', unmapped: 'float' },
-  prix_decroissant: { field: 'facet_price', order: 'desc', unmapped: 'float' },
-  duree_croissante: { field: 'facet_days', order: 'asc', unmapped: 'integer' },
-  duree_decroissante: { field: 'facet_days', order: 'desc', unmapped: 'integer' },
-};
-
 /**
  * Recherche structurée sur les documents qui ont des critères (roadmap V2
- * P3.1) : un résultat par document (son premier segment, celui de
- * l'en-tête), filtré sur tout le corpus, trié par prix ou durée si demandé,
+ * P3.1 bis) : un résultat par document (son premier segment, celui de
+ * l'en-tête), filtré sur tout le corpus, trié sur un champ numérique si demandé,
  * sinon par pertinence des mots-clés, avec le nombre exact de documents qui
  * remplissent les critères.
  */
@@ -349,11 +342,11 @@ export async function facetSearch(params: {
   chatbotId: string;
   clauses: Record<string, unknown>[];
   queryText: string;
-  sort: string;
+  /** Tri sur un champ numérique du corpus (clé de facet_numbers), sinon pertinence des mots-clés. */
+  sort: { field: string; order: 'asc' | 'desc' } | null;
   size: number;
 }): Promise<{ total: number; hits: RetrievedChunk[] }> {
   const { organizationId, chatbotId, clauses, queryText, sort, size } = params;
-  const sortField = FACET_SORT_FIELDS[sort];
   const result = await getEsClient().search({
     index: CHUNKS_INDEX,
     size,
@@ -370,9 +363,16 @@ export async function facetSearch(params: {
         ...(queryText.trim() && { should: [{ match: { content: queryText } }] }),
       },
     },
-    ...(sortField && {
+    ...(sort && {
       sort: [
-        { [sortField.field]: { order: sortField.order, missing: '_last', unmapped_type: sortField.unmapped } },
+        {
+          'facet_numbers.value': {
+            order: sort.order,
+            mode: sort.order === 'asc' ? ('min' as const) : ('max' as const),
+            missing: '_last',
+            nested: { path: 'facet_numbers', filter: { term: { 'facet_numbers.key': sort.field } } },
+          },
+        },
         '_score',
       ],
     }),

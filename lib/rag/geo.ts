@@ -294,3 +294,8 @@ export function resolvePlace(value: string): string {
   const term = normalizeTerm(value);
   return lookupPlace(term)?.canonical ?? term;
 }
+
+/** Une valeur désigne-t-elle un lieu de la table (pays, île, zone, continent) dans l'un de ses niveaux ? */
+export function isKnownPlace(value: string): boolean {
+  return value.split(/\s*(?:>|\/|,|;|\s-\s)\s*/).some((part) => lookupPlace(normalizeTerm(part)) !== undefined);
+}

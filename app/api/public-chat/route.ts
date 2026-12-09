@@ -287,6 +287,7 @@ export async function POST(request: Request) {
           let note: string | null = null;
           if (chatbot.use_documents) {
             const retrieval = await retrieveForQuestion({
+              client: admin,
               organizationId: chatbot.organization_id,
               chatbotId: chatbot.id,
               question,

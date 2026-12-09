@@ -1,0 +1,156 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { CatalogField, CatalogFieldType, Database } from '@/types/database';
+import { normalizeTerm } from '@/lib/rag/geo';
+
+// Champs filtrables d'un catalogue, réglés par corpus (roadmap V2 P3.1 bis) :
+// l'outil est générique, un secteur n'est qu'un preset de champs. L'ordre des
+// champs est leur ordre d'importance : quand rien ne remplit une demande, le
+// critère du dernier champ est relâché en premier.
+
+export type { CatalogField, CatalogFieldType };
+
+export const CATALOG_FIELDS_MAX = 20;
+const LABEL_MAX = 60;
+const UNIT_MAX = 20;
+const COLUMNS_MAX = 10;
+export const EXAMPLES_MAX = 12;
+const EXAMPLE_MAX_CHARS = 60;
+
+export const FIELD_TYPES: CatalogFieldType[] = ['liste', 'texte', 'lieu', 'prix', 'nombre', 'duree'];
+
+export const FIELD_TYPE_LABELS: Record<CatalogFieldType, string> = {
+  liste: 'Liste de valeurs',
+  texte: 'Texte court',
+  lieu: 'Lieu',
+  prix: 'Prix',
+  nombre: 'Nombre',
+  duree: 'Durée',
+};
+
+export function isNumericField(field: Pick<CatalogField, 'type'>): boolean {
+  return field.type === 'prix' || field.type === 'nombre' || field.type === 'duree';
+}
+
+/** Clé stable d'un champ, tirée de son nom : « Résistance thermique » → resistance_thermique. */
+export function fieldKey(label: string): string {
+  return normalizeTerm(label).replace(/ /g, '_').slice(0, 40) || 'champ';
+}
+
+function field(label: string, type: CatalogFieldType, columns: string[] = [], unit: string | null = null): CatalogField {
+  return { key: fieldKey(label), label, type, unit, columns, examples: [] };
+}
+
+export interface CatalogPreset {
+  id: 'catalogue' | 'voyage' | 'materiaux';
+  label: string;
+  description: string;
+  fields: CatalogField[];
+}
+
+export const CATALOG_PRESETS: CatalogPreset[] = [
+  {
+    id: 'catalogue',
+    label: 'Catalogue',
+    description: 'Tout commerce : catégorie, marque, prix, disponibilité.',
+    fields: [
+      field('Catégorie', 'liste', ['catégorie', 'categorie', 'type', 'famille', 'rayon', 'category']),
+      field('Marque', 'liste', ['marque', 'fabricant', 'brand']),
+      field('Prix', 'prix', ['prix', 'tarif', 'price', 'prix ttc', 'prix ht']),
+      field('Disponibilité', 'liste', ['disponibilité', 'stock', 'availability']),
+    ],
+  },
+  {
+    id: 'voyage',
+    label: 'Voyage',
+    description: 'Séjours, circuits, croisières : destination, départ, durée, formule, prix.',
+    fields: [
+      field('Destination', 'lieu', ['destination', 'pays', 'ville', 'région', 'lieu']),
+      field('Type', 'liste', ['type', 'catégorie', 'type de séjour']),
+      field('Départ', 'lieu', ['départ', 'ville de départ', 'aéroport de départ']),
+      field('Formule', 'liste', ['formule', 'pension', 'formule repas']),
+      field('Prix', 'prix', ['prix', 'tarif', 'prix par personne']),
+      field('Durée', 'duree', ['durée']),
+      field('Disponibilité', 'liste', ['disponibilité']),
+    ],
+  },
+  {
+    id: 'materiaux',
+    label: 'Matériaux',
+    description: 'Négoce et fiches techniques : catégorie, marque, dimensions, performances, certification.',
+    fields: [
+      field('Catégorie', 'liste', ['catégorie', 'famille', 'type', 'gamme']),
+      field('Marque', 'liste', ['marque', 'fabricant']),
+      field('Épaisseur', 'nombre', ['épaisseur', 'ep'], 'mm'),
+      field('Résistance thermique', 'nombre', ['résistance thermique', 'r'], 'm².K/W'),
+      field('Conductivité thermique', 'nombre', ['conductivité thermique', 'lambda'], 'W/m.K'),
+      field('Certification', 'liste', ['certification', 'label', 'norme', 'certifications']),
+      field('Prix', 'prix', ['prix', 'tarif', 'prix ht', 'prix ttc']),
+      field('Disponibilité', 'liste', ['disponibilité', 'stock']),
+    ],
+  },
+];
+
+/** Le champ que désigne un nom de colonne ou une clé d'en-tête (« Prix », « - Formule »). */
+export function fieldForColumn(fields: CatalogField[], column: string): CatalogField | undefined {
+  const name = normalizeTerm(column);
+  if (!name) return undefined;
+  return fields.find((f) => normalizeTerm(f.label) === name || f.columns.some((c) => normalizeTerm(c) === name));
+}
+
+function cleanText(value: unknown, max: number): string {
+  return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '';
+}
+
+/** Champs reçus d'un écran ou d'un outil, validés ; null si la liste est inutilisable. */
+export function parseCatalogFields(raw: unknown): CatalogField[] | null {
+  if (!Array.isArray(raw) || raw.length > CATALOG_FIELDS_MAX) return null;
+  const fields: CatalogField[] = [];
+  const keys = new Set<string>();
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') return null;
+    const r = item as Record<string, unknown>;
+    const label = cleanText(r.label, LABEL_MAX);
+    const type = r.type as CatalogFieldType;
+    if (!label || !FIELD_TYPES.includes(type)) return null;
+    let key = fieldKey(label);
+    for (let n = 2; keys.has(key); n++) key = `${fieldKey(label)}_${n}`;
+    keys.add(key);
+    const list = (value: unknown, max: number, chars: number) =>
+      Array.isArray(value) ? Array.from(new Set(value.map((v) => cleanText(v, chars)).filter(Boolean))).slice(0, max) : [];
+    fields.push({
+      key,
+      label,
+      type,
+      unit: cleanText(r.unit, UNIT_MAX) || null,
+      columns: list(r.columns, COLUMNS_MAX, LABEL_MAX),
+      examples: type === 'liste' ? list(r.examples, EXAMPLES_MAX, EXAMPLE_MAX_CHARS) : [],
+    });
+  }
+  return fields;
+}
+
+type Client = SupabaseClient<Database>;
+
+/**
+ * Champs d'un corpus ; null s'ils n'ont jamais été réglés. Une lecture en
+ * échec (colonne absente avant la migration 0052) ne bloque jamais une
+ * recherche ni une indexation : le corpus est alors traité sans champs.
+ */
+export async function loadCatalogFields(client: Client, chatbotId: string): Promise<CatalogField[] | null> {
+  try {
+    const { data, error } = await client.from('chatbots').select('catalog_fields').eq('id', chatbotId).maybeSingle();
+    if (error || !data) return null;
+    return parseCatalogFields(data.catalog_fields);
+  } catch {
+    return null;
+  }
+}
+
+export async function saveCatalogFields(client: Client, chatbotId: string, fields: CatalogField[]): Promise<boolean> {
+  try {
+    const { error } = await client.from('chatbots').update({ catalog_fields: fields }).eq('id', chatbotId);
+    return !error;
+  } catch {
+    return false;
+  }
+}
