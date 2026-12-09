@@ -1,9 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
 import { deleteDocument, type DeletableDocument } from '@/lib/documents/deleteDocument';
+import { BULK_DELETE_MAX } from '@/lib/documents/bulkDeleteLimit';
 
-/** Documents supprimés en une seule demande, au plus (sélection multiple, MCP). */
-export const BULK_DELETE_MAX = 200;
+export { BULK_DELETE_MAX };
+
 /** Suppressions menées en parallèle : Elasticsearch et Storage sont appelés pour chacune. */
 const CONCURRENCY = 5;
 

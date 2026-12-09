@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { BULK_DELETE_MAX } from '@/lib/documents/bulkDeleteLimit';
 
 // Sélection multiple de documents (pages Documents et Connaissances) : la liste
 // reste rendue côté serveur, seules les cases et la barre d'action sont ici.
@@ -18,6 +19,7 @@ export function DocumentSelectionProvider({ documentIds, children }: { documentI
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [progress, setProgress] = useState<string | null>(null);
   const idsKey = documentIds.join(',');
 
   // Après une suppression ou un rafraîchissement, on oublie les documents qui ne sont plus listés.
@@ -37,23 +39,35 @@ export function DocumentSelectionProvider({ documentIds, children }: { documentI
 
   const allSelected = documentIds.length > 0 && selected.size === documentIds.length;
 
+  // Par lots de BULK_DELETE_MAX envoyés à la suite : une seule action, quel que
+  // soit le nombre de documents, et chaque requête reste courte côté serveur.
   async function handleDelete() {
-    const count = selected.size;
+    const ids = [...selected];
+    const count = ids.length;
     if (!confirm(`Supprimer ${count} document${count > 1 ? 's' : ''} ? Ils seront retirés du corpus et de l'index de recherche.`)) return;
     setDeleting(true);
     setError(null);
-    const res = await fetch('/api/documents/bulk-delete', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ documentIds: [...selected] }),
-    }).catch(() => null);
-    setDeleting(false);
-    const body = res ? await res.json().catch(() => ({})) : {};
-    if (!res?.ok) {
-      setError(body.error || 'La suppression a échoué.');
-      return;
+    let done = 0;
+    let failed = 0;
+    for (let i = 0; i < ids.length; i += BULK_DELETE_MAX) {
+      const batch = ids.slice(i, i + BULK_DELETE_MAX);
+      if (count > BULK_DELETE_MAX) setProgress(`${done} / ${count} supprimés…`);
+      const res = await fetch('/api/documents/bulk-delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ documentIds: batch }),
+      }).catch(() => null);
+      const body = res ? await res.json().catch(() => ({})) : {};
+      if (!res?.ok) {
+        setError(`${done > 0 ? `${done} supprimés, puis échec : ` : ''}${body.error || 'la suppression a échoué.'}`);
+        break;
+      }
+      failed += body.failed ?? 0;
+      done += batch.length - (body.failed ?? 0);
     }
-    if (body.failed > 0) setError(`${body.failed} document${body.failed > 1 ? 's' : ''} n’ont pas pu être supprimés.`);
+    setDeleting(false);
+    setProgress(null);
+    if (failed > 0) setError(`${failed} document${failed > 1 ? 's' : ''} n’ont pas pu être supprimés.`);
     setSelected(new Set());
     router.refresh();
   }
@@ -82,7 +96,7 @@ export function DocumentSelectionProvider({ documentIds, children }: { documentI
                 disabled={deleting}
                 className="rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-600 transition-colors hover:bg-red-100 hover:text-red-700 disabled:opacity-50"
               >
-                {deleting ? 'Suppression...' : 'Supprimer la sélection'}
+                {deleting ? (progress ?? 'Suppression...') : 'Supprimer la sélection'}
               </button>
               <button
                 type="button"
