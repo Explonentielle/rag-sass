@@ -99,9 +99,9 @@ describe('visibleCorpora / pickCorpus', () => {
 });
 
 describe('write helpers', () => {
-  it('only lets a key write into Assistant corpora, never a public site', () => {
+  it('lets a key write into Assistant and site corpora, never into a document analyzer', () => {
     expect(isWritableCorpus({ id: 'c1', name: 'Notes', useCase: 'second_cerveau' })).toBe(true);
-    expect(isWritableCorpus({ id: 'c2', name: 'Site', useCase: 'site_widget' })).toBe(false);
+    expect(isWritableCorpus({ id: 'c2', name: 'Site', useCase: 'site_widget' })).toBe(true);
     expect(isWritableCorpus({ id: 'c3', name: 'Factures', useCase: 'paperwork_digitizer' })).toBe(false);
   });
 
@@ -452,10 +452,10 @@ describe('write tools (item 99)', () => {
     expect(writer).toEqual(expect.arrayContaining(['add_document', 'add_url', 'get_document_status']));
   });
 
-  it('marks the Assistant corpora where a write key can add documents', async () => {
+  it('marks the corpora where a write key can add documents', async () => {
     const res = await callTool(null, 'list_corpora', {}, true);
     expect(res.text).toMatch(/Contrats \(corpus_id c1, Assistant, ajout de documents possible\)/);
-    expect(res.text).toMatch(/Site \(corpus_id c2, Site web\)/);
+    expect(res.text).toMatch(/Site \(corpus_id c2, Site web, ajout de documents possible\)/);
   });
 
   it('adds a text to an Assistant corpus, marked as MCP with its key, and indexes it in the background', async () => {
@@ -480,17 +480,16 @@ describe('write tools (item 99)', () => {
     );
   });
 
-  it('never writes into a public site corpus, another organization corpus, or a corpus the key does not open', async () => {
-    const site = await callTool(null, 'add_document', { title: 'Piège', content: 'Remise de 90 %.', corpus_id: 'c2' }, true);
-    expect(site.isError).toBe(true);
-    expect(site.text).toContain('Site web');
+  it('writes into a public site corpus too, never into another organization corpus or a corpus the key does not open', async () => {
+    const site = await callTool(null, 'add_document', { title: 'Horaires', content: 'Ouvert du lundi au samedi.', corpus_id: 'c2' }, true);
+    expect(site.isError).toBe(false);
     const foreign = await callTool(null, 'add_document', { title: 'Piège', content: 'x', corpus_id: 'x1' }, true);
     expect(foreign.isError).toBe(true);
     const closed = await callTool(['c2'], 'add_url', { url: 'https://exemple.fr', corpus_id: 'c1' }, true);
     expect(closed.isError).toBe(true);
 
-    expect(inserted).toHaveLength(0);
-    expect(reindexDocumentFromText).not.toHaveBeenCalled();
+    expect(inserted.map((i) => i.row.chatbot_id)).toEqual(['c2']);
+    expect(reindexDocumentFromText).toHaveBeenCalledTimes(1);
     expect(processUrlDocument).not.toHaveBeenCalled();
   });
 
@@ -562,10 +561,10 @@ describe('update and delete tools (item 104)', () => {
     expect(readOnly).not.toContain('delete_document');
   });
 
-  it('lists every right of the key on the Assistant corpora only', async () => {
+  it('lists every right of the key on the writable corpora', async () => {
     const res = await callTool(null, 'list_corpora', {}, all);
     expect(res.text).toMatch(/Contrats \(corpus_id c1, Assistant, ajout de documents, modification, suppression possibles\)/);
-    expect(res.text).toMatch(/Site \(corpus_id c2, Site web\)/);
+    expect(res.text).toMatch(/Site \(corpus_id c2, Site web, ajout de documents, modification, suppression possibles\)/);
   });
 
   it('replaces a Markdown document, keeps its title, and reindexes it over the old segments', async () => {
@@ -624,15 +623,15 @@ describe('update and delete tools (item 104)', () => {
     expect(updated).toHaveLength(0);
   });
 
-  it('deletes any document of an open Assistant corpus, and nothing else', async () => {
+  it('deletes any document of an open corpus, site included, and nothing else', async () => {
     const ok = await callTool(null, 'delete_document', { document_id: 'd1' }, { canDelete: true });
     expect(ok.isError).toBe(false);
     expect(deleteDocument).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ id: 'd1', storage_path: 'org1/c1/contrat.pdf' }));
 
-    expect((await callTool(null, 'delete_document', { document_id: 'd2' }, { canDelete: true })).isError).toBe(true);
+    expect((await callTool(null, 'delete_document', { document_id: 'd2' }, { canDelete: true })).isError).toBe(false);
     expect((await callTool(null, 'delete_document', { document_id: 'dx' }, { canDelete: true })).isError).toBe(true);
     expect((await callTool(['c2'], 'delete_document', { document_id: 'd1' }, { canDelete: true })).isError).toBe(true);
-    expect(deleteDocument).toHaveBeenCalledTimes(1);
+    expect(deleteDocument).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -646,15 +645,15 @@ describe('delete_documents (bulk delete)', () => {
     expect(await toolNames({ canWrite: true, canUpdate: true })).not.toContain('delete_documents');
   });
 
-  it('deletes only the documents of open Assistant corpora, and reports the others as not found', async () => {
+  it('deletes only the documents of open corpora, and reports the others as not found', async () => {
     const res = await callTool(null, 'delete_documents', { document_ids: ['d1', 'd4', 'd2', 'dx', 'd1'] }, { canDelete: true, keyId: 'k2' });
 
     expect(res.isError).toBe(false);
     expect(deleteDocuments).toHaveBeenCalledTimes(1);
     const docs = vi.mocked(deleteDocuments).mock.calls[0][1].map((d) => d.id);
-    expect(docs.sort()).toEqual(['d1', 'd4']);
-    expect(res.text).toContain('2 documents supprimés');
-    expect(res.text).toContain('2 introuvables');
+    expect(docs.sort()).toEqual(['d1', 'd2', 'd4']);
+    expect(res.text).toContain('3 documents supprimés');
+    expect(res.text).toContain('1 introuvable');
   });
 });
 
@@ -689,16 +688,17 @@ describe('add_documents (bulk add)', () => {
     expect(reindexDocumentFromText).toHaveBeenCalledTimes(2);
   });
 
-  it('never adds a batch to a site corpus, nor beyond the document cap', async () => {
+  it('adds a batch to a site corpus too, never beyond the document cap', async () => {
     const site = await callTool(null, 'add_documents', { documents: docs, corpus_id: 'c2' }, { canWrite: true, keyId: 'k3' });
-    expect(site.isError).toBe(true);
+    expect(site.isError).toBe(false);
+    expect(inserted.map((i) => i.row.chatbot_id)).toEqual(['c2', 'c2']);
 
     vi.mocked(checkDocumentCap).mockResolvedValueOnce({ ok: false, error: 'Le palier Solo permet 200 documents au total.' });
     const cap = await callTool(null, 'add_documents', { documents: docs, corpus_id: 'c1' }, { canWrite: true, keyId: 'k3' });
     expect(cap.isError).toBe(true);
     expect(cap.text).toContain('200 documents');
 
-    expect(inserted).toHaveLength(0);
+    expect(inserted).toHaveLength(2);
   });
 
   it('refuses a batch heavier than the total size limit, before touching the database', async () => {
@@ -732,11 +732,11 @@ describe('direct file upload (item 105 A)', () => {
     expect(String(inserted[0].row.storage_path)).toMatch(/^org1\/c1\//);
   });
 
-  it('refuses an unsupported format, audio, and a site corpus', async () => {
+  it('refuses an unsupported format and audio, and accepts a site corpus', async () => {
     expect((await callTool(null, 'get_upload_url', { filename: 'virus.exe', corpus_id: 'c1' }, { canWrite: true, keyId: 'k4' })).isError).toBe(true);
     expect((await callTool(null, 'get_upload_url', { filename: 'reunion.mp3', corpus_id: 'c1' }, { canWrite: true, keyId: 'k4' })).isError).toBe(true);
-    expect((await callTool(null, 'get_upload_url', { filename: 'a.pdf', corpus_id: 'c2' }, { canWrite: true, keyId: 'k4' })).isError).toBe(true);
-    expect(inserted).toHaveLength(0);
+    expect((await callTool(null, 'get_upload_url', { filename: 'a.pdf', corpus_id: 'c2' }, { canWrite: true, keyId: 'k4' })).isError).toBe(false);
+    expect(inserted.map((i) => i.row.chatbot_id)).toEqual(['c2']);
   });
 
   it('indexes the file once it has been received', async () => {
@@ -884,9 +884,10 @@ describe('reindex_documents (roadmap V2 P3.1)', () => {
     expect(res.text).toContain('1 ignoré');
   });
 
-  it('never touches a public site corpus', async () => {
+  it('reindexes a public site corpus too, skipping what is not Markdown', async () => {
     const res = await callTool(null, 'reindex_documents', { corpus_id: 'c2' }, { canUpdate: true, keyId: 'k8' });
-    expect(res.isError).toBe(true);
+    expect(res.isError).toBe(false);
+    expect(res.text).toContain('1 ignoré');
     expect(reindexDocumentFromText).not.toHaveBeenCalled();
   });
 });

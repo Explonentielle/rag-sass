@@ -458,10 +458,13 @@ pilote.
 - Limite de débit MCP en mémoire, par instance Vercel : compteur partagé
   (base ou Redis) si une limite exacte devient nécessaire (item 104).
 - Écritures MCP sans portée restreinte : corbeille, historique des versions,
-  plafond de suppressions, journal des écritures (item 104).
+  plafond de suppressions, journal des écritures (item 104). Depuis le
+  2026-12-09, les écritures MCP sont aussi permises dans les corpus Site web
+  (publics) : un document piégé lu par l'outil du client pourrait y faire
+  publier un texte. Risque accepté ; la corbeille et le journal le réduiraient.
 - Envoi direct `get_upload_url` jamais terminé : document laissé « en
-  attente », à nettoyer à la main ; envoi `curl -X PUT` binaire à vérifier en
-  prod (item 105 A).
+  attente », à nettoyer à la main ; envoi `curl -X PUT` vérifié en
+  prod le 2026-12-09 (item 105 A).
 - Import de site : originaux HTML lourds (item 103).
 
 ## Reporté

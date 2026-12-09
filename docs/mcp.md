@@ -4,8 +4,9 @@ Corpus.ai expose un serveur [MCP](https://modelcontextprotocol.io)
 (Model Context Protocol). Un outil IA compatible (Claude Code, Claude
 Desktop, Cursor, n8n…) peut alors chercher dans les corpus d'une
 organisation et lire ses documents, puis rédiger lui-même la réponse. Avec
-une clé qui le permet, il peut aussi **ajouter** des documents (texte ou
-page web) aux corpus Assistant ; jamais modifier ni supprimer. Disponible à
+une clé qui le permet, il peut aussi **ajouter**, **modifier** ou
+**supprimer** des documents dans les corpus Assistant et Site web (jamais
+dans une analyse de documents). Disponible à
 partir du palier **Solo** (docs/roadmap.md items 97 et 99).
 
 ## 1. Créer une clé
@@ -111,8 +112,8 @@ Avec le droit **ajout** :
 | `get_import_status` | Avancement d'un import : produits traités sur le total, ajoutés, mis à jour, inchangés, en échec | Non |
 
 Avec le droit **modification** ou **suppression** (cases à cocher à la
-création de la clé, item 104), sur tout document d'un corpus Assistant ouvert
-à la clé :
+création de la clé, item 104), sur tout document d'un corpus Assistant ou
+Site web ouvert à la clé :
 
 | Outil | Rôle | Crédits |
 |---|---|---|
@@ -137,7 +138,7 @@ des documents propres, et l'indexation IA coûte environ 0,5 crédit par
 document de taille moyenne.
 
 `corpus_id` est facultatif quand la clé n'ouvre qu'un corpus (pour un ajout :
-qu'un corpus Assistant). Par clé et par minute : 300 recherches, 120
+qu'un corpus ouvert à l'écriture). Par clé et par minute : 300 recherches, 120
 écritures (ajout, modification, suppression ; un appel en lot compte pour une
 seule). Compteur en mémoire, par instance du serveur : une limite approchée,
 à passer dans un stockage partagé (base, Redis) si besoin d'une limite exacte.
@@ -147,20 +148,23 @@ l'outil la suit avec `get_document_status`.
 
 ## 4. Sécurité
 
-- Aucun outil ne modifie ni ne supprime quoi que ce soit, et aucun n'envoie
-  d'email. Une clé en lecture seule (le défaut) n'écrit rien du tout : les
-  outils d'ajout ne lui sont même pas proposés.
-- Ajout réservé aux corpus **Assistant**, privés : jamais un corpus Site
-  web, servi aux visiteurs, ni une analyse de documents. Sans cette règle,
-  une page ou un email piégé lu par l'outil du client pourrait lui faire
-  publier son texte dans le chatbot public. Les outils d'ajout ne sont pas
-  marqués « lecture seule » : Claude Code et les autres clients demandent
-  l'accord de l'utilisateur avant chaque appel, et leur description demande
-  au modèle de n'ajouter que sur demande explicite.
+- Aucun outil n'envoie d'email. Une clé en lecture seule (le défaut)
+  n'écrit rien du tout : les outils d'écriture ne lui sont même pas proposés ;
+  ajout, modification, suppression et configuration sont des droits distincts,
+  cochés à la création de la clé.
+- Écriture possible dans les corpus **Assistant** et **Site web**, jamais
+  dans une analyse de documents (décision du 2026-12-09 : un catalogue public
+  s'alimente aussi par MCP ; jusque-là, les corpus Site web étaient exclus).
+  **Risque accepté** : une page ou un email piégé lu par l'outil du client
+  pourrait lui faire publier un texte dans le chatbot public. Pour le limiter :
+  ne cocher l'ajout que sur les clés qui en ont besoin, et ouvrir la clé aux
+  seuls corpus utiles. Les outils d'écriture ne sont pas marqués « lecture
+  seule » : Claude Code et les autres clients demandent l'accord de
+  l'utilisateur avant chaque appel, et leur description demande au modèle de
+  n'écrire que sur demande explicite.
 - Chaque document ajouté porte la mention « Ajouté via MCP » dans le corpus
   et garde en base la clé qui l'a ajouté (`documents.api_key_id`), pour le
-  retrouver et le retirer. Attention : un corpus Assistant passé plus tard
-  en public garde ces documents.
+  retrouver et le retirer.
 - Chaque requête vérifie la clé (hachage SHA-256, non révoquée, palier qui
   inclut le MCP), puis filtre sur l'organisation de la clé et sur ses corpus
   (Postgres et Elasticsearch).
