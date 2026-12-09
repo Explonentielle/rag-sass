@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { reportDbError } from '@/lib/reportError';
 import { createClient } from '@/lib/supabase/server';
 import { defaultTemplateForModel } from '@/lib/ai/prompts';
-import { CORPUS_MODELS, corpusTypeOf } from '@/lib/ai/corpusModels';
+import { CORPUS_MODELS, corpusTypeOf, parseCapabilities, parseSections } from '@/lib/ai/corpusModels';
 import { PLAN_CHATBOT_LIMITS, PLAN_LABELS, PAPERWORK_DIGITIZER_ALLOWED_PLANS } from '@/lib/billing/plans';
 import type { ChatbotUseCase, CorpusTypeId, DocumentFormat, OrgPlan } from '@/types/database';
 
@@ -42,9 +42,17 @@ export async function POST(request: Request) {
   // embarqué sur un site public ; 'second_cerveau' = usage interne, pas de
   // widget/embed (docs/roadmap.md item 52).
   const useCaseInput: string | undefined = body?.useCase;
-  const useCase: ChatbotUseCase = USE_CASES.includes(useCaseInput as ChatbotUseCase)
+  const requestedUseCase: ChatbotUseCase = USE_CASES.includes(useCaseInput as ChatbotUseCase)
     ? (useCaseInput as ChatbotUseCase)
     : 'site_widget';
+  // Visibilité choisie à la création (roadmap V2 P6.3) : public = widget, privé
+  // = équipe ; un analyseur reste un analyseur.
+  const useCase: ChatbotUseCase =
+    requestedUseCase === 'paperwork_digitizer' || (body?.visibility !== 'public' && body?.visibility !== 'private')
+      ? requestedUseCase
+      : body.visibility === 'public'
+        ? 'site_widget'
+        : 'second_cerveau';
   // Digitaliseur de paperasse (docs/roadmap.md item 24) : format choisi à la
   // création, oriente l'extraction par document (lib/ai/openai.ts
   // extractDocumentFields). Sans valeur reconnue, retombe sur 'libre'
@@ -57,7 +65,20 @@ export async function POST(request: Request) {
   // Tâches relevées dans les réunions enregistrées : seulement pour un corpus
   // privé, et seulement si le modèle de départ le demande (docs/roadmap.md
   // item 76 : « Assistant d'équipe » oui, « Corpus vierge » non).
-  const allowTaskCreation = useCase === 'second_cerveau' && body?.allowTaskCreation === true;
+  // Capacités cochées à la création (roadmap V2 P6.3), chacune seulement pour sa
+  // visibilité ; sans liste, l'ancien réglage des tâches est gardé.
+  const capabilities = body?.capabilities === undefined ? null : parseCapabilities(body.capabilities);
+  const isPrivate = useCase === 'second_cerveau';
+  const allowTaskCreation = isPrivate && (capabilities ? capabilities.includes('taches') : body?.allowTaskCreation === true);
+  const capabilityColumns = capabilities
+    ? {
+        allow_document_generation: isPrivate && capabilities.includes('documents_generes'),
+        allow_lead_qualification: useCase === 'site_widget' && capabilities.includes('prospects'),
+        allow_visitor_uploads: useCase === 'site_widget' && capabilities.includes('fichiers_visiteurs'),
+      }
+    : {};
+  // Sections affichées choisies à la création ; jamais d'enregistrements sur un corpus public.
+  const sections = parseSections(body?.sections)?.filter((s) => s !== 'vocal' || isPrivate) ?? null;
 
   // Type de corpus (roadmap V2 P6.1) : décide de ce que sa page affiche ; sans
   // valeur reconnue, déduit de la visibilité comme pour un corpus existant.
@@ -131,6 +152,8 @@ export async function POST(request: Request) {
       document_format: useCase === 'paperwork_digitizer' ? documentFormat : null,
       allow_task_creation: allowTaskCreation,
       corpus_type: corpusType,
+      ...(sections && { sections }),
+      ...capabilityColumns,
       // chatbots.is_public defaults to true at the column level (migration
       // 0007, meant for 'site_widget': no extra step to start embedding).
       // Set explicitly here rather than relying on that default — it's

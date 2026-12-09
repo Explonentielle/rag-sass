@@ -2,7 +2,8 @@ import Link from 'next/link';
 import CorpusNameForm from '@/components/CorpusNameForm';
 import DeleteChatbotSection from '@/components/DeleteChatbotSection';
 import { Card } from '@/components/ui/Card';
-import { CORPUS_TYPE_LABELS, corpusKind, corpusTypeOf, DOCUMENT_FORMAT_LABELS } from '@/lib/ai/corpusModels';
+import { CORPUS_TYPE_LABELS, corpusKind, corpusTypeOf, DOCUMENT_FORMAT_LABELS, knowledgeSections } from '@/lib/ai/corpusModels';
+import CorpusSectionsForm from '@/components/CorpusSectionsForm';
 import CorpusTypeSelect from '@/components/CorpusTypeSelect';
 import VisibilitySwitch from '@/components/VisibilitySwitch';
 import { visibilityOf } from '@/lib/chat/corpusVisibility';
@@ -52,6 +53,22 @@ export default function SettingsTab({ chatbot }: TabProps) {
           </div>
         </Card>
       </TabSection>
+
+      {type !== 'analyse' && (
+        <TabSection
+          title="Ce que la page affiche"
+          description="Les sections de l’onglet Connaissances. Les autres restent accessibles par « Afficher tous les réglages » ; décocher ne supprime rien."
+        >
+          <Card className="p-5">
+            <CorpusSectionsForm
+              chatbotId={chatbot.id}
+              initialSections={knowledgeSections(type, chatbot.sections ?? null)}
+              typeSections={knowledgeSections(type)}
+              isPublic={chatbot.use_case === 'site_widget'}
+            />
+          </Card>
+        </TabSection>
+      )}
 
       <TabSection
         title="Visibilité"

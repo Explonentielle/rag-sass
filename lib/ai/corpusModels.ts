@@ -139,9 +139,80 @@ export function corpusTypeOf(chatbot: {
 }
 
 /** Sections de l'onglet Connaissances affichées d'office pour ce corpus. */
-export function knowledgeSections(type: CorpusTypeId, extra: readonly string[] = []): KnowledgeSection[] {
-  const shown = new Set<string>([...corpusModel(type).sections, ...extra]);
+export function knowledgeSections(type: CorpusTypeId, chosen: readonly string[] | null = null): KnowledgeSection[] {
+  const shown = new Set<string>(chosen ?? corpusModel(type).sections);
   return ALL_KNOWLEDGE_SECTIONS.filter((s) => shown.has(s));
+}
+
+export const SECTION_LABELS: Record<KnowledgeSection, string> = {
+  catalogue: 'Catalogue produits (import, critères de recherche)',
+  pages: 'Pages web',
+  documents: 'Documents (PDF, Word, tableurs…)',
+  connecteurs: 'Connecteurs (Google Drive, OneDrive, Notion, Dropbox)',
+  vocal: 'Enregistrements de réunions et notes vocales',
+  indexation_ia: 'Indexation assistée par IA',
+};
+
+/** Sections reçues d'un écran ou de la création assistée : seulement les connues, sans doublon ; null si absentes. */
+export function parseSections(raw: unknown): KnowledgeSection[] | null {
+  if (!Array.isArray(raw)) return null;
+  return ALL_KNOWLEDGE_SECTIONS.filter((s) => raw.includes(s));
+}
+
+// Capacités proposées dès la création (roadmap V2 P6.3) : les autres se règlent
+// ensuite dans l'onglet Capacités. Chacune ne vaut que pour une visibilité.
+export type CreationCapability = 'documents_generes' | 'taches' | 'prospects' | 'fichiers_visiteurs';
+
+export const CREATION_CAPABILITIES: { id: CreationCapability; label: string; description: string; visibility: 'public' | 'private' }[] = [
+  {
+    id: 'documents_generes',
+    label: 'Documents générés',
+    description: 'Compte rendu, courrier ou synthèse rédigés depuis le chat, gardés dans la Bibliothèque.',
+    visibility: 'private',
+  },
+  {
+    id: 'taches',
+    label: 'Actions tirées des enregistrements',
+    description: 'Les actions à mener relevées dans vos réunions enregistrées, avec rappel.',
+    visibility: 'private',
+  },
+  {
+    id: 'prospects',
+    label: 'Qualification des prospects',
+    description: 'Le bot recueille les coordonnées des visiteurs intéressés (onglet Leads).',
+    visibility: 'public',
+  },
+  {
+    id: 'fichiers_visiteurs',
+    label: 'Fichiers des visiteurs',
+    description: 'Les visiteurs peuvent joindre un fichier (photo, plan, devis) à leur question.',
+    visibility: 'public',
+  },
+];
+
+export const DEFAULT_CAPABILITIES: Record<CorpusTypeId, CreationCapability[]> = {
+  catalogue: ['prospects'],
+  site: ['prospects'],
+  equipe: ['documents_generes', 'taches'],
+  analyse: [],
+};
+
+/** Configuration proposée par la création assistée par l'IA, relue par l'utilisateur avant la création. */
+export interface CorpusSetupSuggestion {
+  type: CorpusTypeId;
+  name: string;
+  variant: CatalogVariant['id'] | null;
+  visibility: 'public' | 'private';
+  sections: KnowledgeSection[];
+  capabilities: CreationCapability[];
+  documentFormat: DocumentFormat | null;
+  systemPrompt: string;
+  /** Une ou deux phrases : pourquoi ces choix. */
+  explanation: string;
+}
+
+export function parseCapabilities(raw: unknown): CreationCapability[] {
+  return Array.isArray(raw) ? CREATION_CAPABILITIES.map((c) => c.id).filter((id) => raw.includes(id)) : [];
 }
 
 export const CORPUS_TYPE_LABELS: Record<CorpusTypeId, string> = {

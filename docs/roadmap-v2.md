@@ -340,7 +340,7 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 |---|---|---|
 | P6.1 | Types de corpus et affichage par type | 🚀 poussé le 2026-12-09, migration 0053 appliquée |
 | P6.2 | Section Catalogue à part (import, champs, produits) | 🚀 poussé le 2026-12-09 |
-| P6.3 | Création assistée par l'IA (« Décrivez votre besoin ») | 📝 |
+| P6.3 | Création assistée par l'IA (« Décrivez votre besoin ») et création personnalisable | 🛠️ codé le 2026-12-09, migration 0054 à appliquer |
 
 **Les 4 types** :
 
@@ -397,6 +397,29 @@ Fait le 2026-12-09 (codé, à vérifier en prod après la migration 0053) :
 - Réglages : « Type de corpus » modifiable (sauf analyseur), ne touche ni aux
   documents ni à la visibilité. Listes de corpus et en-tête : libellé du type,
   filtres par type.
+- Non vérifié dans un navigateur.
+
+P6.3, fait le 2026-12-09 (retour d'usage : création trop limitée, génération
+de documents introuvable à la création d'un assistant interne, case
+« Répondre à partir de documents » inutile) :
+- Création en un écran « Personnaliser », pré-rempli par le type : nom,
+  déclinaison ou comportement de départ, visibilité (public / privé), sections
+  affichées, capacités (documents générés, actions tirées des enregistrements,
+  qualification des prospects, fichiers des visiteurs ; chacune seulement pour
+  sa visibilité). La case « Répondre à partir de documents » est retirée
+  (toujours vraie à la création, réglable dans Comportement).
+- 5ᵉ carte « Décrire mon besoin » : un appel au modèle (`lib/ai/corpusSetup.ts`,
+  route `/api/chatbots/suggest`, décompté comme une question) reçoit la liste
+  de tous les types, déclinaisons, sections et capacités et propose une
+  configuration complète, dont le comportement rédigé ; les règles de cohérence
+  sont imposées par le code (jamais d'enregistrements ni de capacités privées
+  sur un corpus public, analyseur toujours privé). L'écran « Personnaliser »
+  s'ouvre pré-rempli, avec l'explication des choix, et tout reste modifiable.
+- Réglages : « Ce que la page affiche », sections cochées, ou retour aux
+  sections du type. Migration `0054` : `chatbots.sections` (liste complète,
+  null = celles du type), à la place de `extra_sections` (0053, plus lue).
+- Les champs du catalogue ne sont pas proposés par l'IA : ils viennent de
+  l'import du fichier.
 - Non vérifié dans un navigateur.
 
 ## Écarts fonctionnels avec Genial : ce qu'on devra développer

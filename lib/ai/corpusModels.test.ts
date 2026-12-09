@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CORPUS_MODELS, corpusKind, corpusTabs, corpusTypeOf, knowledgeSections, resolveCorpusTab } from '@/lib/ai/corpusModels';
+import { CORPUS_MODELS, corpusKind, corpusTabs, corpusTypeOf, knowledgeSections, parseCapabilities, parseSections, resolveCorpusTab } from '@/lib/ai/corpusModels';
 import { getPromptTemplate } from '@/lib/ai/prompts';
 
 describe('corpusKind', () => {
@@ -81,5 +81,19 @@ describe('corpus types (roadmap V2 P6.1)', () => {
     for (const v of CORPUS_MODELS.find((m) => m.id === 'catalogue')!.variants!) {
       expect(getPromptTemplate(v.templateId)?.models).toContain('catalogue');
     }
+  });
+});
+
+describe('sections and capabilities chosen at creation (roadmap V2 P6.3)', () => {
+  it('replaces the sections of the type by the chosen ones, keeping only known sections', () => {
+    expect(knowledgeSections('equipe', ['documents', 'catalogue'])).toEqual(['catalogue', 'documents']);
+    expect(knowledgeSections('equipe', null)).toEqual(knowledgeSections('equipe'));
+    expect(parseSections(['vocal', 'inconnue', 'vocal', 'pages'])).toEqual(['pages', 'vocal']);
+    expect(parseSections('pages')).toBeNull();
+  });
+
+  it('keeps only known capabilities', () => {
+    expect(parseCapabilities(['prospects', 'pirater', 'taches'])).toEqual(['taches', 'prospects']);
+    expect(parseCapabilities(undefined)).toEqual([]);
   });
 });

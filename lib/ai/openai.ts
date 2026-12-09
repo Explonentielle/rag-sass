@@ -46,7 +46,7 @@ function cachedText(text: string): OpenAI.Responses.ResponseInputText {
  * valider par l'appelant. Une réponse coupée donne un JSON illisible, que
  * JSON.parse rejette ensuite comme n'importe quelle sortie inutilisable.
  */
-async function structuredOutput(params: {
+export async function structuredOutput(params: {
   name: string;
   schema: Record<string, unknown>;
   system: string;

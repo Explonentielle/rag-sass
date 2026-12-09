@@ -24,6 +24,7 @@ import {
 } from '@/lib/chat/widgetAppearance';
 import { logInfo, logError } from '@/lib/logger';
 import { isAgentToolId } from '@/lib/agent/agentTools';
+import { parseSections, type KnowledgeSection } from '@/lib/ai/corpusModels';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -459,6 +460,15 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
     corpusType = corpusTypeInput;
   }
 
+  // Sections affichées dans l'onglet Connaissances (roadmap V2 P6.3) ; null = celles du type.
+  let sections: KnowledgeSection[] | null | undefined;
+  if (body?.sections !== undefined) {
+    sections = body.sections === null ? null : parseSections(body.sections);
+    if (body.sections !== null && sections === null) {
+      return NextResponse.json({ error: 'Sections invalides.' }, { status: 400 });
+    }
+  }
+
   // RLS (chatbots_update: is_org_member) enforces tenant scoping.
   const { error } = await supabase
     .from('chatbots')
@@ -495,6 +505,7 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
       ...(suggestedQuestions !== undefined ? { suggested_questions: suggestedQuestions } : {}),
       ...(sourceRefresh !== undefined ? { source_refresh: sourceRefresh } : {}),
       ...(corpusType !== undefined ? { corpus_type: corpusType } : {}),
+      ...(sections !== undefined ? { sections } : {}),
       ...webhookChange.update,
       // En dernier : un changement de visibilité impose is_public.
       ...(visibilityUpdate ?? {}),

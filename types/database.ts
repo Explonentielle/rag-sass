@@ -195,7 +195,7 @@ export interface Database {
           agent_tools_disabled: string[];
           catalog_fields: CatalogField[] | null;
           corpus_type: CorpusTypeId | null;
-          extra_sections: string[];
+          sections: string[] | null;
           generated_auto_email: string | null;
           calendar_provider: CalendarProvider | null;
           calendar_suggest_slots: boolean;
@@ -237,7 +237,7 @@ export interface Database {
           agent_tools_disabled?: string[];
           catalog_fields?: CatalogField[] | null;
           corpus_type?: CorpusTypeId | null;
-          extra_sections?: string[];
+          sections?: string[] | null;
           generated_auto_email?: string | null;
           calendar_provider?: CalendarProvider | null;
           calendar_suggest_slots?: boolean;
@@ -279,7 +279,7 @@ export interface Database {
           agent_tools_disabled?: string[];
           catalog_fields?: CatalogField[] | null;
           corpus_type?: CorpusTypeId | null;
-          extra_sections?: string[];
+          sections?: string[] | null;
           generated_auto_email?: string | null;
           calendar_provider?: CalendarProvider | null;
           calendar_suggest_slots?: boolean;

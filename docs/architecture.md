@@ -75,7 +75,9 @@ Un corpus (ligne de `chatbots`) porte deux notions distinctes :
   (`catalogue`, `site`, `equipe` pour Documents internes, `analyse`), qui
   décide seulement de ce que la page affiche (sections de l'onglet
   Connaissances, `knowledgeSections` dans `lib/ai/corpusModels.ts`) ;
-  `extra_sections` en ajoute. Sans la colonne, `corpusTypeOf` le déduit de la
+  `sections` (migration 0054), choisies à la création ou dans Réglages,
+  remplacent celles du type. La création assistée par l'IA
+  (`lib/ai/corpusSetup.ts`) propose type, sections, capacités et comportement. Sans la colonne, `corpusTypeOf` le déduit de la
   visibilité et des champs du catalogue.
 
 ## Flux : ingestion d'un document

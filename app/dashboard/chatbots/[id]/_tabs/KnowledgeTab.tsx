@@ -71,7 +71,7 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
   // Ce que l'onglet affiche dépend du type du corpus (roadmap V2 P6.1) ; le reste
   // est derrière « Afficher tous les réglages ».
   const type = corpusTypeOf(chatbot);
-  const shown = new Set(knowledgeSections(type, chatbot.extra_sections ?? []));
+  const shown = new Set(knowledgeSections(type, chatbot.sections ?? null));
   const available: KnowledgeSection[] = ALL_KNOWLEDGE_SECTIONS.filter(
     (s) =>
       (s !== 'catalogue' || acceptsCatalog(chatbot.use_case)) &&
