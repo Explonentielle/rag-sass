@@ -136,17 +136,30 @@ sequenceDiagram
     U->>API: question (+ conversationId optionnel)
     API->>PG: charge l'historique de la conversation (déchiffré)
     API->>OpenAI: rewriteQuery(question)
-    OpenAI-->>API: semanticQuery + keywordQuery
+    OpenAI-->>API: semanticQuery + keywordQuery + critères (lieu, prix, durée, tri…)
     API->>OpenAI: embedText(semanticQuery)
     OpenAI-->>API: vecteur de la requête
-    API->>ES: hybridSearch (BM25 + kNN, filtré org+chatbot)
+    API->>ES: facetSearch (fiches à critères, filtrées, triées, total exact ; critères relâchés si rien)
+    ES-->>API: fiches résumées (8 au plus)
+    API->>ES: hybridSearch (BM25 + kNN, filtré org+chatbot + mêmes critères, 2 segments par document)
     ES-->>API: chunks candidats (fusionnés par RRF)
     API->>OpenAI: rerankChunks(question brute, chunks)
     OpenAI-->>API: chunks réordonnés/filtrés (max 5)
-    API->>OpenAI: streamAnswer(system prompt + chunks + historique)
+    API->>OpenAI: streamAnswer(system prompt + note de recherche + fiches + chunks + historique)
     OpenAI-->>U: réponse en streaming (SSE)
     API->>PG: appendTurn (question + réponse chiffrées)
 ```
+
+Recherche commune (roadmap V2 P3.1/P3.2) : `lib/rag/retrieve.ts`
+(`retrieveForQuestion`) sert le chat, le widget, `ask_corpus` et
+`search_corpus`. À l'indexation, `lib/rag/facets.ts` lit les lignes
+« Clé : valeur » d'en-tête d'un document (type, destination, départ, formule,
+prix, durée) et les recopie sur chacun de ses segments en champs `facet_*` ;
+les lieux sont enrichis de leur pays, zone et continent par la table de
+`lib/rag/geo.ts`. Un document sans en-tête n'a aucun champ `facet_*` et reste
+toujours cherchable : le filtre ne s'applique qu'aux documents à critères.
+Les champs sont ajoutés au mapping de l'index existant à la première
+indexation (`ensureChunksIndex`), sans réindexation Elasticsearch.
 
 ## Flux : outil IA du client via MCP (item 97)
 

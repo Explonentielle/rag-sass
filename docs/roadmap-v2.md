@@ -139,8 +139,8 @@ d'eux-mêmes.
 
 | # | Item | Statut |
 |---|---|---|
-| P3.1 | Critères structurés et filtres (item 108) | 📝 À concevoir |
-| P3.2 | Variété des résultats : plusieurs fiches par réponse | 📝 |
+| P3.1 | Critères structurés et filtres (item 108) | 🚀 |
+| P3.2 | Variété des résultats : plusieurs fiches par réponse | 🚀 |
 | P3.3 | Réimport : retirer les produits absents du fichier | 📝 |
 | P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | 📝 |
 | P3.5 | Script d'évaluation catalogue (vérité terrain `fiches.json`) | 📝 |
@@ -151,8 +151,50 @@ usage… stockés à côté du texte dans Elasticsearch, lus dans la question pa
 l'appel de reformulation existant, appliqués avant la recherche hybride puis
 relâchés s'il ne reste rien. Détail dans l'item 108.
 
-**P3.2** : aujourd'hui 5 extraits au plus, souvent de la même fiche (item
-107). Viser 2 segments au plus par fiche et jusqu'à 8 fiches.
+Mesure de départ (2026-12-08, `ask_corpus` sur Perso, 300 fiches voyage,
+comparée à `fiches.json`) : 3 réponses justes sur 6. Fausses : « le circuit
+le moins cher au Maroc » (382 € annoncés, 279 € en vrai : 2 fiches vues sur
+25), « une semaine en Espagne tout compris » (les Canaries et les Baléares
+n'étaient pas rattachées à l'Espagne), « l'Asie » (segments indexés avant
+l'en-tête de contexte : ni prix ni lien hors du premier segment).
+
+Fait (2026-12-09, à vérifier en prod) :
+- Indexation (`lib/rag/facets.ts`, sans appel au modèle) : les lignes
+  « Clé : valeur » d'en-tête donnent les champs `facet_types`,
+  `facet_places`, `facet_departures`, `facet_board` (formule ramenée à sa
+  famille : « tout compris », « demi pension »…), `facet_price`,
+  `facet_days`, recopiés sur chaque segment. Les champs s'ajoutent au mapping
+  de l'index existant, sans réindexation Elasticsearch.
+- Géographie (`lib/rag/geo.ts`) : table d'environ 200 lieux avec synonymes
+  et parents (île → pays → zone → continent). Canaries → Espagne → Europe ;
+  Turquie → Europe et Asie ; Égypte → Afrique et Moyen-Orient, pas l'Asie.
+  Vérifié sur les 300 fiches : toutes rattachées à un continent.
+- Question : la reformulation renvoie aussi les critères (lieux, départs,
+  types, formule, prix min/max par personne, durée en jours, tri).
+- Recherche (`lib/rag/retrieve.ts`, commune au chat, au widget,
+  `ask_corpus` et `search_corpus`) : recherche structurée sur le premier
+  segment des fiches à critères, triée par prix ou durée si demandé, avec le
+  total exact ; critères relâchés dans l'ordre formule, durée, budget, départ,
+  type, jamais la destination ; 8 fiches résumées au plus en tête des
+  extraits, plus une note au modèle (combien de fiches, quel critère retiré,
+  si le classement couvre tout le corpus). La recherche hybride est filtrée
+  sur les mêmes critères ; un document sans critères (FAQ, conditions) reste
+  toujours cherchable.
+- Outil MCP `reindex_documents` (droit modification) pour réindexer les
+  documents Markdown existants, par lots de 25.
+
+Reste : réindexer Perso, refaire les 6 questions, puis P3.5. Limites
+connues : seules les clés d'en-tête reconnues comptent (type, destination,
+départ, formule, prix, durée) ; dimensions, usage et caractéristiques
+techniques du négoce viendront avec P4 et la démo matériaux. Le pré-prompt
+de Perso interdit « le moins cher » : à revoir avec la note de recherche.
+
+**P3.2** : fait avec P3.1 : 2 segments au plus par document dans la
+recherche hybride, et jusqu'à 8 fiches résumées en plus des 5 extraits
+gardés par le tri.
+
+**P3.5** : à faire juste après P3.1, avant les démos (P2) : sans mesure
+automatique, chaque réglage de démo se fait à l'aveugle.
 
 **P3.3** : un produit retiré du catalogue reste dans le corpus (limite connue
 de l'item 105). Option à la tâche d'import : « supprimer les produits absents
