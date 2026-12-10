@@ -134,6 +134,8 @@ export interface FieldFilter {
   values: string[];
   min: number | null;
   max: number | null;
+  /** Valeurs refusées d'un champ texte, liste ou lieu : « pas de pension complète » (roadmap V2 P3.17). */
+  exclude?: string[];
 }
 
 export interface QueryCriteria {
@@ -168,8 +170,9 @@ export function parseCriteria(raw: unknown, fields: CatalogField[]): QueryCriter
       ? { field: field.key, values: [], min: finiteNumber(f.min), max: finiteNumber(f.max) }
       : field.type === 'date'
         ? { field: field.key, values: stringList(f.values).filter((v) => parseIsoDay(v) !== null).slice(0, 2), min: null, max: null }
-        : { field: field.key, values: stringList(f.values), min: null, max: null };
-    if (filter.values.length > 0 || filter.min !== null || filter.max !== null) filters.push(filter);
+        : { field: field.key, values: stringList(f.values), min: null, max: null, exclude: stringList(f.exclude) };
+    if (filter.exclude?.length === 0) delete filter.exclude;
+    if (filter.values.length > 0 || filter.min !== null || filter.max !== null || filter.exclude?.length) filters.push(filter);
   }
   const s = r.sort as Record<string, unknown> | null | undefined;
   const sortField = s && typeof s === 'object' ? byKey.get(s.field as string) : undefined;
@@ -198,17 +201,18 @@ export function criteriaClauses(c: QueryCriteria, fields: CatalogField[]): EsCla
     if (isNumericField(field)) {
       const range = { ...(filter.min !== null && { gte: filter.min }), ...(filter.max !== null && { lte: filter.max }) };
       clauses.push(nested('facet_numbers', [{ term: { 'facet_numbers.key': field.key } }, { range: { 'facet_numbers.value': range } }]));
-    } else if (field.type === 'lieu') {
-      clauses.push(nested('facet_terms', [{ term: { 'facet_terms.key': field.key } }, { terms: { 'facet_terms.value': filter.values.map(resolvePlace) } }]));
     } else {
-      // Expression dans la valeur, mots ramenés à leur racine : « tout compris »
-      // trouve « Tout compris avec une offre culinaire », « circuits » trouve « Circuit ».
-      clauses.push(
-        nested('facet_terms', [
-          { term: { 'facet_terms.key': field.key } },
-          { bool: { should: filter.values.map((v) => ({ match_phrase: { 'facet_terms.text': v } })), minimum_should_match: 1 } },
-        ])
-      );
+      const matching = (values: string[]) =>
+        field.type === 'lieu'
+          ? nested('facet_terms', [{ term: { 'facet_terms.key': field.key } }, { terms: { 'facet_terms.value': values.map(resolvePlace) } }])
+          : // Expression dans la valeur, mots ramenés à leur racine : « tout compris »
+            // trouve « Tout compris avec une offre culinaire », « circuits » trouve « Circuit ».
+            nested('facet_terms', [
+              { term: { 'facet_terms.key': field.key } },
+              { bool: { should: values.map((v) => ({ match_phrase: { 'facet_terms.text': v } })), minimum_should_match: 1 } },
+            ]);
+      if (filter.values.length > 0) clauses.push(matching(filter.values));
+      if (filter.exclude?.length) clauses.push({ bool: { must_not: [matching(filter.exclude)] } });
     }
   }
   return clauses;
@@ -279,7 +283,14 @@ export function describeCriteria(c: QueryCriteria, fields: CatalogField[]): stri
       const days = filter.values.map(displayDay);
       return days.length === 2 ? `${label} : du ${days[0]} au ${days[1]}` : `${label} : le ${days[0]}`;
     }
-    if (filter.values.length > 0) return `${label} : ${filter.values.join(' ou ')}`;
+    if (filter.values.length > 0 || filter.exclude?.length) {
+      return [
+        filter.values.length > 0 ? `${label} : ${filter.values.join(' ou ')}` : null,
+        filter.exclude?.length ? `${label} : sauf ${filter.exclude.join(', ')}` : null,
+      ]
+        .filter(Boolean)
+        .join(' ; ');
+    }
     const unit = field ? unitOf(field) : '';
     const { min, max } = filter;
     const range =

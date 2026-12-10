@@ -203,3 +203,30 @@ describe('describeCriteria', () => {
     ).toBe('Marque : Isover ou Ursa ; Épaisseur : au moins 100 mm ; tri : Prix croissant');
   });
 });
+
+describe('excluded values (roadmap V2 P3.17)', () => {
+  const raw = { filters: [{ field: 'formule', values: [], exclude: ['Pension complète'], min: null, max: null }], sort: { field: 'aucun', order: 'asc' } };
+
+  it('keeps a filter that only refuses values', () => {
+    const c = parseCriteria(raw, VOYAGE);
+    expect(c.filters).toEqual([{ field: 'formule', values: [], min: null, max: null, exclude: ['Pension complète'] }]);
+    expect(describeCriteria(c, VOYAGE)).toBe('Formule : sauf Pension complète');
+  });
+
+  it('turns refused values into a must_not clause, next to the accepted ones', () => {
+    const c = parseCriteria(
+      { filters: [{ field: 'formule', values: ['Logement seul'], exclude: ['Pension complète'], min: null, max: null }], sort: null },
+      VOYAGE
+    );
+    const clauses = criteriaClauses(c, VOYAGE);
+    expect(clauses).toHaveLength(2);
+    expect(JSON.stringify(clauses[0])).toContain('Logement seul');
+    expect(clauses[1]).toMatchObject({ bool: { must_not: [expect.objectContaining({ nested: expect.anything() })] } });
+    expect(JSON.stringify(clauses[1])).toContain('Pension complète');
+  });
+
+  it('drops an empty exclude list', () => {
+    const c = parseCriteria({ filters: [{ field: 'formule', values: ['Tout compris'], exclude: [], min: null, max: null }] }, VOYAGE);
+    expect(c.filters[0]).not.toHaveProperty('exclude');
+  });
+});

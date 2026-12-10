@@ -356,7 +356,9 @@ function criteriaInstructions(fields: CatalogField[], today: string): string {
 - criteria : les critères de sélection exprimés dans la demande, pour filtrer le catalogue de ce corpus. Champs disponibles :
 ${fields.map(fieldLine).join('\n')}
   Règles :
-  - filters : un élément par champ que la demande exprime clairement, dans le dernier message ou plus tôt dans la conversation quand le dernier message la prolonge (« et au départ de Paris ? » garde les critères déjà demandés). values pour un champ texte, liste ou lieu (les valeurs demandées, au plus près des valeurs du catalogue) ; min et max pour un champ numérique, dans l'unité du champ (convertis si besoin : 10 cm = 100 mm). Champs non exprimés : absents. Une question qui ne cherche pas dans le catalogue (procédure, conditions, explication) n'a aucun filtre.
+  - filters : un élément par champ que la demande exprime clairement, dans le dernier message ou plus tôt dans la conversation quand le dernier message la prolonge (« et au départ de Paris ? » garde les critères déjà demandés). Un critère que le dernier message relâche disparaît : « je ne suis pas bloqué sur les dates », « pas forcément au Vietnam », « peu importe la durée », « je peux changer de date » retirent ce critère.
+  - exclude : les valeurs refusées d'un champ texte, liste ou lieu (« pas de pension complète », « sans croisière », « ailleurs qu'en Asie », « tout sauf un circuit »). Une valeur refusée n'est jamais dans values. Sinon une liste vide.
+  - Souhait exprimé en mots courants : traduis-le en valeurs du catalogue quand elles l'expriment clairement d'après les valeurs listées ci-dessus. Exemple en voyage : « être libre », « à mon rythme », « indépendant » visent les formules sans repas imposés (logement seul, petit déjeuner) et les voyages en liberté (autotour, location), et excluent la pension complète ; « tout compris », « ne rien gérer » visent tout compris ou pension complète. Si aucune valeur ne correspond, ne mets pas de filtre. values pour un champ texte, liste ou lieu (les valeurs demandées, au plus près des valeurs du catalogue) ; min et max pour un champ numérique, dans l'unité du champ (convertis si besoin : 10 cm = 100 mm). Champs non exprimés : absents. Une question qui ne cherche pas dans le catalogue (procédure, conditions, explication) n'a aucun filtre.
   - Prix : par personne ou par unité, comme dans le catalogue (un budget total pour N personnes est divisé par N). « moins de 800 € » : max 800.
   - Durée en jours : « une semaine » 7 à 9 ; « un week-end » 2 à 3 ; « 10 jours » 9 à 11.
   - Un mot générique (« voyage », « produit », « offre ») n'est pas une valeur à filtrer.
@@ -378,10 +380,11 @@ function criteriaSchema(fields: CatalogField[]) {
           properties: {
             field: { type: 'string', enum: fields.map((f) => f.key) },
             values: { type: 'array', items: { type: 'string' } },
+            exclude: { type: 'array', items: { type: 'string' } },
             min: nullableNumber,
             max: nullableNumber,
           },
-          required: ['field', 'values', 'min', 'max'],
+          required: ['field', 'values', 'exclude', 'min', 'max'],
           additionalProperties: false,
         },
       },

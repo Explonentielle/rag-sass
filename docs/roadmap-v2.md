@@ -155,6 +155,7 @@ d'eux-mêmes.
 | P3.14 | Tri sur des prix d'unités différentes : le signaler | ✅ 2026-12-10 |
 | P3.15 | Lieu à cheval sur deux zones : le signaler | ✅ 2026-12-10, à vérifier en prod |
 | P3.16 | Question générale répondue par le détail de quelques fiches (délai de livraison) | ✅ 2026-12-10 (consigne), à vérifier sur un corpus sans conditions |
+| P3.17 | Conversation qui affine : valeurs refusées, critère relâché, souhait traduit en valeurs | ✅ 2026-12-10, à vérifier en prod |
 
 **P3.1** : type, destination, prix, durée, disponibilité, dimensions,
 usage… stockés à côté du texte dans Elasticsearch, lus dans la question par
@@ -342,6 +343,21 @@ précisant que la Turquie est sur deux continents, puis Rajasthan et Jordanie
 Reste perfectible : « isolant pour le confort d'été » cite les familles
 recommandées par le guide (fibre de bois, ouate) sans chercher les fiches de
 ces familles ; les options sont encore comptées dans les décomptes (P3.13).
+
+**P3.17 : une conversation qui affine sa demande** (test du fondateur, le
+2026-12-10, Carrefour voyage). « 2 000 €, 14 jours, Lyon ou Paris, mi-février »
+puis « je ne suis pas bloqué sur les dates », « pas forcément le Vietnam »,
+« je ne veux pas de pension complète, je veux être libre » : le bot a reproposé
+quatre fois les mêmes circuits en pension complète, jusqu'à ce que
+l'utilisateur s'énerve ; il existait 5 offres en logement seul. Causes : aucun
+moyen d'exprimer un refus (« Formule ≠ pension complète »), les critères des
+messages précédents gardés même quand l'utilisateur les relâche, et « être
+libre » jamais traduit en valeurs du catalogue. **Fait le même jour** : champ
+`exclude` des critères (clause `must_not`, « Formule : sauf Pension complète »
+dans la note), consignes de reformulation pour retirer un critère relâché et
+traduire un souhait courant en valeurs du catalogue quand elles l'expriment
+clairement (exemple voyage : liberté → logement seul, petit déjeuner,
+autotour, location ; pension complète exclue).
 
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
