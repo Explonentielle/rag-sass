@@ -144,7 +144,7 @@ d'eux-mêmes.
 | P3.3 | Réimport : retirer les produits absents du fichier | ✅ 2026-12-10, migration 0055 appliquée, worker à reconstruire |
 | P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | ✅ 2026-12-10 |
 | P3.5 | Évaluation catalogue : 30 questions à réponse vérifiée (`eval/catalog/questions.json`) | ✅ 2026-12-10 : 27/30 en prod sur ~100 fiches par corpus |
-| P3.6 | Import de site : `robots.txt`, sitemaps, JSON-LD (item 103) | 📝 |
+| P3.6 | Import de site : `robots.txt`, sitemaps, JSON-LD (item 103) | 🛠️ 2026-12-10 : robots.txt, sitemaps déclarés, JSON-LD faits ; filtre par chemin et vagues restent |
 | P3.7 | Des références citées (guide de chantier) aux fiches produits : prix et stock | ✅ 2026-12-10, à vérifier en prod |
 | P3.8 | Décomposer un besoin composé en 2 à 4 recherches | ✅ 2026-12-10, à vérifier en prod |
 | P3.9 | Nouvelles colonnes d'un réimport : les proposer au lieu de les ignorer | ✅ 2026-12-10 |
@@ -343,6 +343,359 @@ modèle de ne pas généraliser un détail de fiche à une question générale.
 `robots.txt` (défaut constaté), parcourir les sitemaps déclarés, filtre par
 chemin, lecture du JSON-LD `Product`, import en vagues sur le travailleur du
 VPS.
+
+**Fait le 2026-12-10** : l'exploration d'un site lit `robots.txt`
+(`parseRobots`, groupe « CorpusAiBot » sinon « * », règle la plus longue,
+`*` et `# Roadmap V2 : repositionnement « catalogue et documents » (depuis le 2026-12-09)
+
+Feuille de route du repositionnement. L'historique complet (items 1 à 108,
+décisions, mesures, passations) reste dans `docs/roadmap.md` : le code y
+renvoie par des « item N », ces numéros ne changent pas.
+
+Ici, les items sont numérotés par phase (`P1.2`, `P3.1`…). Un nouveau
+commentaire de code renvoie à `roadmap V2 P3.1`.
+
+Statuts : ✅ fait · 🚀 poussé, à vérifier en prod · 🛠️ en cours ·
+📝 à faire · ❓ décision à prendre · ⏸️ reporté.
+
+## Positionnement (décidé le 2026-12-09)
+
+**Promesse** : l'assistant qui connaît votre catalogue et vos documents, et
+qui répond à vos clients. Prix affichés, en ligne dans l'après-midi.
+
+**Produit générique, deux démos** : le même produit sert tout commerce qui a
+un catalogue et des documents techniques. Deux secteurs servent de vitrine :
+le **voyage** (séjours, circuits) et les **matériaux du bâtiment** (négoce,
+fiches techniques). Ce ne sont pas des cibles exclusives.
+
+**Cible** : TPE et PME marchandes sans équipe technique, qui ont un
+catalogue (fichier ou site) et des clients qui posent toujours les mêmes
+questions.
+
+**Ce qui nous distingue** :
+- face aux **assistants généralistes** (ChatGPT, Claude, Copilot) : ils ne
+  connaissent pas le catalogue du client et ne répondent pas aux visiteurs
+  de son site ;
+- face aux **solutions grands comptes** (sur devis, démo obligatoire, projet
+  de plusieurs semaines) : prix publics, essai immédiat sur ses propres
+  données ;
+- **en profondeur** : import de catalogue avec réimport par différence,
+  réponses sourcées, lecture fine des fiches techniques (P4), questions des
+  clients transformées en information commerciale.
+
+**Ce qu'on ne fait plus en premier plan** : l'assistant interne « second
+cerveau » (terrain des généralistes), le devis et la facture pour artisans
+(marché saturé, item 101), les grands comptes.
+
+**Concurrent de référence** (pages publiques lues le 2026-12-09) : Genial
+(wearegenial.com, SAS Cibler, Bordeaux). Offres Pro à 29 € HT/mois et Team à
+149 € HT/mois : un assistant interne multi-modèles pour les salariés
+(utilisateurs illimités, crédits à 0,001 €). Leur recherche conversationnelle
+sur le site d'un client n'apparaît dans aucune formule : démo et devis
+seulement, clients cités dans la grande distribution et le tourisme. Leur
+diagnostic IA (10 000 € HT, dont 4 000 € pris en charge par le Diag Data & IA
+de Bpifrance) sert de porte d'entrée commerciale. Notre créneau : leur
+recherche sur catalogue, en libre-service et à prix affiché, pour les PME.
+
+## Déjà fait pour le repositionnement
+
+- ✅ **Landing** (2026-12-09, commit `915170d`) : hero « Vos clients posent
+  la question, votre catalogue répond », bandeau (sourcé, catalogue à jour,
+  prix affichés), section Démos prête mais masquée (`DEMOS` dans
+  `app/page.tsx`), section « Pourquoi Corpus.ai », usages site / équipe /
+  outils IA, import de catalogue et MCP en tête des fonctionnalités, FAQ
+  catalogue. Titre et description du site mis à jour (`app/layout.tsx`).
+- ✅ **Import de catalogue** (item 105 C+D) : travailleur déployé sur le VPS
+  et testé le 2026-12-09 avec un CSV de 8 lignes (7 produits créés, la ligne
+  sans nom comptée en échec). Bouton aligné sur les autres ajouts,
+  explication reformulée, liste des documents rechargée à la fin de
+  l'import (commits `0c97971` et `0b4b4ab`).
+
+## Phase 0 : conformité et vente (bloquant avant tout prospect)
+
+| # | Item | Statut |
+|---|---|---|
+| P0.1 | Mention « vous échangez avec une IA » dans le widget public | 🚀 2026-12-09 : « Vous échangez avec un assistant IA » en pied du widget, toujours affiché |
+| P0.2 | Nom de domaine | 📝 |
+| P0.3 | Domaine vérifié chez Resend | 📝 |
+| P0.4 | Stripe en mode live | 📝 |
+
+**P0.1** : depuis le 2026-08-02, l'article 50 du règlement européen sur l'IA
+impose d'informer l'utilisateur qu'il échange avec une IA. Aucune mention
+trouvée le 2026-12-09 dans `components/ChatWidget.tsx` ni
+`components/EmbedBubbleWidget.tsx`. Une ligne discrète sous le message
+d'accueil ou dans l'en-tête suffit, non désactivable par le client.
+
+**P0.3** : sans domaine vérifié, les emails (leads, rappels) ne partent que
+vers l'adresse du compte Resend, jamais vers un vrai client.
+
+## Phase 1 : offre et prix
+
+| # | Item | Statut |
+|---|---|---|
+| P1.1 | Niveau de prix des paliers | ❓ |
+| P1.2 | Plafonds en nombre de produits, pas de documents | 🚀 2026-12-09 : gratuit 50, Solo 2 000, Pro 10 000 documents (un produit = un document), PME et Métier sans limite |
+| P1.3 | Forfait « mise en route catalogue » | ❓ |
+| P1.4 | Page tarifs : indexation standard incluse, indexation IA en option | 📝 |
+
+**P1.1** : les paliers actuels (Solo 9 €, Pro 19 €, PME 49 €, Métier dès
+199 €, `lib/billing/plans.ts`) sont loin du panier visé dans l'item 101 (200
+à 1 000 € par mois pour un négoce). À trancher avant les premières démos :
+le prix affiché est un argument face aux offres sur devis, mais il ne doit
+pas rendre une dizaine de clients insuffisante pour en vivre.
+
+**P1.2** : `PLAN_DOCUMENT_LIMITS` plafonne Solo à 200 et Pro à 1 000
+documents, alors qu'un produit = un document : un catalogue de 5 000
+références n'entre dans aucun palier payant en libre-service, contrairement
+à ce que promet la landing. Plafonds relevés déjà validés dans l'item 105
+(gratuit 50, Solo 2 000, Pro 10 000, PME sans limite), jamais appliqués.
+Variante à étudier : un plafond de produits de catalogue distinct du
+plafond de documents.
+
+**P1.3** : prix fixe (ordre de grandeur 300 à 800 €) pour importer et régler
+soi-même le premier assistant du client. Paie le temps d'installation et
+rassure une PME sans service informatique. Équivalent PME du diagnostic des
+offres grands comptes.
+
+## Phase 2 : démos
+
+| # | Item | Statut |
+|---|---|---|
+| P2.1 | Démo voyage : corpus Site web public | 📝 |
+| P2.2 | Démo matériaux : corpus Site web public | 📝 |
+| P2.3 | Comportements « Conseiller voyage » et « Conseiller matériaux » | ✅ 2026-12-09 : comportements de départ du type Catalogue (`lib/ai/prompts.ts`), réglables ensuite avec `ask_corpus` |
+| P2.4 | Renseigner `DEMOS` dans `app/page.tsx` | 📝 |
+
+**P2.1** : les fiches de test voyage (item 101, hors dépôt) viennent d'un
+site tiers : réservées au test, **jamais montrées en public**. Il faut un
+catalogue fictif réaliste ou celui d'une agence qui l'accepte par écrit.
+
+**P2.2** : catalogue fictif de négoce (le CSV de test
+`catalog-test/catalogue-test.csv` en est l'amorce) plus de vraies fiches
+techniques PDF de fabricants, sous réserve que leur réutilisation publique
+soit permise. C'est la démo de P4 : « la caractéristique cachée dans le
+tableau page 3 ».
+
+**P2.3** : comportement réglé et mesuré avec `ask_corpus` (item 107).
+Questions d'accueil propres à chaque démo.
+
+**P2.4** : adresse `/embed/<id>` de chaque corpus. La section Démos, son
+lien dans le menu et le bouton « Voir les démos » du hero s'affichent alors
+d'eux-mêmes.
+
+## Phase 3 : qualité du moteur de catalogue
+
+| # | Item | Statut |
+|---|---|---|
+| P3.1 | Critères structurés et filtres (item 108) : version générique 🚀, migration 0052 appliquée, import JSON avec confirmation des champs validé le 2026-12-09 |
+| P3.2 | Variété des résultats : plusieurs fiches par réponse | 🚀 |
+| P3.3 | Réimport : retirer les produits absents du fichier | ✅ 2026-12-10, migration 0055 appliquée, worker à reconstruire |
+| P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | ✅ 2026-12-10 |
+| P3.5 | Évaluation catalogue : 30 questions à réponse vérifiée (`eval/catalog/questions.json`) | ✅ 2026-12-10 : 27/30 en prod sur ~100 fiches par corpus |
+| P3.6 | Import de site : `robots.txt`, sitemaps, JSON-LD (item 103) | 🛠️ 2026-12-10 : robots.txt, sitemaps déclarés, JSON-LD faits ; filtre par chemin et vagues restent |
+| P3.7 | Des références citées (guide de chantier) aux fiches produits : prix et stock | ✅ 2026-12-10, à vérifier en prod |
+| P3.8 | Décomposer un besoin composé en 2 à 4 recherches | ✅ 2026-12-10, à vérifier en prod |
+| P3.9 | Nouvelles colonnes d'un réimport : les proposer au lieu de les ignorer | ✅ 2026-12-10 |
+| P3.10 | Mot de la question pris à tort pour une valeur de liste (« commande ») | ✅ 2026-12-10 (consigne de reformulation) |
+| P3.11 | Dates de départ filtrables (type de champ date) | ✅ 2026-12-10, à vérifier en prod |
+| P3.12 | Critères dans la langue du catalogue | 🚀 2026-12-10, à vérifier en prod |
+| P3.13 | Options et accessoires séparés des produits principaux | 🛠️ 2026-12-10 : alternatives sans rapport écartées |
+| P3.14 | Tri sur des prix d'unités différentes : le signaler | ✅ 2026-12-10 |
+| P3.15 | Lieu à cheval sur deux zones : le signaler | ✅ 2026-12-10, à vérifier en prod |
+| P3.16 | Question générale répondue par le détail de quelques fiches (délai de livraison) | ✅ 2026-12-10 (consigne), à vérifier sur un corpus sans conditions |
+
+**P3.1** : type, destination, prix, durée, disponibilité, dimensions,
+usage… stockés à côté du texte dans Elasticsearch, lus dans la question par
+l'appel de reformulation existant, appliqués avant la recherche hybride puis
+relâchés s'il ne reste rien. Détail dans l'item 108.
+
+Mesure de départ (2026-12-08, `ask_corpus` sur Perso, 300 fiches voyage,
+comparée à `fiches.json`) : 3 réponses justes sur 6. Fausses : « le circuit
+le moins cher au Maroc » (382 € annoncés, 279 € en vrai : 2 fiches vues sur
+25), « une semaine en Espagne tout compris » (les Canaries et les Baléares
+n'étaient pas rattachées à l'Espagne), « l'Asie » (segments indexés avant
+l'en-tête de contexte : ni prix ni lien hors du premier segment).
+
+Fait (2026-12-09, à vérifier en prod) :
+- Indexation (`lib/rag/facets.ts`, sans appel au modèle) : les lignes
+  « Clé : valeur » d'en-tête donnent les champs `facet_types`,
+  `facet_places`, `facet_departures`, `facet_board` (formule ramenée à sa
+  famille : « tout compris », « demi pension »…), `facet_price`,
+  `facet_days`, recopiés sur chaque segment. Les champs s'ajoutent au mapping
+  de l'index existant, sans réindexation Elasticsearch.
+- Géographie (`lib/rag/geo.ts`) : table d'environ 200 lieux avec synonymes
+  et parents (île → pays → zone → continent). Canaries → Espagne → Europe ;
+  Turquie → Europe et Asie ; Égypte → Afrique et Moyen-Orient, pas l'Asie.
+  Vérifié sur les 300 fiches : toutes rattachées à un continent.
+- Question : la reformulation renvoie aussi les critères (lieux, départs,
+  types, formule, prix min/max par personne, durée en jours, tri).
+- Recherche (`lib/rag/retrieve.ts`, commune au chat, au widget,
+  `ask_corpus` et `search_corpus`) : recherche structurée sur le premier
+  segment des fiches à critères, triée par prix ou durée si demandé, avec le
+  total exact ; critères relâchés dans l'ordre formule, durée, budget, départ,
+  type, jamais la destination ; 8 fiches résumées au plus en tête des
+  extraits, plus une note au modèle (combien de fiches, quel critère retiré,
+  si le classement couvre tout le corpus). La recherche hybride est filtrée
+  sur les mêmes critères ; un document sans critères (FAQ, conditions) reste
+  toujours cherchable.
+- Outil MCP `reindex_documents` (droit modification) pour réindexer les
+  documents Markdown existants, par lots de 25.
+
+Reste : réindexer Perso, refaire les 6 questions, puis P3.5. Limites
+connues : seules les clés d'en-tête reconnues comptent (type, destination,
+départ, formule, prix, durée) ; dimensions, usage et caractéristiques
+techniques du négoce viendront avec P4 et la démo matériaux. Le pré-prompt
+de Perso interdit « le moins cher » : à revoir avec la note de recherche.
+
+**P3.1 bis : version générique des critères** (décidée le 2026-12-09, plan
+à valider avant le code). La version livrée reconnaît des clés propres au
+voyage (destination, départ, formule, durée), codées en dur dans
+`lib/rag/facets.ts`. Or l'outil est générique : le voyage et le bâtiment
+sont des **intégrations** (des réglages), jamais des déclinaisons du code.
+
+Décisions :
+- **Le corpus porte la définition de ses champs**, pas le code : nom
+  affiché, type (texte, liste, nombre, prix, durée, lieu), unité, noms de
+  colonnes reconnus, filtrable ou non, ordre d'importance (le moins
+  important est relâché en premier).
+- **Presets** = listes de champs pré-remplies : « Catalogue » (catégorie,
+  prix, disponibilité, marque, référence), « Voyage » (destination et départ
+  en lieu, formule en liste, durée, prix), « Matériaux » (catégorie, marque,
+  dimensions et performances en nombre avec unité, certification en liste,
+  prix).
+- **Sans preset**, à l'import : l'outil propose les champs d'après les noms
+  de colonnes et les valeurs (nombres, montants en €, durées, peu de valeurs
+  distinctes → liste, lieux reconnus par `lib/rag/geo.ts`), le client
+  confirme ou corrige sur un écran avant le lancement.
+- **Elasticsearch : un seul index commun**, des emplacements génériques au
+  lieu d'un champ par colonne (un index partagé par tous les clients ne peut
+  pas recevoir un champ par colonne de chaque client) : `facet_terms`
+  (paires clé/valeur texte, lieux enrichis par la géographie) et
+  `facet_numbers` (paires clé/valeur numériques), en type `nested` pour
+  filtrer et trier sur une clé précise. Le sens des clés vient de la
+  définition du corpus, lue en base. Plus tard, si un gros client le
+  justifie : un alias filtré par organisation, repointable vers un index
+  dédié sans changer le code de recherche.
+
+Plan (fichiers) :
+1. Migration `0052` : `chatbots.catalog_fields jsonb` (définition des
+   champs) ; `import_jobs.detected_fields jsonb` et statut
+   `awaiting_confirmation` (champs proposés à confirmer).
+2. `lib/catalog/fieldPresets.ts` (presets), `lib/catalog/detectFields.ts`
+   (proposition depuis les colonnes et un échantillon de valeurs).
+3. `lib/rag/facets.ts` : lecture de l'en-tête selon les champs du corpus,
+   vers `facet_terms` / `facet_numbers` ; filtres, tri `nested`,
+   relâchement selon l'ordre d'importance. Les champs `facet_types`,
+   `facet_board`… de la version voyage disparaissent (réindexation).
+4. `lib/rag/ingest.ts` : charge les champs du corpus avant d'indexer.
+5. `lib/ai/openai.ts` (`rewriteQuery`) : reçoit les champs du corpus et
+   renvoie des filtres génériques (champ, égal / min / max, valeurs) et un
+   tri (champ, sens) ; schéma de sortie construit pour le corpus. Un corpus
+   sans champs garde la reformulation actuelle, sans surcoût.
+6. `lib/rag/retrieve.ts` et la note au modèle : noms affichés des champs.
+7. Travailleur (`runCatalogImport.ts`, `scripts/import-worker.mts`) :
+   analyse du fichier, champs proposés dans le job, attente de confirmation,
+   puis import.
+8. Écrans : section « Champs du catalogue » de l'onglet Connaissances
+   (preset, tableau des champs modifiable) ; étape de confirmation dans
+   `components/CatalogImport.tsx`.
+9. MCP : `get_catalog_fields` / `set_catalog_fields` (droit configuration) ;
+   `import_catalog` utilise les champs du corpus.
+10. Tests, puis réindexation et mesure avec `ask_corpus` sur un corpus voyage
+    et un corpus matériaux (P3.5 dans la foulée).
+
+État au 2026-12-09 (poussé, à vérifier en prod) : migration
+`0052_catalog_fields.sql` ; `lib/catalog/catalogFields.ts` (presets,
+validation, lecture et écriture) et `detectFields.ts` (vérifié sur le CSV
+voyage 03 : Destination et Départ en lieux, Type, Formule, Disponibilité en
+listes avec leurs valeurs, Prix, Prix barré, Durée) ; `lib/rag/facets.ts`
+générique (`facet_terms` / `facet_numbers` nested, texte trouvé par
+expression et racine des mots) ; `lib/rag/refreshFacets.ts` (recalcul des
+critères dans Elasticsearch quand les champs changent : les produits
+importés n'ont pas d'original gardé, et rien n'est réembeddé) ;
+reformulation construite sur les champs du corpus ; travailleur : champs
+proposés puis `awaiting_confirmation` depuis l'application, appliqués
+directement par MCP ; routes `POST /api/imports/[id]/confirm` et `PUT
+/api/chatbots/[id]/catalog-fields` ; section « Champs du catalogue » de
+l'onglet Connaissances et étape de confirmation de l'import ; outils MCP
+`get_catalog_fields` / `set_catalog_fields`. Les tests de la version voyage
+ont été remplacés par ceux de la version générique (décision du 2026-12-09) ;
+612 tests verts. Non vérifié dans un navigateur : la section « Champs du
+catalogue » et l'étape de confirmation de l'import.
+
+**P3.2** : fait avec P3.1 : 2 segments au plus par document dans la
+recherche hybride, et jusqu'à 8 fiches résumées en plus des 5 extraits
+gardés par le tri.
+
+**P3.5** : à faire juste après P3.1, avant les démos (P2) : sans mesure
+automatique, chaque réglage de démo se fait à l'aveugle.
+
+**P3.3** : un produit retiré du catalogue reste dans le corpus (limite connue
+de l'item 105). Option à la tâche d'import : « supprimer les produits absents
+de ce fichier ».
+
+**P3.4** : `runCatalogImport.ts` ajoute les lignes sans titre à
+`failed_count`. Un compteur `skipped_count` (migration) rendrait le compte
+rendu exact.
+
+**Fait le 2026-12-10 (P3.3, P3.4, P3.9)**, migration `0055_import_sync.sql`
+(appliquée) : option « Retirer du corpus les produits absents du fichier »
+(`remove_missing`, case de l'écran d'import, paramètre `remove_missing` de
+`import_catalog`) : à la fin d'un import complet, les produits du corpus
+dont la clé n'est pas dans le fichier sont supprimés partout
+(`removed_count`). Lignes sans nom comptées à part (`skipped_count`). Un
+réimport dans un corpus qui a déjà ses champs compare les colonnes du
+fichier aux champs (`newCatalogFields`) et propose les nouvelles
+(`new_fields`) : bouton « Ajouter ces critères » (`POST
+/api/imports/[id]/add-fields`) ou `set_catalog_fields` par MCP. Le
+travailleur du VPS est à reconstruire pour en profiter.
+
+**P3.5 : score de départ, le 2026-12-10.** Les 20 questions de
+`eval/catalog/questions.json` posées en prod avec `ask_corpus` (debug) sur
+Carrefour voyage et Point P, qui contiennent les catalogues et guides de
+`test-data/` : **17/20 justes**. Échecs : date du 13 février (P3.11, les
+Maldives manquent), croisière en Asie (P3.13, massage et cours de cuisine
+proposés en alternatives), délai de livraison (P3.16). Justes mais à
+améliorer : circuit le moins cher en Asie (Istanbul sans signaler la Turquie,
+P3.15) ; matériel d'une cloison (liste complète grâce au guide, mais sans les
+prix des rails, montants et vis, P3.7). Forme : le modèle écrit parfois
+« 【Source 1】 ». Les questions se rejouent aussi hors prod avec
+`eval/catalog-eval.mts`. À rejouer après chaque changement de la recherche.
+
+**Corpus de test enrichis, le 2026-12-10** : une vingtaine de questions sur
+60 fiches ne départageaient pas assez. Ajout de 43 offres voyage et 40
+produits matériaux (environ 100 de chaque côté), et de documents pour
+appuyer les fiches : conditions générales de vente, FAQ pratique et guide des
+saisons pour le voyage ; conditions de vente et de livraison, guide des
+combles et guide de choix des isolants pour le négoce (`test-data/`). Jeu
+porté à 30 questions. **27/30** : échecs sur la date du 13 février (P3.11 :
+les fiches « tous les samedis » ou « toute l'année » étaient dans les
+extraits, le modèle ne sait pas en déduire le 13 février), la croisière en
+Asie (P3.13), et une **régression révélée par le volume** : « 12 plaques
+hydrofuges et 2 sacs d'enduit » répond « prix de l'enduit absent ». Le filtre
+tiré de la question (Famille : Plaque de plâtre) s'applique aussi à la
+recherche par le sens et écarte la fiche de l'enduit ; avec 60 fiches, elle
+passait quand même. Même cause que P3.8 : une question à plusieurs produits
+doit être cherchée produit par produit. La question du délai de livraison
+est juste depuis l'ajout des conditions de vente (P3.16 reste valable pour un
+corpus sans ce document).
+
+**P3.16 : question générale répondue par quelques fiches.** « Quel est le
+délai de livraison ? » : aucune information générale dans le corpus ; le bot
+répond « sur commande, délai de 5 jours » d'après deux fiches (rail et montant
+R90/M90) remontées par la recherche, comme si c'était la règle. Il aurait dû
+dire que l'information manque et renvoyer au comptoir. Piste : consigne au
+modèle de ne pas généraliser un détail de fiche à une question générale.
+
+**P3.6** : à faire avant d'agrandir l'import de site : respecter
+`robots.txt` (défaut constaté), parcourir les sitemaps déclarés, filtre par
+chemin, lecture du JSON-LD `Product`, import en vagues sur le travailleur du
+ ; la page de départ, choisie par l'utilisateur, reste lue) et les
+sitemaps qu'il déclare, en plus de `/sitemap.xml`. Une page qui déclare un
+`Product` schema.org en JSON-LD (`productLinesFromHtml`) reçoit en tête nom,
+référence, marque, catégorie, prix et disponibilité en lignes « Clé :
+valeur », lues comme critères. Restent : filtre par chemin et import en
+vagues sur le travailleur (au-delà de 30 pages).
 
 **Tests MCP du 2026-12-10** (`ask_corpus` en debug sur Point P et Carrefour
 voyage, catalogues fictifs de `test-data/catalogues/` et guides de

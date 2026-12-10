@@ -8,12 +8,16 @@ import { logWarn } from '@/lib/logger';
 import { UserFacingError } from '@/lib/userErrors';
 import { runOcr } from '@/lib/rag/ocrService';
 import { transcribeAudio } from '@/lib/ai/openai';
+import { productLinesFromHtml } from '@/lib/rag/jsonLd';
 import {
   extractHrefs,
   extractSitemapLocs,
   normalizePageUrl,
   toSameSitePageUrl,
+  isAllowedByRobots,
+  parseRobots,
   MAX_SITE_PAGES,
+  type RobotsRules,
 } from '@/lib/connectors/siteLinks';
 
 // Below this average of extracted characters per PDF page, we assume the
@@ -380,7 +384,10 @@ export async function extractPageFromUrl(rawUrl: string): Promise<{ text: string
     throw new UnsupportedDocumentError("Aucun contenu principal exploitable n'a été trouvé sur cette page.");
   }
 
-  return { text: article.textContent.trim(), html };
+  // Données produit JSON-LD en tête, lues comme critères (roadmap V2 P3.6).
+  const productLines = productLinesFromHtml(html);
+  const text = article.textContent.trim();
+  return { text: productLines.length > 0 ? `# ${article.title?.trim() || url.hostname}\n${productLines.join('\n')}\n\n${text}` : text, html };
 }
 
 // ---------------------------------------------------------------------------
@@ -396,13 +403,20 @@ export async function extractPageFromUrl(rawUrl: string): Promise<{ text: string
 const MAX_CHILD_SITEMAPS = 3;
 const DISCOVERY_BATCH_SIZE = 5;
 
-async function readSitemapLocs(origin: string): Promise<string[]> {
+async function readRobots(origin: string): Promise<RobotsRules> {
+  const { response } = await fetchPublicUrl(`${origin}/robots.txt`);
+  return response.ok ? parseRobots(await readBoundedText(response)) : parseRobots('');
+}
+
+async function readSitemapLocs(origin: string, declared: string[] = []): Promise<string[]> {
   const fetchLocs = async (sitemapUrl: string) => {
     const { response } = await fetchPublicUrl(sitemapUrl);
     return extractSitemapLocs(await readBoundedText(response));
   };
 
-  const locs = await fetchLocs(`${origin}/sitemap.xml`);
+  // Sitemaps déclarés dans robots.txt (roadmap V2 P3.6), puis l'emplacement habituel.
+  const roots = Array.from(new Set([...declared.filter((u) => u.startsWith(origin)), `${origin}/sitemap.xml`])).slice(0, MAX_CHILD_SITEMAPS);
+  const locs = (await Promise.all(roots.map((u) => fetchLocs(u).catch(() => [] as string[])))).flat();
   // A sitemap index lists other sitemaps rather than pages.
   const childSitemaps = locs.filter((loc) => /\.xml(\.gz)?$/i.test(loc)).slice(0, MAX_CHILD_SITEMAPS);
   const pages = locs.filter((loc) => !/\.xml(\.gz)?$/i.test(loc));
@@ -422,16 +436,20 @@ async function readSitemapLocs(origin: string): Promise<string[]> {
 export async function discoverSiteUrls(rawUrl: string, maxPages = MAX_SITE_PAGES): Promise<string[]> {
   const { html: startHtml, url: start } = await fetchPublicHtml(rawUrl);
   const found = new Set<string>([normalizePageUrl(start)]);
+  // La page de départ est choisie par l'utilisateur ; les pages découvertes suivent robots.txt.
+  const robots = await readRobots(start.origin).catch(() => parseRobots(''));
 
   const add = (href: string, base: URL): string | null => {
     if (found.size >= maxPages) return null;
     const page = toSameSitePageUrl(href, base);
     if (!page || found.has(page)) return null;
+    const target = new URL(page);
+    if (!isAllowedByRobots(robots, target.pathname + target.search)) return null;
     found.add(page);
     return page;
   };
 
-  const sitemapLocs = await readSitemapLocs(start.origin).catch(() => []);
+  const sitemapLocs = await readSitemapLocs(start.origin, robots.sitemaps).catch(() => []);
   for (const loc of sitemapLocs) add(loc, start);
 
   const linkedFromStart = extractHrefs(startHtml)

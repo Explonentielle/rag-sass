@@ -81,3 +81,66 @@ export function toSameSitePageUrl(href: string, base: URL): string | null {
   if (NON_PAGE_PATH_PREFIXES.some((prefix) => target.pathname.startsWith(prefix))) return null;
   return normalizePageUrl(target);
 }
+
+// robots.txt (roadmap V2 P3.6) : l'exploration d'un site respecte les règles
+// du groupe « CorpusAiBot », sinon du groupe « * » ; la règle la plus longue
+// l'emporte, Allow à égalité. Les sitemaps déclarés sont lus aussi.
+export const ROBOTS_AGENT = 'corpusaibot';
+
+export interface RobotsRules {
+  allow: string[];
+  disallow: string[];
+  sitemaps: string[];
+}
+
+export function parseRobots(text: string, agent = ROBOTS_AGENT): RobotsRules {
+  const groups: { agents: string[]; allow: string[]; disallow: string[] }[] = [];
+  const sitemaps: string[] = [];
+  let current: { agents: string[]; allow: string[]; disallow: string[] } | null = null;
+  let readingAgents = false;
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.replace(/#.*$/, '').trim();
+    const separator = line.indexOf(':');
+    if (separator < 0) continue;
+    const key = line.slice(0, separator).trim().toLowerCase();
+    const value = line.slice(separator + 1).trim();
+    if (key === 'sitemap') {
+      if (value) sitemaps.push(value);
+    } else if (key === 'user-agent') {
+      if (!readingAgents || !current) {
+        current = { agents: [], allow: [], disallow: [] };
+        groups.push(current);
+      }
+      current.agents.push(value.toLowerCase());
+      readingAgents = true;
+    } else if (current && (key === 'allow' || key === 'disallow')) {
+      readingAgents = false;
+      // « Disallow: » vide autorise tout.
+      if (value) current[key].push(value);
+    }
+  }
+  const named = groups.filter((g) => g.agents.some((a) => a !== '*' && agent.includes(a)));
+  const chosen = named.length > 0 ? named : groups.filter((g) => g.agents.includes('*'));
+  return {
+    allow: chosen.flatMap((g) => g.allow),
+    disallow: chosen.flatMap((g) => g.disallow),
+    sitemaps,
+  };
+}
+
+function ruleMatch(rule: string, path: string): number {
+  const anchored = rule.endsWith('$');
+  const pattern = rule
+    .slice(0, anchored ? -1 : undefined)
+    .split('*')
+    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+    .join('.*');
+  return new RegExp(`^${pattern}${anchored ? '$' : ''}`).test(path) ? rule.length : -1;
+}
+
+/** Vrai si robots.txt autorise ce chemin (avec sa chaîne de requête). */
+export function isAllowedByRobots(rules: RobotsRules, pathWithQuery: string): boolean {
+  const allow = Math.max(-1, ...rules.allow.map((r) => ruleMatch(r, pathWithQuery)));
+  const disallow = Math.max(-1, ...rules.disallow.map((r) => ruleMatch(r, pathWithQuery)));
+  return disallow < 0 || allow >= disallow;
+}
