@@ -143,7 +143,7 @@ d'eux-mêmes.
 | P3.2 | Variété des résultats : plusieurs fiches par réponse | 🚀 |
 | P3.3 | Réimport : retirer les produits absents du fichier | ✅ 2026-12-10, migration 0055 appliquée, worker à reconstruire |
 | P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | ✅ 2026-12-10 |
-| P3.5 | Évaluation catalogue : 30 questions à réponse vérifiée (`eval/catalog/questions.json`) | ✅ 2026-12-10 : 27/30 en prod sur ~100 fiches par corpus |
+| P3.5 | Évaluation catalogue : 30 questions à réponse vérifiée (`eval/catalog/questions.json`) | ✅ 2026-12-10 : 27/30, puis 28/30, puis **30/30** en prod sur ~100 fiches par corpus |
 | P3.6 | Import de site : `robots.txt`, sitemaps, JSON-LD (item 103) | 🛠️ 2026-12-10 : robots.txt, sitemaps déclarés, JSON-LD faits ; filtre par chemin et vagues restent |
 | P3.7 | Des références citées (guide de chantier) aux fiches produits : prix et stock | ✅ 2026-12-10, à vérifier en prod |
 | P3.8 | Décomposer un besoin composé en 2 à 4 recherches | ✅ 2026-12-10, à vérifier en prod |
@@ -331,6 +331,17 @@ passait quand même. Même cause que P3.8 : une question à plusieurs produits
 doit être cherchée produit par produit. La question du délai de livraison
 est juste depuis l'ajout des conditions de vente (P3.16 reste valable pour un
 corpus sans ce document).
+
+**30/30 le 2026-12-10 au soir**, après P3.7, P3.8, P3.10, P3.11, P3.13 à
+P3.16 (champ « Dates de départ » ajouté au corpus voyage de test par
+`set_catalog_fields`). Au-delà des contrôles du jeu : la cloison donne prix et
+stock de chaque matériau et signale la rupture de la plaque standard avec une
+alternative en stock ; le circuit le moins cher en Asie cite Istanbul en
+précisant que la Turquie est sur deux continents, puis Rajasthan et Jordanie
+à égalité ; la croisière en Asie ne propose plus que des sorties en bateau.
+Reste perfectible : « isolant pour le confort d'été » cite les familles
+recommandées par le guide (fibre de bois, ouate) sans chercher les fiches de
+ces familles ; les options sont encore comptées dans les décomptes (P3.13).
 
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
