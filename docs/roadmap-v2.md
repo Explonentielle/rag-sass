@@ -552,7 +552,7 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.5 | Rapidité de l'application (région Vercel, requêtes, chargements) | 🛠️ 2026-12-10, voir ci-dessous |
 | P6.6 | Refonte visuelle du tableau de bord : plus agréable, plus simple, plus accessible | 📝 après un RAG fiable |
 | P6.7 | Corbeille : suppression réversible des conversations et des documents pendant 30 jours | 🛠️ 2026-12-10 : conversations faites (migration 0056 appliquée) ; documents écartés, voir ci-dessous |
-| P6.8 | Listes longues : sélection multiple, suppression groupée, recherche et pagination partout | 📝 |
+| P6.8 | Listes longues : sélection multiple, suppression groupée, recherche et pagination partout | ✅ 2026-12-10 |
 | P6.9 | Bot public : question hors sujet acceptée quand l'envoi de fichiers est activé ; pouces 👍/👎 plus visibles ; source citée deux fois | ✅ 2026-12-10, à vérifier en prod |
 
 **P6.5 : rapidité** (retour d'usage du 2026-12-10 : navigation lente). Cause
@@ -614,6 +614,13 @@ RGPD). Liste : cases à cocher, « Tout sélectionner » (lignes affichées),
 actions groupées (200 au plus, `POST /api/chatbots/[id]/conversations`), une
 seule confirmation pour la suppression définitive, filtres Visiteurs/Équipe et
 7/30 jours, affichage par 50.
+
+**Autres listes (P6.8, même jour)** : produits du catalogue cherchables par
+nom, par pages de 200 (`?produits=…&page=…`, formulaire sans JavaScript) ;
+documents et produits avaient déjà la sélection multiple ; actions :
+« Supprimer les N actions terminées » (`DELETE /api/tasks/completed`).
+Bibliothèque, modèles, membres et connexions restent courtes par nature
+(quelques dizaines au plus) : pas de changement.
 
 **Documents : corbeille écartée (décision technique du 2026-12-10).** Les
 documents sont lus à environ 80 endroits (recherche Elasticsearch, plafonds,

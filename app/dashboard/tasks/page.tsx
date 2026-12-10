@@ -5,6 +5,7 @@ import { getCurrentOrg, getSessionUser } from '@/lib/org';
 import TaskRow, { type TaskRowData } from '@/components/TaskRow';
 import TaskComposer from '@/components/TaskComposer';
 import TasksToDocumentButton from '@/components/TasksToDocumentButton';
+import ClearDoneTasksButton from '@/components/ClearDoneTasksButton';
 import { logQueryError } from '@/lib/supabaseResult';
 import { isTaskOverdue, normalizeTime, todayInParis } from '@/lib/tasks/taskDates';
 import { listConnections } from '@/lib/connectors/connections';
@@ -166,7 +167,10 @@ export default async function TasksPage({ searchParams: searchParamsPromise }: {
               Aucune action terminée pour l&apos;instant.
             </p>
           ) : (
-            <TaskGroup title="Terminées" tasks={done} calendarLabel={null} />
+            <div className="space-y-3">
+              <ClearDoneTasksButton count={done.length} />
+              <TaskGroup title="Terminées" tasks={done} calendarLabel={null} />
+            </div>
           )
         ) : pending.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 px-6 py-12 text-center">
