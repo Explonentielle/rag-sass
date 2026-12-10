@@ -47,22 +47,39 @@ function formatCheckedAt(iso: string): string {
   });
 }
 
+const DOCUMENT_COLUMNS =
+  'id, filename, file_type, status, error_message, chunk_count, last_checked_at, uploaded_at, source_provider, storage_path, source_url';
+const PRODUCTS_SHOWN = 200;
+
 export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
   const supabase = await createClient();
   const connectorsAllowed = !!plan && CONNECTORS_ALLOWED_PLANS.includes(plan);
-  const [{ data, error }, connections, originalSizes, importsResult] = await Promise.all([
+  // Produits du catalogue à part, et seulement les plus récents : un catalogue de
+  // plusieurs milliers de fiches ne se charge ni ne s'affiche en entier.
+  const [{ data, error }, productsResult, connections, originalSizes, importsResult] = await Promise.all([
     supabase
       .from('documents')
-      .select('id, filename, file_type, status, error_message, chunk_count, last_checked_at, uploaded_at, source_provider, storage_path, source_url')
+      .select(DOCUMENT_COLUMNS)
       .eq('chatbot_id', chatbot.id)
+      .or('source_provider.is.null,source_provider.neq.catalog')
       .order('uploaded_at', { ascending: false }),
+    supabase
+      .from('documents')
+      .select(DOCUMENT_COLUMNS, { count: 'exact' })
+      .eq('chatbot_id', chatbot.id)
+      .eq('source_provider', 'catalog')
+      .order('uploaded_at', { ascending: false })
+      .limit(PRODUCTS_SHOWN),
     connectorsAllowed ? listConnections(supabase, chatbot.organization_id) : Promise.resolve([]),
     // Taille des originaux (item 100), lue dans Storage.
     getOriginalSizes(supabase, chatbot.organization_id),
     // Derniers imports de catalogue (item 105), pour suivre ceux en cours.
     supabase.from('import_jobs').select('*').eq('chatbot_id', chatbot.id).order('created_at', { ascending: false }).limit(3),
   ]);
-  const documents = logQueryError('corpus_knowledge.documents_failed', { chatbotId: chatbot.id }, data, error) ?? [];
+  const others = logQueryError('corpus_knowledge.documents_failed', { chatbotId: chatbot.id }, data, error) ?? [];
+  const products =
+    logQueryError('corpus_knowledge.products_failed', { chatbotId: chatbot.id }, productsResult.data, productsResult.error) ?? [];
+  const productsTotal = productsResult.count ?? products.length;
   const recentImports = (logQueryError('corpus_knowledge.imports_failed', { chatbotId: chatbot.id }, importsResult.data, importsResult.error) ?? []).map(
     (job) => ({ id: job.id, status: job.status, summary: describeImportJob(job), detectedFields: job.detected_fields ?? null })
   );
@@ -82,8 +99,6 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
   const primary = available.filter((s) => shown.has(s));
   const hidden = available.filter((s) => !shown.has(s));
 
-  const products = documents.filter((d) => d.source_provider === 'catalog');
-  const others = documents.filter((d) => d.source_provider !== 'catalog');
   const splitProducts = type === 'catalogue' || products.length > 0;
 
   const blocks: Record<KnowledgeSection, React.ReactNode> = {
@@ -167,8 +182,15 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
     ),
   };
 
-  const list = (title: string, docs: typeof documents, empty: string) => (
-    <TabSection title={`${title} (${docs.length})`}>
+  const list = (title: string, docs: typeof others, empty: string, total = docs.length) => (
+    <TabSection
+      title={`${title} (${total.toLocaleString('fr-FR')})`}
+      description={
+        total > docs.length
+          ? `Les ${docs.length} plus récents sont affichés ; les ${total.toLocaleString('fr-FR')} restent tous utilisés par le corpus. Un réimport du catalogue met à jour les autres.`
+          : undefined
+      }
+    >
       <DocumentSelectionProvider documentIds={docs.map((d) => d.id)}>
         <Card className="divide-y divide-slate-100">
           {docs.map((doc) => (
@@ -220,7 +242,8 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
 
       {primary.map((s) => blocks[s])}
 
-      {splitProducts && list('Produits du catalogue', products, 'Aucun produit pour l’instant : importez votre catalogue ci-dessus.')}
+      {splitProducts &&
+        list('Produits du catalogue', products, 'Aucun produit pour l’instant : importez votre catalogue ci-dessus.', productsTotal)}
       {list(
         splitProducts ? 'Autres documents' : 'Documents',
         others,

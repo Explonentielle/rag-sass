@@ -329,6 +329,12 @@ reçoit la ligne attendue, avant d'envisager un abonnement live.
    purge de rétention (`0 3 * * *`, voir item 48 du roadmap) — rien à
    configurer manuellement pour ça, juste `CRON_SECRET` ci-dessous.
 
+   **Région des fonctions** : `"regions": ["cdg1"]` (Paris) dans `vercel.json`,
+   au plus près de Supabase (`eu-west-3`). Sans ce réglage, Vercel exécute les
+   pages à Washington (`iad1`) et chaque requête à la base traverse
+   l'Atlantique (roadmap V2 P6.5). Vérification : l'en-tête `X-Vercel-Id`
+   d'une page dynamique doit commencer par `cdg1::cdg1`, pas `cdg1::iad1`.
+
    **Rappels de tâches à l'heure** : le plan Vercel gratuit n'exécute un
    cron qu'une fois par jour. `/api/cron/task-reminders` y tourne à 6h UTC
    (résumé des retards du matin), mais un rappel « 1 h avant » ou « à

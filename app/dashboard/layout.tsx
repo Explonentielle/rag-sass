@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
-import { getCurrentOrg, getUserOrgs } from '@/lib/org';
+import { getCurrentOrg, getSessionUser, getUserOrgs } from '@/lib/org';
 import DashboardShell from '@/components/DashboardShell';
 import { SIDEBAR_COLLAPSED_COOKIE } from '@/lib/sidebarPrefs';
 import { isTaskOverdue, todayInParis } from '@/lib/tasks/taskDates';
@@ -10,9 +10,7 @@ const RECENT_CORPUS_COUNT = 5;
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   const org = await getCurrentOrg();
 
   if (!org) {

@@ -1,4 +1,7 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
+import CorpusTabsNav from '@/components/CorpusTabsNav';
+import { ContentSkeleton } from '@/components/ui/Skeleton';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import PageSections from '@/components/PageSections';
@@ -148,31 +151,15 @@ export default async function CorpusPage({ params: paramsPromise, searchParams: 
         )}
       </div>
 
-      <nav aria-label="Onglets du corpus" className="-mx-4 overflow-x-auto overflow-y-hidden border-b border-slate-200 px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-        <ul className="flex min-w-max gap-1">
-          {tabs.map((t) => {
-            const active = t.id === tab;
-            return (
-              <li key={t.id}>
-                <Link
-                  href={tabHref(t.id)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`-mb-px block border-b-2 px-3 py-2.5 text-sm font-medium transition-colors ${
-                    active
-                      ? 'border-brand-500 text-slate-900'
-                      : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800'
-                  }`}
-                >
-                  {t.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      <CorpusTabsNav
+        tabs={tabs.map((t) => ({ id: t.id, label: t.label, href: tabHref(t.id), active: t.id === tab }))}
+      />
 
       <div className="pt-2">
-        <TabContent tab={tab} kind={kind} props={{ chatbot, plan: org?.plan ?? null }} />
+        {/* Le contenu de l'onglet arrive en flux : en-tête et onglets s'affichent sans l'attendre. */}
+        <Suspense key={tab} fallback={<ContentSkeleton />}>
+          <TabContent tab={tab} kind={kind} props={{ chatbot, plan: org?.plan ?? null }} />
+        </Suspense>
       </div>
     </div>
   );

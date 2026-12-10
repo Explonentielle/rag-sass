@@ -18,14 +18,22 @@ export default async function DocumentsPage() {
   if (!org) notFound();
 
   const supabase = await createClient();
-  const [{ data: documentsData, error: documentsError }, originalSizes] = await Promise.all([
+  // Les produits de catalogue (des milliers de fiches) restent dans l'onglet
+  // Connaissances de leur corpus : ici, seulement leur nombre.
+  const [{ data: documentsData, error: documentsError }, productsResult, originalSizes] = await Promise.all([
     supabase
       .from('documents')
       .select(
         'id, filename, status, error_message, chunk_count, uploaded_at, chatbot_id, file_type, storage_path, source_url, source_provider, chatbots!inner(id, name, organization_id, use_case)'
       )
       .eq('chatbots.organization_id', org.id)
+      .or('source_provider.is.null,source_provider.neq.catalog')
       .order('uploaded_at', { ascending: false }),
+    supabase
+      .from('documents')
+      .select('id, chatbots!inner(organization_id)', { count: 'exact', head: true })
+      .eq('chatbots.organization_id', org.id)
+      .eq('source_provider', 'catalog'),
     // Taille des originaux (item 100), lue dans Storage.
     getOriginalSizes(supabase, org.id),
   ]);
@@ -38,6 +46,7 @@ export default async function DocumentsPage() {
   );
 
   const allDocuments = documents ?? [];
+  const productCount = productsResult.count ?? 0;
 
   return (
     <div className="space-y-6">
@@ -48,6 +57,12 @@ export default async function DocumentsPage() {
           {formatBytes(totalBytes(originalSizes))}
           {storageLimit !== null ? ` sur ${formatBytes(storageLimit)}` : ''}
         </p>
+        {productCount > 0 && (
+          <p className="mt-1 text-sm text-slate-500">
+            Plus {productCount.toLocaleString('fr-FR')} produit{productCount > 1 ? 's' : ''} de catalogue, listés dans l’onglet
+            Connaissances de leur corpus.
+          </p>
+        )}
       </div>
 
       <DocumentSelectionProvider documentIds={allDocuments.map((d) => d.id)}>

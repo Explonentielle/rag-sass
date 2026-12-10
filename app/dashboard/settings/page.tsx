@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { getCurrentOrg } from '@/lib/org';
+import { getCurrentOrg, getSessionUser } from '@/lib/org';
 import OrgSettingsForm from '@/components/OrgSettingsForm';
 import ChangePasswordForm from '@/components/ChangePasswordForm';
 import ChangeEmailForm from '@/components/ChangeEmailForm';
@@ -42,7 +42,7 @@ export default async function SettingsPage() {
     usage,
     originalSizes,
   ] = await Promise.all([
-    supabase.auth.getUser(),
+    getSessionUser().then((user) => ({ data: { user } })),
     // Not part of CurrentOrg (lib/org.ts) on purpose: these billing fields
     // are only needed on this page.
     supabase.from('organizations').select('overage_mode, stripe_customer_id').eq('id', org.id).single(),

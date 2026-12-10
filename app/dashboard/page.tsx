@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
-import { getCurrentOrg } from '@/lib/org';
+import { getCurrentOrg, getSessionUser } from '@/lib/org';
 import CreateOrgForm from '@/components/CreateOrgForm';
 import CreateCorpusDialog from '@/components/CreateCorpusDialog';
 import OnboardingTour from '@/components/OnboardingTour';
@@ -104,7 +104,7 @@ export default async function DashboardPage() {
     billingResult,
     templatesResult,
   ] = await Promise.all([
-    supabase.auth.getUser(),
+    getSessionUser().then((user) => ({ data: { user } })),
     supabase
       .from('chatbots')
       .select('id, name, created_at, use_case, corpus_type, catalog_fields')

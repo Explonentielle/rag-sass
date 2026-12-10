@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { getCurrentOrg } from '@/lib/org';
+import { getCurrentOrg, getSessionUser } from '@/lib/org';
 import GeneratedDocView from '@/components/GeneratedDocView';
 import GeneratedDocActions from '@/components/GeneratedDocActions';
 import DeleteGeneratedDocButton from '@/components/DeleteGeneratedDocButton';
@@ -33,7 +33,7 @@ export default async function GeneratedDocumentPage({ params: paramsPromise }: {
     doc.memory_document_id
       ? supabase.from('documents').select('chatbot_id').eq('id', doc.memory_document_id).maybeSingle()
       : Promise.resolve({ data: null }),
-    supabase.auth.getUser(),
+    getSessionUser().then((user) => ({ data: { user } })),
     CONNECTORS_ALLOWED_PLANS.includes(org.plan) ? listConnections(supabase, org.id) : Promise.resolve([]),
   ]);
   // Ordre d'affichage des destinations : fichiers d'abord, Notion ensuite.

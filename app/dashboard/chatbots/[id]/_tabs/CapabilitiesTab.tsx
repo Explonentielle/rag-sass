@@ -1,3 +1,4 @@
+import { getSessionUser } from '@/lib/org';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { Card } from '@/components/ui/Card';
@@ -21,9 +22,7 @@ const STATUS: Record<CapabilityStatus, { label: string; className: string }> = {
 
 export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSessionUser();
 
   const capabilities = listCapabilities(chatbot, plan);
   const connections = await listConnections(supabase, chatbot.organization_id);

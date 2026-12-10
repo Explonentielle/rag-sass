@@ -115,7 +115,7 @@ offres grands comptes.
 |---|---|---|
 | P2.1 | Démo voyage : corpus Site web public | 📝 |
 | P2.2 | Démo matériaux : corpus Site web public | 📝 |
-| P2.3 | Comportements « Conseiller voyage » et « Conseiller matériaux » | 📝 |
+| P2.3 | Comportements « Conseiller voyage » et « Conseiller matériaux » | ✅ 2026-12-09 : comportements de départ du type Catalogue (`lib/ai/prompts.ts`), réglables ensuite avec `ask_corpus` |
 | P2.4 | Renseigner `DEMOS` dans `app/page.tsx` | 📝 |
 
 **P2.1** : les fiches de test voyage (item 101, hors dépôt) viennent d'un
@@ -145,6 +145,15 @@ d'eux-mêmes.
 | P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | 📝 |
 | P3.5 | Script d'évaluation catalogue (vérité terrain `fiches.json`) | 📝 |
 | P3.6 | Import de site : `robots.txt`, sitemaps, JSON-LD (item 103) | 📝 |
+| P3.7 | Des références citées (guide de chantier) aux fiches produits : prix et stock | 📝 |
+| P3.8 | Décomposer un besoin composé en 2 à 4 recherches | 📝 |
+| P3.9 | Nouvelles colonnes d'un réimport : les proposer au lieu de les ignorer | 📝 |
+| P3.10 | Mot de la question pris à tort pour une valeur de liste (« commande ») | 📝 |
+| P3.11 | Dates de départ filtrables (type de champ date) | 📝 |
+| P3.12 | Critères dans la langue du catalogue | 🚀 2026-12-10, à vérifier en prod |
+| P3.13 | Options et accessoires séparés des produits principaux | 📝 |
+| P3.14 | Tri sur des prix d'unités différentes : le signaler | 📝 |
+| P3.15 | Lieu à cheval sur deux zones : le signaler | 📝 |
 
 **P3.1** : type, destination, prix, durée, disponibilité, dimensions,
 usage… stockés à côté du texte dans Elasticsearch, lus dans la question par
@@ -447,6 +456,24 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.1 | Types de corpus et affichage par type | 🚀 poussé le 2026-12-09, migration 0053 appliquée |
 | P6.2 | Section Catalogue à part (import, champs, produits) | 🚀 poussé le 2026-12-09 |
 | P6.3 | Création assistée par l'IA (« Décrivez votre besoin ») et création personnalisable | 🚀 poussé le 2026-12-09, migration 0054 appliquée |
+| P6.4 | Mentions à compléter jamais recopiées au visiteur, alerte dans le comportement | 🚀 2026-12-10, à vérifier en prod |
+| P6.5 | Rapidité de l'application (région Vercel, requêtes, chargements) | 🛠️ 2026-12-10, voir ci-dessous |
+
+**P6.5 : rapidité** (retour d'usage du 2026-12-10 : navigation lente). Cause
+principale mesurée : les fonctions Vercel tournaient à Washington (`iad1`, en-tête
+`X-Vercel-Id: cdg1::iad1`) pour une base Supabase à Paris, soit un aller-retour
+transatlantique par requête, 6 à 10 par page. Fait le 2026-12-10 :
+- `vercel.json` : `"regions": ["cdg1"]` (Paris). Contrepartie : Elasticsearch, sur
+  le VPS au Canada, passe à un aller-retour transatlantique par recherche (2 à 3
+  par question de chat) ; à revoir si le VPS change (G14).
+- Session et organisation calculées une fois par requête (`cache` de React dans
+  `lib/org.ts`, `getSessionUser`) au lieu de 3 à 4 fois (layout, page, onglets).
+- Squelettes de chargement (`components/ui/Skeleton.tsx`) ; onglets d'un corpus :
+  l'onglet cliqué s'active aussitôt (`useLinkStatus`) et son contenu arrive en flux
+  (`Suspense`).
+- Listes : les produits de catalogue chargés à part, 200 au plus dans l'onglet
+  Connaissances (avec le total), et absents de la page Documents (leur nombre seul).
+Reste : mesurer après déploiement ; reprendre l'UX des parcours les plus utilisés.
 
 **Les 4 types** :
 
@@ -554,7 +581,7 @@ l'instant, noté pour mémoire.
 | G11 | **Espaces et droits par service**, **SSO**, **journal d'activité** (offre Entreprise) | Rôles propriétaire, administrateur, membre par organisation ; ni SSO ni journal d'activité consultable | B pour le journal (rejoint la dette MCP : journal des écritures) ; C pour SSO et espaces |
 | G12 | **API publique documentée** (référence en ligne) | Serveur MCP documenté (`docs/mcp.md`) ; aucune API REST publique | B (utile aux agences web revendeuses, P5.4) |
 | G13 | **Formation et bibliothèque de prompts** (espace « Academy ») | Aucun contenu de formation | C côté produit ; une page d'aide et 3 tutoriels vidéo suffisent au départ |
-| G14 | **Hébergement européen affiché** | Supabase vérifié le 2026-12-09 : région `eu-west-3` (Paris). VPS : région à confirmer (hébergeur et datacenter). `docs/rgpd-conformite.md` recommande l'UE | A (vérifier, puis l'écrire sur la landing et dans la confidentialité) |
+| G14 | **Hébergement européen affiché** | Supabase vérifié le 2026-12-09 : région `eu-west-3` (Paris). Fonctions Vercel à Paris (`cdg1`) depuis le 2026-12-10 (avant : Washington). VPS (Elasticsearch, travailleur, OCR) au Canada : les segments de documents y sont stockés, donc pas « tout en Europe » tant qu'il ne change pas (le Canada bénéficie d'une décision d'adéquation de l'UE, à vérifier pour l'affichage). VPS : région à confirmer (hébergeur et datacenter). `docs/rgpd-conformite.md` recommande l'UE | A (vérifier, puis l'écrire sur la landing et dans la confidentialité) |
 | G15 | **Page d'état du service** publique | Aucune | C |
 
 **Déjà chez nous, inutile de développer** : réponses sourcées, dictée

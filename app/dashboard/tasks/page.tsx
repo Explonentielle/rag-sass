@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { getCurrentOrg } from '@/lib/org';
+import { getCurrentOrg, getSessionUser } from '@/lib/org';
 import TaskRow, { type TaskRowData } from '@/components/TaskRow';
 import TaskComposer from '@/components/TaskComposer';
 import TasksToDocumentButton from '@/components/TasksToDocumentButton';
@@ -70,9 +70,7 @@ export default async function TasksPage({ searchParams: searchParamsPromise }: {
 
   const showDone = searchParams.vue === 'terminees';
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSessionUser();
 
   const { data: tasksData, error: tasksError } = await supabase
     .from('tasks')

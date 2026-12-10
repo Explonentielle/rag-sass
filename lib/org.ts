@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { logError } from '@/lib/logger';
@@ -12,13 +13,24 @@ export interface CurrentOrg {
   role: 'owner' | 'admin' | 'member';
 }
 
-/** All organizations the current user belongs to, in the order they joined. */
-export async function getUserOrgs(): Promise<CurrentOrg[]> {
-  const supabase = await createClient();
+// Une seule vérification de session et un seul chargement des organisations
+// par requête (cache de React) : le layout et la page du tableau de bord les
+// demandent chacun, et chaque appel était un aller-retour réseau de plus.
 
+/** L'utilisateur connecté, vérifié auprès de Supabase Auth une fois par requête. */
+export const getSessionUser = cache(async () => {
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  return user;
+});
+
+/** All organizations the current user belongs to, in the order they joined. */
+export const getUserOrgs = cache(async (): Promise<CurrentOrg[]> => {
+  const supabase = await createClient();
+
+  const user = await getSessionUser();
   if (!user) return [];
 
   const { data, error } = await supabase
@@ -49,7 +61,7 @@ export async function getUserOrgs(): Promise<CurrentOrg[]> {
       return { id: org.id, name: org.name, plan: org.plan, role: row.role };
     })
     .filter((o): o is CurrentOrg => o !== null);
-}
+});
 
 /**
  * Returns the user's "active" organization: whichever one is remembered in
@@ -57,10 +69,10 @@ export async function getUserOrgs(): Promise<CurrentOrg[]> {
  * back to the first organization they joined. Returns null if they don't
  * belong to any organization yet.
  */
-export async function getCurrentOrg(): Promise<CurrentOrg | null> {
+export const getCurrentOrg = cache(async (): Promise<CurrentOrg | null> => {
   const orgs = await getUserOrgs();
   if (orgs.length === 0) return null;
 
   const activeId = (await cookies()).get(ACTIVE_ORG_COOKIE)?.value;
   return orgs.find((o) => o.id === activeId) ?? orgs[0];
-}
+});
