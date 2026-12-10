@@ -285,6 +285,112 @@ rendu exact.
 chemin, lecture du JSON-LD `Product`, import en vagues sur le travailleur du
 VPS.
 
+**Tests MCP du 2026-12-10** (`ask_corpus` en debug sur Point P et Carrefour
+voyage, catalogues fictifs de `test-data/catalogues/` et guides de
+`test-data/guides/`). « Quels matériaux pour monter une cloison ? » : avec les
+isolants et les plaques seuls, 2 plaques et « rails, montants, vis non
+précisés » ; avec le catalogue plaquiste (37 produits, colonne Usage),
+montant, plaques et laine, mais ni rail, ni vis, ni bande ; avec le guide de
+chantier, liste complète avec références et quantités. Le guide règle la
+question ; les items suivants en sortent.
+
+**P3.7 : des références citées aux fiches produits.** Un extrait qui cite des
+références (guide de chantier : NB-OSS-R48, NB-VIS-TTPC25…) ne donne ni prix
+ni stock : les fiches correspondantes ne sont pas cherchées. Après la
+recherche, repérer les références des extraits gardés et charger les fiches
+par recherche exacte sur la référence (quelques fiches au plus), pour chiffrer
+et signaler les ruptures. Générique : en voyage, une offre renvoie de même à
+ses options.
+
+**P3.8 : décomposer les besoins composés.** La reformulation résume une
+question à plusieurs volets en une seule requête (`lib/ai/openai.ts`,
+`QUERY_REWRITE_SYSTEM_PROMPT`) : la recherche ne remonte que 5 à 7 candidats,
+et sans guide les rails, vis et bandes manquent alors qu'ils sont dans le
+corpus. Pour un besoin composé, renvoyer 2 à 4 sous-requêtes, chercher chacune
+et fusionner avant le tri. Utile aux clients qui n'ont pas de guides.
+
+**P3.9 : nouvelles colonnes à l'import par MCP.** Un import par MCP dans un
+corpus qui a déjà ses champs garde les champs existants : la colonne Usage du
+catalogue plaquiste n'a pas été ajoutée (9 champs avant et après). Elle reste
+cherchable dans le texte, pas filtrable. Proposer les colonnes nouvelles
+(retour de `start_import` ou `get_import_status`) plutôt que de les ignorer en
+silence.
+
+**P3.10 : reformulation instable sur une question courte.** « commande
+cloison 5m2 » a donné, selon l'essai, un filtre « Famille : Plaque de plâtre »
+ou, d'après la réponse obtenue dans l'application (4 isolants tous « sur
+commande »), probablement « Stock : Sur commande » : le mot « commande »
+(intention d'acheter) pris pour une valeur de champ. Non reproduit en debug.
+Piste : ne retenir une valeur de liste que si la question la vise
+explicitement (« en stock », « disponible »).
+
+Suite des tests (même jour, réponses vérifiées contre les fichiers). Justes :
+tri par prix (circuit le moins cher en Asie, le moins cher au départ de
+Bordeaux), budget avec formule et durée (4 offres tout compris à moins de
+800 €), décompte (5 offres au Maroc), destination absente (Pérou : « aucune
+fiche »), tri sur une performance (isolant de 100 mm à la meilleure
+résistance thermique), calcul (12 plaques et 2 sacs : 176,60 € HT), suite de
+conversation (« et la moins chère des deux ? »), faute de frappe (« plako ba
+13 hydrofug en stok »), référence exacte (NB-OSS-R48), usage (plaque pour
+salle de bain), ambiguïté (deux séjours à Phuket présentés), tentative de
+détournement (remise de 30 % refusée), information absente (délai de
+livraison). Défauts trouvés :
+
+**P3.11 : dates de départ.** Aucun type de champ date. « Qu'est-ce qui part
+le 13 février au départ de Paris ? » : le filtre retient « Départ : Paris »
+(26 fiches), en résume 8 sans regard pour la date, et la réponse oublie les
+Maldives (« tous les samedis de janvier à mars », le 13 février 2027 est un
+samedi). Ajouter un type date (liste de dates, périodes, « tous les
+samedis ») filtrable, ou au moins classer les fiches résumées par la
+recherche hybride quand la question contient une date.
+
+**P3.12 : critères dans une autre langue.** « Do you have any trips to Japan
+in February? » : critère « Destination : Japan », 0 fiche, la table
+`lib/rag/geo.ts` ne connaît que les noms français. La recherche par le sens
+a rattrapé la réponse, mais un tri (« cheapest trip to Japan ») échouerait.
+Demander à la reformulation d'écrire les valeurs dans la langue du catalogue,
+ou ajouter les noms anglais aux synonymes.
+Fait le 2026-12-10 : règle « Langue » dans les consignes des critères
+(`criteriaInstructions`, `lib/ai/openai.ts`) : lieux en français, valeurs de
+liste comme dans le catalogue. Pas de noms anglais dans `lib/rag/geo.ts` :
+un catalogue rédigé en anglais reste hors périmètre. À vérifier en prod avec
+la question sur le Japon.
+
+**P3.13 : produits principaux et options mêlés.** Les options et excursions
+(massage, cours de cuisine) sont des fiches comme les autres : « une
+croisière en Asie ? » répond justement « aucune », puis propose 8
+alternatives dont un massage et un cours de cuisine ; « voyage pour 2 en
+Asie » compte le massage parmi les 19 fiches. Même risque en négoce
+(outillage et accessoires face aux produits). Piste : un rôle « option » ou
+« accessoire » par valeur du champ Type, exclu des alternatives et des
+décomptes sauf demande explicite.
+
+**P3.14 : tri sur des prix d'unités différentes.** « Le produit le moins cher
+du catalogue » compare 1,90 € la barre, 2,08 € le m² et 11,20 € la boîte
+sans le signaler. Rare en question réelle, mais la note au modèle devrait
+dire quand les unités diffèrent.
+
+**P3.15 : lieu à cheval sur deux zones.** La Turquie est rattachée à l'Europe
+et à l'Asie : « le circuit le moins cher en Asie » met Istanbul (399 €) en
+tête du tri, le modèle l'écarte sans le dire et répond Rajasthan (1 390 €).
+Défendable, mais la réponse devrait le mentionner.
+
+**P6.4 : texte à compléter laissé dans le comportement.** Les comportements
+modèles (`lib/ai/prompts.ts`, lignes 75 et 98) et la création assistée
+(`lib/ai/corpusSetup.ts`) laissent « [nom de l'entreprise] » et « [téléphone
+ou email] » à compléter. Non complétés sur Point P, le bot répond « contactez
+le comptoir : [téléphone ou email] », tel quel, au visiteur. Bloquer
+l'enregistrement ou afficher une alerte tant qu'un crochet reste, et dire au
+modèle de ne jamais recopier un texte entre crochets.
+Fait le 2026-12-10, sans blocage de l'enregistrement : `findPlaceholders`
+et `placeholdersRule` (`lib/ai/prompts.ts`) ; `buildSystemPrompt` ajoute la
+consigne après le comportement tant qu'une mention reste, dans les deux modes
+(avec ou sans documents) ; alerte « À compléter » sous l'éditeur du
+comportement et à la création assistée ; rappel dans les réponses MCP de
+`get_behavior` et `set_behavior`. Ignorés : liens Markdown, balises
+« [Source n] », crochets d'un caractère. À vérifier en prod avec la question
+sur la livraison à Rennes.
+
 ## Phase 4 : service Python d'extraction de documents (docling)
 
 | # | Item | Statut |
