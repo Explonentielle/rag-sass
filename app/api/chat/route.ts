@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/chat/feedback';
 import { streamAnswer, type AgentIntent } from '@/lib/ai/openai';
-import { catalogNote, retrieveForQuestion } from '@/lib/rag/retrieve';
+import { retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
 import {
   createNotifyOwnerOfLeadTool,
   NOTIFY_OWNER_PROMPT_NOTE,
@@ -288,7 +288,7 @@ export async function POST(request: Request) {
             chunks = retrieval.chunks;
             isSmallTalk = retrieval.rewritten.isSmallTalk;
             agentIntent = retrieval.rewritten.agentIntent ?? 'aucun';
-            note = retrieval.catalog ? catalogNote(retrieval.catalog) : null;
+            note = retrievalNote(retrieval);
           }
 
           let sources = Array.from(

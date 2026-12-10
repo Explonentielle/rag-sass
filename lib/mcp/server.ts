@@ -3,7 +3,7 @@ import * as z from 'zod/v4';
 import { waitUntil } from '@vercel/functions';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ChatbotUseCase, Database, DocumentStatus } from '@/types/database';
-import { catalogNote, retrieveForQuestion } from '@/lib/rag/retrieve';
+import { retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
 import { findPlaceholders, neutralizeMarkers } from '@/lib/ai/prompts';
 import { corpusKind, KIND_LABELS } from '@/lib/ai/corpusModels';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
@@ -385,7 +385,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       if (blocked) return failure('Quota de crédits du mois atteint pour cette organisation (Paramètres > Organisation).');
 
       return withUsageMeter(async () => {
-        const { chunks, catalog } = await retrieveForQuestion({
+        const retrieval = await retrieveForQuestion({
           client: admin,
           organizationId: key.organizationId,
           chatbotId: picked.corpus.id,
@@ -398,9 +398,10 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
           usage: currentUsage(),
         });
         // Longueur, pas contenu (lib/logger.ts).
-        logInfo('mcp.search', { ...logCtx, chatbotId: picked.corpus.id, queryLength: query.length, chunks: chunks.length });
-        const extracts = formatExtracts(picked.corpus.name, query, chunks);
-        return text(catalog ? `${neutralizeMarkers(catalogNote(catalog))}\n\n${extracts}` : extracts);
+        logInfo('mcp.search', { ...logCtx, chatbotId: picked.corpus.id, queryLength: query.length, chunks: retrieval.chunks.length });
+        const extracts = formatExtracts(picked.corpus.name, query, retrieval.chunks);
+        const note = retrievalNote(retrieval);
+        return text(note ? `${neutralizeMarkers(note)}\n\n${extracts}` : extracts);
       });
     }
   );

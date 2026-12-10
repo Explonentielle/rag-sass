@@ -3,7 +3,7 @@ import type { ChatbotUseCase, Database } from '@/types/database';
 import { streamAnswer, type ChatTurn } from '@/lib/ai/openai';
 import { buildSystemPrompt, buildUserMessage } from '@/lib/ai/prompts';
 import type { RetrievedChunk } from '@/lib/rag/elasticsearch';
-import { catalogNote, retrieveForQuestion } from '@/lib/rag/retrieve';
+import { retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
 import { describeCriteria } from '@/lib/rag/facets';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 import { recordUsageEvent } from '@/lib/billing/usage';
@@ -77,7 +77,7 @@ export async function answerTestQuestion(
       });
       const { rewritten, candidates, catalog } = retrieval;
       chunks = retrieval.chunks;
-      note = catalog ? catalogNote(catalog) : null;
+      note = retrievalNote({ catalog, referenced: retrieval.referenced });
       trace.semanticQuery = rewritten.semanticQuery;
       trace.keywordQuery = rewritten.keywordQuery;
       trace.isSmallTalk = rewritten.isSmallTalk;

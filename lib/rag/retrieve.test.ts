@@ -24,7 +24,7 @@ vi.mock('@/lib/logger', () => ({ logWarn: vi.fn() }));
 const { rewriteQuery, rerankChunks } = await import('@/lib/ai/openai');
 const { hybridSearch, facetSearch, referenceSearch } = await import('@/lib/rag/elasticsearch');
 const { loadCatalogFields } = await import('@/lib/catalog/catalogFields');
-const { retrieveForQuestion, catalogNote, interleave, citedReferences, unitText } = await import('@/lib/rag/retrieve');
+const { retrieveForQuestion, catalogNote, interleave, citedReferences, unitText, retrievalNote } = await import('@/lib/rag/retrieve');
 
 const VOYAGE = CATALOG_PRESETS.find((p) => p.id === 'voyage')!.fields;
 const client = {} as never;
@@ -262,6 +262,9 @@ describe('referenced product cards (P3.7)', () => {
 
     expect(referenceSearch).toHaveBeenCalledWith(expect.objectContaining({ references: ['NB-OSS-R48', 'NB-VIS-TTPC25'] }));
     expect(result.chunks.map((c) => c.document_id)).toEqual(['guide', 'rail', 'vis']);
+    expect(result.referenced).toEqual(['vis']);
+    expect(retrievalNote(result)).toContain('donne son prix et son stock');
+    expect(retrievalNote({ catalog: null, referenced: [] })).toBeNull();
   });
 
   it('looks for nothing in a corpus without fields', async () => {

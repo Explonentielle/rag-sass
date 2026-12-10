@@ -29,7 +29,7 @@ const { contextHeader, withContext } = await import('../lib/rag/chunkContext');
 const { extractFacets } = await import('../lib/rag/facets');
 const { embedTexts, streamAnswer } = await import('../lib/ai/openai');
 const { ensureChunksIndex, getEsClient, CHUNKS_INDEX } = await import('../lib/rag/elasticsearch');
-const { retrieveForQuestion, catalogNote } = await import('../lib/rag/retrieve');
+const { retrieveForQuestion, retrievalNote } = await import('../lib/rag/retrieve');
 const { buildSystemPrompt, buildUserMessage, getPromptTemplate } = await import('../lib/ai/prompts');
 const { withUsageMeter, currentUsage } = await import('../lib/ai/usageMeter');
 const { creditsForTokens } = await import('../lib/billing/credits');
@@ -170,7 +170,7 @@ async function ask(q: Question, dataset: Dataset, fields: CatalogField[]): Promi
         question: q.question,
         contextChunks: retrieval.chunks,
         useDocuments: true,
-        catalogNote: retrieval.catalog ? catalogNote(retrieval.catalog) : null,
+        catalogNote: retrievalNote(retrieval),
       }),
       cacheKey: `chatbot:${corpusId(q.dataset)}`,
     });

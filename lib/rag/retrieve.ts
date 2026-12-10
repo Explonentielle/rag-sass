@@ -40,6 +40,8 @@ export interface Retrieval {
   /** Extraits donnés au modèle : fiches résumées d'abord, puis extraits gardés. */
   chunks: RetrievedChunk[];
   catalog: CatalogMatch | null;
+  /** Titres des fiches ajoutées pour les références citées par les extraits (roadmap V2 P3.7). */
+  referenced: string[];
 }
 
 interface Scope {
@@ -157,9 +159,10 @@ export async function retrieveForQuestion(params: {
   const cards = catalog?.cards ?? [];
   const carded = new Set(cards.map((c) => c.document_id));
   const kept = [...cards, ...reranked.filter((c) => !(c.chunk_index === 0 && carded.has(c.document_id)))];
-  const chunks = fields ? [...kept, ...(await referencedCards(scope, kept))] : kept;
+  const referencedChunks = fields ? await referencedCards(scope, kept) : [];
+  const chunks = [...kept, ...referencedChunks];
 
-  return { rewritten, candidates, chunks, catalog };
+  return { rewritten, candidates, chunks, catalog, referenced: referencedChunks.map((c) => documentTitle(c.document_filename)) };
 }
 
 // Références d'articles : lettres puis segments séparés par des tirets, avec au moins un chiffre (NB-OSS-R48, NB-2024).
@@ -210,6 +213,17 @@ export function interleave(lists: RetrievedChunk[][]): RetrievedChunk[] {
     }
   }
   return merged;
+}
+
+/** Note donnée au modèle avec les extraits : recherche structurée et fiches des références citées. */
+export function retrievalNote(retrieval: Pick<Retrieval, 'catalog'> & { referenced?: string[] }): string | null {
+  const notes = [
+    retrieval.catalog ? catalogNote(retrieval.catalog) : null,
+    retrieval.referenced?.length
+      ? `Les fiches des références citées par un guide ou une fiche des extraits sont jointes en fin d'extraits (${retrieval.referenced.join(', ')}) : quand tu cites l'une de ces références, donne son prix et son stock d'après sa fiche, et signale une rupture.`
+      : null,
+  ].filter((n): n is string => n !== null);
+  return notes.length > 0 ? notes.join('\n\n') : null;
 }
 
 /** Note donnée au modèle avec les extraits : ce que la recherche structurée a trouvé sur tout le corpus. */
