@@ -335,7 +335,7 @@ function fieldLine(field: CatalogField): string {
         : field.type === 'nombre'
           ? `nombre${field.unit ? ` en ${field.unit}` : ''}, min / max`
           : field.type === 'lieu'
-            ? 'lieu (pays, région, ville, île, continent ou zone, tel que dit), values'
+            ? 'lieu (pays, région, ville, île, continent ou zone, tel que dit, nom en français), values'
             : 'texte, values';
   const examples = field.examples.length ? ` ; valeurs du catalogue : ${field.examples.join(' | ')}` : '';
   return `  - ${field.key} « ${field.label} » (${kind}${examples})`;
@@ -351,6 +351,7 @@ ${fields.map(fieldLine).join('\n')}
   - Prix : par personne ou par unité, comme dans le catalogue (un budget total pour N personnes est divisé par N). « moins de 800 € » : max 800.
   - Durée en jours : « une semaine » 7 à 9 ; « un week-end » 2 à 3 ; « 10 jours » 9 à 11.
   - Un mot générique (« voyage », « produit », « offre ») n'est pas une valeur à filtrer.
+  - Langue (roadmap V2 P3.12) : les values s'écrivent dans la langue du catalogue, même si la question est dans une autre langue. Un lieu en français (« Japan » : Japon, « Spain » : Espagne, « Caribbean » : Caraïbes) ; une valeur de liste comme dans les valeurs du catalogue (« all inclusive » : Tout compris).
   - sort : le champ numérique et le sens pour « le moins cher » (prix, asc), « le plus cher » (prix, desc), « le plus épais », « le plus court »… ; sinon field "aucun".`;
 }
 
