@@ -959,6 +959,12 @@ stock, sélection et barre d'actions groupées). Mêmes couleurs et polices
 qu'aujourd'hui, texte en 15 px, cibles de 44 px, contrastes vérifiés. Rien
 n'est codé avant validation.
 
+Le fondateur la trouve « mieux, mais on peut faire encore mieux » : la refonte
+est confiée à un agent dédié (rôle designer UX/UI), avec le cahier des charges
+`docs/prompt-refonte-design.md` (produit, utilisateurs, défauts constatés,
+direction artistique « l'atelier », contraintes du code, démarche en cinq
+étapes avec validation des maquettes avant le code).
+
 **P6.7 : corbeille** (cas vécu le 2026-12-10). En faisant le ménage des
 conversations de test du widget du seul client, des conversations réelles
 ont pu partir avec, sans moyen de le savoir ni de les récupérer : la
