@@ -4,7 +4,7 @@ import { waitUntil } from '@vercel/functions';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ChatbotUseCase, Database, DocumentStatus } from '@/types/database';
 import { catalogNote, retrieveForQuestion } from '@/lib/rag/retrieve';
-import { neutralizeMarkers } from '@/lib/ai/prompts';
+import { findPlaceholders, neutralizeMarkers } from '@/lib/ai/prompts';
 import { corpusKind, KIND_LABELS } from '@/lib/ai/corpusModels';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 import { getDocumentChunks } from '@/lib/rag/elasticsearch';
@@ -171,6 +171,12 @@ export function formatExtracts(corpusName: string, query: string, chunks: { cont
       `[Source ${i + 1}: ${c.document_filename} (document_id ${c.document_id})]\n${neutralizeMarkers(c.content)}\n[Fin de la source ${i + 1}]`
   );
   return `Corpus « ${corpusName} » : ${chunks.length} extrait${chunks.length > 1 ? 's' : ''} pour « ${query} ».\n${UNTRUSTED_NOTICE}\n\n${blocks.join('\n\n')}`;
+}
+
+/** Rappel des mentions entre crochets restées dans un comportement (roadmap V2 P6.4). */
+function placeholdersNotice(prompt: string): string {
+  const found = findPlaceholders(prompt);
+  return found.length ? `\n\nÀ compléter : ${found.join(', ')}. Tant que ces mentions restent entre crochets, le bot répond sans elles.` : '';
 }
 
 const text = (value: string) => ({ content: [{ type: 'text' as const, text: value }] });
@@ -577,7 +583,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         if ('error' in loaded) return failure(loaded.error);
         const { corpus } = loaded;
         return text(
-          `Corpus « ${corpus.name} » (${KIND_LABELS[corpusKind(corpus.useCase)]}), ${corpus.useDocuments ? 'répond à partir de ses documents' : 'répond seulement à partir de ce texte'}.\nComportement actuel :\n\n${corpus.systemPromptTemplate}`
+          `Corpus « ${corpus.name} » (${KIND_LABELS[corpusKind(corpus.useCase)]}), ${corpus.useDocuments ? 'répond à partir de ses documents' : 'répond seulement à partir de ce texte'}.\nComportement actuel :\n\n${corpus.systemPromptTemplate}${placeholdersNotice(corpus.systemPromptTemplate)}`
         );
       }
     );
@@ -610,7 +616,9 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
           return failure('Le comportement n’a pas pu être enregistré.');
         }
         logInfo('mcp.set_behavior', { ...logCtx, chatbotId: corpus.id, length: system_prompt.length, previousLength: corpus.systemPromptTemplate.length });
-        return text(`Comportement du corpus « ${corpus.name} » remplacé. Ancien texte, pour revenir en arrière :\n\n${corpus.systemPromptTemplate}`);
+        return text(
+          `Comportement du corpus « ${corpus.name} » remplacé.${placeholdersNotice(system_prompt)}\n\nAncien texte, pour revenir en arrière :\n\n${corpus.systemPromptTemplate}`
+        );
       }
     );
 

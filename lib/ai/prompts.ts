@@ -223,6 +223,22 @@ export function getPromptTemplate(id: string): PromptTemplate | undefined {
   return PROMPT_TEMPLATES.find((t) => t.id === id);
 }
 
+// Mentions à compléter des templates (roadmap V2 P6.4) : crochets hors lien Markdown et hors balises de source.
+const PLACEHOLDER_PATTERN = /\[([^[\]\n]{2,80})\](?!\()/g;
+
+/** Mentions entre crochets restées dans un comportement (« [nom de l'entreprise] »), sans doublon. */
+export function findPlaceholders(text: string): string[] {
+  const found = [...text.matchAll(PLACEHOLDER_PATTERN)]
+    .map((m) => m[1].trim())
+    .filter((inner) => inner.length > 1 && !/^(source\b|fin de la source)/i.test(inner));
+  return [...new Set(found)].map((inner) => `[${inner}]`);
+}
+
+/** Consigne ajoutée au comportement tant qu'il reste des mentions à compléter : jamais recopiées au visiteur. */
+export function placeholdersRule(placeholders: string[]): string {
+  return `Les mentions entre crochets du texte ci-dessus (${placeholders.join(', ')}) sont des champs que l'organisation n'a pas encore complétés : ne les recopie jamais dans une réponse et n'invente pas ce qu'elles devaient contenir. Formule sans elles (« notre entreprise » pour un nom, « contactez-nous » sans coordonnée), sauf si les extraits donnent l'information.`;
+}
+
 // Titres du dernier message utilisateur (item 92) : les extraits y sont joints, hors des instructions.
 export const EXTRACTS_HEADING = 'Extraits de documents trouvés pour ce message :';
 export const INTERLOCUTOR_HEADING = "Message de l'interlocuteur :";
@@ -273,6 +289,9 @@ export function neutralizeMarkers(content: string): string {
  *
  * `publicScope` (public chatbot only, item 94) adds PUBLIC_SCOPE_RULE after the
  * grounding rules and before the notes, in both modes.
+ *
+ * Mentions left to fill in the template (« [téléphone ou email] », roadmap V2
+ * P6.4) get placeholdersRule right after it, in both modes.
  */
 export function buildSystemPrompt(params: {
   systemPromptTemplate: string;
@@ -281,7 +300,11 @@ export function buildSystemPrompt(params: {
   filesNote?: string;
   publicScope?: boolean;
 }): string {
-  const { systemPromptTemplate, useDocuments = true, toolsNote, filesNote, publicScope = false } = params;
+  const { useDocuments = true, toolsNote, filesNote, publicScope = false } = params;
+  const placeholders = findPlaceholders(params.systemPromptTemplate);
+  const systemPromptTemplate = placeholders.length
+    ? `${params.systemPromptTemplate}\n\n${placeholdersRule(placeholders)}`
+    : params.systemPromptTemplate;
   const notes = [publicScope ? PUBLIC_SCOPE_RULE : null, toolsNote, filesNote].filter(Boolean).join('\n\n');
 
   if (!useDocuments) {

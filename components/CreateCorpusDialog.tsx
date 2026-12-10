@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { defaultTemplateForModel, PROMPT_TEMPLATES, templatesForModel } from '@/lib/ai/prompts';
+import { defaultTemplateForModel, findPlaceholders, PROMPT_TEMPLATES, templatesForModel } from '@/lib/ai/prompts';
 import { PLAN_LABELS, PLAN_ORDER } from '@/lib/billing/plans';
 import {
   ALL_KNOWLEDGE_SECTIONS,
@@ -441,7 +441,13 @@ export default function CreateCorpusDialog({
                         rows={8}
                         className={`${selectClass} font-mono text-xs`}
                       />
-                      <p className="text-xs text-slate-500">Complétez ce qui est entre crochets. Modifiable ensuite dans l’onglet Comportement.</p>
+                      {findPlaceholders(aiPrompt).length > 0 ? (
+                        <p className="text-xs text-amber-700">
+                          À compléter : {findPlaceholders(aiPrompt).join(', ')}. Sinon, le chatbot répond sans ces mentions. Modifiable ensuite dans l’onglet Comportement.
+                        </p>
+                      ) : (
+                        <p className="text-xs text-slate-500">Modifiable ensuite dans l’onglet Comportement.</p>
+                      )}
                     </div>
                   ) : model.variants ? (
                     <div className="space-y-1.5">

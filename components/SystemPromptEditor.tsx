@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { PROMPT_TEMPLATES, getPromptTemplate } from '@/lib/ai/prompts';
+import { PROMPT_TEMPLATES, findPlaceholders, getPromptTemplate } from '@/lib/ai/prompts';
 import { Button } from '@/components/ui/Button';
 import { Badge, Card, Input } from '@/components/ui/Card';
 
@@ -45,6 +45,7 @@ export default function SystemPromptEditor({
       customTemplates.find((t) => t.template === value),
     [value, customTemplates]
   );
+  const placeholders = useMemo(() => findPlaceholders(value), [value]);
 
   function applyTemplate(template: string) {
     setValue(template);
@@ -137,6 +138,14 @@ export default function SystemPromptEditor({
         rows={10}
         className="w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
       />
+
+      {placeholders.length > 0 && (
+        <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          À compléter : {placeholders.join(', ')}. Tant que ces mentions restent entre crochets, le
+          chatbot ne les affiche pas et répond sans elles (« contactez-nous » sans coordonnées, par
+          exemple).
+        </p>
+      )}
 
       {documentsToggle && (
       <label className="flex items-start gap-2.5 border-t border-slate-100 pt-3">

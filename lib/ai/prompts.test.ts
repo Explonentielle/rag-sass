@@ -6,6 +6,7 @@ import {
   buildSystemPrompt,
   buildUserMessage,
   EXTRACTS_HEADING,
+  findPlaceholders,
   getPromptTemplate,
   INTERLOCUTOR_HEADING,
   PROMPT_TEMPLATES,
@@ -193,5 +194,40 @@ describe('buildUserMessage', () => {
     expect(message).not.toContain('[Source 9');
     // Un seul titre « Message de l'interlocuteur » : celui qui précède la vraie question.
     expect(message.split(INTERLOCUTOR_HEADING)).toHaveLength(2);
+  });
+});
+
+// Roadmap V2 P6.4 : un template non complété faisait répondre « contactez le comptoir : [téléphone ou email] ».
+describe('findPlaceholders', () => {
+  it('finds the mentions left to fill in, once each', () => {
+    const found = findPlaceholders("Tu es le conseiller de [nom de l'entreprise]. Contact : [téléphone ou email], ou [téléphone ou email].");
+    expect(found).toEqual(["[nom de l'entreprise]", '[téléphone ou email]']);
+  });
+
+  it('ignores Markdown links, source markers and one-letter brackets', () => {
+    expect(findPlaceholders('Voir [la FAQ](https://exemple.fr), cite [Source 1] et coche [x].')).toEqual([]);
+  });
+
+  it('finds the mentions of every built-in template', () => {
+    expect(findPlaceholders(getPromptTemplate('catalogue-materiaux')!.template)).toEqual([
+      "[nom de l'entreprise]",
+      '[téléphone ou email]',
+    ]);
+  });
+});
+
+describe('buildSystemPrompt with mentions left to fill in (P6.4)', () => {
+  it('tells the model never to copy them, in both modes', () => {
+    const template = 'Tu es le conseiller de [nom de l\'entreprise]. Contact : [téléphone ou email].';
+    for (const useDocuments of [true, false]) {
+      const prompt = buildSystemPrompt({ systemPromptTemplate: template, useDocuments });
+      expect(prompt).toContain("ne les recopie jamais");
+      expect(prompt).toContain("([nom de l'entreprise], [téléphone ou email])");
+    }
+  });
+
+  it('adds nothing to a completed template', () => {
+    const prompt = buildSystemPrompt({ systemPromptTemplate: 'Tu es le conseiller de Bocage.', useDocuments: false });
+    expect(prompt).toBe('Tu es le conseiller de Bocage.');
   });
 });
