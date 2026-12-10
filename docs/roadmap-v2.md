@@ -508,7 +508,7 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.6 | Refonte visuelle du tableau de bord : plus agréable, plus simple, plus accessible | 📝 après un RAG fiable |
 | P6.7 | Corbeille : suppression réversible des conversations et des documents pendant 30 jours | 📝 |
 | P6.8 | Listes longues : sélection multiple, suppression groupée, recherche et pagination partout | 📝 |
-| P6.9 | Bot public : question hors sujet acceptée quand l'envoi de fichiers est activé ; pouces 👍/👎 plus visibles | ✅ 2026-12-10, à vérifier en prod |
+| P6.9 | Bot public : question hors sujet acceptée quand l'envoi de fichiers est activé ; pouces 👍/👎 plus visibles ; source citée deux fois | ✅ 2026-12-10, à vérifier en prod |
 
 **P6.5 : rapidité** (retour d'usage du 2026-12-10 : navigation lente). Cause
 principale mesurée : les fonctions Vercel tournaient à Washington (`iad1`, en-tête
@@ -568,6 +568,9 @@ fichier (`visitorFilesNote`), elle précise que son exception ne vaut que pour
 ce fichier, et la règle du bot public cite la culture générale parmi les
 demandes à refuser. Après correctif : 9 refus sur 9, avec ou sans fichier.
 Les pouces 👍/👎, presque invisibles, sont plus foncés et un peu plus grands.
+Source citée deux fois (« Source : … » écrite par le modèle, à la demande
+des comportements prédéfinis, puis la ligne « Sources » de l'interface) :
+consigne commune de ne pas répéter les documents déjà listés sous la réponse.
 
 **Les 4 types** :
 
