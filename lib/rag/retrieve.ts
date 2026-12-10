@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
 import { embedText, embedTexts, rerankChunks, rewriteQuery, type ChatTurn, type RewrittenQuery } from '@/lib/ai/openai';
-import { facetSearch, hybridSearch, type RetrievedChunk } from '@/lib/rag/elasticsearch';
+import { facetSearch, hybridSearch, referenceSearch, type RetrievedChunk } from '@/lib/rag/elasticsearch';
 import { documentCard } from '@/lib/rag/chunkContext';
 import { criteriaClauses, describeCriteria, hybridCriteriaFilter, relaxations, type QueryCriteria } from '@/lib/rag/facets';
 import { loadCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
@@ -17,6 +17,8 @@ const CATALOG_CARDS = 8;
 const MAX_CHUNKS_PER_DOCUMENT = 2;
 const SUB_QUERY_CHUNKS = 4;
 const RERANK_CHUNKS_COMPOSED = 8;
+const MAX_REFERENCES = 12;
+const REFERENCE_CARDS = 8;
 
 export interface CatalogMatch {
   fields: CatalogField[];
@@ -102,6 +104,14 @@ export async function retrieveForQuestion(params: {
       : Promise.resolve(null),
   ]);
 
+  // Alternatives (critères relâchés) : un massage n'est pas une alternative à
+  // une croisière (roadmap V2 P3.13). Le tri par pertinence écarte celles sans
+  // rapport, l'ordre du classement est gardé.
+  if (catalog && catalog.relaxed.length > 0 && catalog.cards.length > 0) {
+    const relevant = new Set((await rerankChunks(question, catalog.cards, CATALOG_CARDS)).map((c) => c.document_id));
+    catalog.cards = catalog.cards.filter((c) => relevant.has(c.document_id));
+  }
+
   // Sans aucune fiche qui s'approche de la demande, la recherche reste libre :
   // une valeur mal reconnue ne doit pas vider les extraits.
   const criteriaFilter = catalog && catalog.total > 0 ? hybridCriteriaFilter(catalog.applied, catalog.fields) : null;
@@ -125,9 +135,42 @@ export async function retrieveForQuestion(params: {
 
   const cards = catalog?.cards ?? [];
   const carded = new Set(cards.map((c) => c.document_id));
-  const chunks = [...cards, ...reranked.filter((c) => !(c.chunk_index === 0 && carded.has(c.document_id)))];
+  const kept = [...cards, ...reranked.filter((c) => !(c.chunk_index === 0 && carded.has(c.document_id)))];
+  const chunks = fields ? [...kept, ...(await referencedCards(scope, kept))] : kept;
 
   return { rewritten, candidates, chunks, catalog };
+}
+
+// Références d'articles : lettres puis segments séparés par des tirets, avec au moins un chiffre (NB-OSS-R48, NB-2024).
+const REFERENCE_PATTERN = /\b[A-Z][A-Z0-9]{1,9}(?:-[A-Z0-9]{1,12}){1,4}\b/g;
+
+/** Références citées dans les extraits, sans doublon, dans l'ordre d'apparition. */
+export function citedReferences(texts: string[], max = MAX_REFERENCES): string[] {
+  const seen = new Set<string>();
+  for (const text of texts) {
+    for (const match of text.matchAll(REFERENCE_PATTERN)) {
+      if (/\d/.test(match[0])) seen.add(match[0]);
+      if (seen.size === max) return [...seen];
+    }
+  }
+  return [...seen];
+}
+
+/** Fiches résumées des références citées par les extraits gardés, hors fiches déjà données (roadmap V2 P3.7). */
+async function referencedCards(scope: Scope, kept: RetrievedChunk[]): Promise<RetrievedChunk[]> {
+  const references = citedReferences(kept.map((c) => c.content));
+  if (references.length === 0) return [];
+  const present = new Set(kept.map((c) => c.document_id));
+  try {
+    const hits = await referenceSearch({ ...scope, references, size: REFERENCE_CARDS + present.size });
+    return hits
+      .filter((h) => !present.has(h.document_id))
+      .slice(0, REFERENCE_CARDS)
+      .map((h) => ({ ...h, content: documentCard(h.document_filename, h.content) }));
+  } catch (err) {
+    logWarn('retrieve.references_failed', { chatbotId: scope.chatbotId, error: err instanceof Error ? err.message : String(err) });
+    return [];
+  }
 }
 
 /** Fusion des recherches tour à tour, sans doublon : le meilleur extrait de chaque produit arrive en tête du tri. */
@@ -155,6 +198,9 @@ export function catalogNote(match: CatalogMatch): string {
     return `Recherche dans les fiches du corpus (critères demandés : ${requested}) : aucune fiche ne correspond, même en élargissant tous les critères sauf le plus important. Dis-le clairement ; les extraits ci-dessous viennent seulement d'une recherche par le sens et ne remplissent pas la demande.`;
   }
   const shown = match.cards.length;
+  if (match.relaxed.length > 0 && shown === 0) {
+    return `Recherche dans les fiches du corpus (critères demandés : ${requested}) : aucune fiche ne remplit tous les critères, et celles qui s'en approchent en retirant ${match.relaxed.join(', ')} ne correspondent pas à la demande. Dis-le clairement, sans proposer d'alternative tirée des extraits ci-dessous, qui viennent seulement d'une recherche par le sens.`;
+  }
   const sort = match.applied.sort;
   const sortLabel = sort ? match.fields.find((f) => f.key === sort.field)?.label ?? sort.field : null;
   const order = sort ? `par ${sortLabel} ${sort.order === 'asc' ? 'croissant' : 'décroissant'}` : 'par pertinence';

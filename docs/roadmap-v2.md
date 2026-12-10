@@ -145,13 +145,13 @@ d'eux-mêmes.
 | P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | 📝 |
 | P3.5 | Évaluation catalogue : 30 questions à réponse vérifiée (`eval/catalog/questions.json`) | ✅ 2026-12-10 : 27/30 en prod sur ~100 fiches par corpus |
 | P3.6 | Import de site : `robots.txt`, sitemaps, JSON-LD (item 103) | 📝 |
-| P3.7 | Des références citées (guide de chantier) aux fiches produits : prix et stock | 📝 |
+| P3.7 | Des références citées (guide de chantier) aux fiches produits : prix et stock | ✅ 2026-12-10, à vérifier en prod |
 | P3.8 | Décomposer un besoin composé en 2 à 4 recherches | ✅ 2026-12-10, à vérifier en prod |
 | P3.9 | Nouvelles colonnes d'un réimport : les proposer au lieu de les ignorer | 📝 |
 | P3.10 | Mot de la question pris à tort pour une valeur de liste (« commande ») | 📝 |
 | P3.11 | Dates de départ filtrables (type de champ date) | 📝 |
 | P3.12 | Critères dans la langue du catalogue | 🚀 2026-12-10, à vérifier en prod |
-| P3.13 | Options et accessoires séparés des produits principaux | 📝 |
+| P3.13 | Options et accessoires séparés des produits principaux | 🛠️ 2026-12-10 : alternatives sans rapport écartées |
 | P3.14 | Tri sur des prix d'unités différentes : le signaler | 📝 |
 | P3.15 | Lieu à cheval sur deux zones : le signaler | 📝 |
 | P3.16 | Question générale répondue par le détail de quelques fiches (délai de livraison) | 📝 |
@@ -349,6 +349,13 @@ par recherche exacte sur la référence (quelques fiches au plus), pour chiffrer
 et signaler les ruptures. Générique : en voyage, une offre renvoie de même à
 ses options.
 
+**Fait le 2026-12-10** : après le tri, les références des extraits gardés
+(`citedReferences` : lettres et segments séparés par des tirets, avec un
+chiffre) sont cherchées sur le premier segment des fiches à critères
+(`referenceSearch`, recherche exacte) ; 8 fiches résumées au plus sont
+ajoutées aux extraits, hors fiches déjà données. Seulement pour un corpus qui
+a des champs de catalogue.
+
 **P3.8 : décomposer les besoins composés.** La reformulation résume une
 question à plusieurs volets en une seule requête (`lib/ai/openai.ts`,
 `QUERY_REWRITE_SYSTEM_PROMPT`) : la recherche ne remonte que 5 à 7 candidats,
@@ -420,6 +427,12 @@ Asie » compte le massage parmi les 19 fiches. Même risque en négoce
 (outillage et accessoires face aux produits). Piste : un rôle « option » ou
 « accessoire » par valeur du champ Type, exclu des alternatives et des
 décomptes sauf demande explicite.
+
+**Fait le 2026-12-10 (première partie)** : quand des critères sont relâchés,
+les fiches proposées en alternative passent par le tri par pertinence, qui
+écarte celles sans rapport (le massage pour une croisière) en gardant l'ordre
+du classement ; si aucune ne convient, la note demande de le dire sans
+proposer d'alternative. Reste : les options comptées dans les décomptes.
 
 **P3.14 : tri sur des prix d'unités différentes.** « Le produit le moins cher
 du catalogue » compare 1,90 € la barre, 2,08 € le m² et 11,20 € la boîte

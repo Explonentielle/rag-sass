@@ -13,6 +13,7 @@ vi.mock('@/lib/ai/openai', () => ({
 vi.mock('@/lib/rag/elasticsearch', () => ({
   hybridSearch: vi.fn(),
   facetSearch: vi.fn(),
+  referenceSearch: vi.fn(async () => []),
 }));
 vi.mock('@/lib/catalog/catalogFields', async (original) => ({
   ...(await original<typeof import('@/lib/catalog/catalogFields')>()),
@@ -20,10 +21,10 @@ vi.mock('@/lib/catalog/catalogFields', async (original) => ({
 }));
 vi.mock('@/lib/logger', () => ({ logWarn: vi.fn() }));
 
-const { rewriteQuery } = await import('@/lib/ai/openai');
-const { hybridSearch, facetSearch } = await import('@/lib/rag/elasticsearch');
+const { rewriteQuery, rerankChunks } = await import('@/lib/ai/openai');
+const { hybridSearch, facetSearch, referenceSearch } = await import('@/lib/rag/elasticsearch');
 const { loadCatalogFields } = await import('@/lib/catalog/catalogFields');
-const { retrieveForQuestion, catalogNote, interleave } = await import('@/lib/rag/retrieve');
+const { retrieveForQuestion, catalogNote, interleave, citedReferences } = await import('@/lib/rag/retrieve');
 
 const VOYAGE = CATALOG_PRESETS.find((p) => p.id === 'voyage')!.fields;
 const client = {} as never;
@@ -48,6 +49,7 @@ function rewritten(criteria?: QueryCriteria) {
 beforeEach(() => {
   vi.mocked(hybridSearch).mockReset().mockResolvedValue([chunk('a', 2), chunk('b', 0)]);
   vi.mocked(facetSearch).mockReset();
+  vi.mocked(referenceSearch).mockReset().mockResolvedValue([]);
   vi.mocked(rewriteQuery).mockReset();
   vi.mocked(loadCatalogFields).mockReset().mockResolvedValue(VOYAGE);
 });
@@ -93,6 +95,20 @@ describe('retrieveForQuestion', () => {
 
     const result = await retrieveForQuestion({ ...scope, question: 'Maroc tout compris' });
     expect(result.catalog).toMatchObject({ total: 3, relaxed: ['Formule'] });
+  });
+
+  it('keeps only the relevant alternatives, in their ranking order (P3.13)', async () => {
+    rewritten(ask({ filters: [maroc, { field: 'type', values: ['croisière'], min: null, max: null }] }));
+    vi.mocked(facetSearch)
+      .mockResolvedValueOnce({ total: 0, hits: [] })
+      .mockResolvedValueOnce({ total: 120, hits: [] })
+      .mockResolvedValueOnce({ total: 3, hits: [card('halong', 120), card('massage', 90), card('phang-nga', 79)] });
+    vi.mocked(rerankChunks)
+      .mockImplementationOnce(async (_q, chunks) => [chunks[2], chunks[0]])
+      .mockImplementation(async (_q, chunks) => chunks);
+
+    const result = await retrieveForQuestion({ ...scope, question: 'Une croisière au Maroc ?' });
+    expect(result.catalog?.cards.map((c) => c.document_id)).toEqual(['halong', 'phang-nga']);
   });
 
   it('stops at once in a corpus without any sheet, and searches freely', async () => {
@@ -174,7 +190,41 @@ describe('catalogNote', () => {
     expect(note).toContain('En retirant Formule, 1 fiche s’en approche');
   });
 
+  it('says that the near sheets do not fit when none is relevant', () => {
+    const note = catalogNote(match({ relaxed: ['Type'], total: 4, cards: [] }));
+    expect(note).toContain('ne correspondent pas à la demande');
+    expect(note).toContain('sans proposer d');
+  });
+
   it('says plainly when nothing matches', () => {
     expect(catalogNote(match({ total: 0, cards: [] }))).toContain('aucune fiche ne correspond');
+  });
+});
+
+describe('citedReferences (P3.7)', () => {
+  it('finds article references with a digit, once each', () => {
+    const guide = 'Rails NB-OSS-R48 au sol, vis NB-VIS-TTPC25, plaque NB-2024 ; rails NB-OSS-R48 encore. Norme NF-DTU et BA13.';
+    expect(citedReferences([guide])).toEqual(['NB-OSS-R48', 'NB-VIS-TTPC25', 'NB-2024']);
+  });
+});
+
+describe('referenced product cards (P3.7)', () => {
+  it('adds the sheets of the references cited by a kept guide, not those already given', async () => {
+    rewritten(undefined);
+    vi.mocked(hybridSearch).mockResolvedValue([chunk('guide', 1, 'Rails NB-OSS-R48 et vis NB-VIS-TTPC25.'), chunk('rail', 0, 'Code article : NB-OSS-R48')]);
+    vi.mocked(referenceSearch).mockResolvedValueOnce([chunk('rail', 0, 'Code article : NB-OSS-R48'), card('vis', 4)]);
+
+    const result = await retrieveForQuestion({ ...scope, question: 'Matériaux pour une cloison ?' });
+
+    expect(referenceSearch).toHaveBeenCalledWith(expect.objectContaining({ references: ['NB-OSS-R48', 'NB-VIS-TTPC25'] }));
+    expect(result.chunks.map((c) => c.document_id)).toEqual(['guide', 'rail', 'vis']);
+  });
+
+  it('looks for nothing in a corpus without fields', async () => {
+    vi.mocked(loadCatalogFields).mockResolvedValue(null);
+    rewritten(undefined);
+    vi.mocked(hybridSearch).mockResolvedValue([chunk('guide', 1, 'Rails NB-OSS-R48.')]);
+    await retrieveForQuestion({ ...scope, question: 'Cloison ?' });
+    expect(referenceSearch).not.toHaveBeenCalled();
   });
 });

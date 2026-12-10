@@ -386,3 +386,39 @@ export async function facetSearch(params: {
   });
   return { total, hits };
 }
+
+/**
+ * Fiches des références citées par un extrait (roadmap V2 P3.7) : un guide
+ * cite NB-OSS-R48 sans prix ni stock, la fiche du produit les donne. Premier
+ * segment des documents à critères qui contiennent l'une des références.
+ */
+export async function referenceSearch(params: {
+  organizationId: string;
+  chatbotId: string;
+  references: string[];
+  size: number;
+}): Promise<RetrievedChunk[]> {
+  const { organizationId, chatbotId, references, size } = params;
+  if (references.length === 0) return [];
+  const result = await getEsClient().search({
+    index: CHUNKS_INDEX,
+    size,
+    query: {
+      bool: {
+        filter: [
+          { term: { organization_id: organizationId } },
+          { term: { chatbot_id: chatbotId } },
+          { term: { chunk_index: 0 } },
+          { term: { facet_indexed: true } },
+        ],
+        should: references.map((ref) => ({ match_phrase: { content: ref } })),
+        minimum_should_match: 1,
+      },
+    },
+    _source: ['content', 'document_id', 'document_filename', 'chunk_index'],
+  });
+  return result.hits.hits.map((hit) => {
+    const source = hit._source as { content: string; document_id: string; document_filename: string; chunk_index: number };
+    return { ...source, score: hit._score ?? 0 };
+  });
+}
