@@ -3,6 +3,7 @@ import {
   ATTACHMENT_MESSAGE_PREFIX,
   VISITOR_FILE_ANALYSIS_PROMPT_NOTE,
   VISITOR_FILE_PROMPT_NOTE,
+  visitorFilesNote,
 } from './conversationFiles';
 import { buildSystemPrompt, buildUserMessage } from '../ai/prompts';
 import { buildFileContextBlock } from '../rag/fileContext';
@@ -38,5 +39,23 @@ describe('notes de prompt sur les fichiers envoyés', () => {
     );
     expect(prompt).not.toContain('Total : 1200 €');
     expect(message.indexOf('Total : 1200 €')).toBeLessThan(message.indexOf('Que vaut ce devis ?'));
+  });
+});
+
+describe('visitorFilesNote', () => {
+  const base = { allowUploads: true, readsFiles: true, history: [], fileCount: 0 };
+  it('adds no file rule while no file was sent', () => {
+    expect(visitorFilesNote(base)).toBeUndefined();
+    expect(visitorFilesNote({ ...base, history: [{ role: 'user', content: 'capitale du Pérou ?' }] })).toBeUndefined();
+  });
+
+  it('adds the reading rule once a file is in the conversation', () => {
+    expect(visitorFilesNote({ ...base, fileCount: 1 })).toBe(VISITOR_FILE_ANALYSIS_PROMPT_NOTE);
+    const history = [{ role: 'user', content: `${ATTACHMENT_MESSAGE_PREFIX}devis.pdf` }];
+    expect(visitorFilesNote({ ...base, readsFiles: false, history })).toBe(VISITOR_FILE_PROMPT_NOTE);
+  });
+
+  it('adds nothing when uploads are off', () => {
+    expect(visitorFilesNote({ ...base, allowUploads: false, fileCount: 2 })).toBeUndefined();
   });
 });

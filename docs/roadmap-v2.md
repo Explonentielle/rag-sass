@@ -508,6 +508,7 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.6 | Refonte visuelle du tableau de bord : plus agréable, plus simple, plus accessible | 📝 après un RAG fiable |
 | P6.7 | Corbeille : suppression réversible des conversations et des documents pendant 30 jours | 📝 |
 | P6.8 | Listes longues : sélection multiple, suppression groupée, recherche et pagination partout | 📝 |
+| P6.9 | Bot public : question hors sujet acceptée quand l'envoi de fichiers est activé ; pouces 👍/👎 plus visibles | ✅ 2026-12-10, à vérifier en prod |
 
 **P6.5 : rapidité** (retour d'usage du 2026-12-10 : navigation lente). Cause
 principale mesurée : les fonctions Vercel tournaient à Washington (`iad1`, en-tête
@@ -555,6 +556,18 @@ connexions) et appliquer le même modèle : cases à cocher, « Tout
 sélectionner », barre d'actions groupées, filtres (date, visiteur, corpus),
 pagination ou chargement progressif, et une seule confirmation qui dit
 combien d'éléments partent.
+
+**P6.9 : hors sujet et fichiers des visiteurs** (test du 2026-12-10). Sur le
+widget d'un client, « capitale du Pérou ? » a reçu « Lima », alors que
+`ask_corpus` refusait. Reproduit en local avec le comportement du client :
+la consigne sur les fichiers envoyés (« réponds même si les extraits n'en
+parlent pas ») était ajoutée dès que l'envoi de fichiers est activé, même sans
+fichier, et le modèle l'étendait à toute question (3 réponses « Lima » sur 3).
+Corrigé : la consigne n'est ajoutée que si la conversation contient un
+fichier (`visitorFilesNote`), elle précise que son exception ne vaut que pour
+ce fichier, et la règle du bot public cite la culture générale parmi les
+demandes à refuser. Après correctif : 9 refus sur 9, avec ou sans fichier.
+Les pouces 👍/👎, presque invisibles, sont plus foncés et un peu plus grands.
 
 **Les 4 types** :
 

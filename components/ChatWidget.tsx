@@ -1109,7 +1109,7 @@ export default function ChatWidget({
                 m.content &&
                 !m.error &&
                 !(loading && i === messages.length - 1) && (
-                <div className="mt-1.5 flex items-center gap-1 text-slate-400">
+                <div className="mt-1.5 flex items-center gap-1 text-slate-500">
                   <button
                     type="button"
                     onClick={() => handleSpeak(i, m.content)}
@@ -1140,7 +1140,7 @@ export default function ChatWidget({
                           active ? 'bg-slate-200 text-slate-800' : ''
                         }`}
                       >
-                        <ThumbIcon className="h-3.5 w-3.5" down={value === -1} />
+                        <ThumbIcon className="h-4 w-4" down={value === -1} />
                       </button>
                     );
                   })}

@@ -23,8 +23,7 @@ import {
   loadConversationAttachments,
   loadConversationFileContents,
   removeConversationFiles,
-  VISITOR_FILE_ANALYSIS_PROMPT_NOTE,
-  VISITOR_FILE_PROMPT_NOTE,
+  visitorFilesNote,
 } from '@/lib/chat/conversationFiles';
 import { buildFileContextBlock, hasReadableText } from '@/lib/rag/fileContext';
 import {
@@ -378,11 +377,12 @@ export async function POST(request: Request) {
           const fileContextBlock = buildFileContextBlock(fileEntries);
           const hasReadableFile = fileEntries.some(hasReadableText);
 
-          const filesNote = !chatbot.allow_visitor_uploads
-            ? undefined
-            : readsFiles
-              ? VISITOR_FILE_ANALYSIS_PROMPT_NOTE
-              : VISITOR_FILE_PROMPT_NOTE;
+          const filesNote = visitorFilesNote({
+            allowUploads: chatbot.allow_visitor_uploads,
+            readsFiles,
+            history,
+            fileCount: fileEntries.length,
+          });
 
           const systemPrompt = buildSystemPrompt({
             systemPromptTemplate: chatbot.system_prompt_template,
