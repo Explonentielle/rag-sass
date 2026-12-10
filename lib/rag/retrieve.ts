@@ -3,7 +3,8 @@ import type { Database } from '@/types/database';
 import { embedText, embedTexts, rerankChunks, rewriteQuery, type ChatTurn, type RewrittenQuery } from '@/lib/ai/openai';
 import { facetSearch, hybridSearch, referenceSearch, type RetrievedChunk } from '@/lib/rag/elasticsearch';
 import { documentCard } from '@/lib/rag/chunkContext';
-import { criteriaClauses, describeCriteria, hybridCriteriaFilter, relaxations, type QueryCriteria } from '@/lib/rag/facets';
+import { criteriaClauses, describeCriteria, fieldValue, hybridCriteriaFilter, relaxations, type QueryCriteria } from '@/lib/rag/facets';
+import { departsWithin, requestedPeriod } from '@/lib/catalog/dates';
 import { loadCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
 import { logWarn } from '@/lib/logger';
 
@@ -14,6 +15,8 @@ import { logWarn } from '@/lib/logger';
 // recherche hybride filtrée sur ces mêmes critères, puis tri par pertinence.
 
 const CATALOG_CARDS = 8;
+// Fiches lues au plus pour un critère de date, filtré par le code après la recherche.
+const DATE_SCAN = 500;
 const MAX_CHUNKS_PER_DOCUMENT = 2;
 const SUB_QUERY_CHUNKS = 4;
 const RERANK_CHUNKS_COMPOSED = 8;
@@ -51,13 +54,7 @@ async function matchCatalog(
 ): Promise<CatalogMatch | null> {
   const steps = relaxations(requested, fields);
   for (const step of steps) {
-    const { total, hits } = await facetSearch({
-      ...scope,
-      clauses: criteriaClauses(step.criteria, fields),
-      queryText: keywordQuery,
-      sort: step.criteria.sort,
-      size: CATALOG_CARDS,
-    });
+    const { total, hits } = await searchStep(scope, fields, step.criteria, keywordQuery);
     if (total > 0) {
       return {
         fields,
@@ -75,6 +72,29 @@ async function matchCatalog(
     }
   }
   return { fields, requested, applied: requested, relaxed: steps[steps.length - 1].relaxed, total: 0, cards: [] };
+}
+
+/**
+ * Une étape de la recherche structurée. Un critère de date (roadmap V2 P3.11)
+ * n'est pas une clause Elasticsearch : les fiches qui remplissent les autres
+ * critères sont lues, dans l'ordre demandé, et gardées si elles partent dans
+ * la période ; une fiche aux dates illisibles (« selon le circuit ») est écartée.
+ */
+async function searchStep(scope: Scope, fields: CatalogField[], criteria: QueryCriteria, keywordQuery: string) {
+  const dateFilters = criteria.filters.filter((f) => fields.find((x) => x.key === f.field)?.type === 'date');
+  const base = { ...scope, clauses: criteriaClauses(criteria, fields), queryText: keywordQuery, sort: criteria.sort };
+  if (dateFilters.length === 0) return facetSearch({ ...base, size: CATALOG_CARDS });
+
+  const scanned = await facetSearch({ ...base, size: DATE_SCAN });
+  if (scanned.total > DATE_SCAN) logWarn('retrieve.date_scan_truncated', { chatbotId: scope.chatbotId, total: scanned.total });
+  const matching = scanned.hits.filter((hit) =>
+    dateFilters.every((filter) => {
+      const period = requestedPeriod(filter.values);
+      const value = fieldValue(hit.document_filename, hit.content, fields, filter.field);
+      return period !== null && value !== null && departsWithin(value, period) === true;
+    })
+  );
+  return { total: matching.length, hits: matching.slice(0, CATALOG_CARDS) };
 }
 
 export async function retrieveForQuestion(params: {

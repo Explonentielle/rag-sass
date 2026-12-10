@@ -92,7 +92,7 @@ export type ExtractedFieldsJson = { label: string; value: string }[];
 export type CorpusTypeId = 'catalogue' | 'site' | 'equipe' | 'analyse';
 
 /** Champ filtrable d'un catalogue, réglé par corpus (chatbots.catalog_fields, migration 0052, roadmap V2 P3.1 bis). */
-export type CatalogFieldType = 'texte' | 'liste' | 'nombre' | 'prix' | 'duree' | 'lieu';
+export type CatalogFieldType = 'texte' | 'liste' | 'nombre' | 'prix' | 'duree' | 'lieu' | 'date';
 export interface CatalogField {
   key: string;
   label: string;

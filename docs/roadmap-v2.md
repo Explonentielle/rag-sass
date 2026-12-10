@@ -149,7 +149,7 @@ d'eux-mêmes.
 | P3.8 | Décomposer un besoin composé en 2 à 4 recherches | ✅ 2026-12-10, à vérifier en prod |
 | P3.9 | Nouvelles colonnes d'un réimport : les proposer au lieu de les ignorer | 📝 |
 | P3.10 | Mot de la question pris à tort pour une valeur de liste (« commande ») | 📝 |
-| P3.11 | Dates de départ filtrables (type de champ date) | 📝 |
+| P3.11 | Dates de départ filtrables (type de champ date) | ✅ 2026-12-10, à vérifier en prod |
 | P3.12 | Critères dans la langue du catalogue | 🚀 2026-12-10, à vérifier en prod |
 | P3.13 | Options et accessoires séparés des produits principaux | 🛠️ 2026-12-10 : alternatives sans rapport écartées |
 | P3.14 | Tri sur des prix d'unités différentes : le signaler | 📝 |
@@ -406,6 +406,17 @@ Maldives (« tous les samedis de janvier à mars », le 13 février 2027 est un
 samedi). Ajouter un type date (liste de dates, périodes, « tous les
 samedis ») filtrable, ou au moins classer les fiches résumées par la
 recherche hybride quand la question contient une date.
+
+**Fait le 2026-12-10** : type de champ « Dates » (`date`), ajouté au modèle
+voyage (« Dates de départ ») et reconnu à l'import. Les dates restent du
+texte libre ; `lib/catalog/dates.ts` lit « tous les samedis de janvier à mars
+2027 », « tous les jours d'octobre à avril », « tous les jours sauf lundi »,
+« 8 et 22 janvier, 5 février 2027 », « toute l'année ». La reformulation
+renvoie un jour ou une période en AAAA-MM-JJ (date du jour fournie, année
+absente = prochaine occurrence). Ce critère n'est pas une clause
+Elasticsearch : les fiches qui remplissent les autres critères (500 au plus)
+sont lues dans l'ordre demandé et gardées si elles partent dans la période ;
+une date illisible (« selon le circuit ») écarte la fiche.
 
 **P3.12 : critères dans une autre langue.** « Do you have any trips to Japan
 in February? » : critère « Destination : Japan », 0 fiche, la table

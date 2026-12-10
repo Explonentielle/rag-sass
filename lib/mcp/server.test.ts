@@ -920,6 +920,7 @@ describe('catalog fields tools (roadmap V2 P3.1 bis)', () => {
       'destination',
       'type',
       'depart',
+      'dates_de_depart',
       'formule',
       'prix',
       'duree',

@@ -340,12 +340,17 @@ function fieldLine(field: CatalogField): string {
           ? `nombre${field.unit ? ` en ${field.unit}` : ''}, min / max`
           : field.type === 'lieu'
             ? 'lieu (pays, région, ville, île, continent ou zone, tel que dit, nom en français), values'
-            : 'texte, values';
+            : field.type === 'date'
+              ? 'date, values : ["AAAA-MM-JJ"] pour un jour, ["AAAA-MM-JJ", "AAAA-MM-JJ"] pour une période, début puis fin'
+              : 'texte, values';
   const examples = field.examples.length ? ` ; valeurs du catalogue : ${field.examples.join(' | ')}` : '';
   return `  - ${field.key} « ${field.label} » (${kind}${examples})`;
 }
 
-function criteriaInstructions(fields: CatalogField[]): string {
+function criteriaInstructions(fields: CatalogField[], today: string): string {
+  const dates = fields.some((f) => f.type === 'date')
+    ? `\n  - Dates (aujourd'hui : ${today}) : « le 13 février » : ["AAAA-02-13"] ; « en février » : tout le mois ; « cet été » : du 21 juin au 22 septembre ; « dans 15 jours » : à partir d'aujourd'hui. Année absente : la prochaine occurrence à partir d'aujourd'hui. Une date de départ n'est pas une durée.`
+    : '';
   return `
 
 - criteria : les critères de sélection exprimés dans la demande, pour filtrer le catalogue de ce corpus. Champs disponibles :
@@ -356,7 +361,7 @@ ${fields.map(fieldLine).join('\n')}
   - Durée en jours : « une semaine » 7 à 9 ; « un week-end » 2 à 3 ; « 10 jours » 9 à 11.
   - Un mot générique (« voyage », « produit », « offre ») n'est pas une valeur à filtrer.
   - Langue (roadmap V2 P3.12) : les values s'écrivent dans la langue du catalogue, même si la question est dans une autre langue. Un lieu en français (« Japan » : Japon, « Spain » : Espagne, « Caribbean » : Caraïbes) ; une valeur de liste comme dans les valeurs du catalogue (« all inclusive » : Tout compris).
-  - sort : le champ numérique et le sens pour « le moins cher » (prix, asc), « le plus cher » (prix, desc), « le plus épais », « le plus court »… ; sinon field "aucun".`;
+  - sort : le champ numérique et le sens pour « le moins cher » (prix, asc), « le plus cher » (prix, desc), « le plus épais », « le plus court »… ; sinon field "aucun".${dates}`;
 }
 
 function criteriaSchema(fields: CatalogField[]) {
@@ -455,7 +460,7 @@ export async function rewriteQuery(
         required: ['semanticQuery', 'keywordQuery', 'isSmallTalk', 'agentIntent', 'subQueries', ...(fields ? ['criteria'] : [])],
         additionalProperties: false,
       },
-      system: fields ? QUERY_REWRITE_SYSTEM_PROMPT + criteriaInstructions(fields) : QUERY_REWRITE_SYSTEM_PROMPT,
+      system: fields ? QUERY_REWRITE_SYSTEM_PROMPT + criteriaInstructions(fields, new Date().toISOString().slice(0, 10)) : QUERY_REWRITE_SYSTEM_PROMPT,
       user: rewriteInput(question, history),
     });
 

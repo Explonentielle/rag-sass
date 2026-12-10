@@ -1,6 +1,7 @@
 import { documentTitle, leadingMetaLines, MAX_CARD_LINES } from '@/lib/rag/chunkContext';
 import { normalizeTerm, placeTerms, resolvePlace } from '@/lib/rag/geo';
 import { fieldForColumn, isNumericField, type CatalogField } from '@/lib/catalog/catalogFields';
+import { displayDay, parseIsoDay } from '@/lib/catalog/dates';
 
 // Critères structurés (roadmap V2 P3.1 bis) : une recherche par similarité ne
 // sait ni filtrer (« moins de 800 € », « épaisseur 100 mm ») ni trier (« le
@@ -83,6 +84,17 @@ function numericValue(field: CatalogField, value: string): number | undefined {
   return parseNumber(value);
 }
 
+/** Valeur brute d'un champ dans les lignes « Clé : valeur » du premier segment d'un document. */
+export function fieldValue(filename: string, firstChunk: string, fields: CatalogField[], key: string): string | null {
+  for (const line of leadingMetaLines(firstChunk, documentTitle(filename), MAX_CARD_LINES)) {
+    const separator = line.indexOf(':');
+    if (separator < 0) continue;
+    const field = fieldForColumn(fields, line.slice(0, separator).replace(/^[-*•]\s*/, ''));
+    if (field?.key === key) return line.slice(separator + 1).trim() || null;
+  }
+  return null;
+}
+
 /** Critères d'un document, lus dans les lignes « Clé : valeur » de son premier segment selon les champs du corpus. */
 export function extractFacets(filename: string, firstChunk: string, fields: CatalogField[] | null): ChunkFacets {
   if (!fields || fields.length === 0) return {};
@@ -154,7 +166,9 @@ export function parseCriteria(raw: unknown, fields: CatalogField[]): QueryCriter
     if (!field || filters.some((x) => x.field === field.key)) continue;
     const filter: FieldFilter = isNumericField(field)
       ? { field: field.key, values: [], min: finiteNumber(f.min), max: finiteNumber(f.max) }
-      : { field: field.key, values: stringList(f.values), min: null, max: null };
+      : field.type === 'date'
+        ? { field: field.key, values: stringList(f.values).filter((v) => parseIsoDay(v) !== null).slice(0, 2), min: null, max: null }
+        : { field: field.key, values: stringList(f.values), min: null, max: null };
     if (filter.values.length > 0 || filter.min !== null || filter.max !== null) filters.push(filter);
   }
   const s = r.sort as Record<string, unknown> | null | undefined;
@@ -179,7 +193,8 @@ export function criteriaClauses(c: QueryCriteria, fields: CatalogField[]): EsCla
   const clauses: EsClause[] = [];
   for (const filter of c.filters) {
     const field = byKey.get(filter.field);
-    if (!field) continue;
+    // Dates : texte libre lu par le code après la recherche (lib/catalog/dates.ts), pas une clause.
+    if (!field || field.type === 'date') continue;
     if (isNumericField(field)) {
       const range = { ...(filter.min !== null && { gte: filter.min }), ...(filter.max !== null && { lte: filter.max }) };
       clauses.push(nested('facet_numbers', [{ term: { 'facet_numbers.key': field.key } }, { range: { 'facet_numbers.value': range } }]));
@@ -260,6 +275,10 @@ export function describeCriteria(c: QueryCriteria, fields: CatalogField[]): stri
   const parts = c.filters.map((filter) => {
     const field = byKey.get(filter.field);
     const label = field?.label ?? filter.field;
+    if (field?.type === 'date' && filter.values.length > 0) {
+      const days = filter.values.map(displayDay);
+      return days.length === 2 ? `${label} : du ${days[0]} au ${days[1]}` : `${label} : le ${days[0]}`;
+    }
     if (filter.values.length > 0) return `${label} : ${filter.values.join(' ou ')}`;
     const unit = field ? unitOf(field) : '';
     const { min, max } = filter;

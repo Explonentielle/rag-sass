@@ -16,7 +16,7 @@ const COLUMNS_MAX = 10;
 export const EXAMPLES_MAX = 12;
 const EXAMPLE_MAX_CHARS = 60;
 
-export const FIELD_TYPES: CatalogFieldType[] = ['liste', 'texte', 'lieu', 'prix', 'nombre', 'duree'];
+export const FIELD_TYPES: CatalogFieldType[] = ['liste', 'texte', 'lieu', 'prix', 'nombre', 'duree', 'date'];
 
 export const FIELD_TYPE_LABELS: Record<CatalogFieldType, string> = {
   liste: 'Liste de valeurs',
@@ -25,6 +25,7 @@ export const FIELD_TYPE_LABELS: Record<CatalogFieldType, string> = {
   prix: 'Prix',
   nombre: 'Nombre',
   duree: 'Durée',
+  date: 'Dates',
 };
 
 export function isNumericField(field: Pick<CatalogField, 'type'>): boolean {
@@ -67,6 +68,7 @@ export const CATALOG_PRESETS: CatalogPreset[] = [
       field('Destination', 'lieu', ['destination', 'pays', 'ville', 'région', 'lieu', 'country', 'city', 'location']),
       field('Type', 'liste', ['type', 'catégorie', 'type de séjour', 'category', 'product type']),
       field('Départ', 'lieu', ['départ', 'ville de départ', 'aéroport de départ', 'departure', 'departure city', 'from']),
+      field('Dates de départ', 'date', ['dates de départ', 'date de départ', 'dates', 'départs', 'departure dates', 'departure date', 'calendrier']),
       field('Formule', 'liste', ['formule', 'pension', 'formule repas', 'board', 'meal plan']),
       field('Prix', 'prix', ['prix', 'tarif', 'prix par personne', 'price', 'price from', 'prix à partir de']),
       field('Durée', 'duree', ['durée', 'duration', 'nombre de jours', 'nombre de nuits']),

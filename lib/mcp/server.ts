@@ -659,7 +659,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
             .array(
               z.object({
                 label: z.string().min(1).max(60).describe('Nom du champ, tel qu’en tête des fiches (« Prix », « Épaisseur »).'),
-                type: z.enum(['liste', 'texte', 'lieu', 'prix', 'nombre', 'duree']),
+                type: z.enum(['liste', 'texte', 'lieu', 'prix', 'nombre', 'duree', 'date']),
                 unit: z.string().max(20).nullable().optional().describe('Unité d’un champ nombre (mm, kg…).'),
                 columns: z.array(z.string().max(60)).max(10).optional().describe('Autres noms de colonne reconnus pour ce champ.'),
                 examples: z.array(z.string().max(60)).max(12).optional().describe('Valeurs connues d’un champ liste.'),

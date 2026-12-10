@@ -11,6 +11,7 @@ import {
 } from '@/lib/catalog/catalogFields';
 import { parseDays, parseNumber, parsePrice } from '@/lib/rag/facets';
 import { isKnownPlace, normalizeTerm } from '@/lib/rag/geo';
+import { parseDepartureDates } from '@/lib/catalog/dates';
 
 // Champs proposés à l'import d'un catalogue sans champs réglés (roadmap V2
 // P3.1 bis) : d'après le nom de chaque colonne (reconnu dans un preset) et un
@@ -31,7 +32,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}(?:[T ]\d|$)/;
 const FILENAME = /^[^\s/]+\.[a-z0-9]{2,4}$/i;
 const NUMBER_WITH_UNIT =/^-?\d+(?:[.,]\d+)?\s*([a-zA-Zµ²³%°/.]{1,8})?$/;
 
-const TYPE_ORDER: Record<CatalogFieldType, number> = { lieu: 0, liste: 1, prix: 2, duree: 3, nombre: 4, texte: 5 };
+const TYPE_ORDER: Record<CatalogFieldType, number> = { lieu: 0, liste: 1, date: 2, prix: 3, duree: 4, nombre: 5, texte: 6 };
 const PRESET_FIELDS = CATALOG_PRESETS.flatMap((p) => p.fields);
 
 function share(values: string[], test: (v: string) => boolean): number {
@@ -49,6 +50,7 @@ function inferType(values: string[]): CatalogFieldType | null {
   if (share(values, (v) => /jour|nuit|semaine/i.test(v) && parseDays(v) !== undefined) >= 0.8) return 'duree';
   if (share(values, (v) => NUMBER_WITH_UNIT.test(v)) >= 0.9) return 'nombre';
   if (share(values, isKnownPlace) >= 0.6) return 'lieu';
+  if (share(values, (v) => parseDepartureDates(v) !== null) >= 0.8) return 'date';
   const distinct = new Set(values.map((v) => normalizeTerm(v))).size;
   if (distinct <= MAX_LIST_VALUES || distinct <= values.length * 0.3) return 'liste';
   return null;

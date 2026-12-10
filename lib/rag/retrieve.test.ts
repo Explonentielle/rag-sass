@@ -111,6 +111,27 @@ describe('retrieveForQuestion', () => {
     expect(result.catalog?.cards.map((c) => c.document_id)).toEqual(['halong', 'phang-nga']);
   });
 
+  it('keeps the sheets that leave on the requested day, read by the code (P3.11)', async () => {
+    const dated = (id: string, dates: string) => chunk(id, 0, `Document : ${id}\n- Départ : Paris\n- Dates de départ : ${dates}\n- Prix : 900 €`);
+    rewritten(ask({ filters: [{ field: 'dates_de_depart', values: ['2027-02-13'], min: null, max: null }] }));
+    vi.mocked(facetSearch).mockResolvedValueOnce({
+      total: 4,
+      hits: [
+        dated('maldives', 'tous les samedis de janvier à mars 2027'),
+        dated('rome', 'tous les vendredis'),
+        dated('lima', 'selon le circuit'),
+        dated('sri-lanka', '16 janvier et 13 février 2027'),
+      ],
+    });
+
+    const result = await retrieveForQuestion({ ...scope, question: 'Qui part le 13 février ?' });
+
+    expect(facetSearch).toHaveBeenCalledWith(expect.objectContaining({ size: 500, clauses: [] }));
+    expect(result.catalog?.total).toBe(2);
+    expect(result.catalog?.cards.map((c) => c.document_id)).toEqual(['maldives', 'sri-lanka']);
+    expect(catalogNote(result.catalog!)).toContain('Dates de départ : le 13/02/2027');
+  });
+
   it('stops at once in a corpus without any sheet, and searches freely', async () => {
     rewritten(ask({ filters: [maroc] }));
     vi.mocked(facetSearch).mockResolvedValue({ total: 0, hits: [] });
