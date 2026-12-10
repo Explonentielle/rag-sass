@@ -130,8 +130,10 @@ vérifiées contre les fichiers de `test-data/`.
 
 1. **Fiches techniques PDF (P4)** : d'après ta sortie de A2, service docling
    sur le VPS, API externe payante, ou VPS plus grand.
-2. **Refonte visuelle (P6.6)** : je te propose une maquette à valider avant
-   d'écrire le moindre code (prévu par la roadmap).
+2. **Refonte visuelle (P6.6)** : maquette à valider avant d'écrire le moindre
+   code : https://claude.ai/artifact/HRsg6TMSNAntYBZ5U5G64L (accueil et page
+   d'un corpus). Tes remarques peuvent aller en commentaires directement sur
+   la maquette.
 3. **Lancement commercial** : nom de domaine, domaine des emails (Resend),
    Stripe en mode réel, prix des paliers, démos publiques.
 4. **Corbeille des documents** : écartée pour l'instant (voir roadmap P6.7) ;

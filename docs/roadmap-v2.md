@@ -919,7 +919,7 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.3 | Création assistée par l'IA (« Décrivez votre besoin ») et création personnalisable | 🚀 poussé le 2026-12-09, migration 0054 appliquée |
 | P6.4 | Mentions à compléter jamais recopiées au visiteur, alerte dans le comportement | 🚀 2026-12-10, à vérifier en prod |
 | P6.5 | Rapidité de l'application (région Vercel, requêtes, chargements) | 🛠️ 2026-12-10, voir ci-dessous |
-| P6.6 | Refonte visuelle du tableau de bord : plus agréable, plus simple, plus accessible | 📝 après un RAG fiable |
+| P6.6 | Refonte visuelle du tableau de bord : plus agréable, plus simple, plus accessible | ❓ maquette proposée le 2026-12-10, à valider |
 | P6.7 | Corbeille : suppression réversible des conversations et des documents pendant 30 jours | 🛠️ 2026-12-10 : conversations faites (migration 0056 appliquée) ; documents écartés, voir ci-dessous |
 | P6.8 | Listes longues : sélection multiple, suppression groupée, recherche et pagination partout | ✅ 2026-12-10 |
 | P6.9 | Bot public : question hors sujet acceptée quand l'envoi de fichiers est activé ; pouces 👍/👎 plus visibles ; source citée deux fois | ✅ 2026-12-10, à vérifier en prod |
@@ -947,6 +947,17 @@ accessible (contrastes, tailles, navigation au clavier, libellés), même si la
 base l'est déjà en partie. À faire en partant des parcours les plus utilisés
 (création d'un corpus, import du catalogue, réglage du comportement, test du
 bot, widget), avec une maquette validée avant le code.
+
+**Maquette proposée le 2026-12-10** (page privée Claude « Corpus.ai :
+maquette de la refonte du tableau de bord », https://claude.ai/artifact/HRsg6TMSNAntYBZ5U5G64L) :
+accueil centré sur « À traiter » (questions sans réponse, colonnes
+nouvelles), cartes de corpus avec état et chiffres, actions du jour ; page
+d'un corpus avec deux boutons d'action en tête (« Tester le bot »,
+« Installer sur mon site »), six onglets, zone de dépôt du catalogue avec
+l'option de synchronisation complète, tableau des produits (référence, prix,
+stock, sélection et barre d'actions groupées). Mêmes couleurs et polices
+qu'aujourd'hui, texte en 15 px, cibles de 44 px, contrastes vérifiés. Rien
+n'est codé avant validation.
 
 **P6.7 : corbeille** (cas vécu le 2026-12-10). En faisant le ménage des
 conversations de test du widget du seul client, des conversations réelles
