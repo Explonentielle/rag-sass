@@ -5,6 +5,8 @@ export type ChatbotRow = Database['public']['Tables']['chatbots']['Row'];
 export interface TabProps {
   chatbot: ChatbotRow;
   plan: OrgPlan | null;
+  /** Recherche et page de la liste des produits (roadmap V2 P6.8), lues dans l'adresse. */
+  products?: { tab: string; query: string; page: number };
 }
 
 /** En-tête commun d'un bloc de réglages à l'intérieur d'un onglet. */

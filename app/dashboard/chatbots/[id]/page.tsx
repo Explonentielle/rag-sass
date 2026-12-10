@@ -64,7 +64,7 @@ function TabContent({ tab, kind, props }: { tab: CorpusTab; kind: CorpusKind; pr
 
 export default async function CorpusPage({ params: paramsPromise, searchParams: searchParamsPromise }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; produits?: string; page?: string }>;
 }) {
   const params = await paramsPromise;
   const searchParams = await searchParamsPromise;
@@ -158,7 +158,19 @@ export default async function CorpusPage({ params: paramsPromise, searchParams: 
       <div className="pt-2">
         {/* Le contenu de l'onglet arrive en flux : en-tête et onglets s'affichent sans l'attendre. */}
         <Suspense key={tab} fallback={<ContentSkeleton />}>
-          <TabContent tab={tab} kind={kind} props={{ chatbot, plan: org?.plan ?? null }} />
+          <TabContent
+            tab={tab}
+            kind={kind}
+            props={{
+              chatbot,
+              plan: org?.plan ?? null,
+              products: {
+                tab,
+                query: (searchParams.produits ?? '').trim().slice(0, 100),
+                page: Math.max(1, Math.floor(Number(searchParams.page)) || 1),
+              },
+            }}
+          />
         </Suspense>
       </div>
     </div>
