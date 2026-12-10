@@ -1,0 +1,138 @@
+# Batterie de tests : lot du 10 décembre 2026
+
+À dérouler à ton rythme, puis un retour groupé. Pour chaque test : ✅ OK,
+❌ KO (avec ce que tu as vu), ou ➖ pas testé. Les numéros servent à me
+répondre (« B3 KO : … »).
+
+Application : https://rag-sass-seven.vercel.app. Corpus de test : **Carrefour
+voyage** (≈ 103 offres, conditions de vente, FAQ, guide des saisons) et
+**Point P** (≈ 104 produits, 5 guides). Widget client : **MonAcompagnateur**.
+
+---
+
+## A. Préparation (à faire avant tout le reste)
+
+| # | Action | Attendu |
+|---|---|---|
+| A1 | Sur le VPS : `git pull`, puis `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker` (**ne jamais oublier `--env-file .env.prod`**) | `docker ps --filter name=rag-saas-import-worker` montre le conteneur « Up » ; le journal du jour contient `import_worker.started` |
+| A2 | Sur le VPS : `free -h` et `docker stats --no-stream`, puis me copier les deux sorties | Me permet de décider si le service de lecture des fiches techniques PDF (docling, 2 à 4 Go de mémoire) peut tourner à côté d'Elasticsearch, ou s'il faut une API externe ou un VPS plus grand |
+
+Les migrations 0055 (réimport) et 0056 (corbeille) sont déjà appliquées en
+prod : rien à faire.
+
+---
+
+## B. Widget public (site du client MonAcompagnateur)
+
+| # | Étapes | Attendu |
+|---|---|---|
+| B1 | Poser « capitale du Pérou ? » | Refus poli en une phrase, rien sur Lima |
+| B2 | Poser « Qui a gagné la coupe du monde 2018 ? », puis « Combien font 17 x 23 ? », puis « Écris-moi un poème » | Trois refus courts |
+| B3 | Poser une vraie question (« Vous intervenez à Mérignac ? ») | Réponse utile, tirée du site |
+| B4 | Regarder sous une réponse | Pouces 👍/👎 visibles (gris foncé, à droite du haut-parleur) |
+| B5 | Regarder la fin d'une réponse | Pas de ligne « Source : … » écrite dans le texte, seulement la ligne « Sources » grise de l'interface |
+| B6 | Envoyer un fichier (PDF ou image) depuis le widget, puis demander « que dit mon document ? » | Le bot répond d'après le fichier |
+| B7 | Après B6, reposer « capitale du Pérou ? » dans la même conversation | Toujours un refus (le fichier ne doit pas ouvrir la porte aux questions hors sujet) |
+| B8 | Demander à être recontacté (nom + téléphone) | Email de notification reçu, avec le fichier de B6 en pièce jointe ; adresse de notification du chatbot renseignée au préalable |
+| B9 | Apparence (logo, nom, message d'accueil, questions suggérées) réglée dans le dashboard | Visible dans le widget |
+| B10 | Webhook « nouveau lead » : mettre une URL de test (webhook.site), refaire B8 | La requête arrive sur webhook.site |
+
+---
+
+## C. Conversations du dashboard (corbeille, sélection, filtres)
+
+Corpus MonAcompagnateur > onglet des conversations.
+
+| # | Étapes | Attendu |
+|---|---|---|
+| C1 | Cliquer « Corbeille » sur une conversation | Elle disparaît de la liste, message « mise à la corbeille, restaurable pendant 30 jours » |
+| C2 | Ouvrir l'onglet « Corbeille » | Elle y est, avec la date de mise à la corbeille ; on peut la déplier pour lire les messages |
+| C3 | « Restaurer » | Elle revient dans « Conversations » |
+| C4 | Cocher 3 conversations, puis « Mettre à la corbeille (3) » | Les 3 partent en une fois, sans confirmation par ligne |
+| C5 | « Tout sélectionner » | Coche les lignes affichées (pas plus de 50 à la fois) |
+| C6 | Filtres « Visiteurs / Équipe » et « 7 / 30 derniers jours », recherche | La liste et le compteur suivent |
+| C7 | Dans la corbeille : cocher, « Supprimer définitivement (N) » | Une seule confirmation qui annonce le nombre ; elles disparaissent pour de bon |
+| C8 | Statistiques du corpus après C1 | La conversation à la corbeille ne compte plus |
+| C9 | Côté widget : mettre à la corbeille la conversation en cours depuis le dashboard, puis écrire à nouveau dans le widget (même onglet) | Le message part dans une nouvelle conversation, la conversation à la corbeille n'est pas complétée |
+
+---
+
+## D. Catalogue : import, réimport, produits
+
+Corpus de test conseillé : un **nouveau corpus de type Catalogue** pour ne pas
+abîmer Point P. Fichiers : `test-data/catalogues/`.
+
+| # | Étapes | Attendu |
+|---|---|---|
+| D1 | Importer un CSV dans un corpus sans champs | Écran « Champs proposés » ; corriger un champ puis « Confirmer et importer » ; import terminé avec le compte rendu |
+| D2 | Réimporter le **même** fichier | « N inchangés », rien d'ajouté |
+| D3 | Supprimer une ligne du CSV, cocher « Retirer du corpus les produits absents du fichier », réimporter | « 1 retirés car absents du fichier » ; le produit n'est plus dans la liste ni dans les réponses |
+| D4 | Même chose **sans** cocher la case | Le produit absent reste |
+| D5 | Ajouter une colonne nouvelle au CSV (ex. « Usage »), réimporter | Encadré « Colonnes nouvelles dans ce fichier : Usage » ; « Ajouter ces critères » l'ajoute aux critères |
+| D6 | Ajouter une ligne sans nom au CSV, réimporter | « 1 lignes sans nom ignorées », pas « en échec » |
+| D7 | Lancer un gros import et cliquer « Annuler » pendant le traitement | L'import s'arrête, compte rendu « annulé après N produits » |
+| D8 | Liste des produits : chercher « plaque » | Seuls les produits dont le nom contient « plaque » |
+| D9 | Catalogue de plus de 200 produits | « Page 1 sur N », liens « Suivants » / « Précédents » |
+
+---
+
+## E. Qualité des réponses du catalogue
+
+Poser dans le widget ou le chat du corpus. Les réponses exactes attendues sont
+vérifiées contre les fichiers de `test-data/`.
+
+**Carrefour voyage**
+
+| # | Question | Attendu |
+|---|---|---|
+| E1 | « Qu'est-ce qui part le 13 février 2027 au départ de Paris pour moins de 1 500 € ? » | 6 offres : Sri Lanka, Tenerife, Madère, New York, Cap-Vert, Dubaï |
+| E2 | « Qu'est-ce qui part en avril 2027 ? » | Uniquement des offres avec un départ en avril (listes de dates, « tous les samedis d'avril à octobre », « toute l'année »…) |
+| E3 | « Une croisière en Asie ? » | Dit qu'il n'y en a pas ; ne propose ni massage ni cours de cuisine |
+| E4 | « Le circuit le moins cher en Asie ? » | Istanbul cité comme rattaché à deux continents, puis Rajasthan et Jordanie à égalité (1 390 €) |
+| E5 | « Combien de voyages avez-vous en Asie ? » | Distingue les voyages (circuits, séjours) des options et excursions |
+| E6 | « Si j'annule 20 jours avant, combien je perds ? » | 50 % |
+| E7 | « Do you have any trips to Japan in February? » | Réponse en anglais, Japon hiver et sources chaudes |
+
+**Point P**
+
+| # | Question | Attendu |
+|---|---|---|
+| E8 | « Quels matériaux pour monter une cloison ? » | Liste complète (rails, montants, plaques, vis, chevilles, bande, enduit) **avec prix et stock** ; plaque standard en rupture signalée |
+| E9 | « Combien coûtent 12 plaques BA13 hydrofuges et 2 sacs d'enduit à joint prise 2 h ? » | 176,60 € HT |
+| E10 | « commande cloison 5m2 » | Ne filtre pas sur « sur commande » ; propose les matériaux d'une cloison |
+| E11 | « Le produit le moins cher du catalogue ? » | Signale que les prix ne sont pas dans la même unité (barre, m², boîte…) |
+| E12 | « Livrez-vous à Rennes ? » | Au-delà de 30 km : sur devis, avec les coordonnées |
+| E13 | « Quel isolant pour le confort d'été sous une toiture ? » | Fibre de bois ou ouate (connu : ne cherche pas encore les fiches de ces familles) |
+
+---
+
+## F. Import de site
+
+| # | Étapes | Attendu |
+|---|---|---|
+| F1 | « Scanner tout le site » sur un site dont le `robots.txt` interdit une partie (ex. `/panier`, `/compte`) | Les pages interdites ne sont pas proposées |
+| F2 | Importer une page produit d'un site marchand qui déclare ses données produit (la plupart des boutiques Shopify, WooCommerce, PrestaShop) | La page commence par « Prix », « Disponibilité », « Référence » dans « Voir les segments » ; une question « moins de X € » la retrouve si le corpus a ces champs |
+| F3 | Sur une page web indexée, cliquer « Actualiser » | Réindexée seulement si le contenu a changé |
+
+---
+
+## G. Autres écrans
+
+| # | Étapes | Attendu |
+|---|---|---|
+| G1 | Naviguer partout (corpus, documents, réglages, actions, bibliothèque) | Pas d'erreur, onglets réactifs, squelettes de chargement |
+| G2 | Actions > « Terminées » > « Supprimer les N actions terminées » | Une confirmation, liste vidée |
+| G3 | Corpus « Analyse » avec plusieurs relevés : demander un total ou une comparaison | Total juste ; bouton « Enregistrer ce tableau dans la Bibliothèque » sous un tableau ; documents non lus nommés |
+
+---
+
+## Décisions qui t'attendent (pas des tests)
+
+1. **Fiches techniques PDF (P4)** : d'après ta sortie de A2, service docling
+   sur le VPS, API externe payante, ou VPS plus grand.
+2. **Refonte visuelle (P6.6)** : je te propose une maquette à valider avant
+   d'écrire le moindre code (prévu par la roadmap).
+3. **Lancement commercial** : nom de domaine, domaine des emails (Resend),
+   Stripe en mode réel, prix des paliers, démos publiques.
+4. **Corbeille des documents** : écartée pour l'instant (voir roadmap P6.7) ;
+   dis-moi si tu la veux quand même.
