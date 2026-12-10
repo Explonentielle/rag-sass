@@ -41,6 +41,7 @@ const {
   extractDocumentFields,
   transcribeAudio,
   streamAnswer,
+  parseSubQueries,
 } = await import('./openai');
 
 // Fabrique un faux flux d'événements de l'API Responses. Chaque entrée de
@@ -762,5 +763,18 @@ describe('createNotifyOwnerOfLeadTool', () => {
 
     expect(sendEmailMock).not.toHaveBeenCalled();
     expect(result).toContain('Demande non transmise');
+  });
+});
+
+describe('parseSubQueries (roadmap V2 P3.8)', () => {
+  it('keeps 2 to 4 distinct queries', () => {
+    expect(parseSubQueries(['plaque hydrofuge', ' enduit ', 'Enduit'])).toEqual(['plaque hydrofuge', 'enduit']);
+    expect(parseSubQueries(['a', 'b', 'c', 'd', 'e'])).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('drops a single query or anything unusable', () => {
+    expect(parseSubQueries(['séjour Crète'])).toEqual([]);
+    expect(parseSubQueries(['séjour', 3, ''])).toEqual([]);
+    expect(parseSubQueries(undefined)).toEqual([]);
   });
 });

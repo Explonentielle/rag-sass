@@ -146,7 +146,7 @@ d'eux-mêmes.
 | P3.5 | Évaluation catalogue : 30 questions à réponse vérifiée (`eval/catalog/questions.json`) | ✅ 2026-12-10 : 27/30 en prod sur ~100 fiches par corpus |
 | P3.6 | Import de site : `robots.txt`, sitemaps, JSON-LD (item 103) | 📝 |
 | P3.7 | Des références citées (guide de chantier) aux fiches produits : prix et stock | 📝 |
-| P3.8 | Décomposer un besoin composé en 2 à 4 recherches | 📝 |
+| P3.8 | Décomposer un besoin composé en 2 à 4 recherches | ✅ 2026-12-10, à vérifier en prod |
 | P3.9 | Nouvelles colonnes d'un réimport : les proposer au lieu de les ignorer | 📝 |
 | P3.10 | Mot de la question pris à tort pour une valeur de liste (« commande ») | 📝 |
 | P3.11 | Dates de départ filtrables (type de champ date) | 📝 |
@@ -355,6 +355,15 @@ question à plusieurs volets en une seule requête (`lib/ai/openai.ts`,
 et sans guide les rails, vis et bandes manquent alors qu'ils sont dans le
 corpus. Pour un besoin composé, renvoyer 2 à 4 sous-requêtes, chercher chacune
 et fusionner avant le tri. Utile aux clients qui n'ont pas de guides.
+
+**Fait le 2026-12-10** : la reformulation renvoie aussi `subQueries` (2 à 4
+requêtes courtes, vide pour un seul produit, `parseSubQueries`). Chacune est
+cherchée à part (`lib/rag/retrieve.ts`), **sans le filtre de critères**, qui
+ne vise souvent qu'un des produits (cause de la régression « plaques et sacs
+d'enduit ») ; les résultats sont fusionnés tour à tour (`interleave`) et le tri
+par pertinence garde alors jusqu'à 8 extraits au lieu de 5. Coût : quelques
+recherches et un calcul de vecteurs de plus, seulement pour une demande
+composée.
 
 **P3.9 : nouvelles colonnes à l'import par MCP.** Un import par MCP dans un
 corpus qui a déjà ses champs garde les champs existants : la colonne Usage du

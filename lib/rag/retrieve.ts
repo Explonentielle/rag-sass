@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
-import { embedText, rerankChunks, rewriteQuery, type ChatTurn, type RewrittenQuery } from '@/lib/ai/openai';
+import { embedText, embedTexts, rerankChunks, rewriteQuery, type ChatTurn, type RewrittenQuery } from '@/lib/ai/openai';
 import { facetSearch, hybridSearch, type RetrievedChunk } from '@/lib/rag/elasticsearch';
 import { documentCard } from '@/lib/rag/chunkContext';
 import { criteriaClauses, describeCriteria, hybridCriteriaFilter, relaxations, type QueryCriteria } from '@/lib/rag/facets';
@@ -15,6 +15,8 @@ import { logWarn } from '@/lib/logger';
 
 const CATALOG_CARDS = 8;
 const MAX_CHUNKS_PER_DOCUMENT = 2;
+const SUB_QUERY_CHUNKS = 4;
+const RERANK_CHUNKS_COMPOSED = 8;
 
 export interface CatalogMatch {
   fields: CatalogField[];
@@ -88,8 +90,10 @@ export async function retrieveForQuestion(params: {
   const rewritten = await rewriteQuery(question, history, fields);
   onSearching?.(rewritten.keywordQuery);
 
-  const [queryEmbedding, catalog] = await Promise.all([
+  const subQueries = rewritten.subQueries ?? [];
+  const [queryEmbedding, subEmbeddings, catalog] = await Promise.all([
     embedText(rewritten.semanticQuery),
+    subQueries.length > 0 ? embedTexts(subQueries) : Promise.resolve([]),
     fields && rewritten.criteria
       ? matchCatalog(scope, fields, rewritten.criteria, rewritten.keywordQuery).catch((err) => {
           logWarn('retrieve.catalog_failed', { chatbotId, error: err instanceof Error ? err.message : String(err) });
@@ -101,20 +105,47 @@ export async function retrieveForQuestion(params: {
   // Sans aucune fiche qui s'approche de la demande, la recherche reste libre :
   // une valeur mal reconnue ne doit pas vider les extraits.
   const criteriaFilter = catalog && catalog.total > 0 ? hybridCriteriaFilter(catalog.applied, catalog.fields) : null;
-  const candidates = await hybridSearch({
-    ...scope,
-    queryText: rewritten.keywordQuery,
-    queryEmbedding,
-    criteriaFilter,
-    maxPerDocument: MAX_CHUNKS_PER_DOCUMENT,
-  });
-  const reranked = await rerankChunks(question, candidates);
+  // Demande composée (roadmap V2 P3.8) : chaque produit est cherché à part et
+  // sans les critères, qui ne visent souvent que l'un d'eux (« Famille : Plaque
+  // de plâtre » écartait l'enduit de « plaques et sacs d'enduit »).
+  const [main, ...subs] = await Promise.all([
+    hybridSearch({
+      ...scope,
+      queryText: rewritten.keywordQuery,
+      queryEmbedding,
+      criteriaFilter,
+      maxPerDocument: MAX_CHUNKS_PER_DOCUMENT,
+    }),
+    ...subQueries.map((queryText, i) =>
+      hybridSearch({ ...scope, queryText, queryEmbedding: subEmbeddings[i], maxChunks: SUB_QUERY_CHUNKS, maxPerDocument: 1 })
+    ),
+  ]);
+  const candidates = subs.length > 0 ? interleave([main, ...subs]) : main;
+  const reranked = await rerankChunks(question, candidates, subs.length > 0 ? RERANK_CHUNKS_COMPOSED : undefined);
 
   const cards = catalog?.cards ?? [];
   const carded = new Set(cards.map((c) => c.document_id));
   const chunks = [...cards, ...reranked.filter((c) => !(c.chunk_index === 0 && carded.has(c.document_id)))];
 
   return { rewritten, candidates, chunks, catalog };
+}
+
+/** Fusion des recherches tour à tour, sans doublon : le meilleur extrait de chaque produit arrive en tête du tri. */
+export function interleave(lists: RetrievedChunk[][]): RetrievedChunk[] {
+  const seen = new Set<string>();
+  const merged: RetrievedChunk[] = [];
+  const longest = Math.max(...lists.map((l) => l.length));
+  for (let rank = 0; rank < longest; rank++) {
+    for (const list of lists) {
+      const chunk = list[rank];
+      if (!chunk) continue;
+      const key = `${chunk.document_id}:${chunk.chunk_index}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(chunk);
+    }
+  }
+  return merged;
 }
 
 /** Note donnée au modèle avec les extraits : ce que la recherche structurée a trouvé sur tout le corpus. */

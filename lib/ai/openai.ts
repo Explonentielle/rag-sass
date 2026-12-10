@@ -302,6 +302,8 @@ export interface RewrittenQuery {
   agentIntent?: AgentIntent;
   /** Critères de la demande sur les champs du catalogue (roadmap V2 P3.1 bis) ; absent sans champs ni critère. */
   criteria?: QueryCriteria;
+  /** Une requête courte par produit ou sujet distinct d'une demande composée (roadmap V2 P3.8) ; absent sinon. */
+  subQueries?: string[];
 }
 
 export type AgentIntent = 'aucun' | 'serie' | 'comparaison' | 'calcul';
@@ -320,7 +322,9 @@ Si la conversation récente est fournie, le dernier message peut y faire référ
   - "serie" : une information à relever dans toute une série de documents (un total, un décompte, une évolution, « depuis », « chaque mois », « tous les », « combien de fois »), ou la liste des documents où elle manque.
   - "comparaison" : comparer deux documents précis entre eux (deux versions, deux mois, deux devis).
   - "calcul" : un calcul ou un regroupement sur des chiffres déjà donnés dans la conversation (« et par année ? », « fais le total », « la moyenne ? »), ou un calcul de dates ou de durée (ancienneté, jours ouvrés, échéance).
-  - "aucun" : tout le reste, y compris une question sur un seul document, une rédaction, un tableau des chiffres déjà donnés.`;
+  - "aucun" : tout le reste, y compris une question sur un seul document, une rédaction, un tableau des chiffres déjà donnés.
+
+- subQueries : seulement quand la demande porte sur plusieurs produits, éléments ou sujets distincts qu'une seule recherche ne trouverait pas tous : « 12 plaques hydrofuges et 2 sacs d'enduit » (plaque hydrofuge ; enduit), « tout ce qu'il faut pour monter une cloison » (plaque de plâtre ; rail ; montant ; vis ; bande à joint), « le prix du séjour en Crète et les conditions d'annulation » (séjour Crète ; annulation). Une requête courte en mots-clés par élément, de 2 à 4 requêtes. Sinon une liste vide : une question sur un seul produit ou sujet, même avec plusieurs critères (« un séjour au Maroc tout compris à moins de 800 € »), n'en a pas.`;
 
 // Critères de sélection (roadmap V2 P3.1 bis), seulement pour un corpus dont
 // les champs du catalogue sont réglés : instructions et format de sortie sont
@@ -403,6 +407,24 @@ function rewriteInput(question: string, history: ChatTurn[]): string {
   return `Conversation récente :\n${lines.join('\n')}\n\nDernier message à reformuler :\n${question}`;
 }
 
+const MAX_SUB_QUERIES = 4;
+
+/** Sous-requêtes gardées : 2 au moins (une seule n'ajoute rien à la recherche principale), 4 au plus, sans doublon. */
+export function parseSubQueries(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const kept: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const query = item.trim();
+    if (!query || seen.has(query.toLowerCase())) continue;
+    seen.add(query.toLowerCase());
+    kept.push(query);
+    if (kept.length === MAX_SUB_QUERIES) break;
+  }
+  return kept.length >= 2 ? kept : [];
+}
+
 /**
  * Rewrites a raw question into a semantic-search query and a keyword-search
  * query. Falls back to returning the original question for both if the
@@ -419,7 +441,7 @@ export async function rewriteQuery(
   try {
     const raw = await structuredOutput({
       name: 'query_rewrite',
-      maxOutputTokens: fields ? 500 : 300,
+      maxOutputTokens: fields ? 600 : 400,
       schema: {
         type: 'object',
         properties: {
@@ -427,9 +449,10 @@ export async function rewriteQuery(
           keywordQuery: { type: 'string' },
           isSmallTalk: { type: 'boolean' },
           agentIntent: { type: 'string', enum: ['aucun', 'serie', 'comparaison', 'calcul'] },
+          subQueries: { type: 'array', items: { type: 'string' } },
           ...(fields && { criteria: criteriaSchema(fields) }),
         },
-        required: ['semanticQuery', 'keywordQuery', 'isSmallTalk', 'agentIntent', ...(fields ? ['criteria'] : [])],
+        required: ['semanticQuery', 'keywordQuery', 'isSmallTalk', 'agentIntent', 'subQueries', ...(fields ? ['criteria'] : [])],
         additionalProperties: false,
       },
       system: fields ? QUERY_REWRITE_SYSTEM_PROMPT + criteriaInstructions(fields) : QUERY_REWRITE_SYSTEM_PROMPT,
@@ -441,6 +464,7 @@ export async function rewriteQuery(
       throw new Error('Champs manquants dans la sortie structurée');
     }
     const criteria = fields ? parseCriteria(parsed.criteria, fields) : EMPTY_CRITERIA;
+    const subQueries = parseSubQueries(parsed.subQueries);
 
     return {
       semanticQuery: parsed.semanticQuery,
@@ -450,6 +474,7 @@ export async function rewriteQuery(
       isSmallTalk: parsed.isSmallTalk === true,
       agentIntent: ['serie', 'comparaison', 'calcul'].includes(parsed.agentIntent) ? parsed.agentIntent : 'aucun',
       criteria: hasCriteria(criteria) ? criteria : undefined,
+      ...(subQueries.length > 0 && { subQueries }),
     };
   } catch (err) {
     logWarn('query_rewrite.failed', {
@@ -498,11 +523,12 @@ export interface RerankableChunk {
  */
 export async function rerankChunks<T extends RerankableChunk>(
   question: string,
-  chunks: T[]
+  chunks: T[],
+  maxChunks: number = RERANK_MAX_CHUNKS
 ): Promise<T[]> {
   if (chunks.length === 0) return chunks;
 
-  const fallback = chunks.slice(0, RERANK_MAX_CHUNKS);
+  const fallback = chunks.slice(0, maxChunks);
 
   try {
     const numbered = chunks
@@ -541,7 +567,7 @@ export async function rerankChunks<T extends RerankableChunk>(
       ) {
         seen.add(index);
         reranked.push(chunks[index]);
-        if (reranked.length >= RERANK_MAX_CHUNKS) break;
+        if (reranked.length >= maxChunks) break;
       }
     }
 

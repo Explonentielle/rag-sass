@@ -7,6 +7,7 @@ import { EMPTY_CRITERIA, type QueryCriteria } from '@/lib/rag/facets';
 vi.mock('@/lib/ai/openai', () => ({
   rewriteQuery: vi.fn(),
   embedText: vi.fn(async () => [0.1, 0.2]),
+  embedTexts: vi.fn(async (texts: string[]) => texts.map(() => [0.3, 0.4])),
   rerankChunks: vi.fn(async (_q: string, chunks: unknown[]) => chunks),
 }));
 vi.mock('@/lib/rag/elasticsearch', () => ({
@@ -22,7 +23,7 @@ vi.mock('@/lib/logger', () => ({ logWarn: vi.fn() }));
 const { rewriteQuery } = await import('@/lib/ai/openai');
 const { hybridSearch, facetSearch } = await import('@/lib/rag/elasticsearch');
 const { loadCatalogFields } = await import('@/lib/catalog/catalogFields');
-const { retrieveForQuestion, catalogNote } = await import('@/lib/rag/retrieve');
+const { retrieveForQuestion, catalogNote, interleave } = await import('@/lib/rag/retrieve');
 
 const VOYAGE = CATALOG_PRESETS.find((p) => p.id === 'voyage')!.fields;
 const client = {} as never;
@@ -109,6 +110,42 @@ describe('retrieveForQuestion', () => {
     const result = await retrieveForQuestion({ ...scope, question: 'Maroc ?' });
     expect(result.catalog).toBeNull();
     expect(result.chunks).toHaveLength(2);
+  });
+
+  it('searches each product of a composed request apart, without the criteria (P3.8)', async () => {
+    vi.mocked(rewriteQuery).mockResolvedValue({
+      semanticQuery: 'sens',
+      keywordQuery: 'mots',
+      isSmallTalk: false,
+      criteria: ask({ filters: [maroc] }),
+      subQueries: ['plaque hydrofuge', 'enduit'],
+    });
+    vi.mocked(facetSearch).mockResolvedValueOnce({ total: 3, hits: [card('p', 11)] });
+    vi.mocked(hybridSearch)
+      .mockResolvedValueOnce([chunk('p', 1), chunk('q', 0)])
+      .mockResolvedValueOnce([chunk('p', 1)])
+      .mockResolvedValueOnce([chunk('enduit', 0)]);
+
+    const result = await retrieveForQuestion({ ...scope, question: '12 plaques hydrofuges et 2 sacs d’enduit ?' });
+
+    expect(hybridSearch).toHaveBeenCalledTimes(3);
+    expect(hybridSearch).toHaveBeenNthCalledWith(1, expect.objectContaining({ criteriaFilter: expect.objectContaining({ bool: expect.anything() }) }));
+    expect(hybridSearch).toHaveBeenNthCalledWith(3, expect.objectContaining({ queryText: 'enduit', queryEmbedding: [0.3, 0.4] }));
+    expect(vi.mocked(hybridSearch).mock.calls[2][0].criteriaFilter).toBeUndefined();
+    expect(result.candidates.map((c) => c.document_id)).toEqual(['p', 'enduit', 'q']);
+  });
+
+  it('runs a single search without sub-queries', async () => {
+    rewritten(undefined);
+    await retrieveForQuestion({ ...scope, question: 'Un circuit ?' });
+    expect(hybridSearch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('interleave', () => {
+  it('takes each list in turn and drops duplicates', () => {
+    const merged = interleave([[chunk('a', 0), chunk('b', 0)], [chunk('a', 0), chunk('c', 0)], [chunk('d', 0)]]);
+    expect(merged.map((c) => c.document_id)).toEqual(['a', 'd', 'b', 'c']);
   });
 });
 
