@@ -506,6 +506,8 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.4 | Mentions à compléter jamais recopiées au visiteur, alerte dans le comportement | 🚀 2026-12-10, à vérifier en prod |
 | P6.5 | Rapidité de l'application (région Vercel, requêtes, chargements) | 🛠️ 2026-12-10, voir ci-dessous |
 | P6.6 | Refonte visuelle du tableau de bord : plus agréable, plus simple, plus accessible | 📝 après un RAG fiable |
+| P6.7 | Corbeille : suppression réversible des conversations et des documents pendant 30 jours | 📝 |
+| P6.8 | Listes longues : sélection multiple, suppression groupée, recherche et pagination partout | 📝 |
 
 **P6.5 : rapidité** (retour d'usage du 2026-12-10 : navigation lente). Cause
 principale mesurée : les fonctions Vercel tournaient à Washington (`iad1`, en-tête
@@ -530,6 +532,29 @@ accessible (contrastes, tailles, navigation au clavier, libellés), même si la
 base l'est déjà en partie. À faire en partant des parcours les plus utilisés
 (création d'un corpus, import du catalogue, réglage du comportement, test du
 bot, widget), avec une maquette validée avant le code.
+
+**P6.7 : corbeille** (cas vécu le 2026-12-10). En faisant le ménage des
+conversations de test du widget du seul client, des conversations réelles
+ont pu partir avec, sans moyen de le savoir ni de les récupérer : la
+suppression est définitive (`deleteConversationForChatbot`), aucun journal ne
+garde ce qui a été supprimé, et une restauration de la base entière n'est pas
+une option. Prévoir une suppression réversible (colonne `deleted_at`, masquée
+des listes, vue « Corbeille » avec « Restaurer », purge définitive après 30
+jours, fichiers du Storage compris), d'abord pour les conversations et les
+documents, puis les autres objets. La suppression RGPD à la demande d'un
+visiteur doit rester possible tout de suite (« Supprimer définitivement »).
+Avant une suppression, montrer ce qui part (nombre, dates, visiteurs) ;
+inscrire dans le journal d'activité qui a supprimé quoi (ids et compteurs
+seulement, item 20).
+
+**P6.8 : listes longues** (même jour). Les documents ont la sélection et la
+suppression groupée ; les conversations non (une par une, avec une
+confirmation à chaque fois). Passer en revue toutes les listes (conversations,
+documents, produits, tâches, Bibliothèque, modèles, membres, pistes,
+connexions) et appliquer le même modèle : cases à cocher, « Tout
+sélectionner », barre d'actions groupées, filtres (date, visiteur, corpus),
+pagination ou chargement progressif, et une seule confirmation qui dit
+combien d'éléments partent.
 
 **Les 4 types** :
 
