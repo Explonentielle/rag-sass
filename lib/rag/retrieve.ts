@@ -237,5 +237,38 @@ export function catalogNote(match: CatalogMatch): string {
     : match.total > shown
       ? ` Il en existe d'autres : propose de préciser la demande.`
       : '';
-  return `${head} ${listing}${scopeNote}`;
+  const sortedNotes = sort ? sortNotes(match, sort.field) : '';
+  const placeNote = match.applied.filters.some((f) => match.fields.find((x) => x.key === f.field)?.type === 'lieu')
+    ? ` Une fiche retenue peut n'appartenir à la zone demandée que par une partie de sa destination (un pays à cheval sur deux continents, comme la Turquie) : ne l'écarte pas en silence ; si tu la juges hors de la zone, dis-le en la nommant.`
+    : '';
+  return `${head} ${listing}${scopeNote}${sortedNotes}${placeNote}`;
+}
+
+/** Ex aequo en tête et unités différentes dans un classement (roadmap V2 P3.15, P3.14). */
+function sortNotes(match: CatalogMatch, sortKey: string): string {
+  const notes: string[] = [];
+  const values = match.cards.map((c) => fieldValue(c.document_filename, c.content, match.fields, sortKey));
+  const first = values[0] ? leadingNumber(values[0]) : null;
+  const tied = first === null ? 0 : values.filter((v) => v !== null && leadingNumber(v) === first).length;
+  if (tied > 1) notes.push(` Les ${tied} premières fiches sont à égalité sur ce classement : cite-les toutes.`);
+  const units = new Set(values.filter((v): v is string => v !== null).map(unitText).filter(Boolean));
+  if (units.size > 1) {
+    notes.push(` Les valeurs comparées ne sont pas dans la même unité (${[...units].slice(0, 4).join(', ')}) : dis-le, le classement ne compare pas des quantités équivalentes.`);
+  }
+  return notes.join('');
+}
+
+function leadingNumber(value: string): number | null {
+  const match = value.match(/\d{1,3}(?:[\s  .]\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?/);
+  return match ? Number(match[0].replace(/[\s  .](?=\d{3})/g, '').replace(',', '.')) : null;
+}
+
+/** Unité d'une valeur, sans nombres ni mots de liaison : « 3,10 € HT la barre » → « barre ». */
+export function unitText(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/\d+(?:[.,\s  ]\d+)*/g, ' ')
+    .replace(/€|\beur\b|\bht\b|\bttc\b|à partir de|\bpar\b|\bla\b|\ble\b|\bles\b|\bl'|\bun\b|\bune\b|\bpersonne\b|\//g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }

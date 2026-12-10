@@ -24,7 +24,7 @@ vi.mock('@/lib/logger', () => ({ logWarn: vi.fn() }));
 const { rewriteQuery, rerankChunks } = await import('@/lib/ai/openai');
 const { hybridSearch, facetSearch, referenceSearch } = await import('@/lib/rag/elasticsearch');
 const { loadCatalogFields } = await import('@/lib/catalog/catalogFields');
-const { retrieveForQuestion, catalogNote, interleave, citedReferences } = await import('@/lib/rag/retrieve');
+const { retrieveForQuestion, catalogNote, interleave, citedReferences, unitText } = await import('@/lib/rag/retrieve');
 
 const VOYAGE = CATALOG_PRESETS.find((p) => p.id === 'voyage')!.fields;
 const client = {} as never;
@@ -215,6 +215,19 @@ describe('catalogNote', () => {
     const note = catalogNote(match({ relaxed: ['Type'], total: 4, cards: [] }));
     expect(note).toContain('ne correspondent pas à la demande');
     expect(note).toContain('sans proposer d');
+  });
+
+  it('asks to cite the sheets tied at the top and to keep a place at the edge of the zone (P3.15)', () => {
+    const note = catalogNote(match({ cards: [card('istanbul', 1390), card('jordanie', 1390), card('c', 1500)] }));
+    expect(note).toContain('Les 2 premières fiches sont à égalité');
+    expect(note).toContain('ne l\'écarte pas en silence');
+  });
+
+  it('flags a ranking on values in different units (P3.14)', () => {
+    const priced = (id: string, price: string) => chunk(id, 0, `Document : ${id}\n- Prix : ${price}`);
+    const note = catalogNote(match({ cards: [priced('rail', '1,90 € HT la barre'), priced('laine', '2,08 € HT / m²')] }));
+    expect(note).toContain('pas dans la même unité (barre, m²)');
+    expect(unitText('à partir de 1 290 € par personne')).toBe('');
   });
 
   it('says plainly when nothing matches', () => {

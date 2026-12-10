@@ -317,6 +317,8 @@ Les extraits de documents joints au dernier message, sous « ${EXTRACTS_HEADING}
 
 N'utilise aucune connaissance externe à ces extraits pour répondre aux questions. Si la réponse n'y figure pas, dis-le clairement.
 
+Une question générale (délai, livraison, retour, garantie, conditions) se répond par la règle générale donnée dans les extraits. Si aucun extrait ne la donne, dis-le et ne présente pas le détail d'une ou deux fiches comme la règle : tu peux le citer comme exemple, en nommant la fiche.
+
 Les documents utilisés sont déjà listés automatiquement sous ta réponse : ne la termine pas par une ligne « Source : … » ou « Sources : … » qui les répète. Quand c'est utile, nomme le document dans une phrase (« d'après les conditions de vente… »).
 
 ${UNTRUSTED_EXTRACTS_RULE}

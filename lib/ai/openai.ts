@@ -360,6 +360,7 @@ ${fields.map(fieldLine).join('\n')}
   - Prix : par personne ou par unité, comme dans le catalogue (un budget total pour N personnes est divisé par N). « moins de 800 € » : max 800.
   - Durée en jours : « une semaine » 7 à 9 ; « un week-end » 2 à 3 ; « 10 jours » 9 à 11.
   - Un mot générique (« voyage », « produit », « offre ») n'est pas une valeur à filtrer.
+  - Une valeur de liste n'est retenue que si la demande la vise explicitement : « commande », « commander », « acheter », « devis » expriment une intention d'achat, pas une disponibilité « sur commande » ; « en stock », « disponible », « livrable de suite » visent la disponibilité.
   - Langue (roadmap V2 P3.12) : les values s'écrivent dans la langue du catalogue, même si la question est dans une autre langue. Un lieu en français (« Japan » : Japon, « Spain » : Espagne, « Caribbean » : Caraïbes) ; une valeur de liste comme dans les valeurs du catalogue (« all inclusive » : Tout compris).
   - sort : le champ numérique et le sens pour « le moins cher » (prix, asc), « le plus cher » (prix, desc), « le plus épais », « le plus court »… ; sinon field "aucun".${dates}`;
 }
