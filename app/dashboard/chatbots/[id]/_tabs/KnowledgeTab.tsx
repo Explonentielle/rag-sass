@@ -81,7 +81,13 @@ export default async function KnowledgeTab({ chatbot, plan }: TabProps) {
     logQueryError('corpus_knowledge.products_failed', { chatbotId: chatbot.id }, productsResult.data, productsResult.error) ?? [];
   const productsTotal = productsResult.count ?? products.length;
   const recentImports = (logQueryError('corpus_knowledge.imports_failed', { chatbotId: chatbot.id }, importsResult.data, importsResult.error) ?? []).map(
-    (job) => ({ id: job.id, status: job.status, summary: describeImportJob(job), detectedFields: job.detected_fields ?? null })
+    (job) => ({
+      id: job.id,
+      status: job.status,
+      summary: describeImportJob(job),
+      detectedFields: job.detected_fields ?? null,
+      newFields: job.new_fields ?? null,
+    })
   );
   const connected = new Set(connections.map((c) => c.provider));
 

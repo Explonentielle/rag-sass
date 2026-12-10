@@ -20,8 +20,18 @@ export function acceptsCatalog(useCase: ChatbotUseCase): boolean {
 }
 
 /** Ce que l'interface et le MCP montrent de l'avancement d'un import. */
-export function describeImportJob(job: Pick<ImportJobRow, 'status' | 'filename' | 'total' | 'processed' | 'created_count' | 'updated_count' | 'unchanged_count' | 'failed_count' | 'error_message'>): string {
-  const counts = `${job.created_count} ajoutés, ${job.updated_count} mis à jour, ${job.unchanged_count} inchangés, ${job.failed_count} en échec`;
+export function describeImportJob(
+  job: Pick<ImportJobRow, 'status' | 'filename' | 'total' | 'processed' | 'created_count' | 'updated_count' | 'unchanged_count' | 'failed_count' | 'error_message'> &
+    Partial<Pick<ImportJobRow, 'removed_count' | 'skipped_count' | 'new_fields'>>
+): string {
+  const extra = [
+    job.removed_count ? `${job.removed_count} retirés car absents du fichier` : null,
+    job.skipped_count ? `${job.skipped_count} lignes sans nom ignorées` : null,
+  ].filter(Boolean);
+  const counts = [`${job.created_count} ajoutés, ${job.updated_count} mis à jour, ${job.unchanged_count} inchangés, ${job.failed_count} en échec`, ...extra].join(', ');
+  const newFields = job.new_fields?.length
+    ? ` Colonnes nouvelles, pas encore filtrables : ${job.new_fields.map((f) => f.label).join(', ')} (à ajouter aux champs du catalogue).`
+    : '';
   switch (job.status) {
     case 'awaiting_upload':
       return `« ${job.filename} » : en attente du fichier.`;
@@ -34,7 +44,7 @@ export function describeImportJob(job: Pick<ImportJobRow, 'status' | 'filename' 
         ? `« ${job.filename} » : ${job.processed} produits traités sur ${job.total} (${counts}).`
         : `« ${job.filename} » : lecture du fichier en cours.`;
     case 'done':
-      return `« ${job.filename} » : terminé, ${job.total} produits (${counts}).`;
+      return `« ${job.filename} » : terminé, ${job.total} produits (${counts}).${newFields}`;
     case 'error':
       return `« ${job.filename} » : échec. ${job.error_message ?? ''}`.trim();
     case 'cancelled':
@@ -52,6 +62,8 @@ export async function prepareCatalogImport(
     apiKeyId?: string | null;
     /** Depuis l'application : les champs proposés pour un corpus sans champs attendent une confirmation. */
     confirmFields?: boolean;
+    /** Retirer à la fin les produits du corpus absents du fichier (roadmap V2 P3.3). */
+    removeMissing?: boolean;
   }
 ): Promise<{ ok: true; job: ImportJobRow; upload: { path: string; token: string; signedUrl: string } } | { ok: false; error: string }> {
   const format = detectCatalogFormat(params.filename);
@@ -72,6 +84,7 @@ export async function prepareCatalogImport(
       created_by: params.createdBy ?? null,
       api_key_id: params.apiKeyId ?? null,
       ...(params.confirmFields && { confirm_fields: true }),
+      ...(params.removeMissing && { remove_missing: true }),
     })
     .select('*')
     .single();

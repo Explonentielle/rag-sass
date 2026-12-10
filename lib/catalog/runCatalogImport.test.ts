@@ -5,12 +5,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/rag/ingest', () => ({ reindexDocumentFromText: vi.fn(async () => ({ status: 'indexed' })) }));
 vi.mock('@/lib/rag/documentCaps', () => ({ checkDocumentCap: vi.fn(async () => ({ ok: true })) }));
 vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
+vi.mock('@/lib/documents/deleteDocument', () => ({ deleteDocument: vi.fn(async () => ({ ok: true })) }));
 
 const { runCatalogImport } = await import('./runCatalogImport');
 const { catalogProducts } = await import('./parseCatalog');
 const { reindexDocumentFromText } = await import('@/lib/rag/ingest');
 const { checkDocumentCap } = await import('@/lib/rag/documentCaps');
 const { hashText } = await import('@/lib/connectors/sourceRefreshRules');
+const { deleteDocument } = await import('@/lib/documents/deleteDocument');
 
 const CSV = 'nom;ref;prix\nCircuit Maroc;M1;576 €\nSéjour Crète;C1;562 €\nCamping Bretagne;B1;108 €\n';
 
@@ -38,9 +40,15 @@ const job = {
   heartbeat_at: null,
   detected_fields: null,
   confirm_fields: false,
+  remove_missing: false,
+  removed_count: 0,
+  skipped_count: 0,
+  new_fields: null,
 };
 
-function fakeAdmin(options: { existing?: { id: string; external_id: string; content_hash: string }[]; status?: string } = {}) {
+function fakeAdmin(
+  options: { existing?: { id: string; external_id: string; content_hash: string; storage_path?: string | null }[]; status?: string } = {}
+) {
   const jobUpdates: Record<string, unknown>[] = [];
   const inserted: Record<string, unknown>[] = [];
   const docUpdates: { row: Record<string, unknown>; id: unknown }[] = [];
@@ -78,6 +86,7 @@ describe('runCatalogImport', () => {
   beforeEach(() => {
     vi.mocked(reindexDocumentFromText).mockClear();
     vi.mocked(checkDocumentCap).mockClear();
+    vi.mocked(deleteDocument).mockClear();
   });
 
   it('creates and indexes one catalog document per product, with standard indexing, and finishes the job', async () => {
@@ -122,5 +131,28 @@ describe('runCatalogImport', () => {
     await runCatalogImport(admin, job);
     expect(inserted).toHaveLength(0);
     expect(reindexDocumentFromText).not.toHaveBeenCalled();
+  });
+
+  it('removes the products missing from the file only when asked (roadmap V2 P3.3)', async () => {
+    const existing = [
+      { id: 'd-maroc', external_id: 'M1', content_hash: hashText(products[0].markdown) },
+      { id: 'd-ancien', external_id: 'X9', content_hash: 'h', storage_path: null },
+    ];
+    const kept = fakeAdmin({ existing });
+    await runCatalogImport(kept.admin, job);
+    expect(deleteDocument).not.toHaveBeenCalled();
+
+    const synced = fakeAdmin({ existing });
+    await runCatalogImport(synced.admin, { ...job, remove_missing: true });
+    expect(deleteDocument).toHaveBeenCalledTimes(1);
+    expect(deleteDocument).toHaveBeenCalledWith(synced.admin, { id: 'd-ancien', storage_path: null, chatbot_id: 'c1' });
+    expect(synced.jobUpdates.at(-1)).toMatchObject({ status: 'done', removed_count: 1, failed_count: 0 });
+  });
+
+  it('proposes the columns that no field of the corpus reads (P3.9)', async () => {
+    const { admin, jobUpdates } = fakeAdmin();
+    await runCatalogImport(admin, job);
+    const proposed = jobUpdates.find((u) => 'new_fields' in u)?.new_fields as { label: string }[] | null;
+    expect(proposed?.map((f) => f.label)).toEqual(['Prix']);
   });
 });

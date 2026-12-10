@@ -34,6 +34,10 @@ const baseJob = {
   heartbeat_at: null,
   detected_fields: null,
   confirm_fields: false,
+  remove_missing: false,
+  removed_count: 0,
+  skipped_count: 0,
+  new_fields: null,
 };
 
 function fakeClient() {

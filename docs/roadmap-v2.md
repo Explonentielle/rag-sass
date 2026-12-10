@@ -141,13 +141,13 @@ d'eux-mêmes.
 |---|---|---|
 | P3.1 | Critères structurés et filtres (item 108) : version générique 🚀, migration 0052 appliquée, import JSON avec confirmation des champs validé le 2026-12-09 |
 | P3.2 | Variété des résultats : plusieurs fiches par réponse | 🚀 |
-| P3.3 | Réimport : retirer les produits absents du fichier | 📝 |
-| P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | 📝 |
+| P3.3 | Réimport : retirer les produits absents du fichier | ✅ 2026-12-10, migration 0055 appliquée, worker à reconstruire |
+| P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | ✅ 2026-12-10 |
 | P3.5 | Évaluation catalogue : 30 questions à réponse vérifiée (`eval/catalog/questions.json`) | ✅ 2026-12-10 : 27/30 en prod sur ~100 fiches par corpus |
 | P3.6 | Import de site : `robots.txt`, sitemaps, JSON-LD (item 103) | 📝 |
 | P3.7 | Des références citées (guide de chantier) aux fiches produits : prix et stock | ✅ 2026-12-10, à vérifier en prod |
 | P3.8 | Décomposer un besoin composé en 2 à 4 recherches | ✅ 2026-12-10, à vérifier en prod |
-| P3.9 | Nouvelles colonnes d'un réimport : les proposer au lieu de les ignorer | 📝 |
+| P3.9 | Nouvelles colonnes d'un réimport : les proposer au lieu de les ignorer | ✅ 2026-12-10 |
 | P3.10 | Mot de la question pris à tort pour une valeur de liste (« commande ») | ✅ 2026-12-10 (consigne de reformulation) |
 | P3.11 | Dates de départ filtrables (type de champ date) | ✅ 2026-12-10, à vérifier en prod |
 | P3.12 | Critères dans la langue du catalogue | 🚀 2026-12-10, à vérifier en prod |
@@ -289,6 +289,18 @@ de ce fichier ».
 **P3.4** : `runCatalogImport.ts` ajoute les lignes sans titre à
 `failed_count`. Un compteur `skipped_count` (migration) rendrait le compte
 rendu exact.
+
+**Fait le 2026-12-10 (P3.3, P3.4, P3.9)**, migration `0055_import_sync.sql`
+(appliquée) : option « Retirer du corpus les produits absents du fichier »
+(`remove_missing`, case de l'écran d'import, paramètre `remove_missing` de
+`import_catalog`) : à la fin d'un import complet, les produits du corpus
+dont la clé n'est pas dans le fichier sont supprimés partout
+(`removed_count`). Lignes sans nom comptées à part (`skipped_count`). Un
+réimport dans un corpus qui a déjà ses champs compare les colonnes du
+fichier aux champs (`newCatalogFields`) et propose les nouvelles
+(`new_fields`) : bouton « Ajouter ces critères » (`POST
+/api/imports/[id]/add-fields`) ou `set_catalog_fields` par MCP. Le
+travailleur du VPS est à reconstruire pour en profiter.
 
 **P3.5 : score de départ, le 2026-12-10.** Les 20 questions de
 `eval/catalog/questions.json` posées en prod avec `ask_corpus` (debug) sur

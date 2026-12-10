@@ -1243,10 +1243,14 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       inputSchema: z.object({
         filename: z.string().min(1).max(200).describe('Nom du fichier avec son extension, par exemple « catalogue.csv ».'),
         corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus est ouvert à l’écriture.'),
+        remove_missing: z
+          .boolean()
+          .optional()
+          .describe('Synchronisation complète : à la fin, retire du corpus les produits absents de ce fichier. Seulement si l’utilisateur le demande.'),
       }),
       annotations: ADDS_CONTENT,
     },
-    async ({ filename, corpus_id }) => {
+    async ({ filename, corpus_id, remove_missing }) => {
       const rateError = checkWriteRate();
       if (rateError) return failure(rateError);
       const picked = pickCorpus((await loadCorpora()).filter(isWritableCorpus), corpus_id);
@@ -1257,6 +1261,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         chatbotId: picked.corpus.id,
         filename,
         apiKeyId: key.keyId,
+        removeMissing: remove_missing === true,
       });
       if (!prepared.ok) return failure(prepared.error);
       logInfo('mcp.import_catalog', { ...logCtx, chatbotId: picked.corpus.id, importId: prepared.job.id });

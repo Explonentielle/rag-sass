@@ -1,13 +1,14 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, ImportJobRow } from '@/types/database';
 import { CATALOG_MAX_BYTES, catalogProducts, detectColumns, parseCatalog, type CatalogProduct } from '@/lib/catalog/parseCatalog';
-import { loadCatalogFields, saveCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
+import { fieldForColumn, loadCatalogFields, saveCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
 import { detectCatalogFields } from '@/lib/catalog/detectFields';
 import { hashText } from '@/lib/connectors/sourceRefreshRules';
 import { markdownToPlainText } from '@/lib/documents/markdownBlocks';
 import { checkDocumentCap } from '@/lib/rag/documentCaps';
 import { reindexDocumentFromText } from '@/lib/rag/ingest';
 import { reportError } from '@/lib/reportError';
+import { deleteDocument } from '@/lib/documents/deleteDocument';
 import { logInfo } from '@/lib/logger';
 
 // Traitement d'une tâche d'import de catalogue par le travailleur du VPS
@@ -21,19 +22,23 @@ const INDEX_CONCURRENCY = 4;
 const SOURCE = 'catalog';
 
 type Admin = SupabaseClient<Database>;
-type Counters = Pick<ImportJobRow, 'processed' | 'created_count' | 'updated_count' | 'unchanged_count' | 'failed_count'>;
+type Counters = Pick<
+  ImportJobRow,
+  'processed' | 'created_count' | 'updated_count' | 'unchanged_count' | 'failed_count' | 'skipped_count' | 'removed_count'
+>;
+type Existing = { id: string; hash: string | null; storage_path: string | null };
 
-async function existingProducts(admin: Admin, chatbotId: string): Promise<Map<string, { id: string; hash: string | null }>> {
-  const found = new Map<string, { id: string; hash: string | null }>();
+async function existingProducts(admin: Admin, chatbotId: string): Promise<Map<string, Existing>> {
+  const found = new Map<string, Existing>();
   for (let from = 0; ; from += 1000) {
     const { data, error } = await admin
       .from('documents')
-      .select('id, external_id, content_hash')
+      .select('id, external_id, content_hash, storage_path')
       .eq('chatbot_id', chatbotId)
       .eq('source_provider', SOURCE)
       .range(from, from + 999);
     if (error) throw new Error(`Lecture des produits existants : ${error.message}`);
-    for (const d of data ?? []) if (d.external_id) found.set(d.external_id, { id: d.id, hash: d.content_hash });
+    for (const d of data ?? []) if (d.external_id) found.set(d.external_id, { id: d.id, hash: d.content_hash, storage_path: d.storage_path });
     if (!data || data.length < 1000) return found;
   }
 }
@@ -43,12 +48,17 @@ async function isCancelled(admin: Admin, jobId: string): Promise<boolean> {
   return data?.status === 'cancelled';
 }
 
+/** Colonnes du fichier qu'aucun champ du corpus ne lit, proposées comme champs (roadmap V2 P3.9). */
+export function newCatalogFields(detected: CatalogField[], current: CatalogField[]): CatalogField[] {
+  return detected.filter((f) => !f.columns.some((column) => fieldForColumn(current, column)));
+}
+
 /** Écrit (création ou mise à jour) puis indexe un produit ; renvoie ce qui a été fait. */
 async function syncProduct(
   admin: Admin,
   job: ImportJobRow,
   product: CatalogProduct,
-  existing: { id: string; hash: string | null } | undefined,
+  existing: Existing | undefined,
   catalogFields: CatalogField[] | null
 ): Promise<'created' | 'updated' | 'unchanged' | 'failed'> {
   const hash = hashText(product.markdown);
@@ -117,7 +127,10 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
     // ils sont proposés d'après le fichier ; depuis l'application, l'import
     // attend leur confirmation, par MCP ils s'appliquent directement.
     let catalogFields = await loadCatalogFields(admin, job.chatbot_id);
-    if (catalogFields === null) {
+    let newFields: CatalogField[] = [];
+    if (catalogFields !== null) {
+      newFields = newCatalogFields(detectCatalogFields(rows, detectColumns(rows)), catalogFields);
+    } else {
       const detected = detectCatalogFields(rows, detectColumns(rows));
       if (job.confirm_fields) {
         await admin
@@ -140,8 +153,11 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
     }
 
     // Une reprise après un redémarrage repart du début : les produits déjà écrits sont reconnus inchangés.
-    const counters: Counters = { processed: 0, created_count: 0, updated_count: 0, unchanged_count: 0, failed_count: skipped };
-    await admin.from('import_jobs').update({ total: products.length, ...counters }).eq('id', job.id);
+    const counters: Counters = { processed: 0, created_count: 0, updated_count: 0, unchanged_count: 0, failed_count: 0, skipped_count: skipped, removed_count: 0 };
+    await admin
+      .from('import_jobs')
+      .update({ total: products.length, ...counters, new_fields: newFields.length > 0 ? newFields : null })
+      .eq('id', job.id);
     logInfo('catalog_import.start', { ...logCtx, products: products.length, newCount, skipped });
 
     for (let i = 0; i < products.length; i += BATCH_SIZE) {
@@ -163,6 +179,21 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
       }
       counters.processed += batch.length;
       await admin.from('import_jobs').update({ ...counters, heartbeat_at: new Date().toISOString() }).eq('id', job.id);
+    }
+
+    // Synchronisation complète (roadmap V2 P3.3) : les produits absents du fichier sont retirés.
+    if (job.remove_missing) {
+      const inFile = new Set(products.map((p) => p.key));
+      for (const [key, doc] of existing) {
+        if (inFile.has(key)) continue;
+        if (counters.removed_count % BATCH_SIZE === 0 && (await isCancelled(admin, job.id))) {
+          logInfo('catalog_import.cancelled', { ...logCtx, ...counters });
+          return;
+        }
+        const removed = await deleteDocument(admin, { id: doc.id, storage_path: doc.storage_path, chatbot_id: job.chatbot_id });
+        if (removed.ok) counters.removed_count++;
+        else counters.failed_count++;
+      }
     }
 
     await finish({ status: 'done', ...counters });

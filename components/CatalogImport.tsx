@@ -20,6 +20,7 @@ interface JobView {
   status: ImportJobStatus;
   summary: string;
   detectedFields?: CatalogField[] | null;
+  newFields?: CatalogField[] | null;
 }
 
 export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: string; initialJobs: JobView[] }) {
@@ -28,6 +29,8 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
   const [jobs, setJobs] = useState<JobView[]>(initialJobs);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [removeMissing, setRemoveMissing] = useState(false);
+  const [addingId, setAddingId] = useState<string | null>(null);
 
   const activeIds = jobs.filter((j) => ACTIVE.includes(j.status)).map((j) => j.id).join(',');
 
@@ -47,7 +50,13 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
         prev.map((job) => {
           const next = updates.find((u) => u?.job?.id === job.id);
           return next
-            ? { id: job.id, status: next.job.status, summary: next.summary, detectedFields: next.job.detected_fields ?? null }
+            ? {
+                id: job.id,
+                status: next.job.status,
+                summary: next.summary,
+                detectedFields: next.job.detected_fields ?? null,
+                newFields: next.job.new_fields ?? null,
+              }
             : job;
         })
       );
@@ -63,7 +72,7 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
       const res = await fetch('/api/imports', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chatbotId, filename: file.name }),
+        body: JSON.stringify({ chatbotId, filename: file.name, removeMissing }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'L’import n’a pas pu être préparé.');
@@ -104,6 +113,21 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
     return null;
   }
 
+  // Colonnes nouvelles d'un réimport (roadmap V2 P3.9) : ajoutées aux champs du corpus.
+  async function handleAddFields(id: string) {
+    setAddingId(id);
+    setError(null);
+    const res = await fetch(`/api/imports/${id}/add-fields`, { method: 'POST' }).catch(() => null);
+    const body = await res?.json().catch(() => ({}));
+    setAddingId(null);
+    if (!res?.ok) {
+      setError(body?.error || 'Les champs n’ont pas pu être ajoutés.');
+      return;
+    }
+    setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, newFields: null } : j)));
+    router.refresh();
+  }
+
   async function handleCancel(id: string) {
     const res = await fetch(`/api/imports/${id}`, { method: 'DELETE' }).catch(() => null);
     if (res?.ok) setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, status: 'cancelled', summary: `${j.summary} Annulation demandée.` } : j)));
@@ -124,6 +148,15 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
           if (file) handleFile(file);
         }}
       />
+      <label className="mt-1 flex items-center gap-2 text-xs text-slate-600">
+        <input
+          type="checkbox"
+          checked={removeMissing}
+          onChange={(e) => setRemoveMissing(e.target.checked)}
+          className="h-3.5 w-3.5 rounded border-slate-300"
+        />
+        Retirer du corpus les produits absents du fichier (le fichier est le catalogue complet)
+      </label>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {jobs.length > 0 && (
         <ul className="space-y-1 text-xs text-slate-600">
@@ -134,6 +167,17 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
                 <button type="button" onClick={() => handleCancel(job.id)} className="font-medium text-slate-500 hover:text-slate-700">
                   Annuler
                 </button>
+              )}
+              {job.status === 'done' && job.newFields && job.newFields.length > 0 && (
+                <div className="flex w-full flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+                  <span>
+                    Colonnes nouvelles dans ce fichier : {job.newFields.map((f) => f.label).join(', ')}. Ajoutez-les aux critères pour
+                    pouvoir filtrer dessus.
+                  </span>
+                  <Button type="button" size="sm" variant="secondary" onClick={() => handleAddFields(job.id)} disabled={addingId === job.id}>
+                    {addingId === job.id ? 'Ajout...' : 'Ajouter ces critères'}
+                  </Button>
+                </div>
               )}
               {job.status === 'awaiting_confirmation' && (
                 <div className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3">

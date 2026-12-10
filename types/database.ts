@@ -50,6 +50,13 @@ export interface ImportJobRow {
   detected_fields: CatalogField[] | null;
   /** Import lancé depuis l'application : les champs proposés attendent une confirmation. */
   confirm_fields: boolean;
+  /** Retirer les produits absents du fichier (migration 0055, roadmap V2 P3.3). */
+  remove_missing: boolean;
+  removed_count: number;
+  /** Lignes sans nom, ignorées (P3.4). */
+  skipped_count: number;
+  /** Colonnes du fichier sans champ du corpus, proposées comme champs (P3.9). */
+  new_fields: CatalogField[] | null;
 }
 export type ConnectionProvider = 'google' | 'microsoft' | 'notion' | 'dropbox';
 export type CalendarProvider = 'google' | 'microsoft';
@@ -792,6 +799,7 @@ export interface Database {
           created_by?: string | null;
           api_key_id?: string | null;
           confirm_fields?: boolean;
+          remove_missing?: boolean;
         };
         Update: Partial<Omit<ImportJobRow, 'id' | 'organization_id' | 'chatbot_id'>>;
       };
