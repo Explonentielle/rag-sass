@@ -143,7 +143,7 @@ d'eux-mêmes.
 | P3.2 | Variété des résultats : plusieurs fiches par réponse | 🚀 |
 | P3.3 | Réimport : retirer les produits absents du fichier | 📝 |
 | P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | 📝 |
-| P3.5 | Évaluation catalogue : 20 questions à réponse vérifiée (`eval/catalog/questions.json`) | ✅ 2026-12-10 : score de départ 17/20 en prod |
+| P3.5 | Évaluation catalogue : 30 questions à réponse vérifiée (`eval/catalog/questions.json`) | ✅ 2026-12-10 : 27/30 en prod sur ~100 fiches par corpus |
 | P3.6 | Import de site : `robots.txt`, sitemaps, JSON-LD (item 103) | 📝 |
 | P3.7 | Des références citées (guide de chantier) aux fiches produits : prix et stock | 📝 |
 | P3.8 | Décomposer un besoin composé en 2 à 4 recherches | 📝 |
@@ -301,6 +301,24 @@ P3.15) ; matériel d'une cloison (liste complète grâce au guide, mais sans les
 prix des rails, montants et vis, P3.7). Forme : le modèle écrit parfois
 « 【Source 1】 ». Les questions se rejouent aussi hors prod avec
 `eval/catalog-eval.mts`. À rejouer après chaque changement de la recherche.
+
+**Corpus de test enrichis, le 2026-12-10** : une vingtaine de questions sur
+60 fiches ne départageaient pas assez. Ajout de 43 offres voyage et 40
+produits matériaux (environ 100 de chaque côté), et de documents pour
+appuyer les fiches : conditions générales de vente, FAQ pratique et guide des
+saisons pour le voyage ; conditions de vente et de livraison, guide des
+combles et guide de choix des isolants pour le négoce (`test-data/`). Jeu
+porté à 30 questions. **27/30** : échecs sur la date du 13 février (P3.11 :
+les fiches « tous les samedis » ou « toute l'année » étaient dans les
+extraits, le modèle ne sait pas en déduire le 13 février), la croisière en
+Asie (P3.13), et une **régression révélée par le volume** : « 12 plaques
+hydrofuges et 2 sacs d'enduit » répond « prix de l'enduit absent ». Le filtre
+tiré de la question (Famille : Plaque de plâtre) s'applique aussi à la
+recherche par le sens et écarte la fiche de l'enduit ; avec 60 fiches, elle
+passait quand même. Même cause que P3.8 : une question à plusieurs produits
+doit être cherchée produit par produit. La question du délai de livraison
+est juste depuis l'ajout des conditions de vente (P3.16 reste valable pour un
+corpus sans ce document).
 
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot

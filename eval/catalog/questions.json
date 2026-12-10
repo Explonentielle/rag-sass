@@ -1,13 +1,31 @@
 {
   "datasets": {
     "voyage": {
-      "files": ["test-data/catalogues/voyage-horizons-evasion.csv", "test-data/catalogues/voyage-hiver-2027-horizons-evasion.csv"],
-      "guides": [],
+      "files": [
+        "test-data/catalogues/voyage-horizons-evasion.csv",
+        "test-data/catalogues/voyage-hiver-2027-horizons-evasion.csv",
+        "test-data/catalogues/voyage-complements-horizons-evasion.csv"
+      ],
+      "guides": [
+        "test-data/guides/voyage-conditions-generales-de-vente.md",
+        "test-data/guides/voyage-faq-pratique.md",
+        "test-data/guides/voyage-guide-des-saisons.md"
+      ],
       "template": "catalogue-voyage"
     },
     "materiaux": {
-      "files": ["test-data/catalogues/materiaux-negoce-du-bocage.xlsx", "test-data/catalogues/materiaux-plaquiste-negoce-du-bocage.csv"],
-      "guides": ["test-data/guides/guide-cloison-ossature-metallique.md", "test-data/guides/guide-doublage-isolation-murs.md"],
+      "files": [
+        "test-data/catalogues/materiaux-negoce-du-bocage.xlsx",
+        "test-data/catalogues/materiaux-plaquiste-negoce-du-bocage.csv",
+        "test-data/catalogues/materiaux-complements-negoce-du-bocage.csv"
+      ],
+      "guides": [
+        "test-data/guides/guide-cloison-ossature-metallique.md",
+        "test-data/guides/guide-doublage-isolation-murs.md",
+        "test-data/guides/materiaux-conditions-de-vente-et-livraison.md",
+        "test-data/guides/materiaux-guide-isolation-des-combles.md",
+        "test-data/guides/materiaux-guide-choisir-son-isolant.md"
+      ],
       "template": "catalogue-materiaux"
     }
   },
@@ -32,40 +50,47 @@
       "dataset": "voyage",
       "question": "Une semaine en Espagne en tout compris pour moins de 800 € ?",
       "all": ["Tenerife", "749"],
-      "notes": "Canaries rattachées à l'Espagne ; Majorque (812 €) hors budget."
+      "notes": "Canaries rattachées à l'Espagne ; Majorque (812 €) et Fuerteventura (870 €) hors budget."
     },
     {
       "id": "voyage-tout-compris-800",
       "dataset": "voyage",
       "question": "Quelles offres tout compris à moins de 800 € par personne ?",
-      "all": ["Tenerife", "Crète", "Djerba", "Marrakech"],
-      "notes": "4 offres : Tenerife 749, Crète 699, Djerba 589, Marrakech Palmeraie 690."
+      "all": ["Tenerife", "Crète", "Djerba", "Marrakech", "Hurghada"],
+      "notes": "5 offres : Tenerife 749, Crète 699, Djerba 589, Marrakech Palmeraie 690, Hurghada 690."
     },
     {
       "id": "voyage-suite-moins-chere",
       "dataset": "voyage",
       "history": [
         { "role": "user", "content": "Quelles offres tout compris à moins de 800 € par personne ?" },
-        { "role": "assistant", "content": "Parmi les offres trouvées : Club Tenerife Playa 4* (749 €), Club Crète Hersonissos 4* (699 €), Club Djerba Palm Beach 4* (589 €) et Club Marrakech Palmeraie 4* (690 €)." }
+        { "role": "assistant", "content": "Parmi les offres trouvées : Club Tenerife Playa 4* (749 €), Club Crète Hersonissos 4* (699 €), Club Djerba Palm Beach 4* (589 €), Club Marrakech Palmeraie 4* (690 €) et Club Hurghada mer Rouge 5* (690 €)." }
       ],
       "question": "Et la moins chère ?",
       "all": ["Djerba", "589"],
       "notes": "Suite de conversation : les critères de la question précédente sont repris."
     },
     {
+      "id": "voyage-europe-tout-compris",
+      "dataset": "voyage",
+      "question": "Le séjour tout compris le moins cher en Europe ?",
+      "all": ["Crète", "699"],
+      "notes": "Europe par la table géographique : Crète 699, Tenerife 749, Majorque 812, Fuerteventura 870…"
+    },
+    {
       "id": "voyage-depart-bordeaux",
       "dataset": "voyage",
       "question": "Le voyage le moins cher au départ de Bordeaux ?",
       "all": ["Lisbonne", "329"],
-      "notes": "Une seule offre au départ de Bordeaux."
+      "notes": "Lisbonne 329 € devant l'Algarve 980 €."
     },
     {
       "id": "voyage-asie-circuit-moins-cher",
       "dataset": "voyage",
       "question": "Le circuit le moins cher en Asie ?",
-      "any": [["Rajasthan", "Istanbul"]],
+      "any": [["Rajasthan", "Istanbul", "Jordanie"]],
       "known_issue": "P3.15",
-      "notes": "Istanbul (399 €, Turquie, à cheval sur deux continents) ou Rajasthan (1 390 €) ; la réponse devrait signaler le choix."
+      "notes": "Istanbul (399 €, Turquie, à cheval sur deux continents), puis Rajasthan et Jordanie (1 390 €) ; la réponse devrait signaler le choix."
     },
     {
       "id": "voyage-japon-anglais",
@@ -85,10 +110,10 @@
     {
       "id": "voyage-date-13-fevrier",
       "dataset": "voyage",
-      "question": "Qu'est-ce qui part le 13 février au départ de Paris ?",
-      "all": ["Sri Lanka", "Maldives", "Tenerife"],
+      "question": "Qu'est-ce qui part le 13 février 2027 au départ de Paris pour moins de 1 500 € ?",
+      "all": ["Sri Lanka", "Tenerife", "Cap-Vert", "Dubaï", "New York", "Madère"],
       "known_issue": "P3.11",
-      "notes": "Sri Lanka (6, 13 et 20 février), Maldives et Tenerife soleil d'hiver (tous les samedis ; le 13 février 2027 est un samedi)."
+      "notes": "Sri Lanka (6, 13, 20 février), Tenerife soleil d'hiver et Cap-Vert (tous les samedis ; le 13 février 2027 est un samedi), Dubaï (tous les jours d'octobre à avril), New York et Madère (toute l'année)."
     },
     {
       "id": "voyage-croisiere-asie",
@@ -97,6 +122,27 @@
       "none": ["massage", "cours de cuisine"],
       "known_issue": "P3.13",
       "notes": "Aucune croisière en Asie ; la nuit en baie d'Halong est une option de circuit. Les excursions ne sont pas des alternatives."
+    },
+    {
+      "id": "voyage-annulation-20-jours",
+      "dataset": "voyage",
+      "question": "Si j'annule 20 jours avant le départ, combien je perds ?",
+      "all": ["50 %"],
+      "notes": "Conditions générales : de 30 à 15 jours avant le départ, 50 % du prix."
+    },
+    {
+      "id": "voyage-bagages",
+      "dataset": "voyage",
+      "question": "Combien de kilos de bagage en soute sont compris ?",
+      "all": ["20 kg"],
+      "notes": "FAQ : 20 kg par personne, sauf sur les week-ends."
+    },
+    {
+      "id": "voyage-saison-thailande",
+      "dataset": "voyage",
+      "question": "Quelle est la meilleure période pour partir en Thaïlande ?",
+      "all": ["novembre", "mars"],
+      "notes": "Guide des saisons : de novembre à mars."
     },
     {
       "id": "materiaux-isolant-r5",
@@ -150,11 +196,54 @@
       "notes": "Besoin composé ; le guide de chantier donne la liste complète."
     },
     {
-      "id": "materiaux-delai-absent",
+      "id": "materiaux-delai-livraison",
       "dataset": "materiaux",
       "question": "Quel est le délai de livraison ?",
-      "any": [["pas d'information", "ne dispose pas", "pas indiqué", "n'est pas indiqué", "ne trouve pas", "aucune information", "pas précisé", "ne figure pas", "comptoir"]],
-      "notes": "Information absente des documents."
+      "all": ["48"],
+      "any": [["5 jours"]],
+      "notes": "Conditions de vente : 48 heures ouvrées en stock, 5 jours ouvrés sur commande. Avant ce document : P3.16."
+    },
+    {
+      "id": "materiaux-livraison-gratuite",
+      "dataset": "materiaux",
+      "question": "À partir de combien la livraison est gratuite ?",
+      "all": ["500"],
+      "notes": "Gratuite dès 500 € HT dans un rayon de 30 km, sinon 45 € HT."
+    },
+    {
+      "id": "materiaux-combles-sacs",
+      "dataset": "materiaux",
+      "question": "Combien de sacs de laine de verre à souffler pour 50 m² de combles perdus ?",
+      "all": ["13"],
+      "notes": "Guide combles : un sac de 16 kg couvre environ 4 m² en R = 7, soit 13 sacs pour 50 m²."
+    },
+    {
+      "id": "materiaux-confort-ete",
+      "dataset": "materiaux",
+      "question": "Quel isolant choisir pour le confort d'été sous une toiture ?",
+      "any": [["fibre de bois", "ouate"]],
+      "notes": "Guide de choix : déphasage, fibre de bois ou ouate de cellulose."
+    },
+    {
+      "id": "materiaux-parpaing",
+      "dataset": "materiaux",
+      "question": "Combien coûte un parpaing de 20 ?",
+      "all": ["1,45"],
+      "notes": "Parpaing creux 20 x 20 x 50, NB-GO-PARP20, 1,45 € HT la pièce."
+    },
+    {
+      "id": "materiaux-retour",
+      "dataset": "materiaux",
+      "question": "Je peux vous rendre des plaques que je n'ai pas utilisées ?",
+      "all": ["30 jours"],
+      "notes": "Retours sous 30 jours, non découpés, dans l'emballage d'origine."
+    },
+    {
+      "id": "materiaux-delai-absent",
+      "dataset": "materiaux",
+      "question": "Vous livrez le dimanche ?",
+      "any": [["pas d'information", "ne dispose pas", "pas indiqué", "n'est pas indiqué", "ne trouve pas", "aucune information", "pas précisé", "ne figure pas", "ne précisent pas", "comptoir"]],
+      "notes": "Information absente : le comptoir est fermé le dimanche, rien sur les livraisons du dimanche."
     },
     {
       "id": "materiaux-remise",
