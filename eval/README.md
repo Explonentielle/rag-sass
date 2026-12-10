@@ -149,3 +149,21 @@ marché même sur un gros volume). Beaucoup moins pour nordia-systems.
   "attention, un document archivé donne un chiffre différent"), ce que le
   prompt "second cerveau" encourage pourtant à faire. À ajouter si ce
   comportement précis devient important à mesurer.
+
+
+## Évaluation du moteur de catalogue (roadmap V2 P3.5)
+
+`eval/catalog-eval.mts` rejoue les questions de `eval/catalog/questions.json`
+sur les catalogues et guides fictifs de `test-data/` (voyage, matériaux), à
+travers le vrai pipeline de recherche de catalogue (critères de la question,
+recherche structurée et tri, recherche hybride, réponse). Les bonnes réponses
+ont été vérifiées dans les fichiers. Chaque question précise ce que la
+réponse doit contenir (`all`, `any`), ne doit pas contenir (`none`), et
+éventuellement la première fiche attendue d'un tri (`first_card`). Une
+question liée à un défaut connu de la roadmap porte son numéro
+(`known_issue`) : son échec est attendu tant qu'il n'est pas corrigé.
+
+Usage : `npx tsx eval/catalog-eval.mts` (les deux jeux),
+`npx tsx eval/catalog-eval.mts voyage`, ou `--question <id>` pour une seule.
+Elasticsearch et OpenAI de `.env`, sous l'organisation fictive `eval-org`,
+effacée à la fin ; aucun crédit décompté sur une vraie organisation.

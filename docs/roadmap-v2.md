@@ -143,7 +143,7 @@ d'eux-mêmes.
 | P3.2 | Variété des résultats : plusieurs fiches par réponse | 🚀 |
 | P3.3 | Réimport : retirer les produits absents du fichier | 📝 |
 | P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | 📝 |
-| P3.5 | Script d'évaluation catalogue (vérité terrain `fiches.json`) | 📝 |
+| P3.5 | Script d'évaluation catalogue (`eval/catalog-eval.mts`, 20 questions à réponse vérifiée) | 🛠️ écrit le 2026-12-10, premier passage à faire |
 | P3.6 | Import de site : `robots.txt`, sitemaps, JSON-LD (item 103) | 📝 |
 | P3.7 | Des références citées (guide de chantier) aux fiches produits : prix et stock | 📝 |
 | P3.8 | Décomposer un besoin composé en 2 à 4 recherches | 📝 |
@@ -458,6 +458,7 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.3 | Création assistée par l'IA (« Décrivez votre besoin ») et création personnalisable | 🚀 poussé le 2026-12-09, migration 0054 appliquée |
 | P6.4 | Mentions à compléter jamais recopiées au visiteur, alerte dans le comportement | 🚀 2026-12-10, à vérifier en prod |
 | P6.5 | Rapidité de l'application (région Vercel, requêtes, chargements) | 🛠️ 2026-12-10, voir ci-dessous |
+| P6.6 | Refonte visuelle du tableau de bord : plus agréable, plus simple, plus accessible | 📝 après un RAG fiable |
 
 **P6.5 : rapidité** (retour d'usage du 2026-12-10 : navigation lente). Cause
 principale mesurée : les fonctions Vercel tournaient à Washington (`iad1`, en-tête
@@ -474,6 +475,14 @@ transatlantique par requête, 6 à 10 par page. Fait le 2026-12-10 :
 - Listes : les produits de catalogue chargés à part, 200 au plus dans l'onglet
   Connaissances (avec le total), et absents de la page Documents (leur nombre seul).
 Reste : mesurer après déploiement ; reprendre l'UX des parcours les plus utilisés.
+
+**P6.6 : refonte visuelle** (souhait du 2026-12-10). Une fois le moteur de
+catalogue fiable (P3), reprendre le design et l'UX du tableau de bord et de
+l'interface : plus agréable à l'œil, plus simple à prendre en main, plus
+accessible (contrastes, tailles, navigation au clavier, libellés), même si la
+base l'est déjà en partie. À faire en partant des parcours les plus utilisés
+(création d'un corpus, import du catalogue, réglage du comportement, test du
+bot, widget), avec une maquette validée avant le code.
 
 **Les 4 types** :
 
