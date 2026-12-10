@@ -551,7 +551,7 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.4 | Mentions à compléter jamais recopiées au visiteur, alerte dans le comportement | 🚀 2026-12-10, à vérifier en prod |
 | P6.5 | Rapidité de l'application (région Vercel, requêtes, chargements) | 🛠️ 2026-12-10, voir ci-dessous |
 | P6.6 | Refonte visuelle du tableau de bord : plus agréable, plus simple, plus accessible | 📝 après un RAG fiable |
-| P6.7 | Corbeille : suppression réversible des conversations et des documents pendant 30 jours | 📝 |
+| P6.7 | Corbeille : suppression réversible des conversations et des documents pendant 30 jours | 🛠️ 2026-12-10 : conversations faites (migration 0056 appliquée) ; documents écartés, voir ci-dessous |
 | P6.8 | Listes longues : sélection multiple, suppression groupée, recherche et pagination partout | 📝 |
 | P6.9 | Bot public : question hors sujet acceptée quand l'envoi de fichiers est activé ; pouces 👍/👎 plus visibles ; source citée deux fois | ✅ 2026-12-10, à vérifier en prod |
 
@@ -601,6 +601,29 @@ connexions) et appliquer le même modèle : cases à cocher, « Tout
 sélectionner », barre d'actions groupées, filtres (date, visiteur, corpus),
 pagination ou chargement progressif, et une seule confirmation qui dit
 combien d'éléments partent.
+
+**Fait le 2026-12-10 (P6.7 conversations, P6.8 conversations)**, migration
+`0056_conversation_trash.sql` (appliquée) : `deleted_at` et `deleted_by`
+sur les conversations. « Corbeille » depuis le tableau de bord : la
+conversation disparaît des listes, ne peut plus être reprise par le visiteur
+ni par l'équipe (`getConversationForIdentity`), ne compte plus dans les
+statistiques (`chatbot_stats_messages`), reste restaurable 30 jours, puis la
+purge quotidienne la supprime (`TRASH_DAYS`, fichiers compris). Onglet
+« Corbeille » avec « Restaurer » et « Supprimer définitivement » (demande
+RGPD). Liste : cases à cocher, « Tout sélectionner » (lignes affichées),
+actions groupées (200 au plus, `POST /api/chatbots/[id]/conversations`), une
+seule confirmation pour la suppression définitive, filtres Visiteurs/Équipe et
+7/30 jours, affichage par 50.
+
+**Documents : corbeille écartée (décision technique du 2026-12-10).** Les
+documents sont lus à environ 80 endroits (recherche Elasticsearch, plafonds,
+synchronisation des connecteurs par `external_id`, réimport de catalogue,
+MCP) : un état « à la corbeille » devrait être respecté partout, y compris
+dans l'index, avec un risque de document fantôme cherchable ou recréé par
+une synchronisation. Leur suppression garde la sélection multiple et la
+confirmation existantes ; un fichier supprimé se réimporte, un catalogue se
+réimporte, une page se réindexe. À reprendre si le besoin se confirme, avec
+un drapeau dans l'index et un filtre commun à toutes les recherches.
 
 **P6.9 : hors sujet et fichiers des visiteurs** (test du 2026-12-10). Sur le
 widget d'un client, « capitale du Pérou ? » a reçu « Lima », alors que

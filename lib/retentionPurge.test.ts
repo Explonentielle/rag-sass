@@ -20,7 +20,7 @@ function fakeSupabase(selectResult: { data: unknown; error: unknown }, deleteErr
   const deleteCalls: string[][] = [];
   const client = {
     from: () => ({
-      select: () => ({ lt: async () => selectResult }),
+      select: () => ({ or: async () => selectResult }),
       delete: () => ({
         in: async (_col: string, ids: string[]) => {
           deleteCalls.push(ids);
@@ -81,5 +81,18 @@ describe('purgeExpiredConversations', () => {
 
     await expect(purgeExpiredConversations(client)).rejects.toThrow('Échec de la suppression');
     expect(removeConversationFilesMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('trash purge (roadmap V2 P6.7)', () => {
+  it('also purges the conversations in the trash for 30 days', async () => {
+    let filter = '';
+    const client = {
+      from: () => ({
+        select: () => ({ or: async (f: string) => ((filter = f), { data: [], error: null }) }),
+      }),
+    };
+    await purgeExpiredConversations(client as never);
+    expect(filter).toMatch(/^updated_at\.lt\..+,deleted_at\.lt\..+$/);
   });
 });

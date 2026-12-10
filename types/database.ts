@@ -388,6 +388,9 @@ export interface Database {
           visitor_id: string | null;
           created_at: string;
           updated_at: string;
+          /** Corbeille (migration 0056, roadmap V2 P6.7). */
+          deleted_at: string | null;
+          deleted_by: string | null;
         };
         Insert: {
           id?: string;
@@ -404,6 +407,8 @@ export interface Database {
           visitor_id?: string | null;
           created_at?: string;
           updated_at?: string;
+          deleted_at?: string | null;
+          deleted_by?: string | null;
         };
       };
       messages: {

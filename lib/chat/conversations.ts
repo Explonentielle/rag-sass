@@ -40,6 +40,8 @@ export interface AdminConversationSummary extends ConversationSummary {
   identity: { type: 'user'; userId: string } | { type: 'visitor'; visitorId: string };
   /** Files the visitor sent in this conversation, for the dashboard list. */
   files: ConversationAttachment[];
+  /** Mise à la corbeille (roadmap V2 P6.7), null hors corbeille. */
+  deletedAt: string | null;
 }
 
 interface ConversationIdentity {
@@ -75,7 +77,8 @@ export async function listConversations(
   let query = supabase
     .from('conversations')
     .select('id, created_at, updated_at')
-    .eq('chatbot_id', chatbotId);
+    .eq('chatbot_id', chatbotId)
+    .is('deleted_at', null);
   query = userId ? query.eq('user_id', userId) : query.eq('visitor_id', visitorId!);
 
   const { data, error } = await query.order('updated_at', { ascending: false });
@@ -130,13 +133,17 @@ export async function listConversations(
  */
 export async function listAllConversationsForChatbot(
   supabase: SupabaseClient<Database>,
-  chatbotId: string
+  chatbotId: string,
+  options: { trashed?: boolean } = {}
 ): Promise<AdminConversationSummary[]> {
-  const { data, error } = await supabase
+  const base = supabase
     .from('conversations')
-    .select('id, created_at, updated_at, user_id, visitor_id')
-    .eq('chatbot_id', chatbotId)
-    .order('updated_at', { ascending: false });
+    .select('id, created_at, updated_at, user_id, visitor_id, deleted_at')
+    .eq('chatbot_id', chatbotId);
+  const { data, error } = await (options.trashed ? base.not('deleted_at', 'is', null) : base.is('deleted_at', null)).order(
+    options.trashed ? 'deleted_at' : 'updated_at',
+    { ascending: false }
+  );
 
   if (error) {
     logError('conversations.list_all_failed', { chatbotId, error: error.message });
@@ -178,6 +185,7 @@ export async function listAllConversationsForChatbot(
       ? { type: 'user' as const, userId: row.user_id }
       : { type: 'visitor' as const, visitorId: row.visitor_id! },
     files: filesByConversation.get(row.id) ?? [],
+    deletedAt: row.deleted_at,
   }));
 }
 
@@ -207,6 +215,53 @@ export async function deleteConversationForChatbot(
     logError('conversations.delete_failed', { conversationId, chatbotId, error: error.message });
     throw new Error(`Impossible de supprimer la conversation: ${error.message}`);
   }
+}
+
+/** Conversations au plus par action groupée du tableau de bord (roadmap V2 P6.8). */
+export const CONVERSATIONS_BULK_MAX = 200;
+
+/**
+ * Met des conversations à la corbeille ou les en sort (roadmap V2 P6.7),
+ * dans ce corpus seulement ; RLS limite à l'organisation. Renvoie le nombre
+ * de conversations changées.
+ */
+export async function setConversationsTrashed(
+  supabase: SupabaseClient<Database>,
+  params: { chatbotId: string; conversationIds: string[]; trashed: boolean; userId: string }
+): Promise<number> {
+  const { chatbotId, conversationIds, trashed, userId } = params;
+  const { data, error } = await supabase
+    .from('conversations')
+    .update(trashed ? { deleted_at: new Date().toISOString(), deleted_by: userId } : { deleted_at: null, deleted_by: null })
+    .eq('chatbot_id', chatbotId)
+    .in('id', conversationIds.slice(0, CONVERSATIONS_BULK_MAX))
+    .select('id');
+  if (error) {
+    logError('conversations.trash_failed', { chatbotId, trashed, count: conversationIds.length, error: error.message });
+    throw new Error(`Impossible de modifier les conversations: ${error.message}`);
+  }
+  return data?.length ?? 0;
+}
+
+/** Suppression définitive de plusieurs conversations d'un corpus, fichiers compris (demande RGPD, corbeille vidée). */
+export async function deleteConversationsForChatbot(
+  supabase: SupabaseClient<Database>,
+  chatbotId: string,
+  conversationIds: string[]
+): Promise<number> {
+  const ids = conversationIds.slice(0, CONVERSATIONS_BULK_MAX);
+  // Les identifiants d'un autre corpus sont écartés avant de toucher aux fichiers.
+  const { data: owned, error: ownedError } = await supabase.from('conversations').select('id').eq('chatbot_id', chatbotId).in('id', ids);
+  if (ownedError) throw new Error(`Impossible de vérifier les conversations: ${ownedError.message}`);
+  const ownedIds = (owned ?? []).map((c) => c.id);
+  if (ownedIds.length === 0) return 0;
+  await removeConversationFiles(supabase, { conversationIds: ownedIds });
+  const { error } = await supabase.from('conversations').delete().eq('chatbot_id', chatbotId).in('id', ownedIds);
+  if (error) {
+    logError('conversations.bulk_delete_failed', { chatbotId, count: ownedIds.length, error: error.message });
+    throw new Error(`Impossible de supprimer les conversations: ${error.message}`);
+  }
+  return ownedIds.length;
 }
 
 /**
@@ -258,7 +313,8 @@ export async function getConversationForIdentity(
     .from('conversations')
     .select('id')
     .eq('id', conversationId)
-    .eq('chatbot_id', chatbotId);
+    .eq('chatbot_id', chatbotId)
+    .is('deleted_at', null);
   query = userId ? query.eq('user_id', userId) : query.eq('visitor_id', visitorId!);
 
   const { data, error } = await query.maybeSingle();

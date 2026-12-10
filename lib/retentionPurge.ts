@@ -7,6 +7,8 @@ import { logInfo, logError } from '@/lib/logger';
 // unscheduled, see migration 0018) — 90 days, a pilot default, not a hard
 // constraint.
 export const RETENTION_DAYS = 90;
+// Corbeille des conversations (roadmap V2 P6.7, migration 0056).
+export const TRASH_DAYS = 30;
 
 /**
  * Purges conversations inactive for more than RETENTION_DAYS, Storage
@@ -22,11 +24,13 @@ export async function purgeExpiredConversations(
   admin: SupabaseClient<Database>
 ): Promise<{ purged: number }> {
   const cutoff = new Date(Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const trashCutoff = new Date(Date.now() - TRASH_DAYS * 24 * 60 * 60 * 1000).toISOString();
 
+  // Inactives depuis 90 jours, ou à la corbeille depuis 30 jours.
   const { data: expired, error } = await admin
     .from('conversations')
     .select('id')
-    .lt('updated_at', cutoff);
+    .or(`updated_at.lt.${cutoff},deleted_at.lt.${trashCutoff}`);
 
   if (error) {
     logError('retention_purge.query_failed', { error: error.message });

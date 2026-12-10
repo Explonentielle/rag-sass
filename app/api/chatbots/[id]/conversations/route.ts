@@ -3,8 +3,12 @@ import { createClient } from '@/lib/supabase/server';
 import {
   listAllConversationsForChatbot,
   deleteConversationForChatbot,
+  deleteConversationsForChatbot,
   loadHistoryForChatbot,
+  setConversationsTrashed,
+  CONVERSATIONS_BULK_MAX,
 } from '@/lib/chat/conversations';
+import { logInfo } from '@/lib/logger';
 import { reportError } from '@/lib/reportError';
 
 // Dashboard admin tool (roadmap.md item 20-B): lists and deletes any
@@ -48,7 +52,8 @@ export async function GET(request: Request, { params: paramsPromise }: { params:
   }
 
   try {
-    const conversations = await listAllConversationsForChatbot(supabase, params.id);
+    const trashed = new URL(request.url).searchParams.get('trash') === '1';
+    const conversations = await listAllConversationsForChatbot(supabase, params.id, { trashed });
     return NextResponse.json({ conversations });
   } catch (err) {
     const { message } = reportError('admin_conversations.list_failed', err, {
@@ -83,6 +88,42 @@ export async function DELETE(request: Request, { params: paramsPromise }: { para
       chatbotId: params.id,
       conversationId,
     });
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+/**
+ * Actions groupées du tableau de bord (roadmap V2 P6.7, P6.8) : mettre à la
+ * corbeille, restaurer, supprimer définitivement (demande RGPD). 200
+ * conversations au plus par demande ; RLS limite à l'organisation.
+ */
+export async function POST(request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: 'Non authentifié.' }, { status: 401 });
+
+  const body = await request.json().catch(() => null);
+  const action = body?.action;
+  const ids: string[] = Array.isArray(body?.ids) ? body.ids.filter((v: unknown): v is string => typeof v === 'string') : [];
+  if (!['trash', 'restore', 'delete'].includes(action) || ids.length === 0) {
+    return NextResponse.json({ error: 'Action ou conversations manquantes.' }, { status: 400 });
+  }
+  if (ids.length > CONVERSATIONS_BULK_MAX) {
+    return NextResponse.json({ error: `${CONVERSATIONS_BULK_MAX} conversations au plus par action.` }, { status: 400 });
+  }
+
+  try {
+    const count =
+      action === 'delete'
+        ? await deleteConversationsForChatbot(supabase, params.id, ids)
+        : await setConversationsTrashed(supabase, { chatbotId: params.id, conversationIds: ids, trashed: action === 'trash', userId: user.id });
+    logInfo('admin_conversations.bulk', { userId: user.id, chatbotId: params.id, action, count });
+    return NextResponse.json({ count });
+  } catch (err) {
+    const { message } = reportError('admin_conversations.bulk_failed', err, { userId: user.id, chatbotId: params.id, action });
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
