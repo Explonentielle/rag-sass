@@ -5,7 +5,7 @@ import { facetSearch, hybridSearch, referenceSearch, type RetrievedChunk } from 
 import { documentCard, documentTitle } from '@/lib/rag/chunkContext';
 import { criteriaClauses, describeCriteria, fieldValue, hybridCriteriaFilter, relaxations, type QueryCriteria } from '@/lib/rag/facets';
 import { departsWithin, requestedPeriod } from '@/lib/catalog/dates';
-import { continentsOf, isContinent, resolvePlace } from '@/lib/rag/geo';
+import { continentsOf, isContinent, normalizeTerm, resolvePlace } from '@/lib/rag/geo';
 import { loadCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
 import { logWarn } from '@/lib/logger';
 
@@ -31,6 +31,8 @@ export interface CatalogMatch {
   relaxed: string[];
   total: number;
   cards: RetrievedChunk[];
+  /** Répartition des fiches retenues par type ou catégorie (roadmap V2 P3.13). */
+  breakdown?: { field: string; values: { value: string; count: number }[] };
 }
 
 export interface Retrieval {
@@ -57,9 +59,11 @@ async function matchCatalog(
 ): Promise<CatalogMatch | null> {
   const steps = relaxations(requested, fields);
   for (const step of steps) {
-    const { total, hits } = await searchStep(scope, fields, step.criteria, keywordQuery);
+    const { total, hits, breakdown } = await searchStep(scope, fields, step.criteria, keywordQuery);
     if (total > 0) {
+      const by = breakdownField(fields, step.criteria);
       return {
+        ...(by && breakdown && breakdown.length > 1 && { breakdown: { field: by.label, values: breakdown } }),
         fields,
         requested,
         applied: step.criteria,
@@ -77,6 +81,16 @@ async function matchCatalog(
   return { fields, requested, applied: requested, relaxed: steps[steps.length - 1].relaxed, total: 0, cards: [] };
 }
 
+// Champ de « nature » d'une fiche (type, catégorie, famille) : sa répartition
+// distingue les produits principaux des options et accessoires.
+const KIND_FIELD = /^(?:type|types|categorie|categories|famille|type de sejour|category|product type)$/;
+
+function breakdownField(fields: CatalogField[], criteria: QueryCriteria): CatalogField | undefined {
+  return fields.find(
+    (f) => f.type === 'liste' && KIND_FIELD.test(normalizeTerm(f.label)) && !criteria.filters.some((x) => x.field === f.key)
+  );
+}
+
 /**
  * Une étape de la recherche structurée. Un critère de date (roadmap V2 P3.11)
  * n'est pas une clause Elasticsearch : les fiches qui remplissent les autres
@@ -86,7 +100,7 @@ async function matchCatalog(
 async function searchStep(scope: Scope, fields: CatalogField[], criteria: QueryCriteria, keywordQuery: string) {
   const dateFilters = criteria.filters.filter((f) => fields.find((x) => x.key === f.field)?.type === 'date');
   const base = { ...scope, clauses: criteriaClauses(criteria, fields), queryText: keywordQuery, sort: criteria.sort };
-  if (dateFilters.length === 0) return facetSearch({ ...base, size: CATALOG_CARDS });
+  if (dateFilters.length === 0) return facetSearch({ ...base, size: CATALOG_CARDS, breakdown: breakdownField(fields, criteria)?.key ?? null });
 
   const scanned = await facetSearch({ ...base, size: DATE_SCAN });
   if (scanned.total > DATE_SCAN) logWarn('retrieve.date_scan_truncated', { chatbotId: scope.chatbotId, total: scanned.total });
@@ -254,7 +268,10 @@ export function catalogNote(match: CatalogMatch): string {
       : '';
   const sortedNotes = sort ? sortNotes(match, sort.field) : '';
   const placeNote = borderNote(match);
-  return `${head} ${listing}${scopeNote}${sortedNotes}${placeNote}`;
+  const kindNote = match.breakdown
+    ? ` Répartition des ${match.total} fiches par ${match.breakdown.field} : ${match.breakdown.values.map((v) => `${v.value} (${v.count})`).join(', ')}. Les options, excursions, accessoires et services ne sont pas des produits principaux : ne les compte pas comme tels dans un décompte et ne les propose pas à la place d'un produit, sauf demande explicite.`
+    : '';
+  return `${head} ${listing}${scopeNote}${sortedNotes}${placeNote}${kindNote}`;
 }
 
 /**

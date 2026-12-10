@@ -345,8 +345,10 @@ export async function facetSearch(params: {
   /** Tri sur un champ numérique du corpus (clé de facet_numbers), sinon pertinence des mots-clés. */
   sort: { field: string; order: 'asc' | 'desc' } | null;
   size: number;
-}): Promise<{ total: number; hits: RetrievedChunk[] }> {
-  const { organizationId, chatbotId, clauses, queryText, sort, size } = params;
+  /** Champ liste dont on veut la répartition des fiches retenues (roadmap V2 P3.13). */
+  breakdown?: string | null;
+}): Promise<{ total: number; hits: RetrievedChunk[]; breakdown?: { value: string; count: number }[] }> {
+  const { organizationId, chatbotId, clauses, queryText, sort, size, breakdown } = params;
   const result = await getEsClient().search({
     index: CHUNKS_INDEX,
     size,
@@ -376,15 +378,31 @@ export async function facetSearch(params: {
         '_score',
       ],
     }),
+    ...(breakdown && {
+      aggs: {
+        breakdown: {
+          nested: { path: 'facet_terms' },
+          aggs: {
+            field: {
+              filter: { term: { 'facet_terms.key': breakdown } },
+              aggs: { values: { terms: { field: 'facet_terms.value', size: 12 } } },
+            },
+          },
+        },
+      },
+    }),
     _source: ['content', 'document_id', 'document_filename', 'chunk_index'],
   });
 
+  const buckets = (
+    result.aggregations as { breakdown?: { field?: { values?: { buckets?: { key: string; doc_count: number }[] } } } } | undefined
+  )?.breakdown?.field?.values?.buckets;
   const total = typeof result.hits.total === 'number' ? result.hits.total : (result.hits.total?.value ?? 0);
   const hits = result.hits.hits.map((hit) => {
     const source = hit._source as { content: string; document_id: string; document_filename: string; chunk_index: number };
     return { ...source, score: hit._score ?? 0 };
   });
-  return { total, hits };
+  return { total, hits, ...(buckets && { breakdown: buckets.map((b) => ({ value: String(b.key), count: b.doc_count })) }) };
 }
 
 /**

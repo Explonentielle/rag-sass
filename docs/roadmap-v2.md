@@ -151,7 +151,7 @@ d'eux-mêmes.
 | P3.10 | Mot de la question pris à tort pour une valeur de liste (« commande ») | ✅ 2026-12-10 (consigne de reformulation) |
 | P3.11 | Dates de départ filtrables (type de champ date) | ✅ 2026-12-10, à vérifier en prod |
 | P3.12 | Critères dans la langue du catalogue | 🚀 2026-12-10, à vérifier en prod |
-| P3.13 | Options et accessoires séparés des produits principaux | 🛠️ 2026-12-10 : alternatives sans rapport écartées |
+| P3.13 | Options et accessoires séparés des produits principaux | ✅ 2026-12-10, à vérifier en prod |
 | P3.14 | Tri sur des prix d'unités différentes : le signaler | ✅ 2026-12-10 |
 | P3.15 | Lieu à cheval sur deux zones : le signaler | ✅ 2026-12-10, à vérifier en prod |
 | P3.16 | Question générale répondue par le détail de quelques fiches (délai de livraison) | ✅ 2026-12-10 (consigne), à vérifier sur un corpus sans conditions |
@@ -819,7 +819,12 @@ décomptes sauf demande explicite.
 les fiches proposées en alternative passent par le tri par pertinence, qui
 écarte celles sans rapport (le massage pour une croisière) en gardant l'ordre
 du classement ; si aucune ne convient, la note demande de le dire sans
-proposer d'alternative. Reste : les options comptées dans les décomptes.
+proposer d'alternative. Seconde partie, même jour : la recherche structurée
+renvoie la répartition des fiches retenues par Type, Catégorie ou Famille
+(agrégation Elasticsearch dans `facetSearch`, champ choisi par
+`breakdownField`, absent quand la demande filtre déjà dessus) ; la note la
+donne au modèle avec la consigne de ne pas compter options, excursions,
+accessoires et services comme des produits principaux.
 
 **P3.14 : tri sur des prix d'unités différentes.** « Le produit le moins cher
 du catalogue » compare 1,90 € la barre, 2,08 € le m² et 11,20 € la boîte

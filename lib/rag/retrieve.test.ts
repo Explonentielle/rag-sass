@@ -78,7 +78,7 @@ describe('retrieveForQuestion', () => {
     const result = await retrieveForQuestion({ ...scope, question: 'Le circuit le moins cher au Maroc ?' });
 
     expect(facetSearch).toHaveBeenCalledWith(
-      expect.objectContaining({ organizationId: 'org1', chatbotId: 'c1', sort: { field: 'prix', order: 'asc' }, size: 8 })
+      expect.objectContaining({ organizationId: 'org1', chatbotId: 'c1', sort: { field: 'prix', order: 'asc' }, size: 8, breakdown: 'type' })
     );
     expect(hybridSearch).toHaveBeenCalledWith(expect.objectContaining({ criteriaFilter: expect.objectContaining({ bool: expect.anything() }) }));
     expect(result.catalog).toMatchObject({ total: 25, relaxed: [], fields: VOYAGE });
@@ -238,6 +238,12 @@ describe('catalogNote', () => {
     const note = catalogNote(match({ cards: [priced('rail', '1,90 € HT la barre'), priced('laine', '2,08 € HT / m²')] }));
     expect(note).toContain('pas dans la même unité (barre, m²)');
     expect(unitText('à partir de 1 290 € par personne')).toBe('');
+  });
+
+  it('gives the split by type and keeps options out of counts (P3.13)', () => {
+    const note = catalogNote(match({ breakdown: { field: 'Type', values: [{ value: 'circuit', count: 10 }, { value: 'option', count: 4 }] } }));
+    expect(note).toContain('Répartition des 25 fiches par Type : circuit (10), option (4)');
+    expect(note).toContain('ne les compte pas comme tels');
   });
 
   it('says plainly when nothing matches', () => {
