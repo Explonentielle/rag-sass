@@ -143,7 +143,7 @@ d'eux-mêmes.
 | P3.2 | Variété des résultats : plusieurs fiches par réponse | 🚀 |
 | P3.3 | Réimport : retirer les produits absents du fichier | 📝 |
 | P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | 📝 |
-| P3.5 | Script d'évaluation catalogue (`eval/catalog-eval.mts`, 20 questions à réponse vérifiée) | 🛠️ écrit le 2026-12-10, premier passage à faire |
+| P3.5 | Évaluation catalogue : 20 questions à réponse vérifiée (`eval/catalog/questions.json`) | ✅ 2026-12-10 : score de départ 17/20 en prod |
 | P3.6 | Import de site : `robots.txt`, sitemaps, JSON-LD (item 103) | 📝 |
 | P3.7 | Des références citées (guide de chantier) aux fiches produits : prix et stock | 📝 |
 | P3.8 | Décomposer un besoin composé en 2 à 4 recherches | 📝 |
@@ -154,6 +154,7 @@ d'eux-mêmes.
 | P3.13 | Options et accessoires séparés des produits principaux | 📝 |
 | P3.14 | Tri sur des prix d'unités différentes : le signaler | 📝 |
 | P3.15 | Lieu à cheval sur deux zones : le signaler | 📝 |
+| P3.16 | Question générale répondue par le détail de quelques fiches (délai de livraison) | 📝 |
 
 **P3.1** : type, destination, prix, durée, disponibilité, dimensions,
 usage… stockés à côté du texte dans Elasticsearch, lus dans la question par
@@ -288,6 +289,25 @@ de ce fichier ».
 **P3.4** : `runCatalogImport.ts` ajoute les lignes sans titre à
 `failed_count`. Un compteur `skipped_count` (migration) rendrait le compte
 rendu exact.
+
+**P3.5 : score de départ, le 2026-12-10.** Les 20 questions de
+`eval/catalog/questions.json` posées en prod avec `ask_corpus` (debug) sur
+Carrefour voyage et Point P, qui contiennent les catalogues et guides de
+`test-data/` : **17/20 justes**. Échecs : date du 13 février (P3.11, les
+Maldives manquent), croisière en Asie (P3.13, massage et cours de cuisine
+proposés en alternatives), délai de livraison (P3.16). Justes mais à
+améliorer : circuit le moins cher en Asie (Istanbul sans signaler la Turquie,
+P3.15) ; matériel d'une cloison (liste complète grâce au guide, mais sans les
+prix des rails, montants et vis, P3.7). Forme : le modèle écrit parfois
+« 【Source 1】 ». Les questions se rejouent aussi hors prod avec
+`eval/catalog-eval.mts`. À rejouer après chaque changement de la recherche.
+
+**P3.16 : question générale répondue par quelques fiches.** « Quel est le
+délai de livraison ? » : aucune information générale dans le corpus ; le bot
+répond « sur commande, délai de 5 jours » d'après deux fiches (rail et montant
+R90/M90) remontées par la recherche, comme si c'était la règle. Il aurait dû
+dire que l'information manque et renvoyer au comptoir. Piste : consigne au
+modèle de ne pas généraliser un détail de fiche à une question générale.
 
 **P3.6** : à faire avant d'agrandir l'import de site : respecter
 `robots.txt` (défaut constaté), parcourir les sitemaps déclarés, filtre par
