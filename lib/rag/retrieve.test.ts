@@ -217,10 +217,20 @@ describe('catalogNote', () => {
     expect(note).toContain('sans proposer d');
   });
 
-  it('asks to cite the sheets tied at the top and to keep a place at the edge of the zone (P3.15)', () => {
-    const note = catalogNote(match({ cards: [card('istanbul', 1390), card('jordanie', 1390), card('c', 1500)] }));
+  it('asks to cite the sheets tied at the top (P3.15)', () => {
+    const note = catalogNote(match({ cards: [card('rajasthan', 1390), card('jordanie', 1390), card('c', 1500)] }));
     expect(note).toContain('Les 2 premières fiches sont à égalité');
-    expect(note).toContain('ne l\'écarte pas en silence');
+    expect(note).not.toContain('plusieurs continents');
+  });
+
+  it('flags a sheet on two continents only when a continent is asked (P3.15)', () => {
+    const placed = (id: string, destination: string) => chunk(id, 0, `Document : ${id}\n- Destination : ${destination}\n- Prix : 399 €`);
+    const asie = ask({ filters: [{ field: 'destination', values: ['Asie'], min: null, max: null }], sort: { field: 'prix', order: 'asc' } });
+    const note = catalogNote(match({ requested: asie, applied: asie, cards: [placed('Escapade à Istanbul', 'Bassin Méditerranéen > Turquie > Istanbul'), placed('Rajasthan', 'Asie > Inde > Jaipur')] }));
+    expect(note).toContain('Escapade à Istanbul : destination rattachée à plusieurs continents');
+    expect(note).not.toContain('Rajasthan :');
+    const espagne = ask({ filters: [{ field: 'destination', values: ['Espagne'], min: null, max: null }] });
+    expect(catalogNote(match({ requested: espagne, applied: espagne, cards: [placed('Tenerife', 'Péninsule Ibérique > Canaries > Tenerife')] }))).not.toContain('plusieurs continents');
   });
 
   it('flags a ranking on values in different units (P3.14)', () => {

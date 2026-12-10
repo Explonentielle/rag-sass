@@ -2,9 +2,10 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
 import { embedText, embedTexts, rerankChunks, rewriteQuery, type ChatTurn, type RewrittenQuery } from '@/lib/ai/openai';
 import { facetSearch, hybridSearch, referenceSearch, type RetrievedChunk } from '@/lib/rag/elasticsearch';
-import { documentCard } from '@/lib/rag/chunkContext';
+import { documentCard, documentTitle } from '@/lib/rag/chunkContext';
 import { criteriaClauses, describeCriteria, fieldValue, hybridCriteriaFilter, relaxations, type QueryCriteria } from '@/lib/rag/facets';
 import { departsWithin, requestedPeriod } from '@/lib/catalog/dates';
+import { continentsOf, isContinent, resolvePlace } from '@/lib/rag/geo';
 import { loadCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
 import { logWarn } from '@/lib/logger';
 
@@ -238,10 +239,29 @@ export function catalogNote(match: CatalogMatch): string {
       ? ` Il en existe d'autres : propose de préciser la demande.`
       : '';
   const sortedNotes = sort ? sortNotes(match, sort.field) : '';
-  const placeNote = match.applied.filters.some((f) => match.fields.find((x) => x.key === f.field)?.type === 'lieu')
-    ? ` Une fiche retenue peut n'appartenir à la zone demandée que par une partie de sa destination (un pays à cheval sur deux continents, comme la Turquie) : ne l'écarte pas en silence. Cite-la en précisant ce rattachement, puis donne aussi la première fiche située sans ambiguïté dans la zone (avec celles à égalité avec elle).`
-    : '';
+  const placeNote = borderNote(match);
   return `${head} ${listing}${scopeNote}${sortedNotes}${placeNote}`;
+}
+
+/**
+ * Fiches rattachées à plusieurs continents quand la demande vise un continent
+ * (roadmap V2 P3.15) : Istanbul pour « en Asie ». Rien sinon, pour ne pas
+ * alourdir les réponses ordinaires.
+ */
+function borderNote(match: CatalogMatch): string {
+  const asked = match.applied.filters.filter((f) => match.fields.find((x) => x.key === f.field)?.type === 'lieu');
+  const names: string[] = [];
+  for (const filter of asked) {
+    const continents = filter.values.filter(isContinent).map(resolvePlace);
+    if (continents.length === 0) continue;
+    for (const card of match.cards) {
+      const value = fieldValue(card.document_filename, card.content, match.fields, filter.field);
+      const of = value ? continentsOf(value) : [];
+      if (of.length > 1 && of.some((c) => continents.includes(c))) names.push(documentTitle(card.document_filename));
+    }
+  }
+  if (names.length === 0) return '';
+  return ` ${names.join(', ')} : destination rattachée à plusieurs continents (comme la Turquie). Ne l'écarte pas en silence : cite-la en précisant ce rattachement, puis donne aussi la première fiche située sans ambiguïté dans la zone (avec celles à égalité avec elle).`;
 }
 
 /** Ex aequo en tête et unités différentes dans un classement (roadmap V2 P3.15, P3.14). */

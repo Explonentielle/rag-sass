@@ -301,3 +301,16 @@ export function resolvePlace(value: string): string {
 export function isKnownPlace(value: string): boolean {
   return value.split(/\s*(?:>|\/|,|;|\s-\s)\s*/).some((part) => lookupPlace(normalizeTerm(part)) !== undefined);
 }
+
+const CONTINENTS = ['europe', 'afrique', 'asie', 'amerique', 'oceanie'];
+
+/** Continents d'une valeur de lieu (« Turquie > Istanbul » : Europe et Asie), pour signaler une fiche à cheval (roadmap V2 P3.15). */
+export function continentsOf(value: string): string[] {
+  const terms = new Set(placeTerms([value]));
+  return CONTINENTS.filter((c) => terms.has(c));
+}
+
+/** Le lieu demandé est-il un continent ? */
+export function isContinent(value: string): boolean {
+  return CONTINENTS.includes(resolvePlace(value));
+}
