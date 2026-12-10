@@ -239,7 +239,7 @@ export function catalogNote(match: CatalogMatch): string {
       : '';
   const sortedNotes = sort ? sortNotes(match, sort.field) : '';
   const placeNote = match.applied.filters.some((f) => match.fields.find((x) => x.key === f.field)?.type === 'lieu')
-    ? ` Une fiche retenue peut n'appartenir à la zone demandée que par une partie de sa destination (un pays à cheval sur deux continents, comme la Turquie) : ne l'écarte pas en silence ; si tu la juges hors de la zone, dis-le en la nommant.`
+    ? ` Une fiche retenue peut n'appartenir à la zone demandée que par une partie de sa destination (un pays à cheval sur deux continents, comme la Turquie) : ne l'écarte pas en silence. Cite-la en précisant ce rattachement, puis donne aussi la première fiche située sans ambiguïté dans la zone (avec celles à égalité avec elle).`
     : '';
   return `${head} ${listing}${scopeNote}${sortedNotes}${placeNote}`;
 }
