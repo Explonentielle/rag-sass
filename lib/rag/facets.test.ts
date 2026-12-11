@@ -172,7 +172,8 @@ describe('relaxations', () => {
 
   it('drops one criterion at a time first, then several, and always keeps the most important one (P3.17)', () => {
     const steps = relaxations(ask({ filters }), VOYAGE);
-    expect(steps.map((s) => s.relaxed)).toEqual([[], ['Durée'], ['Prix'], ['Formule'], ['Durée', 'Prix'], ['Durée', 'Prix', 'Formule']]);
+    expect(steps.map((s) => s.relaxed)).toEqual([[], ['Durée exacte'], ['Durée'], ['Prix'], ['Formule'], ['Durée', 'Prix'], ['Durée', 'Prix', 'Formule']]);
+    expect(steps[1].criteria.filters.find((f) => f.field === 'duree')).toMatchObject({ min: 4, max: 14 });
     expect(steps.every((s) => s.criteria.filters.some((f) => f.field === 'destination'))).toBe(true);
   });
 

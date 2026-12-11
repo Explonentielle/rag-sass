@@ -247,7 +247,8 @@ export interface Relaxation {
  * critère du champ le plus important est toujours gardé, un refus explicite
  * (« pas de pension complète ») aussi. Le premier élément est la demande telle
  * quelle. Un budget ou une limite retirés trient par cette valeur, pour
- * montrer d'abord les plus proches ; une fourchette retirée ne trie pas.
+ * montrer d'abord les plus proches ; une fourchette est d'abord élargie, puis
+ * retirée sans tri.
  */
 export function relaxations(c: QueryCriteria, fields: CatalogField[]): Relaxation[] {
   const rank = (key: string) => fields.findIndex((f) => f.key === key);
@@ -270,8 +271,23 @@ export function relaxations(c: QueryCriteria, fields: CatalogField[]): Relaxatio
     return { filters: kept, sort };
   };
 
+  // Une fourchette (« 13 à 15 jours ») est d'abord élargie : les fiches de 10 ou 11 jours passent avant un week-end.
+  const widened = (dropped: FieldFilter): Relaxation | null => {
+    if (dropped.min === null || dropped.max === null) return null;
+    const min = Math.floor(dropped.min * 0.65);
+    const max = Math.ceil(dropped.max * 1.5);
+    return {
+      criteria: { ...c, filters: c.filters.map((f) => (f === dropped ? { ...f, min, max } : f)) },
+      relaxed: [`${label(dropped)} exacte`],
+    };
+  };
+
   const steps: Relaxation[] = [{ criteria: c, relaxed: [] }];
-  for (const dropped of droppable) steps.push({ criteria: without(c, dropped), relaxed: [label(dropped)] });
+  for (const dropped of droppable) {
+    const wider = widened(dropped);
+    if (wider) steps.push(wider);
+    steps.push({ criteria: without(c, dropped), relaxed: [label(dropped)] });
+  }
 
   let current = c;
   const relaxed: string[] = [];
