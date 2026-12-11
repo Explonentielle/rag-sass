@@ -170,15 +170,22 @@ describe('relaxations', () => {
     { field: 'prix', values: [], min: null, max: 800 },
   ];
 
-  it('drops the least important field first and always keeps the most important one', () => {
+  it('drops one criterion at a time first, then several, and always keeps the most important one (P3.17)', () => {
     const steps = relaxations(ask({ filters }), VOYAGE);
-    expect(steps.map((s) => s.relaxed)).toEqual([[], ['Durée'], ['Durée', 'Prix'], ['Durée', 'Prix', 'Formule']]);
+    expect(steps.map((s) => s.relaxed)).toEqual([[], ['Durée'], ['Prix'], ['Formule'], ['Durée', 'Prix'], ['Durée', 'Prix', 'Formule']]);
     expect(steps.every((s) => s.criteria.filters.some((f) => f.field === 'destination'))).toBe(true);
   });
 
   it('sorts by a dropped budget, closest first', () => {
     const steps = relaxations(ask({ filters: [filters[1], filters[3]] }), VOYAGE);
     expect(steps[1].criteria.sort).toEqual({ field: 'prix', order: 'asc' });
+  });
+
+  it('never relaxes a refusal, and does not sort on a dropped range', () => {
+    const formule = { field: 'formule', values: ['Logement seul'], min: null, max: null, exclude: ['Pension complète'] };
+    const steps = relaxations(ask({ filters: [filters[1], formule, filters[0]] }), VOYAGE);
+    expect(steps.slice(1).every((s) => s.criteria.filters.some((f) => f.field === 'formule' && f.exclude?.includes('Pension complète')))).toBe(true);
+    expect(steps.find((s) => s.relaxed.join() === 'Durée')?.criteria.sort).toBeNull();
   });
 
   it('keeps a single criterion as it is', () => {

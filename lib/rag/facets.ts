@@ -240,29 +240,45 @@ export interface Relaxation {
 }
 
 /**
- * Critères de plus en plus larges quand rien ne remplit la demande entière :
- * le champ le moins important (le dernier du corpus) d'abord ; le critère du
- * champ le plus important est toujours gardé (une offre hors de la
- * destination demandée n'est plus une alternative). Le premier élément est la
- * demande telle quelle. Un budget retiré trie par ce montant, pour montrer
- * d'abord les offres les plus proches.
+ * Critères de plus en plus larges quand rien ne remplit la demande entière.
+ * D'abord un seul critère retiré à la fois, du moins important (le dernier
+ * champ du corpus) au plus important, puis des retraits cumulés : un critère
+ * mal compris ne fait plus tomber tous les autres (roadmap V2 P3.17). Le
+ * critère du champ le plus important est toujours gardé, un refus explicite
+ * (« pas de pension complète ») aussi. Le premier élément est la demande telle
+ * quelle. Un budget ou une limite retirés trient par cette valeur, pour
+ * montrer d'abord les plus proches ; une fourchette retirée ne trie pas.
  */
 export function relaxations(c: QueryCriteria, fields: CatalogField[]): Relaxation[] {
   const rank = (key: string) => fields.findIndex((f) => f.key === key);
   const byImportance = [...c.filters].sort((a, b) => rank(a.field) - rank(b.field));
-  const steps: Relaxation[] = [{ criteria: c, relaxed: [] }];
-  let current = c;
-  const relaxed: string[] = [];
-  for (const dropped of byImportance.slice(1).reverse()) {
+  const droppable = byImportance.slice(1).filter((f) => f.values.length > 0 || f.min !== null || f.max !== null).reverse();
+  const label = (f: FieldFilter) => fields.find((x) => x.key === f.field)?.label ?? f.field;
+
+  // Retirer un critère garde ses refus éventuels.
+  const without = (criteria: QueryCriteria, dropped: FieldFilter): QueryCriteria => {
     const field = fields.find((f) => f.key === dropped.field);
     const sort =
-      current.sort ??
-      (field && isNumericField(field) && (dropped.max !== null || dropped.min !== null)
+      criteria.sort ??
+      (field && isNumericField(field) && (dropped.max === null) !== (dropped.min === null)
         ? { field: dropped.field, order: dropped.max !== null ? ('asc' as const) : ('desc' as const) }
         : null);
-    current = { filters: current.filters.filter((f) => f !== dropped), sort };
-    relaxed.push(field?.label ?? dropped.field);
-    steps.push({ criteria: current, relaxed: [...relaxed] });
+    const kept = criteria.filters.flatMap((f) => {
+      if (f.field !== dropped.field) return [f];
+      return f.exclude?.length ? [{ field: f.field, values: [], min: null, max: null, exclude: f.exclude }] : [];
+    });
+    return { filters: kept, sort };
+  };
+
+  const steps: Relaxation[] = [{ criteria: c, relaxed: [] }];
+  for (const dropped of droppable) steps.push({ criteria: without(c, dropped), relaxed: [label(dropped)] });
+
+  let current = c;
+  const relaxed: string[] = [];
+  for (const dropped of droppable) {
+    current = without(current, dropped);
+    relaxed.push(label(dropped));
+    if (relaxed.length > 1) steps.push({ criteria: current, relaxed: [...relaxed] });
   }
   return steps;
 }

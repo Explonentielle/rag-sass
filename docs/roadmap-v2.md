@@ -359,6 +359,14 @@ traduire un souhait courant en valeurs du catalogue quand elles l'expriment
 clairement (exemple voyage : liberté → logement seul, petit déjeuner,
 autotour, location ; pension complète exclue).
 
+Premier essai en prod : « être libre » avait ajouté « Type : location » (aucune
+fiche), et l'élargissement cumulé avait retiré durée, budget et formule avant
+d'atteindre ce type, pour finir sur des week-ends de 3 jours. Corrigé : un
+souhait se traduit seulement en exclusions de formule, jamais en critère
+ajouté ; l'élargissement essaie d'abord de retirer un seul critère à la fois,
+puis cumule ; un refus n'est jamais relâché ; une fourchette retirée (« 13 à
+15 jours ») ne trie plus.
+
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
 répond « sur commande, délai de 5 jours » d'après deux fiches (rail et montant
