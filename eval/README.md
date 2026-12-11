@@ -167,3 +167,11 @@ Usage : `npx tsx eval/catalog-eval.mts` (les deux jeux),
 `npx tsx eval/catalog-eval.mts voyage`, ou `--question <id>` pour une seule.
 Elasticsearch et OpenAI de `.env`, sous l'organisation fictive `eval-org`,
 effacée à la fin ; aucun crédit décompté sur une vraie organisation.
+
+### Conversations naïves (à rejouer à la main)
+
+Le score des questions précises ne suffit pas : un vrai visiteur écrit de
+façon approximative, change d'avis et relâche ses critères. Les scénarios de
+`eval/catalog/conversations-naives.md` se rejouent tour par tour avec
+`ask_corpus` (MCP, en prod), après chaque changement du moteur, avant de
+déclarer une évaluation réussie.

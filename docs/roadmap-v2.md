@@ -367,6 +367,13 @@ ajouté ; l'élargissement essaie d'abord de retirer un seul critère à la fois
 puis cumule ; un refus n'est jamais relâché ; une fourchette retirée (« 13 à
 15 jours ») ne trie plus.
 
+Perfectionné le 2026-12-11 : une fourchette élargie classe les alternatives
+de la plus proche à la plus éloignée de la valeur demandée (`byProximity`,
+60 fiches lues), et la note le dit. Nouvelle pratique de test :
+`eval/catalog/conversations-naives.md`, neuf conversations de visiteurs
+naïfs (approximations, changements d'avis, critères relâchés, agacement) à
+rejouer avec `ask_corpus` après chaque changement du moteur.
+
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
 répond « sur commande, délai de 5 jours » d'après deux fiches (rail et montant

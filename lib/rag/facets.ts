@@ -78,7 +78,8 @@ export function parseNumber(value: string): number | undefined {
   return Number.isFinite(amount) ? amount : undefined;
 }
 
-function numericValue(field: CatalogField, value: string): number | undefined {
+/** Valeur numérique d'une valeur de fiche selon le type du champ (prix, durée, nombre). */
+export function numericValue(field: CatalogField, value: string): number | undefined {
   if (field.type === 'prix') return parsePrice(value);
   if (field.type === 'duree') return parseDays(value) ?? parseNumber(value);
   return parseNumber(value);
@@ -237,6 +238,8 @@ export function hybridCriteriaFilter(c: QueryCriteria, fields: CatalogField[]): 
 export interface Relaxation {
   criteria: QueryCriteria;
   relaxed: string[];
+  /** Fourchette d'origine d'un critère élargi : les fiches sont classées de la plus proche à la plus éloignée. */
+  nearest?: { field: string; min: number; max: number };
 }
 
 /**
@@ -279,6 +282,7 @@ export function relaxations(c: QueryCriteria, fields: CatalogField[]): Relaxatio
     return {
       criteria: { ...c, filters: c.filters.map((f) => (f === dropped ? { ...f, min, max } : f)) },
       relaxed: [`${label(dropped)} exacte`],
+      nearest: { field: dropped.field, min: dropped.min, max: dropped.max },
     };
   };
 

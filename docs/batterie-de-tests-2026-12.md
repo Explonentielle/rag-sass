@@ -107,6 +107,14 @@ vérifiées contre les fichiers de `test-data/`.
 
 ---
 
+**Conversations libres** : en plus des questions ci-dessus, discute avec les
+bots comme un client qui ne connaît rien (fautes, changements d'avis,
+« trop cher », « pas ça »). Les scénarios que je rejoue moi-même sont dans
+`eval/catalog/conversations-naives.md` ; note toute réponse qui n'écoute pas
+ce que tu viens de dire.
+
+---
+
 ## F. Import de site
 
 | # | Étapes | Attendu |

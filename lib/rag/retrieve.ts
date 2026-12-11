@@ -3,7 +3,7 @@ import type { Database } from '@/types/database';
 import { embedText, embedTexts, rerankChunks, rewriteQuery, type ChatTurn, type RewrittenQuery } from '@/lib/ai/openai';
 import { facetSearch, hybridSearch, referenceSearch, type RetrievedChunk } from '@/lib/rag/elasticsearch';
 import { documentCard, documentTitle } from '@/lib/rag/chunkContext';
-import { criteriaClauses, describeCriteria, fieldValue, hybridCriteriaFilter, relaxations, type QueryCriteria } from '@/lib/rag/facets';
+import { criteriaClauses, describeCriteria, fieldValue, hybridCriteriaFilter, numericValue, relaxations, type QueryCriteria, type Relaxation } from '@/lib/rag/facets';
 import { departsWithin, requestedPeriod } from '@/lib/catalog/dates';
 import { continentsOf, isContinent, normalizeTerm, resolvePlace } from '@/lib/rag/geo';
 import { loadCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
@@ -18,6 +18,8 @@ import { logWarn } from '@/lib/logger';
 const CATALOG_CARDS = 8;
 // Fiches lues au plus pour un critère de date, filtré par le code après la recherche.
 const DATE_SCAN = 500;
+// Fiches lues pour classer les alternatives d'une fourchette élargie par proximité.
+const NEAREST_SCAN = 60;
 const MAX_CHUNKS_PER_DOCUMENT = 2;
 const SUB_QUERY_CHUNKS = 4;
 const RERANK_CHUNKS_COMPOSED = 8;
@@ -31,6 +33,8 @@ export interface CatalogMatch {
   relaxed: string[];
   total: number;
   cards: RetrievedChunk[];
+  /** Classement par proximité d'une fourchette élargie (« Durée : 13 à 15 jours »), sinon absent. */
+  nearest?: string;
   /** Répartition des fiches retenues par type ou catégorie (roadmap V2 P3.13). */
   breakdown?: { field: string; values: { value: string; count: number }[] };
 }
@@ -59,10 +63,12 @@ async function matchCatalog(
 ): Promise<CatalogMatch | null> {
   const steps = relaxations(requested, fields);
   for (const step of steps) {
-    const { total, hits, breakdown } = await searchStep(scope, fields, step.criteria, keywordQuery);
+    const { total, hits, breakdown } = await searchStep(scope, fields, step.criteria, keywordQuery, step.nearest);
     if (total > 0) {
       const by = breakdownField(fields, step.criteria);
+      const nearField = step.nearest && fields.find((f) => f.key === step.nearest!.field);
       return {
+        ...(nearField && step.nearest && { nearest: describeCriteria({ filters: [{ field: nearField.key, values: [], min: step.nearest.min, max: step.nearest.max }], sort: null }, fields) }),
         ...(by && breakdown && breakdown.length > 1 && { breakdown: { field: by.label, values: breakdown } }),
         fields,
         requested,
@@ -97,10 +103,19 @@ function breakdownField(fields: CatalogField[], criteria: QueryCriteria): Catalo
  * critères sont lues, dans l'ordre demandé, et gardées si elles partent dans
  * la période ; une fiche aux dates illisibles (« selon le circuit ») est écartée.
  */
-async function searchStep(scope: Scope, fields: CatalogField[], criteria: QueryCriteria, keywordQuery: string) {
+async function searchStep(
+  scope: Scope,
+  fields: CatalogField[],
+  criteria: QueryCriteria,
+  keywordQuery: string,
+  nearest?: Relaxation['nearest']
+) {
   const dateFilters = criteria.filters.filter((f) => fields.find((x) => x.key === f.field)?.type === 'date');
   const base = { ...scope, clauses: criteriaClauses(criteria, fields), queryText: keywordQuery, sort: criteria.sort };
-  if (dateFilters.length === 0) return facetSearch({ ...base, size: CATALOG_CARDS, breakdown: breakdownField(fields, criteria)?.key ?? null });
+  if (dateFilters.length === 0) {
+    const found = await facetSearch({ ...base, size: nearest ? NEAREST_SCAN : CATALOG_CARDS, breakdown: breakdownField(fields, criteria)?.key ?? null });
+    return nearest ? { ...found, hits: byProximity(found.hits, fields, nearest).slice(0, CATALOG_CARDS) } : found;
+  }
 
   const scanned = await facetSearch({ ...base, size: DATE_SCAN });
   if (scanned.total > DATE_SCAN) logWarn('retrieve.date_scan_truncated', { chatbotId: scope.chatbotId, total: scanned.total });
@@ -111,7 +126,24 @@ async function searchStep(scope: Scope, fields: CatalogField[], criteria: QueryC
       return period !== null && value !== null && departsWithin(value, period) === true;
     })
   );
-  return { total: matching.length, hits: matching.slice(0, CATALOG_CARDS) };
+  const ordered = nearest ? byProximity(matching, fields, nearest) : matching;
+  return { total: matching.length, hits: ordered.slice(0, CATALOG_CARDS) };
+}
+
+/** Fiches de la plus proche à la plus éloignée de la fourchette d'origine ; ordre de pertinence à égalité. */
+export function byProximity(hits: RetrievedChunk[], fields: CatalogField[], nearest: NonNullable<Relaxation['nearest']>): RetrievedChunk[] {
+  const field = fields.find((f) => f.key === nearest.field);
+  if (!field) return hits;
+  const distance = (hit: RetrievedChunk) => {
+    const raw = fieldValue(hit.document_filename, hit.content, fields, field.key);
+    const value = raw === null ? undefined : numericValue(field, raw);
+    if (value === undefined) return Number.POSITIVE_INFINITY;
+    return value < nearest.min ? nearest.min - value : value > nearest.max ? value - nearest.max : 0;
+  };
+  return hits
+    .map((hit, index) => ({ hit, index, d: distance(hit) }))
+    .sort((a, b) => a.d - b.d || a.index - b.index)
+    .map((x) => x.hit);
 }
 
 export async function retrieveForQuestion(params: {
@@ -252,7 +284,11 @@ export function catalogNote(match: CatalogMatch): string {
   }
   const sort = match.applied.sort;
   const sortLabel = sort ? match.fields.find((f) => f.key === sort.field)?.label ?? sort.field : null;
-  const order = sort ? `par ${sortLabel} ${sort.order === 'asc' ? 'croissant' : 'décroissant'}` : 'par pertinence';
+  const order = match.nearest
+    ? `de la plus proche à la plus éloignée de « ${match.nearest} »`
+    : sort
+      ? `par ${sortLabel} ${sort.order === 'asc' ? 'croissant' : 'décroissant'}`
+      : 'par pertinence';
   const head =
     match.relaxed.length === 0
       ? `Recherche dans toutes les fiches du corpus (critères : ${requested}) : ${match.total} fiche${match.total > 1 ? 's remplissent' : ' remplit'} ces critères.`

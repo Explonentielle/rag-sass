@@ -24,7 +24,7 @@ vi.mock('@/lib/logger', () => ({ logWarn: vi.fn() }));
 const { rewriteQuery, rerankChunks } = await import('@/lib/ai/openai');
 const { hybridSearch, facetSearch, referenceSearch } = await import('@/lib/rag/elasticsearch');
 const { loadCatalogFields } = await import('@/lib/catalog/catalogFields');
-const { retrieveForQuestion, catalogNote, interleave, citedReferences, unitText, retrievalNote } = await import('@/lib/rag/retrieve');
+const { retrieveForQuestion, catalogNote, interleave, citedReferences, unitText, retrievalNote, byProximity } = await import('@/lib/rag/retrieve');
 
 const VOYAGE = CATALOG_PRESETS.find((p) => p.id === 'voyage')!.fields;
 const client = {} as never;
@@ -279,5 +279,21 @@ describe('referenced product cards (P3.7)', () => {
     vi.mocked(hybridSearch).mockResolvedValue([chunk('guide', 1, 'Rails NB-OSS-R48.')]);
     await retrieveForQuestion({ ...scope, question: 'Cloison ?' });
     expect(referenceSearch).not.toHaveBeenCalled();
+  });
+});
+
+describe('byProximity (roadmap V2 P3.17)', () => {
+  const lasting = (id: string, duree: string) => chunk(id, 0, `Document : ${id}\n- Durée : ${duree}\n- Prix : 900 €`);
+
+  it('orders the alternatives from the closest to the farthest of the asked range', () => {
+    const hits = [lasting('rome', '3 jours / 2 nuits'), lasting('madere', '8 jours / 7 nuits'), lasting('floride', '11 jours / 9 nuits'), lasting('mexique', '12 jours / 10 nuits'), lasting('rocheuses', '14 jours / 12 nuits')];
+    const ordered = byProximity(hits, VOYAGE, { field: 'duree', min: 13, max: 15 });
+    expect(ordered.map((c) => c.document_id)).toEqual(['rocheuses', 'mexique', 'floride', 'madere', 'rome']);
+  });
+
+  it('says so in the note', () => {
+    const asie = ask({ filters: [maroc] });
+    const note = catalogNote({ fields: VOYAGE, requested: asie, applied: asie, relaxed: ['Durée exacte'], total: 9, cards: [card('b', 279)], nearest: 'Durée : 13 à 15 jours' });
+    expect(note).toContain('de la plus proche à la plus éloignée de « Durée : 13 à 15 jours »');
   });
 });
