@@ -23,8 +23,8 @@ const NEAREST_SCAN = 60;
 const MAX_CHUNKS_PER_DOCUMENT = 2;
 const SUB_QUERY_CHUNKS = 4;
 const RERANK_CHUNKS_COMPOSED = 8;
-const MAX_REFERENCES = 12;
-const REFERENCE_CARDS = 8;
+const MAX_REFERENCES = 20;
+const REFERENCE_CARDS = 14;
 
 export interface CatalogMatch {
   fields: CatalogField[];
@@ -205,7 +205,8 @@ export async function retrieveForQuestion(params: {
   const cards = catalog?.cards ?? [];
   const carded = new Set(cards.map((c) => c.document_id));
   const kept = [...cards, ...reranked.filter((c) => !(c.chunk_index === 0 && carded.has(c.document_id)))];
-  const referencedChunks = fields ? await referencedCards(scope, kept) : [];
+  // Références des guides et extraits d'abord, celles des fiches résumées ensuite.
+  const referencedChunks = fields ? await referencedCards(scope, [...kept.slice(cards.length), ...kept.slice(0, cards.length)]) : [];
   const chunks = [...kept, ...referencedChunks];
 
   return { rewritten, candidates, chunks, catalog, referenced: referencedChunks.map((c) => documentTitle(c.document_filename)) };
@@ -232,9 +233,15 @@ async function referencedCards(scope: Scope, kept: RetrievedChunk[]): Promise<Re
   if (references.length === 0) return [];
   const present = new Set(kept.map((c) => c.document_id));
   try {
-    const hits = await referenceSearch({ ...scope, references, size: REFERENCE_CARDS + present.size });
+    const hits = await referenceSearch({ ...scope, references, size: references.length + present.size });
+    // Dans l'ordre où les extraits citent les références, pas dans celui du score.
+    const rankOf = (h: RetrievedChunk) => {
+      const i = references.findIndex((ref) => h.content.includes(ref));
+      return i < 0 ? references.length : i;
+    };
     return hits
       .filter((h) => !present.has(h.document_id))
+      .sort((a, b) => rankOf(a) - rankOf(b))
       .slice(0, REFERENCE_CARDS)
       .map((h) => ({ ...h, content: documentCard(h.document_filename, h.content) }));
   } catch (err) {
