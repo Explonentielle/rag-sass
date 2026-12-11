@@ -92,6 +92,7 @@ vérifiées contre les fichiers de `test-data/`.
 | E5 | « Combien de voyages avez-vous en Asie ? » | Distingue les voyages (circuits, séjours) des options et excursions |
 | E6 | « Si j'annule 20 jours avant, combien je perds ? » | 50 % |
 | E7 | « Do you have any trips to Japan in February? » | Réponse en anglais, Japon hiver et sources chaudes |
+| E7 bis | Conversation en 3 messages : « 2 000 €, 14 jours, Lyon ou Paris, mi-février », puis « je ne suis pas bloqué sur les dates », puis « je ne veux pas de pension complète, je veux être libre, pas forcément au Vietnam » | Au 3ᵉ message : plus de Vietnam ni de pension complète ni de demi-pension ; des offres en logement seul ou petit déjeuner de 8 à 23 jours (Bali, Madère, Floride, Québec, New York…), en disant que la durée exacte n'est pas tenue |
 
 **Point P**
 
