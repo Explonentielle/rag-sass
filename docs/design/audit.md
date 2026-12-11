@@ -266,3 +266,22 @@ publique (`app/landing.module.css`, qui reste la référence des jetons).
    produit structurée dans la réponse du widget.
 3. **Regroupement des onglets d'un corpus** : réorganisation d'écran sans
    changement de comportement, mais visible par tous les utilisateurs.
+
+---
+
+## Étape 2 : maquettes (2026-12-11)
+
+Toile de design : https://claude.ai/artifact/3Z9jTQB7oz5d6xsqPLwfxj (privée,
+à partager depuis claude.ai).
+
+- Page « Design system » : fondations (couleurs et contrastes, typographie,
+  espacements, rayons, élévation, focus, icônes), contrôles et leurs états,
+  motifs (fenêtres, tableau avec sélection, états vides, squelettes,
+  bandeaux, carte de corpus, fiche produit), barre latérale claire.
+- Page « Écrans clés » : accueil, corpus (Connaissances), suivi des
+  conversations, création d'un corpus, widget public ; ordinateur et
+  téléphone.
+- Hypothèses prises par défaut, en attente de validation : aucune nouvelle
+  dépendance ; deux jetons ajoutés (`success`, `danger`) ; onglets d'un
+  corpus regroupés en cinq ; questions sans réponse et fiches produit
+  dessinées mais conditionnées à une nouvelle donnée.
