@@ -5,6 +5,17 @@ Mise à jour le 2026-12-12 : l'étape 3 (fondations) et l'étape 4 (écrans) son
 `docs/roadmap-v2.md` (P6.6) et la section « Design system » de
 `docs/architecture.md`.
 
+## Passe téléphone et clavier (2026-12-12, sur le code, sans navigateur)
+
+Faite : lien « Aller au contenu », tiroir mobile (focus à l'ouverture, Échap,
+contenu derrière inerte, hors tabulation une fois fermé), menus fermés par
+Échap avec retour du focus (`useDismiss`), suppression d'une conversation
+visible au clavier et au toucher, interrupteur éteint contrasté, champs à
+16 px sur téléphone (pas de zoom iOS). Déjà conformes : tableaux en
+défilement horizontal, actions des tâches, widget public en plein écran sur
+téléphone (`public/widget.js`). Non vérifié : le rendu réel, à regarder sur un
+vrai téléphone.
+
 ## Reste à faire
 
 1. Vérification visuelle avec un compte : rien n'a été vu dans un navigateur
@@ -12,8 +23,7 @@ Mise à jour le 2026-12-12 : l'étape 3 (fondations) et l'étape 4 (écrans) son
    local). À regarder en priorité : accueil, page d'un corpus (navigation à
    cinq entrées et volets), création d'un corpus, widget avec une couleur
    claire, barre latérale sur téléphone.
-2. Passe téléphone et clavier seul (étape 5 du cahier des charges).
-3. Fiches produit structurées dans le widget : demandent de changer la logique
+2. Fiches produit structurées dans le widget : demandent de changer la logique
    du chat, à décider par le fondateur.
 
 Maquettes : https://claude.ai/artifact/3Z9jTQB7oz5d6xsqPLwfxj · audit :
