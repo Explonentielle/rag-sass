@@ -65,6 +65,7 @@ export default async function LandingPage() {
 
   return (
     <div className="bg-slate-50 text-[17px] leading-7 text-slate-900">
+      <TopNav isLoggedIn={isLoggedIn} />
       <Hero isLoggedIn={isLoggedIn} start={start} />
       <main>
         <Metiers />
@@ -81,11 +82,10 @@ export default async function LandingPage() {
   );
 }
 
-function Hero({ isLoggedIn, start }: { isLoggedIn: boolean; start: string }) {
+function TopNav({ isLoggedIn }: { isLoggedIn: boolean }) {
   return (
-    <header className="relative overflow-hidden bg-night-950 text-night-100">
-      <DotGrid id="hero-dots" />
-      <nav aria-label="Navigation principale" className={`${wrap} relative flex h-[84px] items-center gap-8`}>
+    <div className="sticky top-0 z-30 border-b border-night-800 bg-night-950/90 text-night-100 backdrop-blur">
+      <nav aria-label="Navigation principale" className={`${wrap} flex h-[72px] items-center gap-8`}>
         <Link href="/" className="flex items-center gap-2.5 font-display text-xl font-extrabold text-white">
           <Mark />
           Corpus.ai
@@ -113,8 +113,15 @@ function Hero({ isLoggedIn, start }: { isLoggedIn: boolean; start: string }) {
           )}
         </div>
       </nav>
+    </div>
+  );
+}
 
-      <div className={`${wrap} relative grid items-center gap-8 pb-24 pt-10 lg:grid-cols-[1fr_1.08fr]`}>
+function Hero({ isLoggedIn, start }: { isLoggedIn: boolean; start: string }) {
+  return (
+    <header className="relative overflow-hidden bg-night-950 text-night-100">
+      <DotGrid id="hero-dots" />
+      <div className={`${wrap} relative grid items-center gap-8 pb-24 pt-14 lg:grid-cols-[1fr_1.08fr]`}>
         <div>
           <p className="inline-flex h-[34px] items-center gap-2.5 rounded-full border border-night-600 px-3.5 text-sm font-medium text-night-200">
             <span aria-hidden className="h-2 w-2 rounded-full bg-signal-400" />
@@ -152,33 +159,7 @@ function Hero({ isLoggedIn, start }: { isLoggedIn: boolean; start: string }) {
           </ul>
         </div>
 
-        <div className="relative">
-          <Pieuvre />
-          <div className="absolute -bottom-16 right-0 hidden w-[330px] rounded-2xl bg-white p-[18px] text-[15px] leading-[22px] text-slate-900 shadow-lifted [transform:perspective(1400px)_rotateY(-16deg)_rotateX(7deg)] motion-safe:animate-drift lg:block">
-            <p className="mb-2.5 font-mono text-[11px] tracking-[0.08em] text-slate-500">NÉGOCE DU BOCAGE · WIDGET</p>
-            <p className="mb-3 ml-10 rounded-xl rounded-br-[4px] bg-slate-900 px-3 py-2.5 text-white">
-              12 plaques BA13 et 2 sacs d’enduit, ça fait combien ?
-            </p>
-            <div className="flex flex-col gap-1.5">
-              <div className="flex justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-2">
-                <span>12 × Plaque BA13 2,70 m</span>
-                <strong>103,20 €</strong>
-              </div>
-              <div className="flex justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-2">
-                <span>2 × Enduit prise 2 h</span>
-                <strong>39,80 €</strong>
-              </div>
-              <div className="mt-0.5 flex justify-between gap-2 border-t-[1.5px] border-dashed border-slate-300 p-2.5">
-                <span className="font-display font-bold">Total HT</span>
-                <strong className="font-display text-xl font-extrabold">143,00 €</strong>
-              </div>
-            </div>
-            <p className="mt-2 text-[13px] text-slate-500">
-              Source : catalogue plaquiste · en stock
-              <span aria-hidden className="text-slate-900 motion-safe:animate-caret"> ▍</span>
-            </p>
-          </div>
-        </div>
+        <Pieuvre />
       </div>
     </header>
   );
@@ -186,7 +167,7 @@ function Hero({ isLoggedIn, start }: { isLoggedIn: boolean; start: string }) {
 
 function Metiers() {
   return (
-    <section id="metiers" aria-labelledby="metiers-titre" className="scroll-mt-6 pb-24 pt-28">
+    <section id="metiers" aria-labelledby="metiers-titre" className="scroll-mt-20 pb-24 pt-28">
       <div className={wrap}>
         <p className={`${kicker} text-brand-700`}>DÉMONSTRATION</p>
         <h2 id="metiers-titre" className={`${h2} mt-3 max-w-[47.5rem] text-[2.5rem] leading-[1.1] sm:text-5xl sm:leading-[52px]`}>
@@ -225,7 +206,7 @@ function HowItWorks() {
     },
   ];
   return (
-    <section id="fonctionnement" aria-labelledby="fonctionnement-titre" className="scroll-mt-6 border-y border-slate-200 bg-white py-24">
+    <section id="fonctionnement" aria-labelledby="fonctionnement-titre" className="scroll-mt-20 border-y border-slate-200 bg-white py-24">
       <div className={`${wrap} grid items-center gap-12 lg:grid-cols-2`}>
         <div aria-hidden className="hidden h-[520px] items-center justify-center [perspective:1800px] lg:flex">
           <div className="relative h-[220px] w-[320px] [transform-style:preserve-3d] [transform:rotateX(58deg)_rotateZ(-38deg)]">
@@ -432,7 +413,7 @@ function Security() {
     { title: 'Accès maîtrisés', body: 'Assistant public ou privé, droits par connecteur, clés d’accès révocables, suppression de vos données sur demande.' },
   ];
   return (
-    <section id="securite" aria-labelledby="securite-titre" className="scroll-mt-6 bg-night-950 py-24 text-night-100">
+    <section id="securite" aria-labelledby="securite-titre" className="scroll-mt-20 bg-night-950 py-24 text-night-100">
       <div className={wrap}>
         <p className={`${kicker} text-signal-400`}>SÉCURITÉ</p>
         <h2 id="securite-titre" className="mb-11 mt-3 max-w-[42.5rem] font-display text-[2.5rem] font-extrabold leading-[1.12] tracking-[-0.04em] text-white sm:text-[44px]">
@@ -454,7 +435,7 @@ function Security() {
 function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
   // Paliers lus dans lib/billing/plans.ts : le tableau de bord et la page d'accueil décrivent les mêmes offres.
   return (
-    <section id="tarifs" aria-labelledby="tarifs-titre" className="scroll-mt-6 pb-24 pt-28">
+    <section id="tarifs" aria-labelledby="tarifs-titre" className="scroll-mt-20 pb-24 pt-28">
       <div className={wrap}>
         <p className={`${kicker} text-brand-700`}>TARIFS</p>
         <h2 id="tarifs-titre" className={`${h2} mt-3 text-[2.5rem] leading-[1.1] sm:text-5xl`}>
@@ -564,7 +545,7 @@ function Faq() {
     },
   ];
   return (
-    <section id="faq" aria-labelledby="faq-titre" className="scroll-mt-6 pb-28 pt-8">
+    <section id="faq" aria-labelledby="faq-titre" className="scroll-mt-20 pb-28 pt-8">
       <div className={`${wrap} grid gap-12 lg:grid-cols-[0.8fr_1.2fr]`}>
         <div>
           <h2 id="faq-titre" className={`${h2} text-[2.5rem] leading-[46px]`}>
