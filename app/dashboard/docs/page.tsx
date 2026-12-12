@@ -206,7 +206,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
 
           <Section id="comportement" title="Comportement" intro="Onglet Comportement (Champs à relever pour un analyseur) : le ton, le rôle et les règles que suivent toutes les réponses.">
             <div className="grid gap-4 md:grid-cols-2">
-              <Item title="Templates">
+              <Item title="Modèles de comportement">
                 <p>
                   Chaque modèle propose des templates adaptés (accueil, conseil et vente, support, assistant personnel,
                   analyse de pièces...). Complétez les passages entre crochets et ajustez le texte. Vos propres templates
@@ -214,7 +214,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
                 </p>
               </Item>
               <Item title="Sans documents">
-                <p>Décochez « Répondre à partir de documents » et écrivez vos informations directement dans le texte (template « Fiche express »).</p>
+                <p>Décochez « Répondre à partir de documents » et écrivez vos informations directement dans le texte (modèle « Fiche express »).</p>
               </Item>
               <Item title="Envoi d’emails">
                 <p>Assistant : dans Comportement, il peut vous transmettre une demande de rappel ou un message important. Chatbot de site : l’adresse de notification se règle dans Leads et intégrations et sert aussi aux prospects qualifiés et aux fichiers reçus.</p>

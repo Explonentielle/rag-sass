@@ -30,24 +30,24 @@ export default async function TemplatesPage() {
     <div className="space-y-10">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Templates</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Modèles de comportement</h1>
           <p className="mt-1 text-sm text-slate-500">
             Points de départ pour le comportement de vos chatbots, applicables depuis la page de
             chaque chatbot.
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Modifier un template ici ne change pas les chatbots qui l'utilisent déjà : chacun garde
-            sa propre copie, prise au moment où le template a été appliqué.
+            Modifier un modèle ici ne change pas les corpus qui l'utilisent déjà : chacun garde
+            sa propre copie, prise au moment où le modèle a été appliqué.
           </p>
         </div>
         <CreateTemplateForm organizationId={org.id} />
       </div>
 
       <section className="space-y-3">
-        <h2 className="font-semibold text-slate-900">Mes templates</h2>
+        <h2 className="font-semibold text-slate-900">Mes modèles</h2>
         {(customTemplates ?? []).length === 0 ? (
           <Card className="flex flex-col items-center justify-center gap-2 border-dashed p-10 text-center">
-            <p className="text-sm font-medium text-slate-600">Aucun template personnalisé</p>
+            <p className="text-sm font-medium text-slate-600">Aucun modèle personnalisé</p>
             <p className="text-sm text-slate-500">
               Enregistre un prompt personnalisé depuis la page d'un chatbot, ou crée-en un ici pour
               le réutiliser sur plusieurs chatbots.
@@ -83,10 +83,10 @@ export default async function TemplatesPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-semibold text-slate-900">Templates par défaut</h2>
+        <h2 className="font-semibold text-slate-900">Modèles par défaut</h2>
         <p className="text-sm text-slate-500">
           Fournis avec l'app, non modifiables directement. Utilisez-les comme point de départ, puis
-          enregistrez votre version comme template personnalisé si vous voulez la réutiliser.
+          enregistrez votre version comme modèle personnalisé si vous voulez la réutiliser.
         </p>
         <div className="grid gap-6 lg:grid-cols-2">
           {PROMPT_TEMPLATES.map((t) => (

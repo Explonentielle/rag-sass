@@ -10,11 +10,11 @@ const TONES = {
 
 const LABELS: Record<DocumentStatus, string> = {
   pending: 'En attente',
-  processing: 'Traitement...',
-  indexed: 'Indexé',
-  error: 'Erreur',
+  processing: 'Lecture en cours',
+  indexed: 'Prêt',
+  error: 'Illisible',
 };
 
 export function DocumentStatusBadge({ status }: { status: DocumentStatus }) {
-  return <Badge tone={TONES[status]}>{LABELS[status]}</Badge>;
+  return <Badge tone={TONES[status]} dot>{LABELS[status]}</Badge>;
 }

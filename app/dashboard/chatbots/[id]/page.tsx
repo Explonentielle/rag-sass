@@ -5,12 +5,11 @@ import { ContentSkeleton } from '@/components/ui/Skeleton';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import PageSections from '@/components/PageSections';
-import { ButtonLink } from '@/components/ui/Button';
-import { IconBadge, ICONS } from '@/components/icons';
+import { ButtonLink, buttonClass } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Card';
 import { logQueryError } from '@/lib/supabaseResult';
 import {
   corpusKind,
-  corpusTabs,
   DOCUMENT_FORMAT_LABELS,
   CORPUS_TYPE_LABELS,
   corpusTypeOf,
@@ -19,6 +18,7 @@ import {
   type CorpusTab,
 } from '@/lib/ai/corpusModels';
 import type { ChatbotRow, TabProps } from './_tabs/shared';
+import { corpusNavGroups } from './_tabs/navGroups';
 import KnowledgeTab from './_tabs/KnowledgeTab';
 import BehaviorTab from './_tabs/BehaviorTab';
 import WidgetTab from './_tabs/WidgetTab';
@@ -28,12 +28,6 @@ import CapabilitiesTab from './_tabs/CapabilitiesTab';
 import FieldsTab from './_tabs/FieldsTab';
 import { StatsTab, ConversationsTab, HistoryTab } from './_tabs/InsightsTabs';
 import { AnalysisTab, ChatTab } from './_tabs/UseTab';
-
-const KIND_ICONS: Record<CorpusKind, React.ReactNode> = {
-  site: ICONS.globe,
-  equipe: ICONS.index,
-  analyse: ICONS.layers,
-};
 
 function TabContent({ tab, kind, props }: { tab: CorpusTab; kind: CorpusKind; props: TabProps }) {
   switch (tab) {
@@ -99,60 +93,64 @@ export default async function CorpusPage({ params: paramsPromise, searchParams: 
   );
 
   const kind = corpusKind(chatbot.use_case);
-  const tabs = corpusTabs(kind);
   const hasDocuments = documentsCount === null ? true : (documentsCount.count ?? 0) > 0;
   const tab = resolveCorpusTab(kind, searchParams.tab, hasDocuments);
   const tabHref = (id: CorpusTab) => `/dashboard/chatbots/${chatbot.id}?tab=${id}`;
+  const groups = corpusNavGroups(kind);
+  const activeGroup = groups.find((g) => g.tabs.some((t) => t.id === tab)) ?? groups[0];
+  const groupNav = groups.map((g) => {
+    const active = g === activeGroup;
+    return { id: g.id, label: g.label, href: tabHref(active ? tab : g.tabs[0].id), active };
+  });
 
   return (
     <div className="space-y-6">
-      <PageSections
-        sections={tabs.map((t) => ({ id: t.id, label: t.label, href: tabHref(t.id), active: t.id === tab }))}
-      />
+      <PageSections sections={groupNav} />
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-4">
-          <IconBadge spacing="">{KIND_ICONS[kind]}</IconBadge>
-          <div className="min-w-0">
-            <Link href="/dashboard/chatbots" className="text-sm text-slate-500 hover:text-slate-700">
-              ← Corpus
-            </Link>
-            <h1 className="mt-1 truncate text-2xl font-semibold tracking-tight text-slate-900">{chatbot.name}</h1>
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-slate-500">
-              <span>{CORPUS_TYPE_LABELS[corpusTypeOf(chatbot)]}</span>
-              {kind === 'analyse' && chatbot.document_format && (
-                <>
-                  <span aria-hidden>·</span>
-                  <span>{DOCUMENT_FORMAT_LABELS[chatbot.document_format]}</span>
-                </>
-              )}
-              {kind === 'site' && (
-                <>
-                  <span aria-hidden>·</span>
-                  <span className={chatbot.is_public ? 'text-success-700' : undefined}>
-                    {chatbot.is_public ? 'Widget publié' : 'Widget non publié'}
-                  </span>
-                </>
-              )}
-            </p>
-          </div>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <Link href="/dashboard/chatbots" className="text-sm text-slate-600 hover:text-slate-900">
+            Corpus ›
+          </Link>
+          <h1 className="mt-0.5 truncate text-[28px] font-bold leading-9 text-slate-900">{chatbot.name}</h1>
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-slate-600">
+            <span>{CORPUS_TYPE_LABELS[corpusTypeOf(chatbot)]}</span>
+            {kind === 'analyse' && chatbot.document_format && (
+              <>
+                <span aria-hidden>·</span>
+                <span>{DOCUMENT_FORMAT_LABELS[chatbot.document_format]}</span>
+              </>
+            )}
+            {kind === 'site' && (
+              <Link href={tabHref('widget')} className="rounded-md">
+                <Badge tone={chatbot.is_public ? 'green' : 'neutral'} dot>
+                  {chatbot.is_public ? 'Widget publié' : 'Widget non publié'}
+                </Badge>
+              </Link>
+            )}
+          </p>
         </div>
-        {kind === 'analyse' ? (
-          <a
-            href={`/api/chatbots/${chatbot.id}/export`}
-            className="inline-flex items-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:border-slate-900"
-          >
-            Exporter en CSV
-          </a>
-        ) : (
-          <ButtonLink href={`/dashboard/chatbots/${chatbot.id}/chat`} variant="secondary">
-            Ouvrir le chat
-          </ButtonLink>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {kind === 'analyse' ? (
+            <a href={`/api/chatbots/${chatbot.id}/export`} className={buttonClass('secondary')}>
+              Exporter en CSV
+            </a>
+          ) : (
+            <ButtonLink href={`/dashboard/chatbots/${chatbot.id}/chat`} variant="secondary">
+              Ouvrir le chat
+            </ButtonLink>
+          )}
+          {kind === 'site' && tab !== 'widget' && (
+            <ButtonLink href={tabHref('widget')} variant="secondary">
+              Code d’installation
+            </ButtonLink>
+          )}
+        </div>
       </div>
 
       <CorpusTabsNav
-        tabs={tabs.map((t) => ({ id: t.id, label: t.label, href: tabHref(t.id), active: t.id === tab }))}
+        tabs={groupNav}
+        subTabs={activeGroup.tabs.map((t) => ({ id: t.id, label: t.label, href: tabHref(t.id), active: t.id === tab }))}
       />
 
       <div className="pt-2">

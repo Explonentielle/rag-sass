@@ -7,14 +7,14 @@ import { useState } from 'react';
 export default function MoreSettings({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="space-y-10">
+    <div className="space-y-10 border-t border-slate-200 pt-4">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="text-sm font-medium text-slate-500 hover:text-slate-800"
+        className="flex min-h-11 items-center rounded-lg text-sm font-semibold text-brand-700 hover:text-brand-800"
       >
-        {open ? 'Masquer les autres réglages' : 'Afficher tous les réglages'}
+        {open ? 'Masquer les autres options' : 'Plus d’options'}
       </button>
       {open && children}
     </div>

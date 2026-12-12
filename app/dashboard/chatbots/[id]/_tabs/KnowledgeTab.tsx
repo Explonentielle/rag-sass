@@ -123,15 +123,22 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
       >
         <Card className="space-y-6 p-5">
           <CatalogImport chatbotId={chatbot.id} initialJobs={recentImports} />
-          <div className="space-y-2 border-t border-slate-100 pt-5">
-            <h3 className="text-sm font-semibold text-slate-900">Critères de recherche</h3>
-            <p className="max-w-3xl text-sm text-slate-500">
-              Les caractéristiques sur lesquelles vos clients peuvent chercher et trier (« moins de 800 € », « épaisseur
-              100 mm », « le moins cher »). Le premier critère est le plus important : quand rien ne correspond, le dernier
-              est retiré en premier.
-            </p>
-            <CatalogFieldsSection chatbotId={chatbot.id} initialFields={chatbot.catalog_fields ?? null} />
-          </div>
+          <details className="group border-t border-slate-200 pt-4" open={!chatbot.catalog_fields?.length}>
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-brand-700 [&::-webkit-details-marker]:hidden">
+              <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden>
+                <path d="m9 6 6 6-6 6" />
+              </svg>
+              Critères de recherche du catalogue
+            </summary>
+            <div className="space-y-2 pt-2">
+              <p className="max-w-3xl text-sm text-slate-600">
+                Les caractéristiques sur lesquelles vos clients peuvent chercher et trier (« moins de 800 € », « épaisseur
+                100 mm », « le moins cher »). Le premier critère est le plus important : quand rien ne correspond, le dernier
+                est retiré en premier.
+              </p>
+              <CatalogFieldsSection chatbotId={chatbot.id} initialFields={chatbot.catalog_fields ?? null} />
+            </div>
+          </details>
         </Card>
       </TabSection>
     ),
@@ -143,7 +150,7 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
       >
         <Card className="space-y-4 p-5">
           <UrlUploader chatbotId={chatbot.id} />
-          <div className="border-t border-slate-100 pt-4">
+          <div className="border-t border-slate-200 pt-4">
             <SourceRefreshSelect chatbotId={chatbot.id} initialValue={chatbot.source_refresh} />
           </div>
         </Card>
@@ -178,14 +185,14 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
       </TabSection>
     ),
     vocal: (
-      <TabSection key="vocal" title="Enregistrements" description="Réunions et notes vocales, transcrites puis indexées.">
+      <TabSection key="vocal" title="Enregistrements" description="Réunions et notes vocales, transcrites puis ajoutées aux connaissances.">
         <Card className="p-5">
           <AudioRecorder chatbotId={chatbot.id} allowed={!!plan && AUDIO_TRANSCRIPTION_ALLOWED_PLANS.includes(plan)} />
         </Card>
       </TabSection>
     ),
     indexation_ia: (
-      <TabSection key="indexation_ia" title="Indexation">
+      <TabSection key="indexation_ia" title="Lecture des documents">
         <AiIndexingToggle
           chatbotId={chatbot.id}
           initialValue={chatbot.use_ai_indexing}
@@ -214,7 +221,7 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
                     {doc.storage_path && originalSizes.has(doc.storage_path)
                       ? `${formatBytes(originalSizes.get(doc.storage_path) ?? 0)} · `
                       : ''}
-                    {doc.chunk_count} segments indexés
+                    {doc.chunk_count.toLocaleString('fr-FR')} passages lus
                     {doc.file_type === 'url' && doc.last_checked_at
                       ? ` · page vérifiée le ${formatCheckedAt(doc.last_checked_at)}`
                       : ''}
@@ -241,7 +248,7 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
   return (
     <div className="space-y-10">
       {!chatbot.use_documents && (
-        <p className="text-sm text-brass-700">
+        <p className="rounded-xl border border-brass-200 bg-brass-50 px-4 py-3 text-sm text-brass-800">
           Ce corpus répond uniquement à partir de son texte de comportement (onglet Comportement) : les documents ajoutés
           ici ne sont pas utilisés tant que ce mode est actif.
         </p>

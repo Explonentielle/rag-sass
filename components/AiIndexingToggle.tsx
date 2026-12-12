@@ -53,22 +53,17 @@ export default function AiIndexingToggle({
       <span className="flex-1">
         <span className="flex items-center gap-2">
           <span className="block text-sm font-medium text-slate-900">
-            Indexation assistée par IA
+            Lecture approfondie par l’IA
           </span>
           <Badge tone="blue">Premium</Badge>
         </span>
         <span className="block text-xs text-slate-500">
-          Un modèle nettoie (en-têtes répétés, menus, bruit) et segmente le document selon ses
-          frontières logiques avant indexation, au lieu d'un découpage mécanique par taille. Utile
-          pour des documents mal formatés. Repli automatique sur le découpage classique en cas
-          d'échec.
+          Un modèle nettoie chaque document (en-têtes répétés, menus) et le découpe selon son sens plutôt que par taille. Utile pour des documents mal mis en forme. En cas d’échec, la lecture standard prend le relais.
         </span>
         {/* Mesuré le 2026-12-08 : 174,6 crédits pour 330 documents (docs/roadmap.md item 105). */}
         <span className="mt-1 block text-xs text-slate-700">
           Coût : environ 0,5 crédit par document de 10 pages (une fiche produit, un contrat
-          court), contre presque rien en indexation standard. À éviter pour un catalogue ou un
-          import de centaines de documents. Les ajouts par MCP utilisent toujours l'indexation
-          standard.
+          court), contre presque rien en lecture standard. À éviter pour un catalogue ou un import de centaines de documents. Les ajouts faits depuis un assistant externe (clé MCP) utilisent toujours la lecture standard.
         </span>
         {!allowed && (
           <span className="mt-1 block text-xs text-brass-700">

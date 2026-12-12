@@ -96,7 +96,7 @@ export default function SystemPromptEditor({
     <Card className="space-y-3 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-slate-500">Partir d'un template :</span>
+          <span className="text-xs font-medium text-slate-500">Partir d'un modèle :</span>
           {PROMPT_TEMPLATES.map((t) => (
             <button
               key={t.id}
@@ -119,13 +119,13 @@ export default function SystemPromptEditor({
           ))}
         </div>
         {matchingTemplate ? (
-          <Badge tone="blue">Template : {matchingTemplate.label}</Badge>
+          <Badge tone="blue">Modèle : {matchingTemplate.label}</Badge>
         ) : (
           <Badge tone="neutral">Personnalisé</Badge>
         )}
       </div>
       <p className="-mt-1 text-xs text-slate-500">
-        Appliquer un template copie son contenu ici, modifier le template plus tard ne mettra pas
+        Appliquer un modèle copie son contenu ici, modifier le modèle plus tard ne mettra pas
         à jour ce chatbot.
       </p>
 
@@ -178,7 +178,7 @@ export default function SystemPromptEditor({
         </Button>
         {!savingAsTemplate && (
           <Button variant="secondary" size="sm" onClick={() => setSavingAsTemplate(true)}>
-            Enregistrer comme template
+            Enregistrer comme modèle
           </Button>
         )}
       </div>
@@ -188,7 +188,7 @@ export default function SystemPromptEditor({
           <Input
             type="text"
             required
-            placeholder="Nom du template"
+            placeholder="Nom du modèle"
             value={newTemplateLabel}
             onChange={(e) => setNewTemplateLabel(e.target.value)}
             className="max-w-xs"

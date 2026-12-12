@@ -60,12 +60,12 @@ export default function EditTemplateButton({
         <h2 className="text-base font-semibold text-slate-900">Modifier le template</h2>
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div className="space-y-1.5">
-            <Label>Nom du template</Label>
+            <Label>Nom du modèle</Label>
             <Input type="text" required value={label} onChange={(e) => setLabel(e.target.value)} />
           </div>
 
           <div className="space-y-1.5">
-            <Label>Prompt</Label>
+            <Label>Consignes</Label>
             <textarea
               required
               value={template}

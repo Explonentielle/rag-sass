@@ -481,7 +481,7 @@ export default function CreateCorpusDialog({
                           ))}
                         </optgroup>
                         {customTemplates.length > 0 && (
-                          <optgroup label="Mes templates">
+                          <optgroup label="Mes modèles">
                             {customTemplates.map((t) => (
                               <option key={t.id} value={`custom:${t.id}`}>
                                 {t.label}

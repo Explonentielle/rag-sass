@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Card } from '@/components/ui/Card';
+import { Dialog } from '@/components/ui/Dialog';
+import { SkeletonBlock } from '@/components/ui/Skeleton';
 
 interface Chunk {
   content: string;
@@ -29,7 +30,7 @@ export default function ViewChunksButton({ documentId }: { documentId: string })
     setLoading(false);
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      setError(body.error || 'Erreur lors du chargement.');
+      setError(body.error || 'Impossible d’afficher ce contenu pour le moment.');
       return;
     }
     const body = await res.json();
@@ -39,51 +40,31 @@ export default function ViewChunksButton({ documentId }: { documentId: string })
   return (
     <>
       <button
+        type="button"
         onClick={handleOpen}
-        className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-200"
+        className="min-h-9 rounded-lg px-2.5 text-xs font-medium text-brand-700 transition-colors hover:bg-brand-50"
       >
-        Voir le contenu indexé
+        Ce que l’assistant a lu
       </button>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
-          onClick={() => setOpen(false)}
-        >
-          <Card
-            className="flex max-h-[80vh] w-full max-w-2xl flex-col p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900">Contenu indexé</h2>
-              <button
-                onClick={() => setOpen(false)}
-                className="text-sm text-slate-500 hover:text-slate-700"
-              >
-                Fermer
-              </button>
+      <Dialog open={open} onClose={() => setOpen(false)} size="md" title="Ce que l’assistant a lu" description="Les passages tirés de ce document, dans l’ordre.">
+        <div className="max-h-[60vh] space-y-3 overflow-y-auto">
+          {loading && (
+            <div className="space-y-3" role="status" aria-label="Chargement">
+              <SkeletonBlock className="h-20 w-full" />
+              <SkeletonBlock className="h-20 w-full" />
             </div>
-
-            <div className="mt-4 flex-1 space-y-4 overflow-y-auto">
-              {loading && <p className="text-sm text-slate-500">Chargement...</p>}
-              {error && <p className="text-sm text-danger-600">{error}</p>}
-              {chunks?.length === 0 && (
-                <p className="text-sm text-slate-500">Aucun chunk trouvé pour ce document.</p>
-              )}
-              {chunks?.map((chunk) => (
-                <div key={chunk.chunkIndex} className="rounded-md border border-slate-200 p-3">
-                  <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-slate-500">
-                    Segment {chunk.chunkIndex + 1}
-                  </p>
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
-                    {chunk.content}
-                  </p>
-                </div>
-              ))}
+          )}
+          {error && <p className="text-sm text-danger-600">{error}</p>}
+          {chunks?.length === 0 && <p className="text-sm text-slate-600">Aucun passage trouvé pour ce document.</p>}
+          {chunks?.map((chunk) => (
+            <div key={chunk.chunkIndex} className="rounded-xl border border-slate-200 bg-white p-4">
+              <p className="mb-1.5 text-xs font-medium text-slate-600">Passage {chunk.chunkIndex + 1}</p>
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800">{chunk.content}</p>
             </div>
-          </Card>
+          ))}
         </div>
-      )}
+      </Dialog>
     </>
   );
 }

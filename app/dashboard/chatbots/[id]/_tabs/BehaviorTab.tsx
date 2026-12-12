@@ -26,7 +26,7 @@ export default async function BehaviorTab({ chatbot }: TabProps) {
     <div className="space-y-10">
       <TabSection
         title="Consignes"
-        description="Le ton, le rôle et les règles que suivent toutes les réponses. Partez d'un template puis adaptez le texte à votre activité."
+        description="Le ton, le rôle et les règles que suivent toutes les réponses. Partez d'un modèle puis adaptez le texte à votre activité."
       >
         <SystemPromptEditor
           chatbotId={chatbot.id}

@@ -88,7 +88,7 @@ export default async function DocumentsPage() {
                       {doc.storage_path && originalSizes.has(doc.storage_path)
                         ? ` · ${formatBytes(originalSizes.get(doc.storage_path) ?? 0)}`
                         : ''}
-                      {doc.status === 'indexed' && ` · ${doc.chunk_count} segments`}
+                      {doc.status === 'indexed' && ` · ${doc.chunk_count.toLocaleString('fr-FR')} passages lus`}
                     </p>
                     {doc.status === 'error' && doc.error_message && (
                       <p className="mt-0.5 text-xs text-danger-600">{doc.error_message}</p>

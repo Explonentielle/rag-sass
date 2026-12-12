@@ -38,7 +38,7 @@ export default function CreateTemplateForm({ organizationId }: { organizationId:
   }
 
   if (!open) {
-    return <Button onClick={() => setOpen(true)}>+ Créer un template</Button>;
+    return <Button onClick={() => setOpen(true)}>Créer un modèle</Button>;
   }
 
   return (
@@ -47,7 +47,7 @@ export default function CreateTemplateForm({ organizationId }: { organizationId:
         <h2 className="text-base font-semibold text-slate-900">Nouveau template</h2>
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div className="space-y-1.5">
-            <Label>Nom du template</Label>
+            <Label>Nom du modèle</Label>
             <Input
               type="text"
               required
@@ -58,7 +58,7 @@ export default function CreateTemplateForm({ organizationId }: { organizationId:
           </div>
 
           <div className="space-y-1.5">
-            <Label>Prompt</Label>
+            <Label>Consignes</Label>
             <textarea
               required
               value={template}

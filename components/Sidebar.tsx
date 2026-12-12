@@ -92,7 +92,7 @@ const BOTTOM_ITEMS: NavItem[] = [
     children: [
       { label: 'Organisation et équipe', href: '/dashboard/settings' },
       { label: 'Abonnement', href: '/dashboard/plan' },
-      { label: 'Templates de comportement', href: '/dashboard/templates' },
+      { label: 'Modèles de comportement', href: '/dashboard/templates' },
     ],
   },
   {
