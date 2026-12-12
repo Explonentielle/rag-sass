@@ -425,7 +425,7 @@ Quatrième rejeu, n° 2 : reformulation fiable, tour 3 juste sur 2 essais sur 3.
 
 **Décompte sans critère** (vu en rejouant) : à « vous proposez quels types de produits, combien de chaque type ? », le bot répondait « Total : 4 produits » en comptant les extraits, au lieu des quelque 300 fiches. Corrigé : une demande classée décompte (intention « série ») sans critère lance la recherche structurée sur tout le catalogue, avec la répartition par type. La note donne le vrai total.
 
-Reste : au tour 1, le bot dit « tarifs enfants non indiqués » parce que les conditions de vente ne sont pas cherchées pour une première demande familiale.
+Au tour 1, le bot disait « tarifs enfants non indiqués » : les conditions de vente n'étaient pas cherchées pour une première demande familiale. Corrigé : une demande qui décrit une situation couverte par une règle générale (enfants, groupe, animal) a une sous-recherche pour cette règle. En local : 3 sur 3 pour la demande familiale, aucune sous-recherche ajoutée à une demande simple.
 
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
