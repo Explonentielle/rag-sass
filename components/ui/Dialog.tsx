@@ -111,7 +111,7 @@ export function Dialog({
           aria-labelledby={titleId}
           aria-describedby={description ? descriptionId : undefined}
           tabIndex={-1}
-          className={`relative w-full ${SIZES[size]} rounded-t-[14px] border border-slate-200 bg-slate-50 shadow-float focus:outline-none sm:rounded-[14px]`}
+          className={`relative w-full ${SIZES[size]} rounded-t-xl border border-slate-200 bg-slate-50 shadow-float focus:outline-none sm:rounded-xl`}
         >
           <div className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-7 sm:pt-6">
             <div className="min-w-0">
@@ -130,7 +130,7 @@ export function Dialog({
                 type="button"
                 onClick={onClose}
                 aria-label={closeLabel}
-                className="-mr-2 -mt-1 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[10px] text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
+                className="-mr-2 -mt-1 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
               >
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden>
                   <path d="M6 6l12 12M18 6 6 18" />

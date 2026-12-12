@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import PageSections from '@/components/PageSections';
 import ReplayOnboardingButton from '@/components/ReplayOnboardingButton';
 import { PLAN_DAILY_PUBLIC_LIMITS, PLAN_DOCUMENT_LIMITS, PLAN_LABELS, PLAN_LIMITS, PLAN_ORDER, VISITOR_DAILY_QUESTION_LIMIT } from '@/lib/billing/plans';
+import { Eyebrow } from '@/components/ui/Registre';
 
 // Guide d'utilisation du produit (Aide > Documentation). Les sections sont
 // reprises dans le sous-menu de la barre latérale et dans le sommaire.
@@ -87,7 +88,8 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-3xl">
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Documentation</h1>
+          <Eyebrow>Aide</Eyebrow>
+          <h1 className="mt-2 font-serif text-[2.5rem] font-normal leading-[1.1] tracking-[-0.02em] text-slate-900 sm:text-5xl">Documentation</h1>
           <p className="mt-1 text-sm leading-relaxed text-slate-500">
             Tout ce qu&apos;il faut savoir pour créer vos corpus, les nourrir, les publier sur votre site et faire
             travailler vos documents, vos notes vocales et vos actions à mener.

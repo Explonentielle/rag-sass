@@ -1032,8 +1032,8 @@ export default function ChatWidget({
               style={m.role === 'user' && accentColor ? { backgroundColor: accentColor, color: accentText } : undefined}
               className={`max-w-[85%] break-words px-4 py-2.5 text-base leading-relaxed ${
                 m.role === 'user'
-                  ? `rounded-[14px] rounded-br-md ${accentColor ? '' : 'bg-brand-800 text-white'}`
-                  : 'rounded-[14px] rounded-bl-md border border-slate-200 bg-white text-slate-900'
+                  ? `rounded-xl rounded-br-md ${accentColor ? '' : 'bg-brand-800 text-white'}`
+                  : 'rounded-xl rounded-bl-md border border-slate-200 bg-white text-slate-900'
               }`}
             >
               {m.role === 'assistant' ? (
@@ -1176,7 +1176,7 @@ export default function ChatWidget({
               disabled={loading || uploading || !visitorId}
               aria-label="Joindre un fichier"
               title="Joindre un fichier"
-              className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[10px] text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
+              className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
             >
               {uploading ? (
                 <span className="text-xs">...</span>
@@ -1193,7 +1193,7 @@ export default function ChatWidget({
             disabled={loading || transcribing}
             aria-label={recordingVoice ? 'Arrêter la dictée' : 'Dicter un message'}
             title={recordingVoice ? 'Arrêter la dictée' : 'Dicter un message'}
-            className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[10px] border transition-colors disabled:opacity-50 ${
+            className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg border transition-colors disabled:opacity-50 ${
               recordingVoice
                 ? 'border-danger-300 bg-danger-50 text-danger-600 hover:bg-danger-100'
                 : 'border-slate-300 text-slate-500 hover:bg-slate-50 hover:text-slate-700'
@@ -1209,7 +1209,7 @@ export default function ChatWidget({
           </button>
         )}
         {recordingVoice ? (
-          <div className="flex min-h-11 min-w-0 flex-1 items-center rounded-[10px] border border-brand-500 px-3 ring-[3px] ring-brand-200">
+          <div className="flex min-h-11 min-w-0 flex-1 items-center rounded-lg border border-brand-500 px-3 ring-[3px] ring-brand-200">
             <VoiceRecordingStatus stream={voiceStream} startedAt={voiceStartedAt} label="Je vous écoute, cliquez sur le carré pour finir" />
           </div>
         ) : (

@@ -11,6 +11,7 @@ import { CONNECTORS_ALLOWED_PLANS, MCP_ALLOWED_PLANS } from '@/lib/billing/plans
 import { getProviderConfig, isConnectionProvider, providerLabel } from '@/lib/connectors/oauthProviders';
 import { listConnections } from '@/lib/connectors/connections';
 import { logQueryError } from '@/lib/supabaseResult';
+import { Eyebrow } from '@/components/ui/Registre';
 
 const STATUS_STYLES: Record<ConnectorStatus, string> = {
   available: 'border-success-200 bg-success-50 text-success-700',
@@ -68,7 +69,8 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
   return (
     <div className="space-y-8">
       <div className="max-w-2xl">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Connecteurs</h1>
+        <Eyebrow>Intégrations</Eyebrow>
+        <h1 className="mt-2 font-serif text-[2.5rem] font-normal leading-[1.1] tracking-[-0.02em] text-slate-900 sm:text-5xl">Connecteurs</h1>
         <p className="mt-1 text-sm text-slate-500">
           Branchez vos outils pour que vos corpus travaillent avec vos fichiers et votre agenda. Pour chaque compte, vous
           choisissez ce qu&apos;il permet : importer, enregistrer, consulter l&apos;agenda ou y créer des rendez-vous. Un

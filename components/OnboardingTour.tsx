@@ -200,7 +200,7 @@ export default function OnboardingTour({
                 <select
                   value={selectedExistingId}
                   onChange={(e) => setSelectedExistingId(e.target.value)}
-                  className="min-h-11 w-full rounded-[10px] border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-200"
+                  className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-200"
                 >
                   {existingChatbots.map((c) => (
                     <option key={c.id} value={c.id}>

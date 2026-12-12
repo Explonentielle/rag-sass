@@ -17,6 +17,7 @@ import {
   parseLibraryFilters,
 } from '@/lib/documents/libraryFilters';
 import type { GeneratedDocumentOrigin } from '@/types/database';
+import { Eyebrow } from '@/components/ui/Registre';
 
 const ORIGIN_LABELS: Record<GeneratedDocumentOrigin, string> = {
   manual: 'Rédigé sur demande',
@@ -66,7 +67,8 @@ export default async function GeneratedDocumentsPage({
   return (
     <div className="space-y-8">
       <div className="max-w-2xl">
-        <h1 className="text-[28px] font-bold leading-9 text-slate-900">Documents générés</h1>
+        <Eyebrow>Bibliothèque</Eyebrow>
+        <h1 className="mt-2 font-serif text-[2.5rem] font-normal leading-[1.1] tracking-[-0.02em] text-slate-900 sm:text-5xl">Documents générés</h1>
         <p className="mt-1 text-sm text-slate-600">
           Comptes rendus, courriers, synthèses ou plans d’actions rédigés par vos assistants. Téléchargez-les en PDF
           ou en Word, envoyez-les par email, enregistrez-les dans Drive, OneDrive, Dropbox ou Notion, ou ajoutez-les à la

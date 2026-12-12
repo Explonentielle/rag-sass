@@ -53,7 +53,7 @@ export default function LoginPage() {
         </div>
 
         <Card className="p-8">
-          <h1 className="text-2xl font-bold text-slate-900">Connexion</h1>
+          <h1 className="font-serif text-4xl font-normal tracking-[-0.02em] text-slate-900">Connexion</h1>
           <p className="mt-1 text-sm text-slate-500">Accédez à votre espace Corpus.ai.</p>
 
           <div className="mt-6">

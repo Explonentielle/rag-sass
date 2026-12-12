@@ -8,6 +8,7 @@ import CreateTemplateForm from '@/components/CreateTemplateForm';
 import DeleteTemplateButton from '@/components/DeleteTemplateButton';
 import EditTemplateButton from '@/components/EditTemplateButton';
 import { logQueryError } from '@/lib/supabaseResult';
+import { Eyebrow } from '@/components/ui/Registre';
 
 export default async function TemplatesPage() {
   const org = await getCurrentOrg();
@@ -30,7 +31,8 @@ export default async function TemplatesPage() {
     <div className="space-y-10">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Modèles de comportement</h1>
+          <Eyebrow>Paramètres</Eyebrow>
+          <h1 className="mt-2 font-serif text-[2.5rem] font-normal leading-[1.1] tracking-[-0.02em] text-slate-900 sm:text-5xl">Modèles de comportement</h1>
           <p className="mt-1 text-sm text-slate-500">
             Points de départ pour le comportement de vos chatbots, applicables depuis la page de
             chaque chatbot.

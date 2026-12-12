@@ -68,7 +68,7 @@ export default function SignupPage() {
             <Logo />
           </div>
           <Card className="p-8 text-center">
-            <h1 className="text-2xl font-bold text-slate-900">Vérifiez votre boîte mail</h1>
+            <h1 className="font-serif text-4xl font-normal tracking-[-0.02em] text-slate-900">Vérifiez votre boîte mail</h1>
             <p className="mt-2 text-sm text-slate-500">
               Un email de confirmation a été envoyé à <span className="font-medium">{email}</span>.
               Cliquez sur le lien pour activer votre compte, puis connectez-vous.
@@ -89,7 +89,7 @@ export default function SignupPage() {
         </div>
 
         <Card className="p-8">
-          <h1 className="text-lg font-semibold text-slate-900">Créer un compte</h1>
+          <h1 className="font-serif text-4xl font-normal tracking-[-0.02em] text-slate-900">Créer un compte</h1>
           <p className="mt-1 text-sm text-slate-500">Démarrez votre pilote gratuit.</p>
 
           {/* No org name asked here: a new Google account lands on CreateOrgForm from the dashboard. */}

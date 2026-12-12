@@ -61,7 +61,7 @@ export default function DashboardShell({
       <div className="flex min-h-screen bg-slate-50">
         <a
           href="#contenu"
-          className="sr-only z-50 rounded-[10px] bg-brand-500 px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          className="sr-only z-50 rounded-lg bg-brand-500 px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
           Aller au contenu
         </a>
@@ -99,7 +99,7 @@ export default function DashboardShell({
               aria-label="Ouvrir le menu"
               aria-expanded={open}
               aria-controls="menu-principal"
-              className="flex h-11 w-11 items-center justify-center rounded-[10px] text-slate-700 hover:bg-slate-100"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100"
             >
               <Icon className="h-5 w-5">{ICONS.menu}</Icon>
             </button>

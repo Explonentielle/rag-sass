@@ -2,12 +2,13 @@ import { forwardRef } from 'react';
 import Link from 'next/link';
 
 const base =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:pointer-events-none disabled:opacity-60';
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:pointer-events-none disabled:opacity-60';
 
 // Une bordure sur chaque variante (même transparente) : même taille d'un bouton à l'autre.
 const variants = {
-  primary: 'border border-brand-500 bg-brand-500 text-white hover:border-brand-700 hover:bg-brand-700',
-  secondary: 'border border-slate-300 bg-white text-slate-900 hover:border-slate-900',
+  // Encre pour l'action principale ; le bleu reste celui des liens, de la sélection et du focus.
+  primary: 'border border-slate-900 bg-slate-900 text-white hover:border-brand-700 hover:bg-brand-700',
+  secondary: 'border border-slate-400 bg-white text-slate-900 hover:border-slate-900',
   ghost: 'border border-transparent text-brand-700 hover:bg-brand-50',
   destructive: 'border border-danger-600 bg-danger-600 text-white hover:border-danger-700 hover:bg-danger-700',
   danger: 'border border-danger-200 bg-white text-danger-600 hover:border-danger-600 hover:bg-danger-600 hover:text-white',

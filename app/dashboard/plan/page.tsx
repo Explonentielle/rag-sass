@@ -17,6 +17,7 @@ import {
 } from '@/lib/billing/plans';
 import { logQueryError } from '@/lib/supabaseResult';
 import type { OrgPlan } from '@/types/database';
+import { Eyebrow } from '@/components/ui/Registre';
 
 function PlanAction({
   plan,
@@ -66,7 +67,8 @@ export default async function PlanPage({ searchParams: searchParamsPromise }: { 
   return (
     <div className="space-y-8">
       <div className="max-w-2xl">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Abonnement</h1>
+        <Eyebrow>Paramètres</Eyebrow>
+        <h1 className="mt-2 font-serif text-[2.5rem] font-normal leading-[1.1] tracking-[-0.02em] text-slate-900 sm:text-5xl">Abonnement</h1>
         <p className="mt-1 text-sm text-slate-500">
           Chaque palier inclut un nombre de crédits par mois. 1 crédit couvre environ 2,5 questions courantes ; les
           questions sur de longs documents et l&apos;analyse de documents en consomment davantage. Prix HT, le

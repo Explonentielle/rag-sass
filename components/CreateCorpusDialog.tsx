@@ -60,7 +60,7 @@ const FORMAT_ORDER: DocumentFormat[] = [
 ];
 
 const selectClass =
-  'w-full rounded-[10px] border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-200';
+  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-200';
 const checkboxClass = 'mt-0.5 h-5 w-5 flex-shrink-0 rounded border-slate-300 text-brand-700 focus:ring-brand-500';
 
 function lowestPlanLabel(plans: OrgPlan[]): string {
@@ -274,7 +274,7 @@ export default function CreateCorpusDialog({
                 }}
                 className="flex items-center gap-4 rounded-xl border border-brand-500 bg-white p-4 text-left transition-colors hover:bg-brand-50 sm:col-span-2 sm:p-5 lg:col-span-4"
               >
-                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[10px] bg-brand-50 text-brand-700">
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
                   <Icon className="h-5 w-5">{ICONS.bolt}</Icon>
                 </span>
                 <span>

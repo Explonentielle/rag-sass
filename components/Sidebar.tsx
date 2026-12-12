@@ -160,11 +160,11 @@ export default function Sidebar({
     const hasBadge = !!item.badge && item.badge > 0;
     const railLabel = `${item.label}${hasBadge ? `, ${item.badge} en retard` : ''}`;
 
-    const rowClass = `relative flex min-h-11 w-full items-center gap-3 rounded-[10px] py-2 text-sm font-medium transition-colors ${
+    const rowClass = `relative flex min-h-11 w-full items-center gap-3 rounded-lg py-2 text-sm font-medium transition-colors ${
       rail ? 'justify-center px-0' : 'px-3'
     } ${
       active && (!hasChildren || rail)
-        ? 'bg-brand-50 font-semibold text-brand-700'
+        ? 'bg-white font-semibold text-slate-900 ring-1 ring-inset ring-slate-200'
         : active
           ? 'text-slate-900 hover:bg-slate-100'
           : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -239,7 +239,7 @@ export default function Sidebar({
                     aria-current={childActive ? 'page' : undefined}
                     className={`flex min-h-10 items-center truncate rounded-lg px-2.5 text-sm transition-colors ${
                       childActive
-                        ? 'bg-brand-50 font-semibold text-brand-700'
+                        ? 'bg-white font-semibold text-slate-900 ring-1 ring-inset ring-slate-200'
                         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                     }`}
                   >
@@ -300,7 +300,7 @@ export default function Sidebar({
           onClick={onToggleCollapsed}
           aria-label={rail ? 'Déplier le menu' : 'Réduire le menu'}
           title={rail ? 'Déplier le menu' : 'Réduire le menu'}
-          className="hidden h-11 w-11 items-center justify-center rounded-[10px] text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:flex"
+          className="hidden h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:flex"
         >
           <Icon className="h-5 w-5">{ICONS.sidebar}</Icon>
         </button>
@@ -308,7 +308,7 @@ export default function Sidebar({
           type="button"
           onClick={onClose}
           aria-label="Fermer le menu"
-          className="-mr-1 flex h-11 w-11 items-center justify-center rounded-[10px] text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:hidden"
+          className="-mr-1 flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:hidden"
         >
           <Icon className="h-5 w-5">{ICONS.close}</Icon>
         </button>
@@ -345,7 +345,7 @@ function UserMenu({ email, rail }: { email: string | undefined; rail: boolean })
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={rail ? `Mon compte (${email ?? ''})` : undefined}
-        className={`flex min-h-12 w-full items-center gap-3 rounded-[10px] px-2 py-2 text-left hover:bg-slate-100 ${
+        className={`flex min-h-12 w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-slate-100 ${
           rail ? 'justify-center' : ''
         }`}
       >

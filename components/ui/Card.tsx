@@ -12,7 +12,7 @@ export function Container({ className = '', ...props }: React.HTMLAttributes<HTM
 export type BadgeTone = 'neutral' | 'blue' | 'green' | 'red' | 'amber';
 
 const BADGE_TONES: Record<BadgeTone, string> = {
-  neutral: 'bg-slate-100 text-slate-600',
+  neutral: 'bg-slate-100 text-slate-700',
   blue: 'bg-brand-50 text-brand-700',
   green: 'bg-success-50 text-success-700',
   red: 'bg-danger-50 text-danger-600',
@@ -27,27 +27,33 @@ const BADGE_DOTS: Record<BadgeTone, string> = {
   amber: 'bg-brass-500',
 };
 
-// `dot` : pastille devant le mot, l'état ne repose jamais sur la couleur seule.
+// `dot` : pastille devant le mot, l'état ne repose jamais sur la couleur seule ; `live` la fait battre (widget en ligne).
 export function Badge({
   tone = 'neutral',
   dot = false,
+  live = false,
   className = '',
   children,
   ...props
-}: React.HTMLAttributes<HTMLSpanElement> & { tone?: BadgeTone; dot?: boolean }) {
+}: React.HTMLAttributes<HTMLSpanElement> & { tone?: BadgeTone; dot?: boolean; live?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-semibold ${BADGE_TONES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 font-mono text-xs font-medium uppercase tracking-[0.06em] ${BADGE_TONES[tone]} ${className}`}
       {...props}
     >
-      {dot && <span aria-hidden className={`h-[7px] w-[7px] flex-shrink-0 rounded-full ${BADGE_DOTS[tone]}`} />}
+      {(dot || live) && (
+        <span aria-hidden className="relative flex h-[7px] w-[7px] flex-shrink-0">
+          {live && <span className={`absolute inset-0 rounded-full opacity-60 motion-safe:animate-ping ${BADGE_DOTS[tone]}`} />}
+          <span className={`relative h-[7px] w-[7px] rounded-full ${BADGE_DOTS[tone]}`} />
+        </span>
+      )}
       {children}
     </span>
   );
 }
 
 const fieldClass =
-  'w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-200 disabled:bg-slate-100 disabled:text-slate-500 aria-[invalid=true]:border-danger-600';
+  'w-full rounded-lg border border-slate-400 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-200 disabled:bg-slate-100 disabled:text-slate-500 aria-[invalid=true]:border-danger-600';
 
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className = '', ...props }, ref) => <input ref={ref} className={`${fieldClass} min-h-11 py-2 ${className}`} {...props} />

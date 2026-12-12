@@ -43,6 +43,7 @@ export default function OrgSwitcher({ orgs, currentOrgId }: { orgs: Org[]; curre
 
   return (
     <div ref={menuRef} className="relative px-3 pb-3">
+      <p className="mb-1.5 px-1 font-mono text-xs uppercase tracking-[0.08em] text-slate-500">Organisation</p>
       <button
         ref={triggerRef}
         type="button"
@@ -50,7 +51,7 @@ export default function OrgSwitcher({ orgs, currentOrgId }: { orgs: Org[]; curre
         disabled={switching}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-[10px] border border-slate-200 bg-white px-3 py-2 text-left hover:border-slate-300"
+        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left hover:border-slate-300"
       >
         <span className="truncate text-sm font-semibold text-slate-900">
           {switching ? 'Changement...' : currentOrg?.name}

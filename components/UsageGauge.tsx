@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
+import { Eyebrow } from '@/components/ui/Registre';
 import { PLAN_LABELS, PLAN_LIMITS, PLAN_STORAGE_LIMITS, PLAN_TRANSCRIPTION_MINUTES } from '@/lib/billing/plans';
 import { formatBytes, formatCredits, usagePercent } from '@/lib/billing/credits';
 import type { OrgOverageMode, OrgPlan } from '@/types/database';
@@ -7,14 +8,14 @@ import type { OrgOverageMode, OrgPlan } from '@/types/database';
 function Bar({ percent, over }: { percent: number; over: boolean }) {
   return (
     <div
-      className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100"
+      className="mt-3 h-1 w-full overflow-hidden bg-slate-200"
       role="progressbar"
       aria-valuenow={percent}
       aria-valuemin={0}
       aria-valuemax={100}
     >
       <div
-        className={`h-full rounded-full transition-all ${over ? 'bg-danger-500' : percent >= 80 ? 'bg-brass-500' : 'bg-brand-600'}`}
+        className={`h-full transition-all ${over ? 'bg-danger-600' : percent >= 80 ? 'bg-brass-500' : 'bg-slate-900'}`}
         style={{ width: `${Math.max(percent, percent > 0 ? 2 : 0)}%` }}
       />
     </div>
@@ -50,20 +51,17 @@ export default function UsageGauge({
   const minutesPercent = usagePercent(transcriptionMinutes, minutesIncluded);
 
   const planBadge = (
-    <span className="flex-shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">
-      Palier {PLAN_LABELS[plan]}
-    </span>
+    <span className="flex-shrink-0 font-mono text-xs uppercase tracking-[0.08em] text-slate-500">Palier {PLAN_LABELS[plan]}</span>
   );
 
-  // En mode compact (accueil), l'en-tête reprend exactement celui des Panel
-  // (app/dashboard/page.tsx) : titre et lien sur une seule ligne, hors de la
-  // Card, pour que la carte démarre à la même hauteur que sa voisine. Le palier
-  // passe dans la carte, sinon l'en-tête déborde sur deux lignes.
+  // En mode compact (accueil), un repère de section « Registre » au lieu d'une carte.
   const header = compact ? (
-    <div className="flex items-center justify-between gap-3">
-      <h2 className="font-semibold text-slate-900">Crédits ce mois-ci</h2>
+    <div className="flex items-baseline justify-between gap-3">
+      <Eyebrow as="h2" index={4}>
+        Crédits ce mois-ci
+      </Eyebrow>
       <Link href="/dashboard/plan" className="text-sm font-medium text-brand-700 hover:text-brand-800">
-        Changer de palier →
+        Palier
       </Link>
     </div>
   ) : (
@@ -79,16 +77,16 @@ export default function UsageGauge({
   );
 
   return (
-    <div className={compact ? 'flex h-full flex-col gap-3' : undefined}>
+    <div className={compact ? 'flex flex-col gap-3' : undefined}>
       {compact && header}
-      <Card className={`p-5 ${compact ? 'flex-1' : ''}`}>
+      <Card className={compact ? 'rounded-none border-x-0 border-b-0 border-t-slate-300 bg-transparent pt-4' : 'p-5'}>
         {!compact && header}
 
         <div className={`${compact ? '' : 'mt-2'} flex items-baseline justify-between gap-3`}>
-          <p className="text-2xl font-semibold tabular-nums text-slate-900">
+          <p className="font-display text-[2.75rem] font-extrabold leading-none tracking-[-0.035em] tabular-nums text-slate-900">
             {formatCredits(credits)}
             {limit !== null && (
-              <span className="text-base font-normal text-slate-500"> / {limit.toLocaleString('fr-FR')}</span>
+              <span className="ml-1 text-xl font-semibold tracking-normal text-slate-500">/ {limit.toLocaleString('fr-FR')}</span>
             )}
           </p>
           {compact && planBadge}
@@ -120,7 +118,7 @@ export default function UsageGauge({
         {limit === null && <p className="mt-2 text-xs text-slate-500">Palier Métier : volume sur devis, pas de limite fixe.</p>}
 
         {minutesIncluded !== 0 && (
-          <div className="mt-4 border-t border-slate-100 pt-4">
+          <div className="mt-4 border-t border-slate-200 pt-4">
             <div className="flex items-baseline justify-between gap-2 text-sm">
               <span className="text-slate-600">Transcription audio</span>
               <span className="tabular-nums text-slate-900">
@@ -132,7 +130,7 @@ export default function UsageGauge({
         )}
 
         {storageBytes !== undefined && (
-          <div className="mt-4 border-t border-slate-100 pt-4">
+          <div className="mt-4 border-t border-slate-200 pt-4">
             <div className="flex items-baseline justify-between gap-2 text-sm">
               <span className="text-slate-600">Stockage des documents</span>
               <span className="tabular-nums text-slate-900">

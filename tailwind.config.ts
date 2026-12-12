@@ -5,10 +5,8 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Palette claire de la landing (app/landing.module.css) : brand 500/700/100 =
-        // --primary/--primaryDark/--primarySoft, slate 900/600/500/300/200/100/50 =
-        // --ink/--inkSoft/--inkFaint/--lineStrong/--line/--surfaceAlt/--bg,
-        // brass 400/700/100 = --accent/--accentInk/--accentSoft.
+        // brand et brass reprennent la landing (app/landing.module.css : --primary,
+        // --accent...) ; slate est propre au tableau de bord (neutres chauds, plus bas).
         brand: {
           50: '#eef0fe',
           100: '#e8ebfd',
@@ -22,18 +20,19 @@ const config: Config = {
           900: '#141c5c',
           950: '#0c1138',
         },
+        // Neutres chauds « Registre » (refonte P6.6, 2026-12-12) : papier, filets, encre.
         slate: {
-          50: '#fafaf7',
-          100: '#f2f3fa',
-          200: '#e4e6ee',
-          300: '#cbd0dc',
-          400: '#7a869a',
-          500: '#5a6578',
-          600: '#475569',
-          700: '#334155',
-          800: '#1e293b',
-          900: '#0f172a',
-          950: '#0b1220',
+          50: '#f7f6f2',
+          100: '#efede6',
+          200: '#e2ded3',
+          300: '#cfcabd',
+          400: '#8e897d',
+          500: '#67635a',
+          600: '#46454c',
+          700: '#34343b',
+          800: '#22232a',
+          900: '#111318',
+          950: '#0a0b0e',
         },
         brass: {
           50: '#fff6ee',
@@ -75,6 +74,13 @@ const config: Config = {
           900: '#5c120b',
         },
       },
+      // Coins vifs : un instrument de précision plutôt que des bulles.
+      borderRadius: {
+        md: '0.25rem',
+        lg: '0.375rem',
+        xl: '0.5rem',
+        '2xl': '0.625rem',
+      },
       // Texte courant à 15 px et libellés à 13 px minimum (docs/design/audit.md).
       fontSize: {
         xs: ['0.8125rem', { lineHeight: '1.125rem' }],
@@ -83,6 +89,8 @@ const config: Config = {
       fontFamily: {
         sans: ['var(--font-body)', 'system-ui', 'sans-serif'],
         display: ['var(--font-heading)', 'var(--font-body)', 'system-ui', 'sans-serif'],
+        // Titres-phrases et grands titres d'écran (Newsreader, chargé dans app/layout.tsx).
+        serif: ['var(--font-display)', 'Georgia', 'serif'],
         mono: ['var(--font-label)', 'ui-monospace', 'monospace'],
       },
       // Une seule élévation, pour ce qui flotte (menus, fenêtres, bandeaux) ; le reste est posé sur un filet.
