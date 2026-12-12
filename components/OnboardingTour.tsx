@@ -5,11 +5,12 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
-import { Card, Input, Label } from '@/components/ui/Card';
+import { Input, Label } from '@/components/ui/Card';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import ChatWidget from '@/components/ChatWidget';
 import { IconBadge, ICONS } from '@/components/icons';
 import type { DocumentStatus } from '@/types/database';
+import { Dialog } from '@/components/ui/Dialog';
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 5 * 60 * 1000; // matches the upload route's maxDuration
@@ -160,9 +161,7 @@ export default function OnboardingTour({
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://votre-domaine.com';
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50">
-      <div className="flex min-h-full items-center justify-center px-4 py-8 sm:py-12">
-      <Card role="dialog" aria-modal="true" aria-label="Visite guidée" className="w-full max-w-lg rounded-2xl p-6 shadow-float sm:p-8">
+    <Dialog open onClose={() => void dismiss()} title="Visite guidée" titleHidden>
         {step === 0 && (
           <InfoStep icon={ICONS.bolt} title="Bienvenue sur Corpus.ai">
             Votre assistant de travail, nourri de vos documents. En quelques minutes, nous allons créer un
@@ -191,7 +190,7 @@ export default function OnboardingTour({
             </h2>
             {chatbotId ? (
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                ✅ « {chatbotName} » est prêt. Passons à la suite.
+                « {chatbotName} » est prêt. Passons à la suite.
               </p>
             ) : existingChatbots.length > 0 ? (
               <div className="mt-4 space-y-3">
@@ -201,7 +200,7 @@ export default function OnboardingTour({
                 <select
                   value={selectedExistingId}
                   onChange={(e) => setSelectedExistingId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                  className="min-h-11 w-full rounded-[10px] border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-200"
                 >
                   {existingChatbots.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -377,9 +376,7 @@ export default function OnboardingTour({
               ))}
           </div>
         </div>
-      </Card>
-      </div>
-    </div>
+    </Dialog>
   );
 }
 

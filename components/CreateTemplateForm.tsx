@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
-import { Card, Input, Label } from '@/components/ui/Card';
+import { Input, Label, Textarea } from '@/components/ui/Card';
+import { Dialog } from '@/components/ui/Dialog';
 
 export default function CreateTemplateForm({ organizationId }: { organizationId: string }) {
   const router = useRouter();
@@ -42,44 +43,41 @@ export default function CreateTemplateForm({ organizationId }: { organizationId:
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <Card className="w-full max-w-lg p-6">
-        <h2 className="text-base font-semibold text-slate-900">Nouveau template</h2>
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          <div className="space-y-1.5">
-            <Label>Nom du modèle</Label>
-            <Input
-              type="text"
-              required
-              value={label}
-              onChange={(e) => setLabel(e.target.value)}
-              placeholder="Ex. Support technique niveau 1"
-            />
-          </div>
+    <Dialog open onClose={() => setOpen(false)} dismissible={!loading} size="md" title="Nouveau modèle de comportement" description="Les consignes que suit l’assistant : son ton, son rôle, ce qu’il doit faire ou éviter.">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-1.5">
+          <Label>Nom du modèle</Label>
+          <Input
+            type="text"
+            required
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            placeholder="Ex. Support technique niveau 1"
+          />
+        </div>
 
-          <div className="space-y-1.5">
-            <Label>Consignes</Label>
-            <textarea
-              required
-              value={template}
-              onChange={(e) => setTemplate(e.target.value)}
-              rows={8}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
-            />
-          </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="new-template-text">Consignes</Label>
+          <Textarea
+            id="new-template-text"
+            required
+            value={template}
+            onChange={(e) => setTemplate(e.target.value)}
+            rows={8}
+          />
+        </div>
 
-          {error && <p className="text-sm text-danger-600">{error}</p>}
+        {error && <p className="text-sm text-danger-600">{error}</p>}
 
-          <div className="flex gap-2 pt-2">
-            <Button type="submit" disabled={loading}>
-              {loading ? 'Création...' : 'Créer'}
-            </Button>
-            <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              Annuler
-            </Button>
-          </div>
-        </form>
-      </Card>
-    </div>
+        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+          <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
+            Annuler
+          </Button>
+          <Button type="submit" disabled={loading}>
+            {loading ? 'Création…' : 'Créer le modèle'}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
   );
 }

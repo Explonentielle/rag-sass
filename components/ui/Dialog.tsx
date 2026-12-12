@@ -27,6 +27,7 @@ export function Dialog({
   size = 'sm',
   closeLabel = 'Fermer',
   dismissible = true,
+  titleHidden = false,
   children,
 }: {
   open: boolean;
@@ -38,6 +39,8 @@ export function Dialog({
   closeLabel?: string;
   /** false pendant un envoi : Échap et le voile ne ferment plus. */
   dismissible?: boolean;
+  /** Titre lu par les lecteurs d'écran seulement, quand le contenu porte déjà le sien. */
+  titleHidden?: boolean;
   children: React.ReactNode;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -113,7 +116,7 @@ export function Dialog({
           <div className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-7 sm:pt-6">
             <div className="min-w-0">
               {eyebrow && <p className="text-xs font-medium text-slate-500">{eyebrow}</p>}
-              <h2 id={titleId} className="text-xl font-bold text-slate-900">
+              <h2 id={titleId} className={titleHidden ? 'sr-only' : 'text-xl font-bold text-slate-900'}>
                 {title}
               </h2>
               {description && (

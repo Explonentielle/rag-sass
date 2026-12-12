@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { PROMPT_TEMPLATES, findPlaceholders, getPromptTemplate } from '@/lib/ai/prompts';
+import { PROMPT_TEMPLATES, findPlaceholders } from '@/lib/ai/prompts';
 import { Button } from '@/components/ui/Button';
 import { Badge, Card, Input } from '@/components/ui/Card';
 

@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { describeFailedResponse } from '@/lib/userErrors';
+import { Dialog } from '@/components/ui/Dialog';
 
 interface Item {
   id: string;
@@ -128,19 +128,14 @@ export default function RemoteImportButton({
       )}
 
       {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:items-center"
-          onMouseDown={(e) => e.target === e.currentTarget && !importing && setOpen(false)}
-        >
-          <Card role="dialog" aria-modal="true" aria-label={`Importer depuis ${label}`} className="flex max-h-[85vh] w-full max-w-2xl flex-col">
-            <div className="border-b border-slate-100 p-5">
-              <h2 className="font-semibold text-slate-900">Importer depuis {label}</h2>
+        <Dialog open onClose={() => setOpen(false)} dismissible={!importing} size="md" title={`Importer depuis ${label}`}>
+            <div>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   setSubmittedQuery(query.trim());
                 }}
-                className="mt-3 flex gap-2"
+                className="flex gap-2"
               >
                 <label htmlFor="remote-search" className="sr-only">
                   Rechercher
@@ -150,9 +145,9 @@ export default function RemoteImportButton({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={provider === 'notion' ? 'Rechercher une page' : 'Rechercher un fichier'}
-                  className="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                  className="min-h-11 min-w-0 flex-1 rounded-[10px] border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-200"
                 />
-                <Button type="submit" variant="secondary" size="sm">
+                <Button type="submit" variant="secondary">
                   Rechercher
                 </Button>
               </form>
@@ -186,7 +181,7 @@ export default function RemoteImportButton({
               )}
             </div>
 
-            <div className="min-h-[12rem] flex-1 overflow-y-auto">
+            <div className="mt-4 max-h-[50vh] min-h-[12rem] overflow-y-auto rounded-xl border border-slate-200 bg-white">
               {loading ? (
                 <p className="p-6 text-center text-sm text-slate-500">Chargement…</p>
               ) : error ? (
@@ -210,7 +205,7 @@ export default function RemoteImportButton({
                             onClick={() => setPath([...path, { id: item.id, name: item.name }])}
                             className="flex min-w-0 flex-1 items-center gap-2 text-left font-medium text-slate-800 hover:text-brand-700"
                           >
-                            <span aria-hidden>📁</span>
+                            <svg viewBox="0 0 24 24" className="h-4 w-4 flex-shrink-0 text-slate-600" fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden><path d="M4 6h6l2 2h8v11H4z" /></svg>
                             <span className="truncate">{item.name}</span>
                           </button>
                         ) : (
@@ -238,21 +233,20 @@ export default function RemoteImportButton({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 p-4">
-              <p className="text-xs text-slate-500">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-slate-600">
                 {selected.size} sélectionné{selected.size > 1 ? 's' : ''} sur {MAX_SELECTION} au maximum
               </p>
               <div className="flex gap-2">
-                <Button type="button" variant="ghost" size="sm" disabled={importing} onClick={() => setOpen(false)}>
+                <Button type="button" variant="secondary" disabled={importing} onClick={() => setOpen(false)}>
                   Annuler
                 </Button>
-                <Button type="button" size="sm" disabled={importing || selected.size === 0} onClick={() => void importSelected()}>
+                <Button type="button" disabled={importing || selected.size === 0} onClick={() => void importSelected()}>
                   {importing ? 'Import en cours…' : 'Importer'}
                 </Button>
               </div>
             </div>
-          </Card>
-        </div>
+        </Dialog>
       )}
     </div>
   );
