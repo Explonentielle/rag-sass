@@ -231,26 +231,37 @@ multiple des pages Documents et Connaissances) passent par
 
 ## Design system (roadmap V2 P6.6)
 
-Direction « l'atelier » : fond papier, encre, un seul bleu pour agir, le
-laiton pour ce qui demande une action. Audit et maquettes : `docs/design/`.
+Direction « Registre » (choisie le 2026-12-12, maquette A de la page
+« Directions ») : papier et filets chauds, coins vifs, titres-phrases en serif,
+repères en capitales mono, gros chiffres ; l'encre pour l'action principale, le
+bleu pour les liens, la sélection et le focus, le laiton pour ce qui attend.
+Audit et maquettes : `docs/design/`.
 
 **Jetons** (`tailwind.config.ts`, jamais de couleur en dur) :
-- `slate` : papier (`slate-50` fond), filets (`slate-200`), texte
-  (`slate-900`), texte second (`slate-600`), libellés (`slate-500`, minimum
-  pour un texte utile ; `slate-400` est réservé au décor) ;
-- `brand` : actions principales, liens, sélection, focus ;
+- `slate` (neutres chauds) : papier (`slate-50`), filets (`slate-200`/`300`),
+  bordure de champ (`slate-400`, 3:1 minimum), libellés (`slate-500`, minimum
+  pour un texte utile), texte second (`slate-600`), encre (`slate-900`) ;
+- `brand` : liens, sélection, focus ; survol du bouton principal ;
 - `brass` : « à traiter », « en retard », « sans réponse » ; en texte, jamais
   sous la nuance 700 ;
 - `success` : « en ligne », « prêt », « en stock » ;
 - `danger` : erreurs et suppressions définitives seulement ;
 - tailles : `text-sm` = 15 px (texte courant), `text-xs` = 13 px (libellés),
-  rien en dessous ; une seule ombre, `shadow-float`, pour ce qui flotte.
+  rien en dessous ; une seule ombre, `shadow-float`, pour ce qui flotte ;
+- polices : `font-serif` (Newsreader) pour les titres d'écran, `font-display`
+  (Plus Jakarta 800) pour les gros chiffres, `font-mono` (JetBrains Mono) en
+  capitales pour les repères et métadonnées, Work Sans pour le texte ;
+- rayons resserrés : `lg` 6 px, `xl` 8 px.
 
 **Composants** (`components/ui/`) :
-- `Button` / `ButtonLink` / `buttonClass()` : `primary` (un par écran),
+- `Eyebrow`, `PageHeader`, `Stat` (`components/ui/Registre.tsx`) : repère
+  mono numéroté (« 01 · À traiter »), en-tête d'écran à titre serif et filet
+  d'encre, gros chiffre avec son libellé ;
+- `Button` / `ButtonLink` / `buttonClass()` : `primary` à l'encre (un par écran),
   `secondary`, `ghost`, `danger` (contour), `destructive` (plein) ;
   44 px en taille `md` ;
-- `Card`, `Badge` (`dot` : pastille devant le mot, jamais la couleur seule),
+- `Card`, `Badge` en capitales mono (`dot` : pastille devant le mot, jamais la
+  couleur seule ; `live` : pastille qui bat, pour un widget en ligne),
   `Input`, `Textarea`, `Select`, `Label`, `FieldError` ;
 - `Dialog` : portail dans `document.body`, focus retenu, Échap, focus rendu ;
   `DialogActions` pour le pied ;

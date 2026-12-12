@@ -1070,6 +1070,12 @@ les importés), pages de 50 ; tout dans l'adresse (`?q=&corpus=&etat=&page=`,
 `lib/documents/libraryFilters.ts`), sans JavaScript ni nouvelle route. Les
 documents générés n'étaient plus affichés au-delà des 200 derniers : c'est corrigé.
 
+Direction « Registre » (2026-12-12) : le fondateur trouvait le résultat encore
+« générique, fait par une IA » ; trois directions maquettées (Registre, Dossiers,
+Pilotage), choix de Registre avec les gros chiffres de Pilotage et une touche
+plus technique. Appliquée aux jetons, aux composants, à la coque, à l'accueil et
+aux en-têtes de tous les écrans.
+
 Passe téléphone et clavier (2026-12-12, sur le code) : lien « Aller au
 contenu », tiroir mobile accessible (focus, Échap, `inert`), menus fermés par
 Échap, commandes visibles au clavier et au toucher, champs à 16 px sur
