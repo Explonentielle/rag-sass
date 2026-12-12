@@ -34,7 +34,7 @@ function DailyChart({ daily }: { daily: ChatbotStats['daily'] }) {
         {daily.map((d) => (
           <div key={d.date} className="group relative flex h-full flex-1 items-end">
             <div
-              className="w-full rounded-t-[4px] bg-brand-600 group-hover:bg-brand-800"
+              className="w-full rounded-t-[4px] bg-brand-500 group-hover:bg-slate-900"
               style={{ height: d.questions === 0 ? 0 : `${Math.max((d.questions / max) * 100, 4)}%` }}
             />
             <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-xs text-white group-hover:block">

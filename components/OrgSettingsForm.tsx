@@ -83,7 +83,7 @@ export default function OrgSettingsForm({
                 key={value}
                 className={`flex gap-3 rounded-xl border-2 p-4 text-sm transition ${
                   disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
-                } ${selected ? 'border-brand-500 bg-white' : 'border-slate-200 bg-white hover:border-slate-300'}`}
+                } ${selected ? 'border-slate-900 bg-white' : 'border-slate-200 bg-white hover:border-slate-300'}`}
               >
                 <input
                   type="radio"

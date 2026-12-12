@@ -34,7 +34,7 @@ export default function FloatingChatWidget() {
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Fermer le chat' : 'Ouvrir le chat'}
-        className="ml-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-800 text-white shadow-float transition-transform hover:scale-105"
+        className="ml-auto flex h-12 w-12 items-center justify-center rounded-full bg-signal-400 text-night-950 shadow-float transition-transform hover:scale-105"
       >
         <Icon className="h-5 w-5">{open ? ICONS.close : ICONS.chat}</Icon>
       </button>

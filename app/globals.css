@@ -18,6 +18,12 @@ h1, h2, h3 {
     outline: 2px solid theme('colors.brand.500');
     outline-offset: 2px;
   }
+
+  /* Cases à cocher natives à l'encre plutôt qu'au bleu du navigateur (direction V2). */
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: theme('colors.slate.900');
+  }
 }
 
 /* Téléphone : Safari iOS zoome sur tout champ en dessous de 16 px ; !important pour passer devant text-sm. */

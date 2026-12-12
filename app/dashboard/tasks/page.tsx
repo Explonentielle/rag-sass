@@ -153,7 +153,7 @@ export default async function TasksPage({ searchParams: searchParamsPromise }: {
               aria-current={v.active ? 'page' : undefined}
               className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
                 v.active
-                  ? 'border-brand-500 text-slate-900'
+                  ? 'border-slate-900 font-semibold text-slate-900'
                   : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800'
               }`}
             >

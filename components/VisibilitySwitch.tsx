@@ -77,17 +77,17 @@ export default function VisibilitySwitch({
               disabled={saving}
               onClick={() => void choose(o.value)}
               className={`rounded-xl border-2 p-4 text-left transition disabled:opacity-60 ${
-                selected ? 'border-brand-500 bg-white' : 'border-slate-200 bg-white hover:border-slate-300'
+                selected ? 'border-slate-900 bg-white' : 'border-slate-200 bg-white hover:border-slate-300'
               }`}
             >
               <span className="flex items-center gap-2 font-medium text-slate-900">
                 <span
                   aria-hidden
                   className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${
-                    selected ? 'border-brand-500' : 'border-slate-300'
+                    selected ? 'border-slate-900' : 'border-slate-300'
                   }`}
                 >
-                  {selected && <span className="h-2 w-2 rounded-full bg-brand-500" />}
+                  {selected && <span className="h-2 w-2 rounded-full bg-slate-900" />}
                 </span>
                 {o.title}
               </span>

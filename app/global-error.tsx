@@ -44,7 +44,7 @@ export default function GlobalError({
             onClick={() => reset()}
             style={{
               borderRadius: 12,
-              background: '#3447D9',
+              background: '#0A0F1F',
               color: 'white',
               padding: '8px 16px',
               fontSize: 14,

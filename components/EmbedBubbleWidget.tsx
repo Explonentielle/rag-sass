@@ -70,7 +70,7 @@ export default function EmbedBubbleWidget({
         aria-label={open ? 'Fermer le chat' : 'Ouvrir le chat'}
         style={accentColor ? { backgroundColor: accentColor, color: readableTextOn(accentColor) } : undefined}
         className={`ml-auto flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full shadow-float transition-transform hover:scale-105 ${
-          accentColor ? '' : 'bg-brand-800 text-white'
+          accentColor ? '' : 'bg-slate-900 text-white'
         }`}
       >
         <Icon className="h-5 w-5">{open ? ICONS.close : ICONS.chat}</Icon>

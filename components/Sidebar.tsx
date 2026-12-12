@@ -164,7 +164,7 @@ export default function Sidebar({
       rail ? 'justify-center px-0' : 'px-3'
     } ${
       active && (!hasChildren || rail)
-        ? 'bg-brand-50 font-semibold text-brand-700'
+        ? 'bg-slate-900 font-semibold text-white'
         : active
           ? 'text-slate-900 hover:bg-slate-100'
           : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -239,7 +239,7 @@ export default function Sidebar({
                     aria-current={childActive ? 'page' : undefined}
                     className={`flex min-h-10 items-center truncate rounded-lg px-2.5 text-sm transition-colors ${
                       childActive
-                        ? 'bg-brand-50 font-semibold text-brand-700'
+                        ? 'bg-slate-900 font-semibold text-white'
                         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                     }`}
                   >

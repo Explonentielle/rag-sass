@@ -293,7 +293,7 @@ export default function CreateCorpusDialog({
                     type="button"
                     disabled={!allowed}
                     onClick={() => chooseType(m)}
-                    className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-brand-500 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-slate-200 sm:p-5"
+                    className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-slate-900 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-slate-200 sm:p-5"
                   >
                     <span className="flex items-center gap-3">
                       <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">

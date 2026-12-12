@@ -245,7 +245,7 @@ export default function ConversationsPanel({
 
   const selectedIds = [...selected];
   const tabClass = (active: boolean) =>
-    `min-h-9 rounded-lg px-3 text-sm transition-colors ${active ? 'bg-brand-50 font-semibold text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`;
+    `min-h-9 rounded-lg px-3 text-sm transition-colors ${active ? 'bg-slate-900 font-semibold text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`;
 
   return (
     <div className="space-y-3">

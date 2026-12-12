@@ -93,7 +93,7 @@ export default async function PlanPage({ searchParams: searchParamsPromise }: { 
           const documentLimit = PLAN_DOCUMENT_LIMITS[p];
           const isCurrent = org.plan === p;
           return (
-            <Card key={p} className={`flex flex-col gap-4 p-5 ${isCurrent ? 'ring-2 ring-brand-500' : ''}`}>
+            <Card key={p} className={`flex flex-col gap-4 p-5 ${isCurrent ? 'ring-2 ring-slate-900' : ''}`}>
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-semibold text-slate-900">{PLAN_LABELS[p]}</h2>

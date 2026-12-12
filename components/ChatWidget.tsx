@@ -1017,7 +1017,7 @@ export default function ChatWidget({
                 disabled={loading || (isPublic && !visitorId)}
                 style={accentColor ? { borderColor: accentColor } : undefined}
                 className={`min-h-11 rounded-full border bg-white px-4 py-2 text-left text-sm text-slate-900 transition-colors hover:bg-slate-50 disabled:opacity-50 ${
-                  accentColor ? '' : 'border-brand-300'
+                  accentColor ? '' : 'border-slate-300'
                 }`}
               >
                 {q}
@@ -1032,7 +1032,7 @@ export default function ChatWidget({
               style={m.role === 'user' && accentColor ? { backgroundColor: accentColor, color: accentText } : undefined}
               className={`max-w-[85%] break-words px-4 py-2.5 text-base leading-relaxed ${
                 m.role === 'user'
-                  ? `rounded-xl rounded-br-md ${accentColor ? '' : 'bg-brand-800 text-white'}`
+                  ? `rounded-xl rounded-br-md ${accentColor ? '' : 'bg-slate-900 text-white'}`
                   : 'rounded-xl rounded-bl-md border border-slate-200 bg-white text-slate-900'
               }`}
             >

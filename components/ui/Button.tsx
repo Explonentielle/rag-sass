@@ -6,8 +6,8 @@ const base =
 
 // Une bordure sur chaque variante (même transparente) : même taille d'un bouton à l'autre.
 const variants = {
-  // Encre pour l'action principale ; le bleu reste celui des liens, de la sélection et du focus.
-  primary: 'border border-slate-900 bg-slate-900 text-white hover:border-brand-700 hover:bg-brand-700',
+  // Encre pour l'action principale et la sélection (comme la page d'accueil) ; le bleu reste celui des liens et du focus.
+  primary: 'border border-slate-900 bg-slate-900 text-white hover:border-slate-700 hover:bg-slate-700',
   secondary: 'border border-slate-400 bg-white text-slate-900 hover:border-slate-900',
   ghost: 'border border-transparent text-brand-700 hover:bg-brand-50',
   destructive: 'border border-danger-600 bg-danger-600 text-white hover:border-danger-700 hover:bg-danger-700',

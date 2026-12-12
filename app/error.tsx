@@ -24,7 +24,7 @@ export default function RootError({
       {error.digest && <p className="font-mono text-xs text-slate-500">Référence : {error.digest}</p>}
       <button
         onClick={() => reset()}
-        className="rounded-md bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+        className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
       >
         Réessayer
       </button>

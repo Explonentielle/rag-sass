@@ -348,7 +348,7 @@ export default function OnboardingTour({
             <span
               key={i}
               className={`h-1.5 rounded-full transition-all ${
-                i === step ? 'w-5 bg-brand-700' : 'w-1.5 bg-slate-200'
+                i === step ? 'w-5 bg-slate-900' : 'w-1.5 bg-slate-200'
               }`}
             />
           ))}
