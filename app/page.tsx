@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { createClient } from '@/lib/supabase/server';
-import styles from './landing.module.css';
+import Pieuvre from '@/components/landing/Pieuvre';
+import MetierDemo from '@/components/landing/MetierDemo';
 import {
   PLAN_FEATURES,
   PLAN_LABELS,
@@ -11,105 +11,47 @@ import {
   PLAN_TAGLINES,
 } from '@/lib/billing/plans';
 
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="currentColor" width="1em" height="1em">
-      <path
-        fillRule="evenodd"
-        d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-        clipRule="evenodd"
-      />
-    </svg>
-  );
-}
+// Page d'accueil publique, direction « V2 » (refonte P6.6, 2026-12-12) : nuit
+// profonde, vert signal pour ce qui est vivant, la « pieuvre » comme fil rouge.
 
-const iconProps = {
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.8,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
-  'aria-hidden': true,
-} as const;
+const SHOW_PLACEHOLDERS = process.env.NODE_ENV !== 'production';
+const WHATSAPP = 'https://wa.me/33744847992';
 
-function DocIcon() {
-  return (
-    <svg {...iconProps}>
-      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-      <path d="M14 3v5h5" />
-      <path d="M9 13h6M9 17h4" />
-    </svg>
-  );
-}
+const wrap = 'mx-auto w-full max-w-[75rem] px-5 sm:px-8';
+const btn =
+  'inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-xl font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
+const btnSignal = `${btn} bg-signal-400 text-night-950 hover:bg-signal-500 focus-visible:outline-signal-400`;
+const kicker = 'font-mono text-[13px] tracking-[0.1em]';
+const h2 = 'font-display font-extrabold tracking-[-0.04em] text-slate-900';
 
-function LeadIcon() {
+function Arrow() {
   return (
-    <svg {...iconProps}>
-      <circle cx="9" cy="8" r="3.5" />
-      <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
-      <path d="M16 11l2 2 4-4" />
-    </svg>
-  );
-}
-
-function ArrowIcon() {
-  return (
-    <svg {...iconProps} strokeWidth={2}>
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
   );
 }
 
-// Repères de mise en page (logos, avis à recueillir) : jamais rendus en production, aucun faux avis publié.
-const SHOW_PLACEHOLDERS = process.env.NODE_ENV !== 'production';
-
-interface Demo {
-  sector: string;
-  question: string;
-  body: string;
-  href: string | null;
-}
-
-// Démos publiques (corpus Site web, /embed/<id>) : section et liens masqués tant qu'aucune adresse n'est renseignée.
-const DEMOS: Demo[] = [
-  {
-    sector: 'Voyage',
-    question: 'Un séjour pour deux en Asie mi-février, autour de 3 000 € ?',
-    body: 'Un catalogue de séjours et de circuits : destinations, durées, prix d’appel, ce qui est compris ou non.',
-    href: null,
-  },
-  {
-    sector: 'Matériaux du bâtiment',
-    question: 'Ce rail est-il compatible avec mes montants de 48 ?',
-    body: 'Un catalogue de négoce et ses fiches techniques : compatibilités, usages, conditionnements, délais.',
-    href: null,
-  },
-];
-const DEMOS_READY = DEMOS.some((d) => d.href);
-
-interface TrustLogo {
-  name: string;
-  placeholder?: boolean;
-}
-
-// Organisations réelles des avis ci-dessous ; les repères ne s'affichent qu'en développement.
-const TRUST_LOGOS: TrustLogo[] = [
-  { name: 'Maison de santé Carnot' },
-  { name: 'Speedmedia Services' },
-  { name: 'Logo client', placeholder: true },
-  { name: 'Logo client', placeholder: true },
-  { name: 'Logo client', placeholder: true },
-];
-
-function LogoMark() {
+function Mark({ dark = false }: { dark?: boolean }) {
   return (
-    <span className={styles.mark}>
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-        <path d="M7 2 H15 L20 7 V19 Q20 22 17 22 H7 Q4 22 4 19 V5 Q4 2 7 2 Z" fill="currentColor" />
-        <path d="M15 2 L20 7 H15 Z" fill="var(--accent)" />
+    <span className={`flex h-[30px] w-[30px] items-center justify-center rounded-lg ${dark ? 'bg-slate-900' : 'bg-signal-400'}`}>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden>
+        <path d="M7 2 H15 L20 7 V19 Q20 22 17 22 H7 Q4 22 4 19 V5 Q4 2 7 2 Z" className={dark ? 'fill-signal-400' : 'fill-night-950'} />
       </svg>
     </span>
+  );
+}
+
+function DotGrid({ id }: { id: string }) {
+  return (
+    <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full">
+      <defs>
+        <pattern id={id} width="28" height="28" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1" className="fill-night-700" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
+    </svg>
   );
 }
 
@@ -118,60 +60,123 @@ export default async function LandingPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const isLoggedIn = !!user;
+  const start = isLoggedIn ? '/dashboard' : '/signup';
 
   return (
-    <div className={styles.page}>
-      <Nav isLoggedIn={!!user} />
+    <div className="bg-slate-50 text-[17px] leading-7 text-slate-900">
+      <Hero isLoggedIn={isLoggedIn} start={start} />
       <main>
-        <Hero isLoggedIn={!!user} />
-        <LogoBar />
-        <TrustBar />
-        {DEMOS_READY && <Demos />}
-        <Pillars isLoggedIn={!!user} />
-        <WhyUs />
+        <Metiers />
         <HowItWorks />
-        <Security />
+        <Capacites />
         <Testimonials />
-        <Pricing isLoggedIn={!!user} />
+        <Security />
+        <Pricing isLoggedIn={isLoggedIn} />
         <Faq />
-        <FinalCta isLoggedIn={!!user} />
+        <FinalCta start={start} isLoggedIn={isLoggedIn} />
       </main>
       <Footer />
     </div>
   );
 }
 
-function Nav({ isLoggedIn }: { isLoggedIn: boolean }) {
+function Hero({ isLoggedIn, start }: { isLoggedIn: boolean; start: string }) {
   return (
-    <header className={styles.nav}>
-      <div className={`${styles.wrap} ${styles.navBar}`}>
-        <Link href="/" className={styles.logo}>
-          <LogoMark />
+    <header className="relative overflow-hidden bg-night-950 text-night-100">
+      <DotGrid id="hero-dots" />
+      <nav aria-label="Navigation principale" className={`${wrap} relative flex h-[84px] items-center gap-8`}>
+        <Link href="/" className="flex items-center gap-2.5 font-display text-xl font-extrabold text-white">
+          <Mark />
           Corpus.ai
         </Link>
-        <div className={styles.navRight}>
-          <nav className={styles.navLinks}>
-            <a href="#produit">Produit</a>
-            {DEMOS_READY && <a href="#demos">Démos</a>}
-            <a href="#securite">Sécurité</a>
-            <a href="#tarifs">Tarifs</a>
-            <a href="#faq">FAQ</a>
-          </nav>
-          <div className={styles.navActions}>
-            {isLoggedIn ? (
-              <Link href="/dashboard" className={`${styles.btn} ${styles.btnSm} ${styles.btnPrimary}`}>
-                Aller au dashboard
+        <div className="ml-6 hidden gap-7 text-[15px] text-night-300 md:flex">
+          <a href="#metiers" className="hover:text-white">Métiers</a>
+          <a href="#fonctionnement" className="hover:text-white">Fonctionnement</a>
+          <a href="#securite" className="hover:text-white">Sécurité</a>
+          <a href="#tarifs" className="hover:text-white">Tarifs</a>
+        </div>
+        <div className="ml-auto flex items-center gap-2.5">
+          {isLoggedIn ? (
+            <Link href="/dashboard" className={`${btnSignal} h-11 px-[18px] text-[15px]`}>
+              Ouvrir mon espace
+            </Link>
+          ) : (
+            <>
+              <Link href="/login" className="hidden px-3.5 text-[15px] font-semibold text-night-100 hover:text-white sm:inline">
+                Se connecter
               </Link>
-            ) : (
-              <>
-                <Link href="/login" className={styles.navLogin}>
-                  Connexion
-                </Link>
-                <Link href="/signup" className={`${styles.btn} ${styles.btnSm} ${styles.btnPrimary}`}>
-                  Essayer gratuitement
-                </Link>
-              </>
-            )}
+              <Link href="/signup" className={`${btnSignal} h-11 px-[18px] text-[15px]`}>
+                Essayer gratuitement
+              </Link>
+            </>
+          )}
+        </div>
+      </nav>
+
+      <div className={`${wrap} relative grid items-center gap-8 pb-24 pt-10 lg:grid-cols-[1fr_1.08fr]`}>
+        <div>
+          <p className="inline-flex h-[34px] items-center gap-2.5 rounded-full border border-night-600 px-3.5 text-sm font-medium text-night-200">
+            <span aria-hidden className="h-2 w-2 rounded-full bg-signal-400" />
+            Pilote gratuit, sans engagement
+          </p>
+          <h1 className="mt-6 font-display text-[2.75rem] font-extrabold leading-[1.05] tracking-[-0.045em] text-white sm:text-6xl sm:leading-[1.06]">
+            Vos clients posent la question. <span className="text-signal-400">Votre catalogue répond.</span>
+          </h1>
+          <p className="mt-6 max-w-[34rem] text-[19px] leading-[30px] text-night-300">
+            Corpus.ai relie votre catalogue, vos fiches techniques et les pages de votre site à un assistant qui conseille vos
+            visiteurs à toute heure, cite ses sources et vous transmet les demandes sérieuses.
+          </p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link href={start} className={`${btnSignal} h-[52px] px-6 text-base`}>
+              {isLoggedIn ? 'Ouvrir mon espace' : 'Créer mon assistant'}
+              <Arrow />
+            </Link>
+            <a href="#metiers" className={`${btn} h-[52px] px-6 text-base text-white ring-[1.5px] ring-inset ring-night-500 hover:ring-night-300 focus-visible:outline-signal-400`}>
+              Voir une démonstration
+            </a>
+          </div>
+          <ul className="mt-12 grid gap-5 border-t border-night-700 pt-6 text-sm leading-[21px] text-night-300 sm:grid-cols-3">
+            <li>
+              <strong className="block font-display text-[15px] text-white">Réponses sourcées</strong>
+              Chaque réponse renvoie au passage exact.
+            </li>
+            <li>
+              <strong className="block font-display text-[15px] text-white">Données cloisonnées</strong>
+              Votre espace n’est visible que par vous.
+            </li>
+            <li>
+              <strong className="block font-display text-[15px] text-white">Jamais d’entraînement</strong>
+              Vos documents ne servent qu’à vous.
+            </li>
+          </ul>
+        </div>
+
+        <div className="relative">
+          <Pieuvre />
+          <div className="absolute -bottom-16 right-0 hidden w-[330px] rounded-2xl bg-white p-[18px] text-[15px] leading-[22px] text-slate-900 shadow-lifted [transform:perspective(1400px)_rotateY(-16deg)_rotateX(7deg)] motion-safe:animate-drift lg:block">
+            <p className="mb-2.5 font-mono text-[11px] tracking-[0.08em] text-slate-500">NÉGOCE DU BOCAGE · WIDGET</p>
+            <p className="mb-3 ml-10 rounded-xl rounded-br-[4px] bg-slate-900 px-3 py-2.5 text-white">
+              12 plaques BA13 et 2 sacs d’enduit, ça fait combien ?
+            </p>
+            <div className="flex flex-col gap-1.5">
+              <div className="flex justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-2">
+                <span>12 × Plaque BA13 2,70 m</span>
+                <strong>103,20 €</strong>
+              </div>
+              <div className="flex justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-2">
+                <span>2 × Enduit prise 2 h</span>
+                <strong>39,80 €</strong>
+              </div>
+              <div className="mt-0.5 flex justify-between gap-2 border-t-[1.5px] border-dashed border-slate-300 p-2.5">
+                <span className="font-display font-bold">Total HT</span>
+                <strong className="font-display text-xl font-extrabold">143,00 €</strong>
+              </div>
+            </div>
+            <p className="mt-2 text-[13px] text-slate-500">
+              Source : catalogue plaquiste · en stock
+              <span aria-hidden className="text-slate-900 motion-safe:animate-caret"> ▍</span>
+            </p>
           </div>
         </div>
       </div>
@@ -179,621 +184,176 @@ function Nav({ isLoggedIn }: { isLoggedIn: boolean }) {
   );
 }
 
-function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
+function Metiers() {
   return (
-    <section className={styles.hero}>
-      <div className={`${styles.wrap} ${styles.heroGrid}`}>
-        <div className={styles.heroCopy}>
-          <span className={styles.badge}>
-            <CheckIcon />
-            Pilote gratuit, sans engagement
-          </span>
-          <h1 className={styles.heroTitle}>
-            Vos clients posent la question,
-            <br />
-            <span className={styles.accent}>votre catalogue répond</span>
-          </h1>
-          <p className={styles.heroLede}>
-            Corpus.ai transforme votre catalogue produits, vos fiches techniques et les pages de votre site en un
-            assistant qui conseille vos visiteurs à toute heure, cite ses sources et vous transmet les demandes
-            sérieuses. Le même savoir sert aussi à votre équipe, en privé.
-          </p>
-          <div className={styles.heroCtas}>
-            <Link
-              href={isLoggedIn ? '/dashboard' : '/signup'}
-              className={`${styles.btn} ${styles.btnPrimary}`}
-            >
-              {isLoggedIn ? 'Aller au dashboard' : 'Essayer sur mon catalogue'}
-              <ArrowIcon />
-            </Link>
-            <a href={DEMOS_READY ? '#demos' : '#produit'} className={`${styles.btn} ${styles.btnGhost}`}>
-              {DEMOS_READY ? 'Voir les démos' : 'Découvrir le produit'}
-            </a>
-          </div>
-        </div>
-
-        <div className={styles.heroVisual}>
-          <div className={styles.chatCard}>
-            <div className={styles.chatHead}>
-              <span className={styles.chatFile}>
-                <DocIcon />
-                Catalogue · fiche PLA-H1
-              </span>
-              <span className={styles.chatBadge}>
-                <CheckIcon />
-                Sourcé
-              </span>
-            </div>
-            <div className={styles.heroChatBubbleUser}>
-              Quelle plaque de plâtre pour une salle de bain ?
-            </div>
-            <div className={styles.heroChatBubbleBot}>
-              <span>
-                La BA13 hydrofuge H1, à 12,40 € HT la plaque. Elle ne remplace pas l&apos;étanchéité en zone de
-                douche : prévoyez un système d&apos;étanchéité liquide sous le carrelage.
-              </span>
-              <span className={styles.heroChatCite}>Plaque de plâtre hydrofuge BA13 H1 · fiche PLA-H1</span>
-            </div>
-          </div>
-        </div>
+    <section id="metiers" aria-labelledby="metiers-titre" className="scroll-mt-6 pb-24 pt-28">
+      <div className={wrap}>
+        <p className={`${kicker} text-brand-700`}>DÉMONSTRATION</p>
+        <h2 id="metiers-titre" className={`${h2} mt-3 max-w-[47.5rem] text-[2.5rem] leading-[1.1] sm:text-5xl sm:leading-[52px]`}>
+          Il connaît vos produits mieux qu’une fiche. Il les compte, les compare, les chiffre.
+        </h2>
+        <MetierDemo />
       </div>
     </section>
   );
 }
 
-function LogoBar() {
-  const logos = TRUST_LOGOS.filter((l) => SHOW_PLACEHOLDERS || !l.placeholder);
+function Layer({ z, delay, className, children }: { z: string; delay: string; className: string; children?: React.ReactNode }) {
   return (
-    <section className={styles.logoBar}>
-      <div className={styles.wrap}>
-        <p className={styles.logoBarLabel}>Ils nous font confiance</p>
-        <div className={styles.logoRow}>
-          {logos.map((l, i) => (
-            <span key={`${l.name}-${i}`} className={l.placeholder ? styles.logoPlaceholder : styles.logoItem}>
-              {l.name}
-            </span>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function TrustBar() {
-  const items = [
-    { stat: '100 %', title: 'Des réponses sourcées', body: 'Chaque réponse renvoie à la fiche ou au passage exact utilisé.' },
-    { stat: '100 000', title: 'Produits par import', body: 'CSV, Excel ou JSON, réimport sans doublon.' },
-    { stat: '90 min', title: 'Par enregistrement', body: 'Transcrit, interrogeable, transformé en actions.' },
-  ];
-  return (
-    <section className={styles.trust}>
-      <div className={styles.wrap}>
-        <div className={styles.trustGrid}>
-          {items.map((item) => (
-            <div key={item.title} className={styles.trustItem}>
-              <span className={styles.trustStat}>{item.stat}</span>
-              <strong>{item.title}</strong>
-              <span className={styles.trustBody}>{item.body}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Demos() {
-  return (
-    <section id="demos" className={styles.features}>
-      <div className={styles.wrap}>
-        <div className={styles.featuresHead}>
-          <span className={styles.sectionLabel}>Démos</span>
-          <h2>Le même produit, deux métiers</h2>
-          <p>Posez vos propres questions à deux assistants en ligne. Le vôtre est le prochain.</p>
-        </div>
-        <div className={`${styles.featureGrid} ${styles.demoGrid}`}>
-          {DEMOS.filter((d) => d.href).map((d) => (
-            <div key={d.sector} className={styles.featureCard}>
-              <span className={styles.featureIcon}>
-                <LeadIcon />
-              </span>
-              <h3>{d.sector}</h3>
-              <p className={styles.featureQuote}>« {d.question} »</p>
-              <p className={styles.featureText}>{d.body}</p>
-              <a
-                href={d.href ?? undefined}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${styles.btn} ${styles.btnGhost} ${styles.btnSm}`}
-              >
-                Essayer la démo
-                <ArrowIcon />
-              </a>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-interface PillarDef {
-  num: string;
-  label: string;
-  title: string;
-  lede: string;
-  points: string[];
-  tags: string[];
-  note?: string;
-  visual: ReactNode;
-}
-
-function CatalogueMock() {
-  return (
-    <div className={styles.mock}>
-      <div className={styles.chatHead}>
-        <span className={styles.chatFile}>
-          <DocIcon />
-          Widget du site · négoce
-        </span>
-        <span className={styles.chatBadge}>
-          <CheckIcon />
-          Sourcé
-        </span>
-      </div>
-      <div className={styles.heroChatBubbleUser}>Il me faut des rails pour des montants de 48, livrables cette semaine.</div>
-      <div className={styles.mockStack}>
-        <div className={styles.productCard}>
-          <div>
-            <strong>Rail métallique R48, 3 m</strong>
-            <span className={styles.productMeta}>RAIL-48 · compatible montants M48</span>
-          </div>
-          <div className={styles.productSide}>
-            <span className={styles.productPrice}>3,15 € HT</span>
-            <span className={styles.stockSoon}>Délai 5 jours</span>
-          </div>
-        </div>
-        <div className={styles.productCard}>
-          <div>
-            <strong>Vis TTPC 25 mm, boîte de 1000</strong>
-            <span className={styles.productMeta}>VIS-TTPC25 · pour l’ossature métallique</span>
-          </div>
-          <div className={styles.productSide}>
-            <span className={styles.productPrice}>14,20 € HT</span>
-            <span className={styles.stockOk}>En stock</span>
-          </div>
-        </div>
-      </div>
-      <div className={styles.mockFoot}>
-        <span>Prospect qualifié, transmis par email</span>
-        <span className={styles.mockFootStrong}>Devis demandé</span>
-      </div>
+    <div className={`absolute inset-0 rounded-[18px] motion-safe:animate-breathe [transform:translateZ(var(--z))] ${z} ${delay} ${className}`}>
+      {children}
     </div>
-  );
-}
-
-function TeamMock() {
-  return (
-    <div className={styles.mock}>
-      <div className={styles.chatHead}>
-        <span className={styles.chatFile}>
-          <DocIcon />
-          Assistant interne · équipe comptoir
-        </span>
-        <span className={styles.chatBadge}>
-          <CheckIcon />
-          Privé
-        </span>
-      </div>
-      <div className={styles.heroChatBubbleUser}>Quel délai pour reprendre une palette consignée ?</div>
-      <div className={styles.heroChatBubbleBot}>
-        <span>30 jours après la livraison, palette en bon état, sur présentation du bon de livraison.</span>
-        <span className={styles.heroChatCite}>conditions-generales-de-vente.pdf · article 9</span>
-      </div>
-    </div>
-  );
-}
-
-function MeetingMock() {
-  const actions = [
-    { label: 'Relancer le devis isolation du chantier Martin', due: 'jeu. 12/12' },
-    { label: 'Envoyer les fiches techniques BA13 au client', due: 'lun. 16/12' },
-    { label: 'Planifier la livraison du chantier Dupont', due: 'mar. 17/12' },
-  ];
-  return (
-    <div className={styles.mock}>
-      <div className={styles.chatHead}>
-        <span className={styles.recPill}>
-          <span className={styles.recDot} />
-          Réunion fournisseurs · 42 min transcrites
-        </span>
-      </div>
-      <p className={styles.mockLabel}>Actions repérées</p>
-      <ul className={styles.actionList}>
-        {actions.map((a) => (
-          <li key={a.label} className={styles.actionItem}>
-            <span>{a.label}</span>
-            <span className={styles.actionDue}>{a.due}</span>
-          </li>
-        ))}
-      </ul>
-      <div className={styles.mockFoot}>
-        <span>Rappel par email à l’échéance</span>
-        <span className={styles.mockFootStrong}>compte-rendu.docx</span>
-      </div>
-    </div>
-  );
-}
-
-function ToolsAgentMock() {
-  const rows = [
-    { month: 'Janvier', total: '18 420 €' },
-    { month: 'Février', total: '21 075 €' },
-    { month: 'Mars', total: '19 860 €' },
-  ];
-  return (
-    <div className={styles.mock}>
-      <div className={styles.heroChatBubbleUser}>Total HT des factures fournisseurs par mois, premier trimestre ?</div>
-      <table className={styles.mockTable}>
-        <thead>
-          <tr>
-            <th>Mois</th>
-            <th>Total HT</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.month}>
-              <td>{r.month}</td>
-              <td>{r.total}</td>
-            </tr>
-          ))}
-          <tr className={styles.mockTableTotal}>
-            <td>Trimestre</td>
-            <td>59 355 €</td>
-          </tr>
-        </tbody>
-      </table>
-      <div className={styles.mockFoot}>
-        <span>36 factures lues · calcul exact</span>
-        <span className={styles.mockFootStrong}>Enregistrer en tableau</span>
-      </div>
-    </div>
-  );
-}
-
-function ToolsMock() {
-  const tools = [
-    { name: 'Google Drive et Agenda', use: 'Fichiers, disponibilités, rendez-vous' },
-    { name: 'Microsoft 365', use: 'OneDrive et agenda Outlook' },
-    { name: 'Notion', use: 'Pages en connaissances ou en modèles' },
-    { name: 'Dropbox', use: 'Fichiers mis à jour chaque jour' },
-    { name: 'CRM, Zapier, Make', use: 'Prospects qualifiés par webhook' },
-    { name: 'Serveur MCP', use: 'Claude, Cursor, n8n' },
-  ];
-  const soon = ['HubSpot', 'WhatsApp', 'Envoi depuis Gmail ou Outlook'];
-  return (
-    <div className={styles.toolGrid}>
-      {tools.map((t) => (
-        <div key={t.name} className={styles.toolTile}>
-          <strong>{t.name}</strong>
-          <span>{t.use}</span>
-        </div>
-      ))}
-      {soon.map((name) => (
-        <div key={name} className={`${styles.toolTile} ${styles.toolTileSoon}`}>
-          <strong>{name}</strong>
-          <span>Bientôt</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function Pillars({ isLoggedIn }: { isLoggedIn: boolean }) {
-  const pillars: PillarDef[] = [
-    {
-      num: '01',
-      label: 'Catalogue et site web',
-      title: 'Votre catalogue devient votre meilleur conseiller.',
-      lede: 'Importez votre fichier produits et vos fiches techniques : l’assistant de votre site répond aux visiteurs à toute heure, recommande le bon produit et cite la fiche d’où vient sa réponse.',
-      points: [
-        'Import CSV, Excel ou JSON jusqu’à 100 000 produits. Réimportez le fichier à jour : seuls les produits modifiés sont réindexés.',
-        'Prospects qualifiés transmis par email ou vers votre CRM, demandes de rendez-vous selon vos disponibilités Google ou Outlook.',
-        'Widget à votre image, et la liste des questions restées sans réponse pour savoir quoi ajouter.',
-      ],
-      tags: ['Négoce', 'Voyage', 'E-commerce', 'Services'],
-      visual: <CatalogueMock />,
-    },
-    {
-      num: '02',
-      label: 'Équipe',
-      title: 'Le savoir de l’entreprise, à une question près.',
-      lede: 'Procédures, conditions commerciales, fiches techniques, notes : votre équipe pose sa question en langage naturel et obtient la réponse avec sa source, au comptoir comme sur le terrain.',
-      points: [
-        'Un assistant privé, réservé à votre organisation, séparé de celui de votre site.',
-        'PDF (même scannés), Word, Excel, images et pages web, ou vos fichiers Google Drive, OneDrive, Dropbox et Notion tenus à jour.',
-        'Chaque réponse renvoie au passage exact : on vérifie en un clic.',
-      ],
-      tags: ['Comptoir', 'Commerciaux', 'Support', 'Direction'],
-      visual: <TeamMock />,
-    },
-    {
-      num: '03',
-      label: 'Réunions et notes vocales',
-      title: 'Vos réunions deviennent des actions.',
-      lede: 'Enregistrez une réunion, un appel ou une idée depuis le navigateur. C’est transcrit, interrogeable, et ce qui a été décidé devient une liste d’actions avec échéance et rappel.',
-      points: [
-        'Jusqu’à 90 minutes par enregistrement, transcrites puis indexées automatiquement.',
-        'Actions repérées avec leur échéance, rappel par email le moment venu.',
-        'Compte rendu rédigé à la demande, exporté en PDF ou Word, envoyé ou planifié par email.',
-      ],
-      tags: ['Direction', 'Commerciaux', 'Chefs de projet'],
-      note: 'Enregistrement vocal à partir du palier PME.',
-      visual: <MeetingMock />,
-    },
-    {
-      num: '04',
-      label: 'Assistant à outils',
-      title: 'Il ne se contente pas de répondre : il calcule, compare et prépare.',
-      lede: 'Activez une à une les capacités utiles. L’assistant lit toutes vos pièces, relève les champs clés de vos factures, devis et contrats, calcule exactement et vous rend un résultat à valider.',
-      points: [
-        'Totaux, moyennes et écarts par période, calculés exactement ; échéances et jours ouvrés, fériés déduits.',
-        'Ce qui change entre deux versions d’un contrat ou deux devis.',
-        'Actions créées en lot et documents rédigés, toujours après votre confirmation.',
-      ],
-      tags: ['Administratif', 'Comptabilité', 'Achats', 'Commercial'],
-      visual: <ToolsAgentMock />,
-    },
-    {
-      num: '05',
-      label: 'Vos outils',
-      title: 'Branché sur les outils que vous utilisez déjà.',
-      lede: 'Importez depuis vos espaces de stockage, laissez l’assistant consulter votre agenda, envoyez chaque prospect vers votre CRM et interrogez vos corpus depuis votre outil IA.',
-      points: [
-        'Fichiers importés et tenus à jour chaque jour ; documents générés enregistrés là où vous travaillez.',
-        'Webhook signé vers votre CRM, Zapier ou Make pour chaque prospect qualifié.',
-        'Serveur MCP : une clé par outil, limitée aux corpus choisis, révocable en un clic.',
-      ],
-      tags: ['Google', 'Microsoft 365', 'Notion', 'Dropbox', 'MCP'],
-      visual: <ToolsMock />,
-    },
-  ];
-  return (
-    <section id="produit" className={styles.pillars}>
-      <div className={styles.wrap}>
-        <div className={`${styles.sectionHead} ${styles.sectionHeadCenter}`}>
-          <span className={styles.sectionLabel}>Produit</span>
-          <h2>Un assistant, cinq façons de vous faire gagner du temps</h2>
-          <p className={styles.dek}>Captures reconstituées, données illustratives.</p>
-        </div>
-        {pillars.map((p, i) => (
-          <div key={p.num} className={`${styles.pillar} ${i % 2 === 1 ? styles.pillarReverse : ''}`}>
-            <div className={styles.pillarCopy}>
-              <span className={styles.pillarNum}>
-                {p.num} · {p.label}
-              </span>
-              <h2>{p.title}</h2>
-              <p className={styles.pillarLede}>{p.lede}</p>
-              <ul className={`${styles.checkList} ${styles.pillarList}`}>
-                {p.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-              {p.note && <p className={styles.pillarNote}>{p.note}</p>}
-              <div className={styles.pillarTags}>
-                {p.tags.map((t) => (
-                  <span key={t} className={styles.tag}>
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className={styles.pillarVisual}>{p.visual}</div>
-          </div>
-        ))}
-        <div className={styles.featureCta}>
-          <p>
-            <strong>Pas sûr que ce soit adapté à votre activité ?</strong>
-            <span>On en discute ensemble avant toute mise en route.</span>
-          </p>
-          <div className={styles.featureCtaActions}>
-            <a
-              href="https://wa.me/33744847992"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${styles.btn} ${styles.btnGhost} ${styles.btnSm}`}
-            >
-              En parler avec nous
-            </a>
-            <Link
-              href={isLoggedIn ? '/dashboard' : '/signup'}
-              className={`${styles.btn} ${styles.btnPrimary} ${styles.btnSm}`}
-            >
-              {isLoggedIn ? 'Aller au dashboard' : 'Essayer gratuitement'}
-            </Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function WhyUs() {
-  const options = [
-    {
-      title: 'Un assistant généraliste',
-      body: 'Excellent pour rédiger, mais il ne connaît ni votre catalogue ni vos fiches techniques, et ne répond pas aux visiteurs de votre site.',
-      featured: false,
-    },
-    {
-      title: 'Une solution grands comptes',
-      body: 'Puissante, mais sur devis, après une démo et un projet de plusieurs semaines.',
-      featured: false,
-    },
-    {
-      title: 'Corpus.ai',
-      body: 'Votre catalogue, vos documents et votre site, avec des prix affichés : vous essayez aujourd’hui, sur vos propres données.',
-      featured: true,
-    },
-  ];
-  return (
-    <section id="pourquoi" className={styles.features}>
-      <div className={styles.wrap}>
-        <div className={styles.featuresHead}>
-          <span className={styles.sectionLabel}>Pourquoi Corpus.ai</span>
-          <h2>Entre l&apos;assistant généraliste et le projet sur devis</h2>
-        </div>
-        <div className={styles.featureGrid}>
-          {options.map((o) => (
-            <div key={o.title} className={`${styles.featureCard} ${o.featured ? styles.featureCardFeatured : ''}`}>
-              <h3>{o.title}</h3>
-              <p className={styles.featureText}>{o.body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
   );
 }
 
 function HowItWorks() {
   const steps = [
     {
-      k: '01',
-      title: 'Importez vos contenus',
-      body: 'Votre catalogue en CSV ou Excel, les pages de votre site, vos PDF techniques et vos documents. Rien à préparer : une fiche par produit, indexée automatiquement.',
+      n: '01',
+      title: 'Vos sources',
+      body: 'Déposez votre catalogue, vos PDF, l’adresse de votre site. Un import de 100 000 produits passe sans doublon.',
     },
     {
-      k: '02',
-      title: 'Réglez son comportement',
-      body: 'Ton, consignes, questions à poser à un prospect, demandes de rendez-vous : vous décidez de ce qu’il dit et de ce qu’il peut faire.',
+      n: '02',
+      title: 'Sa mémoire',
+      body: 'Chaque fiche, chaque page est lue et reliée aux autres. Votre catalogue devient interrogeable par prix, stock, dimension, date.',
     },
     {
-      k: '03',
-      title: 'Publiez-le',
-      body: 'Un extrait de code à coller sur votre site. Il répond à vos visiteurs, vous transmet les demandes sérieuses et vous montre ce qu’ils cherchent.',
+      n: '03',
+      title: 'L’assistant',
+      body: 'Une ligne de code sur votre site, et il répond. Vous gardez la main sur son ton et ce qu’il a le droit de dire.',
     },
   ];
   return (
-    <section id="comment-ca-marche" className={styles.how}>
-      <div className={styles.wrap}>
-        <div className={`${styles.sectionHead} ${styles.sectionHeadCenter}`}>
-          <span className={styles.sectionLabel}>Comment ça marche</span>
-          <h2>En ligne en trois étapes</h2>
+    <section id="fonctionnement" aria-labelledby="fonctionnement-titre" className="scroll-mt-6 border-y border-slate-200 bg-white py-24">
+      <div className={`${wrap} grid items-center gap-12 lg:grid-cols-2`}>
+        <div aria-hidden className="hidden h-[520px] items-center justify-center [perspective:1800px] lg:flex">
+          <div className="relative h-[220px] w-[320px] [transform-style:preserve-3d] [transform:rotateX(58deg)_rotateZ(-38deg)]">
+            <Layer z="[--z:0px]" delay="" className="flex flex-col gap-2 border-[1.5px] border-slate-300 bg-slate-50 p-[18px]">
+              <div className="h-3.5 w-[46%] rounded bg-success-600" />
+              <div className="h-2.5 rounded-sm bg-slate-300" />
+              <div className="h-2.5 w-4/5 rounded-sm bg-slate-300" />
+              <div className="h-2.5 w-[90%] rounded-sm bg-slate-300" />
+              <div className="h-2.5 w-[70%] rounded-sm bg-slate-300" />
+            </Layer>
+            <Layer z="[--z:110px]" delay="[animation-delay:0.4s]" className="overflow-hidden bg-night-950">
+              <svg className="h-full w-full">
+                <defs>
+                  <pattern id="memoire" width="22" height="22" patternUnits="userSpaceOnUse">
+                    <circle cx="11" cy="11" r="2.2" className="fill-brand-500" />
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#memoire)" />
+                <path d="M98 66 L160 110 L230 150" className="stroke-signal-400" strokeWidth={1.5} fill="none" />
+                <circle cx="160" cy="110" r="9" className="fill-signal-400" />
+                <circle cx="98" cy="66" r="6" opacity={0.7} className="fill-signal-400" />
+                <circle cx="230" cy="150" r="6" opacity={0.7} className="fill-signal-400" />
+              </svg>
+            </Layer>
+            <Layer
+              z="[--z:220px]"
+              delay="[animation-delay:0.8s]"
+              className="flex flex-col gap-2.5 border-[1.5px] border-brand-500 bg-white p-5 shadow-[0_40px_60px_-30px_rgb(52_71_217/0.45)]"
+            >
+              <div className="h-[26px] w-[58%] self-end rounded-[10px] bg-slate-900" />
+              <div className="h-3 w-[76%] rounded bg-slate-300" />
+              <div className="h-3 w-[64%] rounded bg-slate-300" />
+              <div className="h-[30px] w-[44%] rounded-lg bg-signal-400" />
+            </Layer>
+          </div>
         </div>
-        <div className={styles.steps}>
-          {steps.map((s) => (
-            <div key={s.k} className={styles.step}>
-              <div className={styles.stepK}>{s.k}</div>
-              <div className={styles.stepBody}>
-                <h3>{s.title}</h3>
-                <p>{s.body}</p>
-              </div>
-            </div>
-          ))}
+        <div>
+          <p className={`${kicker} text-brand-700`}>FONCTIONNEMENT</p>
+          <h2 id="fonctionnement-titre" className={`${h2} mb-8 mt-3 text-[2.5rem] leading-[1.1] sm:text-5xl`}>
+            Trois couches. Rien à programmer.
+          </h2>
+          <ol className="border-b border-slate-200">
+            {steps.map((s, i) => (
+              <li key={s.n} className="grid grid-cols-[3.5rem_1fr] gap-4 border-t border-slate-200 py-[22px]">
+                <span className={`font-display text-[32px] font-extrabold ${i === steps.length - 1 ? 'text-brand-500' : 'text-slate-300'}`}>{s.n}</span>
+                <span>
+                  <strong className="font-display text-xl font-bold">{s.title}</strong>
+                  <br />
+                  <span className="text-slate-600">{s.body}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>
   );
 }
 
-function Security() {
-  const items = [
-    {
-      title: 'Données cloisonnées',
-      body: 'Chaque entreprise dispose d’un espace isolé au niveau de la base de données : aucune autre ne voit vos documents ni vos conversations.',
-    },
-    {
-      title: 'Jamais d’entraînement',
-      body: 'Vos documents servent uniquement à vos réponses. Ils ne servent jamais à entraîner un modèle et ne sont jamais partagés.',
-    },
-    {
-      title: 'Protégé contre le détournement',
-      body: 'Les consignes cachées dans un document ou un message sont traitées comme des données, pas comme des ordres : défenses éprouvées par des attaques automatisées.',
-    },
-    {
-      title: 'Accès maîtrisés',
-      body: 'Assistant public ou privé, droits par connecteur, clés d’accès limitées et révocables, suppression de vos données sur demande.',
-    },
-  ];
+function Capacites() {
+  const chips = ['Destination : Asie', 'Départ : février', '2 personnes', '≈ 3 000 €'];
   return (
-    <section id="securite" className={styles.security}>
-      <div className={styles.wrap}>
-        <div className={`${styles.sectionHead} ${styles.sectionHeadCenter}`}>
-          <span className={styles.sectionLabel}>Sécurité</span>
-          <h2>Vos données restent les vôtres</h2>
-        </div>
-        <div className={styles.securityGrid}>
-          {items.map((item) => (
-            <div key={item.title} className={styles.catCard}>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
+    <section aria-labelledby="capacites-titre" className="py-28">
+      <div className={wrap}>
+        <p className={`${kicker} text-brand-700`}>CE QU’IL SAIT FAIRE</p>
+        <h2 id="capacites-titre" className={`${h2} mb-10 mt-3 max-w-[45rem] text-[2.5rem] leading-[1.1] sm:text-5xl`}>
+          Pas un simple chatbot. Un vendeur qui ne dort jamais.
+        </h2>
+        <div className="grid gap-4 md:grid-cols-6">
+          <article className="flex flex-col gap-[18px] rounded-3xl bg-night-950 p-7 text-night-100 md:col-span-3">
+            <h3 className="font-display text-2xl font-extrabold tracking-tight text-white">Il calcule</h3>
+            <p className="text-base leading-[25px] text-night-300">Quantités, totaux, prix par personne : il fait le compte à partir de vos tarifs.</p>
+            <p className="mt-auto rounded-2xl bg-night-850 p-[18px] font-mono text-sm leading-[26px] text-night-200">
+              12 × 8,60 € <span className="text-night-400">plaque BA13</span>
+              <br />+ 2 × 19,90 € <span className="text-night-400">enduit prise 2 h</span>
+              <br />
+              <span className="text-lg text-signal-400">= 143,00 € HT</span>
+            </p>
+          </article>
+          <article className="flex flex-col gap-[18px] rounded-3xl border border-slate-200 bg-white p-7 md:col-span-3">
+            <h3 className="font-display text-2xl font-extrabold tracking-tight">Il filtre comme un expert</h3>
+            <p className="text-base leading-[25px] text-slate-600">
+              « Un séjour pour deux en Asie mi-février, autour de 3 000 € » devient une vraie recherche.
+            </p>
+            <div className="mt-auto flex flex-wrap gap-2">
+              {chips.map((c) => (
+                <span key={c} className="inline-flex h-9 items-center rounded-full bg-brand-50 px-3.5 text-sm font-semibold text-brand-700">
+                  {c}
+                </span>
+              ))}
+              <span className="inline-flex h-9 items-center rounded-full bg-night-950 px-3.5 text-sm font-semibold text-signal-400">
+                → les offres qui correspondent
+              </span>
             </div>
-          ))}
+          </article>
+          <article className="flex flex-col gap-3.5 rounded-3xl border border-slate-200 bg-white p-[26px] md:col-span-2">
+            <h3 className="font-display text-[21px] font-extrabold tracking-tight">Il cite ses sources</h3>
+            <p className="mt-auto rounded-xl bg-slate-50 p-3.5 text-sm leading-[22px] text-slate-600">
+              « 3. Poser les montants dans les rails <mark className="bg-signal-200 px-0.5 text-slate-900">tous les 60 cm</mark> et les sertir. »
+              <br />
+              <span className="font-mono text-xs text-slate-500">Guide : cloison sur ossature métallique</span>
+            </p>
+          </article>
+          <article className="flex flex-col gap-3.5 rounded-3xl border border-slate-200 bg-white p-[26px] md:col-span-2">
+            <h3 className="font-display text-[21px] font-extrabold tracking-tight">Il vous passe les clients</h3>
+            <p className="mt-auto rounded-xl border-[1.5px] border-brand-500 p-3.5 text-sm leading-[22px]">
+              <span className="inline-flex items-center gap-1.5 font-bold text-brand-700">
+                <span aria-hidden className="h-[7px] w-[7px] rounded-full bg-brand-500" />
+                Nouveau contact
+              </span>
+              <br />
+              Souhaite un devis pour 40 plaques
+              <br />
+              <span className="font-mono text-xs text-slate-500">envoyé par email · vers votre CRM</span>
+            </p>
+          </article>
+          <article className="flex flex-col gap-3.5 rounded-3xl border border-slate-200 bg-white p-[26px] md:col-span-2">
+            <h3 className="font-display text-[21px] font-extrabold tracking-tight">Il dit ce qui manque</h3>
+            <div className="mt-auto flex flex-col gap-2 text-sm">
+              {['« Livrez-vous le samedi ? »', '« Le R90 existe en 4 m ? »'].map((q) => (
+                <span key={q} className="flex justify-between gap-2 rounded-[10px] bg-brass-50 px-3 py-2.5">
+                  <span>{q}</span>
+                  <strong className="text-brass-700">sans réponse</strong>
+                </span>
+              ))}
+            </div>
+          </article>
         </div>
-      </div>
-    </section>
-  );
-}
-
-function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
-  // Paliers lus dans lib/billing/plans.ts : le dashboard et la landing décrivent
-  // toujours les mêmes offres.
-  return (
-    <section id="tarifs" className={styles.pricing}>
-      <div className={styles.wrap}>
-        <div className={`${styles.sectionHead} ${styles.sectionHeadCenter}`}>
-          <span className={styles.sectionLabel}>Tarifs</span>
-          <h2>Des crédits inclus chaque mois, sans surprise</h2>
-          <p className={styles.dek}>
-            1 crédit couvre environ 2,5 questions courantes. Les questions sur de longs documents et
-            l&apos;analyse de documents en consomment davantage. Prix HT, sans engagement.
-          </p>
-        </div>
-        <div className={styles.priceGrid}>
-          {PLAN_ORDER.map((plan) => {
-            const featured = plan === 'pro';
-            const limit = PLAN_LIMITS[plan];
-            const paid = plan !== 'free' && plan !== 'metier';
-            const ctaClass = `${styles.btn} ${styles.priceCta} ${featured ? styles.btnLight : styles.btnGhost}`;
-            return (
-              <div key={plan} className={`${styles.priceCard} ${featured ? styles.priceCardFeatured : ''}`}>
-                {featured && <span className={styles.priceBadge}>Le plus équilibré</span>}
-                <h3>{PLAN_LABELS[plan]}</h3>
-                <p className={styles.priceWho}>{PLAN_TAGLINES[plan]}</p>
-                <div className={styles.amount}>
-                  {PLAN_PRICES[plan]}
-                  {paid && <span className={styles.per}> HT / mois</span>}
-                </div>
-                <p className={styles.included}>
-                  {limit === null
-                    ? 'Crédits et intégrations sur devis'
-                    : `${limit.toLocaleString('fr-FR')} crédits par mois${plan === 'free' ? ', 5 par jour sur le widget' : ''}`}
-                </p>
-                <ul className={styles.checkList}>
-                  {PLAN_FEATURES[plan].map((f) => (
-                    <li key={f}>{f}</li>
-                  ))}
-                </ul>
-                {plan === 'metier' ? (
-                  <a href="https://wa.me/33744847992" target="_blank" rel="noopener noreferrer" className={ctaClass}>
-                    Nous contacter
-                  </a>
-                ) : (
-                  <Link href={isLoggedIn ? '/dashboard/plan' : '/signup'} className={ctaClass}>
-                    {plan === 'free' ? 'Commencer gratuitement' : `Choisir ${PLAN_LABELS[plan]}`}
-                  </Link>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <p className={styles.priceNote}>
-          Au-delà de votre quota, choisissez : vos assistants s&apos;arrêtent jusqu&apos;au mois suivant, ou
-          continuent et les crédits supplémentaires sont facturés 2 € HT les 100. Une jauge et des alertes à 80 %
-          et 100 % vous préviennent avant.
-        </p>
       </div>
     </section>
   );
@@ -807,28 +367,24 @@ interface Quote {
 }
 
 function Testimonials() {
-  // Les trois personnes sont réelles (Willy Duong, Laurent Martin, Véronique),
-  // ont réellement utilisé le produit, et les citations sont des retours
-  // oraux reformulés par le fondateur, pas des placeholders inventés de
-  // toutes pièces. Willy est le seul dont la citation reste encore à
-  // valider avec lui avant publication ; Laurent et Véronique ont déjà
-  // donné leur retour sous cette forme.
+  // Personnes réelles, retours oraux reformulés par le fondateur ; la citation
+  // de Willy reste à valider avec lui. Les avis à recueillir ne s'affichent pas en production.
   const quotes: Quote[] = [
     {
       quote:
-        "Mes notes clients et mes process sont accessibles en quelques secondes, sans avoir à fouiller dans mes dossiers : c’est devenu mon second cerveau pour mon activité d’accompagnement. J’ai même pu ajouter un chatbot commercial à mon site web en quelques clics.",
+        'Mes notes clients et mes process sont accessibles en quelques secondes, sans avoir à fouiller dans mes dossiers : c’est devenu mon second cerveau pour mon activité d’accompagnement. J’ai même pu ajouter un chatbot commercial à mon site web en quelques clics.',
       name: 'Willy Duong',
       role: 'Accompagnateur business, indépendant',
     },
     {
       quote:
-        "Nos patients obtiennent des réponses précises à toute heure, tirées directement de notre documentation. Nous avons nettement réduit le temps passé sur les questions répétitives.",
+        'Nos patients obtiennent des réponses précises à toute heure, tirées directement de notre documentation. Nous avons nettement réduit le temps passé sur les questions répétitives.',
       name: 'Véronique Gros',
       role: 'Fondatrice du pôle podologie, Maison de santé Carnot',
     },
     {
       quote:
-        "Installé en deux heures, le chatbot cite les passages de nos contrats et rassure nos prospects avant même le premier appel.",
+        'Installé en deux heures, le chatbot cite les passages de nos contrats et rassure nos prospects avant même le premier appel.',
       name: 'Laurent Martin',
       role: 'Responsable commercial chez Speedmedia Services',
     },
@@ -838,41 +394,134 @@ function Testimonials() {
       role: '[Négoce de matériaux]',
       placeholder: true,
     },
-    {
-      quote: '[Avis à recueillir : demandes de devis qualifiées, clients orientés vers le bon séjour.]',
-      name: '[Client pilote]',
-      role: '[Agence de voyage]',
-      placeholder: true,
-    },
-    {
-      quote: '[Avis à recueillir : fiches techniques retrouvées par l’équipe, nouveaux arrivants autonomes.]',
-      name: '[Client pilote]',
-      role: '[PME industrielle ou distributeur]',
-      placeholder: true,
-    },
   ];
   const visible = quotes.filter((q) => SHOW_PLACEHOLDERS || !q.placeholder);
   return (
-    <section className={styles.testimonials}>
-      <div className={styles.wrap}>
-        <div className={`${styles.sectionHead} ${styles.sectionHeadCenter}`}>
-          <span className={styles.sectionLabel}>Avis</span>
-          <h2>Ce qu&apos;en disent nos utilisateurs</h2>
+    <section aria-labelledby="avis-titre" className="pb-28">
+      <div className={wrap}>
+        <p className={`${kicker} text-brand-700`}>ILS L’UTILISENT</p>
+        <h2 id="avis-titre" className={`${h2} mb-10 mt-3 text-[2.5rem] leading-[1.1] sm:text-5xl`}>
+          Ce qu’en disent nos utilisateurs.
+        </h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          {visible.map((t) => (
+            <figure key={t.name + t.role} className="flex flex-col gap-6 rounded-3xl border border-slate-200 bg-white p-7">
+              <blockquote className="text-[17px] leading-7 text-slate-900">« {t.quote} »</blockquote>
+              <figcaption className="mt-auto flex items-center gap-3">
+                <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 font-display font-extrabold text-signal-400">
+                  {t.name.replace(/[^A-ZÀ-Ý]/g, '').slice(0, 2) || '?'}
+                </span>
+                <span className="text-sm leading-5">
+                  <strong className="block font-display font-bold">{t.name}</strong>
+                  <span className="text-slate-500">{t.role}</span>
+                </span>
+              </figcaption>
+            </figure>
+          ))}
         </div>
-        <div className={`${styles.testiGrid} ${visible.length === 1 ? styles.testiGridSolo : ''}`}>
-          {visible.map((t, i) => (
-            <div key={`${t.name}-${i}`} className={`${styles.testiCard} ${t.placeholder ? styles.testiCardPlaceholder : ''}`}>
-              <p className={styles.testiQuote}>{t.quote}</p>
-              <div className={styles.testiMeta}>
-                <span className={styles.testiAvatar}>{t.name.replace(/^\[/, '').charAt(0)}</span>
-                <div>
-                  <strong>{t.name}</strong>
-                  <span>{t.role}</span>
-                </div>
-              </div>
+      </div>
+    </section>
+  );
+}
+
+function Security() {
+  const items = [
+    { title: 'Données cloisonnées', body: 'Chaque entreprise a un espace isolé au niveau de la base de données : aucune autre ne voit vos documents ni vos conversations.' },
+    { title: 'Jamais d’entraînement', body: 'Vos documents servent uniquement à vos réponses. Ils ne servent jamais à entraîner un modèle et ne sont jamais partagés.' },
+    { title: 'Protégé du détournement', body: 'Une consigne cachée dans un document ou un message reste une donnée, pas un ordre : défenses éprouvées par des attaques automatisées.' },
+    { title: 'Accès maîtrisés', body: 'Assistant public ou privé, droits par connecteur, clés d’accès révocables, suppression de vos données sur demande.' },
+  ];
+  return (
+    <section id="securite" aria-labelledby="securite-titre" className="scroll-mt-6 bg-night-950 py-24 text-night-100">
+      <div className={wrap}>
+        <p className={`${kicker} text-signal-400`}>SÉCURITÉ</p>
+        <h2 id="securite-titre" className="mb-11 mt-3 max-w-[42.5rem] font-display text-[2.5rem] font-extrabold leading-[1.12] tracking-[-0.04em] text-white sm:text-[44px]">
+          Vos données restent les vôtres. Point.
+        </h2>
+        <div className="grid gap-px overflow-hidden rounded-[18px] border border-night-700 bg-night-700 sm:grid-cols-2 lg:grid-cols-4">
+          {items.map((it) => (
+            <div key={it.title} className="bg-night-900 p-[26px]">
+              <h3 className="mb-2 font-display text-lg font-bold text-white">{it.title}</h3>
+              <p className="text-[15px] leading-6 text-night-300">{it.body}</p>
             </div>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
+  // Paliers lus dans lib/billing/plans.ts : le tableau de bord et la page d'accueil décrivent les mêmes offres.
+  return (
+    <section id="tarifs" aria-labelledby="tarifs-titre" className="scroll-mt-6 pb-24 pt-28">
+      <div className={wrap}>
+        <p className={`${kicker} text-brand-700`}>TARIFS</p>
+        <h2 id="tarifs-titre" className={`${h2} mt-3 text-[2.5rem] leading-[1.1] sm:text-5xl`}>
+          Des crédits inclus chaque mois, sans surprise.
+        </h2>
+        <p className="mb-10 mt-4 max-w-2xl text-slate-600">
+          1 crédit couvre environ 2,5 questions courantes. Les questions sur de longs documents et l’analyse de documents en
+          consomment davantage. Prix HT, sans engagement.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {PLAN_ORDER.map((plan) => {
+            const featured = plan === 'pro';
+            const limit = PLAN_LIMITS[plan];
+            const paid = plan !== 'free' && plan !== 'metier';
+            const cta = `${btn} mt-auto h-11 text-[15px] ${
+              featured ? 'bg-signal-400 text-night-950 hover:bg-signal-500 focus-visible:outline-signal-400' : 'bg-slate-100 text-slate-900 hover:bg-slate-200 focus-visible:outline-brand-500'
+            }`;
+            return (
+              <div
+                key={plan}
+                className={`relative flex flex-col gap-1.5 rounded-[18px] border px-5 py-6 ${
+                  featured ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-900'
+                }`}
+              >
+                {featured && (
+                  <span className="absolute -top-3 left-5 rounded-full bg-signal-400 px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.06em] text-night-950">
+                    LE PLUS ÉQUILIBRÉ
+                  </span>
+                )}
+                <h3 className="font-display text-lg font-extrabold">{PLAN_LABELS[plan]}</h3>
+                <p className={`min-h-10 text-sm leading-5 ${featured ? 'text-night-300' : 'text-slate-500'}`}>{PLAN_TAGLINES[plan]}</p>
+                <p className="mt-2.5 font-display text-[34px] font-extrabold leading-[38px] tracking-[-0.03em]">
+                  {PLAN_PRICES[plan]}
+                  {paid && <span className={`text-[13px] font-semibold tracking-normal ${featured ? 'text-night-300' : 'text-slate-500'}`}> HT / mois</span>}
+                </p>
+                <p className={`text-sm ${featured ? 'text-night-200' : 'text-slate-600'}`}>
+                  {limit === null
+                    ? 'Crédits et intégrations sur devis'
+                    : `${limit.toLocaleString('fr-FR')} crédits par mois${plan === 'free' ? ', 5 par jour sur le widget' : ''}`}
+                </p>
+                <ul className={`mb-5 mt-3 space-y-1.5 text-sm leading-5 ${featured ? 'text-night-100' : 'text-slate-600'}`}>
+                  {PLAN_FEATURES[plan].map((f) => (
+                    <li key={f} className="flex gap-2">
+                      <svg viewBox="0 0 24 24" className={`mt-0.5 h-4 w-4 flex-shrink-0 ${featured ? 'text-signal-400' : 'text-success-600'}`} fill="none" stroke="currentColor" strokeWidth={2.4} aria-hidden>
+                        <path d="m5 12 5 5 9-10" />
+                      </svg>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                {plan === 'metier' ? (
+                  <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={cta}>
+                    Nous contacter
+                  </a>
+                ) : (
+                  <Link href={isLoggedIn ? '/dashboard/plan' : '/signup'} className={cta}>
+                    {plan === 'free' ? 'Commencer gratuitement' : `Choisir ${PLAN_LABELS[plan]}`}
+                  </Link>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-5 max-w-3xl text-[15px] text-slate-600">
+          Au-delà de votre quota, choisissez : vos assistants s’arrêtent jusqu’au mois suivant, ou continuent et les crédits
+          supplémentaires sont facturés 2 € HT les 100. Une jauge et des alertes à 80 % et 100 % vous préviennent avant.
+        </p>
       </div>
     </section>
   );
@@ -890,11 +539,11 @@ function Faq() {
     },
     {
       q: 'Mes documents servent-ils à entraîner un modèle ?',
-      a: "Non. Vos documents servent uniquement à répondre à vos propres questions et à celles de vos clients. Ils ne servent jamais à entraîner un modèle et ne sont jamais partagés.",
+      a: 'Non. Vos documents servent uniquement à répondre à vos propres questions et à celles de vos clients. Ils ne servent jamais à entraîner un modèle et ne sont jamais partagés.',
     },
     {
       q: 'Mes données sont-elles isolées des autres clients ?',
-      a: "Oui. Chaque entreprise dispose d'un espace cloisonné : aucune autre ne peut voir vos documents, vos actions ni vos conversations.",
+      a: 'Oui. Chaque entreprise dispose d’un espace cloisonné : aucune autre ne peut voir vos documents, vos actions ni vos conversations.',
     },
     {
       q: 'Quels formats de documents sont supportés ?',
@@ -902,12 +551,12 @@ function Faq() {
     },
     {
       q: 'Un assistant peut-il servir à la fois à mon équipe et à mon site ?',
-      a: "Chaque assistant est soit privé, réservé à votre équipe, soit public, intégrable à votre site. Vous pouvez en créer plusieurs et passer de l'un à l'autre. Les assistants qui contiennent des réunions ou des pièces administratives restent privés, pour protéger vos données internes.",
+      a: 'Chaque assistant est soit privé, réservé à votre équipe, soit public, intégrable à votre site. Vous pouvez en créer plusieurs et passer de l’un à l’autre. Les assistants qui contiennent des réunions ou des pièces administratives restent privés, pour protéger vos données internes.',
     },
     { q: 'Puis-je annuler à tout moment ?', a: 'Oui, sans engagement ni préavis.' },
     {
       q: 'Comment fonctionnent les crédits ?',
-      a: "Chaque palier inclut des crédits par mois : 30 en Gratuit, 400 en Solo, 1 000 en Pro, 3 000 en PME. 1 crédit couvre environ 2,5 questions courantes ; une question sur de longs documents, l'analyse ou l'indexation d'un document en coûtent davantage. Une jauge et des alertes à 80 % et 100 % vous préviennent. Au-delà, vous choisissez entre l'arrêt jusqu'au mois suivant et 2 € HT les 100 crédits supplémentaires.",
+      a: 'Chaque palier inclut des crédits par mois : 30 en Gratuit, 400 en Solo, 1 000 en Pro, 3 000 en PME. 1 crédit couvre environ 2,5 questions courantes ; une question sur de longs documents, l’analyse ou l’indexation d’un document en coûtent davantage. Une jauge et des alertes à 80 % et 100 % vous préviennent. Au-delà, vous choisissez entre l’arrêt jusqu’au mois suivant et 2 € HT les 100 crédits supplémentaires.',
     },
     {
       q: 'Puis-je modifier un assistant après sa création ?',
@@ -915,69 +564,63 @@ function Faq() {
     },
   ];
   return (
-    <section id="faq" className={styles.faq}>
-      <div className={styles.wrap}>
-        <div className={styles.faqGrid}>
-          <div className={styles.faqHead}>
-            <div className={`${styles.sectionHead}`}>
-              <span className={styles.sectionLabel}>Questions fréquentes</span>
-              <h2>Tout ce qu&apos;on nous demande</h2>
-            </div>
-            <div className={styles.faqContact}>
-              <strong>Une autre question ?</strong>
-              <span>Écrivez-nous, on vous répond rapidement.</span>
-              <a href="tel:+33744847992" className={styles.faqContactLink}>
+    <section id="faq" aria-labelledby="faq-titre" className="scroll-mt-6 pb-28 pt-8">
+      <div className={`${wrap} grid gap-12 lg:grid-cols-[0.8fr_1.2fr]`}>
+        <div>
+          <h2 id="faq-titre" className={`${h2} text-[2.5rem] leading-[46px]`}>
+            Les questions qu’on nous pose
+          </h2>
+          <div className="mt-8 rounded-3xl bg-white p-6 ring-1 ring-slate-200">
+            <p className="font-display font-bold">Une autre question ?</p>
+            <p className="mt-1 text-[15px] text-slate-600">Écrivez-nous, on vous répond rapidement.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <a href="tel:+33744847992" className={`${btn} h-11 bg-slate-900 px-4 text-[15px] text-white hover:bg-slate-800 focus-visible:outline-brand-500`}>
                 07 44 84 79 92
               </a>
-              <a
-                href="https://wa.me/33744847992"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.faqContactLink}
-              >
+              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={`${btn} h-11 bg-slate-100 px-4 text-[15px] text-slate-900 hover:bg-slate-200 focus-visible:outline-brand-500`}>
                 WhatsApp
               </a>
             </div>
           </div>
-          <div className={styles.faqList}>
-            {items.map((item) => (
-              <details key={item.q} className={styles.faqItem}>
-                <summary>
-                  {item.q}
-                  <span className={styles.faqPlus}>+</span>
-                </summary>
-                <p>{item.a}</p>
-              </details>
-            ))}
-          </div>
+        </div>
+        <div className="border-t border-slate-300">
+          {items.map((item, i) => (
+            <details key={item.q} open={i === 0} className="group border-b border-slate-300 py-5">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-4 font-display text-[19px] font-bold leading-7 [&::-webkit-details-marker]:hidden">
+                {item.q}
+                <span aria-hidden className="text-2xl leading-7 text-brand-500 transition-transform group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <p className="mt-2.5 text-slate-600">{item.a}</p>
+            </details>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-function FinalCta({ isLoggedIn }: { isLoggedIn: boolean }) {
+function FinalCta({ start, isLoggedIn }: { start: string; isLoggedIn: boolean }) {
   return (
-    <section className={styles.closing}>
-      <div className={styles.wrap}>
-        <div className={styles.closingInner}>
-          <div className={styles.closingContent}>
-            <h3>
-              Testez-le sur <span className={styles.accent}>votre propre catalogue</span>
-            </h3>
-            <p>Pilote gratuit et sans engagement pour les premières entreprises. Importez votre fichier, posez vos questions, jugez sur pièce.</p>
-            <div className={styles.closingCtas}>
-              <Link
-                href={isLoggedIn ? '/dashboard' : '/signup'}
-                className={`${styles.btn} ${styles.btnLight}`}
-              >
-                {isLoggedIn ? 'Aller au dashboard' : 'Commencer gratuitement'}
-                <ArrowIcon />
-              </Link>
-              <a href="#tarifs" className={`${styles.btn} ${styles.btnOutlineLight}`}>
-                Voir les tarifs
-              </a>
-            </div>
+    <section aria-labelledby="cta-titre" className="pb-[72px]">
+      <div className={wrap}>
+        <div className="relative grid items-center gap-10 overflow-hidden rounded-[28px] bg-night-950 px-8 py-16 text-white sm:px-16 lg:grid-cols-[1.2fr_0.8fr]">
+          <DotGrid id="cta-dots" />
+          <div className="relative">
+            <h2 id="cta-titre" className="font-display text-[2.5rem] font-extrabold leading-[1.08] tracking-[-0.045em] sm:text-[52px] sm:leading-[56px]">
+              Branchez votre catalogue. <span className="text-signal-400">Il répond ce soir.</span>
+            </h2>
+            <p className="mt-[18px] text-lg text-night-300">
+              Pilote gratuit et sans engagement pour les premières entreprises. Importez votre fichier, posez vos questions,
+              jugez sur pièce.
+            </p>
+          </div>
+          <div className="relative flex flex-col items-start gap-3">
+            <Link href={start} className={`${btnSignal} h-[58px] px-7 text-[17px]`}>
+              {isLoggedIn ? 'Ouvrir mon espace' : 'Créer mon assistant gratuitement'}
+            </Link>
+            <span className="font-mono text-xs tracking-[0.08em] text-night-400">SANS CARTE BANCAIRE · 30 CRÉDITS PAR MOIS OFFERTS</span>
           </div>
         </div>
       </div>
@@ -987,41 +630,17 @@ function FinalCta({ isLoggedIn }: { isLoggedIn: boolean }) {
 
 function Footer() {
   return (
-    <footer className={styles.footer}>
-      <div className={styles.wrap}>
-        <div className={styles.footerGrid}>
-          <div className={styles.footerBrand}>
-            <span className={styles.logo}>
-              <LogoMark />
-              Corpus.ai
-            </span>
-            <p>L&apos;assistant qui connaît votre catalogue et vos documents : il répond à vos clients sur votre site et à votre équipe en privé.</p>
-          </div>
-          <div className={styles.footerCol}>
-            <span className={styles.footerColTitle}>Navigation</span>
-            <a href="#produit">Produit</a>
-            <a href="#securite">Sécurité</a>
-            <a href="#tarifs">Tarifs</a>
-            <a href="#faq">FAQ</a>
-          </div>
-          <div className={styles.footerCol}>
-            <span className={styles.footerColTitle}>Compte</span>
-            <Link href="/login">Connexion</Link>
-            <Link href="/signup">Essayer gratuitement</Link>
-          </div>
-        </div>
-      </div>
-      <div className={styles.footerBottomBar}>
-        <div className={styles.wrap}>
-          <div className={styles.footerBottom}>
-            <p>© {new Date().getFullYear()} Corpus.ai. Tous droits réservés.</p>
-            <nav className={styles.footerLinks}>
-              <Link href="/legal/mentions-legales">Mentions légales</Link>
-              <Link href="/legal/confidentialite">Confidentialité</Link>
-              <Link href="/legal/cgu">CGU</Link>
-            </nav>
-          </div>
-        </div>
+    <footer className="border-t border-slate-300 py-7">
+      <div className={`${wrap} flex flex-wrap items-center justify-between gap-4 text-sm text-slate-600`}>
+        <span className="flex items-center gap-2.5 font-display font-extrabold text-slate-900">
+          <Mark dark />
+          Corpus.ai
+        </span>
+        <nav aria-label="Liens légaux" className="flex flex-wrap gap-5">
+          <Link href="/legal/mentions-legales" className="hover:text-slate-900">Mentions légales</Link>
+          <Link href="/legal/confidentialite" className="hover:text-slate-900">Confidentialité</Link>
+          <Link href="/legal/cgu" className="hover:text-slate-900">CGU</Link>
+        </nav>
       </div>
     </footer>
   );

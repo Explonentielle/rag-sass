@@ -5,8 +5,8 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // brand et brass reprennent la landing (app/landing.module.css : --primary,
-        // --accent...) ; slate est propre au tableau de bord (neutres chauds, plus bas).
+        // Direction « V2 » (refonte P6.6, 2026-12-12) : nuit profonde et vert signal
+        // pour ce qui est vivant, neutres froids, bleu pour l'action secondaire.
         brand: {
           50: '#eef0fe',
           100: '#e8ebfd',
@@ -20,19 +20,41 @@ const config: Config = {
           900: '#141c5c',
           950: '#0c1138',
         },
-        // Neutres chauds « Registre » (refonte P6.6, 2026-12-12) : papier, filets, encre.
         slate: {
-          50: '#f7f6f2',
-          100: '#efede6',
-          200: '#e2ded3',
-          300: '#cfcabd',
-          400: '#8e897d',
-          500: '#67635a',
-          600: '#46454c',
-          700: '#34343b',
-          800: '#22232a',
-          900: '#111318',
-          950: '#0a0b0e',
+          50: '#f4f5f8',
+          100: '#eceef2',
+          200: '#e3e6ec',
+          300: '#cdd2dc',
+          400: '#8b93a3',
+          500: '#5b6475',
+          600: '#4a5263',
+          700: '#3a4252',
+          800: '#1e2433',
+          900: '#0a0f1f',
+          950: '#070b1a',
+        },
+        // Fonds sombres (en-têtes, bandeaux) : texte en night-100 à 300.
+        night: {
+          100: '#e9ecf7',
+          200: '#c9cfea',
+          300: '#aeb6d4',
+          400: '#8f99bf',
+          500: '#3a4475',
+          600: '#27305a',
+          700: '#1c2447',
+          800: '#141c42',
+          850: '#0f1633',
+          900: '#0b1026',
+          950: '#070b1a',
+        },
+        // Signal : ce qui est vivant (en ligne, données qui circulent) et l'action
+        // principale sur fond sombre. Jamais en texte sur fond clair.
+        signal: {
+          100: '#f1fbd2',
+          200: '#e2f7a8',
+          400: '#c6f432',
+          500: '#b2dc22',
+          700: '#4d6400',
         },
         brass: {
           50: '#fff6ee',
@@ -74,13 +96,6 @@ const config: Config = {
           900: '#5c120b',
         },
       },
-      // Coins vifs : un instrument de précision plutôt que des bulles.
-      borderRadius: {
-        md: '0.25rem',
-        lg: '0.375rem',
-        xl: '0.5rem',
-        '2xl': '0.625rem',
-      },
       // Texte courant à 15 px et libellés à 13 px minimum (docs/design/audit.md).
       fontSize: {
         xs: ['0.8125rem', { lineHeight: '1.125rem' }],
@@ -89,13 +104,28 @@ const config: Config = {
       fontFamily: {
         sans: ['var(--font-body)', 'system-ui', 'sans-serif'],
         display: ['var(--font-heading)', 'var(--font-body)', 'system-ui', 'sans-serif'],
-        // Titres-phrases et grands titres d'écran (Newsreader, chargé dans app/layout.tsx).
-        serif: ['var(--font-display)', 'Georgia', 'serif'],
         mono: ['var(--font-label)', 'ui-monospace', 'monospace'],
       },
       // Une seule élévation, pour ce qui flotte (menus, fenêtres, bandeaux) ; le reste est posé sur un filet.
       boxShadow: {
         float: '0 1px 2px rgb(15 23 42 / 0.06), 0 12px 32px -12px rgb(15 23 42 / 0.22)',
+        lifted: '0 30px 60px -20px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.06)',
+      },
+      // Animations de la page d'accueil (désactivées par motion-safe: si l'utilisateur réduit les animations).
+      keyframes: {
+        ring: { '0%': { transform: 'scale(1)', opacity: '0.55' }, '100%': { transform: 'scale(2.1)', opacity: '0' } },
+        drift: {
+          '0%, 100%': { transform: 'perspective(1400px) rotateY(-16deg) rotateX(7deg) translateY(0)' },
+          '50%': { transform: 'perspective(1400px) rotateY(-12deg) rotateX(5deg) translateY(-10px)' },
+        },
+        breathe: { '0%, 100%': { transform: 'translateZ(var(--z))' }, '50%': { transform: 'translateZ(calc(var(--z) + 26px))' } },
+        caret: { '50%': { opacity: '0' } },
+      },
+      animation: {
+        ring: 'ring 3.2s ease-out infinite',
+        drift: 'drift 7s ease-in-out infinite',
+        breathe: 'breathe 6s ease-in-out infinite',
+        caret: 'caret 1.4s steps(2) infinite',
       },
     },
   },
