@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { defaultTemplateForModel, findPlaceholders, PROMPT_TEMPLATES, templatesForModel } from '@/lib/ai/prompts';
@@ -20,7 +20,8 @@ import {
 } from '@/lib/ai/corpusModels';
 import { describeFailedResponse } from '@/lib/userErrors';
 import { Button } from '@/components/ui/Button';
-import { Card, Input, Label } from '@/components/ui/Card';
+import { Dialog } from '@/components/ui/Dialog';
+import { Input, Label } from '@/components/ui/Card';
 import { Icon, ICONS } from '@/components/icons';
 import type { CorpusTypeId, DocumentFormat, OrgPlan } from '@/types/database';
 
@@ -59,8 +60,8 @@ const FORMAT_ORDER: DocumentFormat[] = [
 ];
 
 const selectClass =
-  'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500';
-const checkboxClass = 'mt-0.5 h-4 w-4 flex-shrink-0 rounded border-slate-300 text-brand-700 focus:ring-brand-500';
+  'w-full rounded-[10px] border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-200';
+const checkboxClass = 'mt-0.5 h-5 w-5 flex-shrink-0 rounded border-slate-300 text-brand-700 focus:ring-brand-500';
 
 function lowestPlanLabel(plans: OrgPlan[]): string {
   const lowest = PLAN_ORDER.find((p) => plans.includes(p));
@@ -117,16 +118,6 @@ export default function CreateCorpusDialog({
     setOpen(false);
     reset();
   }
-
-  useEffect(() => {
-    if (!open) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') close();
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, loading]);
 
   function chooseType(m: CorpusModel) {
     setModel(m);
@@ -264,43 +255,36 @@ export default function CreateCorpusDialog({
         : 'Vérifiez et ajustez. Tout reste modifiable ensuite depuis la page du corpus.';
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50">
-      {/* Conteneur à hauteur minimale de l'écran : la fenêtre reste centrée
-          et garde une marge en haut et en bas, même quand elle défile. */}
-      <div
-        className="flex min-h-full items-center justify-center px-4 py-8 sm:px-6 sm:py-12"
-        onMouseDown={(e) => {
-          if (e.target === e.currentTarget) close();
-        }}
-      >
-        <Card
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="create-corpus-title"
-          className={`w-full rounded-2xl p-6 shadow-float sm:p-8 ${step === 'type' ? 'max-w-3xl lg:max-w-6xl' : 'max-w-2xl'}`}
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Étape {step === 'details' ? '2' : '1'} sur 2</p>
-              <h2 id="create-corpus-title" className="mt-1 text-xl font-semibold text-slate-900">
-                {title}
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
-            </div>
-            <button
-              type="button"
-              onClick={close}
-              aria-label="Fermer"
-              className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
-            >
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
-                <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-              </svg>
-            </button>
-          </div>
-
+    <Dialog
+      open
+      onClose={close}
+      dismissible={!loading}
+      size={step === 'type' ? 'xl' : 'md'}
+      eyebrow={`Étape ${step === 'details' ? '2' : '1'} sur 2`}
+      title={title}
+      description={subtitle}
+    >
           {step === 'type' && (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setStep('ai');
+                }}
+                className="flex items-center gap-4 rounded-xl border border-brand-500 bg-white p-4 text-left transition-colors hover:bg-brand-50 sm:col-span-2 sm:p-5 lg:col-span-4"
+              >
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[10px] bg-brand-50 text-brand-700">
+                  <Icon className="h-5 w-5">{ICONS.bolt}</Icon>
+                </span>
+                <span>
+                  <span className="block font-semibold text-brand-700">Décrire mon besoin</span>
+                  <span className="block text-sm text-slate-600">
+                    En une ou deux phrases : nous choisissons le type et les réglages, vous relisez avant de créer. Le plus rapide.
+                  </span>
+                </span>
+              </button>
+              <p className="text-xs font-medium text-slate-600 sm:col-span-2 lg:col-span-4">Ou choisissez vous-même :</p>
               {CORPUS_MODELS.map((m) => {
                 const allowed = m.allowedPlans === null || m.allowedPlans.includes(plan);
                 return (
@@ -309,7 +293,7 @@ export default function CreateCorpusDialog({
                     type="button"
                     disabled={!allowed}
                     onClick={() => chooseType(m)}
-                    className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-brand-500 hover:border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-slate-200 disabled:hover:shadow-none sm:p-5"
+                    className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-brand-500 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-slate-200 sm:p-5"
                   >
                     <span className="flex items-center gap-3">
                       <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
@@ -317,7 +301,7 @@ export default function CreateCorpusDialog({
                       </span>
                       <span className="font-semibold text-slate-900">{m.label}</span>
                     </span>
-                    <span className="mt-2.5 block text-sm text-slate-500">{m.tagline}</span>
+                    <span className="mt-2.5 block text-sm text-slate-600">{m.tagline}</span>
                     <ul className="mt-3 space-y-1.5 text-xs text-slate-600">
                       {m.features.map((f) => (
                         <li key={f} className="flex gap-2">
@@ -334,24 +318,6 @@ export default function CreateCorpusDialog({
                   </button>
                 );
               })}
-              <button
-                type="button"
-                onClick={() => {
-                  setError(null);
-                  setStep('ai');
-                }}
-                className="flex items-center gap-3 rounded-xl border border-dashed border-brand-500 bg-brand-50 p-4 text-left transition hover:border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:col-span-2 sm:p-5 lg:col-span-4"
-              >
-                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white text-brand-700">
-                  <Icon className="h-5 w-5">{ICONS.bolt}</Icon>
-                </span>
-                <span>
-                  <span className="block font-semibold text-slate-900">Décrire mon besoin</span>
-                  <span className="block text-sm text-slate-600">
-                    L’IA choisit le type, rédige le comportement et ne garde que ce qui vous sert. Vous relisez avant de créer.
-                  </span>
-                </span>
-              </button>
               {CORPUS_MODELS.some((m) => m.allowedPlans && !m.allowedPlans.includes(plan)) && (
                 <p className="text-xs text-slate-500 sm:col-span-2 lg:col-span-4">
                   Besoin d&apos;un type grisé ?{' '}
@@ -364,7 +330,7 @@ export default function CreateCorpusDialog({
           )}
 
           {step === 'ai' && (
-            <div className="mt-6 space-y-4">
+            <div className="space-y-4">
               <textarea
                 value={need}
                 onChange={(e) => setNeed(e.target.value)}
@@ -375,7 +341,7 @@ export default function CreateCorpusDialog({
                 className={selectClass}
               />
               {error && <p className="text-sm text-danger-600">{error}</p>}
-              <div className="flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-5">
+              <div className="flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-5">
                 <Button type="button" variant="ghost" onClick={() => setStep('type')} disabled={loading}>
                   ← Choisir un type moi-même
                 </Button>
@@ -387,9 +353,9 @@ export default function CreateCorpusDialog({
           )}
 
           {step === 'details' && model && (
-            <form onSubmit={handleSubmit} className="mt-6 space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6">
               {aiExplanation && (
-                <p className="rounded-md border border-brand-500/30 bg-brand-50 px-4 py-3 text-sm text-slate-700">
+                <p className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-slate-800">
                   <span className="font-medium">Proposé par l’IA :</span> {aiExplanation}
                 </p>
               )}
@@ -439,7 +405,7 @@ export default function CreateCorpusDialog({
                         value={aiPrompt}
                         onChange={(e) => setAiPrompt(e.target.value)}
                         rows={8}
-                        className={`${selectClass} font-mono text-xs`}
+                        className={selectClass}
                       />
                       {findPlaceholders(aiPrompt).length > 0 ? (
                         <p className="text-xs text-brass-700">
@@ -563,7 +529,7 @@ export default function CreateCorpusDialog({
 
               {error && <p className="text-sm text-danger-600">{error}</p>}
 
-              <div className="flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-5">
+              <div className="flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-5">
                 <Button type="button" variant="ghost" onClick={reset} disabled={loading}>
                   ← Changer de type
                 </Button>
@@ -573,8 +539,6 @@ export default function CreateCorpusDialog({
               </div>
             </form>
           )}
-        </Card>
-      </div>
-    </div>
+    </Dialog>
   );
 }
