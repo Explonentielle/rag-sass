@@ -109,6 +109,7 @@ describe('retrieveForQuestion', () => {
 
     const result = await retrieveForQuestion({ ...scope, question: 'Une croisière au Maroc ?' });
     expect(result.catalog?.cards.map((c) => c.document_id)).toEqual(['halong', 'phang-nga']);
+    expect(result.catalog?.total).toBe(2);
   });
 
   it('keeps the sheets that leave on the requested day, read by the code (P3.11)', async () => {

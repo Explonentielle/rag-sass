@@ -374,6 +374,18 @@ de la plus proche à la plus éloignée de la valeur demandée (`byProximity`,
 naïfs (approximations, changements d'avis, critères relâchés, agacement) à
 rejouer avec `ask_corpus` après chaque changement du moteur.
 
+Rejeu du 2026-12-12 en prod. **Justes** :
+- n° 6 (cloison) : prix et stock de chaque référence du guide, puis un total
+  chiffré de 184,62 € HT pour 3 × 2,50 m (calcul revérifié) ;
+- n° 7 à 9 ;
+- premiers tours des n° 4 et 5.
+
+**Défauts corrigés le même jour** :
+- n° 2 : « pas trop cher » ne triait pas par prix, d'où un classement des 8 fiches les plus pertinentes sur 35. C'est maintenant un tri prix croissant.
+- n° 3 : « ce week-end » ne donnait qu'une date. Il donne aussi une durée de 2 à 3 jours.
+- n° 3 : la note annonçait 7 alternatives quand le tri par pertinence n'en gardait qu'une (« je n'en vois qu'une ici »). Le compte suit maintenant les alternatives gardées.
+- Partout : le bot parlait d'« extraits » et de « fiches visibles » au visiteur. Le pré-prompt l'interdit désormais.
+
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
 répond « sur commande, délai de 5 jours » d'après deux fiches (rail et montant

@@ -178,7 +178,10 @@ export async function retrieveForQuestion(params: {
   // rapport, l'ordre du classement est gardé.
   if (catalog && catalog.relaxed.length > 0 && catalog.cards.length > 0) {
     const relevant = new Set((await rerankChunks(question, catalog.cards, CATALOG_CARDS)).map((c) => c.document_id));
+    const before = catalog.cards.length;
     catalog.cards = catalog.cards.filter((c) => relevant.has(c.document_id));
+    // Des alternatives écartées : le reste du compte n'est plus fiable, seules celles données comptent.
+    if (catalog.cards.length < before) catalog.total = catalog.cards.length;
   }
 
   // Sans aucune fiche qui s'approche de la demande, la recherche reste libre :
