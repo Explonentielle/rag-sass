@@ -177,6 +177,14 @@ describe('rerankChunks', () => {
 
     expect(result).toEqual(chunks);
   });
+
+  it('falls back when the response was cut by the token cap, even with a parsable start', async () => {
+    createMock.mockResolvedValueOnce({ status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' }, output_text: '{"relevantIndices": [1]}', usage: null });
+
+    const result = await rerankChunks('question', chunks);
+
+    expect(result).toEqual(chunks);
+  });
 });
 
 describe('structureChunksWithAI', () => {

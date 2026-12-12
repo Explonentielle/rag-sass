@@ -405,6 +405,20 @@ Vérifiés en prod le même jour : n° 2 tour 1, n° 3 tour 2 (Rome au départ d
 
 Les corpus existants créés depuis le modèle voyage gardent l'ancienne interdiction de calcul, jusqu'à ce que leur comportement soit modifié.
 
+Troisième rejeu après déploiement :
+- n° 4 tour 4 juste : 8 offres à moins de 1 500 € classées par prix, sans excursion.
+- n° 2 tour 3 juste une fois sur deux.
+
+**Cause trouvée** : `gpt-5.6-luna` raisonne par défaut, et ses jetons de raisonnement comptent dans `max_output_tokens`.
+- La reformulation (600 jetons avec champs) rendait un JSON tronqué sur 3 essais locaux sur 6. Repli silencieux sur la question brute : critères et contexte perdus.
+- Le tri par pertinence (300 jetons) rendait une réponse vide 1 fois sur 6. Repli silencieux sur l'ordre d'origine.
+- Défaut général, pas propre à cette conversation : toute question de suite un peu longue pouvait perdre son contexte.
+
+**Corrigé** :
+- plafonds relevés (reformulation 2 000 avec champs, 1 200 sans ; tri 1 000 ; lecture d'un document 1 000). Un plafond ne coûte que ce qui est produit ;
+- `structuredOutput` signale une réponse coupée (`status: incomplete`) au lieu de tenter un JSON tronqué ;
+- après correctif, 6 reformulations sur 6 réussies, avec les noms des offres repris.
+
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
 répond « sur commande, délai de 5 jours » d'après deux fiches (rail et montant

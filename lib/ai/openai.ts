@@ -66,6 +66,10 @@ export async function structuredOutput(params: {
     text: { format: { type: 'json_schema', name: params.name, strict: true, schema: params.schema } },
   });
   recordResponseUsage(response.usage);
+  // Les jetons de raisonnement comptent dans le plafond : une réponse coupée donne un JSON tronqué.
+  if (response.status === 'incomplete') {
+    throw new Error(`Réponse coupée (${response.incomplete_details?.reason ?? 'raison inconnue'})`);
+  }
   const raw = response.output_text;
   if (!raw) throw new Error('Réponse vide');
   return raw;
@@ -451,7 +455,7 @@ export async function rewriteQuery(
   try {
     const raw = await structuredOutput({
       name: 'query_rewrite',
-      maxOutputTokens: fields ? 600 : 400,
+      maxOutputTokens: fields ? 2000 : 1200,
       schema: {
         type: 'object',
         properties: {
@@ -547,7 +551,7 @@ export async function rerankChunks<T extends RerankableChunk>(
 
     const raw = await structuredOutput({
       name: 'chunk_rerank',
-      maxOutputTokens: 300,
+      maxOutputTokens: 1000,
       schema: {
         type: 'object',
         properties: {
@@ -989,7 +993,7 @@ export async function readDocumentForQuestion(
   try {
     const raw = await structuredOutput({
       name: 'document_reading',
-      maxOutputTokens: 400,
+      maxOutputTokens: 1000,
       schema: {
         type: 'object',
         properties: {
