@@ -421,7 +421,7 @@ Troisième rejeu après déploiement :
 
 Quatrième rejeu, n° 2 : reformulation fiable, tour 3 juste sur 2 essais sur 3.
 - Le 3ᵉ essai : les mots-clés ne nommaient que les offres, les conditions de vente (−30 % enfants) n'étaient pas retrouvées, et le bot a dit à tort qu'il n'y avait aucune remise.
-- Corrigé : une demande qui applique une règle générale (réduction enfant, tarif par personne, frais, livraison) à des offres nommées a une sous-recherche pour la règle et une par offre. En local, 4 reformulations sur 4 l'ont.
+- Corrigé : une demande qui applique une règle générale (réduction enfant, tarif par personne, frais, livraison) à des offres nommées a une sous-recherche pour la règle et une par offre. En local, 4 reformulations sur 4 l'ont. Vérifié en prod : 3 essais sur 3 justes, conditions de vente retrouvées à chaque fois.
 
 Reste : au tour 1, le bot dit « tarifs enfants non indiqués » parce que les conditions de vente ne sont pas cherchées pour une première demande familiale.
 
