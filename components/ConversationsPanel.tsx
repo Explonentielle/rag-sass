@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Card } from '@/components/ui/Card';
-import { Input } from '@/components/ui/Card';
+import { Card, Input, Select } from '@/components/ui/Card';
+import { SkeletonBlock } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 
@@ -63,10 +63,17 @@ function ConversationDetail({ chatbotId, conversationId }: { chatbotId: string; 
     };
   }, [chatbotId, conversationId]);
 
-  if (error) return <p className="px-5 py-3 text-xs text-danger-600">{error}</p>;
-  if (!messages) return <p className="px-5 py-3 text-xs text-slate-500">Chargement...</p>;
+  if (error) return <p className="px-5 py-3 text-sm text-danger-600">{error}</p>;
+  if (!messages) {
+    return (
+      <div className="space-y-3 bg-slate-50 px-5 py-4" role="status" aria-label="Chargement">
+        <SkeletonBlock className="ml-auto h-10 w-2/3" />
+        <SkeletonBlock className="h-16 w-3/4" />
+      </div>
+    );
+  }
   if (messages.length === 0) {
-    return <p className="px-5 py-3 text-xs text-slate-500">Aucun message.</p>;
+    return <p className="px-5 py-3 text-sm text-slate-600">Aucun message.</p>;
   }
 
   return (
@@ -74,11 +81,11 @@ function ConversationDetail({ chatbotId, conversationId }: { chatbotId: string; 
       {messages.map((m, i) => (
         <div key={i} className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
           <div
-            className={`max-w-[85%] whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-xs leading-relaxed ${
-              m.role === 'user' ? 'bg-brand-800 text-white' : 'bg-white text-slate-900'
+            className={`max-w-[85%] whitespace-pre-wrap break-words rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${
+              m.role === 'user' ? 'bg-slate-200 text-slate-900' : 'border border-slate-200 bg-white text-slate-900'
             }`}
           >
-            {m.attachment ? `📎 ${m.attachment.filename}` : m.content}
+            {m.attachment ? `Pièce jointe : ${m.attachment.filename}` : m.content}
             {m.sources && m.sources.length > 0 && (
               <div className="mt-1.5 border-t border-slate-300/60 pt-1 text-xs text-slate-500">
                 Sources : {m.sources.join(', ')}
@@ -87,7 +94,7 @@ function ConversationDetail({ chatbotId, conversationId }: { chatbotId: string; 
             {m.role === 'assistant' && m.feedback && (
               <div
                 className={`mt-1.5 border-t border-slate-300/60 pt-1 text-xs font-medium ${
-                  m.feedback === 1 ? 'text-success-600' : 'text-danger-600'
+                  m.feedback === 1 ? 'text-success-700' : 'text-brass-700'
                 }`}
               >
                 {m.feedback === 1 ? 'Jugée utile par le visiteur' : 'Jugée pas utile par le visiteur'}
@@ -238,22 +245,21 @@ export default function ConversationsPanel({
 
   const selectedIds = [...selected];
   const tabClass = (active: boolean) =>
-    `rounded-full px-3 py-1 text-xs font-medium transition-colors ${active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`;
-  const selectClass = 'rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-700';
+    `min-h-9 rounded-lg px-3 text-sm transition-colors ${active ? 'bg-brand-50 font-semibold text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`;
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2" role="tablist">
-        <button type="button" role="tab" aria-selected={view === 'active'} onClick={() => switchView('active')} className={tabClass(view === 'active')}>
+      <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Affichage">
+        <button type="button" aria-pressed={view === 'active'} onClick={() => switchView('active')} className={tabClass(view === 'active')}>
           Conversations
         </button>
-        <button type="button" role="tab" aria-selected={view === 'trash'} onClick={() => switchView('trash')} className={tabClass(view === 'trash')}>
+        <button type="button" aria-pressed={view === 'trash'} onClick={() => switchView('trash')} className={tabClass(view === 'trash')}>
           Corbeille{lists.trash ? ` (${lists.trash.length})` : ''}
         </button>
       </div>
 
       {view === 'trash' && (
-        <p className="text-xs text-slate-500">
+        <p className="text-sm text-slate-600">
           Les conversations restent 30 jours dans la corbeille, puis sont supprimées définitivement. Pour une demande d’effacement
           d’un visiteur (RGPD), utilisez « Supprimer définitivement ».
         </p>
@@ -268,35 +274,39 @@ export default function ConversationsPanel({
               setQuery(e.target.value);
               setShown(PAGE_SIZE);
             }}
-            placeholder="Rechercher par titre ou identifiant visiteur/utilisateur..."
+            placeholder="Rechercher par titre ou identifiant…"
             aria-label="Rechercher une conversation"
           />
         </div>
-        <select value={who} onChange={(e) => setWho(e.target.value as Who)} className={selectClass} aria-label="Filtrer par interlocuteur">
+        <Select value={who} onChange={(e) => setWho(e.target.value as Who)} className="w-auto" aria-label="Filtrer par interlocuteur">
           <option value="all">Tous</option>
           <option value="visitor">Visiteurs</option>
           <option value="user">Équipe</option>
-        </select>
-        <select value={period} onChange={(e) => setPeriod(e.target.value as Period)} className={selectClass} aria-label="Filtrer par date">
+        </Select>
+        <Select value={period} onChange={(e) => setPeriod(e.target.value as Period)} className="w-auto" aria-label="Filtrer par date">
           <option value="all">Toutes les dates</option>
           <option value="7">7 derniers jours</option>
           <option value="30">30 derniers jours</option>
-        </select>
+        </Select>
       </div>
 
       {message && <p className={`text-sm ${message.error ? 'text-danger-600' : 'text-success-700'}`}>{message.text}</p>}
 
       {conversations === null ? (
-        <Card className="px-5 py-10 text-center text-sm text-slate-500">Chargement...</Card>
+        <Card className="space-y-3 p-5" role="status" aria-label="Chargement">
+          <SkeletonBlock className="h-5 w-2/3" />
+          <SkeletonBlock className="h-5 w-1/2" />
+          <SkeletonBlock className="h-5 w-3/5" />
+        </Card>
       ) : conversations.length === 0 ? (
-        <Card className="px-5 py-10 text-center text-sm text-slate-500">
+        <Card className="border-dashed border-slate-300 px-5 py-10 text-center text-sm text-slate-600">
           {view === 'trash' ? 'La corbeille est vide.' : 'Aucune conversation pour l’instant.'}
         </Card>
       ) : (
-        <Card className="divide-y divide-slate-100">
-          <div className="flex flex-wrap items-center gap-3 bg-slate-50 px-5 py-2.5 text-xs text-slate-600">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={allVisibleSelected} onChange={toggleAllVisible} className="h-4 w-4 rounded border-slate-300" />
+        <Card className="divide-y divide-slate-200 overflow-hidden">
+          <div className={`flex flex-wrap items-center gap-3 px-5 py-2.5 text-sm ${selected.size > 0 ? 'bg-brand-50 text-brand-700' : 'bg-slate-50 text-slate-600'}`}>
+            <label className="flex min-h-9 items-center gap-2">
+              <input type="checkbox" checked={allVisibleSelected} onChange={toggleAllVisible} className="h-5 w-5 rounded border-slate-500" />
               Tout sélectionner ({visible.length} affichée{visible.length > 1 ? 's' : ''})
             </label>
             <span className="text-slate-500">
@@ -332,7 +342,7 @@ export default function ConversationsPanel({
                     type="checkbox"
                     checked={selected.has(c.id)}
                     onChange={() => toggle(c.id)}
-                    className="h-4 w-4 flex-shrink-0 rounded border-slate-300"
+                    className="h-5 w-5 flex-shrink-0 rounded border-slate-500"
                     aria-label={`Sélectionner « ${c.title ?? 'Sans message'} »`}
                   />
                   <div className="min-w-0 flex-1">
