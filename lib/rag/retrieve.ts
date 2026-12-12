@@ -97,6 +97,15 @@ function breakdownField(fields: CatalogField[], criteria: QueryCriteria): Catalo
   );
 }
 
+// Pas des produits principaux : hors d'un classement (« pas trop cher ») qui ne vise pas leur type (roadmap V2 P3.17).
+const SECONDARY_KINDS = ['option', 'assurance', 'excursion', 'transfert', 'supplément', 'service'];
+
+export function rankedCriteria(fields: CatalogField[], criteria: QueryCriteria): QueryCriteria {
+  const kind = criteria.sort ? breakdownField(fields, criteria) : undefined;
+  if (!kind) return criteria;
+  return { ...criteria, filters: [...criteria.filters, { field: kind.key, values: [], min: null, max: null, exclude: SECONDARY_KINDS }] };
+}
+
 /**
  * Une étape de la recherche structurée. Un critère de date (roadmap V2 P3.11)
  * n'est pas une clause Elasticsearch : les fiches qui remplissent les autres
@@ -111,7 +120,7 @@ async function searchStep(
   nearest?: Relaxation['nearest']
 ) {
   const dateFilters = criteria.filters.filter((f) => fields.find((x) => x.key === f.field)?.type === 'date');
-  const base = { ...scope, clauses: criteriaClauses(criteria, fields), queryText: keywordQuery, sort: criteria.sort };
+  const base = { ...scope, clauses: criteriaClauses(rankedCriteria(fields, criteria), fields), queryText: keywordQuery, sort: criteria.sort };
   if (dateFilters.length === 0) {
     const found = await facetSearch({ ...base, size: nearest ? NEAREST_SCAN : CATALOG_CARDS, breakdown: breakdownField(fields, criteria)?.key ?? null });
     return nearest ? { ...found, hits: byProximity(found.hits, fields, nearest).slice(0, CATALOG_CARDS) } : found;

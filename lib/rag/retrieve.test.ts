@@ -24,7 +24,7 @@ vi.mock('@/lib/logger', () => ({ logWarn: vi.fn() }));
 const { rewriteQuery, rerankChunks } = await import('@/lib/ai/openai');
 const { hybridSearch, facetSearch, referenceSearch } = await import('@/lib/rag/elasticsearch');
 const { loadCatalogFields } = await import('@/lib/catalog/catalogFields');
-const { retrieveForQuestion, catalogNote, interleave, citedReferences, unitText, retrievalNote, byProximity } = await import('@/lib/rag/retrieve');
+const { retrieveForQuestion, catalogNote, interleave, citedReferences, unitText, retrievalNote, byProximity, rankedCriteria } = await import('@/lib/rag/retrieve');
 
 const VOYAGE = CATALOG_PRESETS.find((p) => p.id === 'voyage')!.fields;
 const client = {} as never;
@@ -296,5 +296,21 @@ describe('byProximity (roadmap V2 P3.17)', () => {
     const asie = ask({ filters: [maroc] });
     const note = catalogNote({ fields: VOYAGE, requested: asie, applied: asie, relaxed: ['Durée exacte'], total: 9, cards: [card('b', 279)], nearest: 'Durée : 13 à 15 jours' });
     expect(note).toContain('de la plus proche à la plus éloignée de « Durée : 13 à 15 jours »');
+  });
+});
+
+describe('rankedCriteria (roadmap V2 P3.17)', () => {
+  const cheapest = { field: 'prix', order: 'asc' as const };
+
+  it('keeps options, insurances and excursions out of a ranking that does not ask for their type', () => {
+    const ranked = rankedCriteria(VOYAGE, ask({ filters: [maroc], sort: cheapest }));
+    expect(ranked.filters).toContainEqual(expect.objectContaining({ field: 'type', exclude: expect.arrayContaining(['option', 'assurance', 'excursion']) }));
+  });
+
+  it('leaves the criteria alone without a ranking, or when the type is asked', () => {
+    const unsorted = ask({ filters: [maroc] });
+    expect(rankedCriteria(VOYAGE, unsorted)).toBe(unsorted);
+    const excursions = ask({ filters: [{ field: 'type', values: ['excursion'], min: null, max: null }], sort: cheapest });
+    expect(rankedCriteria(VOYAGE, excursions)).toBe(excursions);
   });
 });

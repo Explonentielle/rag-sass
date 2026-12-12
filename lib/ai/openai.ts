@@ -364,7 +364,7 @@ ${fields.map(fieldLine).join('\n')}
   - Un mot générique (« voyage », « produit », « offre ») n'est pas une valeur à filtrer.
   - Une valeur de liste n'est retenue que si la demande la vise explicitement : « commande », « commander », « acheter », « devis » expriment une intention d'achat, pas une disponibilité « sur commande » ; « en stock », « disponible », « livrable de suite » visent la disponibilité.
   - Langue (roadmap V2 P3.12) : les values s'écrivent dans la langue du catalogue, même si la question est dans une autre langue. Un lieu en français (« Japan » : Japon, « Spain » : Espagne, « Caribbean » : Caraïbes) ; une valeur de liste comme dans les valeurs du catalogue (« all inclusive » : Tout compris).
-  - sort : le champ numérique et le sens pour « le moins cher » (prix, asc), « le plus cher » (prix, desc), « pas trop cher », « pas cher », « petit budget » sans montant (prix, asc),« le plus épais », « le plus court »… ; sinon field "aucun".${dates}`;
+  - sort : le champ numérique et le sens pour « le moins cher » (prix, asc), « le plus cher » (prix, desc), « pas trop cher », « pas cher », « petit budget » sans montant (prix, asc) seulement si la demande a aussi un filtre de type, de destination ou de catégorie (sinon le tri ignorerait son sujet, « la mer » par exemple : aucun tri), « le plus épais », « le plus court »… ; sinon field "aucun".${dates}`;
 }
 
 function criteriaSchema(fields: CatalogField[]) {
