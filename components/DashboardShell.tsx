@@ -62,19 +62,19 @@ export default function DashboardShell({
         />
         {open && (
           <div
-            className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
+            className="fixed inset-0 z-30 bg-slate-900/45 lg:hidden"
             onClick={() => setOpen(false)}
             aria-hidden="true"
           />
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-14 flex-shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 lg:hidden">
+          <header className="flex h-14 flex-shrink-0 items-center gap-3 border-b border-slate-200 bg-slate-50 px-2 lg:hidden">
             <button
               type="button"
               onClick={() => setOpen(true)}
               aria-label="Ouvrir le menu"
-              className="-ml-1.5 flex h-9 w-9 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100"
+              className="flex h-11 w-11 items-center justify-center rounded-[10px] text-slate-700 hover:bg-slate-100"
             >
               <Icon className="h-5 w-5">{ICONS.menu}</Icon>
             </button>

@@ -160,14 +160,14 @@ export default function Sidebar({
     const hasBadge = !!item.badge && item.badge > 0;
     const railLabel = `${item.label}${hasBadge ? `, ${item.badge} en retard` : ''}`;
 
-    const rowClass = `relative flex w-full items-center gap-3 rounded-lg py-2 text-sm font-medium transition-colors ${
+    const rowClass = `relative flex min-h-11 w-full items-center gap-3 rounded-[10px] py-2 text-sm font-medium transition-colors ${
       rail ? 'justify-center px-0' : 'px-3'
     } ${
       active && (!hasChildren || rail)
-        ? 'bg-white/10 text-white'
+        ? 'bg-brand-50 font-semibold text-brand-700'
         : active
-          ? 'text-white hover:bg-white/5'
-          : 'text-slate-300 hover:bg-white/5 hover:text-white'
+          ? 'text-slate-900 hover:bg-slate-100'
+          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
     }`;
 
     const content = (
@@ -176,14 +176,15 @@ export default function Sidebar({
         {!rail && <span className="truncate">{item.label}</span>}
         {hasBadge &&
           (rail ? (
-            <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-danger-500" aria-hidden />
+            <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-brass-500" aria-hidden />
           ) : (
-            <span className="ml-auto rounded-full bg-danger-500 px-1.5 py-0.5 text-xs font-semibold leading-none text-white">
+            <span className="ml-auto rounded-full bg-brass-50 px-2 py-0.5 text-xs font-semibold text-brass-700">
               {item.badge}
+              <span className="sr-only"> en retard</span>
             </span>
           ))}
         {!rail && item.tag && (
-          <span className="ml-auto rounded-full border border-white/15 px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-slate-500">
+          <span className="ml-auto rounded-full border border-slate-300 px-1.5 py-0.5 text-xs font-medium text-slate-600">
             {item.tag}
           </span>
         )}
@@ -217,14 +218,14 @@ export default function Sidebar({
         )}
 
         {expanded && (
-          <ul className="mb-1 ml-[22px] mt-1 space-y-0.5 border-l border-white/10 pl-3">
+          <ul className="mb-1 ml-[22px] mt-1 space-y-0.5 border-l border-slate-200 pl-3">
             {children.map((child) => {
               if (child.soon || !child.href) {
                 return (
                   <li key={child.label}>
-                    <span className="flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs text-slate-500">
+                    <span className="flex min-h-10 items-center justify-between gap-2 px-2.5 text-sm text-slate-500">
                       {child.label}
-                      <span className="text-xs uppercase tracking-wide">Bientôt</span>
+                      <span className="text-xs">Bientôt</span>
                     </span>
                   </li>
                 );
@@ -236,10 +237,10 @@ export default function Sidebar({
                     href={child.href}
                     onClick={onClose}
                     aria-current={childActive ? 'page' : undefined}
-                    className={`block truncate rounded-md px-2.5 py-1.5 text-xs transition-colors ${
+                    className={`flex min-h-10 items-center truncate rounded-lg px-2.5 text-sm transition-colors ${
                       childActive
-                        ? 'bg-white/10 font-medium text-white'
-                        : 'text-slate-500 hover:bg-white/5 hover:text-white'
+                        ? 'bg-brand-50 font-semibold text-brand-700'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                     }`}
                   >
                     {child.label}
@@ -259,13 +260,13 @@ export default function Sidebar({
           <SidebarSectionMenu sections={sections} onNavigate={onClose} />
         )}
         {item.id === 'corpus' && active && !rail && sections.length === 0 && recentCorpus.length > 0 && (
-          <ul aria-label="Corpus récents" className="mb-1 ml-[22px] mt-1 space-y-0.5 border-l border-white/10 pl-3">
+          <ul aria-label="Corpus récents" className="mb-1 ml-[22px] mt-1 space-y-0.5 border-l border-slate-200 pl-3">
             {recentCorpus.map((c) => (
               <li key={c.id}>
                 <Link
                   href={`/dashboard/chatbots/${c.id}`}
                   onClick={onClose}
-                  className="block truncate rounded-md px-2.5 py-1.5 text-xs text-slate-500 transition-colors hover:bg-white/5 hover:text-white"
+                  className="flex min-h-10 items-center truncate rounded-lg px-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
                 >
                   {c.name}
                 </Link>
@@ -279,18 +280,18 @@ export default function Sidebar({
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-40 flex h-screen w-64 flex-shrink-0 transform flex-col bg-slate-900 text-white transition-[transform,width] duration-200 ease-out lg:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-40 flex h-screen w-64 flex-shrink-0 transform flex-col border-r border-slate-200 bg-slate-50 text-slate-900 transition-[transform,width] duration-200 ease-out lg:translate-x-0 ${
         open ? 'translate-x-0' : '-translate-x-full'
       } ${rail ? 'lg:w-16' : ''}`}
     >
       <div
-        className={`flex h-16 flex-shrink-0 items-center border-b border-white/10 ${
+        className={`flex h-16 flex-shrink-0 items-center ${
           rail ? 'justify-center px-2' : 'justify-between px-4'
         }`}
       >
         {!rail && (
           <Link href="/" className="ml-2 min-w-0">
-            <Logo className="text-white" />
+            <Logo className="text-slate-900" />
           </Link>
         )}
         <button
@@ -298,7 +299,7 @@ export default function Sidebar({
           onClick={onToggleCollapsed}
           aria-label={rail ? 'Déplier le menu' : 'Réduire le menu'}
           title={rail ? 'Déplier le menu' : 'Réduire le menu'}
-          className="hidden h-9 w-9 items-center justify-center rounded-md text-slate-500 hover:bg-white/5 hover:text-white lg:flex"
+          className="hidden h-11 w-11 items-center justify-center rounded-[10px] text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:flex"
         >
           <Icon className="h-5 w-5">{ICONS.sidebar}</Icon>
         </button>
@@ -306,7 +307,7 @@ export default function Sidebar({
           type="button"
           onClick={onClose}
           aria-label="Fermer le menu"
-          className="-mr-1 flex h-9 w-9 items-center justify-center rounded-md text-slate-300 hover:bg-white/5 hover:text-white lg:hidden"
+          className="-mr-1 flex h-11 w-11 items-center justify-center rounded-[10px] text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:hidden"
         >
           <Icon className="h-5 w-5">{ICONS.close}</Icon>
         </button>
@@ -319,7 +320,7 @@ export default function Sidebar({
         className="flex flex-1 flex-col overflow-y-auto px-3 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <ul className="space-y-1">{MAIN_ITEMS(overdueTasks).map(renderItem)}</ul>
-        <ul className="mt-auto space-y-1 border-t border-white/10 pt-4">{BOTTOM_ITEMS.map(renderItem)}</ul>
+        <ul className="mt-auto space-y-1 border-t border-slate-200 pt-4">{BOTTOM_ITEMS.map(renderItem)}</ul>
       </nav>
 
       <UserMenu email={userEmail} rail={rail} />
@@ -334,22 +335,22 @@ function UserMenu({ email, rail }: { email: string | undefined; rail: boolean })
   const initial = (email?.[0] ?? '?').toUpperCase();
 
   return (
-    <div ref={ref} className="relative border-t border-white/10 p-3">
+    <div ref={ref} className="relative border-t border-slate-200 p-3">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={rail ? `Mon compte (${email ?? ''})` : undefined}
-        className={`flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-white/5 ${
+        className={`flex min-h-12 w-full items-center gap-3 rounded-[10px] px-2 py-2 text-left hover:bg-slate-100 ${
           rail ? 'justify-center' : ''
         }`}
       >
-        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-white/10 text-sm font-semibold text-white">
+        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold text-slate-900">
           {initial}
         </span>
         {!rail && (
           <>
-            <span className="min-w-0 flex-1 truncate text-sm text-slate-300">{email}</span>
+            <span className="min-w-0 flex-1 truncate text-sm text-slate-600">{email}</span>
             <Icon className={`h-4 w-4 flex-shrink-0 text-slate-500 transition-transform ${open ? '' : 'rotate-180'}`}>
               {ICONS.chevronDown}
             </Icon>
@@ -358,12 +359,12 @@ function UserMenu({ email, rail }: { email: string | undefined; rail: boolean })
       </button>
       {open && (
         <div
-          className={`absolute bottom-full z-30 mb-1 rounded-lg border border-white/10 bg-slate-800 p-1 shadow-float ${
+          className={`absolute bottom-full z-30 mb-1 rounded-xl border border-slate-200 bg-white p-1 shadow-float ${
             rail ? 'left-3 w-56' : 'left-3 right-3'
           }`}
         >
-          {rail && <p className="truncate px-3 py-2 text-xs text-slate-500">{email}</p>}
-          <SignOutButton className="w-full justify-start text-slate-300 hover:bg-white/5 hover:text-white" />
+          {rail && <p className="truncate px-3 py-2 text-xs text-slate-600">{email}</p>}
+          <SignOutButton className="min-h-11 w-full justify-start text-slate-700 hover:bg-slate-100 hover:text-slate-900" />
         </div>
       )}
     </div>

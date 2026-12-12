@@ -3,8 +3,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { describeDbError } from '@/lib/userErrors';
 import { Button } from '@/components/ui/Button';
-import { Card, Input, Label } from '@/components/ui/Card';
+import { FieldError, Input, Label } from '@/components/ui/Card';
+import { Dialog, DialogActions } from '@/components/ui/Dialog';
 
 export default function CreateOrgModal({ onClose }: { onClose: () => void }) {
   const router = useRouter();
@@ -24,7 +26,7 @@ export default function CreateOrgModal({ onClose }: { onClose: () => void }) {
 
     if (rpcError) {
       setLoading(false);
-      setError(rpcError.message);
+      setError(describeDbError(rpcError));
       return;
     }
 
@@ -42,32 +44,35 @@ export default function CreateOrgModal({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <Card className="w-full max-w-sm p-6">
-        <h2 className="text-base font-semibold text-slate-900">Nouvelle organisation</h2>
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          <div className="space-y-1.5">
-            <Label>Nom de l'organisation</Label>
-            <Input
-              type="text"
-              required
-              value={orgName}
-              onChange={(e) => setOrgName(e.target.value)}
-            />
-          </div>
-
-          {error && <p className="text-sm text-danger-600">{error}</p>}
-
-          <div className="flex gap-2 pt-2">
-            <Button type="submit" disabled={loading}>
-              {loading ? 'Création...' : 'Créer'}
-            </Button>
-            <Button type="button" variant="secondary" onClick={onClose}>
-              Annuler
-            </Button>
-          </div>
-        </form>
-      </Card>
-    </div>
+    <Dialog
+      open
+      onClose={onClose}
+      dismissible={!loading}
+      title="Nouvelle organisation"
+      description="Une organisation regroupe vos corpus, votre équipe et votre abonnement."
+    >
+      <form onSubmit={handleSubmit} className="space-y-1.5">
+        <Label htmlFor="new-org-name">Nom de l&apos;organisation</Label>
+        <Input
+          id="new-org-name"
+          type="text"
+          required
+          autoComplete="organization"
+          value={orgName}
+          onChange={(e) => setOrgName(e.target.value)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? 'new-org-error' : undefined}
+        />
+        {error && <FieldError id="new-org-error">{error}</FieldError>}
+        <DialogActions>
+          <Button type="button" variant="secondary" onClick={onClose} disabled={loading}>
+            Annuler
+          </Button>
+          <Button type="submit" disabled={loading || !orgName.trim()}>
+            {loading ? 'Création…' : 'Créer l’organisation'}
+          </Button>
+        </DialogActions>
+      </form>
+    </Dialog>
   );
 }

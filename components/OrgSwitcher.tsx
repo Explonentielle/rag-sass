@@ -40,13 +40,15 @@ export default function OrgSwitcher({ orgs, currentOrgId }: { orgs: Org[]; curre
   }
 
   return (
-    <div ref={menuRef} className="relative border-b border-white/10 px-3 py-3">
+    <div ref={menuRef} className="relative px-3 pb-3">
       <button
         onClick={() => setOpen((v) => !v)}
         disabled={switching}
-        className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left hover:bg-white/5"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-[10px] border border-slate-200 bg-white px-3 py-2 text-left hover:border-slate-300"
       >
-        <span className="truncate text-sm font-medium text-white">
+        <span className="truncate text-sm font-semibold text-slate-900">
           {switching ? 'Changement...' : currentOrg?.name}
         </span>
         <Icon className="h-4 w-4 flex-shrink-0 text-slate-500">
@@ -55,15 +57,15 @@ export default function OrgSwitcher({ orgs, currentOrgId }: { orgs: Org[]; curre
       </button>
 
       {open && (
-        <div className="absolute left-3 right-3 top-full z-30 mt-1 rounded-md border border-white/10 bg-slate-800 py-1 shadow-float">
+        <div className="absolute left-3 right-3 top-full z-30 -mt-2 rounded-xl border border-slate-200 bg-white p-1 shadow-float">
           {orgs.map((org) => (
             <button
               key={org.id}
               onClick={() => handleSwitch(org.id)}
-              className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm ${
+              className={`flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left text-sm ${
                 org.id === currentOrgId
-                  ? 'text-white'
-                  : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                  ? 'font-semibold text-brand-700'
+                  : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
               <span className="truncate">{org.name}</span>
@@ -72,15 +74,15 @@ export default function OrgSwitcher({ orgs, currentOrgId }: { orgs: Org[]; curre
               )}
             </button>
           ))}
-          <div className="my-1 border-t border-white/10" />
+          <div className="my-1 border-t border-slate-200" />
           <button
             onClick={() => {
               setOpen(false);
               setShowCreateModal(true);
             }}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-300 hover:bg-white/5 hover:text-white"
+            className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-medium text-brand-700 hover:bg-brand-50"
           >
-            + Nouvelle organisation
+            Nouvelle organisation…
           </button>
         </div>
       )}

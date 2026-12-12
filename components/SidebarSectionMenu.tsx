@@ -59,17 +59,17 @@ export default function SidebarSectionMenu({
 
   if (isTabs) {
     return (
-      <ul aria-label="Onglets de la page" className="mb-2 ml-[22px] mt-1 space-y-0.5 border-l border-white/10 pl-3">
+      <ul aria-label="Onglets de la page" className="mb-2 ml-[22px] mt-1 space-y-0.5 border-l border-slate-200 pl-3">
         {sections.map((section) => (
           <li key={section.id}>
             <Link
               href={section.href ?? `#${section.id}`}
               onClick={onNavigate}
               aria-current={section.active ? 'page' : undefined}
-              className={`block truncate rounded-md px-2.5 py-1.5 text-xs transition-colors ${
+              className={`flex min-h-10 items-center truncate rounded-lg px-2.5 text-sm transition-colors ${
                 section.active
-                  ? 'bg-white/10 font-medium text-white'
-                  : 'text-slate-500 hover:bg-white/5 hover:text-white'
+                  ? 'bg-brand-50 font-semibold text-brand-700'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
               {section.label}
@@ -91,7 +91,7 @@ export default function SidebarSectionMenu({
   }
 
   return (
-    <ul aria-label="Sections de la page" className="mb-2 ml-[22px] mt-1 space-y-0.5 border-l border-white/10 pl-3">
+    <ul aria-label="Sections de la page" className="mb-2 ml-[22px] mt-1 space-y-0.5 border-l border-slate-200 pl-3">
       {sections.map((section) => {
         const active = section.id === activeId;
         return (
@@ -100,10 +100,10 @@ export default function SidebarSectionMenu({
               href={`#${section.id}`}
               onClick={(e) => handleClick(e, section.id)}
               aria-current={active ? 'location' : undefined}
-              className={`block truncate rounded-md px-2.5 py-1.5 text-xs transition-colors ${
+              className={`flex min-h-10 items-center truncate rounded-lg px-2.5 text-sm transition-colors ${
                 active
-                  ? 'bg-white/10 font-medium text-white'
-                  : 'text-slate-500 hover:bg-white/5 hover:text-white'
+                  ? 'bg-brand-50 font-semibold text-brand-700'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
               {section.label}
