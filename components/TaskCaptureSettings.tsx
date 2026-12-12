@@ -96,8 +96,8 @@ export default function TaskCaptureSettings({
           fait l’enregistrement.
         </p>
       </form>
-      {notice && <p className="text-xs text-emerald-700">{notice}</p>}
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {notice && <p className="text-xs text-success-700">{notice}</p>}
+      {error && <p className="text-sm text-danger-600">{error}</p>}
     </div>
   );
 }

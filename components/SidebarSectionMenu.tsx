@@ -66,10 +66,10 @@ export default function SidebarSectionMenu({
               href={section.href ?? `#${section.id}`}
               onClick={onNavigate}
               aria-current={section.active ? 'page' : undefined}
-              className={`block truncate rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
+              className={`block truncate rounded-md px-2.5 py-1.5 text-xs transition-colors ${
                 section.active
                   ? 'bg-white/10 font-medium text-white'
-                  : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                  : 'text-slate-500 hover:bg-white/5 hover:text-white'
               }`}
             >
               {section.label}
@@ -100,10 +100,10 @@ export default function SidebarSectionMenu({
               href={`#${section.id}`}
               onClick={(e) => handleClick(e, section.id)}
               aria-current={active ? 'location' : undefined}
-              className={`block truncate rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
+              className={`block truncate rounded-md px-2.5 py-1.5 text-xs transition-colors ${
                 active
                   ? 'bg-white/10 font-medium text-white'
-                  : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                  : 'text-slate-500 hover:bg-white/5 hover:text-white'
               }`}
             >
               {section.label}

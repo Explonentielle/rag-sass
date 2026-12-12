@@ -68,16 +68,16 @@ export default function FileAnalysisToggle({
           ce qui augmente légèrement le coût des réponses.
         </span>
         {!uploadsEnabled && (
-          <span className="mt-1 block text-xs text-amber-600">
+          <span className="mt-1 block text-xs text-brass-700">
             Activez d&apos;abord l&apos;envoi de fichiers ci-dessus.
           </span>
         )}
         {!allowed && (
-          <span className="mt-1 block text-xs text-amber-600">
+          <span className="mt-1 block text-xs text-brass-700">
             Nécessite le plan PME ou Métier (Paramètres → Organisation).
           </span>
         )}
-        {error && <span className="mt-1 block text-xs text-red-600">{error}</span>}
+        {error && <span className="mt-1 block text-xs text-danger-600">{error}</span>}
       </span>
     </div>
   );

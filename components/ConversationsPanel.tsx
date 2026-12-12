@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 
 interface AdminConversationSummary {
   id: string;
@@ -62,10 +63,10 @@ function ConversationDetail({ chatbotId, conversationId }: { chatbotId: string; 
     };
   }, [chatbotId, conversationId]);
 
-  if (error) return <p className="px-5 py-3 text-xs text-red-600">{error}</p>;
-  if (!messages) return <p className="px-5 py-3 text-xs text-slate-400">Chargement...</p>;
+  if (error) return <p className="px-5 py-3 text-xs text-danger-600">{error}</p>;
+  if (!messages) return <p className="px-5 py-3 text-xs text-slate-500">Chargement...</p>;
   if (messages.length === 0) {
-    return <p className="px-5 py-3 text-xs text-slate-400">Aucun message.</p>;
+    return <p className="px-5 py-3 text-xs text-slate-500">Aucun message.</p>;
   }
 
   return (
@@ -79,14 +80,14 @@ function ConversationDetail({ chatbotId, conversationId }: { chatbotId: string; 
           >
             {m.attachment ? `📎 ${m.attachment.filename}` : m.content}
             {m.sources && m.sources.length > 0 && (
-              <div className="mt-1.5 border-t border-slate-300/60 pt-1 text-[11px] text-slate-500">
+              <div className="mt-1.5 border-t border-slate-300/60 pt-1 text-xs text-slate-500">
                 Sources : {m.sources.join(', ')}
               </div>
             )}
             {m.role === 'assistant' && m.feedback && (
               <div
-                className={`mt-1.5 border-t border-slate-300/60 pt-1 text-[11px] font-medium ${
-                  m.feedback === 1 ? 'text-emerald-600' : 'text-red-600'
+                className={`mt-1.5 border-t border-slate-300/60 pt-1 text-xs font-medium ${
+                  m.feedback === 1 ? 'text-success-600' : 'text-danger-600'
                 }`}
               >
                 {m.feedback === 1 ? 'Jugée utile par le visiteur' : 'Jugée pas utile par le visiteur'}
@@ -120,6 +121,7 @@ export default function ConversationsPanel({
   chatbotId: string;
   initialConversations: AdminConversationSummary[];
 }) {
+  const confirm = useConfirm();
   const router = useRouter();
   const [view, setView] = useState<View>('active');
   const [lists, setLists] = useState<Record<View, AdminConversationSummary[] | null>>({ active: initialConversations, trash: null });
@@ -196,7 +198,7 @@ export default function ConversationsPanel({
       setMessage({ text: `${BULK_MAX} conversations au plus par action : réduisez la sélection.`, error: true });
       return;
     }
-    if (action === 'delete' && !confirm(`Supprimer définitivement ${plural(ids.length, 'conversation')} et tous leurs messages ? Cette action est irréversible.`)) {
+    if (action === 'delete' && !(await confirm({ title: `Supprimer définitivement ${plural(ids.length, 'conversation')} ?`, message: 'Tous leurs messages seront effacés. Cette action est irréversible.', confirmLabel: 'Supprimer définitivement', tone: 'danger' }))) {
       return;
     }
     setBusy(true);
@@ -282,12 +284,12 @@ export default function ConversationsPanel({
         </select>
       </div>
 
-      {message && <p className={`text-sm ${message.error ? 'text-red-600' : 'text-emerald-700'}`}>{message.text}</p>}
+      {message && <p className={`text-sm ${message.error ? 'text-danger-600' : 'text-success-700'}`}>{message.text}</p>}
 
       {conversations === null ? (
-        <Card className="px-5 py-10 text-center text-sm text-slate-400">Chargement...</Card>
+        <Card className="px-5 py-10 text-center text-sm text-slate-500">Chargement...</Card>
       ) : conversations.length === 0 ? (
-        <Card className="px-5 py-10 text-center text-sm text-slate-400">
+        <Card className="px-5 py-10 text-center text-sm text-slate-500">
           {view === 'trash' ? 'La corbeille est vide.' : 'Aucune conversation pour l’instant.'}
         </Card>
       ) : (
@@ -297,7 +299,7 @@ export default function ConversationsPanel({
               <input type="checkbox" checked={allVisibleSelected} onChange={toggleAllVisible} className="h-4 w-4 rounded border-slate-300" />
               Tout sélectionner ({visible.length} affichée{visible.length > 1 ? 's' : ''})
             </label>
-            <span className="text-slate-400">
+            <span className="text-slate-500">
               {plural(filtered.length, 'conversation')}
               {selected.size > 0 && ` · ${selected.size} sélectionnée${selected.size > 1 ? 's' : ''}`}
             </span>
@@ -341,7 +343,7 @@ export default function ConversationsPanel({
                       className="flex w-full min-w-0 items-start gap-2 text-left"
                     >
                       <svg
-                        className={`mt-1 h-3.5 w-3.5 flex-shrink-0 text-slate-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                        className={`mt-1 h-3.5 w-3.5 flex-shrink-0 text-slate-500 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
                         viewBox="0 0 20 20"
                         fill="currentColor"
                         aria-hidden="true"
@@ -354,9 +356,9 @@ export default function ConversationsPanel({
                       </svg>
                       <div className="min-w-0">
                         <p className="truncate font-medium text-slate-900">
-                          {c.title ?? <span className="italic text-slate-400">Sans message</span>}
+                          {c.title ?? <span className="italic text-slate-500">Sans message</span>}
                         </p>
-                        <p className="mt-0.5 text-xs text-slate-400">
+                        <p className="mt-0.5 text-xs text-slate-500">
                           {formatDate(c.updatedAt)} ·{' '}
                           {c.identity.type === 'user' ? (
                             <span className="rounded bg-brand-50 px-1.5 py-0.5 text-brand-700">Équipe</span>
@@ -401,7 +403,7 @@ export default function ConversationsPanel({
             );
           })}
           {filtered.length === 0 && (
-            <div className="px-5 py-10 text-center text-sm text-slate-400">Aucune conversation ne correspond à ces filtres.</div>
+            <div className="px-5 py-10 text-center text-sm text-slate-500">Aucune conversation ne correspond à ces filtres.</div>
           )}
           {filtered.length > shown && (
             <div className="px-5 py-3 text-center">

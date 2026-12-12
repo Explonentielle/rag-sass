@@ -181,12 +181,12 @@ export default function TaskFields({
         </div>
       </div>
       {dueIsPast ? (
-        <p className="text-xs text-amber-700">
+        <p className="text-xs text-brass-700">
           Cette échéance est déjà passée&nbsp;: pas de rappel
           {reminderMinutes !== null ? ', l’action figurera dans le résumé des retards envoyé chaque matin' : ''}.
         </p>
       ) : reminderIsPast ? (
-        <p className="text-xs text-amber-700">
+        <p className="text-xs text-brass-700">
           Le moment de ce rappel est déjà passé&nbsp;: aucun email ne partira. Choisissez «&nbsp;À l’échéance&nbsp;» ou un
           délai plus court.
         </p>

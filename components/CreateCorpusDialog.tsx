@@ -264,7 +264,7 @@ export default function CreateCorpusDialog({
         : 'Vérifiez et ajustez. Tout reste modifiable ensuite depuis la page du corpus.';
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50">
       {/* Conteneur à hauteur minimale de l'écran : la fenêtre reste centrée
           et garde une marge en haut et en bas, même quand elle défile. */}
       <div
@@ -277,11 +277,11 @@ export default function CreateCorpusDialog({
           role="dialog"
           aria-modal="true"
           aria-labelledby="create-corpus-title"
-          className={`w-full rounded-2xl p-6 shadow-2xl sm:p-8 ${step === 'type' ? 'max-w-3xl lg:max-w-6xl' : 'max-w-2xl'}`}
+          className={`w-full rounded-2xl p-6 shadow-float sm:p-8 ${step === 'type' ? 'max-w-3xl lg:max-w-6xl' : 'max-w-2xl'}`}
         >
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-400">Étape {step === 'details' ? '2' : '1'} sur 2</p>
+              <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Étape {step === 'details' ? '2' : '1'} sur 2</p>
               <h2 id="create-corpus-title" className="mt-1 text-xl font-semibold text-slate-900">
                 {title}
               </h2>
@@ -291,7 +291,7 @@ export default function CreateCorpusDialog({
               type="button"
               onClick={close}
               aria-label="Fermer"
-              className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
                 <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
@@ -309,7 +309,7 @@ export default function CreateCorpusDialog({
                     type="button"
                     disabled={!allowed}
                     onClick={() => chooseType(m)}
-                    className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-brand-500 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-slate-200 disabled:hover:shadow-none sm:p-5"
+                    className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-brand-500 hover:border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-slate-200 disabled:hover:shadow-none sm:p-5"
                   >
                     <span className="flex items-center gap-3">
                       <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
@@ -327,7 +327,7 @@ export default function CreateCorpusDialog({
                       ))}
                     </ul>
                     {!allowed && m.allowedPlans && (
-                      <span className="mt-auto pt-4 text-xs font-medium text-amber-700">
+                      <span className="mt-auto pt-4 text-xs font-medium text-brass-700">
                         Disponible à partir du palier {lowestPlanLabel(m.allowedPlans)}
                       </span>
                     )}
@@ -340,7 +340,7 @@ export default function CreateCorpusDialog({
                   setError(null);
                   setStep('ai');
                 }}
-                className="flex items-center gap-3 rounded-xl border border-dashed border-brand-500 bg-brand-50 p-4 text-left transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:col-span-2 sm:p-5 lg:col-span-4"
+                className="flex items-center gap-3 rounded-xl border border-dashed border-brand-500 bg-brand-50 p-4 text-left transition hover:border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:col-span-2 sm:p-5 lg:col-span-4"
               >
                 <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white text-brand-700">
                   <Icon className="h-5 w-5">{ICONS.bolt}</Icon>
@@ -374,7 +374,7 @@ export default function CreateCorpusDialog({
                 placeholder="Ex. : Je vends des menuiseries aluminium aux particuliers. Mes clients demandent les dimensions, les couleurs, les délais et les aides possibles. J'ai un catalogue Excel et des fiches techniques PDF."
                 className={selectClass}
               />
-              {error && <p className="text-sm text-red-600">{error}</p>}
+              {error && <p className="text-sm text-danger-600">{error}</p>}
               <div className="flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-5">
                 <Button type="button" variant="ghost" onClick={() => setStep('type')} disabled={loading}>
                   ← Choisir un type moi-même
@@ -420,7 +420,7 @@ export default function CreateCorpusDialog({
                   </select>
                   <p className="text-xs text-slate-500">Détermine les champs extraits de chaque document. Il ne pourra pas être changé ensuite.</p>
                   {format === 'fiche_paie' && (
-                    <p className="text-xs text-amber-700">
+                    <p className="text-xs text-brass-700">
                       Les fiches de paie contiennent des données personnelles sensibles. Limitez l&apos;accès à ce corpus et définissez une
                       durée de conservation.
                     </p>
@@ -442,7 +442,7 @@ export default function CreateCorpusDialog({
                         className={`${selectClass} font-mono text-xs`}
                       />
                       {findPlaceholders(aiPrompt).length > 0 ? (
-                        <p className="text-xs text-amber-700">
+                        <p className="text-xs text-brass-700">
                           À compléter : {findPlaceholders(aiPrompt).join(', ')}. Sinon, le chatbot répond sans ces mentions. Modifiable ensuite dans l’onglet Comportement.
                         </p>
                       ) : (
@@ -526,7 +526,7 @@ export default function CreateCorpusDialog({
                       {ALL_KNOWLEDGE_SECTIONS.map((s) => {
                         const disabled = s === 'vocal' && visibility === 'public';
                         return (
-                          <label key={s} className={`flex items-start gap-2 text-sm ${disabled ? 'text-slate-400' : 'text-slate-700'}`}>
+                          <label key={s} className={`flex items-start gap-2 text-sm ${disabled ? 'text-slate-500' : 'text-slate-700'}`}>
                             <input
                               type="checkbox"
                               checked={sections.has(s) && !disabled}
@@ -561,7 +561,7 @@ export default function CreateCorpusDialog({
                 </>
               )}
 
-              {error && <p className="text-sm text-red-600">{error}</p>}
+              {error && <p className="text-sm text-danger-600">{error}</p>}
 
               <div className="flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-5">
                 <Button type="button" variant="ghost" onClick={reset} disabled={loading}>

@@ -6,6 +6,7 @@ import Toggle from '@/components/Toggle';
 import { describeFailedResponse } from '@/lib/userErrors';
 import { PROVIDER_PERMISSIONS, normalizePermissions } from '@/lib/connectors/connectorPermissions';
 import type { ConnectionProvider, ConnectorPermission } from '@/types/database';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 
 // Connexion d'un compte externe et choix de ses droits (docs/roadmap.md item
 // 83). Retirer un droit s'applique tout de suite ; en ajouter un repasse par
@@ -23,6 +24,7 @@ export default function ConnectionControls({
   accountLabel: string | null;
   canManage: boolean;
 }) {
+  const confirm = useConfirm();
   const router = useRouter();
   const options = PROVIDER_PERMISSIONS[provider];
   const connected = accountLabel !== null;
@@ -78,9 +80,7 @@ export default function ConnectionControls({
 
   async function disconnect() {
     if (
-      !confirm(
-        'Déconnecter ce compte ? Les documents déjà importés restent dans vos corpus mais ne sont plus mis à jour, et l’agenda n’est plus utilisé.'
-      )
+      !(await confirm({ title: 'Déconnecter ce compte ?', message: 'Les documents déjà importés restent dans vos corpus mais ne sont plus mis à jour, et l’agenda n’est plus utilisé.', confirmLabel: 'Déconnecter', tone: 'danger' }))
     ) {
       return;
     }
@@ -122,7 +122,7 @@ export default function ConnectionControls({
             type="button"
             onClick={() => void disconnect()}
             disabled={busy}
-            className="text-sm font-medium text-red-700 hover:text-red-800 disabled:opacity-60"
+            className="text-sm font-medium text-danger-700 hover:text-danger-800 disabled:opacity-60"
           >
             Déconnecter
           </button>
@@ -159,7 +159,7 @@ export default function ConnectionControls({
           )}
         </div>
       )}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-danger-600">{error}</p>}
     </div>
   );
 }

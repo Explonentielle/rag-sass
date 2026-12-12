@@ -157,12 +157,12 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
         />
         Retirer du corpus les produits absents du fichier (le fichier est le catalogue complet)
       </label>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger-600">{error}</p>}
       {jobs.length > 0 && (
         <ul className="space-y-1 text-xs text-slate-600">
           {jobs.map((job) => (
             <li key={job.id} className="flex flex-wrap items-center gap-2">
-              <span className={job.status === 'error' ? 'text-red-600' : ''}>{job.summary}</span>
+              <span className={job.status === 'error' ? 'text-danger-600' : ''}>{job.summary}</span>
               {ACTIVE.includes(job.status) && (
                 <button type="button" onClick={() => handleCancel(job.id)} className="font-medium text-slate-500 hover:text-slate-700">
                   Annuler

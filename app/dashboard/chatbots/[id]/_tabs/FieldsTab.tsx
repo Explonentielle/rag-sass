@@ -33,7 +33,7 @@ export default async function FieldsTab({ chatbot }: TabProps) {
             <ol className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
               {fields.map((field, i) => (
                 <li key={field} className="flex items-baseline gap-3">
-                  <span className="w-5 flex-shrink-0 text-right text-xs tabular-nums text-slate-400">{i + 1}</span>
+                  <span className="w-5 flex-shrink-0 text-right text-xs tabular-nums text-slate-500">{i + 1}</span>
                   <span className="text-slate-800">{field}</span>
                 </li>
               ))}

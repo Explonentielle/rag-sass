@@ -176,20 +176,20 @@ export default function Sidebar({
         {!rail && <span className="truncate">{item.label}</span>}
         {hasBadge &&
           (rail ? (
-            <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-red-500" aria-hidden />
+            <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-danger-500" aria-hidden />
           ) : (
-            <span className="ml-auto rounded-full bg-red-500 px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white">
+            <span className="ml-auto rounded-full bg-danger-500 px-1.5 py-0.5 text-xs font-semibold leading-none text-white">
               {item.badge}
             </span>
           ))}
         {!rail && item.tag && (
-          <span className="ml-auto rounded-full border border-white/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-400">
+          <span className="ml-auto rounded-full border border-white/15 px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-slate-500">
             {item.tag}
           </span>
         )}
         {!rail && hasChildren && (
           <Icon
-            className={`ml-auto h-4 w-4 flex-shrink-0 text-slate-400 transition-transform ${expanded ? 'rotate-180' : ''}`}
+            className={`ml-auto h-4 w-4 flex-shrink-0 text-slate-500 transition-transform ${expanded ? 'rotate-180' : ''}`}
           >
             {ICONS.chevronDown}
           </Icon>
@@ -222,9 +222,9 @@ export default function Sidebar({
               if (child.soon || !child.href) {
                 return (
                   <li key={child.label}>
-                    <span className="flex items-center justify-between gap-2 px-2.5 py-1.5 text-[13px] text-slate-500">
+                    <span className="flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs text-slate-500">
                       {child.label}
-                      <span className="text-[10px] uppercase tracking-wide">Bientôt</span>
+                      <span className="text-xs uppercase tracking-wide">Bientôt</span>
                     </span>
                   </li>
                 );
@@ -236,10 +236,10 @@ export default function Sidebar({
                     href={child.href}
                     onClick={onClose}
                     aria-current={childActive ? 'page' : undefined}
-                    className={`block truncate rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
+                    className={`block truncate rounded-md px-2.5 py-1.5 text-xs transition-colors ${
                       childActive
                         ? 'bg-white/10 font-medium text-white'
-                        : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                        : 'text-slate-500 hover:bg-white/5 hover:text-white'
                     }`}
                   >
                     {child.label}
@@ -265,7 +265,7 @@ export default function Sidebar({
                 <Link
                   href={`/dashboard/chatbots/${c.id}`}
                   onClick={onClose}
-                  className="block truncate rounded-md px-2.5 py-1.5 text-[13px] text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
+                  className="block truncate rounded-md px-2.5 py-1.5 text-xs text-slate-500 transition-colors hover:bg-white/5 hover:text-white"
                 >
                   {c.name}
                 </Link>
@@ -298,7 +298,7 @@ export default function Sidebar({
           onClick={onToggleCollapsed}
           aria-label={rail ? 'Déplier le menu' : 'Réduire le menu'}
           title={rail ? 'Déplier le menu' : 'Réduire le menu'}
-          className="hidden h-9 w-9 items-center justify-center rounded-md text-slate-400 hover:bg-white/5 hover:text-white lg:flex"
+          className="hidden h-9 w-9 items-center justify-center rounded-md text-slate-500 hover:bg-white/5 hover:text-white lg:flex"
         >
           <Icon className="h-5 w-5">{ICONS.sidebar}</Icon>
         </button>
@@ -350,7 +350,7 @@ function UserMenu({ email, rail }: { email: string | undefined; rail: boolean })
         {!rail && (
           <>
             <span className="min-w-0 flex-1 truncate text-sm text-slate-300">{email}</span>
-            <Icon className={`h-4 w-4 flex-shrink-0 text-slate-400 transition-transform ${open ? '' : 'rotate-180'}`}>
+            <Icon className={`h-4 w-4 flex-shrink-0 text-slate-500 transition-transform ${open ? '' : 'rotate-180'}`}>
               {ICONS.chevronDown}
             </Icon>
           </>
@@ -358,11 +358,11 @@ function UserMenu({ email, rail }: { email: string | undefined; rail: boolean })
       </button>
       {open && (
         <div
-          className={`absolute bottom-full z-30 mb-1 rounded-lg border border-white/10 bg-slate-800 p-1 shadow-xl ${
+          className={`absolute bottom-full z-30 mb-1 rounded-lg border border-white/10 bg-slate-800 p-1 shadow-float ${
             rail ? 'left-3 w-56' : 'left-3 right-3'
           }`}
         >
-          {rail && <p className="truncate px-3 py-2 text-xs text-slate-400">{email}</p>}
+          {rail && <p className="truncate px-3 py-2 text-xs text-slate-500">{email}</p>}
           <SignOutButton className="w-full justify-start text-slate-300 hover:bg-white/5 hover:text-white" />
         </div>
       )}

@@ -115,12 +115,12 @@ export default function RemoteImportButton({
       {results && (
         <div className="text-sm">
           {imported > 0 && (
-            <p className="text-emerald-700">
+            <p className="text-success-700">
               {imported} élément{imported > 1 ? 's' : ''} importé{imported > 1 ? 's' : ''}, indexation en cours.
             </p>
           )}
           {failed.map((f) => (
-            <p key={f.name} className="text-amber-700">
+            <p key={f.name} className="text-brass-700">
               {f.name} : {f.message}
             </p>
           ))}
@@ -190,7 +190,7 @@ export default function RemoteImportButton({
               {loading ? (
                 <p className="p-6 text-center text-sm text-slate-500">Chargement…</p>
               ) : error ? (
-                <p className="p-6 text-center text-sm text-red-600">{error}</p>
+                <p className="p-6 text-center text-sm text-danger-600">{error}</p>
               ) : items && items.length === 0 ? (
                 <p className="p-6 text-center text-sm text-slate-500">
                   {provider === 'notion'
@@ -225,9 +225,9 @@ export default function RemoteImportButton({
                             <span className="truncate text-slate-800">{item.name}</span>
                           </label>
                         )}
-                        {!isFolder && !item.importable && <span className="text-xs text-slate-400">Format non pris en charge</span>}
+                        {!isFolder && !item.importable && <span className="text-xs text-slate-500">Format non pris en charge</span>}
                         {item.modifiedTime && (
-                          <span className="hidden flex-shrink-0 text-xs text-slate-400 sm:inline">
+                          <span className="hidden flex-shrink-0 text-xs text-slate-500 sm:inline">
                             {new Date(item.modifiedTime).toLocaleDateString('fr-FR')}
                           </span>
                         )}

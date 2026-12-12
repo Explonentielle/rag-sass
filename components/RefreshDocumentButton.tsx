@@ -33,7 +33,7 @@ export default function RefreshDocumentButton({ documentId }: { documentId: stri
   return (
     <span className="flex items-center gap-2">
       {message && (
-        <span className={`text-xs ${message.tone === 'ok' ? 'text-emerald-600' : 'text-red-600'}`}>
+        <span className={`text-xs ${message.tone === 'ok' ? 'text-success-600' : 'text-danger-600'}`}>
           {message.text}
         </span>
       )}

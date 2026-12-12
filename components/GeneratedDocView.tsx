@@ -64,9 +64,9 @@ export default function GeneratedDocView({
   }
 
   return (
-    <article className="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <article className="rounded-xl border border-slate-200 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-6 py-3">
-        <p className="text-xs font-medium uppercase tracking-wider text-slate-400">{editing ? 'Modification' : 'Aperçu'}</p>
+        <p className="text-xs font-medium uppercase tracking-wider text-slate-500">{editing ? 'Modification' : 'Aperçu'}</p>
         {editing ? (
           <div className="flex gap-2">
             <Button
@@ -128,8 +128,8 @@ export default function GeneratedDocView({
             </div>
           </>
         )}
-        {notice && <p className="mt-3 text-sm text-emerald-700">{notice}</p>}
-        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+        {notice && <p className="mt-3 text-sm text-success-700">{notice}</p>}
+        {error && <p className="mt-3 text-sm text-danger-600">{error}</p>}
       </div>
     </article>
   );

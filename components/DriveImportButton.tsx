@@ -163,18 +163,18 @@ export default function DriveImportButton({
       {results && (
         <div className="text-sm">
           {imported > 0 && (
-            <p className="text-emerald-700">
+            <p className="text-success-700">
               {imported} fichier{imported > 1 ? 's' : ''} importé{imported > 1 ? 's' : ''}, indexation en cours.
             </p>
           )}
           {failed.map((f) => (
-            <p key={f.name} className="text-amber-700">
+            <p key={f.name} className="text-brass-700">
               {f.name} : {f.message}
             </p>
           ))}
         </div>
       )}
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger-600">{error}</p>}
     </div>
   );
 }

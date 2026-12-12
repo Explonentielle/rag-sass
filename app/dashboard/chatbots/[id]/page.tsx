@@ -129,7 +129,7 @@ export default async function CorpusPage({ params: paramsPromise, searchParams: 
               {kind === 'site' && (
                 <>
                   <span aria-hidden>·</span>
-                  <span className={chatbot.is_public ? 'text-emerald-700' : undefined}>
+                  <span className={chatbot.is_public ? 'text-success-700' : undefined}>
                     {chatbot.is_public ? 'Widget publié' : 'Widget non publié'}
                   </span>
                 </>
@@ -140,7 +140,7 @@ export default async function CorpusPage({ params: paramsPromise, searchParams: 
         {kind === 'analyse' ? (
           <a
             href={`/api/chatbots/${chatbot.id}/export`}
-            className="inline-flex items-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-sm hover:border-slate-900"
+            className="inline-flex items-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:border-slate-900"
           >
             Exporter en CSV
           </a>

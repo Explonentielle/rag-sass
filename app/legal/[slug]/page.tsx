@@ -19,7 +19,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function DraftNotice() {
   return (
-    <div className="mb-8 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+    <div className="mb-8 rounded-md border border-brass-200 bg-brass-50 px-4 py-3 text-sm text-brass-800">
       Document rédigé pour le pilote, pas un avis juridique. À faire relire par un professionnel
       du droit avant toute ouverture commerciale à grande échelle.
     </div>
@@ -378,7 +378,7 @@ export default async function LegalPage({ params: paramsPromise }: { params: Pro
       </header>
       <Container className="max-w-2xl py-16">
         <h1 className="text-2xl font-semibold text-slate-900">{page.title}</h1>
-        <p className="mt-1 text-xs text-slate-400">Dernière mise à jour : {LAST_UPDATED}</p>
+        <p className="mt-1 text-xs text-slate-500">Dernière mise à jour : {LAST_UPDATED}</p>
         <Card className="mt-6 p-6">
           <DraftNotice />
           <page.Content />

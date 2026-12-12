@@ -206,10 +206,10 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium text-slate-900">{doc.filename}</p>
                 {doc.status === 'error' && doc.error_message && (
-                  <p className="mt-0.5 text-xs text-red-600">{doc.error_message}</p>
+                  <p className="mt-0.5 text-xs text-danger-600">{doc.error_message}</p>
                 )}
                 {doc.status === 'indexed' && (
-                  <p className="mt-0.5 text-xs text-slate-400">
+                  <p className="mt-0.5 text-xs text-slate-500">
                     {doc.source_provider ? `${SOURCE_LABELS[doc.source_provider as DocumentSourceProvider]} · ` : ''}
                     {doc.storage_path && originalSizes.has(doc.storage_path)
                       ? `${formatBytes(originalSizes.get(doc.storage_path) ?? 0)} · `
@@ -241,7 +241,7 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
   return (
     <div className="space-y-10">
       {!chatbot.use_documents && (
-        <p className="text-sm text-amber-700">
+        <p className="text-sm text-brass-700">
           Ce corpus répond uniquement à partir de son texte de comportement (onglet Comportement) : les documents ajoutés
           ici ne sont pas utilisés tant que ce mode est actif.
         </p>

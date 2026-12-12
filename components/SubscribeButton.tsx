@@ -41,7 +41,7 @@ export default function SubscribeButton({
       <Button type="button" size="sm" onClick={handleClick} disabled={loading}>
         {loading ? 'Redirection...' : label}
       </Button>
-      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-xs text-danger-600">{error}</p>}
     </div>
   );
 }

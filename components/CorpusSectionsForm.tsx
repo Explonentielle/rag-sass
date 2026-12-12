@@ -56,7 +56,7 @@ export default function CorpusSectionsForm({
         {ALL_KNOWLEDGE_SECTIONS.map((s) => {
           const disabled = s === 'vocal' && isPublic;
           return (
-            <label key={s} className={`flex items-start gap-2 text-sm ${disabled ? 'text-slate-400' : 'text-slate-700'}`}>
+            <label key={s} className={`flex items-start gap-2 text-sm ${disabled ? 'text-slate-500' : 'text-slate-700'}`}>
               <input
                 type="checkbox"
                 checked={selected.has(s) && !disabled}
@@ -79,7 +79,7 @@ export default function CorpusSectionsForm({
         <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => save(null)}>
           Revenir aux sections du type
         </Button>
-        {message && <span className={`text-sm ${message.ok ? 'text-emerald-600' : 'text-red-600'}`}>{message.text}</span>}
+        {message && <span className={`text-sm ${message.ok ? 'text-success-600' : 'text-danger-600'}`}>{message.text}</span>}
       </div>
     </div>
   );

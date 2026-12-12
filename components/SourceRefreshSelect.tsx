@@ -47,7 +47,7 @@ export default function SourceRefreshSelect({
           son contenu a changé ; en cas d&apos;échec de lecture (site indisponible), l&apos;ancien contenu est
           conservé. Les fichiers envoyés ne sont pas concernés.
         </span>
-        {error && <span className="mt-1 block text-xs text-red-600">{error}</span>}
+        {error && <span className="mt-1 block text-xs text-danger-600">{error}</span>}
       </span>
       <select
         value={value}

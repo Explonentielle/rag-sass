@@ -61,7 +61,7 @@ export default async function GeneratedDocumentsPage() {
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
           {docs.map((doc) => {
             const chatbot = Array.isArray(doc.chatbots) ? doc.chatbots[0] : doc.chatbots;
             return (
@@ -79,7 +79,7 @@ export default async function GeneratedDocumentsPage() {
                     </p>
                   </div>
                   {doc.memory_document_id && (
-                    <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                    <span className="rounded-full border border-success-200 bg-success-50 px-2.5 py-0.5 text-xs font-medium text-success-700">
                       Dans la mémoire
                     </span>
                   )}

@@ -8,6 +8,7 @@ import { BellIcon, CalendarIcon, FlagIcon, PencilIcon, SourceIcon, TrashIcon } f
 import { describeFailedResponse } from '@/lib/userErrors';
 import { formatDue, isTaskOverdue, normalizeTime, reminderLabel, todayInParis } from '@/lib/tasks/taskDates';
 import type { TaskPriority, TaskStatus } from '@/types/database';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 
 export interface TaskRowData {
   id: string;
@@ -39,9 +40,9 @@ function toDraft(task: TaskRowData): TaskDraft {
 function Meta({ icon, children, tone = 'muted' }: { icon: React.ReactNode; children: React.ReactNode; tone?: 'muted' | 'danger' | 'accent' | 'warning' }) {
   const tones = {
     muted: 'text-slate-500',
-    danger: 'font-medium text-red-700',
+    danger: 'font-medium text-danger-700',
     accent: 'font-medium text-brand-700',
-    warning: 'font-medium text-amber-700',
+    warning: 'font-medium text-brass-700',
   };
   return (
     <span className={`inline-flex items-center gap-1 ${tones[tone]}`}>
@@ -52,6 +53,7 @@ function Meta({ icon, children, tone = 'muted' }: { icon: React.ReactNode; child
 }
 
 export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; calendarLabel: string | null }) {
+  const confirm = useConfirm();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -113,7 +115,7 @@ export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; ca
   }
 
   async function handleDelete() {
-    if (!confirm(`Supprimer l’action « ${task.title} » ?`)) return;
+    if (!(await confirm({ title: `Supprimer l’action « ${task.title} » ?`, confirmLabel: 'Supprimer', tone: 'danger' }))) return;
     await send('DELETE');
   }
 
@@ -122,7 +124,7 @@ export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; ca
       <li className="bg-slate-50/70 px-5 py-4">
         <TaskFields idPrefix={`task-${task.id}`} value={draft} onChange={setDraft} disabled={loading} />
         <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-          {error && <p className="mr-auto text-sm text-red-600">{error}</p>}
+          {error && <p className="mr-auto text-sm text-danger-600">{error}</p>}
           <Button
             type="button"
             variant="ghost"
@@ -155,9 +157,9 @@ export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; ca
         onClick={() => void send('PATCH', { status: done ? 'pending' : 'done' })}
         className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1 ${
           done
-            ? 'border-emerald-600 bg-emerald-600 text-white'
+            ? 'border-success-600 bg-success-600 text-white'
             : task.priority === 'high'
-              ? 'border-amber-500 hover:bg-amber-50'
+              ? 'border-brass-500 hover:bg-brass-50'
               : 'border-slate-300 hover:border-slate-500'
         }`}
       >
@@ -169,7 +171,7 @@ export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; ca
       </button>
 
       <div className="min-w-0 flex-1">
-        <p className={`break-words text-sm font-medium ${done ? 'text-slate-400 line-through' : 'text-slate-900'}`}>
+        <p className={`break-words text-sm font-medium ${done ? 'text-slate-500 line-through' : 'text-slate-900'}`}>
           {task.title}
         </p>
         {task.description && !done && (
@@ -204,7 +206,7 @@ export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; ca
               ))}
           </p>
         )}
-        {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+        {error && <p className="mt-1 text-sm text-danger-600">{error}</p>}
       </div>
 
       <div className="flex flex-shrink-0 items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
@@ -215,7 +217,7 @@ export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; ca
             disabled={loading}
             aria-label={`Ajouter « ${task.title} » à ${calendarLabel}`}
             title={`Ajouter à ${calendarLabel}`}
-            className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
+            className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
           >
             <CalendarIcon className="h-4 w-4" />
           </button>
@@ -230,7 +232,7 @@ export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; ca
             disabled={loading}
             aria-label={`Modifier « ${task.title} »`}
             title="Modifier"
-            className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
+            className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
           >
             <PencilIcon />
           </button>
@@ -241,7 +243,7 @@ export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; ca
           disabled={loading}
           aria-label={`Supprimer « ${task.title} »`}
           title="Supprimer"
-          className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+          className="rounded-md p-1.5 text-slate-500 hover:bg-danger-50 hover:text-danger-700 disabled:opacity-50"
         >
           <TrashIcon />
         </button>

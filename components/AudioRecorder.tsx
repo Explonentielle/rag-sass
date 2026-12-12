@@ -118,7 +118,7 @@ export default function AudioRecorder({ chatbotId, allowed }: { chatbotId: strin
       <div className="flex items-center gap-2">
         {!allowed && <Badge tone="blue">Premium</Badge>}
         {recording ? (
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white py-1.5 pl-3 pr-1.5 shadow-sm">
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white py-1.5 pl-3 pr-1.5">
             <VoiceRecordingStatus stream={stream} startedAt={startedAt} label="Enregistrement en cours" />
             <Button variant="secondary" size="sm" onClick={handleRequestStop}>
               Arrêter et transcrire
@@ -131,12 +131,12 @@ export default function AudioRecorder({ chatbotId, allowed }: { chatbotId: strin
         )}
       </div>
       {!allowed && (
-        <p className="max-w-xs text-xs text-amber-600">
+        <p className="max-w-xs text-xs text-brass-700">
           Nécessite le plan PME ou Métier.
         </p>
       )}
-      <p className="text-xs text-slate-400">90 min max, transcrite puis indexée automatiquement.</p>
-      {error && <p className="max-w-xs text-sm text-red-600">{error}</p>}
+      <p className="text-xs text-slate-500">90 min max, transcrite puis indexée automatiquement.</p>
+      {error && <p className="max-w-xs text-sm text-danger-600">{error}</p>}
     </div>
   );
 }

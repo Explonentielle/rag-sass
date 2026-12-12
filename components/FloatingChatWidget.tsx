@@ -27,14 +27,14 @@ export default function FloatingChatWidget() {
             chatbotId={chatbotId}
             apiEndpoint="/api/public-chat"
             placeholder="Une question sur Corpus.ai ?"
-            className="h-full rounded-xl border border-slate-200 shadow-2xl"
+            className="h-full rounded-xl border border-slate-200 shadow-float"
           />
         </div>
       )}
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Fermer le chat' : 'Ouvrir le chat'}
-        className="ml-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-800 text-white shadow-lg transition-transform hover:scale-105"
+        className="ml-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-800 text-white shadow-float transition-transform hover:scale-105"
       >
         <Icon className="h-5 w-5">{open ? ICONS.close : ICONS.chat}</Icon>
       </button>

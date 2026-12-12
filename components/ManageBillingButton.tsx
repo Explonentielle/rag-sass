@@ -33,7 +33,7 @@ export default function ManageBillingButton({ organizationId }: { organizationId
       <Button type="button" variant="secondary" size="sm" onClick={handleClick} disabled={loading}>
         {loading ? 'Redirection...' : 'Gérer mon abonnement'}
       </Button>
-      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-xs text-danger-600">{error}</p>}
     </div>
   );
 }

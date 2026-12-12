@@ -21,7 +21,7 @@ export default function SettingsTab({ chatbot }: TabProps) {
           <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
             <span className="text-slate-500">
               Type de corpus
-              <span className="block text-xs text-slate-400">Décide de ce que la page affiche ; ne touche ni aux documents ni à la visibilité.</span>
+              <span className="block text-xs text-slate-500">Décide de ce que la page affiche ; ne touche ni aux documents ni à la visibilité.</span>
             </span>
             {type === 'analyse' ? (
               <span className="font-medium text-slate-900">{CORPUS_TYPE_LABELS[type]}</span>

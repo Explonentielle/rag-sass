@@ -62,7 +62,7 @@ export default function VisitorUploadsToggle({
             ? "Ils sont joints à l'email de notification quand un visiteur demande à être recontacté."
             : "Activez la notification par email ci-dessus pour qu'ils soient aussi joints à l'email envoyé quand un visiteur demande à être recontacté."}
         </span>
-        {error && <span className="mt-1 block text-xs text-red-600">{error}</span>}
+        {error && <span className="mt-1 block text-xs text-danger-600">{error}</span>}
       </span>
     </div>
   );

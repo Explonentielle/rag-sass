@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Newsreader, Plus_Jakarta_Sans, Work_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import FloatingChatWidget from '@/components/FloatingChatWidget';
+import { ConfirmProvider } from '@/components/ui/ConfirmDialog';
 
 // Polices chargées une seule fois ici ; --font-display (serif italique) ne sert
 // qu'aux mots d'accent de la landing, les titres passent par --font-heading.
@@ -44,8 +45,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${heading.variable} ${display.variable} ${body.variable} ${label.variable}`}
     >
       <body className="font-sans">
-        {children}
-        <FloatingChatWidget />
+        <ConfirmProvider>
+          {children}
+          <FloatingChatWidget />
+        </ConfirmProvider>
       </body>
     </html>
   );

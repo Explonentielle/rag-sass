@@ -58,21 +58,21 @@ export default function ViewChunksButton({ documentId }: { documentId: string })
               <h2 className="text-base font-semibold text-slate-900">Contenu indexé</h2>
               <button
                 onClick={() => setOpen(false)}
-                className="text-sm text-slate-400 hover:text-slate-700"
+                className="text-sm text-slate-500 hover:text-slate-700"
               >
                 Fermer
               </button>
             </div>
 
             <div className="mt-4 flex-1 space-y-4 overflow-y-auto">
-              {loading && <p className="text-sm text-slate-400">Chargement...</p>}
-              {error && <p className="text-sm text-red-600">{error}</p>}
+              {loading && <p className="text-sm text-slate-500">Chargement...</p>}
+              {error && <p className="text-sm text-danger-600">{error}</p>}
               {chunks?.length === 0 && (
-                <p className="text-sm text-slate-400">Aucun chunk trouvé pour ce document.</p>
+                <p className="text-sm text-slate-500">Aucun chunk trouvé pour ce document.</p>
               )}
               {chunks?.map((chunk) => (
                 <div key={chunk.chunkIndex} className="rounded-md border border-slate-200 p-3">
-                  <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-slate-400">
+                  <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-slate-500">
                     Segment {chunk.chunkIndex + 1}
                   </p>
                   <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">

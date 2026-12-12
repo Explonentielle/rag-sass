@@ -83,7 +83,7 @@ export default async function DocumentsPage() {
                 >
                   <div className="min-w-0">
                     <p className="truncate font-medium text-slate-900">{doc.filename}</p>
-                    <p className="mt-0.5 text-xs text-slate-400">
+                    <p className="mt-0.5 text-xs text-slate-500">
                       {chatbot?.name} · {new Date(doc.uploaded_at).toLocaleDateString('fr-FR')}
                       {doc.storage_path && originalSizes.has(doc.storage_path)
                         ? ` · ${formatBytes(originalSizes.get(doc.storage_path) ?? 0)}`
@@ -91,7 +91,7 @@ export default async function DocumentsPage() {
                       {doc.status === 'indexed' && ` · ${doc.chunk_count} segments`}
                     </p>
                     {doc.status === 'error' && doc.error_message && (
-                      <p className="mt-0.5 text-xs text-red-600">{doc.error_message}</p>
+                      <p className="mt-0.5 text-xs text-danger-600">{doc.error_message}</p>
                     )}
                   </div>
                   <div className="flex flex-shrink-0 items-center gap-3">
@@ -104,7 +104,7 @@ export default async function DocumentsPage() {
             );
           })}
           {allDocuments.length === 0 && (
-            <div className="px-5 py-16 text-center text-sm text-slate-400">
+            <div className="px-5 py-16 text-center text-sm text-slate-500">
               Aucun document uploadé pour l'instant. Uploade des documents depuis la page d'un
               chatbot.
             </div>

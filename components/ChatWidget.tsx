@@ -82,6 +82,7 @@ function ThumbIcon({ className, down }: { className?: string; down?: boolean }) 
 }
 import { resolveLoadingMessages } from '@/lib/chat/loadingMessages';
 import { splitChatTables } from '@/lib/documents/markdownBlocks';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 
 // How long each message stays on screen before rotating to the next
 // (docs/roadmap.md item 47) — short enough that even a fast answer shows
@@ -332,7 +333,7 @@ function ConversationSwitcher({
       >
         <span className="truncate">{active ? conversationTitle(active) : 'Nouvelle conversation'}</span>
         <svg
-          className={`h-3 w-3 flex-shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`h-3 w-3 flex-shrink-0 text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`}
           viewBox="0 0 20 20"
           fill="currentColor"
         >
@@ -345,7 +346,7 @@ function ConversationSwitcher({
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full z-10 mt-1 max-h-72 w-64 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
+        <div className="absolute left-0 top-full z-10 mt-1 max-h-72 w-64 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-float">
           <button
             type="button"
             onClick={() => {
@@ -375,7 +376,7 @@ function ConversationSwitcher({
                 }`}
               >
                 <div className="truncate">{conversationTitle(c)}</div>
-                <div className="text-xs text-slate-400">{conversationDate(c)}</div>
+                <div className="text-xs text-slate-500">{conversationDate(c)}</div>
               </button>
               <button
                 type="button"
@@ -384,7 +385,7 @@ function ConversationSwitcher({
                   onDelete(c.id);
                 }}
                 title="Supprimer cette conversation"
-                className="flex-shrink-0 rounded p-1.5 text-slate-300 opacity-0 hover:bg-red-50 hover:text-red-600 group-hover:opacity-100"
+                className="flex-shrink-0 rounded p-1.5 text-slate-300 opacity-0 hover:bg-danger-50 hover:text-danger-600 group-hover:opacity-100"
               >
                 <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5">
                   <path
@@ -464,7 +465,7 @@ export default function ChatWidget({
   chatbotId,
   apiEndpoint = '/api/chat',
   placeholder = 'Posez une question sur les documents de ce chatbot.',
-  className = 'rounded-2xl border border-slate-200 shadow-card',
+  className = 'rounded-2xl border border-slate-200',
   accentColor,
   loadingMessages,
   allowUploads,
@@ -499,6 +500,7 @@ export default function ChatWidget({
   // mention (docs/roadmap.md item 60). Omitted = the plain widget.
   appearance?: WidgetAppearance;
 }) {
+  const confirm = useConfirm();
   const isPublic = apiEndpoint === '/api/public-chat';
   const suggestedQuestions = appearance?.suggestedQuestions ?? [];
   const canUpload = !!allowUploads && isPublic;
@@ -673,7 +675,7 @@ export default function ChatWidget({
 
   async function handleDeleteConversation(id: string) {
     if (loading) return;
-    if (!confirm('Supprimer cette conversation ? Cette action est irréversible.')) return;
+    if (!(await confirm({ title: 'Supprimer cette conversation ?', message: 'Cette action est irréversible.', confirmLabel: 'Supprimer', tone: 'danger' }))) return;
 
     const res = await fetch(historyUrl(id), { method: 'DELETE' }).catch(() => null);
     if (!res?.ok) return;
@@ -998,7 +1000,7 @@ export default function ChatWidget({
 
         {messages.length === 0 && !appearance?.welcomeMessage && (
           <div className={`flex items-center justify-center ${suggestedQuestions.length > 0 ? 'py-4' : 'h-full'}`}>
-            <p className="text-sm text-slate-400">{placeholder}</p>
+            <p className="text-sm text-slate-500">{placeholder}</p>
           </div>
         )}
 
@@ -1051,10 +1053,10 @@ export default function ChatWidget({
                 <p className="whitespace-pre-wrap">{m.content}</p>
               )}
 
-              {m.error && <p className="mt-1 text-xs text-red-600">{m.error}</p>}
+              {m.error && <p className="mt-1 text-xs text-danger-600">{m.error}</p>}
 
               {m.truncated && (
-                <p className="mt-1 text-xs text-amber-600">
+                <p className="mt-1 text-xs text-brass-700">
                   ⚠ Réponse tronquée (limite de longueur atteinte), reformulez pour une réponse
                   plus courte si besoin.
                 </p>
@@ -1090,7 +1092,7 @@ export default function ChatWidget({
                         {savedTables[i]?.saving ? 'Enregistrement…' : 'Enregistrer ce tableau dans la Bibliothèque'}
                       </button>
                     )}
-                    {savedTables[i]?.error && <span className="ml-2 text-red-600">{savedTables[i].error}</span>}
+                    {savedTables[i]?.error && <span className="ml-2 text-danger-600">{savedTables[i].error}</span>}
                   </div>
                 )}
 
@@ -1153,7 +1155,7 @@ export default function ChatWidget({
       </div>
 
       {uploadError && (
-        <p className="border-t border-slate-200 px-4 pt-2 text-xs text-red-600">{uploadError}</p>
+        <p className="border-t border-slate-200 px-4 pt-2 text-xs text-danger-600">{uploadError}</p>
       )}
       <form onSubmit={handleSubmit} className="flex gap-2 border-t border-slate-200 p-4">
         {canUpload && (
@@ -1191,7 +1193,7 @@ export default function ChatWidget({
             title={recordingVoice ? 'Arrêter la dictée' : 'Dicter un message'}
             className={`flex-shrink-0 rounded-md border px-3 transition-colors disabled:opacity-50 ${
               recordingVoice
-                ? 'border-red-300 bg-red-50 text-red-600 hover:bg-red-100'
+                ? 'border-danger-300 bg-danger-50 text-danger-600 hover:bg-danger-100'
                 : 'border-slate-300 text-slate-500 hover:bg-slate-50 hover:text-slate-700'
             }`}
           >
@@ -1226,7 +1228,7 @@ export default function ChatWidget({
         </Button>
       </form>
       {/* Règlement européen sur l'IA, article 50 (roadmap V2 P0.1) : toujours affiché, jamais désactivable. */}
-      <p className="border-t border-slate-100 py-1.5 text-center text-[11px] text-slate-400">
+      <p className="border-t border-slate-100 py-1.5 text-center text-xs text-slate-500">
         Vous échangez avec un assistant IA
         {appearance?.showBranding && (
           <>

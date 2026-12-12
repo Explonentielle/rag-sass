@@ -144,7 +144,7 @@ export default function TaskComposer() {
 
   if (drafts !== null) {
     return (
-      <section aria-label="Actions à enregistrer" className="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section aria-label="Actions à enregistrer" className="rounded-xl border border-slate-200 bg-white">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 px-5 py-4">
           <div>
             <h2 className="text-sm font-semibold text-slate-900">
@@ -163,13 +163,13 @@ export default function TaskComposer() {
               </p>
             )}
             {question && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-800">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-brass-200 bg-brass-50 px-3 py-2 text-brass-800">
                 <p className="min-w-0">{question}</p>
                 <button
                   type="button"
                   onClick={backToText}
                   disabled={saving}
-                  className="flex-shrink-0 text-xs font-medium text-amber-900 underline-offset-2 hover:underline disabled:opacity-50"
+                  className="flex-shrink-0 text-xs font-medium text-brass-900 underline-offset-2 hover:underline disabled:opacity-50"
                 >
                   Préciser ma demande
                 </button>
@@ -182,7 +182,7 @@ export default function TaskComposer() {
             <li key={i} className="px-5 py-4">
               <div className="flex items-start gap-3">
                 {drafts.length > 1 && (
-                  <span className="mt-2 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600">
+                  <span className="mt-2 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
                     {i + 1}
                   </span>
                 )}
@@ -209,7 +209,7 @@ export default function TaskComposer() {
           ))}
         </ol>
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-3">
-          {shownError && <p className="mr-auto text-sm text-red-600">{shownError}</p>}
+          {shownError && <p className="mr-auto text-sm text-danger-600">{shownError}</p>}
           <Button type="button" variant="ghost" size="sm" onClick={reset} disabled={saving}>
             Annuler
           </Button>
@@ -231,7 +231,7 @@ export default function TaskComposer() {
           e.preventDefault();
           void analyze(text);
         }}
-        className={`flex items-end gap-2 rounded-xl border bg-white p-2 shadow-sm transition focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500 ${
+        className={`flex items-end gap-2 rounded-xl border bg-white p-2 transition focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500 ${
           dictation.recording ? 'border-brand-500 ring-1 ring-brand-500' : 'border-slate-200'
         }`}
       >
@@ -277,7 +277,7 @@ export default function TaskComposer() {
           title={dictation.recording ? 'Arrêter la dictée' : 'Dicter'}
           className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg transition-colors disabled:opacity-50 ${
             dictation.recording
-              ? 'bg-red-50 text-red-600 ring-1 ring-red-200 hover:bg-red-100'
+              ? 'bg-danger-50 text-danger-600 ring-1 ring-danger-200 hover:bg-danger-100'
               : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
           }`}
         >
@@ -303,7 +303,7 @@ export default function TaskComposer() {
           Formulaire détaillé
         </button>
       </div>
-      {shownError && <p className="px-1 text-sm text-red-600">{shownError}</p>}
+      {shownError && <p className="px-1 text-sm text-danger-600">{shownError}</p>}
     </section>
   );
 }

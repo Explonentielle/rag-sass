@@ -2,15 +2,17 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 
 export default function DeleteDocumentButton({ documentId }: { documentId: string }) {
+  const confirm = useConfirm();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   async function handleDelete(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    if (!confirm("Supprimer ce document ? Il sera retiré du chatbot et de l'index de recherche.")) {
+    if (!(await confirm({ title: 'Supprimer ce document ?', message: 'Il sera retiré du corpus et l’assistant ne s’en servira plus.', confirmLabel: 'Supprimer', tone: 'danger' }))) {
       return;
     }
     setLoading(true);
@@ -23,7 +25,7 @@ export default function DeleteDocumentButton({ documentId }: { documentId: strin
     <button
       onClick={handleDelete}
       disabled={loading}
-      className="rounded-full bg-red-50 px-2.5 py-1 text-xs font-medium text-red-600 transition-colors hover:bg-red-100 hover:text-red-700 disabled:opacity-50"
+      className="rounded-full bg-danger-50 px-2.5 py-1 text-xs font-medium text-danger-600 transition-colors hover:bg-danger-100 hover:text-danger-700 disabled:opacity-50"
     >
       {loading ? '...' : 'Supprimer'}
     </button>

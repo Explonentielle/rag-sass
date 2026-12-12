@@ -13,9 +13,9 @@ import { listConnections } from '@/lib/connectors/connections';
 import { logQueryError } from '@/lib/supabaseResult';
 
 const STATUS_STYLES: Record<ConnectorStatus, string> = {
-  available: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  available: 'border-success-200 bg-success-50 text-success-700',
   beta: 'border-brand-200 bg-brand-50 text-brand-700',
-  development: 'border-amber-200 bg-amber-50 text-amber-700',
+  development: 'border-brass-200 bg-brass-50 text-brass-700',
   planned: 'border-slate-200 bg-slate-50 text-slate-600',
 };
 
@@ -80,7 +80,7 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
         <p
           role="status"
           className={`rounded-lg border px-4 py-3 text-sm ${
-            noticeDef.tone === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-800'
+            noticeDef.tone === 'ok' ? 'border-success-200 bg-success-50 text-success-800' : 'border-danger-200 bg-danger-50 text-danger-800'
           }`}
         >
           {noticeDef.text(noticeLabel)}
@@ -88,7 +88,7 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
       )}
 
       {!planAllowed && (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <p className="rounded-lg border border-brass-200 bg-brass-50 px-4 py-3 text-sm text-brass-800">
           Les connecteurs sont disponibles à partir du palier Solo.{' '}
           <Link href="/dashboard/plan" className="font-medium underline">
             Voir les paliers
@@ -107,7 +107,7 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
                 <Card key={c.id} className="flex flex-col p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-medium uppercase tracking-wider text-slate-400">{c.category}</p>
+                      <p className="text-xs font-medium uppercase tracking-wider text-slate-500">{c.category}</p>
                       <h3 className="mt-0.5 font-semibold text-slate-900">{c.name}</h3>
                     </div>
                     <span className={`flex-shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[c.status]}`}>
@@ -115,7 +115,7 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
                     </span>
                   </div>
                   <p className="mt-2 text-sm text-slate-500">{c.description}</p>
-                  {c.usage && <p className="mt-1 text-xs text-slate-400">Où s&apos;en servir : {c.usage}</p>}
+                  {c.usage && <p className="mt-1 text-xs text-slate-500">Où s&apos;en servir : {c.usage}</p>}
 
                   <div className="mt-auto pt-4">
                     {c.provider ? (

@@ -135,7 +135,7 @@ export default function WidgetAppearanceForm({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logoUrl} alt="Logo actuel" className="h-12 w-12 rounded-full border border-slate-200 object-cover" />
           ) : (
-            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-slate-300 text-xs text-slate-400">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-slate-300 text-xs text-slate-500">
               Aucun
             </div>
           )}
@@ -156,8 +156,8 @@ export default function WidgetAppearanceForm({
             </Button>
           )}
         </div>
-        <p className="text-xs text-slate-400">PNG, JPEG ou WebP, {MAX_LOGO_BYTES / 1024} Ko maximum. Affiché en rond.</p>
-        {logoError && <p className="text-xs text-red-600">{logoError}</p>}
+        <p className="text-xs text-slate-500">PNG, JPEG ou WebP, {MAX_LOGO_BYTES / 1024} Ko maximum. Affiché en rond.</p>
+        {logoError && <p className="text-xs text-danger-600">{logoError}</p>}
       </div>
 
       <div className="space-y-1.5">
@@ -208,7 +208,7 @@ export default function WidgetAppearanceForm({
           }
           className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
         />
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-slate-500">
           {MAX_SUGGESTED_QUESTIONS} questions maximum, {MAX_SUGGESTED_QUESTION_CHARS} caractères chacune. Affichées
           sous le message d&apos;accueil tant que rien n&apos;a été demandé.
         </p>
@@ -224,7 +224,7 @@ export default function WidgetAppearanceForm({
         </p>
       )}
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger-600">{error}</p>}
       <Button onClick={handleSave} disabled={saving || saved} size="sm">
         {saving ? 'Sauvegarde...' : saved ? 'Sauvegardé' : 'Sauvegarder'}
       </Button>

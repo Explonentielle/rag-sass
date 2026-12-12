@@ -218,7 +218,7 @@ export default function GeneratedDocSaveCard({
             {busy ? 'Enregistrement…' : destination === 'notion' ? 'Créer la page Notion' : 'Enregistrer'}
           </Button>
           {message && (
-            <p className={`text-sm ${message.ok ? 'text-emerald-700' : 'text-red-600'}`}>
+            <p className={`text-sm ${message.ok ? 'text-success-700' : 'text-danger-600'}`}>
               {message.text}{' '}
               {message.url && (
                 <a href={message.url} target="_blank" rel="noopener noreferrer" className="font-medium underline">

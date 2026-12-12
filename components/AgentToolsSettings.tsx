@@ -70,7 +70,7 @@ export default function AgentToolsSettings({
             description={
               <>
                 {tool.description}
-                {note && <span className="mt-0.5 block text-amber-700">{note}</span>}
+                {note && <span className="mt-0.5 block text-brass-700">{note}</span>}
               </>
             }
             checked={!disabled.has(tool.id)}
@@ -79,7 +79,7 @@ export default function AgentToolsSettings({
           />
         );
       })}
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger-600">{error}</p>}
     </div>
   );
 }

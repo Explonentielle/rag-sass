@@ -36,7 +36,7 @@ export default function DashboardError({
           contactez le support avec la référence ci-dessous.
         </p>
         {error.digest && (
-          <p className="mt-3 font-mono text-xs text-slate-400">Référence : {error.digest}</p>
+          <p className="mt-3 font-mono text-xs text-slate-500">Référence : {error.digest}</p>
         )}
         <Button onClick={() => reset()} className="mt-6">
           Réessayer

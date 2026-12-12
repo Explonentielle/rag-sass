@@ -185,7 +185,7 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
       </form>
 
       {pages !== null && (
-        <div className="w-full max-w-md rounded-md border border-slate-200 bg-white p-3 text-left shadow-sm">
+        <div className="w-full max-w-md rounded-md border border-slate-200 bg-white p-3 text-left">
           <p className="text-sm font-medium text-slate-900">
             {pages.length} page{pages.length > 1 ? 's' : ''} trouvée{pages.length > 1 ? 's' : ''}
           </p>
@@ -228,7 +228,7 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
         </div>
       )}
 
-      {error && <p className="max-w-md text-right text-sm text-red-600">{error}</p>}
+      {error && <p className="max-w-md text-right text-sm text-danger-600">{error}</p>}
     </div>
   );
 }

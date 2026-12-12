@@ -72,7 +72,7 @@ export default function GeneratedDocComposer({
   }
 
   return (
-    <section aria-label="Nouveau document" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section aria-label="Nouveau document" className="rounded-xl border border-slate-200 bg-white p-5">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -135,7 +135,7 @@ export default function GeneratedDocComposer({
             <p className="text-xs text-slate-500">
               Le document reprend les sections du modèle. Pour un modèle de base Notion, ouvrez-le et collez son lien.
             </p>
-            {pagesError && <p className="text-xs text-red-600">{pagesError}</p>}
+            {pagesError && <p className="text-xs text-danger-600">{pagesError}</p>}
           </div>
         )}
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -177,7 +177,7 @@ export default function GeneratedDocComposer({
           La rédaction prend quelques secondes et consomme des crédits selon la longueur. Vous pourrez relire et
           modifier le document avant de l&apos;envoyer.
         </p>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-danger-600">{error}</p>}
       </form>
     </section>
   );

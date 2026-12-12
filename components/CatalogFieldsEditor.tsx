@@ -112,7 +112,7 @@ export default function CatalogFieldsEditor({
                   <td className="py-1 pr-2">
                     <input className={inputClass} value={row.label} maxLength={60} aria-label="Nom du champ" onChange={(e) => update(row.id, { label: e.target.value })} />
                     {row.type === 'liste' && row.examples.length > 0 && (
-                      <p className="mt-0.5 truncate text-xs text-slate-400" title={row.examples.join(' | ')}>
+                      <p className="mt-0.5 truncate text-xs text-slate-500" title={row.examples.join(' | ')}>
                         Ex. : {row.examples.slice(0, 4).join(', ')}
                       </p>
                     )}
@@ -146,14 +146,14 @@ export default function CatalogFieldsEditor({
                       onChange={(e) => update(row.id, { columns: e.target.value })}
                     />
                   </td>
-                  <td className="whitespace-nowrap py-1 text-slate-400">
+                  <td className="whitespace-nowrap py-1 text-slate-500">
                     <button type="button" className="px-1 hover:text-slate-700 disabled:opacity-30" disabled={index === 0} onClick={() => move(index, -1)} aria-label="Monter">
                       ↑
                     </button>
                     <button type="button" className="px-1 hover:text-slate-700 disabled:opacity-30" disabled={index === rows.length - 1} onClick={() => move(index, 1)} aria-label="Descendre">
                       ↓
                     </button>
-                    <button type="button" className="px-1 hover:text-red-600" onClick={() => setRows((prev) => prev.filter((r) => r.id !== row.id))} aria-label="Retirer">
+                    <button type="button" className="px-1 hover:text-danger-600" onClick={() => setRows((prev) => prev.filter((r) => r.id !== row.id))} aria-label="Retirer">
                       ✕
                     </button>
                   </td>
@@ -180,7 +180,7 @@ export default function CatalogFieldsEditor({
         </Button>
         {extraAction}
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger-600">{error}</p>}
     </div>
   );
 }

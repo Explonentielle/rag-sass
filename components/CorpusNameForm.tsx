@@ -57,7 +57,7 @@ export default function CorpusNameForm({ chatbotId, initialName }: { chatbotId: 
           </Button>
         </div>
         <p className="text-xs text-slate-500">Visible par votre équipe uniquement, jamais par vos visiteurs.</p>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-danger-600">{error}</p>}
       </form>
     </Card>
   );

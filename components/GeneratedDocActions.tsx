@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { describeFailedResponse } from '@/lib/userErrors';
 import GeneratedDocSaveCard, { type SaveDestination } from '@/components/GeneratedDocSaveCard';
 import type { GeneratedDocumentExport, ScheduledEmailStatus } from '@/types/database';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 
 interface EmailRow {
   id: string;
@@ -61,6 +62,7 @@ export default function GeneratedDocActions({
   exports: GeneratedDocumentExport[];
   canManageConnectors: boolean;
 }) {
+  const confirm = useConfirm();
   const router = useRouter();
   const [memoryTarget, setMemoryTarget] = useState(memoryCorpusId ?? corpora[0]?.id ?? '');
   const [memoryBusy, setMemoryBusy] = useState(false);
@@ -124,7 +126,7 @@ export default function GeneratedDocActions({
       when === 'now'
         ? `Envoyer « ${title} » maintenant à ${list.join(', ')} ?`
         : `Planifier l'envoi de « ${title} » à ${list.join(', ')} ?`;
-    if (!confirm(confirmText)) return;
+    if (!(await confirm({ title: confirmText, confirmLabel: when === 'now' ? 'Envoyer' : 'Planifier' }))) return;
 
     setEmailBusy(true);
     setEmailMessage(null);
@@ -148,7 +150,7 @@ export default function GeneratedDocActions({
   }
 
   async function cancelEmail(emailId: string) {
-    if (!confirm('Annuler cet envoi planifié ?')) return;
+    if (!(await confirm({ title: 'Annuler cet envoi planifié ?', confirmLabel: 'Annuler l’envoi', cancelLabel: 'Garder', tone: 'danger' }))) return;
     const res = await call(`/api/scheduled-emails/${emailId}`, 'DELETE');
     if (res.ok) router.refresh();
     else setEmailMessage({ ok: false, text: res.text ?? '' });
@@ -215,7 +217,7 @@ export default function GeneratedDocActions({
           </div>
         )}
         {memoryMessage && (
-          <p className={`mt-2 text-sm ${memoryMessage.ok ? 'text-emerald-700' : 'text-red-600'}`}>{memoryMessage.text}</p>
+          <p className={`mt-2 text-sm ${memoryMessage.ok ? 'text-success-700' : 'text-danger-600'}`}>{memoryMessage.text}</p>
         )}
       </Card>
 
@@ -279,7 +281,7 @@ export default function GeneratedDocActions({
             {emailBusy ? 'Envoi…' : when === 'now' ? 'Envoyer' : "Planifier l'envoi"}
           </Button>
           {emailMessage && (
-            <p className={`text-sm ${emailMessage.ok ? 'text-emerald-700' : 'text-red-600'}`}>{emailMessage.text}</p>
+            <p className={`text-sm ${emailMessage.ok ? 'text-success-700' : 'text-danger-600'}`}>{emailMessage.text}</p>
           )}
         </form>
 
@@ -291,12 +293,12 @@ export default function GeneratedDocActions({
                 <span className="flex items-center gap-2 text-xs text-slate-500">
                   {STATUS_LABELS[e.status]} · {formatWhen(e.sendAt)}
                   {e.status === 'scheduled' && (
-                    <button type="button" onClick={() => void cancelEmail(e.id)} className="font-medium text-red-700 hover:text-red-800">
+                    <button type="button" onClick={() => void cancelEmail(e.id)} className="font-medium text-danger-700 hover:text-danger-800">
                       Annuler
                     </button>
                   )}
                 </span>
-                {e.status === 'failed' && e.error && <span className="w-full text-xs text-red-600">{e.error}</span>}
+                {e.status === 'failed' && e.error && <span className="w-full text-xs text-danger-600">{e.error}</span>}
               </li>
             ))}
           </ul>

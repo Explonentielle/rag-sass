@@ -105,7 +105,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
       <div className="grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
         <nav aria-label="Sommaire" className="hidden lg:block">
           <div className="sticky top-6 space-y-1 border-l border-slate-200 pl-4 text-sm">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Sommaire</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Sommaire</p>
             {SECTIONS.map((s) => (
               <a key={s.id} href={`#${s.id}`} className="block py-1 text-slate-600 hover:text-brand-700">
                 {s.label}

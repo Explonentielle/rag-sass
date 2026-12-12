@@ -75,7 +75,7 @@ export default async function PlanPage({ searchParams: searchParamsPromise }: { 
       </div>
 
       {searchParams.checkout === 'success' && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-sm text-success-800">
           Abonnement activé. Il peut falloir quelques secondes pour qu&apos;il apparaisse ci-dessous.
         </div>
       )}

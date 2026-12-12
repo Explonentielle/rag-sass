@@ -15,9 +15,9 @@ import { corpusKind, corpusTabs } from '@/lib/ai/corpusModels';
 import { TabSection, type TabProps } from './shared';
 
 const STATUS: Record<CapabilityStatus, { label: string; className: string }> = {
-  active: { label: 'Activée', className: 'border-emerald-200 bg-emerald-50 text-emerald-700' },
+  active: { label: 'Activée', className: 'border-success-200 bg-success-50 text-success-700' },
   inactive: { label: 'Désactivée', className: 'border-slate-200 bg-white text-slate-500' },
-  locked: { label: 'Palier PME', className: 'border-amber-200 bg-amber-50 text-amber-700' },
+  locked: { label: 'Palier PME', className: 'border-brass-200 bg-brass-50 text-brass-700' },
 };
 
 export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
@@ -117,7 +117,7 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
               {cap.tab && (
                 <div className="mt-auto pt-4 text-sm">
                   {cap.status === 'locked' ? (
-                    <Link href="/dashboard/plan" className="font-medium text-amber-700 hover:text-amber-800">
+                    <Link href="/dashboard/plan" className="font-medium text-brass-700 hover:text-brass-800">
                       Voir les paliers →
                     </Link>
                   ) : (

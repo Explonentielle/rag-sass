@@ -59,7 +59,7 @@ export default function LoginPage() {
           <div className="mt-6">
             <GoogleSignInButton onError={setError} />
           </div>
-          <div className="mt-6 flex items-center gap-3 text-xs text-slate-400">
+          <div className="mt-6 flex items-center gap-3 text-xs text-slate-500">
             <span className="h-px flex-1 bg-slate-200" />
             ou
             <span className="h-px flex-1 bg-slate-200" />
@@ -86,7 +86,7 @@ export default function LoginPage() {
               />
             </div>
 
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p className="text-sm text-danger-600">{error}</p>}
 
             <Button type="submit" disabled={loading} className="w-full">
               {loading ? 'Connexion...' : 'Se connecter'}

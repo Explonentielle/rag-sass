@@ -13,7 +13,7 @@ function excerpt(text: string, max: number): string {
 function StatTile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <Card className="p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
       <p className="mt-1 text-2xl font-semibold text-slate-900">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
     </Card>
@@ -28,7 +28,7 @@ function DailyChart({ daily }: { daily: ChatbotStats['daily'] }) {
     <Card className="p-4">
       <div className="mb-3 flex items-baseline justify-between">
         <p className="text-sm font-medium text-slate-900">Questions par jour</p>
-        <p className="text-xs text-slate-400">max {max}</p>
+        <p className="text-xs text-slate-500">max {max}</p>
       </div>
       <div className="flex h-32 items-end gap-[3px] border-b border-slate-200">
         {daily.map((d) => (
@@ -37,13 +37,13 @@ function DailyChart({ daily }: { daily: ChatbotStats['daily'] }) {
               className="w-full rounded-t-[4px] bg-brand-600 group-hover:bg-brand-800"
               style={{ height: d.questions === 0 ? 0 : `${Math.max((d.questions / max) * 100, 4)}%` }}
             />
-            <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-xs text-white shadow-card group-hover:block">
+            <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-xs text-white group-hover:block">
               {formatDay(d.date)} : {d.questions} question{d.questions > 1 ? 's' : ''}
             </div>
           </div>
         ))}
       </div>
-      <div className="mt-1.5 flex justify-between text-xs text-slate-400">
+      <div className="mt-1.5 flex justify-between text-xs text-slate-500">
         <span>{formatDay(daily[0].date)}</span>
         <span>{formatDay(middle.date)}</span>
         <span>{formatDay(daily[daily.length - 1].date)}</span>
@@ -85,7 +85,7 @@ function QuestionList({
       <p className="text-sm font-medium text-slate-900">{title}</p>
       <p className="mt-0.5 text-xs text-slate-500">{description}</p>
       {items.length === 0 ? (
-        <p className="mt-3 text-sm text-slate-400">{empty}</p>
+        <p className="mt-3 text-sm text-slate-500">{empty}</p>
       ) : (
         <ul className="mt-3 divide-y divide-slate-100">
           {items.map((item) => (
@@ -113,7 +113,7 @@ export default function ChatbotStatsPanel({
 }) {
   if (stats.questions === 0) {
     return (
-      <Card className="px-5 py-10 text-center text-sm text-slate-400">
+      <Card className="px-5 py-10 text-center text-sm text-slate-500">
         Aucune question sur les {stats.days} derniers jours. Les statistiques apparaissent dès les premières conversations.
       </Card>
     );
@@ -166,7 +166,7 @@ export default function ChatbotStatsPanel({
           Les visiteurs ont cliqué sur « pas utile » : ce sont les réponses à améliorer, en précisant vos documents ou le prompt.
         </p>
         {stats.downvoted.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-400">Aucune réponse mal notée sur la période.</p>
+          <p className="mt-3 text-sm text-slate-500">Aucune réponse mal notée sur la période.</p>
         ) : (
           <ul className="mt-3 divide-y divide-slate-100">
             {stats.downvoted.map((item, i) => (
@@ -182,7 +182,7 @@ export default function ChatbotStatsPanel({
       </Card>
 
       {stats.truncated && (
-        <p className="text-xs text-amber-600">
+        <p className="text-xs text-brass-700">
           Période très active : seuls les messages les plus récents ont été analysés.
         </p>
       )}

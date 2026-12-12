@@ -106,8 +106,8 @@ export default function VoiceRecordingStatus({
   return (
     <div className="flex min-w-0 items-center gap-3 text-sm">
       <span className="relative flex h-2.5 w-2.5 flex-shrink-0" aria-hidden>
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-60" />
-        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500" />
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-danger-400 opacity-60" />
+        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-danger-500" />
       </span>
       <span className="flex h-6 flex-shrink-0 items-center gap-1" aria-hidden>
         {steps.map((step, i) => (
@@ -120,7 +120,7 @@ export default function VoiceRecordingStatus({
         ))}
       </span>
       <span className="flex-shrink-0 font-mono text-xs tabular-nums text-slate-500">{formatElapsed(now - startedAt)}</span>
-      <span role="status" className={`truncate text-xs ${silent ? 'font-medium text-amber-700' : 'text-slate-500'}`}>
+      <span role="status" className={`truncate text-xs ${silent ? 'font-medium text-brass-700' : 'text-slate-500'}`}>
         {silent ? 'Aucun son capté : vérifiez votre micro' : label}
       </span>
     </div>

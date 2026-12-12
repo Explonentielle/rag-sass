@@ -44,13 +44,13 @@ export default function ConnectorInterestButton({
         aria-pressed={interested}
         className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-60 ${
           interested
-            ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+            ? 'border-success-200 bg-success-50 text-success-800 hover:bg-success-100'
             : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
         }`}
       >
         {interested ? '✓ Intérêt enregistré' : 'Je suis intéressé'}
       </button>
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-danger-600">{error}</p>}
     </div>
   );
 }

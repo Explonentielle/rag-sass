@@ -5,6 +5,7 @@ import { Badge, Card, Input, Label } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Icon, ICONS } from '@/components/icons';
 import { useOnClickOutside } from '@/lib/useOnClickOutside';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 
 // Connecteurs > Vos corpus dans vos assistants IA (docs/roadmap.md item 97,
 // guide docs/mcp.md) : une clé par outil, qui ouvre des corpus en lecture, et
@@ -130,16 +131,16 @@ function CorpusPicker({
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
       >
-        <span className={`truncate ${!allCorpora && selected.length === 0 ? 'text-slate-400' : ''}`}>{summary}</span>
-        <Icon className="h-4 w-4 flex-shrink-0 text-slate-400">{ICONS.chevronDown}</Icon>
+        <span className={`truncate ${!allCorpora && selected.length === 0 ? 'text-slate-500' : ''}`}>{summary}</span>
+        <Icon className="h-4 w-4 flex-shrink-0 text-slate-500">{ICONS.chevronDown}</Icon>
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-card">
+        <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1">
           <label className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm text-slate-900 hover:bg-slate-50">
             <input type="checkbox" checked={allCorpora} onChange={() => onChange(!allCorpora, [])} />
             <span>
-              Tous les corpus <span className="text-slate-400">(y compris les futurs)</span>
+              Tous les corpus <span className="text-slate-500">(y compris les futurs)</span>
             </span>
           </label>
           <div className="my-1 border-t border-slate-100" />
@@ -156,6 +157,7 @@ function CorpusPicker({
 }
 
 export default function McpAccessKeys({ organizationId, corpora }: { organizationId: string; corpora: Corpus[] }) {
+  const confirm = useConfirm();
   const [keys, setKeys] = useState<ApiKey[] | null>(null);
   const [name, setName] = useState('');
   const [allCorpora, setAllCorpora] = useState(true);
@@ -213,7 +215,7 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
   }
 
   async function handleRevoke(key: ApiKey) {
-    if (!confirm(`Révoquer l’accès de « ${key.name} » ? L’outil qui utilise cette clé ne pourra plus lire vos corpus.`)) return;
+    if (!(await confirm({ title: `Révoquer l’accès de « ${key.name} » ?`, message: 'L’outil qui utilise cette clé ne pourra plus lire vos corpus.', confirmLabel: 'Révoquer', tone: 'danger' }))) return;
     setBusyKeyId(key.id);
     setError(null);
     const res = await fetch(`/api/organizations/${organizationId}/api-keys/${key.id}`, { method: 'DELETE' });
@@ -240,8 +242,8 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
   return (
     <Card className="divide-y divide-slate-100">
       {created && snippet && (
-        <div className="space-y-3 bg-emerald-50 px-6 py-4 text-sm">
-          <p className="font-medium text-emerald-800">
+        <div className="space-y-3 bg-success-50 px-6 py-4 text-sm">
+          <p className="font-medium text-success-800">
             Clé de « {created.name} » générée. Copiez-la maintenant : elle ne sera plus jamais affichée.
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -265,7 +267,7 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
                     setCopied(null);
                   }}
                   className={`rounded-full px-3 py-1 font-medium ${
-                    client === c ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:bg-white/60'
+                    client === c ? 'bg-white text-slate-900' : 'text-slate-600 hover:bg-white/60'
                   }`}
                 >
                   {CLIENT_LABELS[c]}
@@ -287,14 +289,14 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
         </div>
       )}
 
-      {keys === null && <div className="px-6 py-4 text-sm text-slate-400">Chargement...</div>}
+      {keys === null && <div className="px-6 py-4 text-sm text-slate-500">Chargement...</div>}
       {keys?.length === 0 && <div className="px-6 py-4 text-sm text-slate-500">Aucun outil branché pour l’instant.</div>}
       {keys?.map((k) => (
         <div key={k.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-sm">
           <div className="min-w-0 space-y-0.5">
             <p className="flex min-w-0 items-center gap-2 font-medium text-slate-900">
               <span className="truncate">{k.name}</span>
-              <span className="font-mono text-xs font-normal text-slate-400">{k.key_prefix}…</span>
+              <span className="font-mono text-xs font-normal text-slate-500">{k.key_prefix}…</span>
               {k.can_write && <Badge tone="amber">Ajout</Badge>}
               {k.can_update && <Badge tone="amber">Modification</Badge>}
               {k.can_delete && <Badge tone="amber">Suppression</Badge>}
@@ -317,7 +319,7 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
               type="button"
               disabled={busyKeyId === k.id}
               onClick={() => handleRevoke(k)}
-              className="text-xs font-medium text-red-600 hover:text-red-700 disabled:opacity-50"
+              className="text-xs font-medium text-danger-600 hover:text-danger-700 disabled:opacity-50"
             >
               Révoquer l’accès
             </button>
@@ -380,7 +382,7 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
         </fieldset>
         <div className="flex flex-wrap items-center justify-end gap-3">
           {missingCorpora && <p className="text-xs text-slate-500">Choisissez au moins un corpus.</p>}
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-danger-600">{error}</p>}
           <Button type="submit" size="sm" disabled={creating || missingCorpora} className="whitespace-nowrap">
             {creating ? 'Génération...' : 'Générer la clé'}
           </Button>

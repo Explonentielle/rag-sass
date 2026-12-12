@@ -3,14 +3,16 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { describeFailedResponse } from '@/lib/userErrors';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 
 export default function DeleteGeneratedDocButton({ id, title }: { id: string; title: string }) {
+  const confirm = useConfirm();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function remove() {
-    if (!confirm(`Supprimer « ${title} » ? Il sera aussi retiré de la mémoire de son corpus et ses envois planifiés seront annulés.`)) {
+    if (!(await confirm({ title: `Supprimer « ${title} » ?`, message: 'Il sera aussi retiré de la mémoire de son corpus et ses envois planifiés seront annulés.', confirmLabel: 'Supprimer', tone: 'danger' }))) {
       return;
     }
     setBusy(true);
@@ -36,11 +38,11 @@ export default function DeleteGeneratedDocButton({ id, title }: { id: string; ti
         type="button"
         onClick={() => void remove()}
         disabled={busy}
-        className="text-sm font-medium text-red-700 hover:text-red-800 disabled:opacity-60"
+        className="text-sm font-medium text-danger-700 hover:text-danger-800 disabled:opacity-60"
       >
         {busy ? 'Suppression…' : 'Supprimer le document'}
       </button>
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-sm text-danger-600">{error}</p>}
     </div>
   );
 }

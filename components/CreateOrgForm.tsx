@@ -48,7 +48,7 @@ export default function CreateOrgForm() {
             value={orgName}
             onChange={(e) => setOrgName(e.target.value)}
           />
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-danger-600">{error}</p>}
           <Button type="submit" disabled={loading} className="w-full">
             {loading ? 'Création...' : 'Créer mon organisation'}
           </Button>

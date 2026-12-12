@@ -95,11 +95,11 @@ export default function EmailToolToggle({
           </Button>
         </div>
         {value && !savedEmail && (
-          <p className="mt-1 text-xs text-amber-600">
+          <p className="mt-1 text-xs text-brass-700">
             Sans adresse enregistrée, le chatbot n&apos;enverra aucune notification.
           </p>
         )}
-        {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+        {error && <p className="mt-1 text-xs text-danger-600">{error}</p>}
       </div>
     </div>
   );

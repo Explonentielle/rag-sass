@@ -132,7 +132,7 @@ export default function CalendarSettings({
               ? 'L’assistant consulte vos disponibilités et crée des rendez-vous quand vous le lui demandez, après votre confirmation. Les invités reçoivent l’invitation de votre agenda.'
               : <>L’assistant consulte vos disponibilités, sans rien créer. {writeHint}</>}
         </p>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-danger-600">{error}</p>}
       </div>
     );
   }
@@ -206,11 +206,11 @@ export default function CalendarSettings({
         {notificationEmailSet ? '' : ' (renseignez l’adresse de notification dans l’onglet Leads et intégrations)'} et ajoutée à
         vos actions. Horaires proposés : en semaine, de 9h à 18h.
       </p>
-      {booking === 'book' && !canWrite && provider && <p className="text-xs text-amber-700">{writeHint}</p>}
+      {booking === 'book' && !canWrite && provider && <p className="text-xs text-brass-700">{writeHint}</p>}
       {!canWrite && booking === 'request' && provider && (
         <p className="text-xs text-slate-500">Pour la réservation directe : {writeHint}</p>
       )}
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger-600">{error}</p>}
     </div>
   );
 }

@@ -38,7 +38,7 @@ export default function CatalogFieldsSection({ chatbotId, initialFields }: { cha
         </p>
       )}
       <CatalogFieldsEditor initialFields={initialFields ?? []} submitLabel="Enregistrer les champs" onSubmit={save} />
-      {result && <p className="text-sm text-emerald-600">{result}</p>}
+      {result && <p className="text-sm text-success-600">{result}</p>}
     </div>
   );
 }

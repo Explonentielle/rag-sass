@@ -21,7 +21,7 @@ export default function RootError({
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 p-6 text-center">
       <p className="text-sm font-medium text-slate-900">Une erreur s'est produite.</p>
-      {error.digest && <p className="font-mono text-xs text-slate-400">Référence : {error.digest}</p>}
+      {error.digest && <p className="font-mono text-xs text-slate-500">Référence : {error.digest}</p>}
       <button
         onClick={() => reset()}
         className="rounded-md bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"

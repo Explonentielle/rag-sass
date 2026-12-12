@@ -132,13 +132,13 @@ export default function GeneratedDocSettings({
               </form>
             )}
             {autoEmailOn && !savedEmail && (
-              <p className="text-xs text-amber-700">Renseignez l’adresse pour activer l’envoi.</p>
+              <p className="text-xs text-brass-700">Renseignez l’adresse pour activer l’envoi.</p>
             )}
           </div>
         </div>
       )}
-      {notice && <p className="text-xs text-emerald-700">{notice}</p>}
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {notice && <p className="text-xs text-success-700">{notice}</p>}
+      {error && <p className="text-sm text-danger-600">{error}</p>}
     </div>
   );
 }

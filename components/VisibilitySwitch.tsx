@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { describeFailedResponse } from '@/lib/userErrors';
 import type { CorpusVisibility } from '@/lib/chat/corpusVisibility';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 
 const OPTIONS: { value: CorpusVisibility; title: string; body: string }[] = [
   {
@@ -27,6 +28,7 @@ export default function VisibilitySwitch({
   chatbotId: string;
   initialValue: CorpusVisibility;
 }) {
+  const confirm = useConfirm();
   const router = useRouter();
   const [value, setValue] = useState(initialValue);
   const [saving, setSaving] = useState(false);
@@ -36,9 +38,9 @@ export default function VisibilitySwitch({
     if (next === value || saving) return;
     const message =
       next === 'public'
-        ? 'Passer ce corpus en public ? Le widget ne sera pas publié tout de suite : vous le ferez depuis l’onglet Widget, une fois les domaines autorisés renseignés.'
-        : 'Passer ce corpus en privé ? Son widget sera immédiatement retiré des sites où il est intégré.';
-    if (!confirm(message)) return;
+        ? 'Le widget ne sera pas publié tout de suite : vous le ferez depuis l’onglet Widget, une fois les domaines autorisés renseignés.'
+        : 'Son widget sera immédiatement retiré des sites où il est intégré.';
+    if (!(await confirm({ title: next === 'public' ? 'Passer ce corpus en public ?' : 'Passer ce corpus en privé ?', message, confirmLabel: next === 'public' ? 'Passer en public' : 'Passer en privé' }))) return;
 
     setSaving(true);
     setError(null);
@@ -75,7 +77,7 @@ export default function VisibilitySwitch({
               disabled={saving}
               onClick={() => void choose(o.value)}
               className={`rounded-xl border-2 p-4 text-left transition disabled:opacity-60 ${
-                selected ? 'border-brand-500 bg-white shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'
+                selected ? 'border-brand-500 bg-white' : 'border-slate-200 bg-white hover:border-slate-300'
               }`}
             >
               <span className="flex items-center gap-2 font-medium text-slate-900">
@@ -94,7 +96,7 @@ export default function VisibilitySwitch({
           );
         })}
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger-600">{error}</p>}
     </div>
   );
 }

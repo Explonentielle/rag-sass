@@ -42,7 +42,7 @@ export default function ChatbotCard({
       onClick={() => startTransition(() => router.push(href ?? `/dashboard/chatbots/${id}`))}
       className="block w-full text-left"
     >
-      <Card className="relative p-5 transition-shadow hover:shadow-md">
+      <Card className="relative p-5 transition-shadow hover:border-slate-300">
         {isPending && (
           <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/70">
             <div
@@ -57,7 +57,7 @@ export default function ChatbotCard({
             {icon}
           </IconBadge>
           {kindLabel && (
-            <span className="rounded-full border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+            <span className="rounded-full border border-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600">
               {kindLabel}
             </span>
           )}
@@ -65,7 +65,7 @@ export default function ChatbotCard({
         <p className="truncate font-medium text-slate-900" title={name}>
           {name}
         </p>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-slate-500">
           {detail ? `${detail} · ` : ''}Créé le {new Date(createdAt).toLocaleDateString('fr-FR')}
         </p>
       </Card>

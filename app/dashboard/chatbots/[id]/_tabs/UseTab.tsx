@@ -94,7 +94,7 @@ export async function AnalysisTab({ chatbot }: TabProps) {
                   {isProcessing && <ContractStatusPoller documentId={doc.id} />}
 
                   {doc.status === 'error' && (
-                    <p className="px-5 pb-4 text-sm text-red-600">
+                    <p className="px-5 pb-4 text-sm text-danger-600">
                       {doc.error_message || 'Le traitement de ce document a échoué.'}
                     </p>
                   )}

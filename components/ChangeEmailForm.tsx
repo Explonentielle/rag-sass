@@ -50,7 +50,7 @@ export default function ChangeEmailForm({ currentEmail }: { currentEmail: string
           Changer l&apos;email
         </Button>
         {success && (
-          <p className="text-sm text-emerald-600">
+          <p className="text-sm text-success-600">
             Vérifiez votre nouvelle boîte mail pour confirmer le changement.
           </p>
         )}
@@ -70,7 +70,7 @@ export default function ChangeEmailForm({ currentEmail }: { currentEmail: string
           placeholder="nouveau@exemple.com"
         />
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger-600">{error}</p>}
       <div className="flex gap-2">
         <Button type="submit" size="sm" disabled={loading}>
           {loading ? 'Envoi...' : 'Envoyer la confirmation'}

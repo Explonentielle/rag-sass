@@ -14,7 +14,7 @@ function Bar({ percent, over }: { percent: number; over: boolean }) {
       aria-valuemax={100}
     >
       <div
-        className={`h-full rounded-full transition-all ${over ? 'bg-red-500' : percent >= 80 ? 'bg-amber-500' : 'bg-brand-600'}`}
+        className={`h-full rounded-full transition-all ${over ? 'bg-danger-500' : percent >= 80 ? 'bg-brass-500' : 'bg-brand-600'}`}
         style={{ width: `${Math.max(percent, percent > 0 ? 2 : 0)}%` }}
       />
     </div>
@@ -69,7 +69,7 @@ export default function UsageGauge({
   ) : (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-2">
-        <span className="text-xs font-medium uppercase tracking-wide text-slate-400">Crédits ce mois-ci</span>
+        <span className="text-xs font-medium uppercase tracking-wide text-slate-500">Crédits ce mois-ci</span>
         {planBadge}
       </div>
       <Link href="/dashboard/plan" className="text-xs font-medium text-brand-700 hover:text-brand-800">
@@ -88,7 +88,7 @@ export default function UsageGauge({
           <p className="text-2xl font-semibold tabular-nums text-slate-900">
             {formatCredits(credits)}
             {limit !== null && (
-              <span className="text-base font-normal text-slate-400"> / {limit.toLocaleString('fr-FR')}</span>
+              <span className="text-base font-normal text-slate-500"> / {limit.toLocaleString('fr-FR')}</span>
             )}
           </p>
           {compact && planBadge}
@@ -103,14 +103,14 @@ export default function UsageGauge({
         )}
 
         {over && (
-          <p className="mt-2 text-xs font-medium text-red-700">
+          <p className="mt-2 text-xs font-medium text-danger-700">
             {overageMode === 'block'
               ? "Quota atteint : vos assistants ne répondent plus jusqu'au mois prochain. Changez de palier ou activez le débit automatique."
               : 'Quota dépassé : vos assistants continuent, les crédits supplémentaires sont facturés 2 € HT les 100.'}
           </p>
         )}
         {!over && percent !== null && percent >= 80 && (
-          <p className="mt-2 text-xs font-medium text-amber-700">Plus de 80 % du quota utilisé ce mois-ci.</p>
+          <p className="mt-2 text-xs font-medium text-brass-700">Plus de 80 % du quota utilisé ce mois-ci.</p>
         )}
         {overageChargedCents > 0 && (
           <p className="mt-1 text-xs text-slate-500">
@@ -142,7 +142,7 @@ export default function UsageGauge({
             </div>
             {storagePercent !== null && <Bar percent={storagePercent} over={storagePercent >= 100} />}
             {storagePercent !== null && storagePercent >= 100 && (
-              <p className="mt-2 text-xs font-medium text-red-700">
+              <p className="mt-2 text-xs font-medium text-danger-700">
                 Espace plein : supprimez des documents ou changez de palier pour en envoyer d&apos;autres.
               </p>
             )}

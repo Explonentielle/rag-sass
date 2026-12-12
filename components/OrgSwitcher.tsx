@@ -49,13 +49,13 @@ export default function OrgSwitcher({ orgs, currentOrgId }: { orgs: Org[]; curre
         <span className="truncate text-sm font-medium text-white">
           {switching ? 'Changement...' : currentOrg?.name}
         </span>
-        <Icon className="h-4 w-4 flex-shrink-0 text-slate-400">
+        <Icon className="h-4 w-4 flex-shrink-0 text-slate-500">
           <polyline points="6,9 12,15 18,9" />
         </Icon>
       </button>
 
       {open && (
-        <div className="absolute left-3 right-3 top-full z-30 mt-1 rounded-md border border-white/10 bg-slate-800 py-1 shadow-xl">
+        <div className="absolute left-3 right-3 top-full z-30 mt-1 rounded-md border border-white/10 bg-slate-800 py-1 shadow-float">
           {orgs.map((org) => (
             <button
               key={org.id}

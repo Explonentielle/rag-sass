@@ -34,14 +34,14 @@ function TaskGroup({
 }) {
   if (tasks.length === 0) return null;
   return (
-    <section aria-label={title} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <section aria-label={title} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
       <h2
         className={`flex items-center gap-2 border-b border-slate-100 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider ${
-          tone === 'danger' ? 'text-red-700' : 'text-slate-500'
+          tone === 'danger' ? 'text-danger-700' : 'text-slate-500'
         }`}
       >
         {title}
-        <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">
+        <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-600">
           {tasks.length}
         </span>
       </h2>
@@ -55,9 +55,9 @@ function TaskGroup({
 }
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: 'danger' | 'accent' }) {
-  const color = tone === 'danger' && value > 0 ? 'text-red-700' : tone === 'accent' && value > 0 ? 'text-brand-700' : 'text-slate-900';
+  const color = tone === 'danger' && value > 0 ? 'text-danger-700' : tone === 'accent' && value > 0 ? 'text-brand-700' : 'text-slate-900';
   return (
-    <div className="min-w-[6.5rem] rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+    <div className="min-w-[6.5rem] rounded-xl border border-slate-200 bg-white px-4 py-3">
       <p className={`text-2xl font-semibold tabular-nums ${color}`}>{value}</p>
       <p className="text-xs text-slate-500">{label}</p>
     </div>
@@ -156,7 +156,7 @@ export default async function TasksPage({ searchParams: searchParamsPromise }: {
               }`}
             >
               {v.label}
-              <span className="ml-1.5 text-slate-400">{v.count}</span>
+              <span className="ml-1.5 text-slate-500">{v.count}</span>
             </Link>
           ))}
         </nav>

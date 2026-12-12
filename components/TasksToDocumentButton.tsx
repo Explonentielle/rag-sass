@@ -43,7 +43,7 @@ export default function TasksToDocumentButton() {
       >
         {busy ? 'Création du document…' : 'Exporter la liste en document →'}
       </button>
-      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-xs text-danger-600">{error}</p>}
     </div>
   );
 }

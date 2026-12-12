@@ -35,7 +35,7 @@ export default async function TemplatesPage() {
             Points de départ pour le comportement de vos chatbots, applicables depuis la page de
             chaque chatbot.
           </p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-500">
             Modifier un template ici ne change pas les chatbots qui l'utilisent déjà : chacun garde
             sa propre copie, prise au moment où le template a été appliqué.
           </p>
@@ -48,7 +48,7 @@ export default async function TemplatesPage() {
         {(customTemplates ?? []).length === 0 ? (
           <Card className="flex flex-col items-center justify-center gap-2 border-dashed p-10 text-center">
             <p className="text-sm font-medium text-slate-600">Aucun template personnalisé</p>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-slate-500">
               Enregistre un prompt personnalisé depuis la page d'un chatbot, ou crée-en un ici pour
               le réutiliser sur plusieurs chatbots.
             </p>

@@ -105,7 +105,7 @@ export default function LeadQualificationToggle({
             className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-xs text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-50"
           />
           <div className="mt-1 flex items-center justify-between">
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Laissé vide, le chatbot qualifie sur des critères génériques (besoin, budget, délai).
             </p>
             <Button type="button" onClick={handleSaveCriteria} disabled={saving || !criteriaDirty}>
@@ -138,12 +138,12 @@ export default function LeadQualificationToggle({
         </div>
 
         {value && !notificationEmailSet && (
-          <p className="text-xs text-amber-600">
+          <p className="text-xs text-brass-700">
             Sans adresse de notification enregistrée ci-dessus (section email), le chatbot ne
             pourra notifier aucun lead qualifié.
           </p>
         )}
-        {error && <p className="text-xs text-red-600">{error}</p>}
+        {error && <p className="text-xs text-danger-600">{error}</p>}
       </div>
     </div>
   );

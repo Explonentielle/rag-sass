@@ -87,13 +87,13 @@ export default function EmbedSettingsForm({
           rows={4}
           className="w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
         />
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-slate-500">
           Vide = aucune restriction (n'importe quel site peut embarquer ce chatbot, comportement
           actuel). Un domaine par ligne, ex. <code className="rounded bg-slate-100 px-1">https://client.com</code>.
         </p>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger-600">{error}</p>}
 
       <Button onClick={handleSave} disabled={saving || saved} size="sm">
         {saving ? 'Sauvegarde...' : saved ? 'Sauvegardé' : 'Sauvegarder'}

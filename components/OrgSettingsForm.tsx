@@ -83,7 +83,7 @@ export default function OrgSettingsForm({
                 key={value}
                 className={`flex gap-3 rounded-xl border-2 p-4 text-sm transition ${
                   disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
-                } ${selected ? 'border-brand-500 bg-white shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'}`}
+                } ${selected ? 'border-brand-500 bg-white' : 'border-slate-200 bg-white hover:border-slate-300'}`}
               >
                 <input
                   type="radio"
@@ -100,7 +100,7 @@ export default function OrgSettingsForm({
                   <span className="block font-medium text-slate-900">{OVERAGE_MODE_LABELS[value]}</span>
                   <span className="mt-0.5 block text-slate-500">{description}</span>
                   {disabled && (
-                    <span className="mt-1 block text-xs text-amber-700">Disponible une fois abonné à un palier payant.</span>
+                    <span className="mt-1 block text-xs text-brass-700">Disponible une fois abonné à un palier payant.</span>
                   )}
                 </span>
               </label>
@@ -113,7 +113,7 @@ export default function OrgSettingsForm({
         <Button type="submit" size="sm" disabled={saving || saved || !name.trim()}>
           {saving ? 'Enregistrement…' : saved ? 'Enregistré' : 'Enregistrer'}
         </Button>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-danger-600">{error}</p>}
       </div>
     </form>
   );

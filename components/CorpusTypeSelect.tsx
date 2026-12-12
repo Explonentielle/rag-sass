@@ -45,7 +45,7 @@ export default function CorpusTypeSelect({ chatbotId, initialValue }: { chatbotI
           </option>
         ))}
       </select>
-      {error && <span className="text-xs text-red-600">{error}</span>}
+      {error && <span className="text-xs text-danger-600">{error}</span>}
     </div>
   );
 }

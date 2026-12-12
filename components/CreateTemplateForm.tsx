@@ -68,7 +68,7 @@ export default function CreateTemplateForm({ organizationId }: { organizationId:
             />
           </div>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-danger-600">{error}</p>}
 
           <div className="flex gap-2 pt-2">
             <Button type="submit" disabled={loading}>

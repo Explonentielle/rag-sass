@@ -128,11 +128,11 @@ export default function LoadingMessagesForm({
         rows={4}
         className="w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
       />
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-slate-500">
         Défilent en boucle tant que la réponse n'est pas prête.{' '}
         {isCustom ? 'Personnalisés pour ce chatbot.' : "Valeurs par défaut de Corpus.ai."}
       </p>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger-600">{error}</p>}
       <div className="flex gap-2">
         <Button onClick={handleSave} disabled={saving || saved} size="sm">
           {saving ? 'Sauvegarde...' : saved ? 'Sauvegardé' : 'Sauvegarder'}

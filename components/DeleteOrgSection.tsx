@@ -34,7 +34,7 @@ export default function DeleteOrgSection({ orgId, orgName }: { orgId: string; or
 
   if (!open) {
     return (
-      <Card className="border-red-200 p-6">
+      <Card className="border-danger-200 p-6">
         <p className="text-sm font-medium text-slate-900">Supprimer cette organisation</p>
         <p className="mt-1 text-sm text-slate-500">
           Supprime définitivement {orgName}, ses chatbots, documents, conversations et membres.
@@ -48,7 +48,7 @@ export default function DeleteOrgSection({ orgId, orgName }: { orgId: string; or
   }
 
   return (
-    <Card className="border-red-200 p-6">
+    <Card className="border-danger-200 p-6">
       <p className="text-sm font-medium text-slate-900">Confirmer la suppression</p>
       <p className="mt-1 text-sm text-slate-500">
         Cette action est irréversible. Tapez <span className="font-mono font-semibold">{orgName}</span> pour
@@ -62,13 +62,13 @@ export default function DeleteOrgSection({ orgId, orgName }: { orgId: string; or
           placeholder={orgName}
         />
       </div>
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-2 text-sm text-danger-600">{error}</p>}
       <div className="mt-4 flex gap-2">
         <button
           type="button"
           disabled={!canConfirm || deleting}
           onClick={handleDelete}
-          className="inline-flex items-center justify-center gap-2 rounded-md bg-red-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:pointer-events-none disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-danger-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-danger-700 disabled:pointer-events-none disabled:opacity-50"
         >
           {deleting ? 'Suppression...' : 'Supprimer définitivement'}
         </button>

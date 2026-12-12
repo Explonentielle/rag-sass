@@ -116,9 +116,9 @@ export default function DocumentUploader({
         disabled={uploading}
         className="hidden"
       />
-      <p className="text-xs text-slate-400">.pdf, .docx, .txt, .md, .csv, .xlsx, .xls, .png, .jpg, .jpeg, .webp</p>
+      <p className="text-xs text-slate-500">.pdf, .docx, .txt, .md, .csv, .xlsx, .xls, .png, .jpg, .jpeg, .webp</p>
       {errors.map((e, i) => (
-        <p key={`${e.filename}-${i}`} className="text-sm text-red-600">
+        <p key={`${e.filename}-${i}`} className="text-sm text-danger-600">
           {e.filename} : {e.message}
         </p>
       ))}

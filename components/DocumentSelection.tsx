@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BULK_DELETE_MAX } from '@/lib/documents/bulkDeleteLimit';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 
 // Sélection multiple de documents (pages Documents et Connaissances) : la liste
 // reste rendue côté serveur, seules les cases et la barre d'action sont ici.
@@ -15,6 +16,7 @@ interface SelectionState {
 const SelectionContext = createContext<SelectionState | null>(null);
 
 export function DocumentSelectionProvider({ documentIds, children }: { documentIds: string[]; children: React.ReactNode }) {
+  const confirm = useConfirm();
   const router = useRouter();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [deleting, setDeleting] = useState(false);
@@ -44,7 +46,7 @@ export function DocumentSelectionProvider({ documentIds, children }: { documentI
   async function handleDelete() {
     const ids = [...selected];
     const count = ids.length;
-    if (!confirm(`Supprimer ${count} document${count > 1 ? 's' : ''} ? Ils seront retirés du corpus et de l'index de recherche.`)) return;
+    if (!(await confirm({ title: `Supprimer ${count} document${count > 1 ? 's' : ''} ?`, message: `${count > 1 ? 'Ils seront retirés' : 'Il sera retiré'} du corpus et l’assistant ne s’en servira plus.`, confirmLabel: 'Supprimer', tone: 'danger' }))) return;
     setDeleting(true);
     setError(null);
     let done = 0;
@@ -94,7 +96,7 @@ export function DocumentSelectionProvider({ documentIds, children }: { documentI
                 type="button"
                 onClick={handleDelete}
                 disabled={deleting}
-                className="rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-600 transition-colors hover:bg-red-100 hover:text-red-700 disabled:opacity-50"
+                className="rounded-full bg-danger-50 px-3 py-1 text-xs font-medium text-danger-600 transition-colors hover:bg-danger-100 hover:text-danger-700 disabled:opacity-50"
               >
                 {deleting ? (progress ?? 'Suppression...') : 'Supprimer la sélection'}
               </button>
@@ -108,7 +110,7 @@ export function DocumentSelectionProvider({ documentIds, children }: { documentI
               </button>
             </>
           )}
-          {error && <span className="text-xs text-red-600">{error}</span>}
+          {error && <span className="text-xs text-danger-600">{error}</span>}
         </div>
       )}
       {children}

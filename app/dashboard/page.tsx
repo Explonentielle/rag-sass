@@ -39,11 +39,11 @@ function Kpi({
 }) {
   return (
     <Link href={href} className="block last:col-span-2 sm:last:col-span-1">
-      <Card className="h-full p-4 transition-shadow hover:shadow-md sm:p-5">
+      <Card className="h-full p-4 transition-shadow hover:border-slate-300 sm:p-5">
         <IconBadge tone={tone} size="sm" spacing="mb-3">
           {icon}
         </IconBadge>
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
         <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{value}</p>
         {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
       </Card>
@@ -164,7 +164,7 @@ export default async function DashboardPage() {
   const hello = new Date().toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' });
 
   const taskGroups = [
-    { title: 'En retard', tone: 'text-red-700', items: overdue },
+    { title: 'En retard', tone: 'text-danger-700', items: overdue },
     { title: "Aujourd'hui", tone: 'text-brand-700', items: dueToday },
     { title: 'Cette semaine', tone: 'text-slate-500', items: later },
   ].filter((g) => g.items.length > 0);
@@ -214,7 +214,7 @@ export default async function DashboardPage() {
       {documentErrors > 0 && (
         <Link
           href="/dashboard/documents"
-          className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 hover:bg-red-100"
+          className="flex items-center justify-between gap-3 rounded-xl border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-800 hover:bg-danger-100"
         >
           <span>
             {documentErrors} document{documentErrors > 1 ? 's n’ont' : ' n’a'} pas pu être indexé{documentErrors > 1 ? 's' : ''}.
@@ -253,7 +253,7 @@ export default async function DashboardPage() {
                       {g.items.slice(0, 6).map((t) => (
                         <li key={t.id} className="flex items-baseline justify-between gap-3 text-sm">
                           <span className="min-w-0 truncate text-slate-800">
-                            {t.priority === 'high' && <span className="mr-1 text-amber-600" aria-label="Priorité haute">●</span>}
+                            {t.priority === 'high' && <span className="mr-1 text-brass-700" aria-label="Priorité haute">●</span>}
                             {t.title}
                           </span>
                           {t.due_date && (
@@ -263,7 +263,7 @@ export default async function DashboardPage() {
                       ))}
                     </ul>
                     {g.items.length > 6 && (
-                      <p className="mt-1.5 text-xs text-slate-400">et {g.items.length - 6} autre{g.items.length - 6 > 1 ? 's' : ''}</p>
+                      <p className="mt-1.5 text-xs text-slate-500">et {g.items.length - 6} autre{g.items.length - 6 > 1 ? 's' : ''}</p>
                     )}
                   </div>
                 ))
@@ -293,7 +293,7 @@ export default async function DashboardPage() {
               {connections.map((c) => (
                 <li key={c.provider} className="flex items-center justify-between gap-3">
                   <span className="flex items-center gap-2 font-medium text-slate-800">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden />
+                    <span className="h-2 w-2 rounded-full bg-success-500" aria-hidden />
                     {providerLabel(c.provider)}
                   </span>
                   {c.accountEmail && <span className="min-w-0 truncate text-xs text-slate-500">{c.accountEmail}</span>}

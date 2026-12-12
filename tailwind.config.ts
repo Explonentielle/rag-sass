@@ -48,14 +48,46 @@ const config: Config = {
           900: '#5a2b0c',
           950: '#331806',
         },
+        // Design system P6.6 (docs/design/audit.md) : états « en ligne / à jour »
+        // et erreurs, à la place des emerald-* et red-* de Tailwind.
+        success: {
+          50: '#eaf5ee',
+          100: '#d3ebdc',
+          200: '#a9d6ba',
+          300: '#7cbf97',
+          400: '#4fa673',
+          500: '#2e8b57',
+          600: '#24764a',
+          700: '#1f6b45',
+          800: '#18553a',
+          900: '#123f2b',
+        },
+        danger: {
+          50: '#fdecea',
+          100: '#fad7d2',
+          200: '#f3b8b0',
+          300: '#ea8e82',
+          400: '#df6152',
+          500: '#cc3b2a',
+          600: '#b42318',
+          700: '#9b1c12',
+          800: '#7a170f',
+          900: '#5c120b',
+        },
+      },
+      // Texte courant à 15 px et libellés à 13 px minimum (docs/design/audit.md).
+      fontSize: {
+        xs: ['0.8125rem', { lineHeight: '1.125rem' }],
+        sm: ['0.9375rem', { lineHeight: '1.375rem' }],
       },
       fontFamily: {
         sans: ['var(--font-body)', 'system-ui', 'sans-serif'],
         display: ['var(--font-heading)', 'var(--font-body)', 'system-ui', 'sans-serif'],
         mono: ['var(--font-label)', 'ui-monospace', 'monospace'],
       },
+      // Une seule élévation, pour ce qui flotte (menus, fenêtres, bandeaux) ; le reste est posé sur un filet.
       boxShadow: {
-        card: '0 1px 2px 0 rgb(15 23 42 / 0.05), 0 6px 16px -8px rgb(15 23 42 / 0.1)',
+        float: '0 1px 2px rgb(15 23 42 / 0.06), 0 12px 32px -12px rgb(15 23 42 / 0.22)',
       },
     },
   },

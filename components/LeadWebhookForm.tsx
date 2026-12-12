@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Badge, Input } from '@/components/ui/Card';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 
 export default function LeadWebhookForm({
   chatbotId,
@@ -18,6 +19,7 @@ export default function LeadWebhookForm({
    * re-checked server-side on save, this only controls what the form looks like. */
   allowed: boolean;
 }) {
+  const confirm = useConfirm();
   const router = useRouter();
   const [url, setUrl] = useState(initialUrl ?? '');
   const [savedUrl, setSavedUrl] = useState(initialUrl);
@@ -58,7 +60,7 @@ export default function LeadWebhookForm({
   }
 
   async function handleRegenerate() {
-    if (!window.confirm('Générer un nouveau secret ? L’ancien cessera de fonctionner immédiatement.')) return;
+    if (!(await confirm({ title: 'Générer un nouveau secret ?', message: 'L’ancien cessera de fonctionner immédiatement.', confirmLabel: 'Générer', tone: 'danger' }))) return;
     setBusy(true);
     setError(null);
     const result = await patch({ regenerateWebhookSecret: true });
@@ -128,9 +130,9 @@ export default function LeadWebhookForm({
       </div>
 
       {!allowed && (
-        <p className="text-xs text-amber-600">Nécessite le plan PME ou Métier (Paramètres → Organisation).</p>
+        <p className="text-xs text-brass-700">Nécessite le plan PME ou Métier (Paramètres → Organisation).</p>
       )}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-danger-600">{error}</p>}
 
       {savedUrl && secret && (
         <div className="space-y-2 border-t border-slate-200 pt-3">
@@ -156,7 +158,7 @@ export default function LeadWebhookForm({
               Envoyer un test
             </Button>
             {testResult && (
-              <span className={`text-xs ${testResult.ok ? 'text-emerald-600' : 'text-red-600'}`}>{testResult.text}</span>
+              <span className={`text-xs ${testResult.ok ? 'text-success-600' : 'text-danger-600'}`}>{testResult.text}</span>
             )}
           </div>
         </div>

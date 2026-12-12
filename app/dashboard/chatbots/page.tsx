@@ -89,7 +89,7 @@ export default async function CorpusListPage({ searchParams: searchParamsPromise
                 }`}
               >
                 {f.label}
-                <span className={`ml-1.5 ${active ? 'text-white/70' : 'text-slate-400'}`}>{count}</span>
+                <span className={`ml-1.5 ${active ? 'text-white/70' : 'text-slate-500'}`}>{count}</span>
               </Link>
             );
           })}

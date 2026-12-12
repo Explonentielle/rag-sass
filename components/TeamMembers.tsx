@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Badge, Card, Input } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 
 interface Member {
   userId: string;
@@ -29,6 +30,7 @@ export default function TeamMembers({
   currentUserId: string;
   currentUserRole: 'owner' | 'admin' | 'member';
 }) {
+  const confirm = useConfirm();
   const router = useRouter();
   const [members, setMembers] = useState<Member[] | null>(null);
   const [email, setEmail] = useState('');
@@ -100,11 +102,7 @@ export default function TeamMembers({
 
   async function handleRemove(userId: string, isSelf: boolean) {
     if (
-      !confirm(
-        isSelf
-          ? 'Quitter cette organisation ?'
-          : "Retirer ce membre de l'organisation ?"
-      )
+      !(await confirm({ title: isSelf ? 'Quitter cette organisation ?' : 'Retirer ce membre de l’organisation ?', confirmLabel: isSelf ? 'Quitter' : 'Retirer', tone: 'danger' }))
     ) {
       return;
     }
@@ -134,7 +132,7 @@ export default function TeamMembers({
 
   return (
     <Card className="divide-y divide-slate-100">
-      {members === null && <div className="px-6 py-4 text-sm text-slate-400">Chargement...</div>}
+      {members === null && <div className="px-6 py-4 text-sm text-slate-500">Chargement...</div>}
       {members?.map((m) => {
         const isSelf = m.userId === currentUserId;
         // Only an owner can touch the owner role itself (grant or revoke);
@@ -147,7 +145,7 @@ export default function TeamMembers({
           <div key={m.userId} className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-sm">
             <div className="min-w-0">
               <p className="truncate text-slate-900">
-                {m.email} {isSelf && <span className="text-xs text-slate-400">(vous)</span>}
+                {m.email} {isSelf && <span className="text-xs text-slate-500">(vous)</span>}
               </p>
             </div>
             <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
@@ -172,7 +170,7 @@ export default function TeamMembers({
                   type="button"
                   disabled={busyUserId === m.userId}
                   onClick={() => handleRemove(m.userId, isSelf)}
-                  className="text-xs font-medium text-red-600 hover:text-red-700 disabled:opacity-50"
+                  className="text-xs font-medium text-danger-600 hover:text-danger-700 disabled:opacity-50"
                 >
                   {isSelf ? 'Quitter' : 'Retirer'}
                 </button>
@@ -200,12 +198,12 @@ export default function TeamMembers({
       )}
       {(error || success) && (
         <div className="px-6 py-3">
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          {success && <p className="text-sm text-emerald-600">{success}</p>}
+          {error && <p className="text-sm text-danger-600">{error}</p>}
+          {success && <p className="text-sm text-success-600">{success}</p>}
         </div>
       )}
       {canManage && (
-        <p className="px-6 py-3 text-xs text-slate-400">
+        <p className="px-6 py-3 text-xs text-slate-500">
           Si la personne a déjà un compte Corpus.ai, elle est ajoutée immédiatement. Sinon, un
           email d'invitation lui est envoyé pour créer son compte.
         </p>

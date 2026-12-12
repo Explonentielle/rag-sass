@@ -46,7 +46,7 @@ export default function ChangePasswordForm() {
         <Button size="sm" onClick={() => setOpen(true)}>
           Changer le mot de passe
         </Button>
-        {success && <p className="text-sm text-emerald-600">Mot de passe mis à jour.</p>}
+        {success && <p className="text-sm text-success-600">Mot de passe mis à jour.</p>}
       </div>
     );
   }
@@ -73,7 +73,7 @@ export default function ChangePasswordForm() {
           onChange={(e) => setConfirmPassword(e.target.value)}
         />
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger-600">{error}</p>}
       <div className="flex gap-2">
         <Button type="submit" size="sm" disabled={loading}>
           {loading ? 'Mise à jour...' : 'Mettre à jour'}

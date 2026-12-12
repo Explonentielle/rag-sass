@@ -55,7 +55,7 @@ export default function EmbedBubbleWidget({
             chatbotId={chatbotId}
             apiEndpoint="/api/public-chat"
             placeholder="Posez votre question..."
-            className="h-full rounded-xl border border-slate-200 shadow-2xl"
+            className="h-full rounded-xl border border-slate-200 shadow-float"
             accentColor={accentColor}
             loadingMessages={loadingMessages}
             allowUploads={allowUploads}
@@ -68,7 +68,7 @@ export default function EmbedBubbleWidget({
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Fermer le chat' : 'Ouvrir le chat'}
         style={accentColor ? { backgroundColor: accentColor } : undefined}
-        className={`ml-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-white shadow-lg transition-transform hover:scale-105 ${
+        className={`ml-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-white shadow-float transition-transform hover:scale-105 ${
           accentColor ? '' : 'bg-brand-800'
         }`}
       >

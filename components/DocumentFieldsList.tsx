@@ -4,7 +4,7 @@ import type { ExtractedFieldsJson } from '@/types/database';
 // besoin d'un accordéon (docs/roadmap.md item 24).
 export default function DocumentFieldsList({ fields }: { fields: ExtractedFieldsJson }) {
   if (fields.length === 0) {
-    return <p className="px-5 py-4 text-sm text-slate-400">Aucun champ extrait de ce document.</p>;
+    return <p className="px-5 py-4 text-sm text-slate-500">Aucun champ extrait de ce document.</p>;
   }
 
   return (

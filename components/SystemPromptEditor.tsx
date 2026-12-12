@@ -96,7 +96,7 @@ export default function SystemPromptEditor({
     <Card className="space-y-3 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-slate-400">Partir d'un template :</span>
+          <span className="text-xs font-medium text-slate-500">Partir d'un template :</span>
           {PROMPT_TEMPLATES.map((t) => (
             <button
               key={t.id}
@@ -124,7 +124,7 @@ export default function SystemPromptEditor({
           <Badge tone="neutral">Personnalisé</Badge>
         )}
       </div>
-      <p className="-mt-1 text-xs text-slate-400">
+      <p className="-mt-1 text-xs text-slate-500">
         Appliquer un template copie son contenu ici, modifier le template plus tard ne mettra pas
         à jour ce chatbot.
       </p>
@@ -140,7 +140,7 @@ export default function SystemPromptEditor({
       />
 
       {placeholders.length > 0 && (
-        <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <p className="rounded-md border border-brass-200 bg-brass-50 px-3 py-2 text-xs text-brass-800">
           À compléter : {placeholders.join(', ')}. Tant que ces mentions restent entre crochets, le
           chatbot ne les affiche pas et répond sans elles (« contactez-nous » sans coordonnées, par
           exemple).
@@ -162,7 +162,7 @@ export default function SystemPromptEditor({
           <span className="block text-sm font-medium text-slate-900">
             Ce chatbot se base sur des documents à uploader
           </span>
-          <span className="block text-xs text-slate-400">
+          <span className="block text-xs text-slate-500">
             Décoché, il répond uniquement à partir du prompt ci-dessus (aucune recherche dans des
             documents), utile pour un chatbot simple dont toutes les infos tiennent dans le prompt.
           </span>
@@ -170,7 +170,7 @@ export default function SystemPromptEditor({
       </label>
       )}
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger-600">{error}</p>}
 
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={handleSave} disabled={saving || saved} size="sm">
@@ -207,7 +207,7 @@ export default function SystemPromptEditor({
           >
             Annuler
           </Button>
-          {templateError && <p className="w-full text-sm text-red-600">{templateError}</p>}
+          {templateError && <p className="w-full text-sm text-danger-600">{templateError}</p>}
         </form>
       )}
     </Card>

@@ -160,9 +160,9 @@ export default function OnboardingTour({
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://votre-domaine.com';
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50">
       <div className="flex min-h-full items-center justify-center px-4 py-8 sm:py-12">
-      <Card role="dialog" aria-modal="true" aria-label="Visite guidée" className="w-full max-w-lg rounded-2xl p-6 shadow-2xl sm:p-8">
+      <Card role="dialog" aria-modal="true" aria-label="Visite guidée" className="w-full max-w-lg rounded-2xl p-6 shadow-float sm:p-8">
         {step === 0 && (
           <InfoStep icon={ICONS.bolt} title="Bienvenue sur Corpus.ai">
             Votre assistant de travail, nourri de vos documents. En quelques minutes, nous allons créer un
@@ -226,7 +226,7 @@ export default function OnboardingTour({
                     onChange={(e) => setName(e.target.value)}
                   />
                 </div>
-                {createError && <p className="text-sm text-red-600">{createError}</p>}
+                {createError && <p className="text-sm text-danger-600">{createError}</p>}
                 <Button type="submit" size="sm" disabled={creating || !name.trim()}>
                   {creating ? 'Création...' : 'Créer et continuer'}
                 </Button>
@@ -267,13 +267,13 @@ export default function OnboardingTour({
               <div className="mt-3 flex items-center gap-2 text-sm">
                 <span className="truncate text-slate-700">{docFilename}</span>
                 {docStatus === 'uploading' ? (
-                  <span className="text-xs text-slate-400">Envoi...</span>
+                  <span className="text-xs text-slate-500">Envoi...</span>
                 ) : (
                   <DocumentStatusBadge status={docStatus as DocumentStatus} />
                 )}
               </div>
             )}
-            {docError && <p className="mt-2 text-sm text-red-600">{docError}</p>}
+            {docError && <p className="mt-2 text-sm text-danger-600">{docError}</p>}
           </div>
         )}
 
