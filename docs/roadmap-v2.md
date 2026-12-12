@@ -962,7 +962,7 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.3 | Création assistée par l'IA (« Décrivez votre besoin ») et création personnalisable | 🚀 poussé le 2026-12-09, migration 0054 appliquée |
 | P6.4 | Mentions à compléter jamais recopiées au visiteur, alerte dans le comportement | 🚀 2026-12-10, à vérifier en prod |
 | P6.5 | Rapidité de l'application (région Vercel, requêtes, chargements) | 🛠️ 2026-12-10, voir ci-dessous |
-| P6.6 | Refonte visuelle du tableau de bord : plus agréable, plus simple, plus accessible | ❓ maquette proposée le 2026-12-10, à valider |
+| P6.6 | Refonte visuelle du tableau de bord : plus agréable, plus simple, plus accessible | 🟡 fondations et écrans principaux poussés le 2026-12-12, passe finale à faire |
 | P6.7 | Corbeille : suppression réversible des conversations et des documents pendant 30 jours | 🛠️ 2026-12-10 : conversations faites (migration 0056 appliquée) ; documents écartés, voir ci-dessous |
 | P6.8 | Listes longues : sélection multiple, suppression groupée, recherche et pagination partout | ✅ 2026-12-10 |
 | P6.9 | Bot public : question hors sujet acceptée quand l'envoi de fichiers est activé ; pouces 👍/👎 plus visibles ; source citée deux fois | ✅ 2026-12-10, à vérifier en prod |
@@ -1007,6 +1007,30 @@ est confiée à un agent dédié (rôle designer UX/UI), avec le cahier des char
 `docs/prompt-refonte-design.md` (produit, utilisateurs, défauts constatés,
 direction artistique « l'atelier », contraintes du code, démarche en cinq
 étapes avec validation des maquettes avant le code).
+
+**Réalisé (2026-12-11 et 12)** : audit `docs/design/audit.md` ; maquettes
+« l'atelier » validées par le fondateur
+(https://claude.ai/artifact/3Z9jTQB7oz5d6xsqPLwfxj) ; puis un commit par
+sujet : design system (jetons `success`/`danger`, texte 15 px, libellés
+13 px, boutons 44 px, `Dialog` et `useConfirm` communs qui remplacent les 15
+`confirm()` natifs, focus visible partout) ; barre latérale claire (la
+fenêtre « Nouvelle organisation » n'est plus enfermée dans la barre) ; accueil
+« À traiter » (questions sans réponse sur 7 jours via `loadChatbotStats`,
+sans nouvelle route) ; page d'un corpus à cinq entrées (regroupement
+d'affichage seulement, `_tabs/navGroups.ts` : identifiants d'onglet, adresses
+et tests de `corpusModels` inchangés) ; création d'un corpus ; widget (texte
+lisible sur la couleur du client, `readableTextOn`) ; conversations ;
+fenêtres restantes ; actions, paramètres, connexion.
+
+Décisions : aucune dépendance ajoutée ; vocabulaire sans jargon (passages
+lus, lecture approfondie, modèles de comportement, consignes).
+
+Reste : vérification visuelle avec un compte (rien n'a pu être vu dans un
+navigateur, faute de compte de démonstration en local) ; passe téléphone et
+clavier seul ; Bibliothèque (recherche et pagination des documents) ; fiches
+produit structurées dans le widget, **non faites** car elles demandent de
+changer la logique du chat (le flux n'envoie que des noms de fichiers) : à
+décider.
 
 **P6.7 : corbeille** (cas vécu le 2026-12-10). En faisant le ménage des
 conversations de test du widget du seul client, des conversations réelles

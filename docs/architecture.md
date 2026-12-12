@@ -228,3 +228,40 @@ multiple des pages Documents et Connaissances) passent par
 - **Chiffrement applicatif** : `content`/`sources` des messages chiffrés en
   AES-256-GCM avant insertion Postgres (`lib/crypto.ts`) — protège même
   contre un accès direct avec la clé service-role.
+
+## Design system (roadmap V2 P6.6)
+
+Direction « l'atelier » : fond papier, encre, un seul bleu pour agir, le
+laiton pour ce qui demande une action. Audit et maquettes : `docs/design/`.
+
+**Jetons** (`tailwind.config.ts`, jamais de couleur en dur) :
+- `slate` : papier (`slate-50` fond), filets (`slate-200`), texte
+  (`slate-900`), texte second (`slate-600`), libellés (`slate-500`, minimum
+  pour un texte utile ; `slate-400` est réservé au décor) ;
+- `brand` : actions principales, liens, sélection, focus ;
+- `brass` : « à traiter », « en retard », « sans réponse » ; en texte, jamais
+  sous la nuance 700 ;
+- `success` : « en ligne », « prêt », « en stock » ;
+- `danger` : erreurs et suppressions définitives seulement ;
+- tailles : `text-sm` = 15 px (texte courant), `text-xs` = 13 px (libellés),
+  rien en dessous ; une seule ombre, `shadow-float`, pour ce qui flotte.
+
+**Composants** (`components/ui/`) :
+- `Button` / `ButtonLink` / `buttonClass()` : `primary` (un par écran),
+  `secondary`, `ghost`, `danger` (contour), `destructive` (plein) ;
+  44 px en taille `md` ;
+- `Card`, `Badge` (`dot` : pastille devant le mot, jamais la couleur seule),
+  `Input`, `Textarea`, `Select`, `Label`, `FieldError` ;
+- `Dialog` : portail dans `document.body`, focus retenu, Échap, focus rendu ;
+  `DialogActions` pour le pied ;
+- `ConfirmProvider` (monté dans `app/layout.tsx`) et `useConfirm()` :
+  `await confirm({ title, message, confirmLabel, tone: 'danger' })` à la
+  place de `window.confirm()` ;
+- `Skeleton` : chargements en squelettes, pas de toupie.
+
+**Règles d'usage** : une fenêtre passe toujours par `Dialog` (rendue dans la
+barre latérale, elle serait enfermée dans son `transform`) ; tout champ a un
+`<Label htmlFor>` ; tout bouton d'icône a un `aria-label` ; le widget public
+prend la couleur du client par `style` (seule exception au « Tailwind
+uniquement ») et la couleur de son texte par `readableTextOn()`
+(`lib/chat/widgetAppearance.ts`) ; aucun émoji dans l'interface.
