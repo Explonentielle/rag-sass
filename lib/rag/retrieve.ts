@@ -3,7 +3,7 @@ import type { Database } from '@/types/database';
 import { embedText, embedTexts, rerankChunks, rewriteQuery, type ChatTurn, type RewrittenQuery } from '@/lib/ai/openai';
 import { facetSearch, hybridSearch, referenceSearch, type RetrievedChunk } from '@/lib/rag/elasticsearch';
 import { documentCard, documentTitle } from '@/lib/rag/chunkContext';
-import { criteriaClauses, describeCriteria, fieldValue, hybridCriteriaFilter, numericValue, relaxations, type QueryCriteria, type Relaxation } from '@/lib/rag/facets';
+import { criteriaClauses, describeCriteria, EMPTY_CRITERIA, fieldValue, hasCriteria, hybridCriteriaFilter, numericValue, relaxations, type QueryCriteria, type Relaxation } from '@/lib/rag/facets';
 import { departsWithin, requestedPeriod } from '@/lib/catalog/dates';
 import { continentsOf, isContinent, normalizeTerm, resolvePlace } from '@/lib/rag/geo';
 import { loadCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
@@ -174,11 +174,13 @@ export async function retrieveForQuestion(params: {
   onSearching?.(rewritten.keywordQuery);
 
   const subQueries = rewritten.subQueries ?? [];
+  // Décompte sans critère (« combien de produits de chaque type ? ») : tout le catalogue, pas les seuls extraits.
+  const criteria = rewritten.criteria ?? (rewritten.agentIntent === 'serie' ? EMPTY_CRITERIA : null);
   const [queryEmbedding, subEmbeddings, catalog] = await Promise.all([
     embedText(rewritten.semanticQuery),
     subQueries.length > 0 ? embedTexts(subQueries) : Promise.resolve([]),
-    fields && rewritten.criteria
-      ? matchCatalog(scope, fields, rewritten.criteria, rewritten.keywordQuery).catch((err) => {
+    fields && criteria
+      ? matchCatalog(scope, fields, criteria, rewritten.keywordQuery).catch((err) => {
           logWarn('retrieve.catalog_failed', { chatbotId, error: err instanceof Error ? err.message : String(err) });
           return null;
         })
@@ -311,8 +313,9 @@ export function catalogNote(match: CatalogMatch): string {
     : sort
       ? `par ${sortLabel} ${sort.order === 'asc' ? 'croissant' : 'décroissant'}`
       : 'par pertinence';
-  const head =
-    match.relaxed.length === 0
+  const head = !hasCriteria(match.requested)
+    ? `Le catalogue compte ${match.total} fiche${match.total > 1 ? 's' : ''} au total (compte fait sur toutes les fiches du corpus, pas sur les extraits) : c'est ce nombre qu'il faut donner pour un décompte.`
+    : match.relaxed.length === 0
       ? `Recherche dans toutes les fiches du corpus (critères : ${requested}) : ${match.total} fiche${match.total > 1 ? 's remplissent' : ' remplit'} ces critères.`
       : `Recherche dans toutes les fiches du corpus (critères demandés : ${requested}) : aucune fiche ne remplit tous les critères. En retirant ${match.relaxed.join(', ')}, ${match.total} fiche${match.total > 1 ? 's s’en approchent' : ' s’en approche'} : présente-les comme des alternatives en disant quel critère n'est pas rempli.`;
   const listing =

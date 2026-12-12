@@ -71,6 +71,22 @@ describe('retrieveForQuestion', () => {
     expect(hybridSearch).toHaveBeenCalledWith(expect.objectContaining({ criteriaFilter: null, maxPerDocument: 2 }));
   });
 
+  it('counts the whole catalogue for a count without criteria (P3.17)', async () => {
+    vi.mocked(rewriteQuery).mockResolvedValue({ semanticQuery: 'sens', keywordQuery: 'mots', isSmallTalk: false, agentIntent: 'serie' });
+    vi.mocked(facetSearch).mockResolvedValueOnce({ total: 300, hits: [card('a', 900)], breakdown: [{ value: 'circuit', count: 120 }, { value: 'option', count: 12 }] });
+    const result = await retrieveForQuestion({ ...scope, question: 'Combien de produits de chaque type ?' });
+    expect(facetSearch).toHaveBeenCalledWith(expect.objectContaining({ clauses: [], breakdown: 'type' }));
+    expect(result.catalog).toMatchObject({ total: 300, relaxed: [] });
+    expect(hybridSearch).toHaveBeenCalledWith(expect.objectContaining({ criteriaFilter: null }));
+  });
+
+  it('leaves the catalogue alone for a plain question without criteria', async () => {
+    rewritten(undefined);
+    const result = await retrieveForQuestion({ ...scope, question: 'Comment annuler ?' });
+    expect(facetSearch).not.toHaveBeenCalled();
+    expect(result.catalog).toBeNull();
+  });
+
   it('puts the matching sheets first, sorted on the requested field, and filters the hybrid search the same way', async () => {
     rewritten(ask({ filters: [maroc], sort: { field: 'prix', order: 'asc' } }));
     vi.mocked(facetSearch).mockResolvedValueOnce({ total: 25, hits: [card('b', 279), card('c', 341)] });
@@ -245,6 +261,12 @@ describe('catalogNote', () => {
     const note = catalogNote(match({ breakdown: { field: 'Type', values: [{ value: 'circuit', count: 10 }, { value: 'option', count: 4 }] } }));
     expect(note).toContain('Répartition des 25 fiches par Type : circuit (10), option (4)');
     expect(note).toContain('ne les compte pas comme tels');
+  });
+
+  it('gives the real total of the catalogue for a count without criteria (P3.17)', () => {
+    const note = catalogNote(match({ requested: ask({}), applied: ask({}), total: 300 }));
+    expect(note).toContain('Le catalogue compte 300 fiches au total');
+    expect(note).not.toContain('critères');
   });
 
   it('says plainly when nothing matches', () => {
