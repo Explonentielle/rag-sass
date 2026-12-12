@@ -104,3 +104,30 @@ export function validateLogoBytes(bytes: Uint8Array): ParseResult<LogoExtension>
   if (!ext) return { ok: false, error: 'Format non supporté (PNG, JPEG ou WebP uniquement).' };
   return { ok: true, value: ext };
 }
+
+const INK = '#0f172a';
+const WHITE = '#ffffff';
+
+function relativeLuminance(hex: string): number | null {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return null;
+  const full = m[1].length === 3 ? m[1].split('').map((c) => c + c).join('') : m[1];
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const v = parseInt(full.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * Couleur du texte posé sur la couleur principale choisie par le client
+ * (bulle du visiteur, bouton d'envoi) : blanc ou encre, celle qui contraste
+ * le plus. Une couleur illisible retombe sur le blanc.
+ */
+export function readableTextOn(hex: string): string {
+  const l = relativeLuminance(hex);
+  if (l === null) return WHITE;
+  const withWhite = 1.05 / (l + 0.05);
+  const withInk = (l + 0.05) / ((relativeLuminance(INK) ?? 0) + 0.05);
+  return withInk > withWhite ? INK : WHITE;
+}

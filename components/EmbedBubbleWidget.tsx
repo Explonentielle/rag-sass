@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import ChatWidget from '@/components/ChatWidget';
 import { Icon, ICONS } from '@/components/icons';
 import type { WidgetAppearance } from '@/lib/chat/widgetAppearance';
+import { readableTextOn } from '@/lib/chat/widgetAppearance';
 
 /**
  * Self-contained bubble+toggle chrome for the iframe embed (see
@@ -67,9 +68,9 @@ export default function EmbedBubbleWidget({
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Fermer le chat' : 'Ouvrir le chat'}
-        style={accentColor ? { backgroundColor: accentColor } : undefined}
-        className={`ml-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-white shadow-float transition-transform hover:scale-105 ${
-          accentColor ? '' : 'bg-brand-800'
+        style={accentColor ? { backgroundColor: accentColor, color: readableTextOn(accentColor) } : undefined}
+        className={`ml-auto flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full shadow-float transition-transform hover:scale-105 ${
+          accentColor ? '' : 'bg-brand-800 text-white'
         }`}
       >
         <Icon className="h-5 w-5">{open ? ICONS.close : ICONS.chat}</Icon>

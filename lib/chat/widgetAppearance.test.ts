@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  readableTextOn,
   parseOptionalText,
   parseSuggestedQuestions,
   detectLogoExtension,
@@ -73,5 +74,21 @@ describe('logo', () => {
 
   it('accepte un PNG valide', () => {
     expect(validateLogoBytes(png)).toEqual({ ok: true, value: 'png' });
+  });
+});
+
+describe('readableTextOn', () => {
+  it('met du blanc sur une couleur foncée', () => {
+    expect(readableTextOn('#1d5c8c')).toBe('#ffffff');
+    expect(readableTextOn('#000')).toBe('#ffffff');
+  });
+
+  it('met de l’encre sur une couleur claire', () => {
+    expect(readableTextOn('#ffd400')).toBe('#0f172a');
+    expect(readableTextOn('#F5F5F5')).toBe('#0f172a');
+  });
+
+  it('retombe sur le blanc pour une valeur illisible', () => {
+    expect(readableTextOn('rouge')).toBe('#ffffff');
   });
 });

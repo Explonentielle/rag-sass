@@ -83,6 +83,7 @@ function ThumbIcon({ className, down }: { className?: string; down?: boolean }) 
 import { resolveLoadingMessages } from '@/lib/chat/loadingMessages';
 import { splitChatTables } from '@/lib/documents/markdownBlocks';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
+import { readableTextOn } from '@/lib/chat/widgetAppearance';
 
 // How long each message stays on screen before rotating to the next
 // (docs/roadmap.md item 47) — short enough that even a fast answer shows
@@ -501,6 +502,7 @@ export default function ChatWidget({
   appearance?: WidgetAppearance;
 }) {
   const confirm = useConfirm();
+  const accentText = accentColor ? readableTextOn(accentColor) : undefined;
   const isPublic = apiEndpoint === '/api/public-chat';
   const suggestedQuestions = appearance?.suggestedQuestions ?? [];
   const canUpload = !!allowUploads && isPublic;
@@ -1012,9 +1014,9 @@ export default function ChatWidget({
                 type="button"
                 onClick={() => void submitQuestion(q)}
                 disabled={loading || (isPublic && !visitorId)}
-                style={accentColor ? { borderColor: accentColor, color: accentColor } : undefined}
-                className={`rounded-full border px-3 py-1.5 text-left text-xs transition-colors hover:bg-slate-50 disabled:opacity-50 ${
-                  accentColor ? '' : 'border-brand-300 text-brand-800'
+                style={accentColor ? { borderColor: accentColor } : undefined}
+                className={`min-h-11 rounded-full border bg-white px-4 py-2 text-left text-sm text-slate-900 transition-colors hover:bg-slate-50 disabled:opacity-50 ${
+                  accentColor ? '' : 'border-brand-300'
                 }`}
               >
                 {q}
@@ -1026,11 +1028,11 @@ export default function ChatWidget({
         {messages.map((m, i) => (
           <div key={i} className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
             <div
-              style={m.role === 'user' && accentColor ? { backgroundColor: accentColor } : undefined}
-              className={`max-w-[80%] break-words rounded-lg px-4 py-2.5 text-sm leading-relaxed ${
+              style={m.role === 'user' && accentColor ? { backgroundColor: accentColor, color: accentText } : undefined}
+              className={`max-w-[85%] break-words px-4 py-2.5 text-base leading-relaxed ${
                 m.role === 'user'
-                  ? `text-white ${accentColor ? '' : 'bg-brand-800'}`
-                  : 'bg-slate-100 text-slate-900'
+                  ? `rounded-[14px] rounded-br-md ${accentColor ? '' : 'bg-brand-800 text-white'}`
+                  : 'rounded-[14px] rounded-bl-md border border-slate-200 bg-white text-slate-900'
               }`}
             >
               {m.role === 'assistant' ? (
@@ -1057,8 +1059,7 @@ export default function ChatWidget({
 
               {m.truncated && (
                 <p className="mt-1 text-xs text-brass-700">
-                  ⚠ Réponse tronquée (limite de longueur atteinte), reformulez pour une réponse
-                  plus courte si besoin.
+                  Réponse tronquée (limite de longueur atteinte) : reformulez pour une réponse plus courte si besoin.
                 </p>
               )}
 
@@ -1118,14 +1119,14 @@ export default function ChatWidget({
                     aria-pressed={speakingIndex === i}
                     aria-label={speakingIndex === i ? 'Arrêter la lecture' : 'Écouter cette réponse'}
                     title={speakingIndex === i ? 'Arrêter la lecture' : 'Écouter cette réponse'}
-                    className={`rounded p-1 transition-colors hover:bg-slate-200 hover:text-slate-700 ${
+                    className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-slate-100 hover:text-slate-900 ${
                       speakingIndex === i ? 'bg-slate-200 text-slate-800' : ''
                     }`}
                   >
                     {speakingIndex === i ? (
-                      <RecordingIcon className="h-3.5 w-3.5" />
+                      <RecordingIcon className="h-4 w-4" />
                     ) : (
-                      <SpeakerIcon className="h-3.5 w-3.5" />
+                      <SpeakerIcon className="h-4 w-4" />
                     )}
                   </button>
                   {m.id && ([1, -1] as const).map((value) => {
@@ -1138,7 +1139,7 @@ export default function ChatWidget({
                         aria-pressed={active}
                         aria-label={value === 1 ? 'Réponse utile' : "Réponse pas utile"}
                         title={value === 1 ? 'Réponse utile' : 'Réponse pas utile'}
-                        className={`rounded p-1 transition-colors hover:bg-slate-200 hover:text-slate-700 ${
+                        className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-slate-100 hover:text-slate-900 ${
                           active ? 'bg-slate-200 text-slate-800' : ''
                         }`}
                       >
@@ -1157,7 +1158,7 @@ export default function ChatWidget({
       {uploadError && (
         <p className="border-t border-slate-200 px-4 pt-2 text-xs text-danger-600">{uploadError}</p>
       )}
-      <form onSubmit={handleSubmit} className="flex gap-2 border-t border-slate-200 p-4">
+      <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-slate-200 p-3">
         {canUpload && (
           <>
             <input
@@ -1174,12 +1175,12 @@ export default function ChatWidget({
               disabled={loading || uploading || !visitorId}
               aria-label="Joindre un fichier"
               title="Joindre un fichier"
-              className="flex-shrink-0 rounded-md border border-slate-300 px-3 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 disabled:opacity-50"
+              className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[10px] text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
             >
               {uploading ? (
                 <span className="text-xs">...</span>
               ) : (
-                <PaperclipIcon className="h-4 w-4" />
+                <PaperclipIcon className="h-5 w-5" />
               )}
             </button>
           </>
@@ -1191,7 +1192,7 @@ export default function ChatWidget({
             disabled={loading || transcribing}
             aria-label={recordingVoice ? 'Arrêter la dictée' : 'Dicter un message'}
             title={recordingVoice ? 'Arrêter la dictée' : 'Dicter un message'}
-            className={`flex-shrink-0 rounded-md border px-3 transition-colors disabled:opacity-50 ${
+            className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[10px] border transition-colors disabled:opacity-50 ${
               recordingVoice
                 ? 'border-danger-300 bg-danger-50 text-danger-600 hover:bg-danger-100'
                 : 'border-slate-300 text-slate-500 hover:bg-slate-50 hover:text-slate-700'
@@ -1207,7 +1208,7 @@ export default function ChatWidget({
           </button>
         )}
         {recordingVoice ? (
-          <div className="flex min-w-0 flex-1 items-center rounded-md border border-brand-500 px-3 ring-1 ring-brand-500">
+          <div className="flex min-h-11 min-w-0 flex-1 items-center rounded-[10px] border border-brand-500 px-3 ring-[3px] ring-brand-200">
             <VoiceRecordingStatus stream={voiceStream} startedAt={voiceStartedAt} label="Je vous écoute, cliquez sur le carré pour finir" />
           </div>
         ) : (
@@ -1215,14 +1216,16 @@ export default function ChatWidget({
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={transcribing ? 'Transcription en cours…' : 'Posez votre question...'}
+            placeholder={transcribing ? 'Transcription en cours…' : 'Posez votre question…'}
+            aria-label="Votre question"
+            className="text-base"
             disabled={loading || transcribing}
           />
         )}
         <Button
           type="submit"
           disabled={loading || recordingVoice || transcribing || !input.trim()}
-          style={accentColor ? { backgroundColor: accentColor } : undefined}
+          style={accentColor ? { backgroundColor: accentColor, borderColor: accentColor, color: accentText } : undefined}
         >
           Envoyer
         </Button>
