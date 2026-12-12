@@ -316,7 +316,7 @@ const QUERY_REWRITE_SYSTEM_PROMPT = `Tu reformules la question d'un utilisateur 
 
 Si la question est déjà claire et simple, renvoie une version très proche de l'originale.
 
-Si la conversation récente est fournie, le dernier message peut y faire référence ("fais-le", "et pour l'an dernier ?", "c'est à toi de le faire", "et le deuxième ?") : reformule-le alors en une recherche autonome qui reprend le sujet de la conversation. Ne reformule que le dernier message.
+Si la conversation récente est fournie, le dernier message peut y faire référence ("fais-le", "et pour l'an dernier ?", "c'est à toi de le faire", "et le deuxième ?") : reformule-le alors en une recherche autonome qui reprend le sujet de la conversation. Quand il porte sur des produits ou offres nommés dans la réponse précédente (« ça fait combien ? », « c'est dispo ? », « et la deuxième ? »), reprends leurs noms dans keywordQuery pour que leurs fiches soient retrouvées. Ne reformule que le dernier message.
 
 - agentIntent : le type de demande, d'après le dernier message et la conversation.
   - "serie" : une information à relever dans toute une série de documents (un total, un décompte, une évolution, « depuis », « chaque mois », « tous les », « combien de fois »), ou la liste des documents où elle manque.

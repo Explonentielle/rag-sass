@@ -307,7 +307,12 @@ describe('rankedCriteria (roadmap V2 P3.17)', () => {
     expect(ranked.filters).toContainEqual(expect.objectContaining({ field: 'type', exclude: expect.arrayContaining(['option', 'assurance', 'excursion']) }));
   });
 
-  it('leaves the criteria alone without a ranking, or when the type is asked', () => {
+  it('keeps them out of a budget as well', () => {
+    const ranked = rankedCriteria(VOYAGE, ask({ filters: [maroc, { field: 'prix', values: [], min: null, max: 1500 }] }));
+    expect(ranked.filters).toContainEqual(expect.objectContaining({ field: 'type', exclude: expect.arrayContaining(['excursion']) }));
+  });
+
+  it('leaves the criteria alone without a ranking or a budget, or when the type is asked', () => {
     const unsorted = ask({ filters: [maroc] });
     expect(rankedCriteria(VOYAGE, unsorted)).toBe(unsorted);
     const excursions = ask({ filters: [{ field: 'type', values: ['excursion'], min: null, max: null }], sort: cheapest });

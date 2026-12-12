@@ -394,7 +394,16 @@ Rejeu du 2026-12-12 en prod. **Justes** :
 - n° 3 : « non plutôt à l'étranger » visait « Type : séjour à l'étranger », ce qui écartait le week-end à Rome typé « week-end », et la ville de départ Lyon était perdue. Corrigé : exclusion de la France sur la destination, départ gardé.
 - n° 4 : « moins cher ailleurs en Asie » classait 6 excursions sur 8 fiches, même défaut que n° 2.
 
-Ces trois correctifs restent à vérifier en prod (n° 2 tours 1 et 3, n° 3 tour 2, n° 4 tours 3 et 4).
+Vérifiés en prod le même jour : n° 2 tour 1, n° 3 tour 2 (Rome au départ de Lyon), n° 4 tour 3 (plus d'excursion classée).
+
+**Restait** :
+- n° 2 tour 3 : le modèle « Conseiller voyage » interdisait tout calcul (« jamais d'estimation, d'arrondi ni de calcul »), et la reformulation ne reprenait pas les noms des offres de la réponse précédente : fiches parfois absentes, pas de total.
+  - Corrigé : un total demandé se calcule ligne par ligne à partir des prix, « à partir de » gardé, dans les modèles « Conseiller voyage » et « Catalogue », et dans le comportement du corpus Carrefour voyage (via `set_behavior`).
+  - Corrigé : une question de suite reprend les noms des offres citées dans keywordQuery.
+  - Vu ensuite : 1 428 € pour Bénodet (2 × 420 + 2 × 294), juste.
+- n° 4 tour 4 (« rien à moins de 1500 ? ») : un budget sans tri laissait passer les excursions. `rankedCriteria` les écarte aussi pour un budget.
+
+Les corpus existants créés depuis le modèle voyage gardent l'ancienne interdiction de calcul, jusqu'à ce que leur comportement soit modifié.
 
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot

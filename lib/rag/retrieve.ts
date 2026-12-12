@@ -97,11 +97,14 @@ function breakdownField(fields: CatalogField[], criteria: QueryCriteria): Catalo
   );
 }
 
-// Pas des produits principaux : hors d'un classement (« pas trop cher ») qui ne vise pas leur type (roadmap V2 P3.17).
+// Pas des produits principaux : hors d'un classement ou d'un budget (« rien à moins de 1500 ? ») qui ne vise pas leur type (roadmap V2 P3.17).
 const SECONDARY_KINDS = ['option', 'assurance', 'excursion', 'transfert', 'supplément', 'service'];
 
 export function rankedCriteria(fields: CatalogField[], criteria: QueryCriteria): QueryCriteria {
-  const kind = criteria.sort ? breakdownField(fields, criteria) : undefined;
+  const budget = criteria.filters.some(
+    (f) => fields.find((x) => x.key === f.field)?.type === 'prix' && (f.min !== null || f.max !== null)
+  );
+  const kind = criteria.sort || budget ? breakdownField(fields, criteria) : undefined;
   if (!kind) return criteria;
   return { ...criteria, filters: [...criteria.filters, { field: kind.key, values: [], min: null, max: null, exclude: SECONDARY_KINDS }] };
 }
