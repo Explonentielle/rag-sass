@@ -19,3 +19,12 @@ h1, h2, h3 {
     outline-offset: 2px;
   }
 }
+
+/* Téléphone : Safari iOS zoome sur tout champ en dessous de 16 px ; !important pour passer devant text-sm. */
+@media (max-width: 639px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

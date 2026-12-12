@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icon, ICONS } from '@/components/icons';
@@ -9,7 +9,7 @@ import SignOutButton from '@/components/SignOutButton';
 import OrgSwitcher from '@/components/OrgSwitcher';
 import SidebarSectionMenu from '@/components/SidebarSectionMenu';
 import { usePageSections } from '@/components/PageSections';
-import { useOnClickOutside } from '@/lib/useOnClickOutside';
+import { useDismiss } from '@/lib/useOnClickOutside';
 
 // Barre latérale de l'outil (docs/roadmap.md item 79) : le travail en haut,
 // le compte et l'aide en bas. Les groupes se déplient, la barre se réduit en
@@ -280,8 +280,9 @@ export default function Sidebar({
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-40 flex h-screen w-64 flex-shrink-0 transform flex-col border-r border-slate-200 bg-slate-50 text-slate-900 transition-[transform,width] duration-200 ease-out lg:translate-x-0 ${
-        open ? 'translate-x-0' : '-translate-x-full'
+      id="menu-principal"
+      className={`fixed inset-y-0 left-0 z-40 flex h-screen w-64 flex-shrink-0 transform flex-col border-r border-slate-200 bg-slate-50 text-slate-900 transition-[transform,width,visibility] duration-200 ease-out lg:visible lg:translate-x-0 ${
+        open ? 'visible translate-x-0' : 'invisible -translate-x-full'
       } ${rail ? 'lg:w-16' : ''}`}
     >
       <div
@@ -331,12 +332,15 @@ export default function Sidebar({
 function UserMenu({ email, rail }: { email: string | undefined; rail: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  useOnClickOutside(ref, () => setOpen(false));
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeMenu = useCallback(() => setOpen(false), []);
+  useDismiss(ref, open, closeMenu, triggerRef);
   const initial = (email?.[0] ?? '?').toUpperCase();
 
   return (
     <div ref={ref} className="relative border-t border-slate-200 p-3">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}

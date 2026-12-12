@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useOnClickOutside } from '@/lib/useOnClickOutside';
+import { useDismiss } from '@/lib/useOnClickOutside';
 import { Icon, ICONS } from '@/components/icons';
 import CreateOrgModal from '@/components/CreateOrgModal';
 
@@ -17,8 +17,10 @@ export default function OrgSwitcher({ orgs, currentOrgId }: { orgs: Org[]; curre
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [switching, setSwitching] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
-  useOnClickOutside(menuRef, () => setOpen(false));
+  const closeMenu = useCallback(() => setOpen(false), []);
+  useDismiss(menuRef, open, closeMenu, triggerRef);
 
   const currentOrg = orgs.find((o) => o.id === currentOrgId);
 
@@ -42,6 +44,8 @@ export default function OrgSwitcher({ orgs, currentOrgId }: { orgs: Org[]; curre
   return (
     <div ref={menuRef} className="relative px-3 pb-3">
       <button
+        ref={triggerRef}
+        type="button"
         onClick={() => setOpen((v) => !v)}
         disabled={switching}
         aria-expanded={open}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Sidebar from '@/components/Sidebar';
 import { SectionsProvider } from '@/components/PageSections';
 import { Icon, ICONS } from '@/components/icons';
@@ -32,6 +32,21 @@ export default function DashboardShell({
 }) {
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(initialCollapsed);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Tiroir du téléphone : le focus y entre à l'ouverture, Échap le ferme et
+  // rend le focus au bouton « Menu » ; le contenu derrière est inerte.
+  useEffect(() => {
+    if (!open) return;
+    document.querySelector<HTMLElement>('#menu-principal a, #menu-principal button')?.focus();
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      menuButtonRef.current?.focus();
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
 
   function toggleCollapsed() {
     setCollapsed((current) => {
@@ -44,6 +59,13 @@ export default function DashboardShell({
   return (
     <SectionsProvider>
       <div className="flex min-h-screen bg-slate-50">
+        <a
+          href="#contenu"
+          className="sr-only z-50 rounded-[10px] bg-brand-500 px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Aller au contenu
+        </a>
+
         <Sidebar
           orgs={orgs}
           currentOrgId={currentOrgId}
@@ -68,12 +90,15 @@ export default function DashboardShell({
           />
         )}
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col" inert={open || undefined}>
           <header className="flex h-14 flex-shrink-0 items-center gap-3 border-b border-slate-200 bg-slate-50 px-2 lg:hidden">
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setOpen(true)}
               aria-label="Ouvrir le menu"
+              aria-expanded={open}
+              aria-controls="menu-principal"
               className="flex h-11 w-11 items-center justify-center rounded-[10px] text-slate-700 hover:bg-slate-100"
             >
               <Icon className="h-5 w-5">{ICONS.menu}</Icon>
@@ -82,7 +107,7 @@ export default function DashboardShell({
           </header>
 
           {/* overflow-x-clip et non overflow-auto : c'est la fenêtre qui défile, sinon les éléments sticky des pages ne collent plus. */}
-          <main className="flex-1 overflow-x-clip">
+          <main id="contenu" tabIndex={-1} className="flex-1 overflow-x-clip focus:outline-none">
             <div className="px-4 py-6 sm:px-8 sm:py-10">{children}</div>
           </main>
         </div>
