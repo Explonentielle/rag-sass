@@ -7,6 +7,8 @@ import { Icon, ICONS } from '@/components/icons';
 import { useOnClickOutside } from '@/lib/useOnClickOutside';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 
+const KEYS_SHOWN = 3;
+
 // Connecteurs > Vos corpus dans vos assistants IA (docs/roadmap.md item 97,
 // guide docs/mcp.md) : une clé par outil, qui ouvre des corpus en lecture, et
 // au choix en ajout (item 99), modification et suppression (item 104).
@@ -239,8 +241,48 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
 
   const snippet = created ? setupSnippet(client, endpoint, created.secret) : null;
 
+  // Les plus récentes d'abord ; au-delà de KEYS_SHOWN, le reste (souvent des clés révoquées) est replié.
+  const sortedKeys = keys ? [...keys].sort((a, b) => b.created_at.localeCompare(a.created_at)) : null;
+  const olderKeys = sortedKeys?.slice(KEYS_SHOWN) ?? [];
+  const olderRevoked = olderKeys.filter((k) => k.revoked_at).length;
+  const renderKey = (k: ApiKey) => (
+        <div key={k.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-sm">
+          <div className="min-w-0 space-y-0.5">
+            <p className="flex min-w-0 items-center gap-2 font-medium text-slate-900">
+              <span className="truncate">{k.name}</span>
+              <span className="font-mono text-xs font-normal text-slate-500">{k.key_prefix}…</span>
+              {k.can_write && <Badge tone="amber">Ajout</Badge>}
+              {k.can_update && <Badge tone="amber">Modification</Badge>}
+              {k.can_delete && <Badge tone="amber">Suppression</Badge>}
+              {k.can_configure && <Badge tone="amber">Configuration</Badge>}
+              {!k.can_write && !k.can_update && !k.can_delete && !k.can_configure && <Badge tone="neutral">Lecture seule</Badge>}
+            </p>
+            <p className="text-xs text-slate-500">
+              {k.chatbot_ids === null
+                ? 'Tous les corpus'
+                : k.chatbot_ids.map((id) => corpusName.get(id) ?? 'corpus supprimé').join(', ')}
+              {' · '}créée le {formatDate(k.created_at)}
+              {' · '}
+              {k.last_used_at ? `utilisée le ${formatDate(k.last_used_at)}` : 'jamais utilisée'}
+            </p>
+          </div>
+          {k.revoked_at ? (
+            <Badge tone="neutral">Révoquée le {formatDate(k.revoked_at)}</Badge>
+          ) : (
+            <button
+              type="button"
+              disabled={busyKeyId === k.id}
+              onClick={() => handleRevoke(k)}
+              className="min-h-9 rounded-lg px-3 text-sm font-medium text-danger-600 hover:bg-danger-50 disabled:opacity-50"
+            >
+              Révoquer l’accès
+            </button>
+          )}
+        </div>
+  );
+
   return (
-    <Card className="divide-y divide-slate-100">
+    <Card className="divide-y divide-slate-200">
       {created && snippet && (
         <div className="space-y-3 bg-success-50 px-6 py-4 text-sm">
           <p className="font-medium text-success-800">
@@ -291,41 +333,24 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
 
       {keys === null && <div className="px-6 py-4 text-sm text-slate-500">Chargement...</div>}
       {keys?.length === 0 && <div className="px-6 py-4 text-sm text-slate-500">Aucun outil branché pour l’instant.</div>}
-      {keys?.map((k) => (
-        <div key={k.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-sm">
-          <div className="min-w-0 space-y-0.5">
-            <p className="flex min-w-0 items-center gap-2 font-medium text-slate-900">
-              <span className="truncate">{k.name}</span>
-              <span className="font-mono text-xs font-normal text-slate-500">{k.key_prefix}…</span>
-              {k.can_write && <Badge tone="amber">Ajout</Badge>}
-              {k.can_update && <Badge tone="amber">Modification</Badge>}
-              {k.can_delete && <Badge tone="amber">Suppression</Badge>}
-              {k.can_configure && <Badge tone="amber">Configuration</Badge>}
-              {!k.can_write && !k.can_update && !k.can_delete && !k.can_configure && <Badge tone="neutral">Lecture seule</Badge>}
-            </p>
-            <p className="text-xs text-slate-500">
-              {k.chatbot_ids === null
-                ? 'Tous les corpus'
-                : k.chatbot_ids.map((id) => corpusName.get(id) ?? 'corpus supprimé').join(', ')}
-              {' · '}créée le {formatDate(k.created_at)}
-              {' · '}
-              {k.last_used_at ? `utilisée le ${formatDate(k.last_used_at)}` : 'jamais utilisée'}
-            </p>
-          </div>
-          {k.revoked_at ? (
-            <Badge tone="neutral">Révoquée le {formatDate(k.revoked_at)}</Badge>
-          ) : (
-            <button
-              type="button"
-              disabled={busyKeyId === k.id}
-              onClick={() => handleRevoke(k)}
-              className="text-xs font-medium text-danger-600 hover:text-danger-700 disabled:opacity-50"
-            >
-              Révoquer l’accès
-            </button>
-          )}
-        </div>
-      ))}
+      {sortedKeys?.slice(0, KEYS_SHOWN).map(renderKey)}
+      {olderKeys.length > 0 && (
+        <details className="group">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-6 text-sm font-semibold text-brand-700 [&::-webkit-details-marker]:hidden">
+            <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden>
+              <path d="m9 6 6 6-6 6" />
+            </svg>
+            Voir {olderKeys.length > 1 ? `les ${olderKeys.length} autres clés` : 'l’autre clé'}
+            {olderRevoked > 0 && (
+              <span className="font-normal text-slate-600">
+                {' '}
+                (dont {olderRevoked} révoquée{olderRevoked > 1 ? 's' : ''})
+              </span>
+            )}
+          </summary>
+          <div className="divide-y divide-slate-200 border-t border-slate-200">{olderKeys.map(renderKey)}</div>
+        </details>
+      )}
 
       <form onSubmit={handleCreate} className="space-y-4 px-6 py-4">
         <p className="text-sm font-medium text-slate-900">Brancher un outil</p>
