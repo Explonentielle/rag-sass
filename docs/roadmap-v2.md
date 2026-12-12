@@ -427,6 +427,11 @@ Quatrième rejeu, n° 2 : reformulation fiable, tour 3 juste sur 2 essais sur 3.
 
 Au tour 1, le bot disait « tarifs enfants non indiqués » : les conditions de vente n'étaient pas cherchées pour une première demande familiale. Corrigé : une demande qui décrit une situation couverte par une règle générale (enfants, groupe, animal) a une sous-recherche pour cette règle. En local : 3 sur 3 pour la demande familiale, aucune sous-recherche ajoutée à une demande simple.
 
+Vérifié en prod le 2026-12-12 :
+- **Demande familiale** : le −30 % enfant est appliqué au premier tour (Bénodet 1 428 €) sur 1 des 2 essais. L'autre essai n'avait pas cherché les conditions de vente, donc le résultat reste aléatoire.
+- **Décompte** : la recherche structurée compte bien tout le catalogue (103 fiches), mais le bot gardait sa réserve « les documents ne couvrent pas l'ensemble ». La cause était la règle générale du prompt de base sur les totaux partiels ; elle fait maintenant une exception pour un compte fait sur toutes les fiches.
+- **Non expliqué** : une fois, la recherche structurée n'est pas sortie du tout (intention « série » mais aucun résultat de catalogue). L'échec est probablement passé par le `catch` de `matchCatalog`, mais rien n'est visible sans les journaux Vercel.
+
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
 répond « sur commande, délai de 5 jours » d'après deux fiches (rail et montant

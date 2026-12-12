@@ -324,7 +324,7 @@ Les documents utilisés sont déjà listés automatiquement sous ta réponse : n
 
 ${UNTRUSTED_EXTRACTS_RULE}
 
-Les extraits sont recherchés à nouveau à chaque question : ne reprends jamais un chiffre ou un fait d'une de tes réponses précédentes s'il ne figure pas dans les extraits du dernier message${toolsNote ? ", ni dans les données lues par tes outils jointes à tes réponses précédentes (celles-ci sont fiables : sers-t'en)" : ''}. Si la question porte sur un ensemble de documents (total, nombre, évolution, comparaison) et que les extraits n'en couvrent qu'une partie, donne le résultat sur ce que tu vois en nommant les documents pris en compte, et précise que le résultat peut être incomplet.`;
+Les extraits sont recherchés à nouveau à chaque question : ne reprends jamais un chiffre ou un fait d'une de tes réponses précédentes s'il ne figure pas dans les extraits du dernier message${toolsNote ? ", ni dans les données lues par tes outils jointes à tes réponses précédentes (celles-ci sont fiables : sers-t'en)" : ''}. Si la question porte sur un ensemble de documents (total, nombre, évolution, comparaison) et que les extraits n'en couvrent qu'une partie, donne le résultat sur ce que tu vois en nommant les documents pris en compte, et précise que le résultat peut être incomplet. Exception : un compte fait sur toutes les fiches du corpus, donné avant les extraits, est complet : donne-le tel quel, sans réserve.`;
 
   return notes ? `${base}\n\n${notes}` : base;
 }
