@@ -386,6 +386,16 @@ Rejeu du 2026-12-12 en prod. **Justes** :
 - n° 3 : la note annonçait 7 alternatives quand le tri par pertinence n'en gardait qu'une (« je n'en vois qu'une ici »). Le compte suit maintenant les alternatives gardées.
 - Partout : le bot parlait d'« extraits » et de « fiches visibles » au visiteur. Le pré-prompt l'interdit désormais.
 
+**Second rejeu**, conversations 1 à 5 en entier :
+- **Justes** : n° 1 (même attendu qu'au 2026-12-11), n° 3 au tour 1, n° 5.
+- n° 2 : le tri par prix de « pas trop cher » remontait des options (assurance, cours de cuisine, massage), et « la mer » n'étant pas un critère, il ignorait le sujet. Au tour 3, Bénodet et Biarritz manquaient aux fiches du tour, donc pas de total avec la réduction enfant.
+  - Corrigé : un classement par prix écarte option, assurance, excursion, transfert, supplément et service quand le type n'est pas demandé (`rankedCriteria`).
+  - Corrigé : « pas trop cher » ne trie que si la demande a aussi un type, une destination ou une catégorie.
+- n° 3 : « non plutôt à l'étranger » visait « Type : séjour à l'étranger », ce qui écartait le week-end à Rome typé « week-end », et la ville de départ Lyon était perdue. Corrigé : exclusion de la France sur la destination, départ gardé.
+- n° 4 : « moins cher ailleurs en Asie » classait 6 excursions sur 8 fiches, même défaut que n° 2.
+
+Ces trois correctifs restent à vérifier en prod (n° 2 tours 1 et 3, n° 3 tour 2, n° 4 tours 3 et 4).
+
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
 répond « sur commande, délai de 5 jours » d'après deux fiches (rail et montant
