@@ -13,9 +13,7 @@ Mise à jour le 2026-12-12 : l'étape 3 (fondations) et l'étape 4 (écrans) son
    cinq entrées et volets), création d'un corpus, widget avec une couleur
    claire, barre latérale sur téléphone.
 2. Passe téléphone et clavier seul (étape 5 du cahier des charges).
-3. Bibliothèque : recherche, filtres et pagination des documents (fonction
-   nouvelle, à confirmer).
-4. Fiches produit structurées dans le widget : demandent de changer la logique
+3. Fiches produit structurées dans le widget : demandent de changer la logique
    du chat, à décider par le fondateur.
 
 Maquettes : https://claude.ai/artifact/3Z9jTQB7oz5d6xsqPLwfxj · audit :

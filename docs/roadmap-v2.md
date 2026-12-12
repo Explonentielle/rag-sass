@@ -1025,9 +1025,15 @@ fenêtres restantes ; actions, paramètres, connexion.
 Décisions : aucune dépendance ajoutée ; vocabulaire sans jargon (passages
 lus, lecture approfondie, modèles de comportement, consignes).
 
+Bibliothèque (2026-12-12, demande du fondateur) : documents importés et
+documents générés avec recherche par nom, filtre par corpus (et par état pour
+les importés), pages de 50 ; tout dans l'adresse (`?q=&corpus=&etat=&page=`,
+`lib/documents/libraryFilters.ts`), sans JavaScript ni nouvelle route. Les
+documents générés n'étaient plus affichés au-delà des 200 derniers : c'est corrigé.
+
 Reste : vérification visuelle avec un compte (rien n'a pu être vu dans un
 navigateur, faute de compte de démonstration en local) ; passe téléphone et
-clavier seul ; Bibliothèque (recherche et pagination des documents) ; fiches
+clavier seul ; fiches
 produit structurées dans le widget, **non faites** car elles demandent de
 changer la logique du chat (le flux n'envoie que des noms de fichiers) : à
 décider.

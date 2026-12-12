@@ -1,11 +1,21 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import GeneratedDocComposer from '@/components/GeneratedDocComposer';
 import { listConnections } from '@/lib/connectors/connections';
 import { CONNECTORS_ALLOWED_PLANS } from '@/lib/billing/plans';
 import { logQueryError } from '@/lib/supabaseResult';
+import { Button, ButtonLink } from '@/components/ui/Button';
+import { Pagination } from '@/components/ui/Pagination';
+import { Badge, Input, Label, Select } from '@/components/ui/Card';
+import {
+  containsPattern,
+  LIBRARY_PAGE_SIZE,
+  LIBRARY_QUERY_MAX,
+  libraryHref,
+  parseLibraryFilters,
+} from '@/lib/documents/libraryFilters';
 import type { GeneratedDocumentOrigin } from '@/types/database';
 
 const ORIGIN_LABELS: Record<GeneratedDocumentOrigin, string> = {
@@ -14,27 +24,41 @@ const ORIGIN_LABELS: Record<GeneratedDocumentOrigin, string> = {
   tasks: 'Plan d’actions',
 };
 
-export default async function GeneratedDocumentsPage() {
+const BASE_PATH = '/dashboard/bibliotheque/generes';
+
+export default async function GeneratedDocumentsPage({
+  searchParams: searchParamsPromise,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const org = await getCurrentOrg();
   if (!org) notFound();
 
   const supabase = await createClient();
-  const [docsResult, corporaResult] = await Promise.all([
-    supabase
-      .from('generated_documents')
-      .select('id, title, origin, created_at, memory_document_id, chatbots(name)')
-      .eq('organization_id', org.id)
-      .order('created_at', { ascending: false })
-      .limit(200),
-    supabase
-      .from('chatbots')
-      .select('id, name')
-      .eq('organization_id', org.id)
-      .eq('allow_document_generation', true)
-      .order('name'),
-  ]);
+  const { data: allCorporaData } = await supabase
+    .from('chatbots')
+    .select('id, name, allow_document_generation')
+    .eq('organization_id', org.id)
+    .order('name');
+  const allCorpora = allCorporaData ?? [];
+  // Seuls la recherche, le corpus et la page servent ici (pas d'état de lecture).
+  const filters = { ...parseLibraryFilters(await searchParamsPromise, allCorpora.map((c) => c.id)), state: null };
+  const filtered = Boolean(filters.query || filters.corpusId);
+  const from = (filters.page - 1) * LIBRARY_PAGE_SIZE;
+
+  let listQuery = supabase
+    .from('generated_documents')
+    .select('id, title, origin, created_at, memory_document_id, chatbots(name)', { count: 'exact' })
+    .eq('organization_id', org.id);
+  if (filters.query) listQuery = listQuery.ilike('title', containsPattern(filters.query));
+  if (filters.corpusId) listQuery = listQuery.eq('chatbot_id', filters.corpusId);
+  const docsResult = await listQuery.order('created_at', { ascending: false }).range(from, from + LIBRARY_PAGE_SIZE - 1);
   const docs = logQueryError('generated_docs_page.list_failed', { orgId: org.id }, docsResult.data, docsResult.error) ?? [];
-  const corpora = corporaResult.data ?? [];
+  // Page au-delà de la dernière (documents supprimés entre-temps, lien ancien) : retour à la première.
+  if (filters.page > 1 && docs.length === 0) redirect(libraryHref(BASE_PATH, filters, 1));
+  const matching = docsResult.count ?? docs.length;
+  const pages = Math.max(1, Math.ceil(matching / LIBRARY_PAGE_SIZE));
+  const corpora = allCorpora.filter((c) => c.allow_document_generation).map(({ id, name }) => ({ id, name }));
   const notionModels =
     CONNECTORS_ALLOWED_PLANS.includes(org.plan) &&
     (await listConnections(supabase, org.id)).some((c) => c.provider === 'notion' && c.permissions.includes('files_read'));
@@ -42,8 +66,8 @@ export default async function GeneratedDocumentsPage() {
   return (
     <div className="space-y-8">
       <div className="max-w-2xl">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Documents générés</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-[28px] font-bold leading-9 text-slate-900">Documents générés</h1>
+        <p className="mt-1 text-sm text-slate-600">
           Comptes rendus, courriers, synthèses ou plans d’actions rédigés par vos assistants. Téléchargez-les en PDF
           ou en Word, envoyez-les par email, enregistrez-les dans Drive, OneDrive, Dropbox ou Notion, ou ajoutez-les à la
           mémoire d&apos;un corpus.
@@ -52,16 +76,56 @@ export default async function GeneratedDocumentsPage() {
 
       <GeneratedDocComposer corpora={corpora} notionModels={notionModels} />
 
-      {docs.length === 0 ? (
+      {(filtered || docs.length > 0) && (
+        <form action={BASE_PATH} method="get" role="search" className="flex flex-wrap items-end gap-3">
+          <div className="min-w-[14rem] flex-[2] space-y-1.5">
+            <Label htmlFor="generated-q">Rechercher</Label>
+            <Input id="generated-q" type="search" name="q" defaultValue={filters.query} maxLength={LIBRARY_QUERY_MAX} placeholder="Titre du document" />
+          </div>
+          {allCorpora.length > 1 && (
+            <div className="min-w-[12rem] flex-1 space-y-1.5">
+              <Label htmlFor="generated-corpus">Corpus</Label>
+              <Select id="generated-corpus" name="corpus" defaultValue={filters.corpusId ?? ''}>
+                <option value="">Tous les corpus</option>
+                {allCorpora.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
+          <div className="flex gap-2">
+            <Button type="submit" variant="secondary">
+              Filtrer
+            </Button>
+            {filtered && (
+              <ButtonLink href={BASE_PATH} variant="ghost">
+                Effacer les filtres
+              </ButtonLink>
+            )}
+          </div>
+        </form>
+      )}
+
+      {filtered && (
+        <p className="text-sm text-slate-600" role="status">
+          {matching === 0
+            ? 'Aucun document ne correspond à ces critères.'
+            : `${matching.toLocaleString('fr-FR')} document${matching > 1 ? 's trouvés' : ' trouvé'}.`}
+        </p>
+      )}
+
+      {docs.length === 0 && filtered ? null : docs.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 px-6 py-12 text-center">
-          <p className="font-medium text-slate-800">Aucun document pour l&apos;instant</p>
-          <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
+          <p className="font-medium text-slate-900">Aucun document pour l&apos;instant</p>
+          <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
             Décrivez un document ci-dessus, ou demandez-le directement à un assistant d&apos;équipe dans le chat : « rédige
             le compte rendu de cette réunion ».
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
           {docs.map((doc) => {
             const chatbot = Array.isArray(doc.chatbots) ? doc.chatbots[0] : doc.chatbots;
             return (
@@ -72,16 +136,16 @@ export default async function GeneratedDocumentsPage() {
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium text-slate-900">{doc.title}</p>
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="mt-0.5 text-xs text-slate-600">
                       {ORIGIN_LABELS[doc.origin as GeneratedDocumentOrigin]}
                       {chatbot?.name ? ` · ${chatbot.name}` : ''} ·{' '}
                       {new Date(doc.created_at).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' })}
                     </p>
                   </div>
                   {doc.memory_document_id && (
-                    <span className="rounded-full border border-success-200 bg-success-50 px-2.5 py-0.5 text-xs font-medium text-success-700">
+                    <Badge tone="green" dot>
                       Dans la mémoire
-                    </span>
+                    </Badge>
                   )}
                 </Link>
               </li>
@@ -89,6 +153,16 @@ export default async function GeneratedDocumentsPage() {
           })}
         </ul>
       )}
+
+      <Pagination
+        label="Pages des documents générés"
+        from={from}
+        shown={docs.length}
+        total={matching}
+        page={filters.page}
+        pages={pages}
+        hrefFor={(p) => libraryHref(BASE_PATH, filters, p)}
+      />
     </div>
   );
 }
