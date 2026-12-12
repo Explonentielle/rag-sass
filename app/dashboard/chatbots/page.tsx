@@ -9,7 +9,7 @@ import { ICONS } from '@/components/icons';
 import { logQueryError } from '@/lib/supabaseResult';
 import { CORPUS_MODELS, CORPUS_TYPE_LABELS, corpusTypeOf, DOCUMENT_FORMAT_LABELS } from '@/lib/ai/corpusModels';
 import type { CorpusTypeId, DocumentFormat } from '@/types/database';
-import { Eyebrow } from '@/components/ui/Registre';
+import { Eyebrow } from '@/components/ui/Page';
 
 const TYPE_ICONS: Record<CorpusTypeId, React.ReactNode> = {
   catalogue: ICONS.grid,
@@ -65,7 +65,7 @@ export default async function CorpusListPage({ searchParams: searchParamsPromise
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Eyebrow>Espace de travail</Eyebrow>
-          <h1 className="mt-2 font-serif text-[2.5rem] font-normal leading-[1.1] tracking-[-0.02em] text-slate-900 sm:text-5xl">Corpus</h1>
+          <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">Corpus</h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-500">
             Chaque corpus réunit des documents et la façon d&apos;y répondre : sur votre site, pour votre équipe, ou
             pour analyser vos pièces administratives.

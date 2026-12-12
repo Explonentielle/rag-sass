@@ -164,7 +164,7 @@ export default function Sidebar({
       rail ? 'justify-center px-0' : 'px-3'
     } ${
       active && (!hasChildren || rail)
-        ? 'bg-white font-semibold text-slate-900 ring-1 ring-inset ring-slate-200'
+        ? 'bg-brand-50 font-semibold text-brand-700'
         : active
           ? 'text-slate-900 hover:bg-slate-100'
           : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -239,7 +239,7 @@ export default function Sidebar({
                     aria-current={childActive ? 'page' : undefined}
                     className={`flex min-h-10 items-center truncate rounded-lg px-2.5 text-sm transition-colors ${
                       childActive
-                        ? 'bg-white font-semibold text-slate-900 ring-1 ring-inset ring-slate-200'
+                        ? 'bg-brand-50 font-semibold text-brand-700'
                         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                     }`}
                   >
@@ -281,7 +281,7 @@ export default function Sidebar({
   return (
     <aside
       id="menu-principal"
-      className={`fixed inset-y-0 left-0 z-40 flex h-screen w-64 flex-shrink-0 transform flex-col border-r border-slate-200 bg-slate-50 text-slate-900 transition-[transform,width,visibility] duration-200 ease-out lg:visible lg:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-40 flex h-screen w-64 flex-shrink-0 transform flex-col border-r border-slate-200 bg-white text-slate-900 transition-[transform,width,visibility] duration-200 ease-out lg:visible lg:translate-x-0 ${
         open ? 'visible translate-x-0' : 'invisible -translate-x-full'
       } ${rail ? 'lg:w-16' : ''}`}
     >

@@ -1,7 +1,7 @@
-// Langage « Registre » (refonte P6.6, 2026-12-12) : titres-phrases en serif,
-// libellés en capitales mono, gros chiffres, sections séparées par des filets.
+// En-têtes et chiffres du tableau de bord, direction « V2 » (refonte P6.6,
+// 2026-12-12) : même langage que la page d'accueil publique.
 
-/** Libellé technique en capitales mono : « 01 · À traiter », « Semaine 50 ». */
+/** Libellé de section en mono bleu (« 01 · À traiter »), comme les repères de la page d'accueil. */
 export function Eyebrow({
   index,
   children,
@@ -16,14 +16,14 @@ export function Eyebrow({
   className?: string;
 }) {
   return (
-    <Tag id={id} className={`font-mono text-xs font-medium uppercase tracking-[0.08em] text-slate-500 ${className}`}>
-      {index !== undefined && <span className="text-brass-700">{String(index).padStart(2, '0')} · </span>}
+    <Tag id={id} className={`font-mono text-xs font-medium uppercase tracking-[0.1em] text-brand-700 ${className}`}>
+      {index !== undefined && <span className="text-slate-500">{String(index).padStart(2, '0')} · </span>}
       {children}
     </Tag>
   );
 }
 
-/** En-tête d'écran : repère technique, titre serif, actions à droite, filet d'encre dessous. */
+/** En-tête d'écran : repère, grand titre, actions à droite. */
 export function PageHeader({
   eyebrow,
   title,
@@ -39,39 +39,59 @@ export function PageHeader({
   back?: React.ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b-2 border-slate-900 pb-6">
+    <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
       <div className="min-w-0 max-w-4xl">
         {back}
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h1 className="mt-2 font-serif text-[2.5rem] font-normal leading-[1.1] tracking-[-0.02em] text-slate-900 sm:text-[3.25rem]">
+        <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">
           {title}
         </h1>
-        {description && <div className="mt-3 max-w-2xl text-sm text-slate-600">{description}</div>}
+        {description && <div className="mt-2 max-w-2xl text-sm text-slate-600">{description}</div>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
   );
 }
 
-/** Gros chiffre de tableau de bord, avec son libellé mono dessous. */
+/** Chiffre clé sur carte, avec une courbe facultative (valeurs des derniers jours). */
 export function Stat({
   value,
   unit,
   label,
   tone = 'ink',
+  trend,
 }: {
   value: React.ReactNode;
   unit?: React.ReactNode;
   label: React.ReactNode;
   tone?: 'ink' | 'brass';
+  /** Une valeur par jour, la plus ancienne en premier ; la dernière barre est mise en avant. */
+  trend?: number[];
 }) {
+  const max = trend ? Math.max(1, ...trend) : 1;
+  const brass = tone === 'brass';
   return (
-    <div className="flex flex-col-reverse gap-1 border-t border-slate-300 pt-4">
-      <dt className="font-mono text-xs uppercase tracking-[0.08em] text-slate-500">{label}</dt>
-      <dd className={`font-display text-[2.75rem] font-extrabold leading-none tracking-[-0.035em] tabular-nums ${tone === 'brass' ? 'text-brass-700' : 'text-slate-900'}`}>
-        {value}
-        {unit && <span className="ml-1 text-xl font-semibold tracking-normal text-slate-500">{unit}</span>}
+    <div className={`flex flex-col gap-2.5 rounded-2xl border p-5 ${brass ? 'border-brass-300 bg-brass-50' : 'border-slate-200 bg-white'}`}>
+      <dt className={`text-xs font-semibold ${brass ? 'text-brass-700' : 'text-slate-600'}`}>{label}</dt>
+      <dd className="flex items-end justify-between gap-3">
+        <span className={`font-display text-4xl font-extrabold leading-none tracking-[-0.035em] tabular-nums ${brass ? 'text-brass-700' : 'text-slate-900'}`}>
+          {value}
+          {unit && <span className="ml-1 text-lg font-semibold tracking-normal text-slate-500">{unit}</span>}
+        </span>
+        {trend && trend.length > 1 && (
+          <span aria-hidden className="flex h-9 w-24 items-end gap-[3px]">
+            {trend.map((v, i) => (
+              <span
+                key={i}
+                className={`flex-1 rounded-sm ${i === trend.length - 1 ? 'bg-brand-500' : 'bg-brand-200'} ${HEIGHTS[Math.round((v / max) * (HEIGHTS.length - 1))]}`}
+              />
+            ))}
+          </span>
+        )}
       </dd>
     </div>
   );
 }
+
+// Hauteurs discrètes en classes littérales (Tailwind ne génère pas de classe calculée).
+const HEIGHTS = ['h-[2px]', 'h-[12%]', 'h-[25%]', 'h-[37%]', 'h-1/2', 'h-[62%]', 'h-3/4', 'h-[87%]', 'h-full'];

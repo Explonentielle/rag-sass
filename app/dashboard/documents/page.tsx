@@ -14,7 +14,7 @@ import type { DocumentStatus } from '@/types/database';
 import { getOriginalSizes, totalBytes } from '@/lib/billing/storage';
 import { formatBytes } from '@/lib/billing/credits';
 import { PLAN_STORAGE_LIMITS } from '@/lib/billing/plans';
-import { Eyebrow } from '@/components/ui/Registre';
+import { Eyebrow } from '@/components/ui/Page';
 import {
   containsPattern,
   hasActiveFilters,
@@ -96,7 +96,7 @@ export default async function DocumentsPage({
     <div className="space-y-6">
       <div>
         <Eyebrow>Bibliothèque</Eyebrow>
-        <h1 className="mt-2 font-serif text-[2.5rem] font-normal leading-[1.1] tracking-[-0.02em] text-slate-900 sm:text-5xl">Documents importés</h1>
+        <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">Documents importés</h1>
         <p className="mt-1 text-sm text-slate-600">
           {plural(total, 'document')} sur tous vos corpus · originaux : {formatBytes(totalBytes(originalSizes))}
           {storageLimit !== null ? ` sur ${formatBytes(storageLimit)}` : ''}

@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 
 // Posé sur un filet, sans ombre : seule une surface qui flotte prend shadow-float.
 export function Card({ className = '', ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={`rounded-xl border border-slate-200 bg-white ${className}`} {...props} />;
+  return <div className={`rounded-2xl border border-slate-200 bg-white ${className}`} {...props} />;
 }
 
 export function Container({ className = '', ...props }: React.HTMLAttributes<HTMLDivElement>) {
@@ -12,7 +12,7 @@ export function Container({ className = '', ...props }: React.HTMLAttributes<HTM
 export type BadgeTone = 'neutral' | 'blue' | 'green' | 'red' | 'amber';
 
 const BADGE_TONES: Record<BadgeTone, string> = {
-  neutral: 'bg-slate-100 text-slate-700',
+  neutral: 'bg-slate-100 text-slate-600',
   blue: 'bg-brand-50 text-brand-700',
   green: 'bg-success-50 text-success-700',
   red: 'bg-danger-50 text-danger-600',
@@ -38,7 +38,7 @@ export function Badge({
 }: React.HTMLAttributes<HTMLSpanElement> & { tone?: BadgeTone; dot?: boolean; live?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 font-mono text-xs font-medium uppercase tracking-[0.06em] ${BADGE_TONES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${BADGE_TONES[tone]} ${className}`}
       {...props}
     >
       {(dot || live) && (

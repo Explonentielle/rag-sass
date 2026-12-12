@@ -68,7 +68,7 @@ export default function SidebarSectionMenu({
               aria-current={section.active ? 'page' : undefined}
               className={`flex min-h-10 items-center truncate rounded-lg px-2.5 text-sm transition-colors ${
                 section.active
-                  ? 'bg-white font-semibold text-slate-900 ring-1 ring-inset ring-slate-200'
+                  ? 'bg-brand-50 font-semibold text-brand-700'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
@@ -102,7 +102,7 @@ export default function SidebarSectionMenu({
               aria-current={active ? 'location' : undefined}
               className={`flex min-h-10 items-center truncate rounded-lg px-2.5 text-sm transition-colors ${
                 active
-                  ? 'bg-white font-semibold text-slate-900 ring-1 ring-inset ring-slate-200'
+                  ? 'bg-brand-50 font-semibold text-brand-700'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >

@@ -13,7 +13,7 @@ import PageSections from '@/components/PageSections';
 import { OVERAGE_MODE_LABELS, PLAN_FEATURES, PLAN_LABELS, PLAN_MEMBER_LIMITS } from '@/lib/billing/plans';
 import { getMonthlyUsage } from '@/lib/billing/usage';
 import { getOriginalSizes, totalBytes } from '@/lib/billing/storage';
-import { Eyebrow } from '@/components/ui/Registre';
+import { Eyebrow } from '@/components/ui/Page';
 
 const ROLE_LABELS: Record<string, string> = {
   owner: 'Propriétaire',
@@ -93,7 +93,7 @@ export default async function SettingsPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Eyebrow>Organisation</Eyebrow>
-          <h1 className="mt-2 font-serif text-[2.5rem] font-normal leading-[1.1] tracking-[-0.02em] text-slate-900 sm:text-5xl">Paramètres</h1>
+          <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">Paramètres</h1>
           <p className="mt-1 text-sm text-slate-500">
             {org.name} · palier {PLAN_LABELS[org.plan]} · vous êtes {ROLE_LABELS[org.role].toLowerCase()}
           </p>

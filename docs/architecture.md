@@ -231,48 +231,44 @@ multiple des pages Documents et Connaissances) passent par
 
 ## Design system (roadmap V2 P6.6)
 
-Direction « Registre » (choisie le 2026-12-12, maquette A de la page
-« Directions ») : papier et filets chauds, coins vifs, titres-phrases en serif,
-repères en capitales mono, gros chiffres ; l'encre pour l'action principale, le
-bleu pour les liens, la sélection et le focus, le laiton pour ce qui attend.
-Audit et maquettes : `docs/design/`.
+Direction « V2 » (validée le 2026-12-12, maquette « Landing v2 » de la toile de
+design) : nuit profonde et blanc net, vert signal pour ce qui est vivant, bleu
+pour l'action secondaire, une seule famille de titres très serrés, le mono
+réservé aux petites étiquettes. Fil rouge : la « pieuvre » (l'assistant au
+centre, ses sources, les endroits où il répond). Audit et maquettes :
+`docs/design/`.
 
 **Jetons** (`tailwind.config.ts`, jamais de couleur en dur) :
-- `slate` (neutres chauds) : papier (`slate-50`), filets (`slate-200`/`300`),
-  bordure de champ (`slate-400`, 3:1 minimum), libellés (`slate-500`, minimum
-  pour un texte utile), texte second (`slate-600`), encre (`slate-900`) ;
-- `brand` : liens, sélection, focus ; survol du bouton principal ;
-- `brass` : « à traiter », « en retard », « sans réponse » ; en texte, jamais
-  sous la nuance 700 ;
-- `success` : « en ligne », « prêt », « en stock » ;
-- `danger` : erreurs et suppressions définitives seulement ;
-- tailles : `text-sm` = 15 px (texte courant), `text-xs` = 13 px (libellés),
-  rien en dessous ; une seule ombre, `shadow-float`, pour ce qui flotte ;
-- polices : `font-serif` (Newsreader) pour les titres d'écran, `font-display`
-  (Plus Jakarta 800) pour les gros chiffres, `font-mono` (JetBrains Mono) en
-  capitales pour les repères et métadonnées, Work Sans pour le texte ;
-- rayons resserrés : `lg` 6 px, `xl` 8 px.
+- `slate` (neutres froids) : fond `slate-50`, filets `slate-200`, bordure de
+  champ `slate-400` (3:1), libellés `slate-500` (minimum pour un texte utile),
+  texte second `slate-600`, encre `slate-900` ;
+- `night` : fonds sombres (en-tête et bandeaux de la page d'accueil), texte en
+  `night-100` à `night-400` ;
+- `signal` (vert acide) : ce qui est vivant et l'action principale sur fond
+  sombre ; jamais en texte sur fond clair ;
+- `brand` : liens, sélection, focus, action secondaire ; `brass` : ce qui
+  attend une action ; `success` / `danger` : états ;
+- tailles : `text-sm` = 15 px, `text-xs` = 13 px, rien en dessous dans
+  l'interface ; ombres `shadow-float` (ce qui flotte) et `shadow-lifted`
+  (éléments 3D de la page d'accueil) ;
+- animations `animate-ring`, `animate-drift`, `animate-breathe`,
+  `animate-caret`, toujours derrière `motion-safe:`.
 
-**Composants** (`components/ui/`) :
-- `Eyebrow`, `PageHeader`, `Stat` (`components/ui/Registre.tsx`) : repère
-  mono numéroté (« 01 · À traiter »), en-tête d'écran à titre serif et filet
-  d'encre, gros chiffre avec son libellé ;
-- `Button` / `ButtonLink` / `buttonClass()` : `primary` à l'encre (un par écran),
-  `secondary`, `ghost`, `danger` (contour), `destructive` (plein) ;
-  44 px en taille `md` ;
-- `Card`, `Badge` en capitales mono (`dot` : pastille devant le mot, jamais la
-  couleur seule ; `live` : pastille qui bat, pour un widget en ligne),
-  `Input`, `Textarea`, `Select`, `Label`, `FieldError` ;
-- `Dialog` : portail dans `document.body`, focus retenu, Échap, focus rendu ;
-  `DialogActions` pour le pied ;
-- `ConfirmProvider` (monté dans `app/layout.tsx`) et `useConfirm()` :
-  `await confirm({ title, message, confirmLabel, tone: 'danger' })` à la
-  place de `window.confirm()` ;
-- `Skeleton` : chargements en squelettes, pas de toupie.
+**Composants** :
+- `components/ui/Page.tsx` : `PageHeader` (repère mono bleu, titre Jakarta
+  800), `Eyebrow`, `Stat` (chiffre clé sur carte, courbe facultative) ;
+- `Button` / `ButtonLink` / `buttonClass()` : `primary` à l'encre (un par
+  écran), `secondary`, `ghost`, `danger`, `destructive` ; 44 px en `md` ;
+- `Card`, `Badge` (`dot`, `live`), `Input`, `Textarea`, `Select`, `Label`,
+  `FieldError` ;
+- `Dialog` (portail, focus retenu, Échap) et `useConfirm()` à la place de
+  `window.confirm()` ; `Pagination` ; `Skeleton` ;
+- page d'accueil : `components/landing/Pieuvre.tsx` (SVG animé sans
+  JavaScript) et `components/landing/MetierDemo.tsx` (onglets accessibles,
+  produits des catalogues de `test-data/`).
 
-**Règles d'usage** : une fenêtre passe toujours par `Dialog` (rendue dans la
-barre latérale, elle serait enfermée dans son `transform`) ; tout champ a un
+**Règles d'usage** : une fenêtre passe toujours par `Dialog` ; tout champ a un
 `<Label htmlFor>` ; tout bouton d'icône a un `aria-label` ; le widget public
 prend la couleur du client par `style` (seule exception au « Tailwind
-uniquement ») et la couleur de son texte par `readableTextOn()`
-(`lib/chat/widgetAppearance.ts`) ; aucun émoji dans l'interface.
+uniquement ») et la couleur de son texte par `readableTextOn()` ; aucun émoji ;
+aucun prix, produit ou chiffre inventé dans une démonstration.

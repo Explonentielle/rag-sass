@@ -109,10 +109,10 @@ export default async function CorpusPage({ params: paramsPromise, searchParams: 
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <Link href="/dashboard/chatbots" className="font-mono text-xs uppercase tracking-[0.08em] text-slate-500 hover:text-slate-900">
+          <Link href="/dashboard/chatbots" className="font-mono text-xs uppercase tracking-[0.1em] text-brand-700 hover:text-brand-800">
             ← Corpus
           </Link>
-          <h1 className="mt-2 font-serif text-[2.5rem] font-normal leading-[1.1] tracking-[-0.02em] text-slate-900 sm:text-5xl">{chatbot.name}</h1>
+          <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">{chatbot.name}</h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-slate-600">
             <span>{CORPUS_TYPE_LABELS[corpusTypeOf(chatbot)]}</span>
             {kind === 'analyse' && chatbot.document_format && (

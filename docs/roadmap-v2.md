@@ -1078,6 +1078,14 @@ Pilotage), choix de Registre avec les gros chiffres de Pilotage et une touche
 plus technique. Appliquée aux jetons, aux composants, à la coque, à l'accueil et
 aux en-têtes de tous les écrans.
 
+Direction « V2 » (2026-12-12, après « Registre » jugé trop littéraire, puis une
+maquette « D » jugée trop proche des précédentes) : page d'accueil repensée de
+zéro (la « pieuvre » animée, démonstrations par métier, couches 3D, mosaïque
+de capacités), validée en maquette puis codée en Tailwind (`app/page.tsx`,
+`components/landing/`, l'ancienne `app/landing.module.css` supprimée) ; le
+tableau de bord reprend ses jetons (neutres froids, `night`, `signal`), ses
+titres et ses cartes, accueil compris (courbe des 7 jours réelle).
+
 Passe téléphone et clavier (2026-12-12, sur le code) : lien « Aller au
 contenu », tiroir mobile accessible (focus, Échap, `inert`), menus fermés par
 Échap, commandes visibles au clavier et au toucher, champs à 16 px sur

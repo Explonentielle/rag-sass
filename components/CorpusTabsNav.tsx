@@ -18,7 +18,7 @@ function TabLabel({ label, active }: { label: string; active: boolean }) {
     <span
       className={`-mb-px flex min-h-11 items-center border-b-2 px-3.5 text-sm transition-colors ${
         active || pending
-          ? 'border-slate-900 font-semibold text-slate-900'
+          ? 'border-brand-500 font-semibold text-slate-900'
           : 'border-transparent font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900'
       } ${pending ? 'animate-pulse' : ''}`}
     >
@@ -32,7 +32,7 @@ function SubLabel({ label, active }: { label: string; active: boolean }) {
   return (
     <span
       className={`flex min-h-9 items-center rounded-lg px-3 text-sm transition-colors ${
-        active || pending ? 'bg-white font-semibold text-slate-900 ring-1 ring-inset ring-slate-300' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+        active || pending ? 'bg-brand-50 font-semibold text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
       } ${pending ? 'animate-pulse' : ''}`}
     >
       {label}
