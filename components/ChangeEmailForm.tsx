@@ -61,8 +61,10 @@ export default function ChangeEmailForm({ currentEmail }: { currentEmail: string
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1.5">
-        <Label>Nouvelle adresse email</Label>
+        <Label htmlFor="chg-email-1">Nouvelle adresse email</Label>
         <Input
+          id="chg-email-1"
+          autoComplete="email"
           type="email"
           required
           value={email}

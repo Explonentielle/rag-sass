@@ -155,12 +155,12 @@ export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; ca
         aria-label={done ? `Remettre « ${task.title} » à faire` : `Marquer « ${task.title} » comme faite`}
         disabled={loading}
         onClick={() => void send('PATCH', { status: done ? 'pending' : 'done' })}
-        className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1 ${
+        className={`mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
           done
             ? 'border-success-600 bg-success-600 text-white'
             : task.priority === 'high'
               ? 'border-brass-500 hover:bg-brass-50'
-              : 'border-slate-300 hover:border-slate-500'
+              : 'border-slate-500 hover:border-slate-900'
         }`}
       >
         {done && (
@@ -180,7 +180,7 @@ export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; ca
         {(task.dueDate || reminder || task.sourceName || task.inCalendar || (task.priority === 'high' && !done)) && (
           <p className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1 text-xs">
             {task.dueDate && (
-              <Meta icon={<CalendarIcon />} tone={overdue ? 'danger' : dueToday ? 'accent' : 'muted'}>
+              <Meta icon={<CalendarIcon />} tone={overdue ? 'warning' : dueToday ? 'accent' : 'muted'}>
                 {overdue ? 'En retard · ' : ''}
                 {formatDue(task.dueDate, task.dueTime)}
               </Meta>
@@ -217,7 +217,7 @@ export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; ca
             disabled={loading}
             aria-label={`Ajouter « ${task.title} » à ${calendarLabel}`}
             title={`Ajouter à ${calendarLabel}`}
-            className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
           >
             <CalendarIcon className="h-4 w-4" />
           </button>
@@ -232,7 +232,7 @@ export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; ca
             disabled={loading}
             aria-label={`Modifier « ${task.title} »`}
             title="Modifier"
-            className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
           >
             <PencilIcon />
           </button>
@@ -243,7 +243,7 @@ export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; ca
           disabled={loading}
           aria-label={`Supprimer « ${task.title} »`}
           title="Supprimer"
-          className="rounded-md p-1.5 text-slate-500 hover:bg-danger-50 hover:text-danger-700 disabled:opacity-50"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-danger-50 hover:text-danger-700 disabled:opacity-50"
         >
           <TrashIcon />
         </button>

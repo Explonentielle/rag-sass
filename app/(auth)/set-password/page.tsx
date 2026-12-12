@@ -54,15 +54,17 @@ export default function SetPasswordPage() {
         </div>
 
         <Card className="p-8">
-          <h1 className="text-lg font-semibold text-slate-900">Bienvenue sur Corpus.ai</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Bienvenue sur Corpus.ai</h1>
           <p className="mt-1 text-sm text-slate-500">
             Choisissez un mot de passe pour votre compte avant de continuer.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="space-y-1.5">
-              <Label>Mot de passe</Label>
+              <Label htmlFor="setpwd-1">Mot de passe</Label>
               <Input
+                id="setpwd-1"
+                autoComplete="new-password"
                 type="password"
                 required
                 minLength={6}
@@ -72,8 +74,10 @@ export default function SetPasswordPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Confirmer le mot de passe</Label>
+              <Label htmlFor="setpwd-2">Confirmer le mot de passe</Label>
               <Input
+                id="setpwd-2"
+                autoComplete="new-password"
                 type="password"
                 required
                 minLength={6}

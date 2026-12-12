@@ -48,7 +48,7 @@ export default function ConnectorInterestButton({
             : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
         }`}
       >
-        {interested ? '✓ Intérêt enregistré' : 'Je suis intéressé'}
+        {interested ? 'Intérêt enregistré' : 'Je suis intéressé'}
       </button>
       {error && <p className="text-xs text-danger-600">{error}</p>}
     </div>

@@ -53,7 +53,7 @@ export default function LoginPage() {
         </div>
 
         <Card className="p-8">
-          <h1 className="text-lg font-semibold text-slate-900">Connexion</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Connexion</h1>
           <p className="mt-1 text-sm text-slate-500">Accédez à votre espace Corpus.ai.</p>
 
           <div className="mt-6">
@@ -67,8 +67,10 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="space-y-1.5">
-              <Label>Email</Label>
+              <Label htmlFor="login-1">Email</Label>
               <Input
+                id="login-1"
+                autoComplete="email"
                 type="email"
                 required
                 value={email}
@@ -77,8 +79,10 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Mot de passe</Label>
+              <Label htmlFor="login-2">Mot de passe</Label>
               <Input
+                id="login-2"
+                autoComplete="current-password"
                 type="password"
                 required
                 value={password}
@@ -89,7 +93,7 @@ export default function LoginPage() {
             {error && <p className="text-sm text-danger-600">{error}</p>}
 
             <Button type="submit" disabled={loading} className="w-full">
-              {loading ? 'Connexion...' : 'Se connecter'}
+              {loading ? 'Connexion…' : 'Se connecter'}
             </Button>
           </form>
         </Card>

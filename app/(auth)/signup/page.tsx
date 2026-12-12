@@ -68,7 +68,7 @@ export default function SignupPage() {
             <Logo />
           </div>
           <Card className="p-8 text-center">
-            <h1 className="text-lg font-semibold text-slate-900">Vérifiez votre boîte mail</h1>
+            <h1 className="text-2xl font-bold text-slate-900">Vérifiez votre boîte mail</h1>
             <p className="mt-2 text-sm text-slate-500">
               Un email de confirmation a été envoyé à <span className="font-medium">{email}</span>.
               Cliquez sur le lien pour activer votre compte, puis connectez-vous.
@@ -104,8 +104,10 @@ export default function SignupPage() {
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="space-y-1.5">
-              <Label>Nom de l'entreprise</Label>
+              <Label htmlFor="signup-1">Nom de l'entreprise</Label>
               <Input
+                id="signup-1"
+                autoComplete="organization"
                 type="text"
                 required
                 value={orgName}
@@ -114,8 +116,10 @@ export default function SignupPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Email</Label>
+              <Label htmlFor="signup-2">Email</Label>
               <Input
+                id="signup-2"
+                autoComplete="email"
                 type="email"
                 required
                 value={email}
@@ -124,8 +128,10 @@ export default function SignupPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Mot de passe</Label>
+              <Label htmlFor="signup-3">Mot de passe</Label>
               <Input
+                id="signup-3"
+                autoComplete="new-password"
                 type="password"
                 required
                 minLength={6}

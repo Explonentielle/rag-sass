@@ -54,8 +54,10 @@ export default function ChangePasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1.5">
-        <Label>Nouveau mot de passe</Label>
+        <Label htmlFor="chg-pwd-1">Nouveau mot de passe</Label>
         <Input
+          id="chg-pwd-1"
+          autoComplete="new-password"
           type="password"
           required
           minLength={6}
@@ -64,8 +66,10 @@ export default function ChangePasswordForm() {
         />
       </div>
       <div className="space-y-1.5">
-        <Label>Confirmer le mot de passe</Label>
+        <Label htmlFor="chg-pwd-2">Confirmer le mot de passe</Label>
         <Input
+          id="chg-pwd-2"
+          autoComplete="new-password"
           type="password"
           required
           minLength={6}

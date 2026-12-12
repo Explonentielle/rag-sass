@@ -69,9 +69,9 @@ export default async function SettingsPage() {
       <ul className="mt-2 space-y-1.5 text-sm text-slate-600">
         {PLAN_FEATURES[org.plan].map((f) => (
           <li key={f} className="flex gap-2">
-            <span className="text-brand-600" aria-hidden>
-              ✓
-            </span>
+            <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 flex-shrink-0 text-success-700" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="m5 12 5 5 9-10" />
+            </svg>
             {f}
           </li>
         ))}
