@@ -419,6 +419,12 @@ Troisième rejeu après déploiement :
 - `structuredOutput` signale une réponse coupée (`status: incomplete`) au lieu de tenter un JSON tronqué ;
 - après correctif, 6 reformulations sur 6 réussies, avec les noms des offres repris.
 
+Quatrième rejeu, n° 2 : reformulation fiable, tour 3 juste sur 2 essais sur 3.
+- Le 3ᵉ essai : les mots-clés ne nommaient que les offres, les conditions de vente (−30 % enfants) n'étaient pas retrouvées, et le bot a dit à tort qu'il n'y avait aucune remise.
+- Corrigé : une demande qui applique une règle générale (réduction enfant, tarif par personne, frais, livraison) à des offres nommées a une sous-recherche pour la règle et une par offre. En local, 4 reformulations sur 4 l'ont.
+
+Reste : au tour 1, le bot dit « tarifs enfants non indiqués » parce que les conditions de vente ne sont pas cherchées pour une première demande familiale.
+
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
 répond « sur commande, délai de 5 jours » d'après deux fiches (rail et montant
