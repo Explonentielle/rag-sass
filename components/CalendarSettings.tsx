@@ -127,10 +127,10 @@ export default function CalendarSettings({
         <div className="sm:max-w-xs">{providerSelect}</div>
         <p className="text-xs text-slate-500">
           {!provider
-            ? 'Choisissez un agenda pour que l’assistant puisse le consulter.'
+            ? 'Choisissez un agenda pour que le corpus puisse le consulter.'
             : canWrite
-              ? 'L’assistant consulte vos disponibilités et crée des rendez-vous quand vous le lui demandez, après votre confirmation. Les invités reçoivent l’invitation de votre agenda.'
-              : <>L’assistant consulte vos disponibilités, sans rien créer. {writeHint}</>}
+              ? 'Le corpus consulte vos disponibilités et crée des rendez-vous quand vous le lui demandez, après votre confirmation. Les invités reçoivent l’invitation de votre agenda.'
+              : <>Le corpus consulte vos disponibilités, sans rien créer. {writeHint}</>}
         </p>
         {error && <p className="text-sm text-danger-600">{error}</p>}
       </div>
@@ -186,11 +186,11 @@ export default function CalendarSettings({
 
       <Toggle
         id={`calendar-suggest-${chatbotId}`}
-        label="Le chatbot propose des créneaux libres"
+        label="Le widget propose des créneaux libres"
         description={
           suggestAllowed
             ? 'Sinon, il vérifie seulement le créneau demandé par le visiteur.'
-            : 'Disponible à partir du palier PME. Sans cette option, le chatbot vérifie le créneau demandé par le visiteur.'
+            : 'Disponible à partir du palier PME. Sans cette option, le widget vérifie le créneau demandé par le visiteur.'
         }
         checked={suggest}
         disabled={saving || !suggestAllowed || !provider}
@@ -202,7 +202,7 @@ export default function CalendarSettings({
       <p className="text-xs text-slate-500">
         {booking === 'book' && canWrite
           ? 'Le rendez-vous est créé dans votre agenda et le visiteur reçoit une invitation s’il a donné son email. Vous êtes prévenu par email'
-          : 'Le chatbot ne réserve pas : chaque demande vous est transmise par email'}
+          : 'Le widget ne réserve pas : chaque demande vous est transmise par email'}
         {notificationEmailSet ? '' : ' (renseignez l’adresse de notification dans l’onglet Leads et intégrations)'} et ajoutée à
         vos actions. Horaires proposés : en semaine, de 9h à 18h.
       </p>

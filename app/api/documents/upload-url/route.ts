@@ -48,7 +48,7 @@ export async function POST(request: Request) {
 
     if (chatbotError || !chatbot) {
       logWarn('upload_url.chatbot_not_found', { userId: user.id, chatbotId, error: chatbotError?.message });
-      return NextResponse.json({ error: 'Chatbot introuvable.' }, { status: 404 });
+      return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
     }
 
     const cap = await checkDocumentCap(supabase, chatbot.organization_id);

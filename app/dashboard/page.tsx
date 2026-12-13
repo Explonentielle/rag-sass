@@ -123,7 +123,7 @@ export default async function DashboardPage() {
       key: 'errors',
       href: '/dashboard/documents',
       strong: documentErrors > 1 ? `${documentErrors} documents illisibles` : '1 document illisible',
-      rest: ': l’assistant ne peut pas s’en servir',
+      rest: ': le corpus ne peut pas s’en servir',
       action: 'Voir',
       tone: 'danger',
     });
@@ -165,7 +165,7 @@ export default async function DashboardPage() {
                 <span className="absolute inset-0 rounded-full bg-success-500 opacity-60 motion-safe:animate-ping" />
                 <span className="relative h-2 w-2 rounded-full bg-success-500" />
               </span>
-              {plural(online, 'assistant en ligne', 'assistants en ligne')} sur vos sites
+              {plural(online, 'corpus en ligne', 'corpus en ligne')} sur vos sites
             </span>
           ) : undefined
         }
@@ -276,7 +276,7 @@ export default async function DashboardPage() {
       <section aria-labelledby="corpus-title" className="space-y-4">
         <div className="flex items-baseline justify-between gap-4">
           <h2 id="corpus-title" className="font-display text-lg font-bold text-slate-900">
-            Vos assistants
+            Vos corpus
           </h2>
           <Link href="/dashboard/chatbots" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
             Tous les corpus
@@ -284,7 +284,7 @@ export default async function DashboardPage() {
         </div>
         {chatbots.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6">
-            <p className="font-display text-lg font-bold text-slate-900">Votre premier assistant</p>
+            <p className="font-display text-lg font-bold text-slate-900">Votre premier corpus</p>
             <p className="mt-1 max-w-xl text-sm text-slate-600">
               Il répond à partir de vos documents, de votre catalogue ou des pages de votre site. Créez-le avec « Nouveau corpus ».
             </p>

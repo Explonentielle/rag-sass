@@ -23,7 +23,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     id: 'lecture',
     label: 'Lecture de tous les documents',
     description:
-      'Pour une question sur toute une série, l’assistant lit chaque document concerné au lieu de quelques extraits. Plusieurs crédits par question de ce type.',
+      'Pour une question sur toute une série, le corpus lit chaque document concerné au lieu de quelques extraits. Plusieurs crédits par question de ce type.',
     kinds: ['equipe', 'analyse'],
     needsDocuments: true,
   },

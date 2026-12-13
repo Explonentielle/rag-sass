@@ -73,7 +73,7 @@ export async function POST(request: Request) {
   const access = await getAccessibleChatbot(admin, chatbotId, request);
   if (!access.ok) {
     logWarn('public-chat-files.blocked', { chatbotId, reason: access.reason });
-    return new Response('Chatbot introuvable.', { status: 404 });
+    return new Response('Corpus introuvable.', { status: 404 });
   }
   const { chatbot } = access;
 

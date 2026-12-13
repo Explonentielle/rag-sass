@@ -341,7 +341,7 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
       .single();
 
     if (!chatbot) {
-      return NextResponse.json({ error: 'Chatbot introuvable.' }, { status: 404 });
+      return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
     }
 
     const { data: org } = await supabase
@@ -368,7 +368,7 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
       .single();
 
     if (!chatbot) {
-      return NextResponse.json({ error: 'Chatbot introuvable.' }, { status: 404 });
+      return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
     }
 
     const { data: org } = await supabase
@@ -379,7 +379,7 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
 
     if (!org || !VISITOR_FILE_ANALYSIS_ALLOWED_PLANS.includes(org.plan)) {
       return NextResponse.json(
-        { error: 'La lecture des fichiers par le chatbot nécessite le plan PME ou Métier.' },
+        { error: 'La lecture des fichiers envoyés par les visiteurs nécessite le plan PME ou Métier.' },
         { status: 403 }
       );
     }
@@ -399,11 +399,11 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
       .single();
 
     if (!chatbot) {
-      return NextResponse.json({ error: 'Chatbot introuvable.' }, { status: 404 });
+      return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
     }
     if (chatbot.use_case !== 'site_widget') {
       return NextResponse.json(
-        { error: 'Seul un chatbot de type "site" peut être rendu public.' },
+        { error: 'Seul un corpus Catalogue produits ou Site et FAQ peut être rendu public.' },
         { status: 403 }
       );
     }
@@ -416,7 +416,7 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
       : { data: null };
     if (!org || !SLOT_SUGGESTION_ALLOWED_PLANS.includes(org.plan)) {
       return NextResponse.json(
-        { error: 'Les propositions de créneaux par le chatbot nécessitent le palier PME ou Métier.' },
+        { error: 'Les propositions de créneaux par le widget nécessitent le palier PME ou Métier.' },
         { status: 403 }
       );
     }
@@ -549,7 +549,7 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
     .single();
 
   if (!chatbot) {
-    return NextResponse.json({ error: 'Chatbot introuvable.' }, { status: 404 });
+    return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
   }
 
   const { data: documents } = await supabase

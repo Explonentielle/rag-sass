@@ -466,7 +466,7 @@ function parseSseChunk(chunk: string): { event: string; data: any }[] {
 export default function ChatWidget({
   chatbotId,
   apiEndpoint = '/api/chat',
-  placeholder = 'Posez une question sur les documents de ce chatbot.',
+  placeholder = 'Posez une question sur les documents de ce corpus.',
   className = 'rounded-2xl border border-slate-200',
   accentColor,
   loadingMessages,
@@ -738,7 +738,7 @@ export default function ChatWidget({
       // visitor up front instead of letting them ask about a file the
       // chatbot can't see.
       if (body.readable === false) {
-        setUploadError("Fichier reçu, mais le chatbot n'a pas pu en lire le contenu.");
+        setUploadError("Fichier reçu, mais son contenu n'a pas pu être lu.");
       }
     } catch {
       setUploadError("Erreur lors de l'envoi du fichier.");

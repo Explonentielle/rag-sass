@@ -48,7 +48,7 @@ const RIGHTS: { id: Right; label: string; hint: string }[] = [
   {
     id: 'canConfigure',
     label: 'Configuration',
-    hint: 'lire et modifier le comportement (pré-prompt) des corpus ouverts, y compris un corpus Site web, pour régler le bot depuis l’outil IA.',
+    hint: 'lire et modifier le comportement (pré-prompt) des corpus ouverts, y compris un corpus public, pour régler le bot depuis l’outil IA.',
   },
 ];
 
@@ -401,7 +401,7 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
             </label>
           ))}
           <p className="text-xs text-slate-500">
-            Ajout, modification et suppression ne s’appliquent qu’aux corpus Assistant, jamais à un corpus Site web servi aux
+            Ajout, modification et suppression ne s’appliquent qu’aux corpus privés, jamais à un corpus public servi aux
             visiteurs.
           </p>
         </fieldset>

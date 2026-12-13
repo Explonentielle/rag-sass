@@ -83,7 +83,7 @@ export default function LoadingMessagesForm({
 
   return (
     <div className="space-y-1.5 border-t border-slate-100 pt-4">
-      <Label>Pendant que le chatbot prépare sa réponse</Label>
+      <Label>Pendant que le corpus prépare sa réponse</Label>
       <div className="space-y-1.5 pb-2">
         <label className="flex items-start gap-2 text-sm text-slate-700">
           <input
@@ -130,7 +130,7 @@ export default function LoadingMessagesForm({
       />
       <p className="text-xs text-slate-500">
         Défilent en boucle tant que la réponse n'est pas prête.{' '}
-        {isCustom ? 'Personnalisés pour ce chatbot.' : "Valeurs par défaut de Corpus.ai."}
+        {isCustom ? 'Personnalisés pour ce corpus.' : "Valeurs par défaut de Corpus.ai."}
       </p>
       {error && <p className="text-sm text-danger-600">{error}</p>}
       <div className="flex gap-2">

@@ -22,7 +22,7 @@ export async function POST(_request: Request, { params: paramsPromise }: { param
     .eq('id', params.id)
     .single();
   if (!chatbot) {
-    return NextResponse.json({ error: 'Chatbot introuvable.' }, { status: 404 });
+    return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
   }
 
   const target = resolveWebhookTarget(chatbot.lead_webhook_url, chatbot.lead_webhook_secret);

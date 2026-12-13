@@ -126,7 +126,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
                   b: (
                     <>
                       Dans <Link href="/dashboard/chatbots" className="font-medium text-brand-700">Corpus</Link>, « Nouveau
-                      corpus », puis un modèle : chatbot de site, assistant, analyseur de documents ou corpus vierge.
+                      corpus », puis un modèle : catalogue produits, site et FAQ, documents internes ou analyse de documents.
                     </>
                   ),
                 },
@@ -138,7 +138,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
                 {
                   n: '3',
                   t: 'Tester puis publier',
-                  b: 'Posez vos questions dans l’onglet Tester ou Interroger. Pour un chatbot de site, publiez ensuite le widget depuis l’onglet Widget.',
+                  b: 'Posez vos questions dans l’onglet Tester ou Interroger. Pour un corpus public, publiez ensuite le widget depuis l’onglet Widget.',
                 },
               ].map((s) => (
                 <Card key={s.n} className="p-5">
@@ -158,20 +158,20 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
             intro="Un corpus réunit des documents et la façon d’y répondre. Le modèle choisi à la création ne fait que pré-régler ses fonctionnalités : tout se règle ensuite depuis sa page, onglet par onglet."
           >
             <div className="grid gap-4 md:grid-cols-2">
-              <Item title="Chatbot de site">
-                <p>Répond aux visiteurs de votre site, qualifie les prospects, peut consulter votre agenda pour les demandes de rendez-vous. Public : ses documents sont consultables par vos visiteurs.</p>
+              <Item title="Catalogue produits">
+                <p>Répond à vos clients à partir de votre catalogue (CSV, Excel, JSON) : prix, caractéristiques, disponibilité, recherche par critères. Public, avec son widget pour votre site.</p>
               </Item>
-              <Item title="Assistant">
+              <Item title="Site et FAQ">
+                <p>Répond aux visiteurs de votre site à partir de ses pages et de vos documents, qualifie les prospects, peut consulter votre agenda pour les demandes de rendez-vous. Public : ses documents sont consultables par vos visiteurs.</p>
+              </Item>
+              <Item title="Documents internes">
                 <p>Pour vous ou votre équipe : documents internes, notes vocales, procédures. Peut relever les actions à mener dans vos enregistrements et rédiger des documents. Privé.</p>
               </Item>
-              <Item title="Analyseur de documents">
+              <Item title="Analyse de documents">
                 <p>
                   Relève les informations clés de chaque pièce ajoutée et les exporte en CSV. Formats : facture, devis, bon de
                   commande, bon de livraison, note de frais, fiche de paie, contrat, planning, ou libre. Toujours privé.
                 </p>
-              </Item>
-              <Item title="Corpus vierge">
-                <p>Privé, aucune capacité activée : vous composez tout depuis l’onglet Capacités.</p>
               </Item>
             </div>
             <Item title="Public ou privé">
@@ -198,9 +198,9 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
                 <p>Pour les documents mal mis en forme (palier PME) : le contenu est nettoyé et structuré avant d’être indexé. Elle consomme des crédits selon la taille du document.</p>
               </Item>
               <Item title="Questions sur l’ensemble des documents">
-                <p>Assistants et analyseurs, à partir du palier Solo : pour un total ou un décompte sur toute une série (« combien de jours de maladie depuis mon embauche »), le chat lit chaque document concerné puis calcule. La réponse donne le détail par document. Une question de ce type consomme plusieurs crédits.</p>
+                <p>Corpus Documents internes et Analyse de documents, à partir du palier Solo : pour un total ou un décompte sur toute une série (« combien de jours de maladie depuis mon embauche »), le chat lit chaque document concerné puis calcule. La réponse donne le détail par document. Une question de ce type consomme plusieurs crédits.</p>
               </Item>
-              <Item title="Outils de l’assistant">
+              <Item title="Outils du corpus">
                 <p>Onglet Capacités, un interrupteur par outil : lecture de tous les documents, champs relevés (analyseur), calculs par période, dates et jours ouvrés, comparaison de deux documents, tableaux enregistrés dans la Bibliothèque, actions créées en lot après confirmation. Sous la réponse, « Détail des lectures et calculs » montre ce qui a été lu dans chaque document ; les questions suivantes s’en servent sans tout relire.</p>
               </Item>
             </div>
@@ -219,15 +219,15 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
                 <p>Décochez « Répondre à partir de documents » et écrivez vos informations directement dans le texte (modèle « Fiche express »).</p>
               </Item>
               <Item title="Envoi d’emails">
-                <p>Assistant : dans Comportement, il peut vous transmettre une demande de rappel ou un message important. Chatbot de site : l’adresse de notification se règle dans Leads et intégrations et sert aussi aux prospects qualifiés et aux fichiers reçus.</p>
+                <p>Documents internes : dans Comportement, le corpus peut vous transmettre une demande de rappel ou un message important. Corpus public : l’adresse de notification se règle dans Leads et intégrations et sert aussi aux prospects qualifiés et aux fichiers reçus.</p>
               </Item>
               <Item title="Pendant la réponse">
-                <p>Messages ou étapes affichés le temps que la réponse arrive. Assistant : dans Comportement, avec l’apparence du chat (nom, logo, accueil, questions proposées). Chatbot de site : dans Widget.</p>
+                <p>Messages ou étapes affichés le temps que la réponse arrive. Documents internes : dans Comportement, avec l’apparence du chat (nom, logo, accueil, questions proposées). Corpus public : dans Widget.</p>
               </Item>
             </div>
           </Section>
 
-          <Section id="widget" title="Intégrer le widget sur votre site" intro="Pour un chatbot de site publié (onglet Widget). Remplacez l’identifiant par celui de votre corpus si besoin.">
+          <Section id="widget" title="Intégrer le widget sur votre site" intro="Pour un corpus public (onglet Widget). Remplacez l’identifiant par celui de votre corpus si besoin.">
             <Item title="Bulle flottante (recommandé)">
               <p>
                 Une ligne à coller avant <Code>{'</body>'}</Code>. Elle affiche une bulle en bas à droite qui s’ouvre sur le
@@ -256,10 +256,10 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
                 <p>Nom, logo, message d’accueil et questions proposées. La mention « Propulsé par Corpus.ai » disparaît à partir du palier Pro.</p>
               </Item>
               <Item title="Fichiers des visiteurs">
-                <p>Les visiteurs peuvent joindre un document ; à partir du palier PME, le chatbot le lit pour leur répondre.</p>
+                <p>Les visiteurs peuvent joindre un document ; à partir du palier PME, le corpus le lit pour leur répondre.</p>
               </Item>
               <Item title="Statistiques">
-                <p>Questions par jour, questions restées sans réponse (à compléter dans vos documents), réponses jugées pas utiles. Pour un assistant, statistiques et conversations sont réunies dans l’onglet Historique.</p>
+                <p>Questions par jour, questions restées sans réponse (à compléter dans vos documents), réponses jugées pas utiles. Pour un corpus Documents internes, statistiques et conversations sont réunies dans l’onglet Historique.</p>
               </Item>
             </div>
           </Section>
@@ -267,10 +267,10 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
           <Section id="prospects" title="Prospects et rendez-vous">
             <div className="grid gap-4 md:grid-cols-2">
               <Item title="Qualification">
-                <p>Onglet Leads et intégrations : le chatbot pose quelques questions aux visiteurs intéressés, note le prospect (chaud, tiède, froid) et vous prévient par email. Lien de prise de rendez-vous facultatif.</p>
+                <p>Onglet Leads et intégrations : le widget pose quelques questions aux visiteurs intéressés, note le prospect (chaud, tiède, froid) et vous prévient par email. Lien de prise de rendez-vous facultatif.</p>
               </Item>
               <Item title="Rendez-vous avec votre agenda">
-                <p>Onglet Capacités, une fois Google Agenda ou Outlook connecté : le chatbot vérifie qu’un créneau est libre, puis vous transmet la demande (par email et dans vos actions) ou, si vous l’avez choisi et que le compte l’autorise, réserve directement dans votre agenda et invite le visiteur. Il propose lui-même des créneaux seulement si l’option est activée (palier PME). En semaine, de 9h à 18h.</p>
+                <p>Onglet Capacités, une fois Google Agenda ou Outlook connecté : le widget vérifie qu’un créneau est libre, puis vous transmet la demande (par email et dans vos actions) ou, si vous l’avez choisi et que le compte l’autorise, réserve directement dans votre agenda et invite le visiteur. Il propose lui-même des créneaux seulement si l’option est activée (palier PME). En semaine, de 9h à 18h.</p>
               </Item>
             </div>
             <Item title="Webhook vers votre CRM (palier PME)">
@@ -305,7 +305,7 @@ function isValid(secret, timestamp, rawBody, header) {
                 <p>À l’échéance, une heure avant ou la veille, envoyés à la personne qui a créé l’action (ou à l’adresse réglée sur le corpus d’origine). Un résumé des retards part chaque matin.</p>
               </Item>
               <Item title="Depuis vos enregistrements">
-                <p>Activez « Relever les actions des enregistrements vocaux » dans l’onglet Capacités d’un assistant : les actions mentionnées rejoignent la page Actions.</p>
+                <p>Activez « Relever les actions des enregistrements vocaux » dans l’onglet Capacités d’un corpus Documents internes : les actions mentionnées rejoignent la page Actions.</p>
               </Item>
               <Item title="En document">
                 <p>« Exporter la liste en document » crée un document à télécharger ou à envoyer.</p>
@@ -316,7 +316,7 @@ function isValid(secret, timestamp, rawBody, header) {
           <Section id="documents-generes" title="Documents générés" intro="Bibliothèque, Documents générés.">
             <div className="grid gap-4 md:grid-cols-2">
               <Item title="Créer un document">
-                <p>Décrivez-le (avec un corpus comme source si besoin), partez de vos actions en cours, ou demandez-le dans le chat d’un assistant : il rédige d’abord le texte, puis propose de l’enregistrer. Avec Notion connecté, choisissez une page comme modèle : le document en reprend les sections.</p>
+                <p>Décrivez-le (avec un corpus comme source si besoin), partez de vos actions en cours, ou demandez-le dans le chat d’un corpus Documents internes : il rédige d’abord le texte, puis propose de l’enregistrer. Avec Notion connecté, choisissez une page comme modèle : le document en reprend les sections.</p>
               </Item>
               <Item title="Exporter et envoyer">
                 <p>Téléchargement en PDF ou Word ; envoi par email maintenant ou à une date planifiée, à 5 destinataires au plus ; enregistrement dans Google Drive, OneDrive ou Dropbox (dossier « Corpus.ai »), ou en page Notion.</p>
@@ -342,7 +342,7 @@ function isValid(secret, timestamp, rawBody, header) {
                 <p>Google Agenda et Outlook : « Consulter les disponibilités » lit seulement les horaires occupés, jamais le contenu de vos rendez-vous.</p>
               </Item>
               <Item title="Rendez-vous">
-                <p>Avec « Créer des rendez-vous » : le chatbot de site peut réserver directement, une action datée s’ajoute à l’agenda d’un clic, et l’assistant crée un événement à votre demande, après confirmation.</p>
+                <p>Avec « Créer des rendez-vous » : le widget peut réserver directement, une action datée s’ajoute à l’agenda d’un clic, et un corpus Documents internes crée un événement à votre demande, après confirmation.</p>
               </Item>
             </div>
             <p className="text-sm text-slate-600">
@@ -411,7 +411,7 @@ function isValid(secret, timestamp, rawBody, header) {
               <Item title="Le widget n’apparaît pas">
                 <p>Le corpus doit être public et le widget publié (onglet Widget), et votre domaine présent dans les sites autorisés.</p>
               </Item>
-              <Item title="Le chatbot ne répond plus">
+              <Item title="Le corpus ne répond plus">
                 <p>Quota de crédits atteint : voyez la jauge dans les Paramètres, changez de palier ou activez le débit automatique.</p>
               </Item>
               <Item title="Les emails n’arrivent pas">

@@ -34,7 +34,7 @@ export async function prepareWebhookUpdate(
     .select('organization_id, lead_webhook_url, lead_webhook_secret')
     .eq('id', chatbotId)
     .single();
-  if (!chatbot) return { ok: false, status: 404, error: 'Chatbot introuvable.' };
+  if (!chatbot) return { ok: false, status: 404, error: 'Corpus introuvable.' };
 
   const effectiveUrl = url ?? chatbot.lead_webhook_url;
   if (!effectiveUrl) return { ok: false, status: 400, error: "Aucun webhook n'est configuré." };

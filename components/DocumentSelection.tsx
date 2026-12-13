@@ -46,7 +46,7 @@ export function DocumentSelectionProvider({ documentIds, children }: { documentI
   async function handleDelete() {
     const ids = [...selected];
     const count = ids.length;
-    if (!(await confirm({ title: `Supprimer ${count} document${count > 1 ? 's' : ''} ?`, message: `${count > 1 ? 'Ils seront retirés' : 'Il sera retiré'} du corpus et l’assistant ne s’en servira plus.`, confirmLabel: 'Supprimer', tone: 'danger' }))) return;
+    if (!(await confirm({ title: `Supprimer ${count} document${count > 1 ? 's' : ''} ?`, message: `${count > 1 ? 'Ils seront retirés' : 'Il sera retiré'} du corpus, qui ne s’en servira plus.`, confirmLabel: 'Supprimer', tone: 'danger' }))) return;
     setDeleting(true);
     setError(null);
     let done = 0;

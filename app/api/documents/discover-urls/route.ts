@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   // isn't found, so this can't be used as an anonymous page fetcher.
   const { data: chatbot } = await supabase.from('chatbots').select('id').eq('id', chatbotId).single();
   if (!chatbot) {
-    return NextResponse.json({ error: 'Chatbot introuvable.' }, { status: 404 });
+    return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
   }
 
   let pages: string[];

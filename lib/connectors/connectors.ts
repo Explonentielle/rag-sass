@@ -95,7 +95,7 @@ export const CONNECTORS: ConnectorDef[] = [
   {
     id: 'slack',
     name: 'Slack et Teams',
-    description: "Interrogez l'assistant de votre équipe directement depuis votre messagerie interne.",
+    description: "Interrogez les corpus de votre équipe directement depuis votre messagerie interne.",
     category: 'Messagerie',
     status: 'planned',
   },

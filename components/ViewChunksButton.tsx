@@ -44,10 +44,10 @@ export default function ViewChunksButton({ documentId }: { documentId: string })
         onClick={handleOpen}
         className="min-h-9 rounded-lg px-2.5 text-xs font-medium text-brand-700 transition-colors hover:bg-brand-50"
       >
-        Ce que l’assistant a lu
+        Ce que le corpus a lu
       </button>
 
-      <Dialog open={open} onClose={() => setOpen(false)} size="md" title="Ce que l’assistant a lu" description="Les passages tirés de ce document, dans l’ordre.">
+      <Dialog open={open} onClose={() => setOpen(false)} size="md" title="Ce que le corpus a lu" description="Les passages tirés de ce document, dans l’ordre.">
         <div className="max-h-[60vh] space-y-3 overflow-y-auto">
           {loading && (
             <div className="space-y-3" role="status" aria-label="Chargement">

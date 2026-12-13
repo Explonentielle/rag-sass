@@ -76,7 +76,7 @@ export default function EmbedSettingsForm({
       </label>
 
       <div className="space-y-1.5 border-t border-slate-100 pt-4">
-        <Label>Domaines autorisés à embarquer ce chatbot (un par ligne)</Label>
+        <Label>Sites autorisés à afficher ce widget (un domaine par ligne)</Label>
         <textarea
           value={originsText}
           onChange={(e) => {

@@ -41,7 +41,7 @@ export default async function BehaviorTab({ chatbot }: TabProps) {
         <>
           <TabSection
             title="Envoi d'emails"
-            description="Autorise l'assistant à vous transmettre par email une demande de rappel ou un message important."
+            description="Autorise ce corpus à vous transmettre par email une demande de rappel ou un message important."
           >
             <EmailToolToggle
               chatbotId={chatbot.id}

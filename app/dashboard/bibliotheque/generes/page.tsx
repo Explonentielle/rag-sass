@@ -70,7 +70,7 @@ export default async function GeneratedDocumentsPage({
         <Eyebrow>Bibliothèque</Eyebrow>
         <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">Documents générés</h1>
         <p className="mt-1 text-sm text-slate-600">
-          Comptes rendus, courriers, synthèses ou plans d’actions rédigés par vos assistants. Téléchargez-les en PDF
+          Comptes rendus, courriers, synthèses ou plans d’actions rédigés par vos corpus. Téléchargez-les en PDF
           ou en Word, envoyez-les par email, enregistrez-les dans Drive, OneDrive, Dropbox ou Notion, ou ajoutez-les à la
           mémoire d&apos;un corpus.
         </p>
@@ -122,7 +122,7 @@ export default async function GeneratedDocumentsPage({
         <div className="rounded-xl border border-dashed border-slate-300 px-6 py-12 text-center">
           <p className="font-medium text-slate-900">Aucun document pour l&apos;instant</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
-            Décrivez un document ci-dessus, ou demandez-le directement à un assistant d&apos;équipe dans le chat : « rédige
+            Décrivez un document ci-dessus, ou demandez-le directement à un corpus Documents internes dans le chat : « rédige
             le compte rendu de cette réunion ».
           </p>
         </div>

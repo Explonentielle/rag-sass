@@ -132,7 +132,7 @@ export async function POST(request: Request) {
     if ((count ?? 0) >= chatbotLimit) {
       return NextResponse.json(
         {
-          error: `Le palier ${PLAN_LABELS[plan]} est limité à ${chatbotLimit} assistant${chatbotLimit > 1 ? 's' : ''}. Passez à un palier supérieur pour en créer davantage.`,
+          error: `Le palier ${PLAN_LABELS[plan]} est limité à ${chatbotLimit} corpus. Passez à un palier supérieur pour en créer davantage.`,
         },
         { status: 403 }
       );

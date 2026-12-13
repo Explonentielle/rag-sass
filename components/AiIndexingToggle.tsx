@@ -63,7 +63,7 @@ export default function AiIndexingToggle({
         {/* Mesuré le 2026-12-08 : 174,6 crédits pour 330 documents (docs/roadmap.md item 105). */}
         <span className="mt-1 block text-xs text-slate-700">
           Coût : environ 0,5 crédit par document de 10 pages (une fiche produit, un contrat
-          court), contre presque rien en lecture standard. À éviter pour un catalogue ou un import de centaines de documents. Les ajouts faits depuis un assistant externe (clé MCP) utilisent toujours la lecture standard.
+          court), contre presque rien en lecture standard. À éviter pour un catalogue ou un import de centaines de documents. Les ajouts faits depuis un outil d’IA externe (clé MCP) utilisent toujours la lecture standard.
         </span>
         {!allowed && (
           <span className="mt-1 block text-xs text-brass-700">

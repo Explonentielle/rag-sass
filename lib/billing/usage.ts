@@ -225,7 +225,7 @@ async function sendUsageAlerts(organizationId: string, before: number, after: nu
       threshold === 100
         ? `Votre organisation a utilisé les ${limit} crédits inclus dans le palier ${PLAN_LABELS[plan]} ce mois-ci.\n\n${
             blocking
-              ? "Vos assistants ne répondent plus jusqu'au début du mois prochain. Pour les réactiver, passez au palier supérieur ou activez le débit automatique des dépassements dans les paramètres de l'organisation."
+              ? "Vos corpus ne répondent plus jusqu'au début du mois prochain. Pour les réactiver, passez au palier supérieur ou activez le débit automatique des dépassements dans les paramètres de l'organisation."
               : 'Le débit automatique est activé : les crédits supplémentaires seront facturés par tranche de 100.'
           }`
         : `Votre organisation a utilisé 80 % des ${limit} crédits inclus dans le palier ${PLAN_LABELS[plan]} ce mois-ci.\n\nSuivez votre consommation dans les paramètres de l'organisation, et changez de palier si besoin avant d'atteindre la limite.`;

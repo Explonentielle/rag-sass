@@ -23,7 +23,7 @@ async function loadOwnChatbot(chatbotId: string) {
     .select('id, logo_path')
     .eq('id', chatbotId)
     .single();
-  if (!chatbot) return { error: NextResponse.json({ error: 'Chatbot introuvable.' }, { status: 404 }) };
+  if (!chatbot) return { error: NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 }) };
   return { supabase, chatbot };
 }
 

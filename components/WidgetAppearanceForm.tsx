@@ -124,7 +124,7 @@ export default function WidgetAppearanceForm({
         <p className="text-sm font-medium text-slate-900">{team ? 'Apparence du chat' : 'Apparence du widget'}</p>
         <p className="text-xs text-slate-500">
           {team ? 'Ce que voit votre équipe en ouvrant le chat' : 'Ce que voient vos visiteurs'} : un en-tête avec
-          votre logo et le nom de l&apos;assistant, un message d&apos;accueil et des questions à cliquer pour démarrer.
+          votre logo et le nom affiché dans le chat, un message d&apos;accueil et des questions à cliquer pour démarrer.
         </p>
       </div>
 
@@ -161,7 +161,7 @@ export default function WidgetAppearanceForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label>Nom de l&apos;assistant</Label>
+        <Label>Nom affiché dans le chat</Label>
         <Input
           value={botName}
           onChange={(e) => {

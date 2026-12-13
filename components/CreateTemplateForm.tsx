@@ -43,7 +43,7 @@ export default function CreateTemplateForm({ organizationId }: { organizationId:
   }
 
   return (
-    <Dialog open onClose={() => setOpen(false)} dismissible={!loading} size="md" title="Nouveau modèle de comportement" description="Les consignes que suit l’assistant : son ton, son rôle, ce qu’il doit faire ou éviter.">
+    <Dialog open onClose={() => setOpen(false)} dismissible={!loading} size="md" title="Nouveau modèle de comportement" description="Les consignes que suit le corpus : son ton, son rôle, ce qu’il doit faire ou éviter.">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
           <Label>Nom du modèle</Label>

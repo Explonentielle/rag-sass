@@ -104,9 +104,9 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
     const enabledTools = enabledAgentTools(kind, c.agent_tools_disabled, kind === 'analyse' || c.use_documents);
     caps.push({
       id: 'agent_tools',
-      label: 'Outils de l’assistant',
+      label: 'Outils du corpus',
       description:
-        'Lecture de tous les documents, calculs, dates, comparaisons, tableaux et actions : l’assistant s’en sert quand une question le demande. Une question qui relit beaucoup de documents consomme plusieurs crédits.',
+        'Lecture de tous les documents, calculs, dates, comparaisons, tableaux et actions : le corpus s’en sert quand une question le demande. Une question qui relit beaucoup de documents consomme plusieurs crédits.',
       status: gated(plan, DOCUMENT_AGENT_ALLOWED_PLANS, enabledTools.size > 0),
       tab: null,
     });
@@ -161,7 +161,7 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
         id: 'calendar',
         label: 'Agenda',
         description:
-          'L’assistant consulte vos disponibilités et, si le compte l’autorise, crée des rendez-vous à votre demande, après confirmation.',
+          'Le corpus consulte vos disponibilités et, si le compte l’autorise, crée des rendez-vous à votre demande, après confirmation.',
         status: gated(plan, CONNECTORS_ALLOWED_PLANS, !!c.calendar_provider),
         tab: null,
       }
@@ -173,7 +173,7 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
       {
         id: 'lead_qualification',
         label: 'Qualification des prospects',
-        description: 'Le chatbot qualifie les visiteurs intéressés et vous prévient des plus prometteurs.',
+        description: 'Le widget qualifie les visiteurs intéressés et vous prévient des plus prometteurs.',
         status: c.allow_lead_qualification ? 'active' : 'inactive',
         tab: 'leads',
       },

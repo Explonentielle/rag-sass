@@ -30,7 +30,7 @@ export async function GET(_request: Request, { params: paramsPromise }: { params
     .single();
 
   if (chatbotError || !chatbot || chatbot.use_case !== 'paperwork_digitizer') {
-    return NextResponse.json({ error: 'Chatbot introuvable.' }, { status: 404 });
+    return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
   }
 
   const { data: documents, error: documentsError } = await supabase

@@ -131,12 +131,12 @@ function Hero({ isLoggedIn, start }: { isLoggedIn: boolean; start: string }) {
             Vos clients posent la question. <span className="text-signal-400">Votre catalogue répond.</span>
           </h1>
           <p className="mt-6 max-w-[34rem] text-[19px] leading-[30px] text-night-300">
-            Corpus.ai relie votre catalogue, vos fiches techniques et les pages de votre site à un assistant qui conseille vos
-            visiteurs à toute heure, cite ses sources et vous transmet les demandes sérieuses.
+            Corpus.ai fait de votre catalogue, de vos fiches techniques et des pages de votre site un corpus : une IA qui
+            conseille vos visiteurs à toute heure, cite ses sources et vous transmet les demandes sérieuses.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href={start} className={`${btnSignal} h-[52px] px-6 text-base`}>
-              {isLoggedIn ? 'Ouvrir mon espace' : 'Créer mon assistant'}
+              {isLoggedIn ? 'Ouvrir mon espace' : 'Créer mon corpus'}
               <Arrow />
             </Link>
             <a href="#metiers" className={`${btn} h-[52px] px-6 text-base text-white ring-[1.5px] ring-inset ring-night-500 hover:ring-night-300 focus-visible:outline-signal-400`}>
@@ -201,7 +201,7 @@ function HowItWorks() {
     },
     {
       n: '03',
-      title: 'L’assistant',
+      title: 'Votre corpus',
       body: 'Une ligne de code sur votre site, et il répond. Vous gardez la main sur son ton et ce qu’il a le droit de dire.',
     },
   ];
@@ -410,7 +410,7 @@ function Security() {
     { title: 'Données cloisonnées', body: 'Chaque entreprise a un espace isolé au niveau de la base de données : aucune autre ne voit vos documents ni vos conversations.' },
     { title: 'Jamais d’entraînement', body: 'Vos documents servent uniquement à vos réponses. Ils ne servent jamais à entraîner un modèle et ne sont jamais partagés.' },
     { title: 'Protégé du détournement', body: 'Une consigne cachée dans un document ou un message reste une donnée, pas un ordre : défenses éprouvées par des attaques automatisées.' },
-    { title: 'Accès maîtrisés', body: 'Assistant public ou privé, droits par connecteur, clés d’accès révocables, suppression de vos données sur demande.' },
+    { title: 'Accès maîtrisés', body: 'Corpus public ou privé, droits par connecteur, clés d’accès révocables, suppression de vos données sur demande.' },
   ];
   return (
     <section id="securite" aria-labelledby="securite-titre" className="scroll-mt-20 bg-night-950 py-24 text-night-100">
@@ -500,7 +500,7 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
           })}
         </div>
         <p className="mt-5 max-w-3xl text-[15px] text-slate-600">
-          Au-delà de votre quota, choisissez : vos assistants s’arrêtent jusqu’au mois suivant, ou continuent et les crédits
+          Au-delà de votre quota, choisissez : vos corpus s’arrêtent jusqu’au mois suivant, ou continuent et les crédits
           supplémentaires sont facturés 2 € HT les 100. Une jauge et des alertes à 80 % et 100 % vous préviennent avant.
         </p>
       </div>
@@ -531,8 +531,8 @@ function Faq() {
       a: 'PDF (y compris scannés), images (PNG, JPG, WebP), Word, texte, CSV, Excel, pages web et enregistrements audio.',
     },
     {
-      q: 'Un assistant peut-il servir à la fois à mon équipe et à mon site ?',
-      a: 'Chaque assistant est soit privé, réservé à votre équipe, soit public, intégrable à votre site. Vous pouvez en créer plusieurs et passer de l’un à l’autre. Les assistants qui contiennent des réunions ou des pièces administratives restent privés, pour protéger vos données internes.',
+      q: 'Un corpus peut-il servir à la fois à mon équipe et à mon site ?',
+      a: 'Chaque corpus est soit privé, réservé à votre équipe, soit public, intégrable à votre site. Vous pouvez en créer plusieurs et passer de l’un à l’autre. Les corpus qui contiennent des réunions ou des pièces administratives restent privés, pour protéger vos données internes.',
     },
     { q: 'Puis-je annuler à tout moment ?', a: 'Oui, sans engagement ni préavis.' },
     {
@@ -540,7 +540,7 @@ function Faq() {
       a: 'Chaque palier inclut des crédits par mois : 30 en Gratuit, 400 en Solo, 1 000 en Pro, 3 000 en PME. 1 crédit couvre environ 2,5 questions courantes ; une question sur de longs documents, l’analyse ou l’indexation d’un document en coûtent davantage. Une jauge et des alertes à 80 % et 100 % vous préviennent. Au-delà, vous choisissez entre l’arrêt jusqu’au mois suivant et 2 € HT les 100 crédits supplémentaires.',
     },
     {
-      q: 'Puis-je modifier un assistant après sa création ?',
+      q: 'Puis-je modifier un corpus après sa création ?',
       a: 'Oui. Documents, consignes, fonctionnalités activées, apparence du widget : tout se règle à tout moment depuis sa page, sans repartir de zéro.',
     },
   ];
@@ -599,7 +599,7 @@ function FinalCta({ start, isLoggedIn }: { start: string; isLoggedIn: boolean })
           </div>
           <div className="relative flex flex-col items-start gap-3">
             <Link href={start} className={`${btnSignal} h-[58px] px-7 text-[17px]`}>
-              {isLoggedIn ? 'Ouvrir mon espace' : 'Créer mon assistant gratuitement'}
+              {isLoggedIn ? 'Ouvrir mon espace' : 'Créer mon corpus gratuitement'}
             </Link>
             <span className="font-mono text-xs tracking-[0.08em] text-night-400">SANS CARTE BANCAIRE · 30 CRÉDITS PAR MOIS OFFERTS</span>
           </div>

@@ -12,7 +12,7 @@ export default function DeleteDocumentButton({ documentId }: { documentId: strin
   async function handleDelete(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    if (!(await confirm({ title: 'Supprimer ce document ?', message: 'Il sera retiré du corpus et l’assistant ne s’en servira plus.', confirmLabel: 'Supprimer', tone: 'danger' }))) {
+    if (!(await confirm({ title: 'Supprimer ce document ?', message: 'Il sera retiré du corpus, qui ne s’en servira plus.', confirmLabel: 'Supprimer', tone: 'danger' }))) {
       return;
     }
     setLoading(true);

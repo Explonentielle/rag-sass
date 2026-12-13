@@ -99,8 +99,8 @@ export default function UsageGauge({
         {over && (
           <p className="mt-2 text-xs font-medium text-danger-700">
             {overageMode === 'block'
-              ? "Quota atteint : vos assistants ne répondent plus jusqu'au mois prochain. Changez de palier ou activez le débit automatique."
-              : 'Quota dépassé : vos assistants continuent, les crédits supplémentaires sont facturés 2 € HT les 100.'}
+              ? "Quota atteint : vos corpus ne répondent plus jusqu'au mois prochain. Changez de palier ou activez le débit automatique."
+              : 'Quota dépassé : vos corpus continuent, les crédits supplémentaires sont facturés 2 € HT les 100.'}
           </p>
         )}
         {!over && percent !== null && percent >= 80 && (

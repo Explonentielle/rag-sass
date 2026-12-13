@@ -64,7 +64,7 @@ export default function EditTemplateButton({
   }
 
   return (
-    <Dialog open onClose={cancel} dismissible={!loading} size="md" title="Modifier le modèle" description="Les consignes que suit l’assistant : son ton, son rôle, ce qu’il doit faire ou éviter.">
+    <Dialog open onClose={cancel} dismissible={!loading} size="md" title="Modifier le modèle" description="Les consignes que suit le corpus : son ton, son rôle, ce qu’il doit faire ou éviter.">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="edit-template-label">Nom du modèle</Label>

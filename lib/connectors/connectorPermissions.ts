@@ -17,13 +17,13 @@ export const PROVIDER_PERMISSIONS: Record<ConnectionProvider, PermissionDef[]> =
     { id: 'files_read', label: 'Importer des fichiers Drive', description: 'Seulement les fichiers que vous choisissez.' },
     { id: 'files_write', label: 'Enregistrer des documents dans Drive', description: 'Dans un dossier « Corpus.ai ».' },
     { id: 'calendar_read', label: 'Consulter les disponibilités', description: 'Horaires occupés seulement, jamais le contenu.' },
-    { id: 'calendar_write', label: 'Créer des rendez-vous', description: 'Réservations du chatbot, actions, demandes à l’assistant.' },
+    { id: 'calendar_write', label: 'Créer des rendez-vous', description: 'Réservations depuis le widget, actions, demandes au corpus.' },
   ],
   microsoft: [
     { id: 'files_read', label: 'Importer des fichiers OneDrive', description: 'Vous choisissez les fichiers à importer.' },
     { id: 'files_write', label: 'Enregistrer des documents dans OneDrive', description: 'Dans un dossier « Corpus.ai ».' },
     { id: 'calendar_read', label: 'Consulter les disponibilités Outlook', description: 'Horaires occupés seulement.' },
-    { id: 'calendar_write', label: 'Créer des rendez-vous Outlook', description: 'Réservations du chatbot, actions, demandes à l’assistant.' },
+    { id: 'calendar_write', label: 'Créer des rendez-vous Outlook', description: 'Réservations depuis le widget, actions, demandes au corpus.' },
   ],
   notion: [
     { id: 'files_read', label: 'Importer des pages Notion', description: 'Pages partagées avec Corpus.ai, aussi utilisables comme modèles.' },

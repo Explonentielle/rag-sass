@@ -1,4 +1,4 @@
-// La « pieuvre » de la page d'accueil (refonte P6.6) : l'assistant au centre,
+// La « pieuvre » de la page d'accueil (refonte P6.6) : le corpus au centre,
 // ses sources à gauche (signaux verts qui remontent), les endroits où il répond
 // à droite (signaux bleus qui repartent). Animation SVG native, sans JavaScript.
 
@@ -32,7 +32,7 @@ export default function Pieuvre() {
       viewBox="0 0 640 600"
       className="h-auto w-full"
       role="img"
-      aria-label="Vos sources (catalogue, fiches techniques, site web, Drive, réunions) alimentent votre assistant, qui répond sur votre site, à votre équipe et dans vos outils d'IA."
+      aria-label="Vos sources (catalogue, fiches techniques, site web, Drive, réunions) alimentent votre corpus, qui répond sur votre site, à votre équipe et dans vos outils d'IA."
     >
       <defs>
         <filter id="pieuvre-glow" x="-200%" y="-200%" width="500%" height="500%">

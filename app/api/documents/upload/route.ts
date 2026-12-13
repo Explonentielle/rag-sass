@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 
     if (chatbotError || !chatbot) {
       logWarn('upload.chatbot_not_found', { userId: user.id, chatbotId, error: chatbotError?.message });
-      return NextResponse.json({ error: 'Chatbot introuvable.' }, { status: 404 });
+      return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
     }
 
     // Format contrat (docs/roadmap.md item 70, ex-use_case contract_analyzer):

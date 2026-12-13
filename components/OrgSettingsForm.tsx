@@ -10,8 +10,8 @@ import { describeDbError } from '@/lib/userErrors';
 import type { OrgOverageMode } from '@/types/database';
 
 const OVERAGE_MODE_OPTIONS: { value: OrgOverageMode; description: string }[] = [
-  { value: 'block', description: "Vos assistants cessent de répondre jusqu'au mois suivant." },
-  { value: 'auto_bill', description: 'Vos assistants continuent ; les crédits supplémentaires sont facturés 2 € HT les 100.' },
+  { value: 'block', description: "Vos corpus cessent de répondre jusqu'au mois suivant." },
+  { value: 'auto_bill', description: 'Vos corpus continuent ; les crédits supplémentaires sont facturés 2 € HT les 100.' },
 ];
 
 export default function OrgSettingsForm({
@@ -69,7 +69,7 @@ export default function OrgSettingsForm({
             setSaved(false);
           }}
         />
-        <p className="text-xs text-slate-500">Visible par les membres et dans les emails envoyés par vos assistants.</p>
+        <p className="text-xs text-slate-500">Visible par les membres et dans les emails envoyés par vos corpus.</p>
       </div>
 
       <fieldset className="space-y-2">

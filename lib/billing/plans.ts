@@ -95,7 +95,7 @@ export const PLAN_PRICES: Record<OrgPlan, string> = {
 
 export const PLAN_TAGLINES: Record<OrgPlan, string> = {
   free: 'Pour découvrir, sans engagement',
-  solo: 'Un indépendant, un assistant',
+  solo: 'Un indépendant, un corpus',
   pro: 'Un professionnel, plusieurs usages',
   pme: 'Une équipe, tous les outils',
   metier: 'Volumes élevés, besoins spécifiques',
@@ -104,28 +104,28 @@ export const PLAN_TAGLINES: Record<OrgPlan, string> = {
 // Source unique des contenus de paliers : la landing (app/page.tsx) et le
 // dashboard les lisent ici pour ne jamais décrire un palier différemment.
 export const PLAN_FEATURES: Record<OrgPlan, string[]> = {
-  free: ['1 assistant', 'Widget intégrable, avec la mention « Propulsé par »', '5 questions par jour depuis le widget'],
+  free: ['1 corpus', 'Widget intégrable, avec la mention « Propulsé par »', '5 questions par jour depuis le widget'],
   solo: [
-    '1 assistant, avec ou sans documents',
+    '1 corpus : votre catalogue, votre site ou vos documents',
     'Widget intégrable sur votre site',
     'Connecteurs Drive, OneDrive, Dropbox, Notion',
     'Demandes de rendez-vous via votre agenda',
     'Documents générés en PDF et Word',
   ],
   pro: [
-    '3 assistants',
+    '3 corpus',
     "Jusqu'à 2 membres",
     'Analyseur de documents et export CSV',
     'Widget sans mention « Propulsé par »',
     'Connecteurs de fichiers et d’agenda',
   ],
   pme: [
-    'Assistants et membres illimités',
+    'Corpus et membres illimités',
     '300 minutes de transcription audio',
     'Indexation assistée par IA',
     'Lecture des fichiers envoyés par les visiteurs',
     'Envoi des prospects vers votre CRM',
-    'Créneaux proposés par le chatbot',
+    'Créneaux de rendez-vous proposés aux visiteurs',
   ],
   metier: ['Volume et intégrations sur mesure', 'Accompagnement à la mise en place', 'Option hébergement en France'],
 };

@@ -39,7 +39,7 @@ export async function POST(_request: Request, { params: paramsPromise }: { param
     .eq('id', document.chatbot_id)
     .single();
   if (!chatbot) {
-    return NextResponse.json({ error: 'Chatbot introuvable.' }, { status: 404 });
+    return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
   }
 
   try {

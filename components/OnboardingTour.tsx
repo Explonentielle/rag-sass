@@ -164,17 +164,17 @@ export default function OnboardingTour({
     <Dialog open onClose={() => void dismiss()} title="Visite guidée" titleHidden>
         {step === 0 && (
           <InfoStep icon={ICONS.bolt} title="Bienvenue sur Corpus.ai">
-            Votre assistant de travail, nourri de vos documents. En quelques minutes, nous allons créer un
+            Votre corpus : une IA nourrie de vos documents. En quelques minutes, nous allons créer un
             premier corpus, lui donner un document, le tester et l'intégrer à votre site.
           </InfoStep>
         )}
 
         {step === 1 && (
           <InfoStep icon={ICONS.index} title="Un outil, trois usages">
-            Chaque corpus réunit des documents et la façon d'y répondre : un chatbot pour votre site, un
-            assistant pour vous ou votre équipe (documents, notes vocales, actions à mener), ou un analyseur qui relève
+            Chaque corpus réunit des documents et la façon d'y répondre : un widget pour votre site, un
+            corpus privé pour vous ou votre équipe (documents, notes vocales, actions à mener), ou un analyseur qui relève
             les informations de vos factures, devis, contrats et plannings. Pour cette visite, on crée un
-            chatbot de site, le plus courant.
+            corpus pour votre site, le plus courant.
           </InfoStep>
         )}
 
@@ -185,7 +185,7 @@ export default function OnboardingTour({
               {chatbotId
                 ? 'Corpus prêt'
                 : existingChatbots.length > 0
-                  ? 'Choisissez un chatbot de site'
+                  ? 'Choisissez un corpus public'
                   : 'Créez votre premier corpus'}
             </h2>
             {chatbotId ? (
@@ -195,7 +195,7 @@ export default function OnboardingTour({
             ) : existingChatbots.length > 0 ? (
               <div className="mt-4 space-y-3">
                 <p className="text-sm leading-relaxed text-slate-600">
-                  On continue avec l'un de vos chatbots de site existants :
+                  On continue avec l'un de vos corpus publics :
                 </p>
                 <select
                   value={selectedExistingId}
