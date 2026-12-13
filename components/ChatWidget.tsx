@@ -330,7 +330,7 @@ function ConversationSwitcher({
         type="button"
         disabled={disabled}
         onClick={() => setOpen((v) => !v)}
-        className="flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+        className="flex max-w-full items-center gap-1 rounded-lg px-1.5 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-50"
       >
         <span className="truncate">{active ? conversationTitle(active) : 'Nouvelle conversation'}</span>
         <svg

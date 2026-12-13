@@ -234,7 +234,7 @@ multiple des pages Documents et Connaissances) passent par
 Direction « V2 » (validée le 2026-12-12, maquette « Landing v2 » de la toile de
 design) : nuit profonde et blanc net, vert signal pour ce qui est vivant, bleu
 pour l'action secondaire, une seule famille de titres très serrés, le mono
-réservé aux petites étiquettes. Fil rouge : la « pieuvre » (l'assistant au
+réservé aux petites étiquettes. Fil rouge : la « pieuvre » (le corpus au
 centre, ses sources, les endroits où il répond). Audit et maquettes :
 `docs/design/`.
 
@@ -246,7 +246,11 @@ centre, ses sources, les endroits où il répond). Audit et maquettes :
   `night-100` à `night-400` ;
 - `signal` (vert acide) : ce qui est vivant et l'action principale sur fond
   sombre ; jamais en texte sur fond clair ;
-- `brand` : liens, sélection, focus, action secondaire ; `brass` : ce qui
+- encre `slate-900` : action principale sur fond clair, sélection (onglets,
+  entrée active du menu, carte choisie, palier en cours), pastilles d'icône
+  (`IconBadge`, fond encre et pictogramme vert signal) ;
+- `brand` : liens, repères mono, focus, pastilles d'information claires,
+  interrupteurs ; jamais en aplat foncé ; `brass` : ce qui
   attend une action ; `success` / `danger` : états ;
 - tailles : `text-sm` = 15 px, `text-xs` = 13 px, rien en dessous dans
   l'interface ; ombres `shadow-float` (ce qui flotte) et `shadow-lifted`
@@ -256,7 +260,8 @@ centre, ses sources, les endroits où il répond). Audit et maquettes :
 
 **Composants** :
 - `components/ui/Page.tsx` : `PageHeader` (repère mono bleu, titre Jakarta
-  800), `Eyebrow`, `Stat` (chiffre clé sur carte, courbe facultative) ;
+  800), `Eyebrow`, `SectionHeading` (titre de bloc d'un onglet, des
+  réglages ou de l'aide), `Stat` (chiffre clé sur carte, courbe facultative) ;
 - `Button` / `ButtonLink` / `buttonClass()` : `primary` à l'encre (un par
   écran), `secondary`, `ghost`, `danger`, `destructive` ; 44 px en `md` ;
 - `Card`, `Badge` (`dot`, `live`), `Input`, `Textarea`, `Select`, `Label`,
@@ -271,4 +276,13 @@ centre, ses sources, les endroits où il répond). Audit et maquettes :
 `<Label htmlFor>` ; tout bouton d'icône a un `aria-label` ; le widget public
 prend la couleur du client par `style` (seule exception au « Tailwind
 uniquement ») et la couleur de son texte par `readableTextOn()` ; aucun émoji ;
-aucun prix, produit ou chiffre inventé dans une démonstration.
+aucun prix, produit ou chiffre inventé dans une démonstration. Rayons : champs
+et boutons `rounded-lg`/`rounded-xl`, cartes `rounded-2xl`.
+
+**Vocabulaire** (décision du 2026-12-13) : l'objet que l'on crée s'appelle
+« corpus » partout (offres, page d'accueil, tableau de bord, aide, messages
+d'erreur), avec ses quatre modèles : Catalogue produits, Site et FAQ,
+Documents internes, Analyse de documents ; « widget » pour ce qui se passe
+sur le site du client. « Assistant IA » ne reste que dans la mention légale
+du widget (règlement européen sur l'IA), les noms de modèles de comportement
+et le libellé de type renvoyé aux outils d'IA (MCP), figé par ses tests.

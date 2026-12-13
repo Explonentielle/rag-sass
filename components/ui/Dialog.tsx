@@ -116,7 +116,7 @@ export function Dialog({
           <div className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-7 sm:pt-6">
             <div className="min-w-0">
               {eyebrow && <p className="text-xs font-medium text-slate-500">{eyebrow}</p>}
-              <h2 id={titleId} className={titleHidden ? 'sr-only' : 'text-xl font-bold text-slate-900'}>
+              <h2 id={titleId} className={titleHidden ? 'sr-only' : 'font-display text-xl font-bold tracking-[-0.02em] text-slate-900'}>
                 {title}
               </h2>
               {description && (

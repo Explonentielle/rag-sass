@@ -122,7 +122,7 @@ export default async function CorpusPage({ params: paramsPromise, searchParams: 
               </>
             )}
             {kind === 'site' && (
-              <Link href={tabHref('widget')} className="rounded-md">
+              <Link href={tabHref('widget')} className="rounded-lg">
                 <Badge tone={chatbot.is_public ? 'green' : 'neutral'} dot>
                   {chatbot.is_public ? 'Widget publié' : 'Widget non publié'}
                 </Badge>

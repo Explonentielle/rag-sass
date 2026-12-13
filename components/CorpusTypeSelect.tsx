@@ -37,7 +37,7 @@ export default function CorpusTypeSelect({ chatbotId, initialValue }: { chatbotI
         value={value}
         onChange={(e) => change(e.target.value as CorpusTypeId)}
         aria-label="Type de corpus"
-        className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+        className="rounded-lg border border-slate-400 bg-white px-2 py-1 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
       >
         {CHOICES.map((m) => (
           <option key={m.id} value={m.id}>

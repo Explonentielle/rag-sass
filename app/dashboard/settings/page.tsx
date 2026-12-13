@@ -13,7 +13,7 @@ import PageSections from '@/components/PageSections';
 import { OVERAGE_MODE_LABELS, PLAN_FEATURES, PLAN_LABELS, PLAN_MEMBER_LIMITS } from '@/lib/billing/plans';
 import { getMonthlyUsage } from '@/lib/billing/usage';
 import { getOriginalSizes, totalBytes } from '@/lib/billing/storage';
-import { Eyebrow } from '@/components/ui/Page';
+import { Eyebrow, SectionHeading } from '@/components/ui/Page';
 
 const ROLE_LABELS: Record<string, string> = {
   owner: 'Propriétaire',
@@ -23,10 +23,7 @@ const ROLE_LABELS: Record<string, string> = {
 
 function SectionTitle({ title, description }: { title: string; description?: string }) {
   return (
-    <div>
-      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
-      {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
-    </div>
+    <SectionHeading title={title} description={description} />
   );
 }
 

@@ -102,7 +102,7 @@ export default function SystemPromptEditor({
               key={t.id}
               type="button"
               onClick={() => applyTemplate(t.template)}
-              className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-brand-300 hover:text-brand-700"
+              className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-brand-300 hover:text-brand-700"
             >
               {t.label}
             </button>
@@ -112,7 +112,7 @@ export default function SystemPromptEditor({
               key={t.id}
               type="button"
               onClick={() => applyTemplate(t.template)}
-              className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:border-brand-300"
+              className="rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:border-brand-300"
             >
               {t.label}
             </button>
@@ -136,11 +136,11 @@ export default function SystemPromptEditor({
           setSaved(false);
         }}
         rows={10}
-        className="w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+        className="w-full rounded-lg border border-slate-400 px-3 py-2 font-mono text-xs text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
       />
 
       {placeholders.length > 0 && (
-        <p className="rounded-md border border-brass-200 bg-brass-50 px-3 py-2 text-xs text-brass-800">
+        <p className="rounded-lg border border-brass-200 bg-brass-50 px-3 py-2 text-xs text-brass-800">
           À compléter : {placeholders.join(', ')}. Tant que ces mentions restent entre crochets, le
           chatbot ne les affiche pas et répond sans elles (« contactez-nous » sans coordonnées, par
           exemple).

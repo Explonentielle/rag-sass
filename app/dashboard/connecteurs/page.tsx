@@ -100,7 +100,7 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
 
       {groups.map((group) => (
         <section key={group.title} className="space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">{group.title}</h2>
+          <h2 className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-brand-700">{group.title}</h2>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {group.items.map((c) => {
               const connection = c.provider ? byProvider.get(c.provider) : undefined;
@@ -149,7 +149,7 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
 
       <section id="assistants-ia" className="scroll-mt-6 space-y-3">
         <div className="max-w-3xl">
-          <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+          <h2 className="flex items-center gap-2 font-display text-lg font-bold tracking-[-0.02em] text-slate-900">
             Vos corpus dans vos assistants IA <Badge tone="blue">MCP</Badge>
           </h2>
           <p className="mt-1 text-sm text-slate-500">

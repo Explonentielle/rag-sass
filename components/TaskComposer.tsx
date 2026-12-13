@@ -144,7 +144,7 @@ export default function TaskComposer() {
 
   if (drafts !== null) {
     return (
-      <section aria-label="Actions à enregistrer" className="rounded-xl border border-slate-200 bg-white">
+      <section aria-label="Actions à enregistrer" className="rounded-2xl border border-slate-200 bg-white">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 px-5 py-4">
           <div>
             <h2 className="text-sm font-semibold text-slate-900">
@@ -199,7 +199,7 @@ export default function TaskComposer() {
                     type="button"
                     onClick={() => setDrafts(drafts.filter((_, j) => j !== i))}
                     disabled={saving}
-                    className="mt-1.5 rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
+                    className="mt-1.5 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
                   >
                     Retirer
                   </button>

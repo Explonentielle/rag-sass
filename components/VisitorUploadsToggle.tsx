@@ -41,7 +41,7 @@ export default function VisitorUploadsToggle({
   }
 
   return (
-    <div className="flex items-start gap-3 rounded-md border border-slate-200 bg-slate-50 px-4 py-3">
+    <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
       <input
         type="checkbox"
         checked={value}

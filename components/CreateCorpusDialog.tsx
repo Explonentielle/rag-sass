@@ -296,10 +296,10 @@ export default function CreateCorpusDialog({
                     className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-slate-900 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-slate-200 sm:p-5"
                   >
                     <span className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+                      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[10px] bg-slate-900 text-signal-400">
                         <Icon className="h-5 w-5">{MODEL_ICONS[m.id]}</Icon>
                       </span>
-                      <span className="font-semibold text-slate-900">{m.label}</span>
+                      <span className="font-display font-bold text-slate-900">{m.label}</span>
                     </span>
                     <span className="mt-2.5 block text-sm text-slate-600">{m.tagline}</span>
                     <ul className="mt-3 space-y-1.5 text-xs text-slate-600">

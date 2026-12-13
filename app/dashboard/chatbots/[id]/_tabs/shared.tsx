@@ -1,4 +1,5 @@
 import type { Database, OrgPlan } from '@/types/database';
+import { SectionHeading } from '@/components/ui/Page';
 
 export type ChatbotRow = Database['public']['Tables']['chatbots']['Row'];
 
@@ -22,11 +23,8 @@ export function TabSection({
   id?: string;
 }) {
   return (
-    <section id={id} className="space-y-3">
-      <div>
-        <h2 className="font-semibold text-slate-900">{title}</h2>
-        {description && <p className="mt-1 max-w-3xl text-sm text-slate-500">{description}</p>}
-      </div>
+    <section id={id} className="space-y-4">
+      <SectionHeading title={title} description={description} />
       {children}
     </section>
   );

@@ -181,7 +181,7 @@ export default function OnboardingTour({
         {step === 2 && (
           <div>
             <IconBadge spacing="mb-4">{ICONS.chat}</IconBadge>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-slate-900">
               {chatbotId
                 ? 'Corpus prêt'
                 : existingChatbots.length > 0
@@ -237,7 +237,7 @@ export default function OnboardingTour({
         {step === 3 && (
           <div>
             <IconBadge spacing="mb-4">{ICONS.document}</IconBadge>
-            <h2 className="text-lg font-semibold text-slate-900">Ajoutez un document</h2>
+            <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-slate-900">Ajoutez un document</h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
               Une brochure, une FAQ, une grille tarifaire : vos visiteurs pourront poser des questions dessus.
               Étape facultative ; vous pourrez ajouter d'autres fichiers, des pages de votre site ou importer
@@ -279,7 +279,7 @@ export default function OnboardingTour({
         {step === 4 && chatbotId && (
           <div>
             <IconBadge spacing="mb-4">{ICONS.chat}</IconBadge>
-            <h2 className="text-lg font-semibold text-slate-900">Testez les réponses</h2>
+            <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-slate-900">Testez les réponses</h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
               Posez-lui une question, comme le feraient vos visiteurs.
             </p>
@@ -292,12 +292,12 @@ export default function OnboardingTour({
         {step === 5 && chatbotId && (
           <div>
             <IconBadge spacing="mb-4">{ICONS.globe}</IconBadge>
-            <h2 className="text-lg font-semibold text-slate-900">Code d'intégration</h2>
+            <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-slate-900">Code d'intégration</h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
               Collez ceci avant <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">&lt;/body&gt;</code> sur
               votre site :
             </p>
-            <pre className="mt-3 overflow-x-auto rounded-md bg-slate-900 p-3 text-xs leading-relaxed text-slate-100">
+            <pre className="mt-3 overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs leading-relaxed text-slate-100">
 {`<script
   src="${origin}/widget.js"
   data-chatbot-id="${chatbotId}"
@@ -313,7 +313,7 @@ export default function OnboardingTour({
         {step === 6 && (
           <div>
             <IconBadge spacing="mb-4">{ICONS.checkCircle}</IconBadge>
-            <h2 className="text-lg font-semibold text-slate-900">Et ensuite</h2>
+            <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-slate-900">Et ensuite</h2>
             <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-600">
               <li>
                 <span className="font-medium text-slate-900">Capacités</span> : sur la page de chaque corpus,
@@ -392,7 +392,7 @@ function InfoStep({
   return (
     <div>
       <IconBadge spacing="mb-4">{icon}</IconBadge>
-      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+      <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-slate-900">{title}</h2>
       <p className="mt-2 text-sm leading-relaxed text-slate-600">{children}</p>
     </div>
   );

@@ -12,7 +12,7 @@ const EXAMPLES = [
 ];
 
 const fieldClass =
-  'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500';
+  'w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500';
 
 // Création d'un document : rédigé à partir d'une demande (et des documents
 // d'un corpus si l'un est choisi, en suivant un modèle Notion si l'un est
@@ -72,7 +72,7 @@ export default function GeneratedDocComposer({
   }
 
   return (
-    <section aria-label="Nouveau document" className="rounded-xl border border-slate-200 bg-white p-5">
+    <section aria-label="Nouveau document" className="rounded-2xl border border-slate-200 bg-white p-5">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -93,7 +93,7 @@ export default function GeneratedDocComposer({
           disabled={busy !== null}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder={`Ex. : ${EXAMPLES[0]}`}
-          className="w-full resize-y rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-60"
+          className="w-full resize-y rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-60"
         />
         {notionModels && (
           <div className="space-y-1">
@@ -148,7 +148,7 @@ export default function GeneratedDocComposer({
               value={chatbotId}
               disabled={busy !== null}
               onChange={(e) => setChatbotId(e.target.value)}
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
             >
               <option value="">Aucun corpus (rédaction libre)</option>
               {corpora.map((c) => (

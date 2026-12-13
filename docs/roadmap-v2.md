@@ -1096,6 +1096,15 @@ contenu », tiroir mobile accessible (focus, Échap, `inert`), menus fermés par
 Échap, commandes visibles au clavier et au toucher, champs à 16 px sur
 téléphone. Détail dans `docs/design/passation.md`.
 
+Retours du 2026-12-12 et 13 : menu de la page d'accueil collant, carte de
+conversation inclinée retirée de l'en-tête ; couleurs alignées (sélection et
+entrées actives à l'encre comme les onglets de la page d'accueil, plus
+d'aplat bleu marine, pastilles d'icône encre et vert signal) ; écrans
+intérieurs : titres de blocs communs (`SectionHeading`), rayons et bordures
+de champs unifiés, page Abonnement au format des tarifs publics (palier en
+cours à l'encre). Vocabulaire : « corpus » partout (choix du fondateur), aide
+remise sur les quatre modèles réels.
+
 Reste : vérification visuelle avec un compte (rien n'a pu être vu dans un
 navigateur, faute de compte de démonstration en local) ; fiches
 produit structurées dans le widget, **non faites** car elles demandent de

@@ -68,7 +68,7 @@ export default function DeleteOrgSection({ orgId, orgName }: { orgId: string; or
           type="button"
           disabled={!canConfirm || deleting}
           onClick={handleDelete}
-          className="inline-flex items-center justify-center gap-2 rounded-md bg-danger-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-danger-700 disabled:pointer-events-none disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-danger-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-danger-700 disabled:pointer-events-none disabled:opacity-50"
         >
           {deleting ? 'Suppression...' : 'Supprimer définitivement'}
         </button>

@@ -150,7 +150,7 @@ export default function ConnectionControls({
             type="button"
             onClick={() => void apply()}
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
           >
             {!connected ? 'Connecter' : adds.length > 0 ? 'Autoriser les nouveaux droits' : 'Enregistrer les droits'}
           </button>

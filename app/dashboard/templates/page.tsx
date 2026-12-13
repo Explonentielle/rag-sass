@@ -46,7 +46,7 @@ export default async function TemplatesPage() {
       </div>
 
       <section className="space-y-3">
-        <h2 className="font-semibold text-slate-900">Mes modèles</h2>
+        <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-slate-900">Mes modèles</h2>
         {(customTemplates ?? []).length === 0 ? (
           <Card className="flex flex-col items-center justify-center gap-2 border-dashed p-10 text-center">
             <p className="text-sm font-medium text-slate-600">Aucun modèle personnalisé</p>
@@ -75,7 +75,7 @@ export default async function TemplatesPage() {
                     <DeleteTemplateButton templateId={t.id} />
                   </div>
                 </div>
-                <pre className="mt-3 whitespace-pre-wrap break-words rounded-md bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-600">
+                <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-600">
                   {t.template}
                 </pre>
               </Card>
@@ -85,7 +85,7 @@ export default async function TemplatesPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-semibold text-slate-900">Modèles par défaut</h2>
+        <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-slate-900">Modèles par défaut</h2>
         <p className="text-sm text-slate-500">
           Fournis avec l'app, non modifiables directement. Utilisez-les comme point de départ, puis
           enregistrez votre version comme modèle personnalisé si vous voulez la réutiliser.
@@ -100,7 +100,7 @@ export default async function TemplatesPage() {
                 <h3 className="font-semibold text-slate-900">{t.label}</h3>
               </div>
               <p className="mt-2 text-sm text-slate-500">{t.description}</p>
-              <pre className="mt-3 whitespace-pre-wrap break-words rounded-md bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-600">
+              <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-600">
                 {t.template}
               </pre>
             </Card>

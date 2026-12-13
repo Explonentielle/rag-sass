@@ -66,7 +66,7 @@ export default function LeadQualificationToggle({
   const meetingLinkDirty = meetingLink.trim() !== savedMeetingLink;
 
   return (
-    <div className="space-y-3 rounded-md border border-slate-200 bg-slate-50 px-4 py-3">
+    <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
       <div className="flex items-start gap-3">
         <input
           type="checkbox"
@@ -102,7 +102,7 @@ export default function LeadQualificationToggle({
             onChange={(e) => setCriteria(e.target.value)}
             rows={2}
             placeholder="Ex. budget mini 5000€, zone Île-de-France uniquement, disponibilité sous 1 mois..."
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-xs text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-50"
+            className="mt-1 w-full rounded-lg border border-slate-400 px-3 py-2 text-xs text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-50"
           />
           <div className="mt-1 flex items-center justify-between">
             <p className="text-xs text-slate-500">

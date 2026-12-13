@@ -154,7 +154,7 @@ export default function TeamMembers({
                   value={m.role}
                   disabled={busyUserId === m.userId}
                   onChange={(e) => handleRoleChange(m.userId, e.target.value as Member['role'])}
-                  className="rounded-md border border-slate-300 px-2 py-1 text-xs text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                  className="rounded-lg border border-slate-400 px-2 py-1 text-xs text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 >
                   {ROLE_OPTIONS.map((r) => (
                     <option key={r} value={r}>

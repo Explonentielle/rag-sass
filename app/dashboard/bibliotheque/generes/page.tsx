@@ -127,7 +127,7 @@ export default async function GeneratedDocumentsPage({
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
           {docs.map((doc) => {
             const chatbot = Array.isArray(doc.chatbots) ? doc.chatbots[0] : doc.chatbots;
             return (

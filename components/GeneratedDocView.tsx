@@ -64,7 +64,7 @@ export default function GeneratedDocView({
   }
 
   return (
-    <article className="rounded-xl border border-slate-200 bg-white">
+    <article className="rounded-2xl border border-slate-200 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-6 py-3">
         <p className="text-xs font-medium uppercase tracking-wider text-slate-500">{editing ? 'Modification' : 'Aperçu'}</p>
         {editing ? (
@@ -104,7 +104,7 @@ export default function GeneratedDocView({
               value={title}
               maxLength={200}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-lg font-semibold text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="w-full rounded-lg border border-slate-400 px-3 py-2 text-lg font-semibold text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
             <label htmlFor="doc-content" className="sr-only">
               Contenu
@@ -114,7 +114,7 @@ export default function GeneratedDocView({
               value={content}
               rows={24}
               onChange={(e) => setContent(e.target.value)}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-sm leading-relaxed text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="w-full rounded-lg border border-slate-400 px-3 py-2 font-mono text-sm leading-relaxed text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
             <p className="text-xs text-slate-500">
               Mise en forme : # Titre, ## Sous-titre, - liste, 1. liste numérotée, **gras**.

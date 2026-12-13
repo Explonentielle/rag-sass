@@ -47,7 +47,7 @@ export function draftToPayload(draft: TaskDraft) {
 }
 
 const fieldClass =
-  'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-50';
+  'w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-50';
 // Safari iOS impose une largeur minimale aux champs date et heure, qui débordaient sur la colonne voisine.
 const dateFieldClass = `${fieldClass} mt-1 min-h-[2.375rem] min-w-0 max-w-full appearance-none`;
 

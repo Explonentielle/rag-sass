@@ -4,7 +4,6 @@ import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import SubscribeButton from '@/components/SubscribeButton';
 import ManageBillingButton from '@/components/ManageBillingButton';
-import { Card, Badge } from '@/components/ui/Card';
 import {
   PLAN_DOCUMENT_LIMITS,
   PLAN_FEATURES,
@@ -30,7 +29,7 @@ function PlanAction({
   organizationId: string;
   hasStripeSubscription: boolean;
 }) {
-  if (isCurrent) return <p className="text-xs font-medium text-slate-500">Votre palier actuel.</p>;
+  if (isCurrent) return <p className="text-xs font-medium text-night-300">Votre palier actuel.</p>;
   if (plan === 'free') return <p className="text-xs text-slate-500">Inclus par défaut, sans carte bancaire.</p>;
   if (plan === 'metier') {
     return (
@@ -87,38 +86,48 @@ export default async function PlanPage({ searchParams: searchParamsPromise }: { 
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-3 pt-3 sm:grid-cols-2 xl:grid-cols-5">
         {PLAN_ORDER.map((p) => {
           const limit = PLAN_LIMITS[p];
           const documentLimit = PLAN_DOCUMENT_LIMITS[p];
           const isCurrent = org.plan === p;
+          const paid = p !== 'free' && p !== 'metier';
           return (
-            <Card key={p} className={`flex flex-col gap-4 p-5 ${isCurrent ? 'ring-2 ring-slate-900' : ''}`}>
+            <div
+              key={p}
+              className={`relative flex flex-col gap-4 rounded-2xl border p-5 ${
+                isCurrent ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-900'
+              }`}
+            >
+              {isCurrent && (
+                <span className="absolute -top-3 left-5 rounded-full bg-signal-400 px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.06em] text-night-950">
+                  VOTRE PALIER
+                </span>
+              )}
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-semibold text-slate-900">{PLAN_LABELS[p]}</h2>
-                  {isCurrent && <Badge tone="green">Actuel</Badge>}
-                </div>
-                <p className="mt-0.5 text-xs text-slate-500">{PLAN_TAGLINES[p]}</p>
+                <h2 className="font-display text-lg font-extrabold tracking-[-0.02em]">{PLAN_LABELS[p]}</h2>
+                <p className={`mt-0.5 text-sm ${isCurrent ? 'text-night-300' : 'text-slate-500'}`}>{PLAN_TAGLINES[p]}</p>
               </div>
               <div>
-                <p className="text-2xl font-semibold text-slate-900">
+                <p className="font-display text-3xl font-extrabold tracking-[-0.03em]">
                   {PLAN_PRICES[p]}
-                  {p !== 'free' && p !== 'metier' && <span className="text-sm font-normal text-slate-500"> HT / mois</span>}
+                  {paid && (
+                    <span className={`text-xs font-semibold tracking-normal ${isCurrent ? 'text-night-300' : 'text-slate-500'}`}> HT / mois</span>
+                  )}
                 </p>
-                <p className="mt-1 text-sm font-medium text-slate-700">
+                <p className={`mt-1 text-sm font-semibold ${isCurrent ? 'text-night-100' : 'text-slate-700'}`}>
                   {limit === null ? 'Crédits sur devis' : `${limit.toLocaleString('fr-FR')} crédits / mois`}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className={`text-xs ${isCurrent ? 'text-night-300' : 'text-slate-500'}`}>
                   {documentLimit === null
                     ? 'Documents sans limite'
                     : `Jusqu'à ${documentLimit.toLocaleString('fr-FR')} documents`}
                 </p>
               </div>
-              <ul className="space-y-1.5 text-sm text-slate-600">
+              <ul className={`space-y-1.5 text-sm ${isCurrent ? 'text-night-100' : 'text-slate-600'}`}>
                 {PLAN_FEATURES[p].map((f) => (
                   <li key={f} className="flex gap-2">
-                    <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 flex-shrink-0 text-success-700" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <svg viewBox="0 0 24 24" className={`mt-0.5 h-4 w-4 flex-shrink-0 ${isCurrent ? 'text-signal-400' : 'text-success-700'}`} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                       <path d="m5 12 5 5 9-10" />
                     </svg>
                     <span>{f}</span>
@@ -133,7 +142,7 @@ export default async function PlanPage({ searchParams: searchParamsPromise }: { 
                   hasStripeSubscription={hasStripeSubscription}
                 />
               </div>
-            </Card>
+            </div>
           );
         })}
       </div>

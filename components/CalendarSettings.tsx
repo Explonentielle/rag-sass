@@ -11,7 +11,7 @@ const PROVIDER_LABELS: Record<CalendarProvider, string> = { google: 'Google Agen
 const DURATIONS = [15, 30, 45, 60, 90];
 
 const fieldClass =
-  'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-60';
+  'w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-60';
 
 // Agenda d'un corpus (docs/roadmap.md items 80 et 83). Chatbot de site :
 // lequel consulter, durée des rendez-vous, demande transmise ou réservation

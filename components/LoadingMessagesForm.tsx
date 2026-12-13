@@ -126,7 +126,7 @@ export default function LoadingMessagesForm({
           markDirty();
         }}
         rows={4}
-        className="w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+        className="w-full rounded-lg border border-slate-400 px-3 py-2 font-mono text-xs text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
       />
       <p className="text-xs text-slate-500">
         Défilent en boucle tant que la réponse n'est pas prête.{' '}

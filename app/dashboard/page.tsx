@@ -239,7 +239,7 @@ export default async function DashboardPage() {
                   const late = overdue.includes(t);
                   return (
                     <li key={t.id} className="flex gap-3 border-t border-slate-100 px-5 py-3">
-                      <span aria-hidden className={`mt-0.5 h-5 w-5 flex-shrink-0 rounded-md border-2 ${late ? 'border-brass-500' : 'border-slate-400'}`} />
+                      <span aria-hidden className={`mt-0.5 h-5 w-5 flex-shrink-0 rounded-lg border-2 ${late ? 'border-brass-500' : 'border-slate-400'}`} />
                       <span className="min-w-0 flex-1 text-sm">
                         <span className="block text-slate-900">{t.title}</span>
                         {t.due_date && (
@@ -301,7 +301,7 @@ export default async function DashboardPage() {
                   <div className="flex items-center gap-3">
                     <span
                       aria-hidden
-                      className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl font-display text-sm font-extrabold ${i === 0 ? 'bg-brand-500 text-white' : 'bg-brand-50 text-brand-700'}`}
+                      className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[10px] bg-slate-900 font-display text-sm font-extrabold text-signal-400"
                     >
                       {initials}
                     </span>

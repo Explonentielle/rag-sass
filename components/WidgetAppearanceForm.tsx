@@ -119,7 +119,7 @@ export default function WidgetAppearanceForm({
   }
 
   return (
-    <div className="space-y-4 rounded-md border border-slate-200 bg-slate-50 px-4 py-3">
+    <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
       <div>
         <p className="text-sm font-medium text-slate-900">{team ? 'Apparence du chat' : 'Apparence du widget'}</p>
         <p className="text-xs text-slate-500">
@@ -188,7 +188,7 @@ export default function WidgetAppearanceForm({
               ? 'Ex. Bonjour, je retrouve pour vous les informations de nos contrats et procédures.'
               : 'Ex. Bonjour, je réponds à vos questions sur nos accompagnements. Que souhaitez-vous savoir ?'
           }
-          className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+          className="w-full rounded-lg border border-slate-400 px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
         />
       </div>
 
@@ -206,7 +206,7 @@ export default function WidgetAppearanceForm({
               ? 'Quelles sont nos conditions de résiliation ?\nQui contacter pour un sinistre ?'
               : 'Quels sont vos tarifs ?\nComment prendre rendez-vous ?'
           }
-          className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+          className="w-full rounded-lg border border-slate-400 px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
         />
         <p className="text-xs text-slate-500">
           {MAX_SUGGESTED_QUESTIONS} questions maximum, {MAX_SUGGESTED_QUESTION_CHARS} caractères chacune. Affichées

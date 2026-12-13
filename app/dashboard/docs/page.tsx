@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/Card';
 import PageSections from '@/components/PageSections';
 import ReplayOnboardingButton from '@/components/ReplayOnboardingButton';
 import { PLAN_DAILY_PUBLIC_LIMITS, PLAN_DOCUMENT_LIMITS, PLAN_LABELS, PLAN_LIMITS, PLAN_ORDER, VISITOR_DAILY_QUESTION_LIMIT } from '@/lib/billing/plans';
-import { Eyebrow } from '@/components/ui/Page';
+import { Eyebrow, SectionHeading } from '@/components/ui/Page';
 
 // Guide d'utilisation du produit (Aide > Documentation). Les sections sont
 // reprises dans le sous-menu de la barre latérale et dans le sommaire.
@@ -41,10 +41,7 @@ function CodeBlock({ children }: { children: string }) {
 function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-8 space-y-4">
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight text-slate-900">{title}</h2>
-        {intro && <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600">{intro}</p>}
-      </div>
+      <SectionHeading title={title} description={intro} size="lg" />
       {children}
     </section>
   );
@@ -53,7 +50,7 @@ function Section({ id, title, intro, children }: { id: string; title: string; in
 function Item({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Card className="p-5">
-      <h3 className="font-semibold text-slate-900">{title}</h3>
+      <h3 className="font-display font-bold text-slate-900">{title}</h3>
       <div className="mt-2 space-y-2 text-sm leading-relaxed text-slate-600">{children}</div>
     </Card>
   );
@@ -142,10 +139,10 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
                 },
               ].map((s) => (
                 <Card key={s.n} className="p-5">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-50 text-sm font-semibold text-brand-700">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-slate-900 font-display text-sm font-extrabold text-signal-400">
                     {s.n}
                   </span>
-                  <h3 className="mt-3 font-semibold text-slate-900">{s.t}</h3>
+                  <h3 className="mt-3 font-display font-bold text-slate-900">{s.t}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-slate-600">{s.b}</p>
                 </Card>
               ))}

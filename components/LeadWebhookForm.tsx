@@ -99,7 +99,7 @@ export default function LeadWebhookForm({
   const dirty = (savedUrl ?? '') !== url.trim();
 
   return (
-    <div className="space-y-3 rounded-md border border-slate-200 bg-slate-50 px-4 py-3">
+    <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
       <div>
         <p className="flex items-center gap-2 text-sm font-medium text-slate-900">
           Webhook « nouveau lead »

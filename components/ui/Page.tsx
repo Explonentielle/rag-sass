@@ -53,6 +53,31 @@ export function PageHeader({
   );
 }
 
+/** Titre de bloc à l'intérieur d'un écran (onglet, réglages, aide), dans la police des titres. */
+export function SectionHeading({
+  title,
+  description,
+  id,
+  size = 'md',
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  id?: string;
+  size?: 'md' | 'lg';
+}) {
+  return (
+    <div>
+      <h2
+        id={id}
+        className={`font-display font-bold tracking-[-0.02em] text-slate-900 ${size === 'lg' ? 'text-2xl' : 'text-lg'}`}
+      >
+        {title}
+      </h2>
+      {description && <div className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600">{description}</div>}
+    </div>
+  );
+}
+
 /** Chiffre clé sur carte, avec une courbe facultative (valeurs des derniers jours). */
 export function Stat({
   value,

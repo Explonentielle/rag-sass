@@ -34,7 +34,7 @@ export function IconBadge({
   spacing?: string;
 }) {
   const tones = {
-    brand: 'bg-brand-50 text-brand-700',
+    brand: 'bg-slate-900 text-signal-400',
     white: 'bg-white/10 text-white',
     green: 'bg-success-50 text-success-700',
     amber: 'bg-brass-50 text-brass-700',
@@ -46,7 +46,7 @@ export function IconBadge({
   };
   return (
     <div
-      className={`flex flex-shrink-0 items-center justify-center rounded-lg ${sizes[size].box} ${tones[tone]} ${spacing}`}
+      className={`flex flex-shrink-0 items-center justify-center rounded-[10px] ${sizes[size].box} ${tones[tone]} ${spacing}`}
     >
       <Icon className={sizes[size].icon}>{children}</Icon>
     </div>

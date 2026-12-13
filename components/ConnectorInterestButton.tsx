@@ -42,7 +42,7 @@ export default function ConnectorInterestButton({
         onClick={() => void toggle()}
         disabled={saving}
         aria-pressed={interested}
-        className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-60 ${
+        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-60 ${
           interested
             ? 'border-success-200 bg-success-50 text-success-800 hover:bg-success-100'
             : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
