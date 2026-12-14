@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Card';
+import { LogoMark } from '@/components/ui/Logo';
 import { validateVisitorFile, VISITOR_FILE_ACCEPT } from '@/lib/chat/visitorFileRules';
 import type { WidgetAppearance } from '@/lib/chat/widgetAppearance';
 import { GENERIC_ERROR_MESSAGE, describeFailedResponse } from '@/lib/userErrors';
@@ -1237,7 +1238,8 @@ export default function ChatWidget({
         {appearance?.showBranding && (
           <>
             {' · '}Propulsé par{' '}
-            <a href="/" target="_blank" rel="noopener noreferrer" className="font-medium hover:text-slate-600">
+            <a href="/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 align-bottom font-medium hover:text-slate-600">
+              <LogoMark reduced className="h-3.5 w-3.5" />
               Corpus.ai
             </a>
           </>

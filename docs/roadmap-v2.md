@@ -1105,6 +1105,20 @@ de champs unifiés, page Abonnement au format des tarifs publics (palier en
 cours à l'encre). Vocabulaire : « corpus » partout (choix du fondateur), aide
 remise sur les quatre modèles réels.
 
+Page d'accueil allégée (2026-12-14) : marges des sections réduites, doublons
+retirés (cartes « Il calcule » et « Il filtre » déjà montrées par la
+démonstration, quatre questions de FAQ redites par Sécurité et Tarifs).
+
+Logo « Strates » (2026-12-14, choisi par le fondateur parmi trois pistes) :
+un C en deux couches concentriques (vos sources, sa mémoire) coupées
+verticalement, d'où sort la réponse en vert. Symbole et mot-symbole
+(« Corpus·ai », point en disque) dans `components/ui/Logo.tsx`, utilisés par
+la page d'accueil, le tableau de bord, la connexion et les pages légales ;
+noyau de la pieuvre du hero ; bulle du widget de support de Corpus.ai ;
+mention « Propulsé par » du widget client (la bulle et l'en-tête du widget
+client gardent les couleurs et le logo du client). Favicon `app/icon.svg` en
+version réduite (le C et le point), mêmes tracés.
+
 Reste : vérification visuelle avec un compte (rien n'a pu être vu dans un
 navigateur, faute de compte de démonstration en local) ; fiches
 produit structurées dans le widget, **non faites** car elles demandent de

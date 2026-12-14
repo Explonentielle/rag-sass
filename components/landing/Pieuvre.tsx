@@ -79,8 +79,12 @@ export default function Pieuvre() {
       <circle cx={CORE.x} cy={CORE.y} r={40} fill="none" strokeWidth={1.5} className="stroke-signal-400 [animation-delay:1.6s] [transform-box:fill-box] [transform-origin:center] motion-safe:animate-ring" />
       <circle cx={CORE.x} cy={CORE.y} r={44} strokeWidth={2} className="fill-night-850 stroke-signal-400" />
       <circle cx={CORE.x} cy={CORE.y} r={44} opacity={0.18} filter="url(#pieuvre-glow)" className="fill-signal-400" />
-      <path d="M348 284 h16 l10 10 v20 h-26 z" className="fill-signal-400" />
-      <path d="M364 284 l10 10 h-10 z" opacity={0.45} className="fill-night-950" />
+      {/* Symbole « Strates » de components/ui/Logo.tsx, sans sa tuile. */}
+      <g transform={`translate(${CORE.x} ${CORE.y}) scale(0.8) translate(-32 -32)`}>
+        <path d="M46 11.234 A23.5 23.5 0 1 0 46 52.766 L46 44.298 A16.5 16.5 0 1 1 46 19.702 Z" className="fill-night-100" />
+        <path d="M40 19.73 A13.25 13.25 0 1 0 40 44.27 L40 37.921 A7.75 7.75 0 1 1 40 26.079 Z" className="fill-brand-400" />
+        <circle cx="44.5" cy="32" r="4" className="fill-signal-400" />
+      </g>
       <text x={CORE.x} y={372} textAnchor="middle" className="fill-night-300 font-mono text-[12px] tracking-[0.08em]">
         VOTRE ASSISTANT
       </text>

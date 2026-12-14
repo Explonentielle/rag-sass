@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import Pieuvre from '@/components/landing/Pieuvre';
 import MetierDemo from '@/components/landing/MetierDemo';
+import { LogoMark, Wordmark } from '@/components/ui/Logo';
 import {
   PLAN_FEATURES,
   PLAN_LABELS,
@@ -29,16 +30,6 @@ function Arrow() {
     <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
-  );
-}
-
-function Mark({ dark = false }: { dark?: boolean }) {
-  return (
-    <span className={`flex h-[30px] w-[30px] items-center justify-center rounded-lg ${dark ? 'bg-slate-900' : 'bg-signal-400'}`}>
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden>
-        <path d="M7 2 H15 L20 7 V19 Q20 22 17 22 H7 Q4 22 4 19 V5 Q4 2 7 2 Z" className={dark ? 'fill-signal-400' : 'fill-night-950'} />
-      </svg>
-    </span>
   );
 }
 
@@ -86,9 +77,9 @@ function TopNav({ isLoggedIn }: { isLoggedIn: boolean }) {
   return (
     <div className="sticky top-0 z-30 border-b border-night-800 bg-night-950/90 text-night-100 backdrop-blur">
       <nav aria-label="Navigation principale" className={`${wrap} flex h-[72px] items-center gap-8`}>
-        <Link href="/" className="flex items-center gap-2.5 font-display text-xl font-extrabold text-white">
-          <Mark />
-          Corpus.ai
+        <Link href="/" className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-[-0.03em] text-white">
+          <LogoMark className="h-[30px] w-[30px]" />
+          <Wordmark tone="dark" />
         </Link>
         <div className="ml-6 hidden gap-7 text-[15px] text-night-300 md:flex">
           <a href="#metiers" className="hover:text-white">Métiers</a>
@@ -573,9 +564,9 @@ function Footer() {
   return (
     <footer className="border-t border-slate-300 py-7">
       <div className={`${wrap} flex flex-wrap items-center justify-between gap-4 text-sm text-slate-600`}>
-        <span className="flex items-center gap-2.5 font-display font-extrabold text-slate-900">
-          <Mark dark />
-          Corpus.ai
+        <span className="flex items-center gap-2.5 font-display font-extrabold tracking-[-0.03em] text-slate-900">
+          <LogoMark className="h-[30px] w-[30px]" />
+          <Wordmark />
         </span>
         <nav aria-label="Liens légaux" className="flex flex-wrap gap-5">
           <Link href="/legal/mentions-legales" className="hover:text-slate-900">Mentions légales</Link>
