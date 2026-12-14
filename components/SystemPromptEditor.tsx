@@ -142,7 +142,7 @@ export default function SystemPromptEditor({
       {placeholders.length > 0 && (
         <p className="rounded-lg border border-brass-200 bg-brass-50 px-3 py-2 text-xs text-brass-800">
           À compléter : {placeholders.join(', ')}. Tant que ces mentions restent entre crochets, le
-          chatbot ne les affiche pas et répond sans elles (« contactez-nous » sans coordonnées, par
+          corpus ne les affiche pas et répond sans elles (« contactez-nous » sans coordonnées, par
           exemple).
         </p>
       )}
@@ -160,11 +160,11 @@ export default function SystemPromptEditor({
         />
         <span>
           <span className="block text-sm font-medium text-slate-900">
-            Ce chatbot se base sur des documents à uploader
+            Ce corpus répond à partir de ses documents
           </span>
           <span className="block text-xs text-slate-500">
-            Décoché, il répond uniquement à partir du prompt ci-dessus (aucune recherche dans des
-            documents), utile pour un chatbot simple dont toutes les infos tiennent dans le prompt.
+            Décoché, il répond uniquement à partir du comportement ci-dessus (aucune recherche dans des
+            documents), utile pour un corpus simple dont toutes les infos tiennent dans ce texte.
           </span>
         </span>
       </label>

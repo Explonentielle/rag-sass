@@ -83,7 +83,7 @@ export default function LeadQualificationToggle({
             <Badge tone="blue">Agentique</Badge>
           </span>
           <span className="block text-xs text-slate-500">
-            Le chatbot pose activement quelques questions de qualification, puis note le lead
+            Le widget pose activement quelques questions de qualification, puis note le lead
             (chaud/tiède/froid) et notifie le propriétaire par email, sans attendre que
             l&apos;interlocuteur le demande.
           </span>
@@ -106,7 +106,7 @@ export default function LeadQualificationToggle({
           />
           <div className="mt-1 flex items-center justify-between">
             <p className="text-xs text-slate-500">
-              Laissé vide, le chatbot qualifie sur des critères génériques (besoin, budget, délai).
+              Laissé vide, le widget qualifie sur des critères génériques (besoin, budget, délai).
             </p>
             <Button type="button" onClick={handleSaveCriteria} disabled={saving || !criteriaDirty}>
               Enregistrer
@@ -119,7 +119,7 @@ export default function LeadQualificationToggle({
             Lien de prise de rendez-vous (optionnel)
           </label>
           <p className="mt-0.5 text-xs text-slate-500">
-            Le chatbot le propose au visiteur quand son projet est concret et qu&apos;il semble prêt à avancer
+            Le widget le propose au visiteur quand son projet est concret et qu&apos;il semble prêt à avancer
             (lead « chaud »). Calendly, Cal.com, une page de contact : toute adresse web convient.
           </p>
           <div className="mt-1 flex gap-2">
@@ -139,7 +139,7 @@ export default function LeadQualificationToggle({
 
         {value && !notificationEmailSet && (
           <p className="text-xs text-brass-700">
-            Sans adresse de notification enregistrée ci-dessus (section email), le chatbot ne
+            Sans adresse de notification enregistrée ci-dessus (section email), le widget ne
             pourra notifier aucun lead qualifié.
           </p>
         )}

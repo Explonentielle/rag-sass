@@ -56,12 +56,12 @@ export default function FileAnalysisToggle({
       <span className="flex-1">
         <span className="flex items-center gap-2">
           <span className="block text-sm font-medium text-slate-900">
-            Le chatbot lit les fichiers envoyés par les visiteurs
+            Le widget lit les fichiers envoyés par les visiteurs
           </span>
           <Badge tone="blue">Premium</Badge>
         </span>
         <span className="block text-xs text-slate-500">
-          Le visiteur joint une facture, un devis ou un scan et pose sa question : le chatbot en lit le texte
+          Le visiteur joint une facture, un devis ou un scan et pose sa question : le widget en lit le texte
           (OCR pour les scans et les images) et répond à partir du fichier. Le contenu est envoyé à OpenAI, comme
           les messages, et conservé chiffré avec la conversation. Un fichier illisible ou très long (début
           seulement) est signalé au visiteur. Chaque question de la conversation embarque le texte des fichiers,

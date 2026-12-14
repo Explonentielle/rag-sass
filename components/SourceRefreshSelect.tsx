@@ -43,7 +43,7 @@ export default function SourceRefreshSelect({
       <span className="flex-1">
         <span className="block text-sm font-medium text-slate-900">Mise à jour automatique des pages web</span>
         <span className="block text-xs text-slate-500">
-          Le chatbot relit régulièrement les pages ajoutées par adresse. Une page n&apos;est ré-indexée que si
+          Corpus.ai relit régulièrement les pages ajoutées par adresse. Une page n&apos;est ré-indexée que si
           son contenu a changé ; en cas d&apos;échec de lecture (site indisponible), l&apos;ancien contenu est
           conservé. Les fichiers envoyés ne sont pas concernés.
         </span>

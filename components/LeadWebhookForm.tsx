@@ -106,7 +106,7 @@ export default function LeadWebhookForm({
           <Badge tone="blue">PME</Badge>
         </p>
         <p className="text-xs text-slate-500">
-          À chaque lead qualifié ou demande de rappel d&apos;un visiteur, le chatbot envoie un message JSON signé à
+          À chaque lead qualifié ou demande de rappel d&apos;un visiteur, Corpus.ai envoie un message JSON signé à
           cette adresse : de quoi alimenter un CRM, Zapier ou Make. S&apos;ajoute à l&apos;email de notification, qui
           doit rester renseigné. Les tests faits depuis le dashboard n&apos;envoient rien.
         </p>

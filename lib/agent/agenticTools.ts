@@ -86,7 +86,7 @@ export function createNotifyOwnerOfLeadTool(
         }
       }
 
-      const subject = 'Un visiteur de votre chatbot Corpus.ai souhaite être recontacté';
+      const subject = 'Un visiteur de votre widget Corpus.ai souhaite être recontacté';
       const filesNote = attachments.length
         ? `\n\nFichiers envoyés par le visiteur (en pièces jointes) :\n${attachments.map((a) => `- ${a.filename}`).join('\n')}`
         : '';
@@ -193,7 +193,7 @@ export function createLeadQualificationTool(
       }
       const scoreLabel = LEAD_SCORE_LABELS[leadScore] ?? leadScore;
 
-      const subject = `Lead qualifié (${scoreLabel}) sur votre chatbot Corpus.ai`;
+      const subject = `Lead qualifié (${scoreLabel}) sur votre widget Corpus.ai`;
       const body = `Score : ${scoreLabel}\n\nRésumé :\n${summary || '(non précisé)'}\n\nCoordonnées données :\n${contact || '(aucune)'}`;
 
       // Roadmap item 62 — see the note in createNotifyOwnerOfLeadTool.

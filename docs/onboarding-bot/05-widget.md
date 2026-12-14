@@ -112,7 +112,7 @@ Oui, si vous l'activez. Dans Corpus.ai, onglet Widget, section Fichiers des visi
 
 Formats acceptés : PDF, PNG, JPG, JPEG, WebP, DOCX, XLSX, CSV, TXT. Chaque fichier fait 4 Mo au plus, et une conversation en compte 5 au plus. Les fichiers sont enregistrés avec la conversation et téléchargeables depuis la liste des conversations. Ils sont joints à l'email de notification quand le visiteur demande à être recontacté.
 
-Par défaut, le corpus ne lit pas ces fichiers. À partir du palier PME, l'option « Le chatbot lit les fichiers envoyés par les visiteurs » lui permet de répondre à partir du fichier : par exemple, un client joint un devis concurrent ou la photo d'une étiquette et pose sa question.
+Par défaut, le corpus ne lit pas ces fichiers. À partir du palier PME, l'option « Le widget lit les fichiers envoyés par les visiteurs » lui permet de répondre à partir du fichier : par exemple, un client joint un devis concurrent ou la photo d'une étiquette et pose sa question.
 
 ## Le widget Corpus.ai fonctionne-t-il sur mobile ?
 

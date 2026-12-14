@@ -400,7 +400,7 @@ export default function CreateCorpusDialog({
                       />
                       {findPlaceholders(aiPrompt).length > 0 ? (
                         <p className="text-xs text-brass-700">
-                          À compléter : {findPlaceholders(aiPrompt).join(', ')}. Sinon, le chatbot répond sans ces mentions. Modifiable ensuite dans l’onglet Comportement.
+                          À compléter : {findPlaceholders(aiPrompt).join(', ')}. Sinon, le corpus répond sans ces mentions. Modifiable ensuite dans l’onglet Comportement.
                         </p>
                       ) : (
                         <p className="text-xs text-slate-500">Modifiable ensuite dans l’onglet Comportement.</p>

@@ -69,9 +69,9 @@ export default function EmailToolToggle({
             <Badge tone="blue">Agentique</Badge>
           </span>
           <span className="block text-xs text-slate-500">
-            Permet au chatbot d'envoyer un email quand l'interlocuteur le demande explicitement,
+            Permet au corpus d'envoyer un email quand l'interlocuteur le demande explicitement,
             ou fait une demande qui peut nécessiter un suivi par email (être recontacté, recevoir
-            des infos...) dans le widget public comme dans le chat du dashboard. Le chatbot
+            des infos...) dans le widget public comme dans le chat du dashboard. Le corpus
             demande toujours confirmation avant d'envoyer.
           </span>
         </span>
@@ -96,7 +96,7 @@ export default function EmailToolToggle({
         </div>
         {value && !savedEmail && (
           <p className="mt-1 text-xs text-brass-700">
-            Sans adresse enregistrée, le chatbot n&apos;enverra aucune notification.
+            Sans adresse enregistrée, le corpus n&apos;enverra aucune notification.
           </p>
         )}
         {error && <p className="mt-1 text-xs text-danger-600">{error}</p>}

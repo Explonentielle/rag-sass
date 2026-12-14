@@ -88,7 +88,7 @@ export default function EmbedSettingsForm({
           className="w-full rounded-lg border border-slate-400 px-3 py-2 font-mono text-xs text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
         />
         <p className="text-xs text-slate-500">
-          Vide = aucune restriction (n'importe quel site peut embarquer ce chatbot, comportement
+          Vide = aucune restriction (n'importe quel site peut afficher ce widget, comportement
           actuel). Un domaine par ligne, ex. <code className="rounded bg-slate-100 px-1">https://client.com</code>.
         </p>
       </div>

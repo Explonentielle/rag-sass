@@ -39,7 +39,7 @@ export function planVisibilityChange(
     return {
       ok: false,
       error:
-        "Un analyseur de documents contient des pièces internes et reste privé. Créez un corpus « Chatbot de site » pour répondre à vos visiteurs.",
+        "Un analyseur de documents contient des pièces internes et reste privé. Créez un corpus « Site et FAQ » pour répondre à vos visiteurs.",
     };
   }
   if (current.audioDocuments > 0) {

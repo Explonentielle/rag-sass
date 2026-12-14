@@ -233,7 +233,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
               <CodeBlock>{`<script
   src="${origin}/widget.js"
   data-chatbot-id="${sampleId}"
-  data-primary-color="#2563eb"
+  data-primary-color="#0f766e"
 ></script>`}</CodeBlock>
             </Item>
             <Item title="Cadre intégré (iframe)">

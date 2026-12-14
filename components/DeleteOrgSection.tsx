@@ -37,7 +37,7 @@ export default function DeleteOrgSection({ orgId, orgName }: { orgId: string; or
       <Card className="border-danger-200 p-6">
         <p className="text-sm font-medium text-slate-900">Supprimer cette organisation</p>
         <p className="mt-1 text-sm text-slate-500">
-          Supprime définitivement {orgName}, ses chatbots, documents, conversations et membres.
+          Supprime définitivement {orgName}, ses corpus, documents, conversations et membres.
           Aucune récupération possible.
         </p>
         <Button type="button" variant="danger" size="sm" className="mt-4" onClick={() => setOpen(true)}>

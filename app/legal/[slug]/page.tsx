@@ -85,7 +85,7 @@ function CGU() {
     <>
       <Section title="1. Objet">
         <p>
-          Corpus.ai (« le Service ») est une application permettant de créer des chatbots fondés
+          Corpus.ai (« le Service ») est une application permettant de créer des corpus : des assistants fondés
           sur l'intelligence artificielle, capables de répondre à partir de documents fournis par
           le client. Les présentes conditions générales d'utilisation et de vente (« CGU »)
           régissent l'accès et l'usage du Service par tout utilisateur créant un compte (« le
@@ -251,9 +251,9 @@ function Confidentialite() {
       <Section title="2. Données collectées">
         <ul className="list-disc space-y-1 pl-5">
           <li>Données de compte : email, mot de passe (géré par le prestataire d'authentification), nom de l'organisation.</li>
-          <li>Documents déposés par le Client pour alimenter ses chatbots.</li>
-          <li>Conversations échangées entre les chatbots et leurs utilisateurs ou visiteurs (contenu des messages, horodatage).</li>
-          <li>Identifiant anonyme de visiteur pour les chatbots publics (sans compte), stocké côté navigateur.</li>
+          <li>Documents déposés par le Client pour alimenter ses corpus.</li>
+          <li>Conversations échangées entre les corpus et leurs utilisateurs ou visiteurs (contenu des messages, horodatage).</li>
+          <li>Identifiant anonyme de visiteur pour les corpus publics (sans compte), stocké côté navigateur.</li>
           <li>
             Voix dictée au micro, quand l&apos;utilisateur ou le visiteur choisit de dicter un message (option activée par le
             Client pour son widget) : l&apos;enregistrement est transmis pour transcription puis supprimé, seul le texte obtenu
@@ -309,7 +309,7 @@ function Confidentialite() {
         <ul className="list-disc space-y-1 pl-5">
           <li>Compte utilisateur : pendant toute la durée de vie du compte.</li>
           <li>Conversations : 90 jours, purgées automatiquement.</li>
-          <li>Documents déposés : pendant toute la durée de vie du chatbot auquel ils sont rattachés.</li>
+          <li>Documents déposés : pendant toute la durée de vie du corpus auquel ils sont rattachés.</li>
         </ul>
       </Section>
 

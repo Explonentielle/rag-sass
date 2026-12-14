@@ -56,7 +56,7 @@ export default function VisitorUploadsToggle({
         <span className="block text-xs text-slate-500">
           Un bouton d&apos;envoi apparaît dans le widget. Les fichiers sont enregistrés avec la
           conversation ({MAX_VISITOR_FILE_BYTES / (1024 * 1024)} Mo maximum, {MAX_FILES_PER_CONVERSATION}{' '}
-          par conversation) et téléchargeables depuis la liste des conversations. Le chatbot ne les lit
+          par conversation) et téléchargeables depuis la liste des conversations. Le widget ne les lit
           pas, sauf si vous activez l&apos;option de lecture ci-dessous.{' '}
           {emailNotificationsReady
             ? "Ils sont joints à l'email de notification quand un visiteur demande à être recontacté."

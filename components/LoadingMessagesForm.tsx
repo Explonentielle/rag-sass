@@ -111,7 +111,7 @@ export default function LoadingMessagesForm({
           <span>
             <span className="block font-medium text-slate-900">Étapes réelles</span>
             <span className="block text-xs text-slate-500">
-              Affiche ce que fait le chatbot, avec le sujet de la question (« Je cherche "isolation maison"
+              Affiche ce que fait le corpus, avec le sujet de la question (« Je cherche "isolation maison"
               dans nos informations… », puis « Je rédige la réponse… »). Les messages ci-dessous restent
               affichés au tout début, avant la première étape.
             </span>

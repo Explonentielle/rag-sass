@@ -22,7 +22,7 @@ export const CONNECTORS: ConnectorDef[] = [
     id: 'google',
     name: 'Google Drive et Agenda',
     description:
-      'Importez des fichiers Drive, enregistrez-y vos documents générés, et laissez vos chatbots consulter votre agenda ou y créer des rendez-vous.',
+      'Importez des fichiers Drive, enregistrez-y vos documents générés, et laissez vos corpus consulter votre agenda ou y créer des rendez-vous.',
     category: 'Documents',
     status: 'beta',
     provider: 'google',
@@ -60,7 +60,7 @@ export const CONNECTORS: ConnectorDef[] = [
   {
     id: 'webhook',
     name: 'CRM, Zapier, Make',
-    description: 'Chaque nouveau prospect qualifié par votre chatbot de site part vers votre outil, via un webhook signé.',
+    description: 'Chaque nouveau prospect qualifié par votre widget part vers votre outil, via un webhook signé.',
     category: 'Ventes',
     status: 'available',
   },
@@ -81,14 +81,14 @@ export const CONNECTORS: ConnectorDef[] = [
   {
     id: 'whatsapp',
     name: 'WhatsApp Business',
-    description: 'Votre chatbot répond à vos clients sur WhatsApp, avec les mêmes documents que sur votre site.',
+    description: 'Votre corpus répond à vos clients sur WhatsApp, avec les mêmes documents que sur votre site.',
     category: 'Messagerie',
     status: 'planned',
   },
   {
     id: 'telegram',
     name: 'Telegram',
-    description: 'Votre chatbot joignable sur Telegram, sans configuration technique.',
+    description: 'Votre corpus joignable sur Telegram, sans configuration technique.',
     category: 'Messagerie',
     status: 'planned',
   },
