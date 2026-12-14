@@ -155,6 +155,7 @@ ce que tu viens de dire.
 | H14 | Visite guidée, étape « Testez les réponses » | Le message d'accueil et les suggestions du corpus choisi s'affichent |
 | H15 | Sur un vrai site client (widget installé) : demander à être recontacté, donner un email, accepter | L'onglet « Leads et intégrations » du corpus montre en tête « Rappel demandé » avec l'email et le résumé (nécessite la migration 0060) |
 | H16 | Même chose avec la qualification activée : décrire un projet concret | Ligne « Prospect chaud / tiède / froid » dans la liste ; un essai depuis l'onglet Utiliser n'ajoute rien |
+| H17 | Corpus de support > Paramètres > Type de corpus : passer à « Site et FAQ », puis « Personnaliser » les sections affichées | Le type change sans message d'erreur, les onglets suivent ; les sections choisies sont enregistrées |
 
 ---
 
