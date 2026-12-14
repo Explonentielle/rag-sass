@@ -151,6 +151,10 @@ ce que tu viens de dire.
 | H10 | Connaissances > ajouter une URL, cocher « Tout le site », indiquer « /produits » (ou un chemin réel du site) | Seules les pages sous ce chemin sont listées ; « Tout cocher » marche ; plus de 30 pages possibles |
 | H11 | Ajouter une vingtaine de pages d'un coup | Ajout « 10/20 », pause pendant la lecture de la première vague, puis la seconde ; toutes indexées à la fin |
 | H12 | Stripe (mode test) : résilier un abonnement Solo depuis « Gérer mon abonnement », attendre la fin de période ou annuler immédiatement dans le tableau de bord Stripe | L'organisation repasse au palier Gratuit, plus en Solo |
+| H13 | Page d'accueil ou tableau de bord : ouvrir la bulle de support en bas à droite | Nom et logo du corpus de support en en-tête, message d'accueil et questions suggérées, comme dans le test de l'onglet Utiliser |
+| H14 | Visite guidée, étape « Testez les réponses » | Le message d'accueil et les suggestions du corpus choisi s'affichent |
+| H15 | Sur un vrai site client (widget installé) : demander à être recontacté, donner un email, accepter | L'onglet « Leads et intégrations » du corpus montre en tête « Rappel demandé » avec l'email et le résumé (nécessite la migration 0060) |
+| H16 | Même chose avec la qualification activée : décrire un projet concret | Ligne « Prospect chaud / tiède / froid » dans la liste ; un essai depuis l'onglet Utiliser n'ajoute rien |
 
 ---
 
