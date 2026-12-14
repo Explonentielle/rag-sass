@@ -65,8 +65,25 @@ export const Textarea = forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttrib
 );
 Textarea.displayName = 'Textarea';
 
+// Flèche dessinée plutôt que native : la native colle au bord et change d'un navigateur à l'autre. className règle la largeur du bloc.
 export const Select = forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
-  ({ className = '', ...props }, ref) => <select ref={ref} className={`${fieldClass} min-h-11 py-2 ${className}`} {...props} />
+  ({ className = '', ...props }, ref) => (
+    <div className={`relative ${className}`}>
+      <select ref={ref} className={`${fieldClass} min-h-11 cursor-pointer appearance-none py-2 pr-9 disabled:cursor-not-allowed`} {...props} />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+      >
+        <path d="M5 7.5l5 5 5-5" />
+      </svg>
+    </div>
+  )
 );
 Select.displayName = 'Select';
 

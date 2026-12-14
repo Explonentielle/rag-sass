@@ -278,12 +278,12 @@ export default function ConversationsPanel({
             aria-label="Rechercher une conversation"
           />
         </div>
-        <Select value={who} onChange={(e) => setWho(e.target.value as Who)} className="w-auto" aria-label="Filtrer par interlocuteur">
+        <Select value={who} onChange={(e) => setWho(e.target.value as Who)} className="shrink-0" aria-label="Filtrer par interlocuteur">
           <option value="all">Tous</option>
           <option value="visitor">Visiteurs</option>
           <option value="user">Équipe</option>
         </Select>
-        <Select value={period} onChange={(e) => setPeriod(e.target.value as Period)} className="w-auto" aria-label="Filtrer par date">
+        <Select value={period} onChange={(e) => setPeriod(e.target.value as Period)} className="shrink-0" aria-label="Filtrer par date">
           <option value="all">Toutes les dates</option>
           <option value="7">7 derniers jours</option>
           <option value="30">30 derniers jours</option>
