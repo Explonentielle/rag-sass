@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import GeneratedDocComposer from '@/components/GeneratedDocComposer';
 import { listConnections } from '@/lib/connectors/connections';
-import { CONNECTORS_ALLOWED_PLANS } from '@/lib/billing/plans';
+import { CONNECTORS_ALLOWED_PLANS, GENERATED_DOCS_ALLOWED_PLANS } from '@/lib/billing/plans';
 import { logQueryError } from '@/lib/supabaseResult';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Pagination } from '@/components/ui/Pagination';
@@ -76,7 +76,16 @@ export default async function GeneratedDocumentsPage({
         </p>
       </div>
 
-      <GeneratedDocComposer corpora={corpora} notionModels={notionModels} />
+      {GENERATED_DOCS_ALLOWED_PLANS.includes(org.plan) ? (
+        <GeneratedDocComposer corpora={corpora} notionModels={notionModels} />
+      ) : (
+        <p className="rounded-xl border border-brass-200 bg-brass-50 px-4 py-3 text-sm text-brass-800">
+          La création de documents est incluse à partir du palier Solo.{' '}
+          <Link href="/dashboard/plan" className="font-semibold underline">
+            Voir les paliers
+          </Link>
+        </p>
+      )}
 
       {(filtered || docs.length > 0) && (
         <form action={BASE_PATH} method="get" role="search" className="flex flex-wrap items-end gap-3">

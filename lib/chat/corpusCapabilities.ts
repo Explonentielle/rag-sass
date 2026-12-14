@@ -6,6 +6,7 @@ import {
   AUDIO_TRANSCRIPTION_ALLOWED_PLANS,
   CONNECTORS_ALLOWED_PLANS,
   DOCUMENT_AGENT_ALLOWED_PLANS,
+  GENERATED_DOCS_ALLOWED_PLANS,
   LEAD_WEBHOOK_ALLOWED_PLANS,
   PLAN_ORDER,
   VISITOR_FILE_ANALYSIS_ALLOWED_PLANS,
@@ -87,7 +88,7 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
       label: 'Documents générés',
       description:
         'Depuis le chat, demandez un compte rendu, un courrier ou une synthèse : il est enregistré dans la Bibliothèque.',
-      status: c.allow_document_generation ? 'active' : 'inactive',
+      ...gated(plan, GENERATED_DOCS_ALLOWED_PLANS, c.allow_document_generation),
       tab: null,
     });
   }

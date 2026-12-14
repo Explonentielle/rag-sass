@@ -20,7 +20,7 @@ import { checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { createGeneratedDocument } from '@/lib/documents/generatedDocuments';
 import { buildAssistantCalendarPromptNote, createAssistantCalendarTools } from '@/lib/calendar/calendarTools';
 import { listConnections } from '@/lib/connectors/connections';
-import { CONNECTORS_ALLOWED_PLANS, DOCUMENT_AGENT_ALLOWED_PLANS } from '@/lib/billing/plans';
+import { CONNECTORS_ALLOWED_PLANS, DOCUMENT_AGENT_ALLOWED_PLANS, GENERATED_DOCS_ALLOWED_PLANS } from '@/lib/billing/plans';
 import { AGENT_TOOL_ROUNDS, buildAgentPromptNote, createDocumentAgentTools } from '@/lib/agent/documentAgent';
 import { enabledAgentTools, intentNeedsTool, type AgentToolId } from '@/lib/agent/agentTools';
 import { corpusKind } from '@/lib/ai/corpusModels';
@@ -300,7 +300,8 @@ export async function POST(request: Request) {
 
           const notifyEmail = chatbot.allow_email_tool ? chatbot.notification_email : null;
           const leadQualificationEmail = chatbot.allow_lead_qualification ? chatbot.notification_email : null;
-          const canGenerateDocuments = chatbot.use_case !== 'site_widget' && chatbot.allow_document_generation;
+          const canGenerateDocuments =
+            chatbot.use_case !== 'site_widget' && chatbot.allow_document_generation && GENERATED_DOCS_ALLOWED_PLANS.includes(org.plan);
           // Agenda d'un assistant privé (docs/roadmap.md item 83) : lecture, et
           // création d'événements si l'administrateur l'a autorisée.
           const calendarProvider =

@@ -76,7 +76,7 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
                   />
                 </div>
               )}
-              {cap.id === 'generated_docs' && (
+              {cap.id === 'generated_docs' && cap.status !== 'locked' && (
                 <div className="mt-4">
                   <GeneratedDocSettings
                     chatbotId={chatbot.id}

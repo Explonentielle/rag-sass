@@ -206,6 +206,9 @@ export const CONNECTORS_ALLOWED_PLANS: OrgPlan[] = ['solo', 'pro', 'pme', 'metie
  */
 export const DOCUMENT_AGENT_ALLOWED_PLANS: OrgPlan[] = ['solo', 'pro', 'pme', 'metier'];
 
+/** Documents générés (compte rendu, courrier, tableau enregistrés dans la Bibliothèque) : annoncés à partir de Solo. */
+export const GENERATED_DOCS_ALLOWED_PLANS: OrgPlan[] = ['solo', 'pro', 'pme', 'metier'];
+
 // Serveur MCP (docs/roadmap.md item 97) : les outils IA du client lisent ses
 // corpus avec une clé d'API. Mêmes paliers que les connecteurs et l'agent.
 export const MCP_ALLOWED_PLANS: OrgPlan[] = ['solo', 'pro', 'pme', 'metier'];

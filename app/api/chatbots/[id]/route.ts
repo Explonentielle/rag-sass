@@ -6,6 +6,7 @@ import { deleteChatbotChunks } from '@/lib/rag/elasticsearch';
 import { removeConversationFiles } from '@/lib/chat/conversationFiles';
 import {
   AI_INDEXING_ALLOWED_PLANS,
+  GENERATED_DOCS_ALLOWED_PLANS,
   SLOT_SUGGESTION_ALLOWED_PLANS,
   VISITOR_FILE_ANALYSIS_ALLOWED_PLANS,
 } from '@/lib/billing/plans';
@@ -293,6 +294,17 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
   });
   if (!webhookChange.ok) {
     return NextResponse.json({ error: webhookChange.error }, { status: webhookChange.status });
+  }
+
+  // Documents générés : à partir de Solo, vérifié seulement à l'activation (comme ci-dessous).
+  if (allowDocumentGeneration) {
+    const { data: owner } = await supabase.from('chatbots').select('organization_id').eq('id', params.id).single();
+    const { data: ownerOrg } = owner
+      ? await supabase.from('organizations').select('plan').eq('id', owner.organization_id).single()
+      : { data: null };
+    if (!ownerOrg || !GENERATED_DOCS_ALLOWED_PLANS.includes(ownerOrg.plan)) {
+      return NextResponse.json({ error: 'Les documents générés sont inclus à partir du palier Solo.' }, { status: 403 });
+    }
   }
 
   // Premium entitlement (docs/roadmap.md item 18) — only check when

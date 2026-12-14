@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
+import { GENERATED_DOCS_ALLOWED_PLANS } from '@/lib/billing/plans';
 import { draftDocument, embedText } from '@/lib/ai/openai';
 import { hybridSearch } from '@/lib/rag/elasticsearch';
 import { createGeneratedDocument } from '@/lib/documents/generatedDocuments';
@@ -32,6 +33,9 @@ export async function POST(request: Request) {
 
   const org = await getCurrentOrg();
   if (!org) return NextResponse.json({ error: 'Aucune organisation active.' }, { status: 400 });
+  if (!GENERATED_DOCS_ALLOWED_PLANS.includes(org.plan)) {
+    return NextResponse.json({ error: 'Les documents générés sont inclus à partir du palier Solo.' }, { status: 403 });
+  }
 
   const body = await request.json().catch(() => null);
   const mode = body?.mode;
