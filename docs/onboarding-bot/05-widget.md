@@ -4,7 +4,7 @@
 
 Le chat Corpus.ai s'installe sur votre site avec le widget d'un corpus public (type Catalogue produits ou Site et FAQ). Les étapes :
 1. Ouvrez la page du corpus, onglet Widget, et cochez « Accessible via le widget public et l'embed » dans la section Publication.
-2. Récupérez le code d'intégration, prêt à copier, dans Aide, puis Documentation, rubrique « Intégrer le widget ». La visite guidée l'affiche aussi à sa dernière étape.
+2. Récupérez le code d'intégration de ce corpus, prêt à copier avec le bouton « Copier », dans son onglet Widget, section « Code d'intégration ». L'aide (rubrique « Intégrer le widget ») et la visite guidée le montrent aussi.
 3. Collez ce code une seule fois dans votre site, juste avant la balise de fin de page `</body>`.
 
 Une bulle apparaît alors en bas à droite de votre site. Au clic, elle s'ouvre sur le chat. Les visiteurs n'ont besoin ni de compte ni de connexion.

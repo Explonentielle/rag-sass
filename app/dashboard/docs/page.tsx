@@ -224,7 +224,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
             </div>
           </Section>
 
-          <Section id="widget" title="Intégrer le widget sur votre site" intro="Pour un corpus public (onglet Widget). Remplacez l’identifiant par celui de votre corpus si besoin.">
+          <Section id="widget" title="Intégrer le widget sur votre site" intro="Pour un corpus public. Le code exact de chaque corpus, prêt à copier, est dans son onglet Widget ; ci-dessous, celui de votre premier corpus public.">
             <Item title="Bulle flottante (recommandé)">
               <p>
                 Une ligne à coller avant <Code>{'</body>'}</Code>. Elle affiche une bulle en bas à droite qui s’ouvre sur le

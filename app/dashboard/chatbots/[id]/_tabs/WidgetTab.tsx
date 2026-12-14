@@ -1,4 +1,6 @@
+import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
+import EmbedCode from '@/components/EmbedCode';
 import EmbedSettingsForm from '@/components/EmbedSettingsForm';
 import WidgetAppearanceForm from '@/components/WidgetAppearanceForm';
 import VisitorUploadsToggle from '@/components/VisitorUploadsToggle';
@@ -11,18 +13,24 @@ import { TabSection, type TabProps } from './shared';
 
 export default async function WidgetTab({ chatbot, plan }: TabProps) {
   const supabase = await createClient();
+  // Même adresse que les exemples de l'aide (app/dashboard/docs/page.tsx).
+  const origin = process.env.APP_URL?.replace(/\/$/, '') ?? `https://${(await headers()).get('host') ?? 'votre-domaine.com'}`;
 
   return (
     <div className="space-y-10">
       <TabSection
         title="Publication"
-        description="Rendez le widget accessible et choisissez les sites autorisés à l'afficher. Le code d'intégration est à coller une fois dans votre site."
+        description="Rendez le widget accessible et choisissez les sites autorisés à l'afficher."
       >
         <EmbedSettingsForm
           chatbotId={chatbot.id}
           initialIsPublic={chatbot.is_public}
           initialAllowedOrigins={chatbot.allowed_origins}
         />
+      </TabSection>
+
+      <TabSection title="Code d'intégration" description="Le widget s'affiche sur votre site une fois publié, sur les sites autorisés ci-dessus.">
+        <EmbedCode origin={origin} chatbotId={chatbot.id} />
       </TabSection>
 
       <TabSection title="Apparence" description="Nom, logo, message d'accueil et questions proposées aux visiteurs.">

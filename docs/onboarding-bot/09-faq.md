@@ -267,7 +267,7 @@ Il n'existe pas encore de connexion directe à un CRM particulier. La connexion 
 
 Pour installer le chat Corpus.ai sur votre site :
 1. ouvrez votre corpus public, onglet Widget, et cochez « Accessible via le widget public et l'embed » ;
-2. copiez le code d'intégration depuis Aide, puis Documentation, rubrique « Intégrer le widget » ;
+2. copiez le code d'intégration depuis l'onglet Widget du corpus, section « Code d'intégration » ;
 3. collez ce code une fois dans votre site, juste avant la balise `</body>`.
 
 Une bulle apparaît en bas à droite de vos pages et s'ouvre sur le chat au clic. Vos visiteurs n'ont besoin ni de compte ni de connexion. Pour réserver le widget à votre site, indiquez votre adresse dans la liste des sites autorisés de l'onglet Widget.
