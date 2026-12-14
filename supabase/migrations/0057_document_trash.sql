@@ -33,6 +33,13 @@ create policy document_trash_insert on document_trash
     exists (select 1 from chatbots c where c.id = document_trash.chatbot_id and is_org_member(c.organization_id))
   );
 
+-- Mise à la corbeille par upsert : la voie « mise à jour » doit être permise aussi.
+drop policy if exists document_trash_update on document_trash;
+create policy document_trash_update on document_trash
+  for update using (
+    exists (select 1 from chatbots c where c.id = document_trash.chatbot_id and is_org_member(c.organization_id))
+  );
+
 drop policy if exists document_trash_delete on document_trash;
 create policy document_trash_delete on document_trash
   for delete using (

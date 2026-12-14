@@ -118,8 +118,8 @@ Site web ouvert à la clé :
 | Outil | Rôle | Crédits |
 |---|---|---|
 | `update_document` | Remplace le contenu d'un document Markdown (contenu complet sans le titre, titre facultatif), puis le réindexe en écrasant l'ancien index ; sans changement de contenu, rien n'est réindexé | Comme un ajout, sauf contenu identique (aucun) |
-| `delete_document` | Supprime définitivement un document : texte indexé, segments, original | Non |
-| `delete_documents` | Supprime plusieurs documents en une fois (200 au plus) ; indique ceux supprimés, en échec et introuvables | Non |
+| `delete_document` | Met un document à la corbeille : il n'est plus cherché, reste restaurable 30 jours depuis le tableau de bord (original gardé), puis est effacé | Non |
+| `delete_documents` | Met plusieurs documents à la corbeille en une fois (200 au plus) ; indique ceux traités, en échec et introuvables | Non |
 | `reindex_documents` (droit modification) | Réindexe à l'identique les documents Markdown d'un corpus Assistant (ajoutés via MCP, import de catalogue, envoi .md) depuis leur original, par lots de 25 dans l'ordre ; renvoie `after` pour le lot suivant. Sert à faire profiter un document ancien d'une évolution de l'indexation (critères structurés, roadmap V2 P3.1). PDF, pages web et connecteurs ignorés | Non (indexation standard) |
 
 Régler un bot depuis l'outil IA (item 107) :

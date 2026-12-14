@@ -857,8 +857,12 @@ définitivement) ; restauration avec le même identifiant puis réindexation
 depuis l'original en arrière-plan (20 au plus par requête, page web relue en
 ligne) ; purge quotidienne après 30 jours, originaux compris ; originaux de
 la corbeille retirés aussi à la suppression d'un corpus ou d'une
-organisation. Restent définitifs : suppressions MCP, produits retirés par un
-réimport. Les originaux à la corbeille comptent dans l'espace de stockage.
+organisation. Les suppressions MCP (`delete_document`, `delete_documents`)
+passent aussi par la corbeille, une fois la migration appliquée (même jour).
+Restent définitifs : produits retirés par un réimport, document rejeté par
+`finish_upload` faute de place. Les originaux à la corbeille comptent dans
+l'espace de stockage. Migration 0057 appliquée en prod le 2026-12-14 (avec
+une règle de mise à jour en plus, la mise à la corbeille étant un upsert).
 
 **P6.9 : hors sujet et fichiers des visiteurs** (test du 2026-12-10). Sur le
 widget d'un client, « capitale du Pérou ? » a reçu « Lima », alors que
@@ -1056,8 +1060,9 @@ pilote.
   d'une référence n'est pas une mesure.
 - Limite de débit MCP en mémoire, par instance Vercel : compteur partagé
   (base ou Redis) si une limite exacte devient nécessaire (item 104).
-- Écritures MCP sans portée restreinte : corbeille, historique des versions,
-  plafond de suppressions, journal des écritures (item 104). Depuis le
+- Écritures MCP sans portée restreinte : historique des versions, plafond de
+  suppressions, journal des écritures (item 104) ; la corbeille est faite
+  pour les suppressions (2026-12-14), pas pour les modifications. Depuis le
   2026-12-09, les écritures MCP sont aussi permises dans les corpus Site web
   (publics) : un document piégé lu par l'outil du client pourrait y faire
   publier un texte. Risque accepté ; la corbeille et le journal le réduiraient.

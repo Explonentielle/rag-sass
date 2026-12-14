@@ -53,7 +53,7 @@ D'après la politique de confidentialité de Corpus.ai :
 
 Une conversation supprimée à la main part d'abord dans une corbeille, où elle reste restaurable 30 jours. « Supprimer définitivement » l'efface tout de suite.
 
-Les fichiers envoyés par les visiteurs sont supprimés avec leur conversation. Un document supprimé depuis le tableau de bord n'est plus utilisé pour les réponses et part dans la corbeille du corpus, en bas de l'onglet Connaissances : il reste restaurable 30 jours avec son original, puis il est effacé définitivement. « Supprimer définitivement », dans cette corbeille, l'efface tout de suite. Un document supprimé par un outil d'IA branché en MCP est effacé directement, sans corbeille.
+Les fichiers envoyés par les visiteurs sont supprimés avec leur conversation. Un document supprimé depuis le tableau de bord n'est plus utilisé pour les réponses et part dans la corbeille du corpus, en bas de l'onglet Connaissances : il reste restaurable 30 jours avec son original, puis il est effacé définitivement. « Supprimer définitivement », dans cette corbeille, l'efface tout de suite. Un document supprimé par un outil d'IA branché en MCP passe aussi par cette corbeille.
 
 ## Comment supprimer les données d'un visiteur dans Corpus.ai (RGPD) ?
 

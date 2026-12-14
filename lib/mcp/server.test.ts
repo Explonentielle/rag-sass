@@ -37,9 +37,10 @@ vi.mock('@/lib/rag/originals', () => ({
 vi.mock('@/lib/documents/deleteDocument', () => ({
   deleteDocument: vi.fn(async () => ({ ok: true })),
 }));
-vi.mock('@/lib/documents/deleteDocuments', () => ({
-  BULK_DELETE_MAX: 200,
-  deleteDocuments: vi.fn(async (_s: unknown, docs: { id: string }[]) => ({ deleted: docs.map((d) => d.id), failed: [] })),
+vi.mock('@/lib/documents/deleteDocuments', () => ({ BULK_DELETE_MAX: 200 }));
+vi.mock('@/lib/documents/documentTrash', () => ({
+  trashDocument: vi.fn(async () => ({ ok: true })),
+  trashDocuments: vi.fn(async (_s: unknown, ids: string[]) => ({ trashed: ids, failed: [] })),
 }));
 vi.mock('@/lib/rag/refreshFacets', () => ({ refreshCorpusFacets: vi.fn(async () => ({ documents: 12, withCriteria: 10 })) }));
 vi.mock('@/lib/chat/testAnswer', () => ({
@@ -74,7 +75,7 @@ const { waitUntil } = await import('@vercel/functions');
 const { storeOriginal } = await import('@/lib/rag/originals');
 const { checkStorageCap, getOriginalSizes } = await import('@/lib/billing/storage');
 const { deleteDocument } = await import('@/lib/documents/deleteDocument');
-const { deleteDocuments } = await import('@/lib/documents/deleteDocuments');
+const { trashDocument, trashDocuments } = await import('@/lib/documents/documentTrash');
 const { hashText } = await import('@/lib/connectors/sourceRefreshRules');
 const { answerTestQuestion } = await import('@/lib/chat/testAnswer');
 
@@ -99,7 +100,7 @@ describe('visibleCorpora / pickCorpus', () => {
 });
 
 describe('write helpers', () => {
-  it('lets a key write into Assistant and site corpora, never into a document analyzer', () => {
+  it('lets a key write into internal documents and site corpora, never into a document analyzer', () => {
     expect(isWritableCorpus({ id: 'c1', name: 'Notes', useCase: 'second_cerveau' })).toBe(true);
     expect(isWritableCorpus({ id: 'c2', name: 'Site', useCase: 'site_widget' })).toBe(true);
     expect(isWritableCorpus({ id: 'c3', name: 'Factures', useCase: 'paperwork_digitizer' })).toBe(false);
@@ -454,11 +455,11 @@ describe('write tools (item 99)', () => {
 
   it('marks the corpora where a write key can add documents', async () => {
     const res = await callTool(null, 'list_corpora', {}, true);
-    expect(res.text).toMatch(/Contrats \(corpus_id c1, Assistant, ajout de documents possible\)/);
+    expect(res.text).toMatch(/Contrats \(corpus_id c1, Documents internes, ajout de documents possible\)/);
     expect(res.text).toMatch(/Site \(corpus_id c2, Site web, ajout de documents possible\)/);
   });
 
-  it('adds a text to an Assistant corpus, marked as MCP with its key, and indexes it in the background', async () => {
+  it('adds a text to an internal documents corpus, marked as MCP with its key, and indexes it in the background', async () => {
     const res = await callTool(null, 'add_document', { title: 'Compte rendu', content: '## Décisions\n- **Budget** validé', corpus_id: 'c1' }, true);
 
     expect(res.isError).toBe(false);
@@ -543,6 +544,7 @@ describe('update and delete tools (item 104)', () => {
     vi.mocked(reindexDocumentFromText).mockClear();
     vi.mocked(storeOriginal).mockClear();
     vi.mocked(deleteDocument).mockClear();
+    vi.mocked(trashDocument).mockClear();
     vi.mocked(checkQuota).mockClear();
   });
 
@@ -563,7 +565,7 @@ describe('update and delete tools (item 104)', () => {
 
   it('lists every right of the key on the writable corpora', async () => {
     const res = await callTool(null, 'list_corpora', {}, all);
-    expect(res.text).toMatch(/Contrats \(corpus_id c1, Assistant, ajout de documents, modification, suppression possibles\)/);
+    expect(res.text).toMatch(/Contrats \(corpus_id c1, Documents internes, ajout de documents, modification, suppression possibles\)/);
     expect(res.text).toMatch(/Site \(corpus_id c2, Site web, ajout de documents, modification, suppression possibles\)/);
   });
 
@@ -623,21 +625,23 @@ describe('update and delete tools (item 104)', () => {
     expect(updated).toHaveLength(0);
   });
 
-  it('deletes any document of an open corpus, site included, and nothing else', async () => {
+  it('puts any document of an open corpus in the trash, site included, and nothing else', async () => {
     const ok = await callTool(null, 'delete_document', { document_id: 'd1' }, { canDelete: true });
     expect(ok.isError).toBe(false);
-    expect(deleteDocument).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ id: 'd1', storage_path: 'org1/c1/contrat.pdf' }));
+    expect(ok.text).toContain('corbeille');
+    expect(trashDocument).toHaveBeenCalledWith(expect.anything(), 'd1', null);
 
     expect((await callTool(null, 'delete_document', { document_id: 'd2' }, { canDelete: true })).isError).toBe(false);
     expect((await callTool(null, 'delete_document', { document_id: 'dx' }, { canDelete: true })).isError).toBe(true);
     expect((await callTool(['c2'], 'delete_document', { document_id: 'd1' }, { canDelete: true })).isError).toBe(true);
-    expect(deleteDocument).toHaveBeenCalledTimes(2);
+    expect(trashDocument).toHaveBeenCalledTimes(2);
+    expect(deleteDocument).not.toHaveBeenCalled();
   });
 });
 
 describe('delete_documents (bulk delete)', () => {
   beforeEach(() => {
-    vi.mocked(deleteDocuments).mockClear();
+    vi.mocked(trashDocuments).mockClear();
   });
 
   it('is exposed only with the delete right', async () => {
@@ -645,14 +649,14 @@ describe('delete_documents (bulk delete)', () => {
     expect(await toolNames({ canWrite: true, canUpdate: true })).not.toContain('delete_documents');
   });
 
-  it('deletes only the documents of open corpora, and reports the others as not found', async () => {
+  it('puts in the trash only the documents of open corpora, and reports the others as not found', async () => {
     const res = await callTool(null, 'delete_documents', { document_ids: ['d1', 'd4', 'd2', 'dx', 'd1'] }, { canDelete: true, keyId: 'k2' });
 
     expect(res.isError).toBe(false);
-    expect(deleteDocuments).toHaveBeenCalledTimes(1);
-    const docs = vi.mocked(deleteDocuments).mock.calls[0][1].map((d) => d.id);
+    expect(trashDocuments).toHaveBeenCalledTimes(1);
+    const docs = [...vi.mocked(trashDocuments).mock.calls[0][1]];
     expect(docs.sort()).toEqual(['d1', 'd2', 'd4']);
-    expect(res.text).toContain('3 documents supprimés');
+    expect(res.text).toContain('3 documents mis à la corbeille');
     expect(res.text).toContain('1 introuvable');
   });
 });
@@ -675,7 +679,7 @@ describe('add_documents (bulk add)', () => {
     expect(await toolNames({ canUpdate: true, canDelete: true })).not.toContain('add_documents');
   });
 
-  it('adds every document to an Assistant corpus, checks the cap for the whole batch, and indexes them in one background task', async () => {
+  it('adds every document to an internal documents corpus, checks the cap for the whole batch, and indexes them in one background task', async () => {
     const res = await callTool(null, 'add_documents', { documents: docs, corpus_id: 'c1' }, { canWrite: true, keyId: 'k3' });
 
     expect(res.isError).toBe(false);

@@ -224,9 +224,9 @@ mais garde l'original. Rien d'autre (recherche, plafonds, synchronisations,
 MCP) n'a donc à filtrer un état « à la corbeille ». « Restaurer » recrée la
 ligne avec le même identifiant et la réindexe depuis l'original (une page web
 est relue en ligne) ; la purge quotidienne (`/api/cron/purge-conversations`)
-efface ligne et original après 30 jours. Les suppressions par MCP, le
-retrait des produits absents d'un réimport et la suppression d'un corpus
-restent définitifs. Les liens d'une tâche ou d'un document généré vers le
+efface ligne et original après 30 jours. Les outils MCP `delete_document(s)`
+passent aussi par la corbeille ; le retrait des produits absents d'un
+réimport et la suppression d'un corpus restent définitifs. Les liens d'une tâche ou d'un document généré vers le
 document (`on delete set null`) ne reviennent pas avec lui.
 
 ## 6. Le flux d'une question, étape par étape

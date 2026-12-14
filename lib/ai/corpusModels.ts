@@ -224,7 +224,7 @@ export const CORPUS_TYPE_LABELS: Record<CorpusTypeId, string> = {
 
 export const KIND_LABELS: Record<CorpusKind, string> = {
   site: 'Site web',
-  equipe: 'Assistant',
+  equipe: 'Documents internes',
   analyse: 'Analyse de documents',
 };
 
