@@ -1072,6 +1072,47 @@ pilote.
 3. **Critère d'arrêt** : moins de 3 clients payants en 8 semaines, revoir la
    cible sans rien jeter du code.
 
+## Audit du 2026-12-14 : bugs et oublis
+
+Audit complet après deux bugs d'affilée (type de corpus, widget de support).
+Corrigé le 2026-12-14 et 15, sauf les restes en base (laissés par le
+fondateur) :
+
+1. **Imports de catalogue vers le corpus d'une autre entreprise** : règle
+   d'accès des imports (corpus et fichier de la même organisation,
+   migration 0061) et contrôle par le travailleur (`runCatalogImport`,
+   **worker à reconstruire sur le VPS**).
+2. **Palier modifiable par le client en base** : seules les colonnes nom et
+   mode de dépassement restent modifiables (migration 0061).
+3. **Fonctions payantes** (indexation assistée, lecture des fichiers des
+   visiteurs, webhook) : palier revérifié au moment de servir ; un palier
+   inférieur les coupe sans toucher aux réglages.
+4. **Paiement refusé** : bandeau pendant les relances Stripe, retour en
+   Gratuit d'un abonnement impayé ou expiré.
+5. **Rôle propriétaire** : seul un propriétaire l'attribue, le retire ou
+   retire un propriétaire (migration 0061, `is_org_owner`).
+6. **Code d'intégration** affiché dans l'onglet Widget, avec Copier.
+7. **Type et visibilité** : liste MCP « type, public/privé », message de
+   publication corrigé, avertissement dans Paramètres.
+8. **Documents générés** réservés à Solo et au-delà
+   (`GENERATED_DOCS_ALLOWED_PLANS`).
+9. **Test d'un corpus public** dans le tableau de bord : agenda des
+   visiteurs, envoi et lecture de fichiers (`/api/chat/files`), refus des
+   questions hors sujet comme le widget.
+10. **Alertes de consommation** retentées tant qu'aucun email n'est parti.
+11. **Import d'un fichier audio** à côté de l'enregistreur.
+12. **Vocabulaire** : « chatbot » et « prompt » retirés des écrans, emails,
+    connecteurs et pages légales.
+13. **Corpus privés** : rien d'eux n'apparaît sur `/embed` ni dans la
+    configuration publique.
+14. **Emails programmés** : un membre ne peut que les annuler (migration 0061).
+15. **Plafonds contournables** : création de corpus et dépôt des originaux par
+    le serveur seulement (migration 0061).
+
+Laissés tels quels (décision du fondateur) : fin de la migration 0033
+(`contract_analyzer` encore permis, colonne `contract_summary`), colonne
+`extra_sections` inutilisée.
+
 ## Dette connue, à garder en vue
 
 - Connaissance métier dans le moteur (constatée et retirée le 2026-12-14,

@@ -156,6 +156,14 @@ ce que tu viens de dire.
 | H15 | Sur un vrai site client (widget installé) : demander à être recontacté, donner un email, accepter | L'onglet « Leads et intégrations » du corpus montre en tête « Rappel demandé » avec l'email et le résumé (nécessite la migration 0060) |
 | H16 | Même chose avec la qualification activée : décrire un projet concret | Ligne « Prospect chaud / tiède / froid » dans la liste ; un essai depuis l'onglet Utiliser n'ajoute rien |
 | H17 | Corpus de support > Paramètres > Type de corpus : passer à « Site et FAQ », puis « Personnaliser » les sections affichées | Le type change sans message d'erreur, les onglets suivent ; les sections choisies sont enregistrées |
+| H18 | Un corpus public > Widget | Section « Code d'intégration » avec l'identifiant de ce corpus ; « Copier » met le code dans le presse-papiers |
+| H19 | Corpus public avec agenda connecté et fichiers des visiteurs activés > Utiliser > Tester : demander un rendez-vous, joindre un PDF | Le test propose le créneau comme le widget ; le bouton trombone envoie le fichier ; au palier PME, le corpus en lit le contenu |
+| H20 | Même test : « capitale du Pérou ? » | Refus poli, comme sur le widget |
+| H21 | Compte Gratuit : Bibliothèque > Générés ; Capacités d'un corpus privé | Message « inclus à partir du palier Solo » au lieu du formulaire ; carte « Documents générés » marquée « Dès Solo » |
+| H22 | Corpus privé PME > Connaissances > Enregistrements : « Importer un fichier audio » (mp3 ou m4a court) | Fichier transcrit puis ajouté aux connaissances |
+| H23 | Paramètres d'un corpus public de type « Documents internes » | Avertissement sous Visibilité invitant à choisir « Site et FAQ » ou à le rendre privé |
+| H24 | Stripe (mode test) : carte refusée au renouvellement | Bandeau rouge en haut du tableau de bord ; abonnement finalement impayé → palier Gratuit |
+| H25 | Créer un corpus, ajouter un fichier, importer un catalogue, ajouter une page web, inviter un membre, changer son rôle, annuler un email programmé (après la migration 0061) | Tout fonctionne comme avant |
 
 ---
 
