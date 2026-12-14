@@ -1,235 +1,428 @@
 # Architecture
 
-Vue d'ensemble des composants, des bases de données et des flux de données.
-Référence technique — pour le guide de mise en prod, voir `docs/deployment.md`.
+Vue d'ensemble des composants, des données et des flux, mise à jour le
+2026-12-14. Le guide de mise en production est dans `docs/deployment.md`,
+l'historique des décisions dans `docs/roadmap.md` et `docs/roadmap-v2.md`.
 
-## Composants et topologie de déploiement cible
+**Comment lire ce document** : la partie 4 dit ce qui est générique et ce qui
+est réglage. La partie 6 suit une question de bout en bout, étape par étape,
+avec le fichier de chaque étape : c'est le cœur du produit.
+
+## 1. Composants et déploiement
 
 ```mermaid
 flowchart TB
-    subgraph Visiteurs["Visiteurs / clients"]
-        Browser["Navigateur<br/>(dashboard Corpus.ai)"]
-        EmbedSite["Site tiers d'un client<br/>(widget.js / iframe embed)"]
+    subgraph Visiteurs["Visiteurs et clients"]
+        Browser["Navigateur<br/>(tableau de bord Corpus.ai)"]
+        EmbedSite["Site d'un client<br/>(widget.js)"]
+        McpClient["Outil IA du client<br/>(Claude, ChatGPT... via MCP)"]
     end
 
-    subgraph Vercel["Vercel (Next.js, App Router)"]
-        App["App Next.js<br/>pages + API routes<br/>app/api/chat, app/api/public-chat,<br/>app/api/documents/upload..."]
+    subgraph Vercel["Vercel, région Paris (Next.js, App Router)"]
+        App["Pages + routes API<br/>app/api/chat, app/api/public-chat,<br/>app/api/mcp, app/api/imports..."]
     end
 
-    subgraph VPS["VPS (Docker, auto-hébergé)"]
-        Caddy["Caddy (reverse proxy)<br/>TLS + Basic Auth"]
-        ES[("Elasticsearch<br/>index documents_chunks<br/>(alias -> index physique versionné)")]
-        OCR["Service OCR<br/>(Tesseract + poppler-utils)"]
+    subgraph VPS["VPS (Docker)"]
+        Caddy["Caddy<br/>TLS + authentification"]
+        ES[("Elasticsearch<br/>index documents_chunks")]
+        OCR["Service OCR<br/>(Tesseract)"]
+        Worker["Travailleur d'import<br/>(scripts/import-worker.mts)"]
         Caddy --> ES
         Caddy --> OCR
     end
 
-    subgraph SupabaseCloud["Supabase Cloud"]
-        PG[("Postgres<br/>orgs, chatbots, documents,<br/>conversations, messages...")]
-        Auth["Auth<br/>(comptes utilisateurs)"]
-        Storage[("Storage<br/>fichiers sources uploadés")]
-        Cron["pg_cron<br/>purge RGPD quotidienne"]
-        Cron --> PG
+    subgraph SupabaseCloud["Supabase (Paris)"]
+        PG[("Postgres<br/>organisations, corpus, documents,<br/>conversations, import_jobs...")]
+        Auth["Auth"]
+        Storage[("Storage<br/>originaux des documents")]
     end
 
-    subgraph OpenAICloud["OpenAI API"]
+    subgraph OpenAICloud["OpenAI"]
         Embeddings["Embeddings<br/>text-embedding-3-small"]
-        ChatModel["Chat<br/>gpt-5.6-luna"]
+        ChatModel["Modèle de chat<br/>gpt-5.6-luna"]
     end
 
-    Browser -->|HTTPS| App
-    EmbedSite -->|HTTPS, POST /api/public-chat| App
-    App -->|requêtes SQL via supabase-js| PG
-    App -->|auth, sessions| Auth
-    App -->|upload/lecture fichiers| Storage
-    App -->|HTTPS + auth| Caddy
-    App -->|HTTPS + secret partagé, PDF scanné uniquement| Caddy
-    App -->|embeddings + génération| Embeddings
-    App -->|génération réponse| ChatModel
+    Browser --> App
+    EmbedSite -->|POST /api/public-chat| App
+    McpClient -->|POST /api/mcp| App
+    App --> PG
+    App --> Auth
+    App --> Storage
+    App --> Caddy
+    App --> Embeddings
+    App --> ChatModel
+    Worker --> PG
+    Worker --> Storage
+    Worker --> ES
+    Worker --> Embeddings
 ```
 
-**Pourquoi un VPS pour Elasticsearch et pas un service managé** : décision
-actuelle pour rester sur deux fournisseurs (Supabase + OpenAI) plutôt que
-trois ; un ES managé (Elastic Cloud) reste une option si l'auto-hébergement
-devient un fardeau opérationnel. Voir `docs/deployment.md` pour le
-compose de prod (sécurité activée, contrairement à `docker-compose.yml`
-qui est dev-only).
+Elasticsearch est sur le VPS plutôt que dans un service géré pour rester à
+deux fournisseurs (Supabase et OpenAI). Le modèle de chat et celui des
+embeddings se règlent par variables d'environnement (`OPENAI_CHAT_MODEL`,
+`OPENAI_EMBEDDING_MODEL`).
 
-## Bases de données et ce qu'elles contiennent
+## 2. Où sont les données
 
-| Store | Rôle | Contenu | Notes |
+| Stockage | Rôle | Contenu | Isolation |
 |---|---|---|---|
-| **Postgres (Supabase)** | Source de vérité métier, multi-tenant | `organizations`, `chatbots`, `documents` (métadonnées), `conversations`/`messages` (chiffrés en AES-256-GCM), `custom_templates`, `users_organizations` | RLS sur toutes les tables, scopées par `organization_id` (directement ou via jointure). Voir `supabase/migrations/`. |
-| **Supabase Storage** | Fichiers sources uploadés | PDF/DOCX/TXT/MD/CSV/XLSX bruts, à `{organization_id}/{chatbot_id}/{document_id}-{filename}` | RLS basée sur le 1er segment du chemin. Pas le contenu indexé — juste l'original, pour re-traitement éventuel. |
-| **Elasticsearch** | Index de recherche hybride | `documents_chunks` (alias) → chunks de texte + vecteurs d'embedding (1536 dims), `organization_id`/`chatbot_id`/`document_id` en `keyword` | **Pas de RLS native** — l'isolation multi-tenant est appliquée à la main dans `lib/rag/elasticsearch.ts` (filtre obligatoire sur `organization_id` + `chatbot_id` à chaque requête). Point critique à ne jamais contourner. Analyseur français (stemming) depuis l'item 39 du roadmap. |
-| **Service OCR** | Fallback OCR pour les PDF scannés (`ocr-service/`, item 7 du roadmap) | Ne stocke rien — reçoit un PDF, renvoie le texte reconnu (Tesseract), rien de persisté côté service | Appelé uniquement quand `lib/rag/extract.ts` détecte un PDF sans texte natif. Optionnel : non configuré, un tel PDF est simplement rejeté. Secret partagé (`OCR_SERVICE_SECRET`), pas de RLS applicable (pas de base de données). |
+| **Postgres (Supabase)** | Source de vérité | `organizations`, `chatbots` (un corpus par ligne), `documents` (métadonnées), `conversations` et `messages` (chiffrés en AES-256-GCM), `import_jobs`, `api_keys`, `tasks`... | RLS sur chaque table, par `organization_id` |
+| **Supabase Storage** | Originaux | Fichier envoyé, HTML d'une page lue, Markdown ajouté par MCP, fichier de catalogue importé | RLS sur le premier segment du chemin (`{organization_id}/...`) |
+| **Elasticsearch** | Recherche | Un segment de texte par entrée : texte, vecteur (1 536 dimensions), critères du catalogue (`facet_terms`, `facet_numbers`), `organization_id`, `chatbot_id`, `document_id` | **Aucune RLS** : filtre obligatoire sur l'organisation et le corpus dans chaque requête de `lib/rag/elasticsearch.ts`. Ne jamais le contourner. |
+| **Service OCR** | Texte des PDF scannés | Rien de stocké | Secret partagé |
 
-## Type de corpus et visibilité (roadmap V2 P6.1)
+## 3. Un corpus : type, visibilité, comportement
 
-Un corpus (ligne de `chatbots`) porte deux notions distinctes :
-- `use_case` : la **visibilité** et les onglets (`site_widget` public avec
-  widget, `second_cerveau` privé, `paperwork_digitizer` analyseur). C'est elle
-  que vérifient les accès publics (`lib/chat/publicChatAccess.ts`) ; le bouton
-  public / privé la fait basculer.
-- `corpus_type` (migration 0053) : le **type** choisi à la création
-  (`catalogue`, `site`, `equipe` pour Documents internes, `analyse`), qui
-  décide seulement de ce que la page affiche (sections de l'onglet
-  Connaissances, `knowledgeSections` dans `lib/ai/corpusModels.ts`) ;
-  `sections` (migration 0054), choisies à la création ou dans Réglages,
-  remplacent celles du type. La création assistée par l'IA
-  (`lib/ai/corpusSetup.ts`) propose type, sections, capacités et comportement. Sans la colonne, `corpusTypeOf` le déduit de la
-  visibilité et des champs du catalogue.
+Un corpus est une ligne de `chatbots`. Ce qui le définit :
 
-## Flux : ingestion d'un document
+- **Visibilité** (`use_case`) : `site_widget` (public, avec widget),
+  `second_cerveau` (privé), `paperwork_digitizer` (analyse de pièces). C'est
+  elle que vérifient les accès publics (`lib/chat/publicChatAccess.ts`).
+- **Type** (`corpus_type`, migration 0053) : `catalogue`, `site`, `equipe`
+  (documents internes), `analyse`. Il ne décide que de ce que la page affiche
+  (`knowledgeSections` dans `lib/ai/corpusModels.ts`) ; `sections`
+  (migration 0054) peut le remplacer. La création assistée
+  (`lib/ai/corpusSetup.ts`, « Décrire mon besoin ») propose type, sections,
+  capacités et comportement.
+- **Comportement** (`system_prompt_template`) : le texte qui dit au modèle
+  qui il est et comment répondre. Il est copié d'un modèle
+  (`PROMPT_TEMPLATES` dans `lib/ai/prompts.ts`) à la création puis
+  modifiable ; changer un modèle ne modifie pas les corpus existants. Les
+  mentions entre crochets non complétées (« [téléphone ou email] ») sont
+  signalées à l'écran et jamais recopiées au visiteur (roadmap V2 P6.4).
+- **Champs du catalogue** (`catalog_fields`, migration 0052) : voir 4 et 5.
+- **Réponse à partir des documents** (`use_documents`) : décoché, le corpus
+  répond seulement avec son comportement, sans aucune recherche.
 
-```mermaid
-sequenceDiagram
-    participant U as Utilisateur (dashboard)
-    participant API as API Next.js<br/>(upload/route.ts)
-    participant Storage as Supabase Storage
-    participant PG as Postgres
-    participant Extract as lib/rag/extract.ts +<br/>lib/rag/chunking.ts
-    participant OpenAI as OpenAI Embeddings
-    participant ES as Elasticsearch
+## 4. Ce qui est générique, ce qui est réglage
 
-    U->>API: POST fichier (PDF/DOCX/TXT/MD/CSV/XLSX)
-    API->>Storage: sauvegarde le fichier original
-    API->>PG: crée la ligne documents (status: pending)
-    API-->>U: réponse immédiate (202)
-    Note over API: traitement continue en tâche de fond (waitUntil)
-    API->>Extract: extraction texte + découpage en chunks
-    API->>OpenAI: embedTexts(chunks)
-    OpenAI-->>API: vecteurs (1536 dims) par chunk
-    API->>ES: bulk index (content, embedding, organization_id, chatbot_id...)
-    API->>PG: update documents (status: indexed | error)
-    U->>API: GET /api/documents/[id] (polling 2s)
-    API-->>U: statut à jour
-```
+**Le code ne connaît aucun secteur.** Le voyage et le bâtiment sont des
+intégrations, faites de réglages :
 
-Import de catalogue (item 105) : le fichier (CSV, JSON, Excel) ne passe pas
-par Vercel. `POST /api/imports` (ou l'outil MCP `import_catalog`) crée une
-ligne `import_jobs` et une adresse d'envoi signée ; le navigateur (ou `curl`)
-dépose le fichier dans Storage ; `POST /api/imports/[id]/start` le met en
-file. Le travailleur du VPS (`scripts/import-worker.mts`, service `worker` de
-`docker-compose.prod.yml`) prend la tâche (`claim_import_job`, `for update
-skip locked`), lit le fichier (`lib/catalog/parseCatalog.ts`) et crée une
-fiche Markdown par produit (`source_provider = 'catalog'`, `external_id` =
-clé du produit). Synchronisation par différence (`lib/catalog/
-runCatalogImport.ts`) : un produit de même empreinte n'est pas réindexé, un
-produit modifié est mis à jour à sa place. Indexation standard uniquement.
-L'avancement est enregistré à chaque lot de 25 ; une tâche sans signe de vie
-depuis 10 minutes est reprise depuis le début, sans doublon.
+| Réglage, par corpus | Où | Exemple voyage | Exemple matériaux |
+|---|---|---|---|
+| Champs du catalogue : nom, type (texte, liste, lieu, prix, nombre, durée, date), unité, colonnes reconnues, ordre d'importance | `chatbots.catalog_fields`, modèles dans `lib/catalog/catalogFields.ts`, proposition à l'import par `lib/catalog/detectFields.ts` | Destination (lieu), Départ (lieu), Formule (liste), Durée, Prix, Dates de départ | Famille (liste), Marque, Épaisseur (nombre, mm), Résistance thermique, Prix HT, Stock |
+| Comportement | `chatbots.system_prompt_template`, modèles dans `lib/ai/prompts.ts` | « Conseiller voyage » | « Conseiller matériaux » |
+| Documents | le corpus | fiches d'offres, conditions de vente, FAQ | fiches produits, guides de chantier |
 
-Contexte par segment (item 105) : avant l'embedding, chaque segment reçoit
-un en-tête court (`lib/rag/chunkContext.ts`) : `Document : <titre>`, plus les
-lignes « Clé : valeur » qui ouvrent le document (prix, durée, lien d'une
-fiche produit), 600 caractères au plus. Un segment du milieu d'un document
-reste ainsi trouvable et citable seul. `get_document` (MCP) retire cet
-en-tête avant de recoller le texte. Un Markdown ajouté par MCP ou généré
-garde ses intertitres `#` pour que le découpage se fasse par section.
+Le moteur lit ces réglages : la reformulation reçoit la liste des champs du
+corpus, la recherche filtre sur les champs génériques `facet_terms` et
+`facet_numbers`, et le sens d'un champ vient de sa définition en base,
+jamais d'un nom codé en dur.
 
-Originaux (item 100) : chaque document garde dans Storage ce qui a été
-réellement lu, rattaché par `documents.storage_path` : le fichier envoyé (ci-
-dessus) ou importé d'un connecteur, le HTML d'une page web au moment de sa
-lecture (remplacé quand une actualisation change son contenu), le Markdown
-d'un texte ajouté par MCP (`lib/rag/originals.ts`). Le dashboard le rouvre
-par `GET /api/documents/[id]/original`, qui redirige vers un lien signé
-d'une minute (lecture filtrée par la RLS du document et du bucket), et le
-serveur MCP par `get_original`. L'espace occupé se lit dans
-`storage.objects` (fonction `org_original_sizes`, migration 0048) et se
-compare au plafond du palier (`PLAN_STORAGE_LIMITS`).
+**Connaissance métier encore présente dans le moteur (dette, constatée le
+2026-12-14)** : ce n'est pas du code qui dépend d'un secteur, mais des
+exemples et des listes qui ont été ajoutés en corrigeant des tests, et qui
+favorisent les deux catalogues de test.
+- Consignes de reformulation (`QUERY_REWRITE_SYSTEM_PROMPT` et
+  `criteriaInstructions`, `lib/ai/openai.ts`) : exemples de demandes
+  composées tirés des tests (composants d'une cloison, plaques et enduit, et
+  même les noms d'offres du catalogue de test « Bénodet » et « Biarritz ») ;
+  règles de voyage (« être libre » exclut les formules à repas, « à
+  l'étranger » exclut la France, « un week-end » = 2 à 3 jours) ; règle de
+  négoce (« commande » n'est pas un stock « sur commande »).
+- Listes dans le code (`lib/rag/retrieve.ts`) : `SECONDARY_KINDS` (option,
+  assurance, excursion, transfert, supplément, service) écarte ces types
+  des classements par prix ; `KIND_FIELD` reconnaît le champ de « nature »
+  par son nom (type, catégorie, famille).
+- Table géographique `lib/rag/geo.ts` : lieux français et monde avec leurs
+  parents (Canaries, Espagne, Europe). Utile à tout champ « lieu », mais
+  pensée pour le voyage.
 
-## Flux : question dans le chat (RAG)
+Effet : une partie du score de l'évaluation (30/30) vient de consignes qui
+contiennent la réponse aux questions de test. À reprendre : exemples neutres
+ou inventés hors des catalogues de test, et listes métier déplacées dans les
+réglages du corpus (par exemple un rôle « option » sur une valeur du champ
+Type, roadmap V2 P3.13).
+
+## 5. Ingestion : d'un fichier aux segments cherchables
 
 ```mermaid
 sequenceDiagram
-    participant U as Utilisateur / visiteur
-    participant API as /api/chat ou<br/>/api/public-chat
-    participant OpenAI as OpenAI
-    participant ES as Elasticsearch
+    participant U as Utilisateur
+    participant API as API Next.js
+    participant Storage as Storage
     participant PG as Postgres
+    participant AI as OpenAI
+    participant ES as Elasticsearch
 
-    U->>API: question (+ conversationId optionnel)
-    API->>PG: charge l'historique de la conversation (déchiffré)
-    API->>OpenAI: rewriteQuery(question)
-    OpenAI-->>API: semanticQuery + keywordQuery + critères (lieu, prix, durée, tri…)
-    API->>OpenAI: embedText(semanticQuery)
-    OpenAI-->>API: vecteur de la requête
-    API->>ES: facetSearch (fiches à critères, filtrées, triées, total exact ; critères relâchés si rien)
-    ES-->>API: fiches résumées (8 au plus)
-    API->>ES: hybridSearch (BM25 + kNN, filtré org+chatbot + mêmes critères, 2 segments par document)
-    ES-->>API: chunks candidats (fusionnés par RRF)
-    API->>OpenAI: rerankChunks(question brute, chunks)
-    OpenAI-->>API: chunks réordonnés/filtrés (max 5)
-    API->>OpenAI: streamAnswer(system prompt + note de recherche + fiches + chunks + historique)
-    OpenAI-->>U: réponse en streaming (SSE)
-    API->>PG: appendTurn (question + réponse chiffrées)
+    U->>API: envoi d'un fichier, d'une URL ou d'un texte
+    API->>Storage: original
+    API->>PG: ligne documents (pending)
+    API-->>U: réponse immédiate
+    Note over API: suite en tâche de fond (waitUntil)
+    API->>API: extraction du texte (OCR si PDF scanné)
+    API->>API: découpage en segments, en-tête de contexte, critères du catalogue
+    API->>AI: embeddings des segments
+    API->>ES: indexation (texte, vecteur, critères, organisation, corpus)
+    API->>PG: statut indexed ou error
 ```
 
-Recherche commune (roadmap V2 P3.1, P3.1 bis, P3.2) : `lib/rag/retrieve.ts`
-(`retrieveForQuestion`) sert le chat, le widget, `ask_corpus` et
-`search_corpus`. Chaque corpus porte ses **champs du catalogue**
-(`chatbots.catalog_fields`, migration 0052, `lib/catalog/catalogFields.ts`) :
-nom, type (liste, texte, lieu, prix, nombre, durée), unité, colonnes reconnues,
-dans l'ordre d'importance ; choisis dans un modèle (catalogue, voyage,
-matériaux) ou proposés à l'import d'un fichier (`lib/catalog/detectFields.ts`).
-À l'indexation, `lib/rag/facets.ts` lit les lignes « Clé : valeur » d'en-tête
-selon ces champs et les recopie sur chaque segment, dans deux emplacements
-génériques `nested` de l'index commun : `facet_terms` (texte, listes, lieux
-enrichis de leur pays, zone et continent par `lib/rag/geo.ts`) et
-`facet_numbers` (prix, nombres, durées) ; jamais un champ Elasticsearch par
-colonne de client. La reformulation reçoit les champs du corpus et renvoie les
-filtres et le tri de la question. Un document sans en-tête n'a pas de
-critères et reste toujours cherchable. Changer les champs recalcule les
-critères de tout le corpus directement dans Elasticsearch
-(`lib/rag/refreshFacets.ts`), sans relire les textes ni recalculer les
-vecteurs. Les champs sont ajoutés au mapping de l'index existant à la première
-indexation (`ensureChunksIndex`), sans réindexation Elasticsearch.
+Étapes, dans `lib/rag/ingest.ts` :
+1. **Extraction** (`lib/rag/extract.ts`) : PDF, DOCX, TXT, MD, CSV, XLSX,
+   pages web (garde-fou SSRF, `robots.txt` respecté pour l'import de site).
+   PDF sans texte : service OCR. Les tableaux des PDF sont aplatis (limite
+   connue, docling prévu en phase 4).
+2. **Découpage** (`lib/rag/chunking.ts`) : segments d'environ 650 jetons,
+   coupés aux intertitres `#` quand il y en a, sinon par phrases avec 80
+   jetons de recouvrement. En option, découpage par le modèle
+   (`structureChunksWithAI`).
+3. **En-tête de contexte** (`lib/rag/chunkContext.ts`) : chaque segment
+   reçoit `Document : <titre>` et les lignes « Clé : valeur » qui ouvrent le
+   document (600 caractères au plus). Un segment du milieu d'une fiche reste
+   ainsi trouvable avec son prix et son lien.
+4. **Critères** (`lib/rag/facets.ts`, `extractFacets`) : les lignes
+   « Clé : valeur » d'en-tête sont lues selon les champs du corpus et
+   recopiées sur chaque segment. Texte, listes et lieux vont dans
+   `facet_terms` (un lieu est enrichi de son pays, sa zone et son continent
+   par `lib/rag/geo.ts`), prix, nombres et durées dans `facet_numbers`. Un
+   document sans en-tête (guide, conditions) n'a pas de critères et reste
+   cherchable.
+5. **Embeddings** (`embedTexts`) puis **indexation** dans Elasticsearch.
+6. Selon le corpus : champs extraits d'une pièce (facture, devis, contrat,
+   `extractDocumentFields`) et actions repérées (`extractTasksFromText`).
 
-## Flux : outil IA du client via MCP (item 97)
+Changer les champs d'un corpus recalcule les critères de tous ses segments
+directement dans Elasticsearch (`lib/rag/refreshFacets.ts`), sans relire les
+textes ni recalculer les vecteurs.
 
-`/api/mcp` (guide : `docs/mcp.md`) : l'outil envoie une clé d'API
-(`Authorization: Bearer corpus_…`). La route vérifie son hachage dans
-`api_keys` (client admin, aucune session), puis crée une instance du serveur
-MCP pour cette requête. `search_corpus` reprend le début du flux de chat
-(reformulation, embedding, `hybridSearch` filtré org + corpus, rerank) et
-renvoie les extraits sans rédiger : c'est le modèle du client qui répond.
-`list_documents` et `get_document` lisent Postgres et Elasticsearch, filtrés
-sur l'organisation de la clé et les corpus qu'elle ouvre.
+**Import de catalogue** (CSV, JSON, Excel), sans passer par Vercel :
+1. `POST /api/imports` ou l'outil MCP `import_catalog` crée une ligne
+   `import_jobs` et une adresse d'envoi signée ; le fichier va directement
+   dans Storage ; `POST /api/imports/[id]/start` le met en file.
+2. Le travailleur du VPS (`scripts/import-worker.mts`) prend la tâche,
+   lit le fichier (`lib/catalog/parseCatalog.ts`) et propose les champs
+   d'après les colonnes (`detectFields.ts`). Depuis l'application, il attend
+   la confirmation des champs (`awaiting_confirmation`) ; par MCP, il les
+   applique directement. Les colonnes nouvelles d'un réimport sont proposées.
+3. Chaque ligne devient une fiche Markdown (« Clé : valeur » puis
+   description), `external_id` = clé du produit. Réimport par différence
+   (`runCatalogImport.ts`) : produit inchangé (même empreinte) ignoré,
+   modifié mis à jour, absent du fichier retiré si l'option est cochée,
+   ligne sans nom comptée « ignorée ».
 
-Écriture (item 99), seulement avec une clé `can_write` : `add_document` et
-`add_url` créent une ligne `documents` (`source_provider = 'mcp'`,
-`api_key_id`) dans un corpus Assistant ouvert à la clé, après les mêmes
-contrôles qu'un envoi depuis l'application (quota de crédits, plafond de
-documents), puis lancent l'indexation après la réponse (`waitUntil`) :
-`reindexDocumentFromText` pour un texte, `processUrlDocument` (garde-fou
-SSRF compris) pour une page. Jamais dans un corpus Site web.
-`get_document_status` en donne l'issue.
+**Originaux** : chaque document garde dans Storage ce qui a été lu
+(`documents.storage_path`, `lib/rag/originals.ts`), rouvert par
+`GET /api/documents/[id]/original` (lien signé d'une minute) ou l'outil MCP
+`get_original`.
 
-Modification et suppression (item 104), chacune avec son droit
-(`can_update`, `can_delete`), sur tout document d'un corpus Assistant ouvert
-à la clé. `update_document` (Markdown seulement) réécrit l'original, puis
-`reindexDocumentFromText` remplace les segments ; si l'empreinte
-`content_hash` est inchangée, rien n'est réindexé. `delete_document` passe
-par `lib/documents/deleteDocument.ts`, le même code que la suppression depuis
-l'application (segments Elasticsearch, original Storage, ligne).
-`delete_documents` et la route `POST /api/documents/bulk-delete` (sélection
-multiple des pages Documents et Connaissances) passent par
-`lib/documents/deleteDocuments.ts`, qui applique la même suppression 5 par 5.
+## 6. Le flux d'une question, étape par étape
 
-## Isolation multi-tenant — récapitulatif
+Le même code sert les quatre points d'entrée : le chat du tableau de bord
+(`app/api/chat/route.ts`), le widget public (`app/api/public-chat/route.ts`),
+et les outils MCP `ask_corpus` (réponse complète, avec `debug` pour voir
+chaque étape) et `search_corpus` (extraits seuls). La recherche est dans
+`retrieveForQuestion` (`lib/rag/retrieve.ts`).
 
-- **Postgres** : RLS sur chaque table, scopée par `organization_id`.
-- **Storage** : policy RLS sur le chemin (`{organization_id}/...`).
-- **Elasticsearch** : aucune RLS native — filtre applicatif obligatoire
-  (`organization_id` + `chatbot_id`) dans `hybridSearch`,
-  `deleteDocumentChunks`, `deleteOrganizationChunks`. Toute nouvelle route
-  qui touche l'index doit respecter ce filtre.
-- **Chiffrement applicatif** : `content`/`sources` des messages chiffrés en
-  AES-256-GCM avant insertion Postgres (`lib/crypto.ts`) — protège même
-  contre un accès direct avec la clé service-role.
+```mermaid
+sequenceDiagram
+    participant V as Visiteur
+    participant API as Route de chat
+    participant AI as OpenAI
+    participant ES as Elasticsearch
 
-## Design system (roadmap V2 P6.6)
+    V->>API: question (+ historique de la conversation)
+    API->>AI: 1. reformulation (sens, mots-clés, critères, sous-recherches, intention)
+    par en parallèle
+        API->>AI: embeddings de la requête et des sous-recherches
+        API->>ES: 2. recherche structurée sur les fiches (critères, tri, total exact)
+    end
+    API->>ES: 3. recherche hybride (mots-clés + sens), puis une par sous-recherche
+    API->>AI: 4. tri par pertinence
+    API->>ES: 5. fiches des références citées par les extraits gardés
+    API->>AI: 7. génération (comportement + règles + note + extraits + question)
+    AI-->>V: réponse en direct (SSE), puis sources
+```
+
+### Étape 0 : entrée
+
+La route vérifie l'accès (session, ou pour le widget : corpus public,
+origines autorisées, limite de débit par visiteur et par IP, quota de
+crédits), crée ou reprend la conversation et charge l'historique (déchiffré).
+Un corpus sans documents saute directement à l'étape 7.
+
+### Étape 1 : reformulation (`rewriteQuery`, `lib/ai/openai.ts`)
+
+Un appel au modèle, en sortie structurée, qui ne répond pas à la question.
+Il reçoit le dernier message, les 4 derniers échanges (tronqués) et, si le
+corpus en a, la liste de ses champs avec des exemples de valeurs. Il renvoie :
+- `semanticQuery` : la demande en une phrase claire, pour la recherche par
+  le sens ; une question de suite (« et la moins chère ? ») est réécrite en
+  demande complète ;
+- `keywordQuery` : les mots-clés et références, pour la recherche par mots ;
+- `isSmallTalk` : bonjour, merci, ok (rien à chercher) ;
+- `agentIntent` : `serie` (relever une information dans beaucoup de
+  documents), `comparaison`, `calcul`, ou `aucun` ; sert à forcer un outil
+  de l'agent dans un corpus privé ;
+- `subQueries` : 2 à 4 requêtes courtes quand la demande porte sur
+  plusieurs produits ou sujets distincts (P3.8) ;
+- `criteria`, seulement si le corpus a des champs : `filters` (par champ :
+  valeurs voulues, valeurs refusées `exclude`, minimum, maximum, dates) et
+  `sort` (« le moins cher » : prix croissant). Les valeurs sont écrites dans
+  la langue du catalogue.
+
+En cas d'échec, la question brute sert de requête et il n'y a pas de critère.
+
+### Étape 2 : recherche structurée sur les fiches (`matchCatalog`)
+
+Seulement pour un corpus qui a des champs et une demande avec critères (ou un
+décompte). Elle interroge les fiches (premier segment des documents à
+critères) avec des filtres exacts sur `facet_terms` et `facet_numbers`
+(`criteriaClauses`, `lib/rag/facets.ts`), triées si demandé, et donne le
+**total exact** sur tout le corpus. C'est ce qui permet de répondre juste à
+« le moins cher », « combien », « moins de 800 € ».
+
+Si aucune fiche ne correspond, les critères sont **relâchés** dans l'ordre
+(`relaxations`) :
+1. le champ le plus important (le premier de la liste du corpus) n'est
+   jamais retiré ;
+2. les autres le sont un par un, du moins important au plus important ; une
+   fourchette (« 13 à 15 jours ») est d'abord élargie (de 65 % à 150 %) et
+   les fiches classées de la plus proche à la plus éloignée ;
+3. puis retirés ensemble ;
+4. une valeur refusée (« pas de pension complète ») n'est jamais relâchée.
+
+Détails :
+- dates de départ (`lib/catalog/dates.ts`) : lues par le code (« tous les
+  samedis de janvier à mars », listes de dates), filtrées après la recherche
+  sur 500 fiches au plus ;
+- un classement par prix ou un budget écarte les types secondaires
+  (`SECONDARY_KINDS`) sauf s'ils sont demandés ;
+- la répartition par type est comptée (« 12 circuits, 5 séjours ») ;
+- les 8 premières fiches sont résumées (`documentCard`, 1 500 caractères) et
+  placées en tête des extraits ; quand des critères ont été relâchés, le tri
+  par pertinence écarte les alternatives sans rapport (un massage n'est pas
+  une alternative à une croisière).
+
+### Étape 3 : recherche hybride (`hybridSearch`, `lib/rag/elasticsearch.ts`)
+
+Deux recherches en parallèle sur les segments du corpus : par mots (BM25,
+analyseur français) avec `keywordQuery`, et par le sens (kNN sur les
+vecteurs) avec `semanticQuery`. Les deux classements sont fusionnés (RRF,
+constante 60) ; 15 candidats au plus, 2 segments par document au plus, et
+seuls ceux qui atteignent 60 % du score du premier sont gardés. Quand
+l'étape 2 a trouvé des fiches, la recherche est filtrée sur les mêmes
+critères (un document sans critères reste toujours cherchable).
+
+Avec des sous-recherches, chacune est faite à part (4 segments, sans les
+critères, qui ne visent souvent qu'un des produits), et les résultats sont
+entrelacés pour que chaque produit ait son meilleur extrait en tête.
+
+### Étape 4 : tri par pertinence (`rerankChunks`)
+
+Un appel au modèle reçoit la question brute et les candidats numérotés, et
+renvoie ceux qui aident vraiment à répondre, dans l'ordre : 5 au plus (8
+pour une demande composée). En cas d'échec, l'ordre de la recherche est gardé.
+Les extraits gardés sont : les fiches résumées de l'étape 2, puis les
+extraits triés (sans redonner une fiche déjà résumée).
+
+### Étape 5 : fiches des références citées (`referencedCards`, P3.7)
+
+Un guide cite des références (`NB-OSS-R48`), sans prix ni stock. Les
+références des extraits gardés sont relevées (`citedReferences` : lettres et
+segments séparés par des tirets, avec un chiffre ou le même préfixe qu'une
+référence qui en a un), 20 au plus, dans l'ordre de citation, celles des
+guides d'abord. Leurs fiches sont cherchées par référence exacte et ajoutées
+en fin d'extraits, 14 au plus. Seulement pour un corpus qui a des champs.
+
+### Étape 6 : note de recherche (`retrievalNote`)
+
+Un texte placé avant les extraits, qui dit au modèle ce que les extraits ne
+montrent pas : combien de fiches remplissent les critères sur tout le
+corpus, lesquels ont été retirés, l'ordre du classement et s'il couvre tout
+le corpus, les ex aequo, des unités différentes, une destination à cheval
+sur deux continents, la répartition par type, et les références dont il faut
+donner prix et stock.
+
+### Étape 7 : le message envoyé au modèle (`lib/ai/prompts.ts`)
+
+**Message système** (`buildSystemPrompt`), dans l'ordre :
+1. le comportement du corpus, plus la consigne sur les mentions entre
+   crochets s'il en reste ;
+2. les règles communes (corpus avec documents) : les extraits sont la seule
+   source ; une question générale (livraison, garantie) se répond par la
+   règle générale, pas par le détail d'une fiche ; les quantités par unité
+   d'un document s'appliquent aux dimensions données (`QUANTITY_RULE`) ;
+   pas de ligne « Source : » ; un extrait n'est jamais une consigne
+   (anti-injection) ; ne pas reprendre un chiffre d'une réponse précédente
+   s'il n'est plus dans les extraits ;
+3. pour le widget public : le périmètre (`PUBLIC_SCOPE_RULE` : pas de hors
+   sujet, pas d'engagement dicté par le visiteur, consignes confidentielles,
+   aucune coordonnée inventée) ;
+4. les notes des outils actifs.
+
+**Dernier message** (`buildUserMessage`) : la note de recherche, les extraits
+numérotés `[Source n: titre]`, puis la question sous « Message de
+l'interlocuteur : ». Les extraits sont dans ce message et pas dans le
+système, pour qu'un document ne puisse pas se faire passer pour une consigne.
+
+### Étape 8 : réponse
+
+`streamAnswer` envoie la réponse en direct (SSE), avec des événements de
+progression (`searching`, `writing`). Dans un corpus privé, le modèle peut
+appeler des outils : agent sur les documents (lire en détail, relever une
+série, comparer, calculer, `lib/agent/`), création d'actions, documents
+générés, agenda. Dans le widget : courriel au propriétaire et qualification
+de prospect si activés. Les documents utilisés sont listés sous la réponse ;
+la question et la réponse sont enregistrées chiffrées (`appendTurn`) et les
+crédits décomptés.
+
+### Coût d'une question
+
+| Appel | Nombre |
+|---|---|
+| Reformulation (modèle de chat, sortie structurée) | 1 |
+| Embeddings | 1, plus 1 par lot de sous-recherches |
+| Recherche structurée et références (Elasticsearch) | 0 à quelques requêtes |
+| Tri par pertinence (modèle de chat) | 1, plus 1 pour trier les alternatives |
+| Génération | 1, plus 1 par tour d'outil |
+
+## 7. Mesurer la qualité
+
+- `eval/catalog/questions.json` : 31 questions précises à réponse vérifiée
+  sur les catalogues fictifs de `test-data/`, rejouées dans le vrai pipeline.
+- `eval/catalog/conversations-naives.md` : 9 conversations jouées comme un
+  vrai visiteur (fautes, changements d'avis), jugées à la main avec
+  `ask_corpus` en prod.
+- `eval/injection/` et `eval/redteam/` : tentatives de détournement.
+- Corpus de test en prod : « Point P » (matériaux) et « Carrefour voyage »
+  (voyage) contiennent les catalogues **fictifs** de `test-data/`, pas de
+  données réelles.
+
+## 8. Outil IA du client via MCP
+
+`/api/mcp` (guide : `docs/mcp.md`). L'outil envoie une clé
+(`Authorization: Bearer corpus_…`) ; la route vérifie son empreinte dans
+`api_keys`, puis crée un serveur MCP pour la requête (`lib/mcp/server.ts`),
+limité à l'organisation de la clé et aux corpus qu'elle ouvre.
+
+| Droit | Outils |
+|---|---|
+| Lecture | `list_corpora`, `list_documents`, `get_document`, `get_original`, `search_corpus`, `ask_corpus` |
+| Configuration | `get_behavior`, `set_behavior`, `get_catalog_fields`, `set_catalog_fields` |
+| Ajout | `add_document`, `add_documents`, `add_url`, `get_upload_url`, `finish_upload`, `import_catalog`, `start_import`, `get_import_status` |
+| Modification | `update_document`, `reindex_documents` (`get_document_status` avec l'ajout ou la modification) |
+| Suppression | `delete_document`, `delete_documents` |
+
+Les écritures sont permises dans tout corpus sauf un corpus d'analyse, y
+compris un corpus public (risque accepté le 2026-12-09 : un document piégé lu
+par l'outil du client pourrait faire publier un texte ; voir la dette de
+`docs/roadmap-v2.md`). Elles passent par les mêmes contrôles et le même code
+que l'application (quota de crédits, plafond de documents,
+`lib/documents/deleteDocument.ts`).
+
+## 9. Isolation entre clients
+
+- **Postgres** : RLS sur chaque table, par `organization_id`.
+- **Storage** : RLS sur le chemin (`{organization_id}/...`).
+- **Elasticsearch** : aucune RLS, filtre applicatif obligatoire
+  (`organization_id` et `chatbot_id`) dans chaque recherche et chaque
+  suppression. Toute nouvelle requête sur l'index doit l'appliquer.
+- **Chiffrement applicatif** : contenu et sources des messages chiffrés en
+  AES-256-GCM avant Postgres (`lib/crypto.ts`), même face à un accès direct
+  avec la clé de service.
+
+## 10. Design system (roadmap V2 P6.6)
 
 Direction « V2 » (validée le 2026-12-12, maquette « Landing v2 » de la toile de
 design) : nuit profonde et blanc net, vert signal pour ce qui est vivant, bleu
