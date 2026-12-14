@@ -12,12 +12,20 @@ interface UploadError {
   message: string;
 }
 
+// Formats proposés par le sélecteur ; l'audio (export de réunion) a sa propre entrée, réservée aux paliers avec transcription.
+const KINDS = {
+  documents: { accept: '.pdf,.docx,.txt,.md,.csv,.xlsx,.xls,.png,.jpg,.jpeg,.webp', label: '+ Ajouter des documents' },
+  audio: { accept: '.mp3,.m4a,.wav,.webm,.mp4,.mpga,.mpeg', label: '+ Importer un fichier audio' },
+};
+
 export default function DocumentUploader({
   chatbotId,
   align = 'end',
+  kind = 'documents',
 }: {
   chatbotId: string;
   align?: 'start' | 'end';
+  kind?: keyof typeof KINDS;
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -105,18 +113,18 @@ export default function DocumentUploader({
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
       >
-        {uploading ? `Envoi en cours (${pendingCount})...` : '+ Ajouter des documents'}
+        {uploading ? `Envoi en cours (${pendingCount})...` : KINDS[kind].label}
       </Button>
       <input
         ref={inputRef}
         type="file"
-        accept=".pdf,.docx,.txt,.md,.csv,.xlsx,.xls,.png,.jpg,.jpeg,.webp"
+        accept={KINDS[kind].accept}
         multiple
         onChange={handleFileChange}
         disabled={uploading}
         className="hidden"
       />
-      <p className="text-xs text-slate-500">.pdf, .docx, .txt, .md, .csv, .xlsx, .xls, .png, .jpg, .jpeg, .webp</p>
+      <p className="text-xs text-slate-500">{KINDS[kind].accept.split(',').join(', ')}</p>
       {errors.map((e, i) => (
         <p key={`${e.filename}-${i}`} className="text-sm text-danger-600">
           {e.filename} : {e.message}

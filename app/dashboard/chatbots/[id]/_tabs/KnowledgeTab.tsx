@@ -198,6 +198,12 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
       <TabSection key="vocal" title="Enregistrements" description="Réunions et notes vocales, transcrites puis ajoutées aux connaissances.">
         <Card className="p-5">
           <AudioRecorder chatbotId={chatbot.id} allowed={!!plan && AUDIO_TRANSCRIPTION_ALLOWED_PLANS.includes(plan)} />
+          {!!plan && AUDIO_TRANSCRIPTION_ALLOWED_PLANS.includes(plan) && (
+            <div className="mt-4 border-t border-slate-100 pt-4">
+              <p className="mb-2 text-sm text-slate-600">Ou importez un enregistrement existant (export Zoom, Teams, dictaphone).</p>
+              <DocumentUploader chatbotId={chatbot.id} align="start" kind="audio" />
+            </div>
+          )}
         </Card>
       </TabSection>
     ),
