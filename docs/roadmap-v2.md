@@ -681,6 +681,8 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.7 | Corbeille : suppression réversible des conversations et des documents pendant 30 jours | 🚀 conversations le 2026-12-10 (migration 0056) ; documents le 2026-12-14 (migration 0057), à vérifier en prod |
 | P6.8 | Listes longues : sélection multiple, suppression groupée, recherche et pagination partout | ✅ 2026-12-10 |
 | P6.9 | Bot public : question hors sujet acceptée quand l'envoi de fichiers est activé ; pouces 👍/👎 plus visibles ; source citée deux fois | ✅ 2026-12-10, à vérifier en prod |
+| P6.11 | Widget de support de Corpus.ai sans nom, logo, accueil ni suggestions ; mêmes réglages pour tout widget | 🚀 2026-12-14, à vérifier en prod |
+| P6.12 | Liste des prospects dans l'onglet « Leads et intégrations » | 🚀 2026-12-14, migration 0060 à appliquer |
 
 **P6.5 : rapidité** (retour d'usage du 2026-12-10 : navigation lente). Cause
 principale mesurée : les fonctions Vercel tournaient à Washington (`iad1`, en-tête
@@ -863,6 +865,29 @@ Restent définitifs : produits retirés par un réimport, document rejeté par
 `finish_upload` faute de place. Les originaux à la corbeille comptent dans
 l'espace de stockage. Migration 0057 appliquée en prod le 2026-12-14 (avec
 une règle de mise à jour en plus, la mise à la corbeille étant un upsert).
+
+**P6.11 : réglages du widget oubliés** (retour du fondateur, 2026-12-14). Le
+widget de support de Corpus.ai (`FloatingChatWidget`, bulle du site et du
+tableau de bord) ne recevait que l'identifiant du corpus : ni nom, ni logo, ni
+message d'accueil, ni suggestions, ni messages d'attente, alors que le test du
+tableau de bord et le widget des clients (`/embed`) les avaient. Corrigé :
+`loadPublicWidgetConfig` (`lib/chat/publicWidgetConfig.ts`) est la source
+unique de ces réglages, lue par `/embed` côté serveur et, côté navigateur, par
+`GET /api/public-chat/config` (hook `usePublicWidgetConfig`), pour le widget
+de support et le test de la visite guidée. Revue des autres intégrations du
+chat : le chat de l'onglet Analyse n'avait pas les messages d'attente
+(corrigé). Écarts voulus, gardés : le test du tableau de bord n'a pas le bouton
+fichier (pas de route d'envoi authentifiée) et n'applique pas la couleur du
+code d'intégration ; il garde le micro pour l'équipe.
+
+**P6.12 : liste des prospects** (même jour). Les demandes de rappel et les
+prospects qualifiés n'existaient que dans un email (et le webhook dès PME) :
+sans domaine Resend vérifié, ils n'étaient visibles nulle part. Table `leads`
+(migration 0060), écrite par `withLeadRecording` (`lib/agent/leadRecords.ts`)
+avant le webhook, pour les vrais visiteurs seulement (pas le test du tableau
+de bord) ; résumé et coordonnées chiffrés comme les messages ; supprimés avec
+leur conversation. Section « Prospects » en tête de l'onglet. Sans la table,
+l'écriture échoue sans bloquer (journalisée) et la liste se dit indisponible.
 
 **P6.9 : hors sujet et fichiers des visiteurs** (test du 2026-12-10). Sur le
 widget d'un client, « capitale du Pérou ? » a reçu « Lima », alors que

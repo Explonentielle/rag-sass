@@ -14,6 +14,7 @@ import { reportDbError, reportError } from '@/lib/reportError';
 import { checkPublicChatRateLimit, checkRateLimit, getClientIp } from '@/lib/chat/rateLimit';
 import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/chat/feedback';
 import { createLeadWebhookNotifier, resolveWebhookTarget } from '@/lib/agent/leadWebhook';
+import { withLeadRecording } from '@/lib/agent/leadRecords';
 import { checkPublicLimits, checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { buildCalendarPromptNote, createCalendarTools } from '@/lib/calendar/calendarTools';
 import { CONNECTORS_ALLOWED_PLANS, SLOT_SUGGESTION_ALLOWED_PLANS } from '@/lib/billing/plans';
@@ -311,9 +312,15 @@ export async function POST(request: Request) {
           // Outgoing webhook (docs/roadmap.md item 62) — real visitors only: the
           // dashboard test chat (app/api/chat/route.ts) never fires it, so a
           // team member trying the lead flow doesn't push fake leads into a CRM.
-          const notifyWebhook = createLeadWebhookNotifier(
-            resolveWebhookTarget(chatbot.lead_webhook_url, chatbot.lead_webhook_secret),
-            { chatbot: { id: chatbot.id, name: chatbot.name }, conversationId },
+          // Chaque prospect est aussi enregistré pour la liste de l'onglet « Leads et intégrations ».
+          const notifyWebhook = withLeadRecording(
+            admin,
+            { chatbotId: chatbot.id, conversationId },
+            createLeadWebhookNotifier(
+              resolveWebhookTarget(chatbot.lead_webhook_url, chatbot.lead_webhook_secret),
+              { chatbot: { id: chatbot.id, name: chatbot.name }, conversationId },
+              { ...logCtx, conversationId }
+            ),
             { ...logCtx, conversationId }
           );
           // Demandes de rendez-vous (docs/roadmap.md item 80) : agenda connecté au corpus.

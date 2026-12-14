@@ -28,6 +28,8 @@ Corpus.ai ne fait pas de dimensionnement technique (charge, portée, épaisseur 
 
 Dans Corpus.ai, la qualification des prospects s'active dans l'onglet « Leads et intégrations » d'un corpus public. Le corpus pose alors quelques questions aux visiteurs intéressés, évalue leur maturité (chaud, tiède ou froid) et vous prévient par email, sans attendre que le visiteur le demande.
 
+Les prospects qualifiés et les demandes de rappel des visiteurs sont aussi listés en tête de cet onglet, section « Prospects », du plus récent au plus ancien, avec leurs coordonnées et un résumé. Ils sont supprimés avec leur conversation.
+
 Vous pouvez préciser vos critères de qualification, par exemple « budget minimum 5 000 €, zone Île-de-France, projet sous un mois ». Laissés vides, les critères sont génériques : besoin, budget, délai.
 
 Vous pouvez aussi indiquer un lien de prise de rendez-vous (une page de réservation en ligne ou une page de contact). Le corpus le propose au visiteur quand son projet est concret et qu'il semble prêt à avancer.

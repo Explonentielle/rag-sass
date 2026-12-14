@@ -66,7 +66,7 @@ embeddings se règlent par variables d'environnement (`OPENAI_CHAT_MODEL`,
 
 | Stockage | Rôle | Contenu | Isolation |
 |---|---|---|---|
-| **Postgres (Supabase)** | Source de vérité | `organizations`, `chatbots` (un corpus par ligne), `documents` (métadonnées), `conversations` et `messages` (chiffrés en AES-256-GCM), `import_jobs`, `api_keys`, `tasks`... | RLS sur chaque table, par `organization_id` |
+| **Postgres (Supabase)** | Source de vérité | `organizations`, `chatbots` (un corpus par ligne), `documents` (métadonnées), `conversations`, `messages` et `leads` (prospects du widget) chiffrés en AES-256-GCM, `document_trash` (corbeille), `import_jobs`, `api_keys`, `tasks`... | RLS sur chaque table, par `organization_id` |
 | **Supabase Storage** | Originaux | Fichier envoyé, HTML d'une page lue, Markdown ajouté par MCP, fichier de catalogue importé | RLS sur le premier segment du chemin (`{organization_id}/...`) |
 | **Elasticsearch** | Recherche | Un segment de texte par entrée : texte, vecteur (1 536 dimensions), critères du catalogue (`facet_terms`, `facet_numbers`), `organization_id`, `chatbot_id`, `document_id` | **Aucune RLS** : filtre obligatoire sur l'organisation et le corpus dans chaque requête de `lib/rag/elasticsearch.ts`. Ne jamais le contourner. |
 | **Service OCR** | Texte des PDF scannés | Rien de stocké | Secret partagé |

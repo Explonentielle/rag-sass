@@ -387,6 +387,29 @@ export interface Database {
           indexed_at?: string | null;
         };
       };
+      leads: {
+        Row: {
+          id: string;
+          chatbot_id: string;
+          conversation_id: string | null;
+          kind: 'qualified' | 'callback';
+          score: 'chaud' | 'tiede' | 'froid' | null;
+          summary: string;
+          contact: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          chatbot_id: string;
+          conversation_id?: string | null;
+          kind: 'qualified' | 'callback';
+          score?: 'chaud' | 'tiede' | 'froid' | null;
+          summary: string;
+          contact: string;
+          created_at?: string;
+        };
+        Update: { score?: 'chaud' | 'tiede' | 'froid' | null };
+      };
       document_trash: {
         Row: {
           id: string;
