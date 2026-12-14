@@ -110,7 +110,7 @@ L'API `retriever.rrf` native d'Elasticsearch exige une licence Platinum. `hybrid
 - `docs/deployment.md` : mise en production (VPS, migrations, Vercel).
 - `docs/integration.md` : intégrer un chatbot sur un site tiers (widget, iframe).
 - `docs/mcp.md` : brancher ses corpus sur ses outils IA (serveur MCP, clés d'API).
-- `docs/guide-utilisateur.md` : guide d'utilisation du dashboard.
+- `docs/onboarding-bot/` : base de connaissances du produit (offres, démarrage, widget, fonctionnalités, FAQ), lue par le bot d'accueil.
 - `docs/metrics.md` : suivi d'usage et de coût.
 - `docs/rgpd-conformite.md` : sous-traitants, registre de traitement, mentions visiteur.
 - `docs/roadmap.md` : backlog, décisions prises et leurs raisons.

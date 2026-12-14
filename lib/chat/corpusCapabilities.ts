@@ -7,6 +7,7 @@ import {
   CONNECTORS_ALLOWED_PLANS,
   DOCUMENT_AGENT_ALLOWED_PLANS,
   LEAD_WEBHOOK_ALLOWED_PLANS,
+  PLAN_ORDER,
   VISITOR_FILE_ANALYSIS_ALLOWED_PLANS,
 } from '@/lib/billing/plans';
 
@@ -21,6 +22,8 @@ export interface Capability {
   label: string;
   description: string;
   status: CapabilityStatus;
+  /** Palier le plus bas qui l'inclut, quand le palier actuel ne l'inclut pas. */
+  requiredPlan?: OrgPlan;
   /** Onglet où la régler ; null si elle se règle dans l'onglet Capacités. */
   tab: CorpusTab | null;
 }
@@ -46,9 +49,9 @@ export interface CapabilityInput {
   agent_tools_disabled?: string[] | null;
 }
 
-function gated(plan: OrgPlan | null, allowed: OrgPlan[], on: boolean): CapabilityStatus {
-  if (!plan || !allowed.includes(plan)) return 'locked';
-  return on ? 'active' : 'inactive';
+function gated(plan: OrgPlan | null, allowed: OrgPlan[], on: boolean): Pick<Capability, 'status' | 'requiredPlan'> {
+  if (!plan || !allowed.includes(plan)) return { status: 'locked', requiredPlan: PLAN_ORDER.find((p) => allowed.includes(p)) };
+  return { status: on ? 'active' : 'inactive' };
 }
 
 export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capability[] {
@@ -74,7 +77,7 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
     );
   }
 
-  // Un chatbot de site ne rédige pas de documents pour ses visiteurs : la
+  // Un corpus de site ne rédige pas de documents pour ses visiteurs : la
   // capacité ne concerne que les corpus privés.
   if (kind !== 'site') {
     caps.push({
@@ -107,7 +110,7 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
       label: 'Outils du corpus',
       description:
         'Lecture de tous les documents, calculs, dates, comparaisons, tableaux et actions : le corpus s’en sert quand une question le demande. Une question qui relit beaucoup de documents consomme plusieurs crédits.',
-      status: gated(plan, DOCUMENT_AGENT_ALLOWED_PLANS, enabledTools.size > 0),
+      ...gated(plan, DOCUMENT_AGENT_ALLOWED_PLANS, enabledTools.size > 0),
       tab: null,
     });
   }
@@ -128,7 +131,7 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
         id: 'ai_indexing',
         label: 'Indexation assistée par IA',
         description: 'Les documents mal mis en forme sont nettoyés et structurés avant d’être indexés.',
-        status: gated(plan, AI_INDEXING_ALLOWED_PLANS, c.use_ai_indexing),
+        ...gated(plan, AI_INDEXING_ALLOWED_PLANS, c.use_ai_indexing),
         tab: 'connaissances',
       },
       {
@@ -147,7 +150,7 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
         id: 'transcription',
         label: 'Enregistrements vocaux',
         description: 'Enregistrez une note vocale, un appel ou une réunion depuis le navigateur : c’est transcrit et devient interrogeable.',
-        status: gated(plan, AUDIO_TRANSCRIPTION_ALLOWED_PLANS, true),
+        ...gated(plan, AUDIO_TRANSCRIPTION_ALLOWED_PLANS, true),
         tab: 'connaissances',
       },
       {
@@ -162,7 +165,7 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
         label: 'Agenda',
         description:
           'Le corpus consulte vos disponibilités et, si le compte l’autorise, crée des rendez-vous à votre demande, après confirmation.',
-        status: gated(plan, CONNECTORS_ALLOWED_PLANS, !!c.calendar_provider),
+        ...gated(plan, CONNECTORS_ALLOWED_PLANS, !!c.calendar_provider),
         tab: null,
       }
     );
@@ -181,7 +184,7 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
         id: 'webhook',
         label: 'Envoi vers votre CRM',
         description: 'Chaque nouveau prospect est transmis à votre CRM, à Zapier ou à Make.',
-        status: gated(plan, LEAD_WEBHOOK_ALLOWED_PLANS, !!c.lead_webhook_url),
+        ...gated(plan, LEAD_WEBHOOK_ALLOWED_PLANS, !!c.lead_webhook_url),
         tab: 'leads',
       },
       {
@@ -189,9 +192,9 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
         label: 'Agenda et rendez-vous',
         description:
           c.calendar_booking === 'book'
-            ? 'Le chatbot vérifie vos disponibilités et réserve les rendez-vous directement dans votre agenda.'
-            : 'Le chatbot vérifie vos disponibilités et vous transmet les demandes de rendez-vous, que vous confirmez.',
-        status: gated(plan, CONNECTORS_ALLOWED_PLANS, !!c.calendar_provider),
+            ? 'Le widget vérifie vos disponibilités et réserve les rendez-vous directement dans votre agenda.'
+            : 'Le widget vérifie vos disponibilités et vous transmet les demandes de rendez-vous, que vous confirmez.',
+        ...gated(plan, CONNECTORS_ALLOWED_PLANS, !!c.calendar_provider),
         tab: null,
       },
       {
@@ -204,8 +207,8 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
       {
         id: 'visitor_file_reading',
         label: 'Lecture des fichiers reçus',
-        description: 'Le chatbot lit le document joint par le visiteur pour lui répondre.',
-        status: gated(plan, VISITOR_FILE_ANALYSIS_ALLOWED_PLANS, c.analyze_visitor_files),
+        description: 'Le widget lit le document joint par le visiteur pour lui répondre.',
+        ...gated(plan, VISITOR_FILE_ANALYSIS_ALLOWED_PLANS, c.analyze_visitor_files),
         tab: 'widget',
       }
     );

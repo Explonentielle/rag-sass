@@ -9,6 +9,9 @@ import {
   PLAN_LIMITS,
   PLAN_ORDER,
   PLAN_PRICES,
+  PLAN_PRICE_FROM,
+  PRICE_TAX_NOTE,
+  CUSTOM_QUOTE_LABEL,
   PLAN_TAGLINES,
 } from '@/lib/billing/plans';
 
@@ -407,13 +410,13 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
         </h2>
         <p className="mb-8 mt-4 max-w-2xl text-slate-600">
           1 crédit couvre environ 2,5 questions courantes. Les questions sur de longs documents et l’analyse de documents en
-          consomment davantage. Prix HT, sans engagement.
+          consomment davantage. Sans engagement, {PRICE_TAX_NOTE}.
         </p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {PLAN_ORDER.map((plan) => {
             const featured = plan === 'pro';
             const limit = PLAN_LIMITS[plan];
-            const paid = plan !== 'free' && plan !== 'metier';
+            const paid = plan !== 'free';
             const cta = `${btn} mt-auto h-11 text-[15px] ${
               featured ? 'bg-signal-400 text-night-950 hover:bg-signal-500 focus-visible:outline-signal-400' : 'bg-slate-100 text-slate-900 hover:bg-slate-200 focus-visible:outline-brand-500'
             }`;
@@ -432,13 +435,14 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
                 <h3 className="font-display text-lg font-extrabold">{PLAN_LABELS[plan]}</h3>
                 <p className={`min-h-10 text-sm leading-5 ${featured ? 'text-night-300' : 'text-slate-500'}`}>{PLAN_TAGLINES[plan]}</p>
                 <p className="mt-2.5 font-display text-[34px] font-extrabold leading-[38px] tracking-[-0.03em]">
+                  {PLAN_PRICE_FROM.includes(plan) && <span className={`text-[13px] font-semibold tracking-normal ${featured ? 'text-night-300' : 'text-slate-500'}`}>À partir de </span>}
                   {PLAN_PRICES[plan]}
-                  {paid && <span className={`text-[13px] font-semibold tracking-normal ${featured ? 'text-night-300' : 'text-slate-500'}`}> HT / mois</span>}
+                  {paid && <span className={`text-[13px] font-semibold tracking-normal ${featured ? 'text-night-300' : 'text-slate-500'}`}> / mois</span>}
                 </p>
                 <p className={`text-sm ${featured ? 'text-night-200' : 'text-slate-600'}`}>
                   {limit === null
-                    ? 'Crédits et intégrations sur devis'
-                    : `${limit.toLocaleString('fr-FR')} crédits par mois${plan === 'free' ? ', 5 par jour sur le widget' : ''}`}
+                    ? CUSTOM_QUOTE_LABEL
+                    : `${limit.toLocaleString('fr-FR')} crédits par mois`}
                 </p>
                 <ul className={`mb-5 mt-3 space-y-1.5 text-sm leading-5 ${featured ? 'text-night-100' : 'text-slate-600'}`}>
                   {PLAN_FEATURES[plan].map((f) => (
@@ -465,7 +469,7 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
         </div>
         <p className="mt-5 max-w-3xl text-[15px] text-slate-600">
           Au-delà de votre quota, choisissez : vos corpus s’arrêtent jusqu’au mois suivant, ou continuent et les crédits
-          supplémentaires sont facturés 2 € HT les 100. Une jauge et des alertes à 80 % et 100 % vous préviennent avant.
+          supplémentaires sont facturés 2 € les 100. Une jauge et des alertes à 80 % et 100 % vous préviennent avant.
         </p>
       </div>
     </section>

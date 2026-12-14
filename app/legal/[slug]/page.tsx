@@ -106,7 +106,7 @@ function CGU() {
       </Section>
 
       <Section title="3. Offres et tarifs">
-        <p>Le Service propose les paliers suivants, hors taxes applicables le cas échéant :</p>
+        <p>Le Service propose les paliers suivants. TVA non applicable (art. 293 B du CGI) : le prix indiqué est le prix payé.</p>
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-slate-200">
@@ -119,7 +119,7 @@ function CGU() {
             <tr className="border-b border-slate-100">
               <td className="py-1.5 pr-3">Gratuit</td>
               <td className="py-1.5 pr-3">0 €</td>
-              <td className="py-1.5">30 crédits / mois, dont 5 par jour au plus via le widget public</td>
+              <td className="py-1.5">30 crédits / mois, dont 5 par jour au plus via le widget public (environ 12 questions)</td>
             </tr>
             <tr className="border-b border-slate-100">
               <td className="py-1.5 pr-3">Solo</td>
@@ -138,7 +138,7 @@ function CGU() {
             </tr>
             <tr>
               <td className="py-1.5 pr-3">Métier</td>
-              <td className="py-1.5 pr-3">Sur devis</td>
+              <td className="py-1.5 pr-3">À partir de 199 € / mois ; sur devis pour une demande sur mesure</td>
               <td className="py-1.5">Volume et intégrations à définir</td>
             </tr>
           </tbody>
@@ -149,7 +149,7 @@ function CGU() {
           consomment un nombre de crédits proportionnel au volume de texte traité. La
           consommation est visible à tout moment dans l'espace du Client. Au-delà du quota
           mensuel, le Client choisit entre la suspension des réponses jusqu'au mois suivant et
-          la facturation des crédits supplémentaires, 2 € HT par tranche de 100.
+          la facturation des crédits supplémentaires, 2 € par tranche de 100.
         </p>
         <p>
           Ces tarifs sont indicatifs pour la phase pilote et susceptibles d'évoluer. Toute

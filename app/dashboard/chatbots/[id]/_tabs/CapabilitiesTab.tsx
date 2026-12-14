@@ -8,7 +8,7 @@ import CalendarSettings from '@/components/CalendarSettings';
 import AgentToolsSettings from '@/components/AgentToolsSettings';
 import { agentToolsForKind } from '@/lib/agent/agentTools';
 import { listConnections } from '@/lib/connectors/connections';
-import { SLOT_SUGGESTION_ALLOWED_PLANS } from '@/lib/billing/plans';
+import { PLAN_LABELS, SLOT_SUGGESTION_ALLOWED_PLANS } from '@/lib/billing/plans';
 import type { CalendarProvider } from '@/types/database';
 import { listCapabilities, type CapabilityStatus } from '@/lib/chat/corpusCapabilities';
 import { corpusKind, corpusTabs } from '@/lib/ai/corpusModels';
@@ -17,7 +17,7 @@ import { TabSection, type TabProps } from './shared';
 const STATUS: Record<CapabilityStatus, { label: string; className: string }> = {
   active: { label: 'Activée', className: 'border-success-200 bg-success-50 text-success-700' },
   inactive: { label: 'Désactivée', className: 'border-slate-200 bg-white text-slate-500' },
-  locked: { label: 'Palier PME', className: 'border-brass-200 bg-brass-50 text-brass-700' },
+  locked: { label: 'Palier supérieur', className: 'border-brass-200 bg-brass-50 text-brass-700' },
 };
 
 export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
@@ -46,7 +46,7 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
   return (
     <TabSection
       title="Capacités"
-      description={`${activeCount} sur ${capabilities.length} activées. Chaque capacité se règle dans l'onglet indiqué ; celles marquées « Palier PME » s'activent en changeant de palier.`}
+      description={`${activeCount} sur ${capabilities.length} activées. Chaque capacité se règle dans l'onglet indiqué ; celles marquées d'un palier s'activent en passant à ce palier.`}
     >
       <div className="grid gap-4 md:grid-cols-2">
         {[...compact, ...wide].map((cap) => {
@@ -61,7 +61,7 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
                 <span
                   className={`flex-shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${status.className}`}
                 >
-                  {status.label}
+                  {cap.requiredPlan ? `Dès ${PLAN_LABELS[cap.requiredPlan]}` : status.label}
                 </span>
               </div>
               <p className="mt-1.5 text-sm text-slate-500">{cap.description}</p>

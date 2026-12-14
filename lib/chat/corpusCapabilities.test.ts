@@ -47,4 +47,11 @@ describe('listCapabilities', () => {
     expect(caps.find((c) => c.id === 'visitor_file_reading')?.status).toBe('locked');
     expect(caps.find((c) => c.id === 'webhook')?.status).toBe('locked');
   });
+
+  it('names the lowest plan that includes a locked capability', () => {
+    const caps = listCapabilities(base, 'free');
+    expect(caps.find((c) => c.id === 'calendar')?.requiredPlan).toBe('solo');
+    expect(caps.find((c) => c.id === 'webhook')?.requiredPlan).toBe('pme');
+    expect(listCapabilities(base, 'pme').find((c) => c.id === 'webhook')?.requiredPlan).toBeUndefined();
+  });
 });

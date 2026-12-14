@@ -4,12 +4,12 @@
 
 Corpus.ai propose cinq paliers, avec des prix publics, hors taxes et par mois :
 - Gratuit : 0 €, 30 crédits par mois ;
-- Solo : 9 € HT par mois, 400 crédits par mois ;
-- Pro : 19 € HT par mois, 1 000 crédits par mois ;
-- PME : 49 € HT par mois, 3 000 crédits par mois ;
-- Métier : « Dès 199 € », crédits et intégrations sur devis.
+- Solo : 9 € par mois, 400 crédits par mois ;
+- Pro : 19 € par mois, 1 000 crédits par mois ;
+- PME : 49 € par mois, 3 000 crédits par mois ;
+- Métier : à partir de 199 € par mois, sur devis pour une demande sur mesure.
 
-Les abonnements Corpus.ai sont sans engagement de durée. Le palier Gratuit est inclus par défaut, sans carte bancaire. Au-delà du quota mensuel, vous pouvez choisir de faire facturer les crédits supplémentaires à 2 € HT par tranche de 100 crédits.
+Les abonnements Corpus.ai sont sans engagement de durée. Le palier Gratuit est inclus par défaut, sans carte bancaire. Au-delà du quota mensuel, vous pouvez choisir de faire facturer les crédits supplémentaires à 2 € par tranche de 100 crédits.
 
 ## Corpus.ai propose-t-il un essai gratuit ?
 
@@ -27,7 +27,7 @@ La carte bancaire n'est demandée qu'au moment de souscrire un palier payant (So
 
 Oui. D'après les conditions générales de Corpus.ai, les abonnements Solo, Pro et PME sont sans engagement de durée. L'abonnement est prélevé chaque mois tant qu'il n'est pas résilié.
 
-Vous pouvez résilier à tout moment depuis Paramètres, puis Abonnement, puis « Gérer mon abonnement ». La résiliation prend effet à la fin de la période déjà payée : le mois en cours reste dû en entier, sans remboursement au prorata.
+Vous pouvez résilier à tout moment depuis Paramètres, puis Abonnement, puis « Gérer mon abonnement ». La résiliation prend effet à la fin de la période déjà payée : le mois en cours reste dû en entier, sans remboursement au prorata. À la fin de l'abonnement, l'organisation repasse au palier Gratuit.
 
 Le palier Gratuit, lui, n'implique aucun paiement : vous pouvez l'utiliser aussi longtemps que vous le souhaitez.
 
@@ -44,13 +44,13 @@ Pour supprimer en plus vos données, le propriétaire de l'organisation peut sup
 
 ## Les prix de Corpus.ai sont-ils HT ou TTC ?
 
-Les prix de Corpus.ai sont affichés hors taxes (HT) et par mois :
-- Solo : 9 € HT par mois ;
-- Pro : 19 € HT par mois ;
-- PME : 49 € HT par mois ;
-- crédits supplémentaires au-delà du quota : 2 € HT par tranche de 100 crédits.
+Corpus.ai bénéficie de la franchise en base de TVA : TVA non applicable (art. 293 B du CGI). Le prix affiché est donc le prix payé, sans TVA en plus :
+- Solo : 9 € par mois ;
+- Pro : 19 € par mois ;
+- PME : 49 € par mois ;
+- crédits supplémentaires au-delà du quota : 2 € par tranche de 100 crédits.
 
-Le palier Gratuit est à 0 €. L'offre Métier est affichée « Dès 199 € » et se construit sur devis.
+Le palier Gratuit est à 0 €. L'offre Métier coûte à partir de 199 € par mois ; une demande sur mesure fait l'objet d'un devis.
 
 Pour toute question sur la facturation, la TVA ou une facture, contactez l'équipe Corpus.ai par email à adv.dev.france@gmail.com.
 
@@ -81,7 +81,7 @@ Les questions sur de longs documents, ou qui relisent toute une série de docume
 
 Quand le quota mensuel de Corpus.ai est atteint, deux comportements sont possibles, à choisir dans Paramètres, section Organisation :
 - « Bloquer au quota » : vos corpus s'arrêtent de répondre jusqu'au mois suivant ;
-- « Débit automatique » : vos corpus continuent de répondre, et les crédits supplémentaires sont facturés 2 € HT par tranche de 100 crédits.
+- « Débit automatique » : vos corpus continuent de répondre, et les crédits supplémentaires sont facturés 2 € par tranche de 100 crédits.
 
 Le débit automatique demande un moyen de paiement déjà enregistré. Pour éviter les surprises, Corpus.ai envoie des emails d'alerte à 80 % et à 100 % du quota, et une jauge montre la consommation en continu.
 

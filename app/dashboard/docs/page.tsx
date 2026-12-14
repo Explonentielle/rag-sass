@@ -377,7 +377,7 @@ function isValid(secret, timestamp, rawBody, header) {
             </Card>
             <p className="text-sm leading-relaxed text-slate-600">
               Une jauge (Accueil, Paramètres) et des emails à 80 % et 100 % vous préviennent. Au-delà, choisissez dans les
-              Paramètres entre l’arrêt des réponses jusqu’au mois suivant et le débit automatique (2 € HT les 100 crédits).
+              Paramètres entre l’arrêt des réponses jusqu’au mois suivant et le débit automatique (2 € les 100 crédits).
               Chaque visiteur du widget est limité à {VISITOR_DAILY_QUESTION_LIMIT} questions par jour. La transcription
               audio a son propre quota en minutes (300 en PME).
             </p>

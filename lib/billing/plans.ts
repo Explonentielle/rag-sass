@@ -77,12 +77,16 @@ export const PLAN_LABELS: Record<OrgPlan, string> = {
   metier: 'Métier',
 };
 
-// Affichage uniquement, prix HT. Le montant réellement débité est celui
-// configuré dans Stripe (STRIPE_PRICE_SOLO/PRO/PME).
+// Franchise en base de TVA : le prix affiché est le prix payé. Si l'entreprise
+// devient redevable de la TVA, passer cette mention à « HT » et ajouter « HT » aux prix.
+export const PRICE_TAX_NOTE = 'TVA non applicable, art. 293 B du CGI';
+
+// Affichage uniquement. Le montant réellement débité est celui configuré dans
+// Stripe (STRIPE_PRICE_SOLO/PRO/PME).
 export const PLAN_PRICE_LABELS: Record<'solo' | 'pro' | 'pme', string> = {
-  solo: '9 € HT / mois',
-  pro: '19 € HT / mois',
-  pme: '49 € HT / mois',
+  solo: '9 € / mois',
+  pro: '19 € / mois',
+  pme: '49 € / mois',
 };
 
 export const PLAN_PRICES: Record<OrgPlan, string> = {
@@ -90,8 +94,14 @@ export const PLAN_PRICES: Record<OrgPlan, string> = {
   solo: '9 €',
   pro: '19 €',
   pme: '49 €',
-  metier: 'Dès 199 €',
+  metier: '199 €',
 };
+
+/** Paliers dont le prix affiché est un minimum (« À partir de »). */
+export const PLAN_PRICE_FROM: OrgPlan[] = ['metier'];
+
+/** Ce que couvre un palier sans quota fixe. */
+export const CUSTOM_QUOTE_LABEL = 'Sur devis pour une demande sur mesure';
 
 export const PLAN_TAGLINES: Record<OrgPlan, string> = {
   free: 'Pour découvrir, sans engagement',
@@ -104,7 +114,7 @@ export const PLAN_TAGLINES: Record<OrgPlan, string> = {
 // Source unique des contenus de paliers : la landing (app/page.tsx) et le
 // dashboard les lisent ici pour ne jamais décrire un palier différemment.
 export const PLAN_FEATURES: Record<OrgPlan, string[]> = {
-  free: ['1 corpus', 'Widget intégrable, avec la mention « Propulsé par »', '5 questions par jour depuis le widget'],
+  free: ['1 corpus', 'Widget intégrable, avec la mention « Propulsé par »', '5 crédits par jour depuis le widget (environ 12 questions)'],
   solo: [
     '1 corpus : votre catalogue, votre site ou vos documents',
     'Widget intégrable sur votre site',
@@ -177,7 +187,7 @@ export const LEAD_WEBHOOK_ALLOWED_PLANS: OrgPlan[] = ['pme', 'metier'];
 
 /**
  * Plans whose public widget shows « Propulsé par Corpus.ai » (docs/roadmap.md
- * item 60). PME and above get the widget without the mention, a selling
+ * item 60). Pro and above get the widget without the mention, a selling
  * point that costs nothing to run. Read in app/embed/[chatbotId]/page.tsx.
  */
 export const WIDGET_BRANDING_PLANS: OrgPlan[] = ['free', 'solo'];

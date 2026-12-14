@@ -12,6 +12,9 @@ import {
   PLAN_ORDER,
   PLAN_PRICE_LABELS,
   PLAN_PRICES,
+  PLAN_PRICE_FROM,
+  PRICE_TAX_NOTE,
+  CUSTOM_QUOTE_LABEL,
   PLAN_TAGLINES,
 } from '@/lib/billing/plans';
 import { logQueryError } from '@/lib/supabaseResult';
@@ -70,8 +73,8 @@ export default async function PlanPage({ searchParams: searchParamsPromise }: { 
         <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">Abonnement</h1>
         <p className="mt-1 text-sm text-slate-500">
           Chaque palier inclut un nombre de crédits par mois. 1 crédit couvre environ 2,5 questions courantes ; les
-          questions sur de longs documents et l&apos;analyse de documents en consomment davantage. Prix HT, le
-          changement de palier s&apos;applique immédiatement.
+          questions sur de longs documents et l&apos;analyse de documents en consomment davantage. Le
+          changement de palier s&apos;applique immédiatement. {PRICE_TAX_NOTE}.
         </p>
       </div>
 
@@ -91,7 +94,7 @@ export default async function PlanPage({ searchParams: searchParamsPromise }: { 
           const limit = PLAN_LIMITS[p];
           const documentLimit = PLAN_DOCUMENT_LIMITS[p];
           const isCurrent = org.plan === p;
-          const paid = p !== 'free' && p !== 'metier';
+          const paid = p !== 'free';
           return (
             <div
               key={p}
@@ -110,13 +113,16 @@ export default async function PlanPage({ searchParams: searchParamsPromise }: { 
               </div>
               <div>
                 <p className="font-display text-3xl font-extrabold tracking-[-0.03em]">
+                  {PLAN_PRICE_FROM.includes(p) && (
+                    <span className={`text-xs font-semibold tracking-normal ${isCurrent ? 'text-night-300' : 'text-slate-500'}`}>À partir de </span>
+                  )}
                   {PLAN_PRICES[p]}
                   {paid && (
-                    <span className={`text-xs font-semibold tracking-normal ${isCurrent ? 'text-night-300' : 'text-slate-500'}`}> HT / mois</span>
+                    <span className={`text-xs font-semibold tracking-normal ${isCurrent ? 'text-night-300' : 'text-slate-500'}`}> / mois</span>
                   )}
                 </p>
                 <p className={`mt-1 text-sm font-semibold ${isCurrent ? 'text-night-100' : 'text-slate-700'}`}>
-                  {limit === null ? 'Crédits sur devis' : `${limit.toLocaleString('fr-FR')} crédits / mois`}
+                  {limit === null ? CUSTOM_QUOTE_LABEL : `${limit.toLocaleString('fr-FR')} crédits / mois`}
                 </p>
                 <p className={`text-xs ${isCurrent ? 'text-night-300' : 'text-slate-500'}`}>
                   {documentLimit === null
@@ -152,7 +158,7 @@ export default async function PlanPage({ searchParams: searchParamsPromise }: { 
         <Link href="/dashboard/settings" className="font-medium text-brand-700 hover:text-brand-800">
           paramètres de l&apos;organisation
         </Link>{' '}
-        entre le blocage des réponses et le débit automatique des crédits supplémentaires (2 € HT les 100).
+        entre le blocage des réponses et le débit automatique des crédits supplémentaires (2 € les 100).
       </p>
 
       {hasStripeSubscription && (
