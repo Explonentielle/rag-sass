@@ -3,7 +3,8 @@
 import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card } from '@/components/ui/Card';
-import { IconBadge, ICONS } from '@/components/icons';
+import { CorpusTypeBadge } from '@/components/icons';
+import type { CorpusTypeId } from '@/types/database';
 
 // Plain next/link prefetches this page in the background as soon as the
 // card scrolls into view, so by the time it's clicked the navigation is
@@ -17,7 +18,7 @@ export default function ChatbotCard({
   id,
   name,
   createdAt,
-  icon = ICONS.chat,
+  type,
   href,
   kindLabel,
   detail,
@@ -25,7 +26,7 @@ export default function ChatbotCard({
   id: string;
   name: string;
   createdAt: string;
-  icon?: React.ReactNode;
+  type: CorpusTypeId;
   href?: string;
   /** Type du corpus (Site web, Équipe...), affiché en badge. */
   kindLabel?: string;
@@ -47,9 +48,7 @@ export default function ChatbotCard({
           <div className="absolute inset-0 animate-pulse rounded-2xl bg-white/60" role="status" aria-label="Chargement" />
         )}
         <div className="mb-3 flex items-start justify-between gap-2">
-          <IconBadge spacing="">
-            {icon}
-          </IconBadge>
+          <CorpusTypeBadge type={type} />
           {kindLabel && (
             <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
               {kindLabel}

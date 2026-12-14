@@ -255,9 +255,25 @@ export const ICONS = {
 };
 
 // Une icône par type de corpus (liste des corpus, création) : ce que fait le type, pas une forme abstraite.
-export const CORPUS_TYPE_ICONS: Record<CorpusTypeId, React.ReactNode> = {
+const CORPUS_TYPE_ICONS: Record<CorpusTypeId, React.ReactNode> = {
   catalogue: ICONS.priceTag,
   site: ICONS.browserHelp,
   equipe: ICONS.folder,
   analyse: ICONS.documentSearch,
 };
+
+// Teinte douce par type (roadmap V2 P6.6) : on reconnaît le type d'un coup d'œil, sans pastille plus voyante que le titre.
+const CORPUS_TYPE_TONES: Record<CorpusTypeId, string> = {
+  catalogue: 'bg-brass-50 text-brass-700',
+  site: 'bg-brand-50 text-brand-700',
+  equipe: 'bg-success-50 text-success-700',
+  analyse: 'bg-slate-100 text-slate-700',
+};
+
+export function CorpusTypeBadge({ type }: { type: CorpusTypeId }) {
+  return (
+    <span className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[10px] ${CORPUS_TYPE_TONES[type]}`}>
+      <Icon className="h-[18px] w-[18px]">{CORPUS_TYPE_ICONS[type]}</Icon>
+    </span>
+  );
+}
