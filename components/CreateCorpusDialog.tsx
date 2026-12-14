@@ -22,7 +22,7 @@ import { describeFailedResponse } from '@/lib/userErrors';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Input, Label } from '@/components/ui/Card';
-import { Icon, ICONS } from '@/components/icons';
+import { CORPUS_TYPE_ICONS, Icon, ICONS } from '@/components/icons';
 import type { CorpusTypeId, DocumentFormat, OrgPlan } from '@/types/database';
 
 interface CustomTemplate {
@@ -32,13 +32,6 @@ interface CustomTemplate {
 }
 
 type Visibility = 'public' | 'private';
-
-const MODEL_ICONS: Record<CorpusTypeId, React.ReactNode> = {
-  catalogue: ICONS.grid,
-  site: ICONS.globe,
-  equipe: ICONS.index,
-  analyse: ICONS.layers,
-};
 
 const NAME_PLACEHOLDERS: Record<CorpusTypeId, string> = {
   catalogue: 'Ex. : Catalogue 2026',
@@ -297,7 +290,7 @@ export default function CreateCorpusDialog({
                   >
                     <span className="flex items-center gap-3">
                       <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[10px] bg-slate-900 text-signal-400">
-                        <Icon className="h-5 w-5">{MODEL_ICONS[m.id]}</Icon>
+                        <Icon className="h-5 w-5">{CORPUS_TYPE_ICONS[m.id]}</Icon>
                       </span>
                       <span className="font-display font-bold text-slate-900">{m.label}</span>
                     </span>

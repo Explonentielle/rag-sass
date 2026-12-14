@@ -5,18 +5,11 @@ import { getCurrentOrg } from '@/lib/org';
 import CreateCorpusDialog from '@/components/CreateCorpusDialog';
 import { Card } from '@/components/ui/Card';
 import ChatbotCard from '@/components/ChatbotCard';
-import { ICONS } from '@/components/icons';
+import { CORPUS_TYPE_ICONS } from '@/components/icons';
 import { logQueryError } from '@/lib/supabaseResult';
 import { CORPUS_MODELS, CORPUS_TYPE_LABELS, corpusTypeOf, DOCUMENT_FORMAT_LABELS } from '@/lib/ai/corpusModels';
 import type { CorpusTypeId, DocumentFormat } from '@/types/database';
 import { Eyebrow } from '@/components/ui/Page';
-
-const TYPE_ICONS: Record<CorpusTypeId, React.ReactNode> = {
-  catalogue: ICONS.grid,
-  site: ICONS.globe,
-  equipe: ICONS.index,
-  analyse: ICONS.layers,
-};
 
 const FILTERS: { value: CorpusTypeId | null; label: string }[] = [
   { value: null, label: 'Tous' },
@@ -121,7 +114,7 @@ export default async function CorpusListPage({ searchParams: searchParamsPromise
                 id={bot.id}
                 name={bot.name}
                 createdAt={bot.created_at}
-                icon={TYPE_ICONS[type]}
+                icon={CORPUS_TYPE_ICONS[type]}
                 kindLabel={CORPUS_TYPE_LABELS[type]}
                 detail={type === 'analyse' && format ? DOCUMENT_FORMAT_LABELS[format] : undefined}
               />

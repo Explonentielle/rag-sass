@@ -1,3 +1,5 @@
+import type { CorpusTypeId } from '@/types/database';
+
 export function Icon({
   children,
   className = 'h-5 w-5',
@@ -220,4 +222,42 @@ export const ICONS = {
       <line x1="9" y1="4" x2="9" y2="20" />
     </>
   ),
+  priceTag: (
+    <>
+      <path d="M3 5a2 2 0 0 1 2-2h6.2a2 2 0 0 1 1.4.6l8 8a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0l-8-8A2 2 0 0 1 3 11.2z" />
+      <circle cx="7.5" cy="7.5" r="1.5" />
+    </>
+  ),
+  browserHelp: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <line x1="3" y1="8.5" x2="21" y2="8.5" />
+      <path d="M10.3 12.3a1.8 1.8 0 1 1 2.5 1.6c-.5.2-.8.7-.8 1.2v.3" />
+      <circle cx="12" cy="17.4" r="0.6" fill="currentColor" stroke="none" />
+    </>
+  ),
+  folder: (
+    <>
+      <path d="M3 7a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.4.6L11.4 7H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      <line x1="3" y1="10.5" x2="21" y2="10.5" />
+    </>
+  ),
+  documentSearch: (
+    <>
+      <path d="M11 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v3" />
+      <polyline points="14,3 14,8 19,8" />
+      <line x1="8.5" y1="12" x2="11.5" y2="12" />
+      <line x1="8.5" y1="15.5" x2="10.5" y2="15.5" />
+      <circle cx="16" cy="16" r="3" />
+      <line x1="18.2" y1="18.2" x2="21" y2="21" />
+    </>
+  ),
+};
+
+// Une icône par type de corpus (liste des corpus, création) : ce que fait le type, pas une forme abstraite.
+export const CORPUS_TYPE_ICONS: Record<CorpusTypeId, React.ReactNode> = {
+  catalogue: ICONS.priceTag,
+  site: ICONS.browserHelp,
+  equipe: ICONS.folder,
+  analyse: ICONS.documentSearch,
 };

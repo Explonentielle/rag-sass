@@ -47,7 +47,7 @@ export default function ChatbotCard({
           <div className="absolute inset-0 animate-pulse rounded-2xl bg-white/60" role="status" aria-label="Chargement" />
         )}
         <div className="mb-3 flex items-start justify-between gap-2">
-          <IconBadge size="sm" spacing="">
+          <IconBadge spacing="">
             {icon}
           </IconBadge>
           {kindLabel && (
