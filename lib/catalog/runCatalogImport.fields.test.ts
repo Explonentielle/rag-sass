@@ -58,7 +58,7 @@ function fakeAdmin(catalogFields: CatalogField[] | null) {
       }
       if (table === 'chatbots') {
         return {
-          select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { catalog_fields: catalogFields }, error: null }) }) }),
+          select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { catalog_fields: catalogFields, organization_id: 'org1' }, error: null }) }) }),
           update: (row: Record<string, unknown>) => ({ eq: async () => (chatbotUpdates.push(row), { error: null }) }),
         };
       }

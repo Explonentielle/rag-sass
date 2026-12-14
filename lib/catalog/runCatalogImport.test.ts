@@ -57,7 +57,7 @@ function fakeAdmin(
     from(table: string) {
       // Champs du catalogue déjà réglés sur le corpus : l'import n'en propose pas (cas couvert par runCatalogImport.fields.test.ts).
       if (table === 'chatbots') {
-        return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { catalog_fields: [] }, error: null }) }) }) };
+        return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { catalog_fields: [], organization_id: 'org1' }, error: null }) }) }) };
       }
       if (table === 'import_jobs') {
         return {
@@ -87,6 +87,19 @@ describe('runCatalogImport', () => {
     vi.mocked(reindexDocumentFromText).mockClear();
     vi.mocked(checkDocumentCap).mockClear();
     vi.mocked(deleteDocument).mockClear();
+  });
+
+  it('refuses an import aimed at a corpus or a file of another organization, before reading anything', async () => {
+    const otherCorpus = fakeAdmin();
+    await runCatalogImport(otherCorpus.admin, { ...job, organization_id: 'org-pirate', storage_path: 'org-pirate/c1/imports/x.csv' });
+    expect(otherCorpus.inserted).toEqual([]);
+    expect(otherCorpus.jobUpdates.at(-1)).toMatchObject({ status: 'error' });
+
+    const otherFile = fakeAdmin();
+    await runCatalogImport(otherFile.admin, { ...job, storage_path: 'org2/c9/imports/x.csv' });
+    expect(otherFile.inserted).toEqual([]);
+    expect(otherFile.jobUpdates.at(-1)).toMatchObject({ status: 'error' });
+    expect(deleteDocument).not.toHaveBeenCalled();
   });
 
   it('creates and indexes one catalog document per product, with standard indexing, and finishes the job', async () => {

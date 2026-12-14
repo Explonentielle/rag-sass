@@ -64,7 +64,9 @@ export async function trashDocuments(
  */
 export async function restoreDocument(
   supabase: SupabaseClient<Database>,
-  documentId: string
+  documentId: string,
+  // Réindexation : client serveur depuis le tableau de bord, une page relue y dépose son instantané.
+  ingestClient: SupabaseClient<Database> = supabase
 ): Promise<{ ok: true; reindex: () => Promise<unknown> } | Failure> {
   const { data: trashed, error } = await supabase
     .from('document_trash')
@@ -98,14 +100,14 @@ export async function restoreDocument(
   const base = { documentId: doc.id, chatbotId: chatbot.id, organizationId: chatbot.organization_id, useAiIndexing: chatbot.use_ai_indexing };
   const reindex = async () => {
     if (isPage) {
-      const result = await processUrlDocument(supabase, { ...base, url: doc.source_url ?? doc.filename });
+      const result = await processUrlDocument(ingestClient, { ...base, url: doc.source_url ?? doc.filename });
       // La page relue a un nouvel instantané : l'ancien, gardé pendant la corbeille, ne sert plus.
       if (result.status === 'indexed' && doc.storage_path) {
-        await supabase.storage.from('documents').remove([doc.storage_path]);
+        await ingestClient.storage.from('documents').remove([doc.storage_path]);
       }
       return result;
     }
-    return processDocument(supabase, {
+    return processDocument(ingestClient, {
       ...base,
       storagePath: doc.storage_path as string,
       fileType: doc.file_type as SupportedFileType,

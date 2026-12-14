@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { waitUntil } from '@vercel/functions';
 import { createClient } from '@/lib/supabase/server';
+import { getAdminClient } from '@/lib/supabase/admin';
 import { reportDbError } from '@/lib/reportError';
 import { parseDocumentIds } from '@/lib/documents/deleteDocuments';
 import { purgeTrashedDocuments, restoreDocument } from '@/lib/documents/documentTrash';
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
   const reindexes: (() => Promise<unknown>)[] = [];
   const errors: string[] = [];
   for (const id of parsed.ids) {
-    const restored = await restoreDocument(supabase, id);
+    const restored = await restoreDocument(supabase, id, getAdminClient());
     if (restored.ok) reindexes.push(restored.reindex);
     else errors.push(restored.error);
   }

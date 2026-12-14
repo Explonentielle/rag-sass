@@ -108,7 +108,8 @@ export async function POST(request: Request, { params: paramsPromise }: { params
         continue;
       }
       const storagePath = `${chatbot.organization_id}/${chatbot.id}/${uuidv4()}-${sanitizeFilenameForPath(content.filename)}`;
-      const { error: uploadError } = await supabase.storage.from('documents').upload(storagePath, content.buffer);
+      // Dépôt par le client serveur seulement (migration 0061), après le plafond ci-dessus.
+      const { error: uploadError } = await getAdminClient().storage.from('documents').upload(storagePath, content.buffer);
       if (uploadError) throw new Error(`storage: ${uploadError.message}`);
 
       const { data: document, error: insertError } = await supabase

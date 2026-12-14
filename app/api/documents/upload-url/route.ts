@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { checkDocumentCap } from '@/lib/rag/documentCaps';
 import { waitUntil } from '@vercel/functions';
 import { createClient } from '@/lib/supabase/server';
+import { getAdminClient } from '@/lib/supabase/admin';
 import { processUrlDocument } from '@/lib/rag/ingest';
 import { logWarn, logError } from '@/lib/logger';
 import { reportError } from '@/lib/reportError';
@@ -84,8 +85,9 @@ export async function POST(request: Request) {
       );
     }
 
+    // Client serveur : l'instantané de la page est déposé dans Storage (migration 0061 : pas de dépôt direct).
     waitUntil(
-      processUrlDocument(supabase, {
+      processUrlDocument(getAdminClient(), {
         documentId: document.id,
         chatbotId: chatbot.id,
         organizationId: chatbot.organization_id,

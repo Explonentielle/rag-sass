@@ -6,6 +6,7 @@ import { File } from 'node:buffer';
 import { v4 as uuidv4 } from 'uuid';
 import { waitUntil } from '@vercel/functions';
 import { createClient } from '@/lib/supabase/server';
+import { getAdminClient } from '@/lib/supabase/admin';
 import { detectFileType } from '@/lib/rag/extract';
 import { processDocument } from '@/lib/rag/ingest';
 import { logWarn, logError } from '@/lib/logger';
@@ -128,8 +129,9 @@ export async function POST(request: Request) {
     const space = await checkStorageCap(supabase, chatbot.organization_id, buffer.length);
     if (!space.ok) return NextResponse.json({ error: space.error }, { status: 403 });
 
-    const { error: uploadError } = await supabase.storage
-      .from('documents')
+    // Dépôt par le client serveur seulement (migration 0061), après les plafonds ci-dessus.
+    const { error: uploadError } = await getAdminClient()
+      .storage.from('documents')
       .upload(storagePath, buffer, { contentType: file.type });
 
     if (uploadError) {

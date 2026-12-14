@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { getAdminClient } from '@/lib/supabase/admin';
 import { refreshUrlDocument } from '@/lib/connectors/sourceRefresh';
 import { logError } from '@/lib/logger';
 
@@ -43,7 +44,8 @@ export async function POST(_request: Request, { params: paramsPromise }: { param
   }
 
   try {
-    const result = await refreshUrlDocument(supabase, document, chatbot);
+    // Client serveur : le nouvel instantané est déposé dans Storage (migration 0061), document vérifié ci-dessus.
+    const result = await refreshUrlDocument(getAdminClient(), document, chatbot);
     if (result.outcome === 'failed') {
       return NextResponse.json({ error: result.error }, { status: 502 });
     }

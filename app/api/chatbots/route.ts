@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { reportDbError } from '@/lib/reportError';
 import { createClient } from '@/lib/supabase/server';
+import { getAdminClient } from '@/lib/supabase/admin';
 import { defaultTemplateForModel } from '@/lib/ai/prompts';
 import { CORPUS_MODELS, corpusTypeOf, parseCapabilities, parseSections } from '@/lib/ai/corpusModels';
 import { PLAN_CHATBOT_LIMITS, PLAN_LABELS, PAPERWORK_DIGITIZER_ALLOWED_PLANS } from '@/lib/billing/plans';
@@ -92,8 +93,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'organizationId et name sont requis.' }, { status: 400 });
   }
 
-  // RLS (chatbots_insert policy: is_org_member) enforces that the user
-  // actually belongs to this organization; no extra check needed here.
+  // Membership: the organization is only readable (RLS organizations_select)
+  // by its members, so finding it below is the membership check. The insert
+  // itself goes through the admin client (migration 0061: no direct insert),
+  // so the plan cap below can't be bypassed.
   // Entitlement cap (docs/roadmap.md item 56): 1 chatbot on free/solo,
   // unlimited on pme/metier. Checked here rather than relying on RLS
   // since it depends on a cross-table count, not just membership.
@@ -139,7 +142,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await getAdminClient()
     .from('chatbots')
     .insert({
       organization_id: organizationId,

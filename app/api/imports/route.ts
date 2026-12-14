@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { getAdminClient } from '@/lib/supabase/admin';
 import { acceptsCatalog, prepareCatalogImport } from '@/lib/catalog/importJobs';
 import { logInfo } from '@/lib/logger';
 
@@ -26,7 +27,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Un corpus d’analyse de documents n’accepte pas de catalogue.' }, { status: 400 });
   }
 
-  const prepared = await prepareCatalogImport(supabase, {
+  // Adresse d'envoi signée par le client serveur (migration 0061 : pas de dépôt direct), corpus vérifié ci-dessus.
+  const prepared = await prepareCatalogImport(getAdminClient(), {
     organizationId: chatbot.organization_id,
     chatbotId: chatbot.id,
     filename,

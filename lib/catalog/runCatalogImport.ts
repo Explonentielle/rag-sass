@@ -9,7 +9,7 @@ import { checkDocumentCap } from '@/lib/rag/documentCaps';
 import { reindexDocumentFromText } from '@/lib/rag/ingest';
 import { reportError } from '@/lib/reportError';
 import { deleteDocument } from '@/lib/documents/deleteDocument';
-import { logInfo } from '@/lib/logger';
+import { logInfo, logWarn } from '@/lib/logger';
 
 // Traitement d'une tâche d'import de catalogue par le travailleur du VPS
 // (scripts/import-worker.mts, docs/roadmap.md item 105). Synchronisation par
@@ -109,6 +109,14 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
     admin.from('import_jobs').update({ ...fields, finished_at: new Date().toISOString(), heartbeat_at: new Date().toISOString() }).eq('id', job.id);
 
   try {
+    // Client serveur : rien d'autre ne garantit que le corpus et le fichier appartiennent à l'organisation de l'import.
+    const { data: owner } = await admin.from('chatbots').select('organization_id').eq('id', job.chatbot_id).maybeSingle();
+    if (owner?.organization_id !== job.organization_id || !job.storage_path.startsWith(`${job.organization_id}/`)) {
+      logWarn('catalog_import.ownership_mismatch', logCtx);
+      await finish({ status: 'error', error_message: 'Import refusé : ce corpus ou ce fichier n’appartient pas à votre organisation.' });
+      return;
+    }
+
     const { data: file, error: downloadError } = await admin.storage.from('documents').download(job.storage_path);
     if (downloadError || !file) throw new Error(`Fichier introuvable dans Storage : ${downloadError?.message ?? 'vide'}`);
     if (file.size > CATALOG_MAX_BYTES) {
