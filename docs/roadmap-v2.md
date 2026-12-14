@@ -71,6 +71,7 @@ recherche sur catalogue, en libre-service et à prix affiché, pour les PME.
 | P0.2 | Nom de domaine | 📝 |
 | P0.3 | Domaine vérifié chez Resend | 📝 |
 | P0.4 | Stripe en mode live | 📝 |
+| P0.5 | VPS (Elasticsearch, OCR, travailleur) déplacé du Canada vers la France | 📝 décidé le 2026-12-14, avant le lancement ; puis mettre à jour Confidentialité et `docs/onboarding-bot/07`, `09` |
 
 **P0.1** : depuis le 2026-08-02, l'article 50 du règlement européen sur l'IA
 impose d'informer l'utilisateur qu'il échange avec une IA. Aucune mention
@@ -113,8 +114,8 @@ offres grands comptes.
 
 | # | Item | Statut |
 |---|---|---|
-| P2.1 | Démo voyage : corpus Site web public | 📝 |
-| P2.2 | Démo matériaux : corpus Site web public | 📝 |
+| P2.1 | Démo voyage : corpus Site web public | 📝 catalogue inventé à écrire ; en attente de deux corpus « Catalogue produits » vides ouverts à la clé MCP (2026-12-14) |
+| P2.2 | Démo matériaux : corpus Site web public | 📝 même attente que P2.1 |
 | P2.3 | Comportements « Conseiller voyage » et « Conseiller matériaux » | ✅ 2026-12-09 : comportements de départ du type Catalogue (`lib/ai/prompts.ts`), réglables ensuite avec `ask_corpus` |
 | P2.4 | Renseigner `DEMOS` dans `app/page.tsx` | 📝 |
 
@@ -623,7 +624,7 @@ sur la livraison à Rennes.
 
 | # | Item | Statut |
 |---|---|---|
-| P4.1 | Vérifier la mémoire du VPS (Elasticsearch + docling) | ❓ |
+| P4.1 | Vérifier la mémoire du VPS (Elasticsearch + docling) | ⏸️ phase 4 reportée par le fondateur le 2026-12-14 (« on verra après ») |
 | P4.2 | Service `doc-service/` : FastAPI, `POST /extract`, Markdown avec tableaux | 📝 |
 | P4.3 | Client TS calqué sur `lib/rag/ocrService.ts`, repli sur `pdf-parse` | 📝 |
 | P4.4 | Jeu d'évaluation de 10 à 20 fiches techniques, mesure avant/après | 📝 |
@@ -672,15 +673,16 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 
 | # | Item | Statut |
 |---|---|---|
-| P6.1 | Types de corpus et affichage par type | 🚀 poussé le 2026-12-09, migration 0053 appliquée |
+| P6.1 | Types de corpus et affichage par type | 🚀 poussé le 2026-12-09, migration 0053 appliquée ; changement de type dans Paramètres réparé le 2026-12-14 (« Rien à mettre à jour ») |
 | P6.2 | Section Catalogue à part (import, champs, produits) | 🚀 poussé le 2026-12-09 |
-| P6.3 | Création assistée par l'IA (« Décrivez votre besoin ») et création personnalisable | 🚀 poussé le 2026-12-09, migration 0054 appliquée |
+| P6.3 | Création assistée par l'IA (« Décrivez votre besoin ») et création personnalisable | 🚀 poussé le 2026-12-09, migration 0054 appliquée ; « Personnaliser » les sections d'un corpus existant réparé le 2026-12-14 (même bug que P6.1) |
 | P6.4 | Mentions à compléter jamais recopiées au visiteur, alerte dans le comportement | 🚀 2026-12-10, à vérifier en prod |
-| P6.5 | Rapidité de l'application (région Vercel, requêtes, chargements) | 🛠️ 2026-12-10, voir ci-dessous |
-| P6.6 | Refonte visuelle du tableau de bord : plus agréable, plus simple, plus accessible | 🟡 fondations et écrans principaux poussés le 2026-12-12, passe finale à faire |
+| P6.5 | Rapidité de l'application (région Vercel, requêtes, chargements) | 🚀 2026-12-10 ; « nettement mieux » selon le fondateur (2026-12-14), pas de mesure chiffrée |
+| P6.6 | Refonte visuelle du tableau de bord : plus agréable, plus simple, plus accessible | ✅ poussée les 12 et 13/12, vue et validée en prod par le fondateur le 2026-12-14 ; retouches au fil de ses retours |
 | P6.7 | Corbeille : suppression réversible des conversations et des documents pendant 30 jours | 🚀 conversations le 2026-12-10 (migration 0056) ; documents le 2026-12-14 (migration 0057), à vérifier en prod |
 | P6.8 | Listes longues : sélection multiple, suppression groupée, recherche et pagination partout | ✅ 2026-12-10 |
 | P6.9 | Bot public : question hors sujet acceptée quand l'envoi de fichiers est activé ; pouces 👍/👎 plus visibles ; source citée deux fois | ✅ 2026-12-10, à vérifier en prod |
+| P6.10 | Dictée vocale des visiteurs dans le widget, voix de lecture | 🚀 2026-12-14, migration 0059 appliquée, à vérifier en prod |
 | P6.11 | Widget de support de Corpus.ai sans nom, logo, accueil ni suggestions ; mêmes réglages pour tout widget | 🚀 2026-12-14, à vérifier en prod |
 | P6.12 | Liste des prospects dans l'onglet « Leads et intégrations » | 🚀 2026-12-14, migration 0060 appliquée, à vérifier en prod |
 
