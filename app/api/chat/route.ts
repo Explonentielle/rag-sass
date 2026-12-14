@@ -18,9 +18,22 @@ import { reportDbError, reportError } from '@/lib/reportError';
 import { checkRateLimit } from '@/lib/chat/rateLimit';
 import { checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { createGeneratedDocument } from '@/lib/documents/generatedDocuments';
-import { buildAssistantCalendarPromptNote, createAssistantCalendarTools } from '@/lib/calendar/calendarTools';
+import {
+  buildAssistantCalendarPromptNote,
+  buildCalendarPromptNote,
+  createAssistantCalendarTools,
+  createCalendarTools,
+} from '@/lib/calendar/calendarTools';
+import { loadConversationAttachments, loadConversationFileContents, visitorFilesNote } from '@/lib/chat/conversationFiles';
+import { buildFileContextBlock } from '@/lib/rag/fileContext';
 import { listConnections } from '@/lib/connectors/connections';
-import { CONNECTORS_ALLOWED_PLANS, DOCUMENT_AGENT_ALLOWED_PLANS, GENERATED_DOCS_ALLOWED_PLANS } from '@/lib/billing/plans';
+import {
+  CONNECTORS_ALLOWED_PLANS,
+  DOCUMENT_AGENT_ALLOWED_PLANS,
+  GENERATED_DOCS_ALLOWED_PLANS,
+  SLOT_SUGGESTION_ALLOWED_PLANS,
+  VISITOR_FILE_ANALYSIS_ALLOWED_PLANS,
+} from '@/lib/billing/plans';
 import { AGENT_TOOL_ROUNDS, buildAgentPromptNote, createDocumentAgentTools } from '@/lib/agent/documentAgent';
 import { enabledAgentTools, intentNeedsTool, type AgentToolId } from '@/lib/agent/agentTools';
 import { corpusKind } from '@/lib/ai/corpusModels';
@@ -204,14 +217,14 @@ export async function POST(request: Request) {
   const { data: chatbot, error: chatbotError } = await supabase
     .from('chatbots')
     .select(
-      'id, organization_id, use_case, allow_document_generation, calendar_provider, system_prompt_template, use_documents, allow_email_tool, notification_email, allow_lead_qualification, lead_qualification_criteria, meeting_link, organizations!inner(plan, overage_mode)'
+      'id, name, organization_id, use_case, allow_document_generation, calendar_provider, calendar_booking, calendar_suggest_slots, meeting_duration_minutes, allow_visitor_uploads, analyze_visitor_files, system_prompt_template, use_documents, allow_email_tool, notification_email, allow_lead_qualification, lead_qualification_criteria, meeting_link, organizations!inner(plan, overage_mode)'
     )
     .eq('id', chatbotId)
     .single();
 
   if (chatbotError || !chatbot) {
     logWarn('chat.chatbot_not_found', { userId: user.id, chatbotId, error: chatbotError?.message });
-    return new Response('Chatbot introuvable.', { status: 404 });
+    return new Response('Corpus introuvable.', { status: 404 });
   }
 
   const org = Array.isArray(chatbot.organizations) ? chatbot.organizations[0] : chatbot.organizations;
@@ -331,8 +344,48 @@ export async function POST(request: Request) {
           }
           const documentAgent = agentTools.size > 0;
           const visitorMessages = [...history.filter((t) => t.role === 'user').map((t) => t.content), question];
+          // Test d'un corpus public : mêmes outils d'agenda et même lecture des
+          // fichiers que le widget, pour tout vérifier avant de publier.
+          const isSite = chatbot.use_case === 'site_widget';
+          const siteCalendarSettings = {
+            durationMinutes: chatbot.meeting_duration_minutes,
+            suggestSlots: chatbot.calendar_suggest_slots && SLOT_SUGGESTION_ALLOWED_PLANS.includes(org.plan),
+            booking: chatbot.calendar_booking,
+          };
+          const siteCalendarTools =
+            isSite && chatbot.calendar_provider && CONNECTORS_ALLOWED_PLANS.includes(org.plan)
+              ? createCalendarTools({
+                  admin: getAdminClient(),
+                  organizationId: chatbot.organization_id,
+                  chatbotId: chatbot.id,
+                  chatbotName: chatbot.name,
+                  provider: chatbot.calendar_provider,
+                  ownerEmail: chatbot.notification_email,
+                  logCtx: { ...logCtx, conversationId },
+                  visitorMessages,
+                  ...siteCalendarSettings,
+                })
+              : [];
+          const readsFiles =
+            isSite &&
+            chatbot.allow_visitor_uploads &&
+            chatbot.analyze_visitor_files &&
+            VISITOR_FILE_ANALYSIS_ALLOWED_PLANS.includes(org.plan);
+          const fileEntries =
+            readsFiles && requestedConversationId ? await loadConversationFileContents(getAdminClient(), conversationId) : [];
           const combinedTools = [
-            ...(notifyEmail ? [createNotifyOwnerOfLeadTool(notifyEmail, visitorMessages, { ...logCtx, conversationId })] : []),
+            ...(notifyEmail
+              ? [
+                  createNotifyOwnerOfLeadTool(
+                    notifyEmail,
+                    visitorMessages,
+                    { ...logCtx, conversationId },
+                    isSite && chatbot.allow_visitor_uploads
+                      ? () => loadConversationAttachments(getAdminClient(), conversationId)
+                      : undefined
+                  ),
+                ]
+              : []),
             ...(leadQualificationEmail
               ? [createLeadQualificationTool(leadQualificationEmail, visitorMessages, { ...logCtx, conversationId })]
               : []),
@@ -362,6 +415,7 @@ export async function POST(request: Request) {
                   logCtx: { ...logCtx, conversationId },
                 })
               : []),
+            ...siteCalendarTools,
             ...(documentAgent
               ? createDocumentAgentTools({
                   supabase,
@@ -419,6 +473,7 @@ export async function POST(request: Request) {
               : null,
             canGenerateDocuments ? GENERATE_DOCUMENT_PROMPT_NOTE : null,
             calendarConnection ? buildAssistantCalendarPromptNote(calendarCanWrite, new Date()) : null,
+            siteCalendarTools.length ? buildCalendarPromptNote(siteCalendarSettings, new Date()) : null,
             documentAgent ? buildAgentPromptNote(agentTools) : null,
           ]
             .filter(Boolean)
@@ -428,9 +483,25 @@ export async function POST(request: Request) {
             systemPromptTemplate: chatbot.system_prompt_template,
             useDocuments,
             toolsNote: toolsNote || undefined,
+            ...(isSite && {
+              filesNote: visitorFilesNote({
+                allowUploads: chatbot.allow_visitor_uploads,
+                readsFiles,
+                history,
+                fileCount: fileEntries.length,
+              }),
+              // Même périmètre que le widget : le test refuse ce que les visiteurs se verraient refuser.
+              publicScope: true,
+            }),
           });
           // Extraits dans le dernier message, pas dans les instructions (item 92).
-          const userMessage = buildUserMessage({ question, contextChunks: chunks, useDocuments, catalogNote: note });
+          const userMessage = buildUserMessage({
+            question,
+            contextChunks: chunks,
+            useDocuments,
+            catalogNote: note,
+            filesBlock: readsFiles ? buildFileContextBlock(fileEntries) : undefined,
+          });
 
           controller.enqueue(encoder.encode(sseEvent('status', { step: 'writing' })));
           let answer = '';

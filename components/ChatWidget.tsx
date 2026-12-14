@@ -494,9 +494,9 @@ export default function ChatWidget({
   // empty, same resolution the caller already applied server-side, applied
   // again here defensively in case a caller passes the raw DB column.
   loadingMessages?: string[];
-  // Shows the file button (docs/roadmap.md item 48). Public widget only —
-  // the authenticated dashboard chat has no upload endpoint. Display only:
-  // /api/public-chat/files enforces the chatbot's setting server-side.
+  // Shows the file button (docs/roadmap.md item 48): public widget, and the
+  // dashboard test of a public corpus (/api/chat/files). Display only: both
+  // routes enforce the corpus setting server-side.
   allowUploads?: boolean;
   // Bouton micro du widget public (roadmap V2 P6.10). Affichage seulement :
   // /api/public-chat/transcribe vérifie le réglage de l'assistant.
@@ -513,7 +513,7 @@ export default function ChatWidget({
   const accentText = accentColor ? readableTextOn(accentColor) : undefined;
   const isPublic = apiEndpoint === '/api/public-chat';
   const suggestedQuestions = appearance?.suggestedQuestions ?? [];
-  const canUpload = !!allowUploads && isPublic;
+  const canUpload = !!allowUploads;
   const canDictate = !isPublic || !!allowDictation;
   const effectiveLoadingMessages = resolveLoadingMessages(loadingMessages);
 
@@ -711,7 +711,7 @@ export default function ChatWidget({
     const file = e.target.files?.[0];
     // Reset so picking the same file again still fires onChange.
     e.target.value = '';
-    if (!file || loading || uploading || !visitorId) return;
+    if (!file || loading || uploading || (isPublic && !visitorId)) return;
 
     setUploadError(null);
     const validation = validateVisitorFile(file.name, file.size);
@@ -724,7 +724,7 @@ export default function ChatWidget({
     try {
       const form = new FormData();
       form.set('chatbotId', chatbotId);
-      form.set('visitorId', visitorId);
+      if (isPublic) form.set('visitorId', visitorId!);
       if (activeConversationId) form.set('conversationId', activeConversationId);
       form.set('file', file);
 
@@ -1209,7 +1209,7 @@ export default function ChatWidget({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              disabled={loading || uploading || !visitorId}
+              disabled={loading || uploading || (isPublic && !visitorId)}
               aria-label="Joindre un fichier"
               title="Joindre un fichier"
               className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"

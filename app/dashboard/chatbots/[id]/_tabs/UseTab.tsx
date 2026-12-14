@@ -32,6 +32,7 @@ export async function ChatTab({ chatbot }: TabProps) {
           chatbotId={chatbot.id}
           loadingMessages={chatbot.loading_messages ?? undefined}
           showLoadingSteps={chatbot.show_loading_steps}
+          allowUploads={isSite && chatbot.allow_visitor_uploads}
           appearance={toWidgetAppearance(chatbot, {
             logoUrl: getLogoPublicUrl(supabase, chatbot.logo_path),
             showBranding: false,

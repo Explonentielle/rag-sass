@@ -12,7 +12,7 @@ export default async function ChatPage({ params: paramsPromise }: { params: Prom
 
   const { data: chatbotData, error: chatbotError } = await supabase
     .from('chatbots')
-    .select('id, name, loading_messages, show_loading_steps, bot_name, welcome_message, suggested_questions, logo_path')
+    .select('id, name, use_case, allow_visitor_uploads, loading_messages, show_loading_steps, bot_name, welcome_message, suggested_questions, logo_path')
     .eq('id', params.id)
     .single();
   const chatbot = logQueryError('chat_page.chatbot_failed', { chatbotId: params.id }, chatbotData, chatbotError);
@@ -33,6 +33,7 @@ export default async function ChatPage({ params: paramsPromise }: { params: Prom
         chatbotId={chatbot.id}
         loadingMessages={chatbot.loading_messages ?? undefined}
         showLoadingSteps={chatbot.show_loading_steps}
+        allowUploads={chatbot.use_case === 'site_widget' && chatbot.allow_visitor_uploads}
         appearance={toWidgetAppearance(chatbot, {
           logoUrl: getLogoPublicUrl(supabase, chatbot.logo_path),
           showBranding: false,
