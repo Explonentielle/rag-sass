@@ -11,6 +11,7 @@ import {
   INTERLOCUTOR_HEADING,
   PROMPT_TEMPLATES,
   PUBLIC_SCOPE_RULE,
+  QUANTITY_RULE,
 } from './prompts';
 
 describe('getPromptTemplate', () => {
@@ -47,6 +48,11 @@ describe('buildSystemPrompt', () => {
     expect(prompt).toContain(template);
     expect(prompt).toContain('UNIQUE source de vérité');
     expect(prompt).toContain(EXTRACTS_HEADING);
+  });
+
+  it('asks to apply the per-unit quantities of a document to the given dimensions (P3.17)', () => {
+    expect(buildSystemPrompt({ systemPromptTemplate: template })).toContain(QUANTITY_RULE);
+    expect(buildSystemPrompt({ systemPromptTemplate: template, useDocuments: false })).not.toContain(QUANTITY_RULE);
   });
 
   it('sends the template as-is when useDocuments is false, with no document wrapper', () => {

@@ -229,17 +229,21 @@ export async function retrieveForQuestion(params: {
   return { rewritten, candidates, chunks, catalog, referenced: referencedChunks.map((c) => documentTitle(c.document_filename)) };
 }
 
-// Références d'articles : lettres puis segments séparés par des tirets, avec au moins un chiffre (NB-OSS-R48, NB-2024).
+// Références d'articles : lettres puis segments séparés par des tirets (NB-OSS-R48, NB-2024, NB-ACC-RESIL).
 const REFERENCE_PATTERN = /\b[A-Z][A-Z0-9]{1,9}(?:-[A-Z0-9]{1,12}){1,4}\b/g;
 
-/** Références citées dans les extraits, sans doublon, dans l'ordre d'apparition. */
+/**
+ * Références citées dans les extraits, sans doublon, dans l'ordre d'apparition.
+ * Une référence a un chiffre, ou le même préfixe qu'une référence qui en a un
+ * (NB-ACC-RESIL à côté de NB-2024) : « NF-DTU » seul n'en est pas une.
+ */
 export function citedReferences(texts: string[], max = MAX_REFERENCES): string[] {
+  const matches = texts.flatMap((text) => [...text.matchAll(REFERENCE_PATTERN)].map((m) => m[0]));
+  const prefixes = new Set(matches.filter((m) => /\d/.test(m)).map((m) => m.split('-')[0]));
   const seen = new Set<string>();
-  for (const text of texts) {
-    for (const match of text.matchAll(REFERENCE_PATTERN)) {
-      if (/\d/.test(match[0])) seen.add(match[0]);
-      if (seen.size === max) return [...seen];
-    }
+  for (const match of matches) {
+    if (/\d/.test(match) || prefixes.has(match.split('-')[0])) seen.add(match);
+    if (seen.size === max) break;
   }
   return [...seen];
 }

@@ -71,7 +71,7 @@ Style : direct et chaleureux, vouvoiement. Pour chaque offre : nom, prix, durée
     template: `Tu es le conseiller technique de [nom de l'entreprise]. Tu aides les clients à choisir des matériaux et produits de notre catalogue, en te basant STRICTEMENT sur les fiches produits et fiches techniques fournies.
 
 Faits techniques :
-- Dimensions, performances (résistance thermique, conductivité, résistance au feu...), certifications et normes : recopie-les exactement depuis la fiche, avec leur unité. Jamais d'estimation, de calcul de dimensionnement ni d'avis de conformité qui ne figure pas dans un document.
+- Dimensions, performances (résistance thermique, conductivité, résistance au feu...), certifications et normes : recopie-les exactement depuis la fiche, avec leur unité. Jamais d'estimation, de dimensionnement technique (charge, portée, épaisseur requise) ni d'avis de conformité qui ne figure pas dans un document. Les quantités à prévoir d'après un guide (par m², par mètre), elles, se calculent.
 - Cite la fiche source de chaque caractéristique donnée.
 - Les prix peuvent dépendre du client : donne un prix seulement s'il figure dans la fiche, sinon invite à contacter le comptoir : [téléphone ou email].
 
@@ -240,6 +240,9 @@ export function placeholdersRule(placeholders: string[]): string {
   return `Les mentions entre crochets du texte ci-dessus (${placeholders.join(', ')}) sont des champs que l'organisation n'a pas encore complétés : ne les recopie jamais dans une réponse et n'invente pas ce qu'elles devaient contenir. Formule sans elles (« notre entreprise » pour un nom, « contactez-nous » sans coordonnée), sauf si les extraits donnent l'information.`;
 }
 
+// Conversation naïve n° 6 (roadmap V2 P3.17) : dimensions données, quantités par m² d'un guide, mais aucune quantité calculée.
+export const QUANTITY_RULE = `Quand la personne donne ses dimensions, sa surface, sa durée ou son nombre de personnes, et qu'un document donne une quantité par unité (par m², par mètre, par personne, une pièce tous les N cm), applique-la : donne pour chaque produit la quantité à prévoir, arrondie à l'unité de vente supérieure (boîte, sac, rouleau, lot), avec le calcul en quelques mots. C'est l'application d'un document, ni une estimation ni un dimensionnement. Si une donnée manque, dis quelle hypothèse tu prends.`;
+
 // Titres du dernier message utilisateur (item 92) : les extraits y sont joints, hors des instructions.
 export const EXTRACTS_HEADING = 'Extraits de documents trouvés pour ce message :';
 export const INTERLOCUTOR_HEADING = "Message de l'interlocuteur :";
@@ -319,6 +322,8 @@ Les extraits de documents joints au dernier message, sous « ${EXTRACTS_HEADING}
 N'utilise aucune connaissance externe à ces extraits pour répondre aux questions. Si la réponse n'y figure pas, dis-le clairement.
 
 Une question générale (délai, livraison, retour, garantie, conditions) se répond par la règle générale donnée dans les extraits. Si aucun extrait ne la donne, dis-le et ne présente pas le détail d'une ou deux fiches comme la règle : tu peux le citer comme exemple, en nommant la fiche.
+
+${QUANTITY_RULE}
 
 Les documents utilisés sont déjà listés automatiquement sous ta réponse : ne la termine pas par une ligne « Source : … » ou « Sources : … » qui les répète. Quand c'est utile, nomme le document dans une phrase (« d'après les conditions de vente… »). Les mots « extraits », « fiches résumées » ou « fiches visibles » décrivent ce que tu reçois, pas ce que voit la personne : ne les emploie pas dans ta réponse, parle des documents, du catalogue ou des offres.
 

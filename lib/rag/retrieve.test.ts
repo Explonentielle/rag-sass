@@ -279,6 +279,13 @@ describe('citedReferences (P3.7)', () => {
     const guide = 'Rails NB-OSS-R48 au sol, vis NB-VIS-TTPC25, plaque NB-2024 ; rails NB-OSS-R48 encore. Norme NF-DTU et BA13.';
     expect(citedReferences([guide])).toEqual(['NB-OSS-R48', 'NB-VIS-TTPC25', 'NB-2024']);
   });
+
+  // Conversation naïve n° 6 : la bande résiliente NB-ACC-RESIL citée par le guide n'était jamais cherchée.
+  it('keeps a reference without digit when it shares its prefix with one that has a digit', () => {
+    const guide = 'Bande résiliente NB-ACC-RESIL, rails NB-OSS-R48, boîtes NB-ACC-BOITE. Norme NF-DTU.';
+    expect(citedReferences([guide])).toEqual(['NB-ACC-RESIL', 'NB-OSS-R48', 'NB-ACC-BOITE']);
+    expect(citedReferences(['Norme NF-DTU, label HQE-PLUS.'])).toEqual([]);
+  });
 });
 
 describe('referenced product cards (P3.7)', () => {
