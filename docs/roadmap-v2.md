@@ -1323,6 +1323,19 @@ pilote.
   `secondary`), préremplis par les modèles. Les corpus de test doivent
   réenregistrer leurs champs pour les recevoir ; le score de l'évaluation
   catalogue (30/30) est à remesurer, une baisse est attendue.
+  Remesuré le 2026-12-14 en prod, après réglage par MCP des champs de
+  Carrefour voyage (Type : valeurs secondaires ; Formule : mots courants) et
+  de Point P (Stock : mots courants) : **31/31** sur `questions.json`, y
+  compris « être libre » (porté par le réglage de Formule), « trips to
+  Japan » (P3.12 vérifié) et la cloison (bande résiliente et boîtes
+  d'encastrement retrouvées). Conversation naïve n° 6, tour 2 : toutes les
+  quantités calculées (6 plaques, 225 vis, 10 chevilles, 22,5 m de bande,
+  7,5 kg d'enduit). Défauts vus pendant la mesure : les fiches des
+  références d'un guide sont toutes listées en sources même quand la réponse
+  ne s'en sert pas (21 sources pour « plako ba 13 hydrofug ») ; « confort
+  d'été » répond « aucune fiche de fibre de bois fournie ici » alors que le
+  catalogue en a (recherche, et vocabulaire interne) ; tirets cadratins dans
+  les réponses (« 3,10 € HT, en stock — fiche … »).
 - Limite de débit MCP en mémoire, par instance Vercel : compteur partagé
   (base ou Redis) si une limite exacte devient nécessaire (item 104).
 - Écritures MCP sans portée restreinte : corbeille, historique des versions,
