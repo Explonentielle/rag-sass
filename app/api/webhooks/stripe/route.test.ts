@@ -53,4 +53,17 @@ describe('POST /api/webhooks/stripe', () => {
       },
     ]);
   });
+
+  it('moves back to the free plan a subscription abandoned after failed payments, keeps it during retries', async () => {
+    const subscription = (status: string) => ({ id: 'sub_1', customer: 'cus_123', status, items: { data: [{ price: { id: 'price_pme' } }] } });
+
+    nextEvent = { type: 'customer.subscription.updated', data: { object: subscription('unpaid') } };
+    await POST(request());
+    expect(updates[0].values).toMatchObject({ stripe_subscription_status: 'unpaid', plan: 'free' });
+
+    updates.length = 0;
+    nextEvent = { type: 'customer.subscription.updated', data: { object: subscription('past_due') } };
+    await POST(request());
+    expect(updates[0].values).toEqual({ stripe_subscription_id: 'sub_1', stripe_subscription_status: 'past_due' });
+  });
 });

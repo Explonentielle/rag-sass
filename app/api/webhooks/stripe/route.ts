@@ -18,6 +18,8 @@ import { logInfo, logWarn, logError } from '@/lib/logger';
  * .json()/.text() ourselves, so this is safe by default, but don't
  * refactor this to read req.json() first.
  */
+const ENDED_STATUSES: Stripe.Subscription.Status[] = ['unpaid', 'canceled', 'incomplete_expired'];
+
 export async function POST(request: Request) {
   const signature = request.headers.get('stripe-signature');
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -96,7 +98,10 @@ export async function POST(request: Request) {
         const customerId =
           typeof subscription.customer === 'string' ? subscription.customer : subscription.customer.id;
         const priceId = subscription.items.data[0]?.price.id;
-        const plan = priceId ? planForPriceId(priceId) : null;
+        // Abonnement abandonné après les relances (impayé, expiré) : plus rien ne
+        // paie le palier. Pendant les relances (past_due), il reste actif.
+        const ended = ENDED_STATUSES.includes(subscription.status);
+        const plan = ended ? 'free' : priceId ? planForPriceId(priceId) : null;
 
         const { error } = await admin
           .from('organizations')
