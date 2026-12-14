@@ -115,10 +115,8 @@ export async function POST(request: Request) {
         break;
       }
 
-      // Subscription actually ends (not just a failed payment) — fall
-      // back to the lowest paid plan rather than leaving a stale
-      // "pme"/"metier" label with nothing backing it. No free plan yet
-      // (item 34); revisit this fallback once one exists.
+      // Subscription actually ends (not just a failed payment): back to the
+      // free plan, a paid plan with nothing backing it would stay usable for free.
       case 'customer.subscription.deleted': {
         const subscription = event.data.object as Stripe.Subscription;
         const customerId =
@@ -129,7 +127,7 @@ export async function POST(request: Request) {
           .update({
             stripe_subscription_id: null,
             stripe_subscription_status: 'canceled',
-            plan: 'solo',
+            plan: 'free',
           })
           .eq('stripe_customer_id', customerId);
 
