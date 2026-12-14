@@ -1,0 +1,170 @@
+# Fonctionnalités de Corpus.ai
+
+## Comment Corpus.ai cite-t-il ses sources ?
+
+Dans Corpus.ai, chaque réponse s'appuie sur les documents du corpus, et la liste des documents utilisés s'affiche sous la réponse, après la mention « Sources ». Quand c'est utile, le corpus nomme aussi le document dans sa phrase, par exemple « d'après nos conditions de vente ».
+
+Les sources permettent au client de vérifier l'information, et à vous de comprendre d'où vient une réponse. Si une réponse vous paraît fausse, ouvrez le document cité dans l'onglet Connaissances : l'erreur vient souvent d'un document ancien ou contradictoire.
+
+Exemple : un cabinet d'expertise comptable dont le corpus répond sur les pièces à fournir pour un bilan affiche sous la réponse le nom de sa « Liste des pièces annuelles ».
+
+## Comment Corpus.ai répond-il à une recherche dans un catalogue ?
+
+Un corpus Catalogue produits de Corpus.ai comprend les demandes avec des critères : budget, dimensions, lieu, date de départ, durée, marque. Exemples : « un vélo électrique à moins de 2 000 € », « un séjour d'une semaine au départ de Lyon en mai », « une plaque de plâtre hydrofuge de 13 mm ».
+
+Pour chaque produit proposé, le corpus recopie le prix, les caractéristiques utiles et le lien tels qu'ils figurent dans la fiche, sans estimation. Un produit n'est présenté comme correspondant que s'il respecte chaque critère. Un produit qui n'en respecte qu'une partie peut être cité comme alternative, avec le critère qui n'est pas rempli.
+
+Quand la recherche porte sur toutes les fiches qui remplissent les critères, le corpus peut dire « le moins cher » ou donner le nombre de produits trouvés. Si rien ne correspond, il le dit et propose les produits les plus proches en indiquant l'écart.
+
+## Corpus.ai peut-il calculer des quantités ou des totaux ?
+
+Oui. Quand une personne donne ses dimensions, sa surface, une durée ou un nombre de personnes, et qu'un de vos documents indique une quantité par unité (par m², par mètre, par personne), un corpus Corpus.ai applique ce document. Il donne la quantité à prévoir pour chaque produit, arrondie à l'unité de vente supérieure (boîte, sac, rouleau), avec le calcul en quelques mots.
+
+De la même façon, un total demandé (plusieurs articles, plusieurs voyageurs) se calcule ligne par ligne à partir des prix des fiches. Pour un voyage, le corpus garde la mention « à partir de » et rappelle que le prix reste à confirmer.
+
+Corpus.ai ne fait pas de dimensionnement technique (charge, portée, épaisseur requise) ni d'avis de conformité qui ne figure pas dans un document : le modèle « Conseiller matériaux » renvoie alors vers un professionnel.
+
+## Comment Corpus.ai qualifie-t-il les prospects ?
+
+Dans Corpus.ai, la qualification des prospects s'active dans l'onglet « Leads et intégrations » d'un corpus public. Le corpus pose alors quelques questions aux visiteurs intéressés, évalue leur maturité (chaud, tiède ou froid) et vous prévient par email, sans attendre que le visiteur le demande.
+
+Vous pouvez préciser vos critères de qualification, par exemple « budget minimum 5 000 €, zone Île-de-France, projet sous un mois ». Laissés vides, les critères sont génériques : besoin, budget, délai.
+
+Vous pouvez aussi indiquer un lien de prise de rendez-vous (une page de réservation en ligne ou une page de contact). Le corpus le propose au visiteur quand son projet est concret et qu'il semble prêt à avancer.
+
+La qualification des prospects est disponible dans tous les paliers. Elle nécessite une adresse de notification enregistrée.
+
+## Comment être prévenu par email des demandes reçues par Corpus.ai ?
+
+Dans Corpus.ai, les notifications par email d'un corpus public se règlent dans l'onglet « Leads et intégrations », section Notifications par email. Cochez « Autoriser l'envoi d'un email sur demande » et enregistrez l'adresse qui reçoit les notifications.
+
+Cette adresse reçoit :
+- les demandes de rappel des visiteurs (être recontacté, recevoir des informations) ;
+- les prospects qualifiés ;
+- les fichiers envoyés par les visiteurs, joints à la demande de rappel.
+
+Le corpus demande toujours confirmation au visiteur avant d'envoyer une demande. Exemple : sur le site d'une agence immobilière, un visiteur demande à être rappelé pour une estimation, confirme ses coordonnées, et l'agence reçoit l'email.
+
+Pour un corpus Documents internes, le corpus peut de même vous transmettre une demande de rappel ou un message important : le réglage se trouve dans l'onglet Comportement.
+
+## Corpus.ai peut-il envoyer les prospects vers mon CRM ?
+
+Oui, à partir du palier PME. Dans Corpus.ai, l'onglet « Leads et intégrations » d'un corpus public contient la section « Envoi vers vos outils ». Indiquez l'adresse qui doit recevoir les prospects : votre CRM, Zapier ou Make.
+
+À chaque prospect qualifié et à chaque demande de rappel d'un visiteur, Corpus.ai envoie automatiquement les informations à cette adresse : nom du corpus, résumé du besoin, maturité du prospect et coordonnées données par le visiteur. L'envoi est signé, pour que votre outil vérifie qu'il vient bien de Corpus.ai, et l'adresse doit être sécurisée (https). Un bouton « Envoyer un test » permet de vérifier le branchement.
+
+Les conversations de test faites depuis l'application n'envoient rien. Le détail technique, pour la personne qui branche l'outil, figure dans Aide, puis Documentation, rubrique « Prospects et rendez-vous ».
+
+Il n'existe pas encore de connexion directe à un CRM particulier : passez par Zapier, Make ou l'adresse de réception de votre CRM.
+
+## Corpus.ai peut-il prendre des rendez-vous avec mon agenda ?
+
+Oui, à partir du palier Solo. Dans Corpus.ai, connectez d'abord votre agenda Google ou Outlook dans le menu Connecteurs, puis réglez la capacité Agenda dans l'onglet Capacités du corpus.
+
+Pour un corpus public, deux modes existent :
+- **demande de rendez-vous** : le widget vérifie que le créneau demandé est libre, puis vous transmet la demande par email et dans vos Actions, et vous confirmez ;
+- **réservation directe** : si vous l'avez choisi et que le compte connecté l'autorise, le widget réserve dans votre agenda et invite le visiteur.
+
+Au palier PME, le widget peut en plus proposer lui-même des créneaux libres. Sinon, il vérifie seulement le créneau demandé par le visiteur.
+
+Les rendez-vous se prennent en semaine, de 9 h à 18 h, heure de Paris. La consultation de l'agenda lit seulement les horaires occupés, jamais le contenu de vos rendez-vous.
+
+## Que montrent les statistiques d'un corpus Corpus.ai ?
+
+Dans Corpus.ai, l'onglet Statistiques d'un corpus public montre l'activité des visiteurs sur les 30 derniers jours :
+- le nombre de questions par jour ;
+- les questions restées sans réponse ;
+- les réponses jugées pas utiles par les visiteurs.
+
+Vos propres tests depuis l'application ne sont pas comptés.
+
+Les questions sans réponse sont une information commerciale : elles montrent ce que vos clients cherchent et ne trouvent pas. Exemple : une boutique de cosmétiques voit revenir des questions sur la composition d'un produit absent de ses fiches, et complète son catalogue.
+
+Pour un corpus Documents internes, les statistiques et les conversations sont réunies dans l'onglet Historique.
+
+## Peut-on lire les conversations des visiteurs dans Corpus.ai ?
+
+Oui. Dans Corpus.ai, l'onglet Conversations d'un corpus public réunit toutes les conversations, côté équipe et côté visiteurs. Les fichiers envoyés par les visiteurs y sont téléchargeables.
+
+Une conversation supprimée part dans la corbeille, où elle reste restaurable pendant 30 jours, puis elle est effacée définitivement. Pour une demande d'effacement d'un visiteur au titre du RGPD, utilisez « Supprimer définitivement ».
+
+Les conversations sans activité depuis 90 jours sont supprimées automatiquement.
+
+Pour un corpus Documents internes, les conversations se trouvent dans l'onglet Historique.
+
+## Comment fonctionne l'analyse de documents dans Corpus.ai ?
+
+Le type de corpus « Analyse de documents » de Corpus.ai est disponible à partir du palier Pro. Il relève automatiquement les informations clés de chaque pièce ajoutée.
+
+À la création, vous choisissez le type de pièces : facture, devis, bon de commande, bon de livraison, note de frais, fiche de paie, contrat, planning, ou libre (champs identifiés automatiquement). Ce choix ne peut plus être changé ensuite. Les champs relevés se règlent dans l'onglet « Champs à relever ».
+
+Les informations extraites s'exportent en CSV, pour votre tableur ou votre comptabilité. Vous pouvez aussi poser des questions sur l'ensemble des pièces : comparer, totaliser, retrouver une information. Exemple : un restaurant totalise ses factures fournisseurs du trimestre par fournisseur.
+
+Un corpus Analyse de documents reste toujours privé. Pour un contrat, une analyse porte sur un seul document : créez un nouveau corpus pour un autre contrat.
+
+## Corpus.ai peut-il répondre sur un ensemble de documents (totaux, décomptes) ?
+
+Oui, pour les corpus Documents internes et Analyse de documents, à partir du palier Solo. Pour un total, un décompte ou une comparaison sur toute une série de documents, Corpus.ai lit chaque document concerné, puis calcule. La réponse donne le détail par document.
+
+Ces outils se règlent dans l'onglet Capacités, un interrupteur par outil : lecture de tous les documents, champs relevés, calculs par période, dates et jours ouvrés, comparaison de deux documents, tableaux enregistrés dans la Bibliothèque, actions créées en lot après confirmation.
+
+Sous la réponse, « Détail des lectures et calculs » montre ce qui a été lu dans chaque document. Exemple : une PME de nettoyage compte les heures facturées à un client sur l'année, à partir de ses relevés mensuels.
+
+Une question de ce type consomme plusieurs crédits, car chaque document est relu.
+
+## Corpus.ai peut-il rédiger des documents ?
+
+Oui. Dans Corpus.ai, les documents générés se trouvent dans Bibliothèque, puis Documents générés. Vous décrivez le document voulu (compte rendu, courrier, synthèse), avec un corpus comme source si besoin, ou vous le demandez dans le chat d'un corpus Documents internes. Corpus.ai rédige le texte, puis propose de l'enregistrer.
+
+Un document généré peut être :
+- téléchargé en PDF ou en Word ;
+- envoyé par email, tout de suite ou à une date planifiée, à 5 destinataires au plus ;
+- enregistré dans Google Drive, OneDrive ou Dropbox (dossier « Corpus.ai ») ou en page Notion, si le connecteur est branché avec le droit d'enregistrer ;
+- ajouté à la mémoire d'un corpus, pour devenir une de ses sources.
+
+Les documents générés figurent dans la grille des offres à partir du palier Solo.
+
+## Comment fonctionnent les Actions et les rappels dans Corpus.ai ?
+
+Dans Corpus.ai, la page Actions sert à suivre ce qu'il y a à faire : rendez-vous à planifier, relances, livrables. Vous écrivez ou dictez en langage naturel, plusieurs actions à la fois. Corpus.ai repère la date, l'heure, la priorité et le rappel, que vous relisez avant d'enregistrer.
+
+Les rappels partent par email à l'échéance, une heure avant ou la veille. Un résumé des actions en retard part chaque matin.
+
+Pour un corpus Documents internes, l'option « Relever les actions des enregistrements vocaux », dans l'onglet Capacités, ajoute à la page Actions les actions mentionnées dans vos réunions enregistrées. Exemple : un consultant enregistre son point client et retrouve les trois relances à faire dans ses Actions.
+
+La liste des actions peut aussi être exportée en document.
+
+## Peut-on utiliser ses corpus Corpus.ai depuis Claude, Cursor ou n8n ?
+
+Oui, à partir du palier Solo. Corpus.ai permet à un outil d'intelligence artificielle compatible avec le protocole MCP (par exemple Claude Code, Claude Desktop, Cursor ou n8n) de chercher dans vos corpus et de lire vos documents.
+
+Un propriétaire ou un administrateur crée une clé d'accès dans le menu Connecteurs, section « Vos corpus dans vos assistants IA ». Pour chaque clé, il choisit :
+- les corpus accessibles : tous, ou une sélection ;
+- les droits : lecture seule par défaut, ou en plus ajout, modification, suppression de documents, ou réglage du comportement.
+
+La clé n'est affichée qu'une fois, avec la configuration prête à copier. Elle se révoque en un clic. Les recherches faites par l'outil consomment des crédits comme des questions.
+
+ChatGPT et la version web de Claude ne sont pas encore pris en charge.
+
+## Peut-on régler le ton et les règles de réponse dans Corpus.ai ?
+
+Oui. Dans Corpus.ai, l'onglet Comportement d'un corpus contient le texte qui décide du ton, du rôle et des règles de toutes les réponses. Vous partez d'un modèle proposé, puis vous l'adaptez librement.
+
+Exemples de règles qu'un client ajoute :
+- un cabinet médical : « Ne donne jamais d'avis médical, oriente vers le secrétariat » ;
+- une boutique en ligne : « Rappelle que la livraison est offerte dès 60 € d'achat » ;
+- un indépendant : « Tutoie les visiteurs et propose un appel découverte ».
+
+Vous pouvez enregistrer vos propres modèles dans Paramètres, Modèles de comportement, pour les réutiliser sur d'autres corpus. Modifier un modèle ne change pas les corpus qui l'utilisent déjà.
+
+Les changements de comportement s'appliquent aux réponses suivantes, widget en ligne compris.
+
+## Dans quelles langues Corpus.ai répond-il ?
+
+Un corpus Corpus.ai qui répond à partir de documents répond dans la langue du dernier message de la personne : en anglais à une question en anglais, en espagnol à une question en espagnol. Les noms de produits, les références et les prix restent écrits comme dans vos documents.
+
+Vous pouvez imposer une langue dans l'onglet Comportement, par exemple « Réponds toujours en français ».
+
+L'application Corpus.ai, les boutons du widget et les mentions affichées aux visiteurs sont en français. Corpus.ai est conçu d'abord pour des contenus en français.
+
+Exemple : une agence de voyage dont le catalogue est en français peut répondre en anglais à un touriste, en reprenant les noms des circuits tels qu'ils figurent dans ses fiches.

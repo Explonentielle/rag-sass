@@ -1383,6 +1383,40 @@ pilote.
   attente », à nettoyer à la main ; envoi `curl -X PUT` vérifié en
   prod le 2026-12-09 (item 105 A).
 - Import de site : originaux HTML lourds (item 103).
+- **Bug de facturation, à corriger avant tout prospect** (vu le 2026-12-14) :
+  à la résiliation d'un abonnement, le webhook Stripe repasse l'organisation
+  en `plan: 'solo'` au lieu de `'free'`
+  (`app/api/webhooks/stripe/route.ts`, `customer.subscription.deleted`) :
+  le client garde Solo sans payer. Le code date d'avant le palier Gratuit.
+  Correction prévue par un autre agent, avec un test.
+- Incohérences relevées en écrivant la base du bot d'accueil
+  (`docs/onboarding-bot/`, 2026-12-14), à trancher :
+  - grille Gratuit « 5 questions par jour depuis le widget », alors que le
+    code plafonne à 5 crédits par jour (environ 12 questions) ;
+  - commentaire de `WIDGET_BRANDING_PLANS` (`lib/billing/plans.ts`) : dit
+    « PME and above » sans mention « Propulsé par », le code la retire dès Pro ;
+  - badge « Palier PME » de l'onglet Capacités affiché aussi sur des
+    capacités disponibles dès Solo (agenda, outils du corpus) ;
+  - documents générés annoncés à partir de Solo, aucun palier vérifié dans
+    le code ;
+  - offre Métier : « Dès 199 € » sur la page, « sur devis » dans les CGU ;
+    « option hébergement en France » alors qu'une partie des données est au
+    Canada ;
+  - prix affichés HT, mentions légales en franchise de TVA ;
+  - onglet Widget : dit de coller le code d'intégration sans l'afficher
+    (seulement dans l'aide et la visite guidée) ;
+  - envoi d'un fichier audio accepté par la route, absent du sélecteur ;
+    dictée vocale dite « dans le widget » par la roadmap, réservée au
+    tableau de bord dans le code ;
+  - onglet « Leads » présenté comme liste de prospects, ne contient que des
+    réglages ;
+  - `docs/guide-utilisateur.md` périmé (anciens modèles, « pas d'OCR ») ;
+  - à confirmer en prod : connecteurs Google, Microsoft, Dropbox, Notion ;
+    rappels « une heure avant » (la tâche planifiée ne tourne qu'une fois
+    par jour).
+  La base du bot d'accueil décrit les emails (P0.3) et le paiement par carte
+  (P0.4) : à retirer ou à garder selon leur état au moment de la mise en
+  ligne.
 
 ## Reporté
 

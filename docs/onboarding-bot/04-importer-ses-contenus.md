@@ -1,0 +1,163 @@
+# Importer ses contenus dans Corpus.ai
+
+## Quels contenus peut-on ajouter à un corpus Corpus.ai ?
+
+Dans Corpus.ai, les contenus s'ajoutent depuis l'onglet Connaissances de chaque corpus. Cinq sources sont possibles :
+- **des fichiers** : PDF, Word, tableurs, textes ou images ;
+- **des pages web** : une page précise ou plusieurs pages d'un site ;
+- **un catalogue produits** : un fichier avec un produit par ligne ;
+- **des connecteurs** : fichiers de Google Drive, OneDrive, Dropbox ou pages Notion, à partir du palier Solo ;
+- **des enregistrements** : réunions et notes vocales, transcrits, pour les corpus privés, à partir du palier PME.
+
+Tout ce que vous ajoutez sert de base aux réponses du corpus, qui citent leur source. Par exemple, une agence de voyage peut combiner son catalogue de séjours, ses conditions générales en PDF et la page « Infos pratiques » de son site dans un même corpus.
+
+## Quels formats de fichiers Corpus.ai accepte-t-il ?
+
+Corpus.ai accepte les formats de fichiers suivants dans la section Documents :
+- PDF, y compris les PDF scannés ;
+- Word au format .docx ;
+- Excel (.xlsx, .xls) et CSV ;
+- texte (.txt) et Markdown (.md) ;
+- images PNG, JPG et WebP.
+
+Pour un catalogue produits, l'import dédié accepte les fichiers CSV, TSV, JSON, JSON Lines et Excel.
+
+Les enregistrements vocaux se font directement depuis le navigateur, dans la section Enregistrements, pour les corpus privés et à partir du palier PME.
+
+Les anciens fichiers Word au format .doc ne sont pas acceptés : enregistrez-les en .docx avant de les ajouter. Les PDF protégés par mot de passe ne sont pas lus.
+
+Vous pouvez sélectionner plusieurs fichiers d'un coup : Corpus.ai les traite en parallèle.
+
+## Corpus.ai lit-il les PDF scannés et les images ?
+
+Oui. Corpus.ai lit les PDF scannés et les images (PNG, JPG, WebP) grâce à une reconnaissance de texte automatique. Quand un PDF ne contient pas de texte exploitable, Corpus.ai passe automatiquement par cette lecture d'image.
+
+Exemples : la photo d'une grille tarifaire affichée en magasin, un bon de commande scanné, une ancienne plaquette commerciale numérisée.
+
+La qualité du résultat dépend de la netteté de l'image. Si aucun texte lisible n'est trouvé, le document passe au statut « Illisible » avec un message d'explication. Dans ce cas, essayez avec un scan plus net ou une version du document qui contient du texte.
+
+## Comment ajouter les pages de mon site web à Corpus.ai ?
+
+Dans Corpus.ai, la section Pages web de l'onglet Connaissances accepte l'adresse d'une page, par exemple la page des tarifs ou des conditions de livraison. Corpus.ai lit le contenu principal de la page et l'ajoute au corpus.
+
+Pour ajouter plusieurs pages d'un coup, cochez « Tout le site » avant de valider. Corpus.ai recherche les pages du site, jusqu'à 30 pages, en respectant les règles d'accès que le site publie pour les robots. Vous voyez la liste des pages trouvées, décochez celles à ne pas ajouter, puis validez. Chaque page devient un document séparé.
+
+Corpus.ai lit les pages publiques, telles que le serveur du site les envoie. Une page réservée à des utilisateurs connectés, ou dont le texte n'apparaît qu'après exécution de scripts dans le navigateur, peut ne pas être lue correctement.
+
+## Les pages web ajoutées à Corpus.ai sont-elles mises à jour automatiquement ?
+
+Oui, si vous l'activez. Dans Corpus.ai, le réglage « Mise à jour automatique des pages web », dans la section Pages web de l'onglet Connaissances, propose trois choix : Désactivée, Tous les jours, Toutes les semaines.
+
+Avec la mise à jour automatique, Corpus.ai relit régulièrement les pages ajoutées par adresse. Une page n'est relue en profondeur que si son contenu a changé. Si le site est indisponible au moment de la relecture, l'ancien contenu est conservé.
+
+Le bouton « Actualiser », sur chaque page de la liste, force une relecture immédiate, par exemple juste après avoir changé vos horaires d'ouverture.
+
+Les fichiers envoyés depuis votre ordinateur ne sont pas concernés : pour mettre à jour un fichier, supprimez l'ancien et ajoutez la nouvelle version.
+
+## Comment importer un catalogue produits dans Corpus.ai ?
+
+Dans Corpus.ai, un catalogue s'importe depuis la section Catalogue de l'onglet Connaissances, avec le bouton « Importer un catalogue produits ». Le fichier doit contenir un produit par ligne, au format CSV, TSV, JSON, JSON Lines ou Excel.
+
+Corpus.ai repère les colonnes utiles d'après leur nom : nom, titre ou désignation du produit, lien ou adresse, référence ou code article, description. Les autres colonnes (prix, dimensions, destination, stock...) deviennent les caractéristiques de chaque fiche.
+
+Avant le premier import, Corpus.ai propose les critères de recherche détectés dans les colonnes du fichier. Corrigez-les si besoin, puis lancez l'import. Le traitement se fait en arrière-plan, avec l'avancement affiché à l'écran et la possibilité d'annuler.
+
+Chaque produit devient une fiche, qui compte pour un document dans le plafond de votre palier.
+
+## Que se passe-t-il quand je réimporte mon catalogue dans Corpus.ai ?
+
+Dans Corpus.ai, un catalogue qui change ne se refait pas de zéro. Réimportez simplement votre fichier à jour :
+- les nouveaux produits sont ajoutés ;
+- les produits modifiés sont mis à jour à leur place ;
+- les produits inchangés ne sont pas retraités.
+
+Chaque produit est retrouvé par sa référence dans le fichier, à défaut par son lien, à défaut par son nom : gardez donc une colonne de référence stable. Si votre fichier représente le catalogue complet, cochez « Retirer du corpus les produits absents du fichier » : les produits qui n'y figurent plus sont retirés.
+
+Si le nouveau fichier contient des colonnes qui n'existaient pas, Corpus.ai les signale et propose de les ajouter aux critères de recherche.
+
+Exemple : un négoce qui change ses prix chaque trimestre exporte son fichier depuis son logiciel de gestion et le réimporte dans Corpus.ai. Seules les fiches dont le prix a changé sont mises à jour.
+
+## À quoi servent les critères de recherche d'un catalogue dans Corpus.ai ?
+
+Dans Corpus.ai, les critères de recherche d'un catalogue sont les caractéristiques sur lesquelles vos clients peuvent chercher et trier : prix, dimensions, épaisseur, destination, durée, date de départ, marque, stock.
+
+Grâce à ces critères, le corpus répond à des demandes comme « un séjour de moins de 800 € en juin », « un isolant de 100 mm d'épaisseur » ou « le moins cher de vos casques ». Quand le classement porte sur toutes les fiches qui remplissent les critères, le corpus peut dire « le moins cher » ou donner le nombre de produits trouvés.
+
+L'ordre des critères compte : le premier est le plus important. Quand aucun produit ne correspond à tout, le dernier critère est relâché en premier, et le corpus présente les produits les plus proches en indiquant l'écart.
+
+Les critères se règlent dans la section Catalogue, rubrique « Critères de recherche du catalogue ».
+
+## Combien de produits peut-on importer dans Corpus.ai ?
+
+Un import de catalogue dans Corpus.ai accepte jusqu'à 100 000 produits et un fichier de 200 Mo au plus.
+
+Le nombre de produits est aussi limité par le plafond de documents de votre palier, car chaque produit compte pour un document :
+- Gratuit : 50 documents ;
+- Solo : 2 000 documents ;
+- Pro : 10 000 documents ;
+- PME et Métier : sans limite.
+
+Lors d'un réimport, seuls les produits nouveaux sont comptés dans ce plafond.
+
+Exemples : une boutique en ligne de 800 articles entre dans le palier Solo ; un négoce de 6 000 références demande le palier Pro ; un catalogue de 40 000 produits demande le palier PME ou l'offre Métier.
+
+## Comment importer depuis Google Drive, OneDrive, Dropbox ou Notion dans Corpus.ai ?
+
+Les connecteurs de Corpus.ai sont disponibles à partir du palier Solo. Ils sont récents et marqués « Nouveau » dans l'application.
+
+1. Dans le menu Connecteurs, connectez le compte voulu : Google (Drive et Agenda), Microsoft 365 (OneDrive et Outlook), Dropbox ou Notion. Un compte connecté sert à toute l'organisation, et un administrateur choisit ses droits.
+2. Dans l'onglet Connaissances d'un corpus, section Connecteurs, choisissez les fichiers ou les pages à importer.
+
+Seuls les fichiers et les pages que vous choisissez sont accessibles à Corpus.ai. Les originaux sont relus chaque jour et mis à jour dans le corpus quand ils changent. Un fichier de plus de 25 Mo n'est pas importé.
+
+Déconnecter un compte coupe l'accès : les documents déjà importés restent, mais ne sont plus mis à jour.
+
+## Comment ajouter des enregistrements de réunions dans Corpus.ai ?
+
+Dans Corpus.ai, les enregistrements vocaux sont réservés aux corpus privés, à partir du palier PME, qui inclut 300 minutes de transcription par mois.
+
+Dans la section Enregistrements de l'onglet Connaissances, vous enregistrez directement depuis le navigateur une note vocale, un appel ou une réunion, jusqu'à 90 minutes par enregistrement. Le navigateur demande l'accès au micro.
+
+L'audio est transcrit, puis le texte devient interrogeable comme un document. Exemple : un cabinet de conseil retrouve ce qui a été décidé lors du point mensuel avec un client.
+
+Les actions à mener mentionnées dans un enregistrement peuvent rejoindre la page Actions, avec rappel par email, si la capacité est activée. Un corpus qui contient des enregistrements ne peut pas être rendu public.
+
+## Qu'est-ce que l'indexation assistée par IA dans Corpus.ai ?
+
+L'indexation assistée par IA est une option de Corpus.ai, réservée aux paliers PME et Métier. Dans l'application, elle apparaît sous le nom « Lecture approfondie par l'IA », dans la section Lecture des documents de l'onglet Connaissances.
+
+Avec cette option, chaque document est nettoyé (en-têtes répétés, menus de navigation) et découpé selon son sens plutôt que par taille. Elle est utile pour des documents mal mis en forme, par exemple un règlement intérieur converti depuis un vieux logiciel. En cas d'échec, la lecture standard prend le relais.
+
+L'option consomme des crédits : environ 0,5 crédit par document de 10 pages, contre presque rien en lecture standard. Elle est à éviter pour un catalogue ou un import de centaines de documents.
+
+## Comment vérifier qu'un document est bien pris en compte par Corpus.ai ?
+
+Dans Corpus.ai, chaque document de l'onglet Connaissances affiche un statut :
+- **En attente** : le document est reçu ;
+- **Lecture en cours** : Corpus.ai le lit ;
+- **Prêt** : le document sert aux réponses ;
+- **Illisible** : la lecture a échoué, avec un message qui explique pourquoi.
+
+Pour un document prêt, Corpus.ai indique le nombre de passages lus. Le bouton qui affiche « Ce que le corpus a lu » montre les passages tirés du document, dans l'ordre : pratique pour vérifier qu'un tableau de prix ou une fiche technique a bien été compris. Un autre bouton rouvre le document tel qu'il a été ajouté.
+
+Pour un catalogue, la liste des produits a sa propre recherche par nom.
+
+## Que faire si un document est au statut « Illisible » dans Corpus.ai ?
+
+Quand un document est au statut « Illisible » dans Corpus.ai, lisez d'abord le message affiché sous son nom : il indique la cause.
+
+Causes fréquentes et solutions :
+- le fichier ne contient pas de texte lisible, ou le scan est flou : ajoutez une version plus nette ou une version texte ;
+- le PDF est protégé par mot de passe : retirez la protection, puis ajoutez-le à nouveau ;
+- le format n'est pas accepté, par exemple un ancien fichier Word en .doc : convertissez-le en .docx ;
+- le tableur ne contient aucune ligne de données : vérifiez la feuille exportée.
+
+Ensuite, supprimez le document en erreur et ajoutez la version corrigée. Si le problème persiste, contactez l'équipe Corpus.ai.
+
+## Un corpus Corpus.ai peut-il répondre sans aucun document ?
+
+Oui. Dans Corpus.ai, un corpus peut répondre uniquement à partir d'informations écrites directement dans son comportement, sans aucun fichier. C'est le modèle « Fiche express, sans documents ».
+
+Le modèle propose une trame à compléter : activité, horaires, adresse ou zone d'intervention, contact, services et tarifs, questions fréquentes. Pour l'activer, décochez « Répondre à partir de documents » dans l'onglet Comportement et remplissez le texte.
+
+Ce mode convient à une petite activité qui a peu d'informations à donner, par exemple un artisan, un praticien ou un indépendant qui veut répondre sur ses horaires et ses prestations. Tant que ce mode est actif, les documents ajoutés au corpus ne sont pas utilisés.
