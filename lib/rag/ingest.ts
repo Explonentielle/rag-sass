@@ -19,6 +19,7 @@ import { reportError } from '@/lib/reportError';
 import { logInfo, logWarn } from '@/lib/logger';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 import { recordUsageEvent } from '@/lib/billing/usage';
+import { AI_INDEXING_ALLOWED_PLANS } from '@/lib/billing/plans';
 import { isValidDueDate, todayInParis } from '@/lib/tasks/taskDates';
 import { DEFAULT_REMINDER_MINUTES, TASK_TITLE_MAX } from '@/lib/tasks/taskInput';
 
@@ -170,6 +171,21 @@ async function runIngestionUnmetered(
 // unusable output) silently falls back to the mechanical chunker rather
 // than failing the whole upload, same as every other best-effort LLM step
 // in this app (query rewriting, reranking).
+/**
+ * Indexation assistée seulement si le palier l'inclut au moment d'indexer : le
+ * réglage du corpus peut dater d'un palier supérieur, ou avoir été écrit sans
+ * passer par l'application.
+ */
+async function aiIndexingFor(
+  supabase: SupabaseClient<Database>,
+  organizationId: string,
+  requested: boolean | undefined
+): Promise<boolean> {
+  if (!requested) return false;
+  const { data } = await supabase.from('organizations').select('plan').eq('id', organizationId).maybeSingle();
+  return !!data && AI_INDEXING_ALLOWED_PLANS.includes(data.plan);
+}
+
 async function resolveChunks(text: string, useAiIndexing: boolean | undefined): Promise<ResolvedChunks> {
   const aiChunks = useAiIndexing ? await structureChunksWithAI(text) : null;
   return {
@@ -316,7 +332,7 @@ export async function processDocument(
     // attempted: the poller (components/ContractStatusPoller.tsx) refreshes
     // once on 'indexed' and expects the result to be ready.
     const [resolved] = await Promise.all([
-      resolveChunks(text, useAiIndexing),
+      aiIndexingFor(supabase, organizationId, useAiIndexing).then((ai) => resolveChunks(text, ai)),
       documentFormat
         ? analyzeAndStoreDocumentFields(supabase, documentId, chatbotId, documentFormat, text)
         : Promise.resolve(),
@@ -362,7 +378,7 @@ export async function processUrlDocument(
     const page = await extractPageFromUrl(url);
     captured.hash = hashText(page.text);
     captured.html = page.html;
-    return resolveChunks(page.text, useAiIndexing);
+    return resolveChunks(page.text, await aiIndexingFor(supabase, organizationId, useAiIndexing));
   });
 
   // Remembered so the automatic refresh (docs/roadmap.md item 61) can tell
@@ -411,6 +427,6 @@ export async function reindexDocumentFromText(
   const { documentId, chatbotId, organizationId, filename, text, useAiIndexing, catalogFields } = params;
   await deleteDocumentChunks(documentId);
   return runIngestion(supabase, { documentId, chatbotId, organizationId, filename, catalogFields }, () =>
-    resolveChunks(text, useAiIndexing)
+    aiIndexingFor(supabase, organizationId, useAiIndexing).then((ai) => resolveChunks(text, ai))
   );
 }

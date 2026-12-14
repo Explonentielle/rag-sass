@@ -46,10 +46,12 @@ const { processDocument, processUrlDocument } = await import('./ingest');
 // `.from('documents').update(patch).eq('id', id)` et
 // `.storage.from('documents').download(path)`, en gardant une trace de
 // chaque update pour vérifier les transitions de statut dans les tests.
-function fakeSupabase(downloadResult: { data: unknown; error: unknown } = { data: fakeBlob(), error: null }) {
+function fakeSupabase(downloadResult: { data: unknown; error: unknown } = { data: fakeBlob(), error: null }, plan = 'pme') {
   const updates: Array<{ patch: Record<string, unknown> }> = [];
   const supabase = {
     from: () => ({
+      // Palier de l'organisation, lu quand l'indexation assistée est demandée.
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { plan }, error: null }) }) }),
       update: (patch: Record<string, unknown>) => ({
         eq: async () => {
           updates.push({ patch });
@@ -108,6 +110,17 @@ describe('processDocument', () => {
 
     expect(result).toEqual({ status: 'indexed', chunkCount: 3 });
     expect(chunkTextMock).not.toHaveBeenCalled(); // repli mécanique jamais déclenché si l'IA a réussi
+  });
+
+  it('keeps the mechanical chunker when the plan no longer includes AI indexing', async () => {
+    extractTextMock.mockResolvedValueOnce('texte extrait');
+    chunkTextMock.mockReturnValueOnce(['chunk mécanique']);
+    const { supabase } = fakeSupabase(undefined, 'free');
+
+    const result = await processDocument(supabase, { ...baseParams, useAiIndexing: true });
+
+    expect(result).toEqual({ status: 'indexed', chunkCount: 1 });
+    expect(structureChunksWithAIMock).not.toHaveBeenCalled();
   });
 
   it('falls back to the mechanical chunker when AI indexing fails', async () => {

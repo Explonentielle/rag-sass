@@ -17,7 +17,12 @@ import { createLeadWebhookNotifier, resolveWebhookTarget } from '@/lib/agent/lea
 import { withLeadRecording } from '@/lib/agent/leadRecords';
 import { checkPublicLimits, checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { buildCalendarPromptNote, createCalendarTools } from '@/lib/calendar/calendarTools';
-import { CONNECTORS_ALLOWED_PLANS, SLOT_SUGGESTION_ALLOWED_PLANS } from '@/lib/billing/plans';
+import {
+  CONNECTORS_ALLOWED_PLANS,
+  LEAD_WEBHOOK_ALLOWED_PLANS,
+  SLOT_SUGGESTION_ALLOWED_PLANS,
+  VISITOR_FILE_ANALYSIS_ALLOWED_PLANS,
+} from '@/lib/billing/plans';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 import { getAccessibleChatbot, isValidVisitorId } from '@/lib/chat/publicChatAccess';
 import {
@@ -317,7 +322,10 @@ export async function POST(request: Request) {
             admin,
             { chatbotId: chatbot.id, conversationId },
             createLeadWebhookNotifier(
-              resolveWebhookTarget(chatbot.lead_webhook_url, chatbot.lead_webhook_secret),
+              // Palier revérifié à l'envoi : le réglage peut dater d'un palier supérieur.
+              LEAD_WEBHOOK_ALLOWED_PLANS.includes(chatbot.plan)
+                ? resolveWebhookTarget(chatbot.lead_webhook_url, chatbot.lead_webhook_secret)
+                : null,
               { chatbot: { id: chatbot.id, name: chatbot.name }, conversationId },
               { ...logCtx, conversationId }
             ),
@@ -378,7 +386,10 @@ export async function POST(request: Request) {
 
           // Files the visitor sent, read for the model (docs/roadmap.md item 63).
           // A brand-new conversation can't have any yet.
-          const readsFiles = chatbot.allow_visitor_uploads && chatbot.analyze_visitor_files;
+          const readsFiles =
+            chatbot.allow_visitor_uploads &&
+            chatbot.analyze_visitor_files &&
+            VISITOR_FILE_ANALYSIS_ALLOWED_PLANS.includes(chatbot.plan);
           const fileEntries =
             readsFiles && requestedConversationId ? await loadConversationFileContents(admin, conversationId) : [];
           const fileContextBlock = buildFileContextBlock(fileEntries);

@@ -1,5 +1,6 @@
 import { getAdminClient } from '@/lib/supabase/admin';
 import { getAccessibleChatbot, isValidVisitorId } from '@/lib/chat/publicChatAccess';
+import { VISITOR_FILE_ANALYSIS_ALLOWED_PLANS } from '@/lib/billing/plans';
 import { checkPublicChatRateLimit, getClientIp } from '@/lib/chat/rateLimit';
 import { createConversation, getConversationForIdentity } from '@/lib/chat/conversations';
 import { countConversationFiles, saveFileExtraction, storeVisitorFile } from '@/lib/chat/conversationFiles';
@@ -134,7 +135,8 @@ export async function POST(request: Request) {
     // effort: the file is already stored, so a failure here (unreadable file,
     // OCR down) only means the chatbot will say it couldn't read it.
     let readable: boolean | undefined;
-    if (chatbot.analyze_visitor_files) {
+    // Palier revérifié ici : le réglage peut dater d'un palier supérieur.
+    if (chatbot.analyze_visitor_files && VISITOR_FILE_ANALYSIS_ALLOWED_PLANS.includes(chatbot.plan)) {
       try {
         const extraction = await analyzeVisitorFile(data, file.name, logCtx);
         await saveFileExtraction(admin, stored.file.id, extraction);
