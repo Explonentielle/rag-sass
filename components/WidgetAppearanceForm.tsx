@@ -217,7 +217,7 @@ export default function WidgetAppearanceForm({
       {!team && (
         <p className="text-xs text-slate-500">
           {brandingShown
-            ? "La mention « Propulsé par Corpus.ai » s'affiche en bas du widget avec votre plan. Elle est retirée à partir du plan PME."
+            ? "La mention « Propulsé par Corpus.ai » s'affiche en bas du widget avec votre plan. Elle est retirée à partir du plan Pro."
             : 'Votre plan retire la mention « Propulsé par Corpus.ai » du widget.'}{' '}
           La mention « Vous échangez avec un assistant IA » reste toujours affichée : le règlement européen sur l’IA
           impose d’informer vos visiteurs.
