@@ -36,6 +36,7 @@ export default function FloatingChatWidget() {
               className="h-full rounded-xl border border-slate-200 shadow-float"
               loadingMessages={config.loadingMessages}
               allowUploads={config.allowUploads}
+              allowDictation={config.allowDictation}
               showLoadingSteps={config.showLoadingSteps}
               appearance={config.appearance}
             />

@@ -36,8 +36,9 @@ export default async function EmbedPage({ params: paramsPromise, searchParams: s
   // regardless of what loads here. Falls back to defaults (ChatWidget's
   // resolveLoadingMessages) on any failure, including a chatbot that doesn't
   // exist.
-  // Bouton fichier : affichage seulement, /api/public-chat/files vérifie le réglage côté serveur.
-  const { loadingMessages, allowUploads, showLoadingSteps, appearance } = await loadPublicWidgetConfig(
+  // Bouton fichier et micro : affichage seulement, /api/public-chat/files et
+  // /api/public-chat/transcribe vérifient les réglages côté serveur.
+  const { loadingMessages, allowUploads, allowDictation, showLoadingSteps, appearance } = await loadPublicWidgetConfig(
     getAdminClient(),
     params.chatbotId
   );
@@ -49,6 +50,7 @@ export default async function EmbedPage({ params: paramsPromise, searchParams: s
         accentColor={accentColor}
         loadingMessages={loadingMessages}
         allowUploads={allowUploads}
+        allowDictation={allowDictation}
         showLoadingSteps={showLoadingSteps}
         appearance={appearance}
       />
@@ -64,6 +66,7 @@ export default async function EmbedPage({ params: paramsPromise, searchParams: s
         accentColor={accentColor}
         loadingMessages={loadingMessages}
         allowUploads={allowUploads}
+        allowDictation={allowDictation}
         showLoadingSteps={showLoadingSteps}
         appearance={appearance}
       />
