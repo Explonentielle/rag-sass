@@ -99,6 +99,8 @@ describe('rewriteQuery criteria', () => {
     expect(request().instructions).toContain(
       'formule « Formule » (texte, values ; valeurs du catalogue : Tout compris | Demi-pension ; mots courants : « être libre » : exclure Tout compris)'
     );
+    // Vérification du 2026-12-14 : « plako ba 13 hydrofug » devenait une épaisseur de 13 mm.
+    expect(request().instructions).toContain("Un nombre qui fait partie d'un nom, d'un modèle ou d'une référence");
     expect(result.criteria).toEqual({
       filters: [
         { field: 'destination', values: ['Maroc'], min: null, max: null },

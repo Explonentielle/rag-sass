@@ -1367,6 +1367,11 @@ pilote.
   réponse en français : règle de langue (`LANGUAGE_RULE`, corpus avec
   documents seulement, le mode sans documents envoyant le comportement tel
   quel).
+  Les trois vérifiés en prod le même jour (2 sources au lieu de 9, météo
+  du Vietnam tirée du guide, réponse en anglais). Vu au passage : « ba 13 »
+  lu comme une épaisseur de 13 mm, d'où une « alternative » à 12,5 mm ;
+  règle ajoutée à la reformulation : un nombre qui fait partie d'un nom ou
+  d'une référence n'est pas une mesure.
 - Limite de débit MCP en mémoire, par instance Vercel : compteur partagé
   (base ou Redis) si une limite exacte devient nécessaire (item 104).
 - Écritures MCP sans portée restreinte : corbeille, historique des versions,
