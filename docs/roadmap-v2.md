@@ -1315,6 +1315,14 @@ pilote.
 
 ## Dette connue, à garder en vue
 
+- Connaissance métier dans le moteur (constatée et retirée le 2026-12-14,
+  `docs/architecture.md` partie 4) : les consignes de reformulation
+  contenaient des exemples des catalogues de test et des règles de voyage et
+  de négoce, `retrieve.ts` une liste de types secondaires en dur. Exemples
+  rendus neutres ; règles déplacées dans les réglages des champs (`hints`,
+  `secondary`), préremplis par les modèles. Les corpus de test doivent
+  réenregistrer leurs champs pour les recevoir ; le score de l'évaluation
+  catalogue (30/30) est à remesurer, une baisse est attendue.
 - Limite de débit MCP en mémoire, par instance Vercel : compteur partagé
   (base ou Redis) si une limite exacte devient nécessaire (item 104).
 - Écritures MCP sans portée restreinte : corbeille, historique des versions,
