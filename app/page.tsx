@@ -167,7 +167,7 @@ function Hero({ isLoggedIn, start }: { isLoggedIn: boolean; start: string }) {
 
 function Metiers() {
   return (
-    <section id="metiers" aria-labelledby="metiers-titre" className="scroll-mt-20 pb-24 pt-28">
+    <section id="metiers" aria-labelledby="metiers-titre" className="scroll-mt-20 py-16 lg:py-20">
       <div className={wrap}>
         <p className={`${kicker} text-brand-700`}>DÉMONSTRATION</p>
         <h2 id="metiers-titre" className={`${h2} mt-3 max-w-[47.5rem] text-[2.5rem] leading-[1.1] sm:text-5xl sm:leading-[52px]`}>
@@ -206,9 +206,9 @@ function HowItWorks() {
     },
   ];
   return (
-    <section id="fonctionnement" aria-labelledby="fonctionnement-titre" className="scroll-mt-20 border-y border-slate-200 bg-white py-24">
+    <section id="fonctionnement" aria-labelledby="fonctionnement-titre" className="scroll-mt-20 border-y border-slate-200 bg-white py-16 lg:py-20">
       <div className={`${wrap} grid items-center gap-12 lg:grid-cols-2`}>
-        <div aria-hidden className="hidden h-[520px] items-center justify-center [perspective:1800px] lg:flex">
+        <div aria-hidden className="hidden h-[400px] items-center justify-center [perspective:1800px] lg:flex">
           <div className="relative h-[220px] w-[320px] [transform-style:preserve-3d] [transform:rotateX(58deg)_rotateZ(-38deg)]">
             <Layer z="[--z:0px]" delay="" className="flex flex-col gap-2 border-[1.5px] border-slate-300 bg-slate-50 p-[18px]">
               <div className="h-3.5 w-[46%] rounded bg-success-600" />
@@ -267,42 +267,15 @@ function HowItWorks() {
 }
 
 function Capacites() {
-  const chips = ['Destination : Asie', 'Départ : février', '2 personnes', '≈ 3 000 €'];
   return (
-    <section aria-labelledby="capacites-titre" className="py-28">
+    <section aria-labelledby="capacites-titre" className="py-16 lg:py-20">
       <div className={wrap}>
         <p className={`${kicker} text-brand-700`}>CE QU’IL SAIT FAIRE</p>
-        <h2 id="capacites-titre" className={`${h2} mb-10 mt-3 max-w-[45rem] text-[2.5rem] leading-[1.1] sm:text-5xl`}>
+        <h2 id="capacites-titre" className={`${h2} mb-8 mt-3 max-w-[45rem] text-[2.5rem] leading-[1.1] sm:text-5xl`}>
           Pas un simple chatbot. Un vendeur qui ne dort jamais.
         </h2>
-        <div className="grid gap-4 md:grid-cols-6">
-          <article className="flex flex-col gap-[18px] rounded-3xl bg-night-950 p-7 text-night-100 md:col-span-3">
-            <h3 className="font-display text-2xl font-extrabold tracking-tight text-white">Il calcule</h3>
-            <p className="text-base leading-[25px] text-night-300">Quantités, totaux, prix par personne : il fait le compte à partir de vos tarifs.</p>
-            <p className="mt-auto rounded-2xl bg-night-850 p-[18px] font-mono text-sm leading-[26px] text-night-200">
-              12 × 8,60 € <span className="text-night-400">plaque BA13</span>
-              <br />+ 2 × 19,90 € <span className="text-night-400">enduit prise 2 h</span>
-              <br />
-              <span className="text-lg text-signal-400">= 143,00 € HT</span>
-            </p>
-          </article>
-          <article className="flex flex-col gap-[18px] rounded-3xl border border-slate-200 bg-white p-7 md:col-span-3">
-            <h3 className="font-display text-2xl font-extrabold tracking-tight">Il filtre comme un expert</h3>
-            <p className="text-base leading-[25px] text-slate-600">
-              « Un séjour pour deux en Asie mi-février, autour de 3 000 € » devient une vraie recherche.
-            </p>
-            <div className="mt-auto flex flex-wrap gap-2">
-              {chips.map((c) => (
-                <span key={c} className="inline-flex h-9 items-center rounded-full bg-brand-50 px-3.5 text-sm font-semibold text-brand-700">
-                  {c}
-                </span>
-              ))}
-              <span className="inline-flex h-9 items-center rounded-full bg-night-950 px-3.5 text-sm font-semibold text-signal-400">
-                → les offres qui correspondent
-              </span>
-            </div>
-          </article>
-          <article className="flex flex-col gap-3.5 rounded-3xl border border-slate-200 bg-white p-[26px] md:col-span-2">
+        <div className="grid gap-4 md:grid-cols-3">
+          <article className="flex flex-col gap-3.5 rounded-3xl border border-slate-200 bg-white p-[26px]">
             <h3 className="font-display text-[21px] font-extrabold tracking-tight">Il cite ses sources</h3>
             <p className="mt-auto rounded-xl bg-slate-50 p-3.5 text-sm leading-[22px] text-slate-600">
               « 3. Poser les montants dans les rails <mark className="bg-signal-200 px-0.5 text-slate-900">tous les 60 cm</mark> et les sertir. »
@@ -310,7 +283,7 @@ function Capacites() {
               <span className="font-mono text-xs text-slate-500">Guide : cloison sur ossature métallique</span>
             </p>
           </article>
-          <article className="flex flex-col gap-3.5 rounded-3xl border border-slate-200 bg-white p-[26px] md:col-span-2">
+          <article className="flex flex-col gap-3.5 rounded-3xl border border-slate-200 bg-white p-[26px]">
             <h3 className="font-display text-[21px] font-extrabold tracking-tight">Il vous passe les clients</h3>
             <p className="mt-auto rounded-xl border-[1.5px] border-brand-500 p-3.5 text-sm leading-[22px]">
               <span className="inline-flex items-center gap-1.5 font-bold text-brand-700">
@@ -323,7 +296,7 @@ function Capacites() {
               <span className="font-mono text-xs text-slate-500">envoyé par email · vers votre CRM</span>
             </p>
           </article>
-          <article className="flex flex-col gap-3.5 rounded-3xl border border-slate-200 bg-white p-[26px] md:col-span-2">
+          <article className="flex flex-col gap-3.5 rounded-3xl border border-slate-200 bg-white p-[26px]">
             <h3 className="font-display text-[21px] font-extrabold tracking-tight">Il dit ce qui manque</h3>
             <div className="mt-auto flex flex-col gap-2 text-sm">
               {['« Livrez-vous le samedi ? »', '« Le R90 existe en 4 m ? »'].map((q) => (
@@ -378,10 +351,10 @@ function Testimonials() {
   ];
   const visible = quotes.filter((q) => SHOW_PLACEHOLDERS || !q.placeholder);
   return (
-    <section aria-labelledby="avis-titre" className="pb-28">
+    <section aria-labelledby="avis-titre" className="pb-16 lg:pb-20">
       <div className={wrap}>
         <p className={`${kicker} text-brand-700`}>ILS L’UTILISENT</p>
-        <h2 id="avis-titre" className={`${h2} mb-10 mt-3 text-[2.5rem] leading-[1.1] sm:text-5xl`}>
+        <h2 id="avis-titre" className={`${h2} mb-8 mt-3 text-[2.5rem] leading-[1.1] sm:text-5xl`}>
           Ce qu’en disent nos utilisateurs.
         </h2>
         <div className="grid gap-4 md:grid-cols-3">
@@ -413,10 +386,10 @@ function Security() {
     { title: 'Accès maîtrisés', body: 'Corpus public ou privé, droits par connecteur, clés d’accès révocables, suppression de vos données sur demande.' },
   ];
   return (
-    <section id="securite" aria-labelledby="securite-titre" className="scroll-mt-20 bg-night-950 py-24 text-night-100">
+    <section id="securite" aria-labelledby="securite-titre" className="scroll-mt-20 bg-night-950 py-16 text-night-100 lg:py-20">
       <div className={wrap}>
         <p className={`${kicker} text-signal-400`}>SÉCURITÉ</p>
-        <h2 id="securite-titre" className="mb-11 mt-3 max-w-[42.5rem] font-display text-[2.5rem] font-extrabold leading-[1.12] tracking-[-0.04em] text-white sm:text-[44px]">
+        <h2 id="securite-titre" className="mb-8 mt-3 max-w-[42.5rem] font-display text-[2.5rem] font-extrabold leading-[1.12] tracking-[-0.04em] text-white sm:text-[44px]">
           Vos données restent les vôtres. Point.
         </h2>
         <div className="grid gap-px overflow-hidden rounded-[18px] border border-night-700 bg-night-700 sm:grid-cols-2 lg:grid-cols-4">
@@ -435,13 +408,13 @@ function Security() {
 function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
   // Paliers lus dans lib/billing/plans.ts : le tableau de bord et la page d'accueil décrivent les mêmes offres.
   return (
-    <section id="tarifs" aria-labelledby="tarifs-titre" className="scroll-mt-20 pb-24 pt-28">
+    <section id="tarifs" aria-labelledby="tarifs-titre" className="scroll-mt-20 py-16 lg:py-20">
       <div className={wrap}>
         <p className={`${kicker} text-brand-700`}>TARIFS</p>
         <h2 id="tarifs-titre" className={`${h2} mt-3 text-[2.5rem] leading-[1.1] sm:text-5xl`}>
           Des crédits inclus chaque mois, sans surprise.
         </h2>
-        <p className="mb-10 mt-4 max-w-2xl text-slate-600">
+        <p className="mb-8 mt-4 max-w-2xl text-slate-600">
           1 crédit couvre environ 2,5 questions courantes. Les questions sur de longs documents et l’analyse de documents en
           consomment davantage. Prix HT, sans engagement.
         </p>
@@ -519,14 +492,6 @@ function Faq() {
       a: 'Il répond à partir de vos contenus seulement. Les questions restées sans réponse apparaissent dans vos statistiques : vous savez quoi ajouter à votre catalogue ou à vos documents.',
     },
     {
-      q: 'Mes documents servent-ils à entraîner un modèle ?',
-      a: 'Non. Vos documents servent uniquement à répondre à vos propres questions et à celles de vos clients. Ils ne servent jamais à entraîner un modèle et ne sont jamais partagés.',
-    },
-    {
-      q: 'Mes données sont-elles isolées des autres clients ?',
-      a: 'Oui. Chaque entreprise dispose d’un espace cloisonné : aucune autre ne peut voir vos documents, vos actions ni vos conversations.',
-    },
-    {
       q: 'Quels formats de documents sont supportés ?',
       a: 'PDF (y compris scannés), images (PNG, JPG, WebP), Word, texte, CSV, Excel, pages web et enregistrements audio.',
     },
@@ -534,18 +499,13 @@ function Faq() {
       q: 'Un corpus peut-il servir à la fois à mon équipe et à mon site ?',
       a: 'Chaque corpus est soit privé, réservé à votre équipe, soit public, intégrable à votre site. Vous pouvez en créer plusieurs et passer de l’un à l’autre. Les corpus qui contiennent des réunions ou des pièces administratives restent privés, pour protéger vos données internes.',
     },
-    { q: 'Puis-je annuler à tout moment ?', a: 'Oui, sans engagement ni préavis.' },
-    {
-      q: 'Comment fonctionnent les crédits ?',
-      a: 'Chaque palier inclut des crédits par mois : 30 en Gratuit, 400 en Solo, 1 000 en Pro, 3 000 en PME. 1 crédit couvre environ 2,5 questions courantes ; une question sur de longs documents, l’analyse ou l’indexation d’un document en coûtent davantage. Une jauge et des alertes à 80 % et 100 % vous préviennent. Au-delà, vous choisissez entre l’arrêt jusqu’au mois suivant et 2 € HT les 100 crédits supplémentaires.',
-    },
     {
       q: 'Puis-je modifier un corpus après sa création ?',
       a: 'Oui. Documents, consignes, fonctionnalités activées, apparence du widget : tout se règle à tout moment depuis sa page, sans repartir de zéro.',
     },
   ];
   return (
-    <section id="faq" aria-labelledby="faq-titre" className="scroll-mt-20 pb-28 pt-8">
+    <section id="faq" aria-labelledby="faq-titre" className="scroll-mt-20 pb-16 pt-8 lg:pb-20">
       <div className={`${wrap} grid gap-12 lg:grid-cols-[0.8fr_1.2fr]`}>
         <div>
           <h2 id="faq-titre" className={`${h2} text-[2.5rem] leading-[46px]`}>
