@@ -44,6 +44,18 @@ export default function SettingsTab({ chatbot }: TabProps) {
                   ? 'Public, widget publié'
                   : 'Public, widget pas encore publié'}
             </span>
+            {/* Le type ne règle que l'affichage, la visibilité l'accès des visiteurs : on signale quand ils se contredisent. */}
+            {kind === 'site' && type === 'equipe' && (
+              <p className="basis-full text-xs text-brass-700">
+                Ce corpus est public, ses visiteurs peuvent l’interroger, alors que son type est « Documents internes ».
+                Choisissez « Site et FAQ » ou « Catalogue produits » ci-dessus, ou rendez-le privé plus bas.
+              </p>
+            )}
+            {kind === 'equipe' && (type === 'site' || type === 'catalogue') && (
+              <p className="basis-full text-xs text-brass-700">
+                Ce corpus est privé : son widget ne pourra être publié qu’une fois le corpus rendu public, plus bas.
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
             <span className="text-slate-500">Créé le</span>

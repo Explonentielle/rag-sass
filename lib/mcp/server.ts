@@ -2,10 +2,11 @@ import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 import { waitUntil } from '@vercel/functions';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { ChatbotUseCase, Database, DocumentStatus } from '@/types/database';
+import type { ChatbotUseCase, CorpusTypeId, Database, DocumentStatus } from '@/types/database';
 import { retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
 import { findPlaceholders, neutralizeMarkers } from '@/lib/ai/prompts';
-import { corpusKind, KIND_LABELS } from '@/lib/ai/corpusModels';
+import { CORPUS_TYPE_LABELS, corpusKind, corpusTypeOf } from '@/lib/ai/corpusModels';
+import { visibilityOf } from '@/lib/chat/corpusVisibility';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 import { getDocumentChunks } from '@/lib/rag/elasticsearch';
 import { checkDocumentCap } from '@/lib/rag/documentCaps';
@@ -82,6 +83,14 @@ export interface McpCorpus {
   id: string;
   name: string;
   useCase: ChatbotUseCase;
+  /** Type affiché dans le tableau de bord (catalogue, site, équipe, analyse). */
+  type?: CorpusTypeId;
+}
+
+/** « Site et FAQ, public » : le type du tableau de bord, puis la visibilité qui décide de l'accès des visiteurs. */
+export function corpusLabel(c: { useCase: ChatbotUseCase; type?: CorpusTypeId }): string {
+  const type = c.type ?? corpusTypeOf({ use_case: c.useCase });
+  return `${CORPUS_TYPE_LABELS[type]}, ${visibilityOf(c.useCase) === 'public' ? 'public' : 'privé'}`;
 }
 
 /** Corpus où une clé en écriture peut ajouter des documents : tous, sauf un analyseur de documents. */
@@ -193,12 +202,12 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
   async function loadCorpora(): Promise<McpCorpus[]> {
     const { data, error } = await admin
       .from('chatbots')
-      .select('id, name, use_case')
+      .select('id, name, use_case, corpus_type, catalog_fields')
       .eq('organization_id', key.organizationId)
       .order('name', { ascending: true });
     if (error) throw new Error('Liste des corpus indisponible');
     return visibleCorpora(
-      (data ?? []).map((c) => ({ id: c.id, name: c.name, useCase: c.use_case })),
+      (data ?? []).map((c) => ({ id: c.id, name: c.name, useCase: c.use_case, type: corpusTypeOf(c) })),
       key.chatbotIds
     );
   }
@@ -315,7 +324,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         corpora
           .map(
             (c) =>
-              `- ${c.name} (corpus_id ${c.id}, ${KIND_LABELS[corpusKind(c.useCase)]}${rights && isWritableCorpus(c) ? `, ${rights}` : ''})`
+              `- ${c.name} (corpus_id ${c.id}, ${corpusLabel(c)}${rights && isWritableCorpus(c) ? `, ${rights}` : ''})`
           )
           .join('\n')
       );
@@ -521,6 +530,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         organizationId: data.organization_id,
         name: data.name,
         useCase: data.use_case,
+        type: picked.corpus.type,
         systemPromptTemplate: data.system_prompt_template,
         useDocuments: data.use_documents,
       },
@@ -585,7 +595,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         if ('error' in loaded) return failure(loaded.error);
         const { corpus } = loaded;
         return text(
-          `Corpus « ${corpus.name} » (${KIND_LABELS[corpusKind(corpus.useCase)]}), ${corpus.useDocuments ? 'répond à partir de ses documents' : 'répond seulement à partir de ce texte'}.\nComportement actuel :\n\n${corpus.systemPromptTemplate}${placeholdersNotice(corpus.systemPromptTemplate)}`
+          `Corpus « ${corpus.name} » (${corpusLabel(corpus)}), ${corpus.useDocuments ? 'répond à partir de ses documents' : 'répond seulement à partir de ce texte'}.\nComportement actuel :\n\n${corpus.systemPromptTemplate}${placeholdersNotice(corpus.systemPromptTemplate)}`
         );
       }
     );

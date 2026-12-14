@@ -455,8 +455,8 @@ describe('write tools (item 99)', () => {
 
   it('marks the corpora where a write key can add documents', async () => {
     const res = await callTool(null, 'list_corpora', {}, true);
-    expect(res.text).toMatch(/Contrats \(corpus_id c1, Documents internes, ajout de documents possible\)/);
-    expect(res.text).toMatch(/Site \(corpus_id c2, Site web, ajout de documents possible\)/);
+    expect(res.text).toMatch(/Contrats \(corpus_id c1, Documents internes, privé, ajout de documents possible\)/);
+    expect(res.text).toMatch(/Site \(corpus_id c2, Site et FAQ, public, ajout de documents possible\)/);
   });
 
   it('adds a text to an internal documents corpus, marked as MCP with its key, and indexes it in the background', async () => {
@@ -565,8 +565,8 @@ describe('update and delete tools (item 104)', () => {
 
   it('lists every right of the key on the writable corpora', async () => {
     const res = await callTool(null, 'list_corpora', {}, all);
-    expect(res.text).toMatch(/Contrats \(corpus_id c1, Documents internes, ajout de documents, modification, suppression possibles\)/);
-    expect(res.text).toMatch(/Site \(corpus_id c2, Site web, ajout de documents, modification, suppression possibles\)/);
+    expect(res.text).toMatch(/Contrats \(corpus_id c1, Documents internes, privé, ajout de documents, modification, suppression possibles\)/);
+    expect(res.text).toMatch(/Site \(corpus_id c2, Site et FAQ, public, ajout de documents, modification, suppression possibles\)/);
   });
 
   it('replaces a Markdown document, keeps its title, and reindexes it over the old segments', async () => {

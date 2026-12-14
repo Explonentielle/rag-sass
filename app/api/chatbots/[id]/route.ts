@@ -368,7 +368,7 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
     }
     if (chatbot.use_case !== 'site_widget') {
       return NextResponse.json(
-        { error: 'Seul un corpus Catalogue produits ou Site et FAQ peut être rendu public.' },
+        { error: 'Ce corpus est privé : rendez-le d’abord public (onglet Paramètres, Visibilité) pour publier son widget.' },
         { status: 403 }
       );
     }
