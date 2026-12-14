@@ -9,6 +9,7 @@ vi.mock('@/lib/chat/chatbotLogo', () => ({ getLogoPublicUrl: (_admin: unknown, p
 const { loadPublicWidgetConfig } = await import('./publicWidgetConfig');
 
 const row = {
+  use_case: 'site_widget',
   loading_messages: null,
   allow_visitor_uploads: true,
   show_loading_steps: false,
@@ -42,5 +43,13 @@ describe('loadPublicWidgetConfig', () => {
 
   it('falls back to a plain widget for an unknown corpus', async () => {
     expect(await loadPublicWidgetConfig(client(null), 'cx')).toEqual({ allowUploads: false, allowDictation: false, showLoadingSteps: false });
+  });
+
+  it('shows nothing of a private corpus, not even its name or welcome message', async () => {
+    expect(await loadPublicWidgetConfig(client({ ...row, use_case: 'second_cerveau' }), 'c1')).toEqual({
+      allowUploads: false,
+      allowDictation: false,
+      showLoadingSteps: false,
+    });
   });
 });

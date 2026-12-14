@@ -16,7 +16,7 @@ export interface PublicWidgetConfig {
  * Réglages d'affichage d'un widget public, identiques partout où il s'affiche
  * (page /embed, widget de support de Corpus.ai). Textes d'affichage seulement :
  * l'accès au chat reste vérifié par /api/public-chat. Valeurs par défaut si le
- * corpus n'existe pas.
+ * corpus n'existe pas ou s'il est privé : rien de lui n'est montré hors de l'équipe.
  */
 export async function loadPublicWidgetConfig(admin: SupabaseClient<Database>, chatbotId: string): Promise<PublicWidgetConfig> {
   const { data: chatbot } = await admin
@@ -25,7 +25,7 @@ export async function loadPublicWidgetConfig(admin: SupabaseClient<Database>, ch
     .select('*, organizations(plan)')
     .eq('id', chatbotId)
     .maybeSingle();
-  if (!chatbot) return { allowUploads: false, allowDictation: false, showLoadingSteps: false };
+  if (!chatbot || chatbot.use_case !== 'site_widget') return { allowUploads: false, allowDictation: false, showLoadingSteps: false };
 
   // « Propulsé par Corpus.ai » reste affiché sauf si le palier en dispense (docs/roadmap.md item 60).
   const org = Array.isArray(chatbot.organizations) ? chatbot.organizations[0] : chatbot.organizations;
