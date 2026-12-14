@@ -62,7 +62,6 @@ export default function MetierDemo() {
   const [active, setActive] = useState(0);
   const baseId = useId();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const current = METIERS[active];
 
   function onKeyDown(e: React.KeyboardEvent, index: number) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -85,7 +84,7 @@ export default function MetierDemo() {
             role="tab"
             type="button"
             aria-selected={i === active}
-            aria-controls={`${baseId}-panel`}
+            aria-controls={`${baseId}-panel-${m.id}`}
             tabIndex={i === active ? 0 : -1}
             onClick={() => setActive(i)}
             onKeyDown={(e) => onKeyDown(e, i)}
@@ -98,42 +97,46 @@ export default function MetierDemo() {
         ))}
       </div>
 
-      <div
-        id={`${baseId}-panel`}
-        role="tabpanel"
-        aria-labelledby={`${baseId}-tab-${current.id}`}
-        className="mt-6 grid gap-6 lg:grid-cols-[1.25fr_1fr]"
-      >
-        <div className="flex min-h-[22rem] flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-7">
-          <p className="max-w-[80%] self-end rounded-2xl rounded-br-md bg-slate-900 px-4 py-3 text-white">{current.question}</p>
-          <p className="max-w-[92%] text-slate-900">{current.answer}</p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {current.cards.map((c) => (
-              <div key={c.ref} className="flex flex-col gap-1 rounded-2xl border border-slate-200 px-4 py-3.5">
-                <span className="font-mono text-xs text-slate-500">{c.ref}</span>
-                <strong className="font-semibold leading-snug text-slate-900">{c.name}</strong>
-                <span className="text-sm text-slate-500">{c.meta}</span>
-                <span className="mt-1 font-display text-2xl font-extrabold tracking-tight text-slate-900">{c.price}</span>
-              </div>
-            ))}
+      {/* Les trois panneaux sont dans le HTML (robots, import web) ; classe hidden et non attribut hidden, que Readability ignore. */}
+      {METIERS.map((current, index) => (
+        <div
+          key={current.id}
+          id={`${baseId}-panel-${current.id}`}
+          role="tabpanel"
+          aria-labelledby={`${baseId}-tab-${current.id}`}
+          className={`mt-6 gap-6 lg:grid-cols-[1.25fr_1fr] ${index === active ? 'grid' : 'hidden'}`}
+        >
+          <div className="flex min-h-[22rem] flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-7">
+            <p className="max-w-[80%] self-end rounded-2xl rounded-br-md bg-slate-900 px-4 py-3 text-white">{current.question}</p>
+            <p className="max-w-[92%] text-slate-900">{current.answer}</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {current.cards.map((c) => (
+                <div key={c.ref} className="flex flex-col gap-1 rounded-2xl border border-slate-200 px-4 py-3.5">
+                  <span className="font-mono text-xs text-slate-500">{c.ref}</span>
+                  <strong className="font-semibold leading-snug text-slate-900">{c.name}</strong>
+                  <span className="text-sm text-slate-500">{c.meta}</span>
+                  <span className="mt-1 font-display text-2xl font-extrabold tracking-tight text-slate-900">{c.price}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+  
+          <div className="flex flex-col gap-5 rounded-3xl bg-night-950 p-7 text-night-100">
+            <p className="font-mono text-xs tracking-[0.1em] text-night-300">CE QU’IL A FAIT EN COULISSE</p>
+            <ol className="flex flex-col gap-3.5">
+              {current.steps.map((step, i) => (
+                <li key={step} className="grid grid-cols-[2rem_1fr] items-start gap-3">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-night-700 font-display text-sm font-extrabold text-signal-400">
+                    {i + 1}
+                  </span>
+                  <span className="text-[15px] leading-6">{step}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-auto border-t border-night-700 pt-4 text-sm text-night-300">{current.source}</p>
           </div>
         </div>
-
-        <div className="flex flex-col gap-5 rounded-3xl bg-night-950 p-7 text-night-100">
-          <p className="font-mono text-xs tracking-[0.1em] text-night-300">CE QU’IL A FAIT EN COULISSE</p>
-          <ol className="flex flex-col gap-3.5">
-            {current.steps.map((step, i) => (
-              <li key={step} className="grid grid-cols-[2rem_1fr] items-start gap-3">
-                <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-night-700 font-display text-sm font-extrabold text-signal-400">
-                  {i + 1}
-                </span>
-                <span className="text-[15px] leading-6">{step}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-auto border-t border-night-700 pt-4 text-sm text-night-300">{current.source}</p>
-        </div>
-      </div>
+      ))}
     </div>
   );
 }

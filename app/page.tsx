@@ -269,9 +269,9 @@ function Capacites() {
           <article className="flex flex-col gap-3.5 rounded-3xl border border-slate-200 bg-white p-[26px]">
             <h3 className="font-display text-[21px] font-extrabold tracking-tight">Il cite ses sources</h3>
             <p className="mt-auto rounded-xl bg-slate-50 p-3.5 text-sm leading-[22px] text-slate-600">
-              « 3. Poser les montants dans les rails <mark className="bg-signal-200 px-0.5 text-slate-900">tous les 60 cm</mark> et les sertir. »
+              « Annulation plus de 60 jours avant le départ : <mark className="bg-signal-200 px-0.5 text-slate-900">50 € par personne</mark>. »
               <br />
-              <span className="font-mono text-xs text-slate-500">Guide : cloison sur ossature métallique</span>
+              <span className="font-mono text-xs text-slate-500">Conditions générales de vente : voyages</span>
             </p>
           </article>
           <article className="flex flex-col gap-3.5 rounded-3xl border border-slate-200 bg-white p-[26px]">
@@ -282,7 +282,7 @@ function Capacites() {
                 Nouveau contact
               </span>
               <br />
-              Souhaite un devis pour 40 plaques
+              Souhaite un devis pour un séminaire de 30 personnes
               <br />
               <span className="font-mono text-xs text-slate-500">envoyé par email · vers votre CRM</span>
             </p>
@@ -290,7 +290,7 @@ function Capacites() {
           <article className="flex flex-col gap-3.5 rounded-3xl border border-slate-200 bg-white p-[26px]">
             <h3 className="font-display text-[21px] font-extrabold tracking-tight">Il dit ce qui manque</h3>
             <div className="mt-auto flex flex-col gap-2 text-sm">
-              {['« Livrez-vous le samedi ? »', '« Le R90 existe en 4 m ? »'].map((q) => (
+              {['« Livrez-vous en Belgique ? »', '« Prenez-vous de nouveaux patients ? »'].map((q) => (
                 <span key={q} className="flex justify-between gap-2 rounded-[10px] bg-brass-50 px-3 py-2.5">
                   <span>{q}</span>
                   <strong className="text-brass-700">sans réponse</strong>
