@@ -48,6 +48,8 @@ export interface Retrieval {
   catalog: CatalogMatch | null;
   /** Titres des fiches ajoutées pour les références citées par les extraits (roadmap V2 P3.7). */
   referenced: string[];
+  /** Documents de ces fiches : listés en sources seulement si la réponse s'en sert (answerSources). */
+  referencedIds: string[];
 }
 
 interface Scope {
@@ -232,7 +234,44 @@ export async function retrieveForQuestion(params: {
   const referencedChunks = fields ? await referencedCards(scope, [...kept.slice(cards.length), ...kept.slice(0, cards.length)]) : [];
   const chunks = [...kept, ...referencedChunks];
 
-  return { rewritten, candidates, chunks, catalog, referenced: referencedChunks.map((c) => documentTitle(c.document_filename)) };
+  return {
+    rewritten,
+    candidates,
+    chunks,
+    catalog,
+    referenced: referencedChunks.map((c) => documentTitle(c.document_filename)),
+    referencedIds: referencedChunks.map((c) => c.document_id),
+  };
+}
+
+const stem = (word: string) => word.replace(/[sx]$/, '');
+
+/** Mots qui désignent une fiche : les deux premiers mots de son titre d'au moins 3 lettres ou avec un chiffre (« rail r48 »). */
+function titleKeywords(filename: string): string[] {
+  return normalizeTerm(documentTitle(filename))
+    .split(' ')
+    .filter((w) => w.length >= 3 || /\d/.test(w))
+    .slice(0, 2)
+    .map(stem);
+}
+
+/**
+ * Documents à lister sous une réponse : ceux donnés au modèle, sauf les fiches
+ * ajoutées pour les références d'un guide (P3.7) que la réponse ne cite pas,
+ * ni par leur référence, ni par les premiers mots de leur titre. Sans ce tri,
+ * un guide retrouvé faisait lister une vingtaine de fiches inutilisées.
+ */
+export function answerSources(chunks: RetrievedChunk[], referencedIds: string[], answer: string | null): string[] {
+  const referenced = new Set(referencedIds);
+  const words = new Set(normalizeTerm(answer ?? '').split(' ').map(stem));
+  const cited = (chunk: RetrievedChunk) => {
+    if (answer === null) return false;
+    if (citedReferences([chunk.content]).some((ref) => answer.includes(ref))) return true;
+    const keys = titleKeywords(chunk.document_filename);
+    return keys.length > 0 && keys.every((k) => words.has(k));
+  };
+  const kept = chunks.filter((c) => !referenced.has(c.document_id) || cited(c));
+  return Array.from(new Map(kept.map((c) => [c.document_id, c.document_filename])).values());
 }
 
 // Références d'articles : lettres puis segments séparés par des tirets (NB-OSS-R48, NB-2024, NB-ACC-RESIL).

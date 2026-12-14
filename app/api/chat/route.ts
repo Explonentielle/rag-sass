@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/chat/feedback';
 import { streamAnswer, type AgentIntent } from '@/lib/ai/openai';
-import { retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
+import { answerSources, retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
 import {
   createNotifyOwnerOfLeadTool,
   NOTIFY_OWNER_PROMPT_NOTE,
@@ -273,6 +273,7 @@ export async function POST(request: Request) {
           let isSmallTalk = false;
           let agentIntent: AgentIntent = 'aucun';
           let note: string | null = null;
+          let referencedIds: string[] = [];
           if (useDocuments) {
             const retrieval = await retrieveForQuestion({
               client: supabase,
@@ -289,11 +290,10 @@ export async function POST(request: Request) {
             isSmallTalk = retrieval.rewritten.isSmallTalk;
             agentIntent = retrieval.rewritten.agentIntent ?? 'aucun';
             note = retrievalNote(retrieval);
+            referencedIds = retrieval.referencedIds;
           }
 
-          let sources = Array.from(
-            new Map(chunks.map((c) => [c.document_id, c.document_filename])).values()
-          );
+          let sources = answerSources(chunks, referencedIds, null);
           // Documents où l'agent a trouvé l'information (item 84), ajoutés aux sources.
           const agentSources = new Set<string>();
           controller.enqueue(encoder.encode(sseEvent('sources', { sources })));
@@ -459,8 +459,10 @@ export async function POST(request: Request) {
             step = await gen.next();
           }
           const { truncated } = step.value;
-          if (agentSources.size > 0) {
-            sources = Array.from(new Set([...sources, ...agentSources]));
+          // Fiches des références d'un guide : listées seulement si la réponse les cite (roadmap V2 P3.7).
+          const cited = answerSources(chunks, referencedIds, answer);
+          if (agentSources.size > 0 || cited.length !== sources.length) {
+            sources = Array.from(new Set([...cited, ...agentSources]));
             controller.enqueue(encoder.encode(sseEvent('sources', { sources })));
           }
 

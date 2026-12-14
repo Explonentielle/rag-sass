@@ -24,7 +24,7 @@ vi.mock('@/lib/logger', () => ({ logWarn: vi.fn() }));
 const { rewriteQuery, rerankChunks } = await import('@/lib/ai/openai');
 const { hybridSearch, facetSearch, referenceSearch } = await import('@/lib/rag/elasticsearch');
 const { loadCatalogFields } = await import('@/lib/catalog/catalogFields');
-const { retrieveForQuestion, catalogNote, interleave, citedReferences, unitText, retrievalNote, byProximity, rankedCriteria } = await import('@/lib/rag/retrieve');
+const { retrieveForQuestion, catalogNote, interleave, citedReferences, unitText, retrievalNote, byProximity, rankedCriteria, answerSources } = await import('@/lib/rag/retrieve');
 
 const VOYAGE = CATALOG_PRESETS.find((p) => p.id === 'voyage')!.fields;
 const client = {} as never;
@@ -353,5 +353,26 @@ describe('rankedCriteria (roadmap V2 P3.17)', () => {
     const plain = VOYAGE.map(({ secondary: _secondary, ...f }) => f);
     const sorted = ask({ filters: [maroc], sort: cheapest });
     expect(rankedCriteria(plain, sorted)).toBe(sorted);
+  });
+});
+
+// Mesure du 2026-12-14 : 21 sources sous « plako ba 13 hydrofug », les fiches d'un guide n'étant pas utilisées.
+describe('answerSources (P3.7)', () => {
+  const guide = { ...chunk('guide', 0, 'Rails NB-OSS-R48, vis NB-VIS-TTPC25.'), document_filename: 'Guide cloison.md' };
+  const rail = { ...chunk('rail', 0, 'Code article : NB-OSS-R48'), document_filename: 'Rail R48 longueur 3 m.md' };
+  const vis = { ...chunk('vis', 0, 'Code article : NB-VIS-TTPC25'), document_filename: 'Vis TTPC 25 mm.md' };
+  const cheville = { ...chunk('cheville', 0, 'Code article : NB-VIS-CHEV640'), document_filename: 'Cheville à frapper 6 x 40 mm.md' };
+  const chunks = [guide, rail, vis, cheville];
+  const referenced = ['rail', 'vis', 'cheville'];
+
+  it('lists the reference sheets the answer cites, by reference or by the first words of their title', () => {
+    const answer = 'Il faut des rails R48 de 3 m, la vis NB-VIS-TTPC25 et des chevilles à frapper 6 × 40 mm.';
+    expect(answerSources(chunks, referenced, answer)).toEqual(['Guide cloison.md', 'Rail R48 longueur 3 m.md', 'Vis TTPC 25 mm.md', 'Cheville à frapper 6 x 40 mm.md']);
+  });
+
+  it('leaves out the reference sheets an answer does not use, and all of them before the answer', () => {
+    expect(answerSources(chunks, referenced, 'La plaque hydrofuge est en stock.')).toEqual(['Guide cloison.md']);
+    expect(answerSources(chunks, referenced, null)).toEqual(['Guide cloison.md']);
+    expect(answerSources(chunks, [], null)).toHaveLength(4);
   });
 });

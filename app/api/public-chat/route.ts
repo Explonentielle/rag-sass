@@ -1,6 +1,6 @@
 import { getAdminClient } from '@/lib/supabase/admin';
 import { streamAnswer } from '@/lib/ai/openai';
-import { retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
+import { answerSources, retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
 import {
   createNotifyOwnerOfLeadTool,
   NOTIFY_OWNER_PROMPT_NOTE,
@@ -284,6 +284,7 @@ export async function POST(request: Request) {
           let chunks: RetrievedChunk[] = [];
           let isSmallTalk = false;
           let note: string | null = null;
+          let referencedIds: string[] = [];
           if (chatbot.use_documents) {
             const retrieval = await retrieveForQuestion({
               client: admin,
@@ -299,11 +300,10 @@ export async function POST(request: Request) {
             chunks = retrieval.chunks;
             isSmallTalk = retrieval.rewritten.isSmallTalk;
             note = retrievalNote(retrieval);
+            referencedIds = retrieval.referencedIds;
           }
 
-          const sources = Array.from(
-            new Map(chunks.map((c) => [c.document_id, c.document_filename])).values()
-          );
+          let sources = answerSources(chunks, referencedIds, null);
           controller.enqueue(encoder.encode(sseEvent('sources', { sources })));
 
           const notifyEmail = chatbot.allow_email_tool ? chatbot.notification_email : null;
@@ -416,6 +416,12 @@ export async function POST(request: Request) {
             step = await gen.next();
           }
           const { truncated } = step.value;
+          // Fiches des références d'un guide : listées seulement si la réponse les cite (roadmap V2 P3.7).
+          const cited = answerSources(chunks, referencedIds, answer);
+          if (cited.length !== sources.length) {
+            sources = cited;
+            controller.enqueue(encoder.encode(sseEvent('sources', { sources })));
+          }
 
           const { assistantMessageId } = await appendTurn(admin, conversationId, {
             question,

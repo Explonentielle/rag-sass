@@ -3,7 +3,7 @@ import type { ChatbotUseCase, Database } from '@/types/database';
 import { streamAnswer, type ChatTurn } from '@/lib/ai/openai';
 import { buildSystemPrompt, buildUserMessage } from '@/lib/ai/prompts';
 import type { RetrievedChunk } from '@/lib/rag/elasticsearch';
-import { retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
+import { answerSources, retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
 import { describeCriteria } from '@/lib/rag/facets';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 import { recordUsageEvent } from '@/lib/billing/usage';
@@ -67,6 +67,7 @@ export async function answerTestQuestion(
 
     let chunks: RetrievedChunk[] = [];
     let note: string | null = null;
+    let referencedIds: string[] = [];
     if (useDocuments) {
       const retrieval = await retrieveForQuestion({
         client: admin,
@@ -78,6 +79,7 @@ export async function answerTestQuestion(
       const { rewritten, candidates, catalog } = retrieval;
       chunks = retrieval.chunks;
       note = retrievalNote({ catalog, referenced: retrieval.referenced });
+      referencedIds = retrieval.referencedIds;
       trace.semanticQuery = rewritten.semanticQuery;
       trace.keywordQuery = rewritten.keywordQuery;
       trace.isSmallTalk = rewritten.isSmallTalk;
@@ -124,7 +126,7 @@ export async function answerTestQuestion(
 
     return {
       answer,
-      sources: Array.from(new Set(chunks.map((c) => c.document_filename))),
+      sources: answerSources(chunks, referencedIds, answer),
       truncated: step.value.truncated,
       trace,
     };

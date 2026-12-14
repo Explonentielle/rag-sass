@@ -1335,7 +1335,11 @@ pilote.
   ne s'en sert pas (21 sources pour « plako ba 13 hydrofug ») ; « confort
   d'été » répond « aucune fiche de fibre de bois fournie ici » alors que le
   catalogue en a (recherche, et vocabulaire interne) ; tirets cadratins dans
-  les réponses (« 3,10 € HT, en stock — fiche … »).
+  les réponses (« 3,10 € HT, en stock — fiche … »). Corrigés le même jour,
+  à vérifier en prod : sources filtrées après la réponse (`answerSources`) ;
+  une question de choix lance une sous-recherche par catégorie de produits
+  liée au besoin, et une information absente se dit « pas trouvée » ; règle
+  de ponctuation (`PUNCTUATION_RULE`, corpus avec documents seulement).
 - Limite de débit MCP en mémoire, par instance Vercel : compteur partagé
   (base ou Redis) si une limite exacte devient nécessaire (item 104).
 - Écritures MCP sans portée restreinte : corbeille, historique des versions,
