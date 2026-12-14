@@ -94,9 +94,7 @@ export async function embedText(text: string): Promise<number[]> {
 }
 
 // ---------------------------------------------------------------------------
-// Chat generation. Org has chosen to bill everything through OpenAI only —
-// see lib/ai/anthropic.ts for the (currently unused, kept for a possible
-// future switch back) Claude equivalent.
+// Chat generation. Org has chosen to bill everything through OpenAI only.
 // ---------------------------------------------------------------------------
 
 // gpt-5.6-luna: OpenAI's cheapest current tier, well suited to a small,
