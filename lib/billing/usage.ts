@@ -7,7 +7,7 @@ import {
   PLAN_TRANSCRIPTION_MINUTES,
   VISITOR_DAILY_QUESTION_LIMIT,
 } from '@/lib/billing/plans';
-import { creditsForDictation, creditsForTokens, crossedThresholds, type CreditedAction } from '@/lib/billing/credits';
+import { creditsForDictation, creditsForTokens, reachedThresholds, type CreditedAction } from '@/lib/billing/credits';
 import { VISITOR_DAILY_DICTATION_LIMIT } from '@/lib/chat/dictationRules';
 import type { UsageTotals } from '@/lib/ai/usageMeter';
 import { getAdminClient } from '@/lib/supabase/admin';
@@ -197,7 +197,7 @@ export async function recordUsageEvent(params: {
     });
     if (error) throw new Error(error.message);
 
-    if (credits > 0) await sendUsageAlerts(params.organizationId, before, before + credits);
+    if (credits > 0) await sendUsageAlerts(params.organizationId, before + credits);
   } catch (err) {
     logError('usage.record_failed', {
       organizationId: params.organizationId,
@@ -207,7 +207,7 @@ export async function recordUsageEvent(params: {
   }
 }
 
-async function sendUsageAlerts(organizationId: string, before: number, after: number): Promise<void> {
+async function sendUsageAlerts(organizationId: string, used: number): Promise<void> {
   const admin = getAdminClient();
   const { data: org } = await admin
     .from('organizations')
@@ -218,13 +218,14 @@ async function sendUsageAlerts(organizationId: string, before: number, after: nu
   // Inférence de postgrest-js incomplète sur ce select : on annote.
   const plan: OrgPlan = org.plan;
   const limit = PLAN_LIMITS[plan];
-  const thresholds = crossedThresholds(before, after, limit);
+  const thresholds = reachedThresholds(used, limit);
   if (thresholds.length === 0 || limit === null) return;
 
   const periodStart = startOfCurrentMonthDate();
   for (const threshold of thresholds) {
     // La clé primaire garantit un seul email par seuil et par mois, même si
-    // deux requêtes franchissent le seuil en même temps.
+    // deux requêtes atteignent le seuil en même temps ; la ligne est retirée
+    // si aucun email ne part, pour retenter à la consommation suivante.
     const { error } = await admin
       .from('usage_alerts')
       .insert({ organization_id: organizationId, period_start: periodStart, threshold });
@@ -249,13 +250,24 @@ async function sendUsageAlerts(organizationId: string, before: number, after: nu
           }`
         : `Votre organisation a utilisé 80 % des ${limit} crédits inclus dans le palier ${PLAN_LABELS[plan]} ce mois-ci.\n\nSuivez votre consommation dans les paramètres de l'organisation, et changez de palier si besoin avant d'atteindre la limite.`;
 
+    let sent = 0;
     for (const { user_id } of admins ?? []) {
       const { data } = await admin.auth.admin.getUserById(user_id);
       const email = data.user?.email;
       if (!email) continue;
-      await sendEmail({ to: email, subject, body }).catch((err) =>
-        logWarn('usage.alert_send_failed', { organizationId, error: err instanceof Error ? err.message : String(err) })
-      );
+      await sendEmail({ to: email, subject, body })
+        .then(() => sent++)
+        .catch((err) =>
+          logWarn('usage.alert_send_failed', { organizationId, error: err instanceof Error ? err.message : String(err) })
+        );
+    }
+    if (sent === 0) {
+      await admin
+        .from('usage_alerts')
+        .delete()
+        .eq('organization_id', organizationId)
+        .eq('period_start', periodStart)
+        .eq('threshold', threshold);
     }
   }
 }

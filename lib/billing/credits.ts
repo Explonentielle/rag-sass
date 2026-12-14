@@ -48,13 +48,14 @@ export function creditsForDictation(audioSeconds: number): number {
 
 export const USAGE_ALERT_THRESHOLDS = [80, 100] as const;
 
-/** Seuils d'alerte franchis en passant de `before` à `after` crédits consommés. */
-export function crossedThresholds(before: number, after: number, limit: number | null): number[] {
+/**
+ * Seuils d'alerte atteints avec `used` crédits consommés. Atteints plutôt que
+ * franchis : une alerte dont l'email a échoué est retentée à la consommation
+ * suivante (lib/billing/usage.ts, une seule par seuil et par mois).
+ */
+export function reachedThresholds(used: number, limit: number | null): number[] {
   if (limit === null || limit <= 0) return [];
-  return USAGE_ALERT_THRESHOLDS.filter((t) => {
-    const mark = (limit * t) / 100;
-    return before < mark && after >= mark;
-  });
+  return USAGE_ALERT_THRESHOLDS.filter((t) => used >= (limit * t) / 100);
 }
 
 /** Part du quota consommée, plafonnée à 100 pour l'affichage. */

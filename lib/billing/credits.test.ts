@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { creditsForDictation, creditsForTokens, crossedThresholds, usagePercent } from '@/lib/billing/credits';
+import { creditsForDictation, creditsForTokens, reachedThresholds, usagePercent } from '@/lib/billing/credits';
 
 describe('creditsForTokens', () => {
   it('charges a typical question about 0.4 credit', () => {
@@ -24,16 +24,16 @@ describe('creditsForTokens', () => {
   });
 });
 
-describe('crossedThresholds', () => {
-  it('reports the 80 % and 100 % marks crossed by an action', () => {
-    expect(crossedThresholds(310, 330, 400)).toEqual([80]);
-    expect(crossedThresholds(395, 401, 400)).toEqual([100]);
-    expect(crossedThresholds(300, 420, 400)).toEqual([80, 100]);
+describe('reachedThresholds', () => {
+  it('reports every 80 % and 100 % mark reached, so a failed alert is retried later', () => {
+    expect(reachedThresholds(330, 400)).toEqual([80]);
+    expect(reachedThresholds(401, 400)).toEqual([80, 100]);
+    expect(reachedThresholds(320, 400)).toEqual([80]);
   });
 
-  it('reports nothing when no mark is crossed or without a quota', () => {
-    expect(crossedThresholds(330, 340, 400)).toEqual([]);
-    expect(crossedThresholds(0, 5_000, null)).toEqual([]);
+  it('reports nothing below 80 % or without a quota', () => {
+    expect(reachedThresholds(310, 400)).toEqual([]);
+    expect(reachedThresholds(5_000, null)).toEqual([]);
   });
 });
 
