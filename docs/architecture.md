@@ -110,30 +110,41 @@ corpus, la recherche filtre sur les champs génériques `facet_terms` et
 `facet_numbers`, et le sens d'un champ vient de sa définition en base,
 jamais d'un nom codé en dur.
 
-**Connaissance métier encore présente dans le moteur (dette, constatée le
-2026-12-14)** : ce n'est pas du code qui dépend d'un secteur, mais des
-exemples et des listes qui ont été ajoutés en corrigeant des tests, et qui
-favorisent les deux catalogues de test.
-- Consignes de reformulation (`QUERY_REWRITE_SYSTEM_PROMPT` et
-  `criteriaInstructions`, `lib/ai/openai.ts`) : exemples de demandes
-  composées tirés des tests (composants d'une cloison, plaques et enduit, et
-  même les noms d'offres du catalogue de test « Bénodet » et « Biarritz ») ;
-  règles de voyage (« être libre » exclut les formules à repas, « à
-  l'étranger » exclut la France, « un week-end » = 2 à 3 jours) ; règle de
-  négoce (« commande » n'est pas un stock « sur commande »).
-- Listes dans le code (`lib/rag/retrieve.ts`) : `SECONDARY_KINDS` (option,
-  assurance, excursion, transfert, supplément, service) écarte ces types
-  des classements par prix ; `KIND_FIELD` reconnaît le champ de « nature »
-  par son nom (type, catégorie, famille).
-- Table géographique `lib/rag/geo.ts` : lieux français et monde avec leurs
-  parents (Canaries, Espagne, Europe). Utile à tout champ « lieu », mais
-  pensée pour le voyage.
+**Réglages de lecture d'un champ** (2026-12-14) : ce qu'un secteur sait de
+son vocabulaire se règle sur le champ, pas dans le moteur.
+- `hints` (« mots courants ») : comment lire une demande pour ce champ,
+  donné tel quel à la reformulation. Le modèle Voyage règle sur Formule :
+  « être libre » exclut les formules à repas imposés ; les modèles Catalogue
+  et Matériaux règlent sur Disponibilité : « commander » est une intention
+  d'achat, pas une disponibilité « sur commande ».
+- `secondary` (« valeurs secondaires », champ liste) : valeurs qui ne sont
+  pas des produits principaux, écartées des classements, budgets et
+  décomptes sauf demande. Le modèle Voyage règle sur Type : option,
+  assurance, excursion, transfert, supplément, service ; le modèle
+  Catalogue sur Catégorie : accessoire, option, service.
 
-Effet : une partie du score de l'évaluation (30/30) vient de consignes qui
-contiennent la réponse aux questions de test. À reprendre : exemples neutres
-ou inventés hors des catalogues de test, et listes métier déplacées dans les
-réglages du corpus (par exemple un rôle « option » sur une valeur du champ
-Type, roadmap V2 P3.13).
+Les deux se règlent dans l'éditeur des champs (« Lecture des demandes ») ou
+par l'outil MCP `set_catalog_fields`. Un corpus réglé avant cette date n'a
+ni l'un ni l'autre tant que ses champs ne sont pas réenregistrés.
+
+**Dette métier retirée le 2026-12-14** : les consignes de reformulation
+(`lib/ai/openai.ts`) contenaient des exemples tirés des tests (composants
+d'une cloison, noms d'offres du catalogue de test) et des règles de voyage et
+de négoce ; `lib/rag/retrieve.ts` avait une liste de types secondaires en
+dur. Les exemples sont maintenant neutres, inventés hors des catalogues de
+test, et les règles sont devenues les réglages ci-dessus. Ce qui reste
+volontairement dans le moteur :
+- `KIND_FIELD` (`lib/rag/retrieve.ts`) reconnaît le champ de « nature »
+  d'une fiche par son nom (type, catégorie, famille) pour compter la
+  répartition : du vocabulaire de catalogue, pas d'un secteur ;
+- la table géographique `lib/rag/geo.ts` (lieux et leurs parents), utile à
+  tout champ « lieu » ;
+- des règles de langage courant dans les consignes (« une semaine » = 7 à 9
+  jours, « cet été », « pas cher » trie par prix).
+
+Les modèles de champs et de comportement (`catalogFields.ts`,
+`prompts.ts`) restent sectoriels : ce sont des réglages proposés, copiés
+dans le corpus à sa création.
 
 ## 5. Ingestion : d'un fichier aux segments cherchables
 
@@ -245,7 +256,8 @@ Un corpus sans documents saute directement à l'étape 7.
 
 Un appel au modèle, en sortie structurée, qui ne répond pas à la question.
 Il reçoit le dernier message, les 4 derniers échanges (tronqués) et, si le
-corpus en a, la liste de ses champs avec des exemples de valeurs. Il renvoie :
+corpus en a, la liste de ses champs avec des exemples de valeurs et leurs
+« mots courants ». Il renvoie :
 - `semanticQuery` : la demande en une phrase claire, pour la recherche par
   le sens ; une question de suite (« et la moins chère ? ») est réécrite en
   demande complète ;
@@ -286,8 +298,8 @@ Détails :
 - dates de départ (`lib/catalog/dates.ts`) : lues par le code (« tous les
   samedis de janvier à mars », listes de dates), filtrées après la recherche
   sur 500 fiches au plus ;
-- un classement par prix ou un budget écarte les types secondaires
-  (`SECONDARY_KINDS`) sauf s'ils sont demandés ;
+- un classement par prix ou un budget écarte les valeurs secondaires
+  réglées sur un champ (`secondary`) sauf si ce champ est demandé ;
 - la répartition par type est comptée (« 12 circuits, 5 séjours ») ;
 - les 8 premières fiches sont résumées (`documentCard`, 1 500 caractères) et
   placées en tête des extraits ; quand des critères ont été relâchés, le tri

@@ -15,6 +15,7 @@ const UNIT_MAX = 20;
 const COLUMNS_MAX = 10;
 export const EXAMPLES_MAX = 12;
 const EXAMPLE_MAX_CHARS = 60;
+export const HINTS_MAX_CHARS = 400;
 
 export const FIELD_TYPES: CatalogFieldType[] = ['liste', 'texte', 'lieu', 'prix', 'nombre', 'duree', 'date'];
 
@@ -37,8 +38,14 @@ export function fieldKey(label: string): string {
   return normalizeTerm(label).replace(/ /g, '_').slice(0, 40) || 'champ';
 }
 
-function field(label: string, type: CatalogFieldType, columns: string[] = [], unit: string | null = null): CatalogField {
-  return { key: fieldKey(label), label, type, unit, columns, examples: [] };
+function field(
+  label: string,
+  type: CatalogFieldType,
+  columns: string[] = [],
+  unit: string | null = null,
+  reading: Pick<CatalogField, 'secondary' | 'hints'> = {}
+): CatalogField {
+  return { key: fieldKey(label), label, type, unit, columns, examples: [], ...reading };
 }
 
 export interface CatalogPreset {
@@ -48,16 +55,22 @@ export interface CatalogPreset {
   fields: CatalogField[];
 }
 
+// Lecture des demandes sur un champ de disponibilité (roadmap V2 P3.10), réglage des modèles et non règle du moteur.
+const STOCK_HINTS =
+  '« commander », « acheter », « devis » disent une intention d’achat, pas une disponibilité « sur commande » ; « en stock », « disponible » visent la disponibilité.';
+
 export const CATALOG_PRESETS: CatalogPreset[] = [
   {
     id: 'catalogue',
     label: 'Catalogue',
     description: 'Tout commerce : catégorie, marque, prix, disponibilité.',
     fields: [
-      field('Catégorie', 'liste', ['catégorie', 'categorie', 'type', 'famille', 'rayon', 'category']),
+      field('Catégorie', 'liste', ['catégorie', 'categorie', 'type', 'famille', 'rayon', 'category'], null, {
+        secondary: ['accessoire', 'option', 'service'],
+      }),
       field('Marque', 'liste', ['marque', 'fabricant', 'brand']),
       field('Prix', 'prix', ['prix', 'tarif', 'price', 'prix ttc', 'prix ht', 'price from', 'prix à partir de', 'sale price']),
-      field('Disponibilité', 'liste', ['disponibilité', 'stock', 'availability', 'en stock', 'in stock', 'stock status']),
+      field('Disponibilité', 'liste', ['disponibilité', 'stock', 'availability', 'en stock', 'in stock', 'stock status'], null, { hints: STOCK_HINTS }),
     ],
   },
   {
@@ -66,10 +79,15 @@ export const CATALOG_PRESETS: CatalogPreset[] = [
     description: 'Séjours, circuits, croisières : destination, départ, durée, formule, prix.',
     fields: [
       field('Destination', 'lieu', ['destination', 'pays', 'ville', 'région', 'lieu', 'country', 'city', 'location']),
-      field('Type', 'liste', ['type', 'catégorie', 'type de séjour', 'category', 'product type']),
+      field('Type', 'liste', ['type', 'catégorie', 'type de séjour', 'category', 'product type'], null, {
+        secondary: ['option', 'assurance', 'excursion', 'transfert', 'supplément', 'service'],
+      }),
       field('Départ', 'lieu', ['départ', 'ville de départ', 'aéroport de départ', 'departure', 'departure city', 'from']),
       field('Dates de départ', 'date', ['dates de départ', 'date de départ', 'dates', 'départs', 'departure dates', 'departure date', 'calendrier']),
-      field('Formule', 'liste', ['formule', 'pension', 'formule repas', 'board', 'meal plan']),
+      field('Formule', 'liste', ['formule', 'pension', 'formule repas', 'board', 'meal plan'], null, {
+        hints:
+          '« être libre », « à mon rythme », « indépendant » : exclure les formules à repas imposés (pension complète, demi-pension, tout compris), sans restreindre le type ; « ne rien gérer » : tout compris ou pension complète.',
+      }),
       field('Prix', 'prix', ['prix', 'tarif', 'prix par personne', 'price', 'price from', 'prix à partir de']),
       field('Durée', 'duree', ['durée', 'duration', 'nombre de jours', 'nombre de nuits']),
       field('Disponibilité', 'liste', ['disponibilité', 'availability']),
@@ -87,7 +105,7 @@ export const CATALOG_PRESETS: CatalogPreset[] = [
       field('Conductivité thermique', 'nombre', ['conductivité thermique', 'lambda'], 'W/m.K'),
       field('Certification', 'liste', ['certification', 'label', 'norme', 'certifications']),
       field('Prix', 'prix', ['prix', 'tarif', 'prix ht', 'prix ttc', 'price']),
-      field('Disponibilité', 'liste', ['disponibilité', 'stock', 'availability']),
+      field('Disponibilité', 'liste', ['disponibilité', 'stock', 'availability'], null, { hints: STOCK_HINTS }),
     ],
   },
 ];
@@ -119,6 +137,8 @@ export function parseCatalogFields(raw: unknown): CatalogField[] | null {
     keys.add(key);
     const list = (value: unknown, max: number, chars: number) =>
       Array.isArray(value) ? Array.from(new Set(value.map((v) => cleanText(v, chars)).filter(Boolean))).slice(0, max) : [];
+    const secondary = type === 'liste' ? list(r.secondary, EXAMPLES_MAX, EXAMPLE_MAX_CHARS) : [];
+    const hints = cleanText(r.hints, HINTS_MAX_CHARS);
     fields.push({
       key,
       label,
@@ -126,6 +146,8 @@ export function parseCatalogFields(raw: unknown): CatalogField[] | null {
       unit: cleanText(r.unit, UNIT_MAX) || null,
       columns: list(r.columns, COLUMNS_MAX, LABEL_MAX),
       examples: type === 'liste' ? list(r.examples, EXAMPLES_MAX, EXAMPLE_MAX_CHARS) : [],
+      ...(secondary.length > 0 && { secondary }),
+      ...(hints && { hints }),
     });
   }
   return fields;

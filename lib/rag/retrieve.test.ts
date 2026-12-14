@@ -244,7 +244,7 @@ describe('catalogNote', () => {
     const placed = (id: string, destination: string) => chunk(id, 0, `Document : ${id}\n- Destination : ${destination}\n- Prix : 399 €`);
     const asie = ask({ filters: [{ field: 'destination', values: ['Asie'], min: null, max: null }], sort: { field: 'prix', order: 'asc' } });
     const note = catalogNote(match({ requested: asie, applied: asie, cards: [placed('Escapade à Istanbul', 'Bassin Méditerranéen > Turquie > Istanbul'), placed('Rajasthan', 'Asie > Inde > Jaipur')] }));
-    expect(note).toContain('Escapade à Istanbul : destination rattachée à plusieurs continents');
+    expect(note).toContain('Escapade à Istanbul : lieu rattaché à plusieurs continents');
     expect(note).not.toContain('Rajasthan :');
     const espagne = ask({ filters: [{ field: 'destination', values: ['Espagne'], min: null, max: null }] });
     expect(catalogNote(match({ requested: espagne, applied: espagne, cards: [placed('Tenerife', 'Péninsule Ibérique > Canaries > Tenerife')] }))).not.toContain('plusieurs continents');
@@ -346,5 +346,12 @@ describe('rankedCriteria (roadmap V2 P3.17)', () => {
     expect(rankedCriteria(VOYAGE, unsorted)).toBe(unsorted);
     const excursions = ask({ filters: [{ field: 'type', values: ['excursion'], min: null, max: null }], sort: cheapest });
     expect(rankedCriteria(VOYAGE, excursions)).toBe(excursions);
+  });
+
+  // Dette métier du 2026-12-14 : les valeurs secondaires sont un réglage du corpus, plus une liste du moteur.
+  it('excludes nothing in a corpus whose fields set no secondary values', () => {
+    const plain = VOYAGE.map(({ secondary: _secondary, ...f }) => f);
+    const sorted = ask({ filters: [maroc], sort: cheapest });
+    expect(rankedCriteria(plain, sorted)).toBe(sorted);
   });
 });

@@ -26,6 +26,16 @@ describe('fieldForColumn', () => {
 });
 
 describe('parseCatalogFields', () => {
+  it('keeps the reading settings: secondary values for lists only, hints for any field', () => {
+    const fields = parseCatalogFields([
+      { label: 'Type', type: 'liste', secondary: ['option', ' ', 'option'], hints: ' « pas cher » : entrée de gamme ' },
+      { label: 'Prix', type: 'prix', secondary: ['x'] },
+    ]);
+    expect(fields?.[0]).toMatchObject({ secondary: ['option'], hints: '« pas cher » : entrée de gamme' });
+    expect(fields?.[1]).not.toHaveProperty('secondary');
+    expect(fields?.[1]).not.toHaveProperty('hints');
+  });
+
   it('keeps valid fields, makes keys unique and keeps examples for lists only', () => {
     const fields = parseCatalogFields([
       { label: ' Prix ', type: 'prix', columns: ['tarif', '', 'tarif'], examples: ['x'] },

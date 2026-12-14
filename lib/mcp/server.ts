@@ -20,7 +20,7 @@ import { markdownToPlainText } from '@/lib/documents/markdownBlocks';
 import { deleteDocument } from '@/lib/documents/deleteDocument';
 import { BULK_DELETE_MAX, deleteDocuments } from '@/lib/documents/deleteDocuments';
 import { stripContextHeader } from '@/lib/rag/chunkContext';
-import { CATALOG_FIELDS_MAX, CATALOG_PRESETS, loadCatalogFields, parseCatalogFields, saveCatalogFields } from '@/lib/catalog/catalogFields';
+import { CATALOG_FIELDS_MAX, CATALOG_PRESETS, HINTS_MAX_CHARS, loadCatalogFields, parseCatalogFields, saveCatalogFields } from '@/lib/catalog/catalogFields';
 import { refreshCorpusFacets } from '@/lib/rag/refreshFacets';
 import { describeImportJob, prepareCatalogImport, startCatalogImport } from '@/lib/catalog/importJobs';
 import { answerTestQuestion, formatTrace } from '@/lib/chat/testAnswer';
@@ -664,6 +664,16 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
                 unit: z.string().max(20).nullable().optional().describe('Unité d’un champ nombre (mm, kg…).'),
                 columns: z.array(z.string().max(60)).max(10).optional().describe('Autres noms de colonne reconnus pour ce champ.'),
                 examples: z.array(z.string().max(60)).max(12).optional().describe('Valeurs connues d’un champ liste.'),
+                secondary: z
+                  .array(z.string().max(60))
+                  .max(12)
+                  .optional()
+                  .describe('Valeurs d’un champ liste qui ne sont pas des produits principaux (option, accessoire) : écartées des classements, budgets et alternatives sauf demande.'),
+                hints: z
+                  .string()
+                  .max(HINTS_MAX_CHARS)
+                  .optional()
+                  .describe('Comment lire les mots courants d’une demande pour ce champ (« être libre » : exclure Pension complète).'),
               })
             )
             .max(CATALOG_FIELDS_MAX)

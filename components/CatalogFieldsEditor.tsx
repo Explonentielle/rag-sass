@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { CATALOG_FIELDS_MAX, CATALOG_PRESETS, FIELD_TYPE_LABELS, FIELD_TYPES } from '@/lib/catalog/catalogFields';
+import { CATALOG_FIELDS_MAX, CATALOG_PRESETS, FIELD_TYPE_LABELS, FIELD_TYPES, HINTS_MAX_CHARS } from '@/lib/catalog/catalogFields';
 import type { CatalogField, CatalogFieldType } from '@/types/database';
 
 // Champs du catalogue d'un corpus (roadmap V2 P3.1 bis) : partir d'un preset
@@ -16,6 +16,8 @@ interface Row {
   unit: string;
   columns: string;
   examples: string[];
+  secondary: string;
+  hints: string;
 }
 
 let nextRowId = 1;
@@ -26,7 +28,11 @@ const toRow = (f: CatalogField): Row => ({
   unit: f.unit ?? '',
   columns: f.columns.join(', '),
   examples: f.examples,
+  secondary: (f.secondary ?? []).join(', '),
+  hints: f.hints ?? '',
 });
+
+const splitList = (value: string) => value.split(',').map((c) => c.trim()).filter(Boolean);
 
 const inputClass =
   'w-full rounded-lg border border-slate-400 bg-white px-2 py-1.5 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500';
@@ -66,8 +72,10 @@ export default function CatalogFieldsEditor({
         label: r.label.trim(),
         type: r.type,
         unit: r.type === 'nombre' && r.unit.trim() ? r.unit.trim() : null,
-        columns: r.columns.split(',').map((c) => c.trim()).filter(Boolean),
+        columns: splitList(r.columns),
         examples: r.type === 'liste' ? r.examples : [],
+        ...(r.type === 'liste' && splitList(r.secondary).length > 0 && { secondary: splitList(r.secondary) }),
+        ...(r.hints.trim() && { hints: r.hints.trim() }),
       }));
     setError(await onSubmit(fields));
     setBusy(false);
@@ -107,7 +115,7 @@ export default function CatalogFieldsEditor({
               </tr>
             </thead>
             <tbody>
-              {rows.map((row, index) => (
+              {rows.flatMap((row, index) => [
                 <tr key={row.id} className="align-top">
                   <td className="py-1 pr-2">
                     <input className={inputClass} value={row.label} maxLength={60} aria-label="Nom du champ" onChange={(e) => update(row.id, { label: e.target.value })} />
@@ -157,8 +165,38 @@ export default function CatalogFieldsEditor({
                       ✕
                     </button>
                   </td>
-                </tr>
-              ))}
+                </tr>,
+                <tr key={`${row.id}-lecture`}>
+                  <td colSpan={5} className="pb-3 pr-2">
+                    <details className="text-xs text-slate-500" open={!!(row.hints || row.secondary)}>
+                      <summary className="cursor-pointer">Lecture des demandes</summary>
+                      <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
+                        <label className="block">
+                          Mots courants
+                          <input
+                            className={`${inputClass} mt-0.5`}
+                            value={row.hints}
+                            maxLength={HINTS_MAX_CHARS}
+                            placeholder="« sans engagement » : valeur Mensuel"
+                            onChange={(e) => update(row.id, { hints: e.target.value })}
+                          />
+                        </label>
+                        {row.type === 'liste' && (
+                          <label className="block">
+                            Valeurs secondaires (options, accessoires)
+                            <input
+                              className={`${inputClass} mt-0.5`}
+                              value={row.secondary}
+                              placeholder="option, accessoire"
+                              onChange={(e) => update(row.id, { secondary: e.target.value })}
+                            />
+                          </label>
+                        )}
+                      </div>
+                    </details>
+                  </td>
+                </tr>,
+              ])}
             </tbody>
           </table>
         </div>
@@ -171,7 +209,7 @@ export default function CatalogFieldsEditor({
           variant="ghost"
           size="sm"
           disabled={rows.length >= CATALOG_FIELDS_MAX}
-          onClick={() => setRows((prev) => [...prev, { id: nextRowId++, label: '', type: 'liste', unit: '', columns: '', examples: [] }])}
+          onClick={() => setRows((prev) => [...prev, { id: nextRowId++, label: '', type: 'liste', unit: '', columns: '', examples: [], secondary: '', hints: '' }])}
         >
           + Ajouter un champ
         </Button>

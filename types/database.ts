@@ -109,6 +109,10 @@ export interface CatalogField {
   columns: string[];
   /** Valeurs connues d'un champ liste, données au modèle pour lire la question. */
   examples: string[];
+  /** Valeurs d'un champ liste qui ne sont pas des produits principaux (options, accessoires) : hors classements, budgets et alternatives sauf demande. */
+  secondary?: string[];
+  /** Lecture des mots courants d'une demande pour ce champ (« être libre » : exclure Pension complète), donnée à la reformulation. */
+  hints?: string;
 }
 
 export interface Database {

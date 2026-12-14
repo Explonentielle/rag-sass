@@ -64,7 +64,7 @@ describe('rewriteQuery agentIntent', () => {
 describe('rewriteQuery criteria', () => {
   const fields = [
     { key: 'destination', label: 'Destination', type: 'lieu' as const, unit: null, columns: [], examples: [] },
-    { key: 'formule', label: 'Formule', type: 'liste' as const, unit: null, columns: [], examples: ['Tout compris', 'Demi-pension'] },
+    { key: 'formule', label: 'Formule', type: 'liste' as const, unit: null, columns: [], examples: ['Tout compris', 'Demi-pension'], hints: '« être libre » : exclure Tout compris' },
     { key: 'prix', label: 'Prix', type: 'prix' as const, unit: null, columns: [], examples: [] },
   ];
   const request = () => create.mock.calls[0][0] as { instructions: string; text: { format: { schema: { properties: Record<string, unknown>; required: string[] } } } };
@@ -96,7 +96,9 @@ describe('rewriteQuery criteria', () => {
     const result = await rewriteQuery('Le moins cher au Maroc, moins de 800 € ?', [], fields);
 
     expect(request().text.format.schema.required).toContain('criteria');
-    expect(request().instructions).toContain('formule « Formule » (texte, values ; valeurs du catalogue : Tout compris | Demi-pension)');
+    expect(request().instructions).toContain(
+      'formule « Formule » (texte, values ; valeurs du catalogue : Tout compris | Demi-pension ; mots courants : « être libre » : exclure Tout compris)'
+    );
     expect(result.criteria).toEqual({
       filters: [
         { field: 'destination', values: ['Maroc'], min: null, max: null },

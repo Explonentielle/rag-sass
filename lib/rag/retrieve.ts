@@ -97,16 +97,22 @@ function breakdownField(fields: CatalogField[], criteria: QueryCriteria): Catalo
   );
 }
 
-// Pas des produits principaux : hors d'un classement ou d'un budget (« rien à moins de 1500 ? ») qui ne vise pas leur type (roadmap V2 P3.17).
-const SECONDARY_KINDS = ['option', 'assurance', 'excursion', 'transfert', 'supplément', 'service'];
-
+/**
+ * Un classement ou un budget (« rien à moins de 1500 ? ») écarte les valeurs
+ * secondaires réglées sur un champ du corpus (options, accessoires), sauf si
+ * la demande filtre déjà ce champ (roadmap V2 P3.17).
+ */
 export function rankedCriteria(fields: CatalogField[], criteria: QueryCriteria): QueryCriteria {
   const budget = criteria.filters.some(
     (f) => fields.find((x) => x.key === f.field)?.type === 'prix' && (f.min !== null || f.max !== null)
   );
-  const kind = criteria.sort || budget ? breakdownField(fields, criteria) : undefined;
-  if (!kind) return criteria;
-  return { ...criteria, filters: [...criteria.filters, { field: kind.key, values: [], min: null, max: null, exclude: SECONDARY_KINDS }] };
+  if (!criteria.sort && !budget) return criteria;
+  const secondary = fields.filter((f) => f.secondary?.length && !criteria.filters.some((x) => x.field === f.key));
+  if (secondary.length === 0) return criteria;
+  return {
+    ...criteria,
+    filters: [...criteria.filters, ...secondary.map((f) => ({ field: f.key, values: [], min: null, max: null, exclude: f.secondary! }))],
+  };
 }
 
 /**
@@ -333,8 +339,12 @@ export function catalogNote(match: CatalogMatch): string {
       : '';
   const sortedNotes = sort ? sortNotes(match, sort.field) : '';
   const placeNote = borderNote(match);
+  const secondary = match.fields.filter((f) => f.secondary?.length).flatMap((f) => f.secondary!);
+  const secondaryNote = secondary.length
+    ? ` Les fiches ${secondary.join(', ')} ne sont pas des produits principaux : ne les compte pas comme tels dans un décompte et ne les propose pas à la place d'un produit, sauf demande explicite.`
+    : '';
   const kindNote = match.breakdown
-    ? ` Répartition des ${match.total} fiches par ${match.breakdown.field} : ${match.breakdown.values.map((v) => `${v.value} (${v.count})`).join(', ')}. Les options, excursions, accessoires et services ne sont pas des produits principaux : ne les compte pas comme tels dans un décompte et ne les propose pas à la place d'un produit, sauf demande explicite.`
+    ? ` Répartition des ${match.total} fiches par ${match.breakdown.field} : ${match.breakdown.values.map((v) => `${v.value} (${v.count})`).join(', ')}.${secondaryNote}`
     : '';
   return `${head} ${listing}${scopeNote}${sortedNotes}${placeNote}${kindNote}`;
 }
@@ -357,7 +367,7 @@ function borderNote(match: CatalogMatch): string {
     }
   }
   if (names.length === 0) return '';
-  return ` ${names.join(', ')} : destination rattachée à plusieurs continents (comme la Turquie). Ne l'écarte pas en silence : cite-la en précisant ce rattachement, puis donne aussi la première fiche située sans ambiguïté dans la zone (avec celles à égalité avec elle).`;
+  return ` ${names.join(', ')} : lieu rattaché à plusieurs continents. Ne l'écarte pas en silence : cite-la en précisant ce rattachement, puis donne aussi la première fiche située sans ambiguïté dans la zone (avec celles à égalité avec elle).`;
 }
 
 /** Ex aequo en tête et unités différentes dans un classement (roadmap V2 P3.15, P3.14). */
