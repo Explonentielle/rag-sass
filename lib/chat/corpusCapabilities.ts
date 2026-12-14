@@ -38,6 +38,8 @@ export interface CapabilityInput {
   allow_lead_qualification: boolean;
   lead_webhook_url: string | null;
   allow_visitor_uploads: boolean;
+  /** Absent avant la migration 0059. */
+  allow_visitor_dictation?: boolean;
   analyze_visitor_files: boolean;
   calendar_provider: CalendarProvider | null;
   /** « request » par défaut : demande transmise au propriétaire. */
@@ -209,6 +211,13 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
         label: 'Lecture des fichiers reçus',
         description: 'Le widget lit le document joint par le visiteur pour lui répondre.',
         ...gated(plan, VISITOR_FILE_ANALYSIS_ALLOWED_PLANS, c.analyze_visitor_files),
+        tab: 'widget',
+      },
+      {
+        id: 'visitor_dictation',
+        label: 'Dictée vocale des visiteurs',
+        description: 'Les visiteurs peuvent dicter leur question au micro, décomptée sur vos crédits.',
+        status: c.allow_visitor_dictation ? 'active' : 'inactive',
         tab: 'widget',
       }
     );

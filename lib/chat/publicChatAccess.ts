@@ -25,6 +25,7 @@ export type ChatbotAccessResult =
         allow_email_tool: boolean;
         notification_email: string | null;
         allow_visitor_uploads: boolean;
+        allow_visitor_dictation: boolean;
         analyze_visitor_files: boolean;
         allow_lead_qualification: boolean;
         lead_qualification_criteria: string | null;
@@ -60,7 +61,7 @@ export async function getAccessibleChatbot(
   const { data: chatbot, error } = await admin
     .from('chatbots')
     .select(
-      'id, name, organization_id, system_prompt_template, is_public, allowed_origins, use_documents, use_case, allow_email_tool, notification_email, allow_visitor_uploads, analyze_visitor_files, allow_lead_qualification, lead_qualification_criteria, meeting_link, lead_webhook_url, lead_webhook_secret, calendar_provider, calendar_suggest_slots, meeting_duration_minutes, calendar_booking, organizations!inner(plan, overage_mode)'
+      'id, name, organization_id, system_prompt_template, is_public, allowed_origins, use_documents, use_case, allow_email_tool, notification_email, allow_visitor_uploads, allow_visitor_dictation, analyze_visitor_files, allow_lead_qualification, lead_qualification_criteria, meeting_link, lead_webhook_url, lead_webhook_secret, calendar_provider, calendar_suggest_slots, meeting_duration_minutes, calendar_booking, organizations!inner(plan, overage_mode)'
     )
     .eq('id', chatbotId)
     .single();

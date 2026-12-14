@@ -7,7 +7,8 @@ import {
   PLAN_TRANSCRIPTION_MINUTES,
   VISITOR_DAILY_QUESTION_LIMIT,
 } from '@/lib/billing/plans';
-import { creditsForTokens, crossedThresholds, type CreditedAction } from '@/lib/billing/credits';
+import { creditsForDictation, creditsForTokens, crossedThresholds, type CreditedAction } from '@/lib/billing/credits';
+import { VISITOR_DAILY_DICTATION_LIMIT } from '@/lib/chat/dictationRules';
 import type { UsageTotals } from '@/lib/ai/usageMeter';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
@@ -131,6 +132,22 @@ export async function checkPublicLimits(params: {
   return { allowed: true };
 }
 
+/** Le visiteur a-t-il encore droit à une dictée aujourd'hui sur cet assistant (roadmap V2 P6.10) ? */
+export async function visitorCanDictate(params: { chatbotId: string; visitorId: string }): Promise<boolean> {
+  const { count, error } = await getAdminClient()
+    .from('usage_events')
+    .select('id', { count: 'exact', head: true })
+    .eq('chatbot_id', params.chatbotId)
+    .eq('visitor_id', params.visitorId)
+    .eq('kind', 'dictation')
+    .gte('created_at', startOfTodayUtc());
+  if (error) {
+    logWarn('usage.visitor_dictation_limit_failed', { chatbotId: params.chatbotId, error: error.message });
+    return true;
+  }
+  return (count ?? 0) < VISITOR_DAILY_DICTATION_LIMIT;
+}
+
 /** Minutes de transcription encore disponibles ce mois-ci (null = sans plafond). */
 export async function remainingTranscriptionMinutes(
   supabase: SupabaseClient<Database>,
@@ -159,7 +176,9 @@ export async function recordUsageEvent(params: {
   const credits =
     params.kind === 'question' || params.kind === 'document' || params.kind === 'tasks'
       ? creditsForTokens(usage.inputTokens, usage.outputTokens, params.kind as CreditedAction)
-      : 0;
+      : params.kind === 'dictation'
+        ? creditsForDictation(usage.audioSeconds)
+        : 0;
   if (credits === 0 && usage.audioSeconds === 0 && usage.inputTokens === 0) return;
 
   try {

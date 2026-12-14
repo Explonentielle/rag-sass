@@ -22,6 +22,7 @@ export default function EmbedBubbleWidget({
   accentColor,
   loadingMessages,
   allowUploads,
+  allowDictation,
   showLoadingSteps,
   appearance,
 }: {
@@ -29,6 +30,7 @@ export default function EmbedBubbleWidget({
   accentColor?: string;
   loadingMessages?: string[];
   allowUploads?: boolean;
+  allowDictation?: boolean;
   showLoadingSteps?: boolean;
   appearance?: WidgetAppearance;
 }) {
@@ -60,6 +62,7 @@ export default function EmbedBubbleWidget({
             accentColor={accentColor}
             loadingMessages={loadingMessages}
             allowUploads={allowUploads}
+            allowDictation={allowDictation}
             showLoadingSteps={showLoadingSteps}
             appearance={appearance}
           />

@@ -48,6 +48,8 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
   const allowEmailTool: boolean | undefined = body?.allowEmailTool;
   const allowVisitorUploads: boolean | undefined = body?.allowVisitorUploads;
   const analyzeVisitorFiles: boolean | undefined = body?.analyzeVisitorFiles;
+  const allowVisitorDictation: boolean | undefined =
+    typeof body?.allowVisitorDictation === 'boolean' ? body.allowVisitorDictation : undefined;
   const allowLeadQualification: boolean | undefined = body?.allowLeadQualification;
   const showLoadingSteps: boolean | undefined = body?.showLoadingSteps;
   const loadingMessagesInput: unknown = body?.loadingMessages;
@@ -295,6 +297,7 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
     allowEmailTool === undefined &&
     allowVisitorUploads === undefined &&
     analyzeVisitorFiles === undefined &&
+    allowVisitorDictation === undefined &&
     allowLeadQualification === undefined &&
     showLoadingSteps === undefined &&
     notificationEmail === undefined &&
@@ -492,6 +495,7 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
       ...(allowEmailTool !== undefined ? { allow_email_tool: allowEmailTool } : {}),
       ...(allowVisitorUploads !== undefined ? { allow_visitor_uploads: allowVisitorUploads } : {}),
       ...(analyzeVisitorFiles !== undefined ? { analyze_visitor_files: analyzeVisitorFiles } : {}),
+      ...(allowVisitorDictation !== undefined ? { allow_visitor_dictation: allowVisitorDictation } : {}),
       ...(allowLeadQualification !== undefined ? { allow_lead_qualification: allowLeadQualification } : {}),
       ...(showLoadingSteps !== undefined ? { show_loading_steps: showLoadingSteps } : {}),
       ...(notificationEmail !== undefined ? { notification_email: notificationEmail } : {}),

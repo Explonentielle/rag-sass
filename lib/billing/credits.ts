@@ -34,6 +34,18 @@ export function creditsForTokens(inputTokens: number, outputTokens: number, acti
   return action === 'question' ? Math.max(MIN_QUESTION_CREDITS, credits) : credits;
 }
 
+// Dictée (roadmap V2 P6.10) : Whisper coûte ~0,006 $ la minute, un crédit ~0,008 $ de modèle (40 000 tokens à 0,20 $ le million).
+export const DICTATION_CREDITS_PER_MINUTE = 0.75;
+/** Coût minimal d'une dictée : l'appel est facturé même pour deux secondes. */
+export const MIN_DICTATION_CREDITS = 0.02;
+
+/** Crédits d'une dictée d'après sa durée, arrondis au centième supérieur ; 0 sans audio. */
+export function creditsForDictation(audioSeconds: number): number {
+  if (!(audioSeconds > 0)) return 0;
+  const credits = Math.ceil(((audioSeconds / 60) * DICTATION_CREDITS_PER_MINUTE) * 100) / 100;
+  return Math.max(MIN_DICTATION_CREDITS, credits);
+}
+
 export const USAGE_ALERT_THRESHOLDS = [80, 100] as const;
 
 /** Seuils d'alerte franchis en passant de `before` à `after` crédits consommés. */

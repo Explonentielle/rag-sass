@@ -3,6 +3,7 @@ import EmbedSettingsForm from '@/components/EmbedSettingsForm';
 import WidgetAppearanceForm from '@/components/WidgetAppearanceForm';
 import VisitorUploadsToggle from '@/components/VisitorUploadsToggle';
 import FileAnalysisToggle from '@/components/FileAnalysisToggle';
+import VisitorDictationToggle from '@/components/VisitorDictationToggle';
 import LoadingMessagesForm from '@/components/LoadingMessagesForm';
 import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
 import { VISITOR_FILE_ANALYSIS_ALLOWED_PLANS, WIDGET_BRANDING_PLANS } from '@/lib/billing/plans';
@@ -57,6 +58,10 @@ export default async function WidgetTab({ chatbot, plan }: TabProps) {
             allowed={!!plan && VISITOR_FILE_ANALYSIS_ALLOWED_PLANS.includes(plan)}
           />
         </div>
+      </TabSection>
+
+      <TabSection title="Dictée vocale" description="Permet aux visiteurs de dicter leur question au lieu de la taper.">
+        <VisitorDictationToggle chatbotId={chatbot.id} initialValue={chatbot.allow_visitor_dictation} />
       </TabSection>
     </div>
   );

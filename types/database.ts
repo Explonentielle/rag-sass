@@ -183,6 +183,7 @@ export interface Database {
           allow_email_tool: boolean;
           notification_email: string | null;
           allow_visitor_uploads: boolean;
+          allow_visitor_dictation: boolean;
           show_loading_steps: boolean;
           loading_messages: string[] | null;
           use_case: ChatbotUseCase;
@@ -226,6 +227,7 @@ export interface Database {
           allow_email_tool?: boolean;
           notification_email?: string | null;
           allow_visitor_uploads?: boolean;
+          allow_visitor_dictation?: boolean;
           show_loading_steps?: boolean;
           loading_messages?: string[] | null;
           use_case?: ChatbotUseCase;
@@ -268,6 +270,7 @@ export interface Database {
           allow_email_tool?: boolean;
           notification_email?: string | null;
           allow_visitor_uploads?: boolean;
+          allow_visitor_dictation?: boolean;
           show_loading_steps?: boolean;
           loading_messages?: string[] | null;
           use_case?: ChatbotUseCase;

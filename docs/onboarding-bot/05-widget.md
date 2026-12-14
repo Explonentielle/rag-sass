@@ -38,9 +38,12 @@ Le code du cadre intégré est disponible dans Aide, puis Documentation, rubriqu
   src="https://ADRESSE-DE-CORPUS-AI/embed/IDENTIFIANT-DE-VOTRE-CORPUS"
   width="380"
   height="560"
+  allow="microphone"
   style="border:none;"
 ></iframe>
 ```
+
+L'attribut `allow="microphone"` sert à la dictée vocale des visiteurs : un bouton micro apparaît dans le widget si vous activez l'option « Dictée vocale » dans l'onglet Widget de l'assistant. La dictée est décomptée sur vos crédits, environ 0,75 crédit par minute, 60 secondes au plus par dictée et 20 dictées par visiteur et par jour. L'enregistrement n'est pas conservé.
 
 Avec le cadre intégré, le chat remplit exactement la zone prévue. La taille, la position et l'affichage sur mobile sont à gérer dans votre site. Pour appliquer votre couleur, ajoutez `?color=` suivi du code couleur à la fin de l'adresse.
 

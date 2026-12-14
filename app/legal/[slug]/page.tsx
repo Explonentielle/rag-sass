@@ -254,6 +254,11 @@ function Confidentialite() {
           <li>Documents déposés par le Client pour alimenter ses chatbots.</li>
           <li>Conversations échangées entre les chatbots et leurs utilisateurs ou visiteurs (contenu des messages, horodatage).</li>
           <li>Identifiant anonyme de visiteur pour les chatbots publics (sans compte), stocké côté navigateur.</li>
+          <li>
+            Voix dictée au micro, quand l&apos;utilisateur ou le visiteur choisit de dicter un message (option activée par le
+            Client pour son widget) : l&apos;enregistrement est transmis pour transcription puis supprimé, seul le texte obtenu
+            est conservé comme un message écrit.
+          </li>
         </ul>
       </Section>
 
@@ -283,7 +288,7 @@ function Confidentialite() {
             </tr>
             <tr className="border-b border-slate-100">
               <td className="py-1.5 pr-3">OpenAI</td>
-              <td className="py-1.5 pr-3">Génération des réponses et des embeddings</td>
+              <td className="py-1.5 pr-3">Génération des réponses et des embeddings, transcription des dictées</td>
               <td className="py-1.5">États-Unis (clauses contractuelles types)</td>
             </tr>
             <tr className="border-b border-slate-100">

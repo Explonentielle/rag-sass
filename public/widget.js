@@ -38,6 +38,9 @@
     '?widget=1' +
     (color ? '&color=' + encodeURIComponent(color) : '');
   iframe.title = 'Assistant Corpus.ai';
+  // Dictée vocale (roadmap V2 P6.10) : sans cette délégation, le navigateur refuse le micro à l'iframe.
+  // Le bouton micro n'apparaît que si l'assistant l'autorise.
+  iframe.setAttribute('allow', 'microphone');
   iframe.setAttribute('scrolling', 'no');
   iframe.style.position = 'fixed';
   iframe.style.border = '0';

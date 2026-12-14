@@ -48,9 +48,14 @@ panneau toujours visible dans une sidebar, etc.) :
 ```html
 <iframe
   src="https://VOTRE-DOMAINE-CORPUS/embed/ID_DU_CHATBOT"
+  allow="microphone"
   style="width: 400px; height: 600px; border: 0;"
 ></iframe>
 ```
+
+`allow="microphone"` sert à la dictée vocale des visiteurs (roadmap V2
+P6.10, option par assistant) : sans lui, le navigateur refuse le micro à
+l'iframe. `public/widget.js` le pose de lui-même.
 
 Cette page (`/embed/[chatbotId]` sans `?widget=1`) n'a aucun chrome — elle
 remplit exactement le cadre de l'iframe telle que dimensionnée par le

@@ -85,6 +85,8 @@ import { resolveLoadingMessages } from '@/lib/chat/loadingMessages';
 import { splitChatTables } from '@/lib/documents/markdownBlocks';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { readableTextOn } from '@/lib/chat/widgetAppearance';
+import { MAX_VISITOR_DICTATION_SECONDS, VISITOR_DICTATION_BITRATE } from '@/lib/chat/dictationRules';
+import { pickSpeechVoice } from '@/lib/chat/speechVoice';
 
 // How long each message stays on screen before rotating to the next
 // (docs/roadmap.md item 47) — short enough that even a fast answer shows
@@ -472,6 +474,7 @@ export default function ChatWidget({
   accentColor,
   loadingMessages,
   allowUploads,
+  allowDictation,
   showLoadingSteps,
   appearance,
 }: {
@@ -495,6 +498,9 @@ export default function ChatWidget({
   // the authenticated dashboard chat has no upload endpoint. Display only:
   // /api/public-chat/files enforces the chatbot's setting server-side.
   allowUploads?: boolean;
+  // Bouton micro du widget public (roadmap V2 P6.10). Affichage seulement :
+  // /api/public-chat/transcribe vérifie le réglage de l'assistant.
+  allowDictation?: boolean;
   // Show the real progress steps the chat routes stream (`status` events)
   // instead of rotating loadingMessages (docs/roadmap.md item 51). The
   // rotation still covers the moment before the first step arrives.
@@ -508,6 +514,7 @@ export default function ChatWidget({
   const isPublic = apiEndpoint === '/api/public-chat';
   const suggestedQuestions = appearance?.suggestedQuestions ?? [];
   const canUpload = !!allowUploads && isPublic;
+  const canDictate = !isPublic || !!allowDictation;
   const effectiveLoadingMessages = resolveLoadingMessages(loadingMessages);
 
   const [messages, setMessages] = useState<Message[]>([]);
@@ -571,7 +578,11 @@ export default function ChatWidget({
     window.speechSynthesis?.cancel();
     setSpeakingIndex(null);
   }, [activeConversationId]);
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  useEffect(() => {
+    // Chrome charge la liste des voix au premier appel : prête au premier clic sur « Écouter ».
+    window.speechSynthesis?.getVoices();
+    return () => window.speechSynthesis?.cancel();
+  }, []);
 
   function handleSpeak(index: number, content: string) {
     if (typeof window === 'undefined' || !window.speechSynthesis) return;
@@ -582,6 +593,11 @@ export default function ChatWidget({
     }
     const utterance = new SpeechSynthesisUtterance(stripMarkdownForSpeech(content));
     utterance.lang = 'fr-FR';
+    const voice = pickSpeechVoice(window.speechSynthesis.getVoices());
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+    }
     utterance.onend = () => setSpeakingIndex((current) => (current === index ? null : current));
     utterance.onerror = () => setSpeakingIndex((current) => (current === index ? null : current));
     setSpeakingIndex(index);
@@ -748,14 +764,19 @@ export default function ChatWidget({
     }
   }
 
-  // Dictée pour remplir le champ de saisie (docs/roadmap.md item 71),
-  // dashboard uniquement : pas de bouton rendu pour le widget public (voir
-  // plus bas, isPublic). Pas de document créé : juste un aller-retour vers
-  // /api/transcribe, le résultat vient remplir `input` comme si l'utilisateur
-  // l'avait tapé.
+  // Dictée pour remplir le champ de saisie (docs/roadmap.md item 71) : tableau
+  // de bord, et widget public quand l'assistant l'autorise (roadmap V2 P6.10,
+  // route publique, durée plafonnée). Pas de document créé : le texte vient
+  // remplir `input` comme si l'utilisateur l'avait tapé.
   async function handleMicClick() {
     if (recordingVoice) {
       mediaRecorderRef.current?.stop();
+      return;
+    }
+    if (isPublic && !visitorId) return;
+    setUploadError(null);
+    if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      setUploadError('Votre navigateur ne permet pas la dictée. Écrivez votre question au clavier.');
       return;
     }
 
@@ -768,12 +789,22 @@ export default function ChatWidget({
     }
 
     const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : undefined;
-    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    const recorder = new MediaRecorder(stream, {
+      ...(mimeType && { mimeType }),
+      ...(isPublic && { audioBitsPerSecond: VISITOR_DICTATION_BITRATE }),
+    });
     voiceChunksRef.current = [];
     recorder.ondataavailable = (e) => {
       if (e.data.size > 0) voiceChunksRef.current.push(e.data);
     };
+    // Visiteur : arrêt automatique à la durée maximale, la route publique refuserait au-delà.
+    const autoStop = isPublic
+      ? setTimeout(() => {
+          if (recorder.state !== 'inactive') recorder.stop();
+        }, MAX_VISITOR_DICTATION_SECONDS * 1000)
+      : null;
     recorder.onstop = async () => {
+      if (autoStop) clearTimeout(autoStop);
       stream.getTracks().forEach((track) => track.stop());
       setVoiceStream(null);
       setRecordingVoice(false);
@@ -785,7 +816,11 @@ export default function ChatWidget({
       try {
         const form = new FormData();
         form.set('file', blob, 'dictation.webm');
-        const res = await fetch('/api/transcribe', { method: 'POST', body: form });
+        if (isPublic) {
+          form.set('chatbotId', chatbotId);
+          form.set('visitorId', visitorId!);
+        }
+        const res = await fetch(isPublic ? '/api/public-chat/transcribe' : '/api/transcribe', { method: 'POST', body: form });
         if (!res.ok) {
           setUploadError(describeFailedResponse(res.status, await res.text().catch(() => '')));
           return;
@@ -1187,11 +1222,11 @@ export default function ChatWidget({
             </button>
           </>
         )}
-        {!isPublic && (
+        {canDictate && (
           <button
             type="button"
             onClick={handleMicClick}
-            disabled={loading || transcribing}
+            disabled={loading || transcribing || (isPublic && !visitorId)}
             aria-label={recordingVoice ? 'Arrêter la dictée' : 'Dicter un message'}
             title={recordingVoice ? 'Arrêter la dictée' : 'Dicter un message'}
             className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg border transition-colors disabled:opacity-50 ${

@@ -879,6 +879,38 @@ Source citée deux fois (« Source : … » écrite par le modèle, à la demand
 des comportements prédéfinis, puis la ligne « Sources » de l'interface) :
 consigne commune de ne pas répéter les documents déjà listés sous la réponse.
 
+**P6.10 : dictée vocale des visiteurs et voix de lecture** (demande du
+2026-12-14).
+
+La dictée, déjà disponible dans le tableau de bord (item 71), devient une
+option par assistant dans l'onglet Widget, désactivée par défaut. Migration
+`0059` : `chatbots.allow_visitor_dictation`.
+
+Route `app/api/public-chat/transcribe` :
+- même contrôle d'accès anonyme que l'envoi de fichiers ;
+- quota du mois et plafond quotidien du palier gratuit de l'organisation ;
+- 20 dictées par visiteur et par jour ;
+- 60 secondes au plus, arrêt automatique dans le widget ;
+- l'audio n'est jamais stocké.
+
+La dictée est décomptée en crédits à l'organisation propriétaire : 0,75
+crédit par minute, calculé sur le coût de Whisper (~0,006 $ la minute) face à
+celui d'un crédit (~0,008 $). Ce décompte vaut aussi pour la dictée du tableau
+de bord, auparavant gratuite.
+
+`public/widget.js` pose `allow="microphone"` sur l'iframe. Le code de
+l'iframe intégrée l'ajoute aussi (documentation du tableau de bord,
+`docs/integration.md`, bot d'accueil). La politique de confidentialité
+mentionne la voix dictée et la transcription par OpenAI.
+
+La lecture à voix haute utilise la meilleure voix française de l'appareil
+(`lib/chat/speechVoice.ts`) au lieu de sa voix par défaut, souvent robotique.
+Voix préférées : les voix « Natural » d'Edge, la voix Google de Chrome et les
+voix améliorées d'Apple. Ça reste gratuit. La synthèse vocale d'OpenAI (voix
+identique partout, payante) n'est pas retenue tant que ce choix suffit.
+
+Non vérifié dans un navigateur.
+
 **Les 4 types** :
 
 | Type | Pour qui | Sections affichées |
@@ -1120,3 +1152,9 @@ Langfuse (item 95), tests automatiques quotidiens (item 96), LangGraph.js
 (item 98), Supabase auto-hébergé (item 14). Déplacement des traitements
 lourds de Vercel vers le VPS (item 105) : au fil de l'eau, chaque nouveau
 traitement lourd va sur le travailleur du VPS.
+
+Whisper auto-hébergé sur le VPS (noté le 2026-12-14), pour ne plus payer
+OpenAI la transcription (dictées, enregistrements de réunions). Le modèle
+est libre, mais sans carte graphique une dictée de 20 s prendrait plusieurs
+secondes, et le VPS est déjà en cours d'évaluation pour docling (phase 4). À
+reprendre avec le passage du VPS en France ou un serveur à GPU.

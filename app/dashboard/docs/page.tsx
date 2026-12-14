@@ -242,8 +242,10 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
   src="${origin}/embed/${sampleId}"
   width="380"
   height="560"
+  allow="microphone"
   style="border:none;"
 ></iframe>`}</CodeBlock>
+              <p>L’attribut <code>allow=&quot;microphone&quot;</code> sert à la dictée vocale des visiteurs, si vous l’activez dans l’onglet Widget.</p>
             </Item>
             <div className="grid gap-4 md:grid-cols-2">
               <Item title="Sites autorisés">

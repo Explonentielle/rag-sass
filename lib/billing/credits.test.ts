@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { creditsForTokens, crossedThresholds, usagePercent } from '@/lib/billing/credits';
+import { creditsForDictation, creditsForTokens, crossedThresholds, usagePercent } from '@/lib/billing/credits';
 
 describe('creditsForTokens', () => {
   it('charges a typical question about 0.4 credit', () => {
@@ -42,5 +42,17 @@ describe('usagePercent', () => {
     expect(usagePercent(200, 400)).toBe(50);
     expect(usagePercent(600, 400)).toBe(100);
     expect(usagePercent(10, null)).toBeNull();
+  });
+});
+
+describe('creditsForDictation (roadmap V2 P6.10)', () => {
+  it('charges 0.75 credit per minute, rounded up to the hundredth', () => {
+    expect(creditsForDictation(60)).toBe(0.75);
+    expect(creditsForDictation(20)).toBe(0.25);
+  });
+
+  it('charges a minimum for a very short dictation, nothing without audio', () => {
+    expect(creditsForDictation(1)).toBe(0.02);
+    expect(creditsForDictation(0)).toBe(0);
   });
 });
