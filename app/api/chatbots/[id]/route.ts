@@ -287,44 +287,6 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
     allowedOrigins = Array.from(new Set(normalized as string[]));
   }
 
-  if (
-    systemPromptTemplate === undefined &&
-    !name &&
-    isPublic === undefined &&
-    allowedOrigins === undefined &&
-    useDocuments === undefined &&
-    useAiIndexing === undefined &&
-    allowEmailTool === undefined &&
-    allowVisitorUploads === undefined &&
-    analyzeVisitorFiles === undefined &&
-    allowVisitorDictation === undefined &&
-    allowLeadQualification === undefined &&
-    showLoadingSteps === undefined &&
-    notificationEmail === undefined &&
-    loadingMessages === undefined &&
-    leadQualificationCriteria === undefined &&
-    meetingLink === undefined &&
-    botName === undefined &&
-    welcomeMessage === undefined &&
-    suggestedQuestions === undefined &&
-    sourceRefresh === undefined &&
-    leadWebhookUrl === undefined &&
-    !regenerateWebhookSecret &&
-    allowTaskCreation === undefined &&
-    taskReminderEmail === undefined &&
-    visibility === undefined &&
-    generatedAutoMemory === undefined &&
-    allowDocumentGeneration === undefined &&
-    agentToolsDisabled === undefined &&
-    generatedAutoEmail === undefined &&
-    calendarProvider === undefined &&
-    calendarSuggestSlots === undefined &&
-    calendarBooking === undefined &&
-    meetingDurationMinutes === undefined
-  ) {
-    return NextResponse.json({ error: 'Rien à mettre à jour.' }, { status: 400 });
-  }
-
   const webhookChange = await prepareWebhookUpdate(supabase, params.id, {
     url: leadWebhookUrl,
     regenerate: regenerateWebhookSecret,
@@ -473,48 +435,51 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
   }
 
   // RLS (chatbots_update: is_org_member) enforces tenant scoping.
-  const { error } = await supabase
-    .from('chatbots')
-    .update({
-      ...(allowTaskCreation !== undefined ? { allow_task_creation: allowTaskCreation } : {}),
-      ...(taskReminderEmail !== undefined ? { task_reminder_email: taskReminderEmail } : {}),
-      ...(generatedAutoMemory !== undefined ? { generated_auto_memory: generatedAutoMemory } : {}),
-      ...(allowDocumentGeneration !== undefined ? { allow_document_generation: allowDocumentGeneration } : {}),
-      ...(agentToolsDisabled !== undefined ? { agent_tools_disabled: agentToolsDisabled } : {}),
-      ...(generatedAutoEmail !== undefined ? { generated_auto_email: generatedAutoEmail } : {}),
-      ...(calendarProvider !== undefined ? { calendar_provider: calendarProvider } : {}),
-      ...(calendarSuggestSlots !== undefined ? { calendar_suggest_slots: calendarSuggestSlots } : {}),
-      ...(calendarBooking !== undefined ? { calendar_booking: calendarBooking } : {}),
-      ...(meetingDurationMinutes !== undefined ? { meeting_duration_minutes: meetingDurationMinutes } : {}),
-      ...(systemPromptTemplate !== undefined ? { system_prompt_template: systemPromptTemplate } : {}),
-      ...(name ? { name } : {}),
-      ...(isPublic !== undefined ? { is_public: isPublic } : {}),
-      ...(allowedOrigins !== undefined ? { allowed_origins: allowedOrigins } : {}),
-      ...(useDocuments !== undefined ? { use_documents: useDocuments } : {}),
-      ...(useAiIndexing !== undefined ? { use_ai_indexing: useAiIndexing } : {}),
-      ...(allowEmailTool !== undefined ? { allow_email_tool: allowEmailTool } : {}),
-      ...(allowVisitorUploads !== undefined ? { allow_visitor_uploads: allowVisitorUploads } : {}),
-      ...(analyzeVisitorFiles !== undefined ? { analyze_visitor_files: analyzeVisitorFiles } : {}),
-      ...(allowVisitorDictation !== undefined ? { allow_visitor_dictation: allowVisitorDictation } : {}),
-      ...(allowLeadQualification !== undefined ? { allow_lead_qualification: allowLeadQualification } : {}),
-      ...(showLoadingSteps !== undefined ? { show_loading_steps: showLoadingSteps } : {}),
-      ...(notificationEmail !== undefined ? { notification_email: notificationEmail } : {}),
-      ...(loadingMessages !== undefined ? { loading_messages: loadingMessages } : {}),
-      ...(leadQualificationCriteria !== undefined
-        ? { lead_qualification_criteria: leadQualificationCriteria }
-        : {}),
-      ...(meetingLink !== undefined ? { meeting_link: meetingLink } : {}),
-      ...(botName !== undefined ? { bot_name: botName } : {}),
-      ...(welcomeMessage !== undefined ? { welcome_message: welcomeMessage } : {}),
-      ...(suggestedQuestions !== undefined ? { suggested_questions: suggestedQuestions } : {}),
-      ...(sourceRefresh !== undefined ? { source_refresh: sourceRefresh } : {}),
-      ...(corpusType !== undefined ? { corpus_type: corpusType } : {}),
-      ...(sections !== undefined ? { sections } : {}),
-      ...webhookChange.update,
-      // En dernier : un changement de visibilité impose is_public.
-      ...(visibilityUpdate ?? {}),
-    })
-    .eq('id', params.id);
+  // Ce qui est réellement écrit : un réglage oublié dans une liste à part ne peut plus être refusé.
+  const update = {
+    ...(allowTaskCreation !== undefined ? { allow_task_creation: allowTaskCreation } : {}),
+    ...(taskReminderEmail !== undefined ? { task_reminder_email: taskReminderEmail } : {}),
+    ...(generatedAutoMemory !== undefined ? { generated_auto_memory: generatedAutoMemory } : {}),
+    ...(allowDocumentGeneration !== undefined ? { allow_document_generation: allowDocumentGeneration } : {}),
+    ...(agentToolsDisabled !== undefined ? { agent_tools_disabled: agentToolsDisabled } : {}),
+    ...(generatedAutoEmail !== undefined ? { generated_auto_email: generatedAutoEmail } : {}),
+    ...(calendarProvider !== undefined ? { calendar_provider: calendarProvider } : {}),
+    ...(calendarSuggestSlots !== undefined ? { calendar_suggest_slots: calendarSuggestSlots } : {}),
+    ...(calendarBooking !== undefined ? { calendar_booking: calendarBooking } : {}),
+    ...(meetingDurationMinutes !== undefined ? { meeting_duration_minutes: meetingDurationMinutes } : {}),
+    ...(systemPromptTemplate !== undefined ? { system_prompt_template: systemPromptTemplate } : {}),
+    ...(name ? { name } : {}),
+    ...(isPublic !== undefined ? { is_public: isPublic } : {}),
+    ...(allowedOrigins !== undefined ? { allowed_origins: allowedOrigins } : {}),
+    ...(useDocuments !== undefined ? { use_documents: useDocuments } : {}),
+    ...(useAiIndexing !== undefined ? { use_ai_indexing: useAiIndexing } : {}),
+    ...(allowEmailTool !== undefined ? { allow_email_tool: allowEmailTool } : {}),
+    ...(allowVisitorUploads !== undefined ? { allow_visitor_uploads: allowVisitorUploads } : {}),
+    ...(analyzeVisitorFiles !== undefined ? { analyze_visitor_files: analyzeVisitorFiles } : {}),
+    ...(allowVisitorDictation !== undefined ? { allow_visitor_dictation: allowVisitorDictation } : {}),
+    ...(allowLeadQualification !== undefined ? { allow_lead_qualification: allowLeadQualification } : {}),
+    ...(showLoadingSteps !== undefined ? { show_loading_steps: showLoadingSteps } : {}),
+    ...(notificationEmail !== undefined ? { notification_email: notificationEmail } : {}),
+    ...(loadingMessages !== undefined ? { loading_messages: loadingMessages } : {}),
+    ...(leadQualificationCriteria !== undefined
+      ? { lead_qualification_criteria: leadQualificationCriteria }
+      : {}),
+    ...(meetingLink !== undefined ? { meeting_link: meetingLink } : {}),
+    ...(botName !== undefined ? { bot_name: botName } : {}),
+    ...(welcomeMessage !== undefined ? { welcome_message: welcomeMessage } : {}),
+    ...(suggestedQuestions !== undefined ? { suggested_questions: suggestedQuestions } : {}),
+    ...(sourceRefresh !== undefined ? { source_refresh: sourceRefresh } : {}),
+    ...(corpusType !== undefined ? { corpus_type: corpusType } : {}),
+    ...(sections !== undefined ? { sections } : {}),
+    ...webhookChange.update,
+    // En dernier : un changement de visibilité impose is_public.
+    ...(visibilityUpdate ?? {}),
+  };
+  if (Object.keys(update).length === 0) {
+    return NextResponse.json({ error: 'Rien à mettre à jour.' }, { status: 400 });
+  }
+
+  const { error } = await supabase.from('chatbots').update(update).eq('id', params.id);
 
   if (error) {
     const { message } = reportDbError('chatbot.update_failed', error, { chatbotId: params.id });
