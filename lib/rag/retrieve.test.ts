@@ -178,21 +178,38 @@ describe('retrieveForQuestion', () => {
     vi.mocked(hybridSearch)
       .mockResolvedValueOnce([chunk('p', 1), chunk('q', 0)])
       .mockResolvedValueOnce([chunk('p', 1)])
-      .mockResolvedValueOnce([chunk('enduit', 0)]);
+      .mockResolvedValueOnce([chunk('enduit', 0)])
+      .mockResolvedValueOnce([chunk('guide', 3), chunk('q', 0)]);
 
     const result = await retrieveForQuestion({ ...scope, question: '12 plaques hydrofuges et 2 sacs d’enduit ?' });
 
-    expect(hybridSearch).toHaveBeenCalledTimes(3);
+    expect(hybridSearch).toHaveBeenCalledTimes(4);
     expect(hybridSearch).toHaveBeenNthCalledWith(1, expect.objectContaining({ criteriaFilter: expect.objectContaining({ bool: expect.anything() }) }));
     expect(hybridSearch).toHaveBeenNthCalledWith(3, expect.objectContaining({ queryText: 'enduit', queryEmbedding: [0.3, 0.4] }));
     expect(vi.mocked(hybridSearch).mock.calls[2][0].criteriaFilter).toBeUndefined();
-    expect(result.candidates.map((c) => c.document_id)).toEqual(['p', 'enduit', 'q']);
+    expect(result.candidates.map((c) => c.document_id)).toEqual(['p', 'enduit', 'q', 'guide']);
   });
 
-  it('runs a single search without sub-queries', async () => {
+  it('runs a single search without sub-queries in a corpus without fields', async () => {
+    vi.mocked(loadCatalogFields).mockResolvedValue(null);
     rewritten(undefined);
     await retrieveForQuestion({ ...scope, question: 'Un circuit ?' });
     expect(hybridSearch).toHaveBeenCalledTimes(1);
+  });
+
+  // Mesure du 2026-12-14 : « quel temps au Vietnam en février ? » ne trouvait que des fiches, pas le guide des saisons.
+  it('also searches the documents that are not catalogue sheets in a corpus with fields', async () => {
+    rewritten(undefined);
+    vi.mocked(hybridSearch)
+      .mockResolvedValueOnce([chunk('fiche', 0), chunk('guide', 1)])
+      .mockResolvedValueOnce([chunk('guide', 1), chunk('guide', 4)]);
+    const result = await retrieveForQuestion({ ...scope, question: 'Quel temps au Vietnam en février ?' });
+    expect(hybridSearch).toHaveBeenCalledTimes(2);
+    expect(hybridSearch).toHaveBeenNthCalledWith(2, expect.objectContaining({
+      criteriaFilter: { bool: { must_not: { term: { facet_indexed: true } } } },
+      maxChunks: 3,
+    }));
+    expect(result.candidates.map((c) => `${c.document_id}#${c.chunk_index}`)).toEqual(['fiche#0', 'guide#1', 'guide#4']);
   });
 });
 
@@ -356,23 +373,38 @@ describe('rankedCriteria (roadmap V2 P3.17)', () => {
   });
 });
 
-// Mesure du 2026-12-14 : 21 sources sous « plako ba 13 hydrofug », les fiches d'un guide n'étant pas utilisées.
+// Mesure du 2026-12-14 : 21 puis 9 sources sous « plako ba 13 hydrofug », pour une seule fiche citée.
 describe('answerSources (P3.7)', () => {
+  const sheet = (id: string, title: string, content: string) => ({ ...chunk(id, 0, content), document_filename: `${title}.md`, card: true });
   const guide = { ...chunk('guide', 0, 'Rails NB-OSS-R48, vis NB-VIS-TTPC25.'), document_filename: 'Guide cloison.md' };
-  const rail = { ...chunk('rail', 0, 'Code article : NB-OSS-R48'), document_filename: 'Rail R48 longueur 3 m.md' };
-  const vis = { ...chunk('vis', 0, 'Code article : NB-VIS-TTPC25'), document_filename: 'Vis TTPC 25 mm.md' };
-  const cheville = { ...chunk('cheville', 0, 'Code article : NB-VIS-CHEV640'), document_filename: 'Cheville à frapper 6 x 40 mm.md' };
+  const rail = sheet('rail', 'Rail R48 longueur 3 m', 'Code article : NB-OSS-R48');
+  const vis = sheet('vis', 'Vis TTPC 25 mm', 'Code article : NB-VIS-TTPC25');
+  const cheville = sheet('cheville', 'Cheville à frapper 6 x 40 mm', 'Code article : NB-VIS-CHEV640');
   const chunks = [guide, rail, vis, cheville];
   const referenced = ['rail', 'vis', 'cheville'];
 
-  it('lists the reference sheets the answer cites, by reference or by the first words of their title', () => {
-    const answer = 'Il faut des rails R48 de 3 m, la vis NB-VIS-TTPC25 et des chevilles à frapper 6 × 40 mm.';
+  it('lists the sheets the answer cites, by reference or by the words of their title in order', () => {
+    const answer = 'Il faut des rails NB-OSS-R48, la vis TTPC de 25 mm et des chevilles à frapper 6 × 40 mm.';
     expect(answerSources(chunks, referenced, answer)).toEqual(['Guide cloison.md', 'Rail R48 longueur 3 m.md', 'Vis TTPC 25 mm.md', 'Cheville à frapper 6 x 40 mm.md']);
   });
 
-  it('leaves out the reference sheets an answer does not use, and all of them before the answer', () => {
+  it('leaves out the sheets an answer does not use, and the reference sheets before the answer', () => {
     expect(answerSources(chunks, referenced, 'La plaque hydrofuge est en stock.')).toEqual(['Guide cloison.md']);
     expect(answerSources(chunks, referenced, null)).toEqual(['Guide cloison.md']);
     expect(answerSources(chunks, [], null)).toHaveLength(4);
+  });
+
+  it('leaves out the sheets found by the search itself when the answer does not cite them', () => {
+    const hydrofuge = sheet('h', 'Plaque de plâtre hydrofuge BA13', 'Référence : NB-2024');
+    const standard = sheet('s', 'Plaque de plâtre standard BA13', 'Référence : NB-2001');
+    const answer = 'La **plaque de plâtre hydrofuge BA13 Placoria** correspond à votre recherche.';
+    expect(answerSources([hydrofuge, standard, guide], [], answer)).toEqual(['Plaque de plâtre hydrofuge BA13.md', 'Guide cloison.md']);
+  });
+
+  it('does not take a title whose words are spread over the answer for a citation', () => {
+    const m250 = sheet('m250', 'Montant M48 longueur 2,50 m', 'Référence : NB-OSS-M48-250');
+    const m300 = sheet('m300', 'Montant M48 longueur 3 m', 'Référence : NB-OSS-M48-300');
+    const answer = 'Montant M48 longueur 2,50 m : 3 barres en stock.';
+    expect(answerSources([m250, m300], [], answer)).toEqual(['Montant M48 longueur 2,50 m.md']);
   });
 });

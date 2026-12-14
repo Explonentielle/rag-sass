@@ -205,6 +205,8 @@ export interface RetrievedChunk {
   document_filename: string;
   chunk_index: number;
   score: number;
+  /** Fiche d'un catalogue (document à critères), par opposition à un guide ou une page libre. */
+  card?: boolean;
 }
 
 const RRF_RANK_CONSTANT = 60;
@@ -273,7 +275,7 @@ export async function hybridSearch(params: {
           filter,
         },
       },
-      _source: ['content', 'document_id', 'document_filename', 'chunk_index'],
+      _source: ['content', 'document_id', 'document_filename', 'chunk_index', 'facet_indexed'],
     }),
     es.search({
       index: CHUNKS_INDEX,
@@ -285,7 +287,7 @@ export async function hybridSearch(params: {
         num_candidates: Math.max(50, rankWindowSize * 5),
         filter,
       },
-      _source: ['content', 'document_id', 'document_filename', 'chunk_index'],
+      _source: ['content', 'document_id', 'document_filename', 'chunk_index', 'facet_indexed'],
     }),
   ]);
 
@@ -327,6 +329,7 @@ export async function hybridSearch(params: {
       document_filename: source.document_filename,
       chunk_index: source.chunk_index,
       score,
+      ...(source.facet_indexed === true && { card: true }),
     }));
 }
 
@@ -400,7 +403,7 @@ export async function facetSearch(params: {
   const total = typeof result.hits.total === 'number' ? result.hits.total : (result.hits.total?.value ?? 0);
   const hits = result.hits.hits.map((hit) => {
     const source = hit._source as { content: string; document_id: string; document_filename: string; chunk_index: number };
-    return { ...source, score: hit._score ?? 0 };
+    return { ...source, score: hit._score ?? 0, card: true };
   });
   return { total, hits, ...(buckets && { breakdown: buckets.map((b) => ({ value: String(b.key), count: b.doc_count })) }) };
 }
@@ -437,6 +440,6 @@ export async function referenceSearch(params: {
   });
   return result.hits.hits.map((hit) => {
     const source = hit._source as { content: string; document_id: string; document_filename: string; chunk_index: number };
-    return { ...source, score: hit._score ?? 0 };
+    return { ...source, score: hit._score ?? 0, card: true };
   });
 }

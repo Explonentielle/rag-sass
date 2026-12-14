@@ -11,6 +11,7 @@ import {
   INTERLOCUTOR_HEADING,
   PROMPT_TEMPLATES,
   PUBLIC_SCOPE_RULE,
+  LANGUAGE_RULE,
   PUNCTUATION_RULE,
   QUANTITY_RULE,
 } from './prompts';
@@ -55,6 +56,11 @@ describe('buildSystemPrompt', () => {
     expect(buildSystemPrompt({ systemPromptTemplate: template })).toContain(QUANTITY_RULE);
     expect(buildSystemPrompt({ systemPromptTemplate: template })).toContain(PUNCTUATION_RULE);
     expect(buildSystemPrompt({ systemPromptTemplate: template, useDocuments: false })).not.toContain(QUANTITY_RULE);
+  });
+
+  it('asks to answer in the language of the question, with names and references as in the documents', () => {
+    expect(buildSystemPrompt({ systemPromptTemplate: template })).toContain(LANGUAGE_RULE);
+    expect(LANGUAGE_RULE).toContain('sauf si les instructions ci-dessus imposent une langue');
   });
 
   it('sends the template as-is when useDocuments is false, with no document wrapper', () => {

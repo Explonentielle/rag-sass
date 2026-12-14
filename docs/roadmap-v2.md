@@ -1354,6 +1354,19 @@ pilote.
   une question de choix lance une sous-recherche par catégorie de produits
   liée au besoin, et une information absente se dit « pas trouvée » ; règle
   de ponctuation (`PUNCTUATION_RULE`, corpus avec documents seulement).
+  Vérifiés en prod le 2026-12-14 par MCP (11 questions, Point P et Carrefour
+  voyage) : confort d'été (fibre de bois et ouate), quantités de la cloison
+  au tour 2, refus de dimensionner, aucun tiret long. Trois défauts restants,
+  corrigés le même jour, à vérifier en prod : le tri des sources ne visait que
+  les fiches des références d'un guide, celles trouvées par la recherche
+  restaient toutes listées (9 sources pour « plako ba 13 hydrofug », une
+  citée) : toute fiche est désormais filtrée, par référence ou titre cité ;
+  le guide des saisons n'arrivait pas parmi les candidats de « quel temps au
+  Vietnam en février ? », pris par les fiches : recherche à part dans les
+  documents qui ne sont pas des fiches ; une question en anglais recevait une
+  réponse en français : règle de langue (`LANGUAGE_RULE`, corpus avec
+  documents seulement, le mode sans documents envoyant le comportement tel
+  quel).
 - Limite de débit MCP en mémoire, par instance Vercel : compteur partagé
   (base ou Redis) si une limite exacte devient nécessaire (item 104).
 - Écritures MCP sans portée restreinte : corbeille, historique des versions,

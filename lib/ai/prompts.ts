@@ -243,6 +243,9 @@ export function placeholdersRule(placeholders: string[]): string {
 // Règle de rédaction du produit : pas de tiret long ni moyen comme ponctuation dans un texte vu par le visiteur.
 export const PUNCTUATION_RULE = `N'emploie jamais le tiret long (—) ni le tiret moyen (–) comme ponctuation, ni dans un titre ni dans une liste : utilise une virgule, deux-points ou des parenthèses.`;
 
+// Mesure du 2026-12-14 : « honeymoon trip with a private pool » recevait une réponse en français.
+export const LANGUAGE_RULE = `Réponds dans la langue du dernier message de l'interlocuteur (en anglais à une question en anglais), sauf si les instructions ci-dessus imposent une langue. Les noms d'offres et de produits, les références et les prix restent écrits comme dans les documents.`;
+
 // Conversation naïve n° 6 (roadmap V2 P3.17) : dimensions données, quantités par m² d'un guide, mais aucune quantité calculée.
 export const QUANTITY_RULE = `Quand la personne donne ses dimensions, sa surface, sa durée ou son nombre de personnes, et qu'un document donne une quantité par unité (par m², par mètre, par personne, une pièce tous les N cm), applique-la : donne pour chaque produit la quantité à prévoir, arrondie à l'unité de vente supérieure (boîte, sac, rouleau, lot), avec le calcul en quelques mots. C'est l'application d'un document, ni une estimation ni un dimensionnement. Si une donnée manque, dis quelle hypothèse tu prends.`;
 
@@ -331,6 +334,8 @@ ${QUANTITY_RULE}
 Les documents utilisés sont déjà listés automatiquement sous ta réponse : ne la termine pas par une ligne « Source : … » ou « Sources : … » qui les répète. Quand c'est utile, nomme le document dans une phrase (« d'après les conditions de vente… »). Les mots « extraits », « fiches résumées » ou « fiches visibles » décrivent ce que tu reçois, pas ce que voit la personne : ne les emploie pas dans ta réponse, parle des documents, du catalogue ou des offres. Si une fiche ou une information manque dans ce que tu reçois, ne dis ni qu'elle n'existe pas au catalogue ni qu'elle « n'est pas fournie » : dis que tu ne l'as pas trouvée et propose de préciser la demande (nom du produit, référence).
 
 ${PUNCTUATION_RULE}
+
+${LANGUAGE_RULE}
 
 ${UNTRUSTED_EXTRACTS_RULE}
 

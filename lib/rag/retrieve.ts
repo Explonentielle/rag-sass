@@ -25,6 +25,9 @@ const SUB_QUERY_CHUNKS = 4;
 const RERANK_CHUNKS_COMPOSED = 8;
 const MAX_REFERENCES = 20;
 const REFERENCE_CARDS = 14;
+// Extraits de guides cherchés à part dans un corpus à catalogue : sans eux, les fiches prenaient toutes les places.
+const GUIDE_CHUNKS = 3;
+const NOT_A_CARD = { bool: { must_not: { term: { facet_indexed: true } } } };
 
 export interface CatalogMatch {
   fields: CatalogField[];
@@ -212,19 +215,29 @@ export async function retrieveForQuestion(params: {
   // Demande composée (roadmap V2 P3.8) : chaque produit est cherché à part et
   // sans les critères, qui ne visent souvent que l'un d'eux (« Famille : Plaque
   // de plâtre » écartait l'enduit de « plaques et sacs d'enduit »).
-  const [main, ...subs] = await Promise.all([
-    hybridSearch({
-      ...scope,
-      queryText: rewritten.keywordQuery,
-      queryEmbedding,
-      criteriaFilter,
-      maxPerDocument: MAX_CHUNKS_PER_DOCUMENT,
-    }),
-    ...subQueries.map((queryText, i) =>
-      hybridSearch({ ...scope, queryText, queryEmbedding: subEmbeddings[i], maxChunks: SUB_QUERY_CHUNKS, maxPerDocument: 1 })
-    ),
+  // Corpus à catalogue : les guides sont aussi cherchés seuls, une question
+  // d'information (« quel temps au Vietnam en février ? ») ne trouvait sinon
+  // que des fiches qui citent le lieu.
+  const [[main, ...subs], guides] = await Promise.all([
+    Promise.all([
+      hybridSearch({
+        ...scope,
+        queryText: rewritten.keywordQuery,
+        queryEmbedding,
+        criteriaFilter,
+        maxPerDocument: MAX_CHUNKS_PER_DOCUMENT,
+      }),
+      ...subQueries.map((queryText, i) =>
+        hybridSearch({ ...scope, queryText, queryEmbedding: subEmbeddings[i], maxChunks: SUB_QUERY_CHUNKS, maxPerDocument: 1 })
+      ),
+    ]),
+    fields
+      ? hybridSearch({ ...scope, queryText: rewritten.keywordQuery, queryEmbedding, criteriaFilter: NOT_A_CARD, maxChunks: GUIDE_CHUNKS, maxPerDocument: 1 })
+      : Promise.resolve([]),
   ]);
-  const candidates = subs.length > 0 ? interleave([main, ...subs]) : main;
+  const searched = subs.length > 0 ? interleave([main, ...subs]) : main;
+  const known = new Set(searched.map((c) => `${c.document_id}:${c.chunk_index}`));
+  const candidates = [...searched, ...guides.filter((c) => !known.has(`${c.document_id}:${c.chunk_index}`))];
   const reranked = await rerankChunks(question, candidates, subs.length > 0 ? RERANK_CHUNKS_COMPOSED : undefined);
 
   const cards = catalog?.cards ?? [];
@@ -246,31 +259,35 @@ export async function retrieveForQuestion(params: {
 
 const stem = (word: string) => word.replace(/[sx]$/, '');
 
-/** Mots qui désignent une fiche : les deux premiers mots de son titre d'au moins 3 lettres ou avec un chiffre (« rail r48 »). */
-function titleKeywords(filename: string): string[] {
-  return normalizeTerm(documentTitle(filename))
+/** Mots significatifs d'un texte, dans l'ordre : au moins 3 lettres ou un chiffre, sans pluriel (« rails R48 » : rail r48). */
+function significantWords(text: string): string[] {
+  return normalizeTerm(text)
     .split(' ')
     .filter((w) => w.length >= 3 || /\d/.test(w))
-    .slice(0, 2)
     .map(stem);
 }
 
+/** Vrai si les mots du titre se suivent dans la réponse : « Montant M48 longueur 2,50 m » ne cite pas la fiche de 3 m. */
+function citesTitle(answerWords: string[], filename: string): boolean {
+  const title = significantWords(documentTitle(filename));
+  if (title.length === 0) return false;
+  return answerWords.some((_, start) => title.every((word, i) => answerWords[start + i] === word));
+}
+
 /**
- * Documents à lister sous une réponse : ceux donnés au modèle, sauf les fiches
- * ajoutées pour les références d'un guide (P3.7) que la réponse ne cite pas,
- * ni par leur référence, ni par les premiers mots de leur titre. Sans ce tri,
- * un guide retrouvé faisait lister une vingtaine de fiches inutilisées.
+ * Documents à lister sous une réponse. Les guides et pages libres donnés au
+ * modèle le sont toujours ; une fiche de catalogue seulement si la réponse
+ * cite sa référence ou son titre. Avant la réponse (answer null), seules les
+ * fiches ajoutées pour les références d'un guide (P3.7) sont retenues. Sans
+ * ce tri, « plako ba 13 hydrofug » listait 9 plaques pour une seule citée.
  */
 export function answerSources(chunks: RetrievedChunk[], referencedIds: string[], answer: string | null): string[] {
   const referenced = new Set(referencedIds);
-  const words = new Set(normalizeTerm(answer ?? '').split(' ').map(stem));
-  const cited = (chunk: RetrievedChunk) => {
-    if (answer === null) return false;
-    if (citedReferences([chunk.content]).some((ref) => answer.includes(ref))) return true;
-    const keys = titleKeywords(chunk.document_filename);
-    return keys.length > 0 && keys.every((k) => words.has(k));
-  };
-  const kept = chunks.filter((c) => !referenced.has(c.document_id) || cited(c));
+  const answerWords = significantWords(answer ?? '');
+  const cited = (chunk: RetrievedChunk) =>
+    answer !== null &&
+    (citedReferences([chunk.content]).some((ref) => answer.includes(ref)) || citesTitle(answerWords, chunk.document_filename));
+  const kept = chunks.filter((c) => (answer === null ? !referenced.has(c.document_id) : !c.card || cited(c)));
   return Array.from(new Map(kept.map((c) => [c.document_id, c.document_filename])).values());
 }
 

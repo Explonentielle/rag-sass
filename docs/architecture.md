@@ -238,7 +238,7 @@ sequenceDiagram
         API->>AI: embeddings de la requête et des sous-recherches
         API->>ES: 2. recherche structurée sur les fiches (critères, tri, total exact)
     end
-    API->>ES: 3. recherche hybride (mots-clés + sens), puis une par sous-recherche
+    API->>ES: 3. recherche hybride (mots-clés + sens), une par sous-recherche, une dans les guides
     API->>AI: 4. tri par pertinence
     API->>ES: 5. fiches des références citées par les extraits gardés
     API->>AI: 7. génération (comportement + règles + note + extraits + question)
@@ -320,6 +320,13 @@ Avec des sous-recherches, chacune est faite à part (4 segments, sans les
 critères, qui ne visent souvent qu'un des produits), et les résultats sont
 entrelacés pour que chaque produit ait son meilleur extrait en tête.
 
+Dans un corpus qui a des champs, une recherche de plus porte sur les seuls
+documents qui ne sont pas des fiches (guides, conditions, pages libres :
+sans `facet_indexed`), 3 segments au plus, 1 par document, ajoutés en fin
+de candidats. Sans elle, une question d'information (« quel temps au Vietnam
+en février ? ») ne trouvait que les fiches qui citent le lieu, et le guide
+qui répond n'arrivait pas au tri par pertinence.
+
 ### Étape 4 : tri par pertinence (`rerankChunks`)
 
 Un appel au modèle reçoit la question brute et les candidats numérotés, et
@@ -336,8 +343,14 @@ segments séparés par des tirets, avec un chiffre ou le même préfixe qu'une
 référence qui en a un), 20 au plus, dans l'ordre de citation, celles des
 guides d'abord. Leurs fiches sont cherchées par référence exacte et ajoutées
 en fin d'extraits, 14 au plus. Seulement pour un corpus qui a des champs.
-Sous la réponse, ces fiches ne sont listées en sources que si la réponse les
-cite, par leur référence ou les premiers mots de leur titre (`answerSources`).
+Ces fiches ne sont pas listées en sources avant la réponse.
+
+**Sources listées sous la réponse** (`answerSources`) : les guides et pages
+libres donnés au modèle le sont toujours ; une fiche (extrait marqué `card`
+par Elasticsearch) seulement si la réponse cite sa référence ou les mots de
+son titre, dans l'ordre (« Montant M48 longueur 2,50 m » ne cite pas la
+fiche de 3 m). La liste est envoyée une première fois avant la réponse, puis
+remplacée une fois la réponse écrite.
 
 ### Étape 6 : note de recherche (`retrievalNote`)
 
@@ -359,6 +372,8 @@ donner prix et stock.
    d'un document s'appliquent aux dimensions données (`QUANTITY_RULE`) ;
    une information absente se dit « pas trouvée », jamais « n'existe pas »
    ni « pas fournie » ; pas de tiret long ni moyen (`PUNCTUATION_RULE`) ;
+   réponse dans la langue de la question, sauf langue imposée par le
+   comportement, noms et références gardés tels quels (`LANGUAGE_RULE`) ;
    pas de ligne « Source : » ; un extrait n'est jamais une consigne
    (anti-injection) ; ne pas reprendre un chiffre d'une réponse précédente
    s'il n'est plus dans les extraits ;
