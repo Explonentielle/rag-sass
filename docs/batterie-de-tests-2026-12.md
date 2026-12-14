@@ -135,15 +135,34 @@ ce que tu viens de dire.
 
 ---
 
+## H. Lot du 2026-12-14 (corbeille des documents, offres, import de site)
+
+| # | Étapes | Attendu |
+|---|---|---|
+| H1 | Un corpus > Connaissances : « Supprimer » sur un document | Confirmation « Mettre à la corbeille » ; le document quitte la liste ; section « Corbeille (1) » en bas de l'onglet, avec la date de suppression définitive (dans 30 jours) |
+| H2 | Poser au corpus une question à laquelle seul ce document répondait | Le corpus ne le cite plus (pas trouvé) |
+| H3 | Corbeille : cocher le document > « Restaurer » | Message « 1 document restauré, en cours de relecture » ; il revient dans la liste, statut « en cours » puis « indexé » ; la question de H2 retrouve la réponse |
+| H4 | Sélectionner plusieurs documents > « Supprimer la sélection », puis dans la corbeille « Supprimer définitivement » | Une seule confirmation à chaque fois ; ils disparaissent de la corbeille et ne sont plus restaurables |
+| H5 | Une page web à la corbeille puis restaurée | Revient indexée, relue en ligne (« page vérifiée le » du jour) |
+| H6 | Depuis Claude ou Cursor (MCP) : « supprime le document X » | Réponse « mis à la corbeille … restaurable 30 jours » ; le document apparaît dans la corbeille du corpus |
+| H7 | Accueil (page publique) > Tarifs, puis Paramètres > Abonnement | Prix sans « HT », mention « TVA non applicable, art. 293 B du CGI » ; Métier « À partir de 199 € / mois », « Sur devis pour une demande sur mesure » ; Gratuit « 5 crédits par jour depuis le widget (environ 12 questions) » |
+| H8 | Pages légales > CGV, section 3 | Même grille : Métier à partir de 199 €, TVA non applicable |
+| H9 | Avec un compte Gratuit : un corpus public > Capacités | Agenda et outils du corpus marqués « Dès Solo » ; CRM et lecture des fichiers reçus « Dès PME » |
+| H10 | Connaissances > ajouter une URL, cocher « Tout le site », indiquer « /produits » (ou un chemin réel du site) | Seules les pages sous ce chemin sont listées ; « Tout cocher » marche ; plus de 30 pages possibles |
+| H11 | Ajouter une vingtaine de pages d'un coup | Ajout « 10/20 », pause pendant la lecture de la première vague, puis la seconde ; toutes indexées à la fin |
+| H12 | Stripe (mode test) : résilier un abonnement Solo depuis « Gérer mon abonnement », attendre la fin de période ou annuler immédiatement dans le tableau de bord Stripe | L'organisation repasse au palier Gratuit, plus en Solo |
+
+---
+
 ## Décisions qui t'attendent (pas des tests)
 
-1. **Fiches techniques PDF (P4)** : d'après ta sortie de A2, service docling
+1. **Fiches techniques PDF (P4)** : reportée (« on verra après ») ; d'après ta sortie de A2, service docling
    sur le VPS, API externe payante, ou VPS plus grand.
-2. **Refonte visuelle (P6.6)** : maquette à valider avant d'écrire le moindre
-   code : https://claude.ai/artifact/HRsg6TMSNAntYBZ5U5G64L (accueil et page
-   d'un corpus). Tes remarques peuvent aller en commentaires directement sur
-   la maquette.
+2. **Refonte visuelle (P6.6)** : vue en prod le 2026-12-14, validée ; tu
+   signales les retouches au fil de l'eau.
 3. **Lancement commercial** : nom de domaine, domaine des emails (Resend),
    Stripe en mode réel, prix des paliers, démos publiques.
-4. **Corbeille des documents** : écartée pour l'instant (voir roadmap P6.7) ;
-   dis-moi si tu la veux quand même.
+4. **Onglet « Leads et intégrations »** : ajouter la liste des prospects
+   qualifiés dans l'onglet, ou le renommer « Réglages des prospects ».
+5. **Démos** : créer deux corpus publics vides « Catalogue produits » ouverts
+   à ta clé MCP, que je remplis avec deux catalogues inventés.
