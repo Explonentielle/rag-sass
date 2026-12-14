@@ -17,6 +17,8 @@ import {
   isAllowedByRobots,
   parseRobots,
   MAX_SITE_PAGES,
+  MAX_CRAWLED_PAGES,
+  isUnderPath,
   type RobotsRules,
 } from '@/lib/connectors/siteLinks';
 
@@ -429,21 +431,29 @@ async function readSitemapLocs(origin: string, declared: string[] = []): Promise
 
 /**
  * Returns up to `maxPages` normalized page URLs of the site `rawUrl` belongs
- * to, starting with `rawUrl` itself (as reached after redirects). Throws
+ * to, starting with `rawUrl` itself (as reached after redirects), limited to
+ * the pages under `pathPrefix` when one is given. Throws
  * UnsupportedDocumentError only if the start page itself can't be fetched;
  * a missing sitemap or an unreachable linked page is simply skipped.
  */
-export async function discoverSiteUrls(rawUrl: string, maxPages = MAX_SITE_PAGES): Promise<string[]> {
+export async function discoverSiteUrls(
+  rawUrl: string,
+  { pathPrefix = null, maxPages = MAX_SITE_PAGES }: { pathPrefix?: string | null; maxPages?: number } = {}
+): Promise<string[]> {
   const { html: startHtml, url: start } = await fetchPublicHtml(rawUrl);
-  const found = new Set<string>([normalizePageUrl(start)]);
+  // Hors du chemin demandé, la page de départ n'est pas proposée, mais ses liens sont suivis.
+  const found = new Set<string>(isUnderPath(start.pathname, pathPrefix) ? [normalizePageUrl(start)] : []);
+  const seen = new Set<string>([normalizePageUrl(start)]);
   // La page de départ est choisie par l'utilisateur ; les pages découvertes suivent robots.txt.
   const robots = await readRobots(start.origin).catch(() => parseRobots(''));
 
   const add = (href: string, base: URL): string | null => {
     if (found.size >= maxPages) return null;
     const page = toSameSitePageUrl(href, base);
-    if (!page || found.has(page)) return null;
+    if (!page || seen.has(page)) return null;
+    seen.add(page);
     const target = new URL(page);
+    if (!isUnderPath(target.pathname, pathPrefix)) return null;
     if (!isAllowedByRobots(robots, target.pathname + target.search)) return null;
     found.add(page);
     return page;
@@ -454,7 +464,8 @@ export async function discoverSiteUrls(rawUrl: string, maxPages = MAX_SITE_PAGES
 
   const linkedFromStart = extractHrefs(startHtml)
     .map((href) => add(href, start))
-    .filter((page): page is string => page !== null);
+    .filter((page): page is string => page !== null)
+    .slice(0, MAX_CRAWLED_PAGES);
 
   for (let i = 0; i < linkedFromStart.length && found.size < maxPages; i += DISCOVERY_BATCH_SIZE) {
     const batch = linkedFromStart.slice(i, i + DISCOVERY_BATCH_SIZE);

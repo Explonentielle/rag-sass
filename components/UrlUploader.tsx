@@ -7,6 +7,9 @@ import { Input } from '@/components/ui/Card';
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 5 * 60 * 1000;
+// Pages ajoutées par vagues (roadmap V2 P3.6) : la vague suivante part quand celle-ci est lue,
+// pour ne pas lancer des centaines de lectures en même temps.
+const WAVE_SIZE = 10;
 
 interface DiscoveredPage {
   url: string;
@@ -37,6 +40,8 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
   const [pages, setPages] = useState<DiscoveredPage[] | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [pathPrefix, setPathPrefix] = useState('');
+  const [limitReached, setLimitReached] = useState(false);
 
   async function pollUntilDone(documentId: string, deadline: number) {
     const res = await fetch(`/api/documents/${documentId}`).catch(() => null);
@@ -54,8 +59,23 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
     setTimeout(() => pollUntilDone(documentId, deadline), POLL_INTERVAL_MS);
   }
 
+  async function waitUntilRead(documentIds: string[], deadline: number) {
+    let pending = documentIds;
+    while (pending.length > 0 && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+      const statuses = await Promise.all(
+        pending.map(async (id) => {
+          const res = await fetch(`/api/documents/${id}`).catch(() => null);
+          const body = await res?.json().catch(() => null);
+          return body?.document?.status as string | undefined;
+        })
+      );
+      pending = pending.filter((_, i) => statuses[i] !== 'indexed' && statuses[i] !== 'error' && statuses[i] !== undefined);
+    }
+  }
+
   /** Returns an error message, or null on success. */
-  async function addOneUrl(pageUrl: string): Promise<string | null> {
+  async function addOneUrl(pageUrl: string, poll = true): Promise<string | { documentId: string } | null> {
     const res = await fetch('/api/documents/upload-url', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -68,6 +88,7 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
     }
     const body = await res.json().catch(() => null);
     if (body?.document?.id) {
+      if (!poll) return { documentId: body.document.id };
       pollUntilDone(body.document.id, Date.now() + POLL_TIMEOUT_MS);
     }
     return null;
@@ -83,7 +104,7 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
     if (!wholeSite) {
       const addError = await addOneUrl(url.trim());
       setSubmitting(false);
-      if (addError) {
+      if (typeof addError === 'string') {
         setError(addError);
         return;
       }
@@ -95,7 +116,7 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
     const res = await fetch('/api/documents/discover-urls', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chatbotId, url: url.trim() }),
+      body: JSON.stringify({ chatbotId, url: url.trim(), pathPrefix }),
     }).catch(() => null);
     setSubmitting(false);
 
@@ -105,6 +126,7 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
       return;
     }
     const discovered: DiscoveredPage[] = body.pages;
+    setLimitReached(!!body.limitReached);
     setPages(discovered);
     setSelected(new Set(discovered.filter((p) => !p.alreadyAdded).map((p) => p.url)));
   }
@@ -126,13 +148,18 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
     setProgress({ done: 0, total: toAdd.length });
     const failures: string[] = [];
 
-    // One at a time: each request returns as soon as the document row exists
-    // (indexing continues in the background), so this stays quick without
-    // firing N ingestions at the server at once.
-    for (const [i, pageUrl] of toAdd.entries()) {
-      const addError = await addOneUrl(pageUrl);
-      if (addError) failures.push(`${displayPath(pageUrl)} : ${addError}`);
-      setProgress({ done: i + 1, total: toAdd.length });
+    // Une page à la fois dans une vague, puis attente de sa lecture avant la suivante.
+    for (let start = 0; start < toAdd.length; start += WAVE_SIZE) {
+      const wave = toAdd.slice(start, start + WAVE_SIZE);
+      const ids: string[] = [];
+      for (const [i, pageUrl] of wave.entries()) {
+        const added = await addOneUrl(pageUrl, false);
+        if (typeof added === 'string') failures.push(`${displayPath(pageUrl)} : ${added}`);
+        else if (added) ids.push(added.documentId);
+        setProgress({ done: start + i + 1, total: toAdd.length });
+      }
+      if (start + WAVE_SIZE < toAdd.length) await waitUntilRead(ids, Date.now() + POLL_TIMEOUT_MS);
+      router.refresh();
     }
 
     setProgress(null);
@@ -184,14 +211,44 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
         </Button>
       </form>
 
+      {wholeSite && pages === null && (
+        <label className="flex w-full max-w-xl flex-wrap items-center gap-2 text-xs text-slate-600">
+          Seulement les adresses qui commencent par
+          <Input
+            value={pathPrefix}
+            onChange={(e) => setPathPrefix(e.target.value)}
+            placeholder="/produits (facultatif)"
+            disabled={busy}
+            className="min-w-[10rem] flex-1"
+          />
+        </label>
+      )}
+
       {pages !== null && (
         <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-3 text-left">
           <p className="text-sm font-medium text-slate-900">
             {pages.length} page{pages.length > 1 ? 's' : ''} trouvée{pages.length > 1 ? 's' : ''}
           </p>
           <p className="mb-2 text-xs text-slate-500">
-            Décochez celles à ne pas ajouter. Chaque page devient un document séparé.
+            Décochez celles à ne pas ajouter. Chaque page devient un document séparé ; au-delà de {WAVE_SIZE}, elles
+            sont ajoutées par vagues : gardez cette page ouverte jusqu’à la fin.
           </p>
+          {limitReached && (
+            <p className="mb-2 text-xs text-brass-700">
+              Liste limitée à {pages.length} pages : indiquez un chemin (par exemple /produits) pour cibler une partie du
+              site.
+            </p>
+          )}
+          <label className="mb-1 flex items-center gap-2 text-xs font-medium text-slate-600">
+            <input
+              type="checkbox"
+              checked={selected.size === pages.length && pages.length > 0}
+              disabled={progress !== null}
+              onChange={() => setSelected(selected.size === pages.length ? new Set() : new Set(pages.map((p) => p.url)))}
+              className="h-3.5 w-3.5 rounded border-slate-300"
+            />
+            Tout cocher
+          </label>
           <ul className="max-h-64 space-y-1 overflow-y-auto">
             {pages.map((page) => (
               <li key={page.url}>

@@ -144,7 +144,7 @@ d'eux-mêmes.
 | P3.3 | Réimport : retirer les produits absents du fichier | ✅ 2026-12-10, migration 0055 appliquée, worker à reconstruire |
 | P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | ✅ 2026-12-10 |
 | P3.5 | Évaluation catalogue : 30 questions à réponse vérifiée (`eval/catalog/questions.json`) | ✅ 2026-12-10 : 27/30, puis 28/30, puis **30/30** en prod sur ~100 fiches par corpus |
-| P3.6 | Import de site : `robots.txt`, sitemaps, JSON-LD (item 103) | 🛠️ 2026-12-10 : robots.txt, sitemaps déclarés, JSON-LD faits ; filtre par chemin et vagues restent |
+| P3.6 | Import de site : `robots.txt`, sitemaps, JSON-LD (item 103) | 🚀 2026-12-10 : robots.txt, sitemaps déclarés, JSON-LD ; 2026-12-14 : filtre par chemin, 500 pages, ajout par vagues ; à vérifier en prod |
 | P3.7 | Des références citées (guide de chantier) aux fiches produits : prix et stock | ✅ 2026-12-10, à vérifier en prod |
 | P3.8 | Décomposer un besoin composé en 2 à 4 recherches | ✅ 2026-12-10, à vérifier en prod |
 | P3.9 | Nouvelles colonnes d'un réimport : les proposer au lieu de les ignorer | ✅ 2026-12-10 |
@@ -452,6 +452,19 @@ sitemaps qu'il déclare, en plus de `/sitemap.xml`. Une page qui déclare un
 référence, marque, catégorie, prix et disponibilité en lignes « Clé :
 valeur », lues comme critères. Restent : filtre par chemin et import en
 vagues sur le travailleur (au-delà de 30 pages).
+
+**Fait le 2026-12-14** : champ « Seulement les adresses qui commencent
+par » (`normalizePathPrefix`, `isUnderPath` : « /produits » couvre
+« /produits/x », pas « /produits-phares » ; la page de départ hors du chemin
+n'est pas proposée mais ses liens sont suivis). La liste monte à 500 pages
+(`MAX_SITE_PAGES`), surtout lues dans les sitemaps ; seules 30 pages sont
+ouvertes pour y chercher des liens (`MAX_CRAWLED_PAGES`). Au-delà de 500,
+un message invite à indiquer un chemin. Ajout par vagues de 10 depuis le
+navigateur (`UrlUploader`) : la vague suivante part quand les pages de la
+précédente sont lues. Choix : vagues côté navigateur plutôt que sur le
+travailleur du VPS, sans nouveau type de tâche à déployer ; limite : l'onglet
+doit rester ouvert. Le passage au travailleur reste possible si de gros
+sites le demandent.
 
 **Tests MCP du 2026-12-10** (`ask_corpus` en debug sur Point P et Carrefour
 voyage, catalogues fictifs de `test-data/catalogues/` et guides de

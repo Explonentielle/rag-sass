@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { discoverSiteUrls, UnsupportedDocumentError } from '@/lib/rag/extract';
-import { normalizePageUrl } from '@/lib/connectors/siteLinks';
+import { MAX_SITE_PAGES, normalizePageUrl, normalizePathPrefix } from '@/lib/connectors/siteLinks';
 import { logWarn, logError } from '@/lib/logger';
 
 // "Scan the whole site" (docs/roadmap.md item 50), step 1: lists the pages of
@@ -23,6 +23,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const chatbotId: string | undefined = body?.chatbotId;
   const url: string | undefined = body?.url?.trim();
+  const pathPrefix = normalizePathPrefix(typeof body?.pathPrefix === 'string' ? body.pathPrefix.slice(0, 300) : null);
   if (!chatbotId || !url) {
     return NextResponse.json({ error: 'chatbotId et url sont requis.' }, { status: 400 });
   }
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
 
   let pages: string[];
   try {
-    pages = await discoverSiteUrls(url);
+    pages = await discoverSiteUrls(url, { pathPrefix });
   } catch (err) {
     if (err instanceof UnsupportedDocumentError) {
       return NextResponse.json({ error: err.message }, { status: 400 });
@@ -69,5 +70,7 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     pages: pages.map((page) => ({ url: page, alreadyAdded: alreadyAdded.has(page) })),
+    limitReached: pages.length >= MAX_SITE_PAGES,
+    pathPrefix,
   });
 }

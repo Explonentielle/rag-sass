@@ -40,7 +40,7 @@ La qualité du résultat dépend de la netteté de l'image. Si aucun texte lisib
 
 Dans Corpus.ai, la section Pages web de l'onglet Connaissances accepte l'adresse d'une page, par exemple la page des tarifs ou des conditions de livraison. Corpus.ai lit le contenu principal de la page et l'ajoute au corpus.
 
-Pour ajouter plusieurs pages d'un coup, cochez « Tout le site » avant de valider. Corpus.ai recherche les pages du site, jusqu'à 30 pages, en respectant les règles d'accès que le site publie pour les robots. Vous voyez la liste des pages trouvées, décochez celles à ne pas ajouter, puis validez. Chaque page devient un document séparé.
+Pour ajouter plusieurs pages d'un coup, cochez « Tout le site » avant de valider. Corpus.ai recherche les pages du site, jusqu'à 500 pages, surtout dans le plan du site (sitemap), en respectant les règles d'accès que le site publie pour les robots. Pour ne prendre qu'une partie du site, indiquez un chemin dans « Seulement les adresses qui commencent par », par exemple /produits. Vous voyez la liste des pages trouvées, décochez celles à ne pas ajouter, puis validez. Chaque page devient un document séparé. Au-delà de 10 pages, elles sont ajoutées par vagues de 10 : gardez la page ouverte jusqu'à la fin de l'ajout.
 
 Corpus.ai lit les pages publiques, telles que le serveur du site les envoie. Une page réservée à des utilisateurs connectés, ou dont le texte n'apparaît qu'après exécution de scripts dans le navigateur, peut ne pas être lue correctement.
 

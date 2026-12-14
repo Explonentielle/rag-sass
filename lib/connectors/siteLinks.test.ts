@@ -3,7 +3,7 @@
 // ne garder que les pages du même site.
 
 import { describe, it, expect } from 'vitest';
-import { extractHrefs, extractSitemapLocs, normalizePageUrl, toSameSitePageUrl } from './siteLinks';
+import { extractHrefs, extractSitemapLocs, isUnderPath, normalizePageUrl, normalizePathPrefix, toSameSitePageUrl } from './siteLinks';
 
 const base = new URL('https://www.exemple.fr/');
 
@@ -72,5 +72,33 @@ describe('toSameSitePageUrl', () => {
 
   it('maps an in-page anchor back to the page itself', () => {
     expect(toSameSitePageUrl('#faq', base)).toBe('https://www.exemple.fr/');
+  });
+});
+
+describe('normalizePathPrefix', () => {
+  it('reads a path typed in any common form', () => {
+    expect(normalizePathPrefix('/produits/')).toBe('/produits');
+    expect(normalizePathPrefix('produits')).toBe('/produits');
+    expect(normalizePathPrefix('https://exemple.fr/catalogue/bois/')).toBe('/catalogue/bois');
+  });
+
+  it('limits nothing when empty or the root', () => {
+    expect(normalizePathPrefix('')).toBeNull();
+    expect(normalizePathPrefix('  / ')).toBeNull();
+    expect(normalizePathPrefix(undefined)).toBeNull();
+  });
+});
+
+describe('isUnderPath', () => {
+  it('keeps the path itself and the pages below it only', () => {
+    expect(isUnderPath('/produits', '/produits')).toBe(true);
+    expect(isUnderPath('/produits/plaque-ba13', '/produits')).toBe(true);
+    expect(isUnderPath('/Produits/Plaque', '/produits')).toBe(true);
+    expect(isUnderPath('/produits-phares', '/produits')).toBe(false);
+    expect(isUnderPath('/contact', '/produits')).toBe(false);
+  });
+
+  it('keeps every page without a path filter', () => {
+    expect(isUnderPath('/contact', null)).toBe(true);
   });
 });

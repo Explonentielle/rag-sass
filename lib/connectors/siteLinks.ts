@@ -3,7 +3,10 @@
 // pages of the same site. No network and no DOM library here, so it can be
 // unit-tested directly; fetching lives in lib/rag/extract.ts (discoverSiteUrls).
 
-export const MAX_SITE_PAGES = 30;
+// Pages listées (surtout lues dans les sitemaps, peu coûteux) et pages réellement
+// ouvertes pour y chercher des liens (roadmap V2 P3.6).
+export const MAX_SITE_PAGES = 500;
+export const MAX_CRAWLED_PAGES = 30;
 
 const NON_PAGE_EXTENSION =
   /\.(pdf|jpe?g|png|gif|webp|avif|svg|ico|css|js|mjs|json|xml|txt|csv|zip|rar|gz|mp4|webm|mov|mp3|wav|woff2?|ttf|otf|eot|docx?|xlsx?|pptx?)$/i;
@@ -80,6 +83,31 @@ export function toSameSitePageUrl(href: string, base: URL): string | null {
   if (NON_PAGE_EXTENSION.test(target.pathname)) return null;
   if (NON_PAGE_PATH_PREFIXES.some((prefix) => target.pathname.startsWith(prefix))) return null;
   return normalizePageUrl(target);
+}
+
+/**
+ * Chemin saisi pour limiter l'exploration (« /produits », « produits/ » ou une
+ * adresse complète) ramené à « /produits » ; null s'il ne limite rien.
+ */
+export function normalizePathPrefix(raw: string | null | undefined): string | null {
+  const value = (raw ?? '').trim();
+  if (!value) return null;
+  let path = value;
+  try {
+    if (/^https?:\/\//i.test(value)) path = new URL(value).pathname;
+  } catch {
+    return null;
+  }
+  path = `/${path.replace(/^\/+/, '')}`.replace(/\/+$/, '');
+  return path.length > 1 ? path : null;
+}
+
+/** La page est-elle sous ce chemin (« /produits » couvre « /produits/x », pas « /produits-phares ») ? */
+export function isUnderPath(pathname: string, prefix: string | null): boolean {
+  if (!prefix) return true;
+  const lower = pathname.toLowerCase();
+  const p = prefix.toLowerCase();
+  return lower === p || lower.startsWith(`${p}/`);
 }
 
 // robots.txt (roadmap V2 P3.6) : l'exploration d'un site respecte les règles
