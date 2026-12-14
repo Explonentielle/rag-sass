@@ -1,9 +1,7 @@
 import ChatWidget from '@/components/ChatWidget';
 import EmbedBubbleWidget from '@/components/EmbedBubbleWidget';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
-import { WIDGET_BRANDING_PLANS } from '@/lib/billing/plans';
-import { toWidgetAppearance } from '@/lib/chat/widgetAppearance';
+import { loadPublicWidgetConfig } from '@/lib/chat/publicWidgetConfig';
 
 // Only #rgb / #rrggbb / #rrggbbaa — the value flows into inline styles, so
 // this keeps it to a harmless CSS color instead of trusting an arbitrary
@@ -38,29 +36,11 @@ export default async function EmbedPage({ params: paramsPromise, searchParams: s
   // regardless of what loads here. Falls back to defaults (ChatWidget's
   // resolveLoadingMessages) on any failure, including a chatbot that doesn't
   // exist.
-  const admin = getAdminClient();
-  const { data: chatbot } = await admin
-    .from('chatbots')
-    .select(
-      'loading_messages, allow_visitor_uploads, show_loading_steps, bot_name, welcome_message, suggested_questions, logo_path, organizations(plan)'
-    )
-    .eq('id', params.chatbotId)
-    .single();
-  const loadingMessages = chatbot?.loading_messages ?? undefined;
-  // Display only (shows the file button) — /api/public-chat/files enforces
-  // the setting server-side regardless of what the page says.
-  const allowUploads = chatbot?.allow_visitor_uploads ?? false;
-  const showLoadingSteps = chatbot?.show_loading_steps ?? false;
-
-  // "Propulsé par Corpus.ai" stays on unless the org's plan is known to be
-  // one that includes the white-label widget (docs/roadmap.md item 60).
-  const org = Array.isArray(chatbot?.organizations) ? chatbot?.organizations[0] : chatbot?.organizations;
-  const appearance = chatbot
-    ? toWidgetAppearance(chatbot, {
-        logoUrl: getLogoPublicUrl(admin, chatbot.logo_path),
-        showBranding: !org || WIDGET_BRANDING_PLANS.includes(org.plan),
-      })
-    : undefined;
+  // Bouton fichier : affichage seulement, /api/public-chat/files vérifie le réglage côté serveur.
+  const { loadingMessages, allowUploads, showLoadingSteps, appearance } = await loadPublicWidgetConfig(
+    getAdminClient(),
+    params.chatbotId
+  );
 
   if (searchParams.widget === '1') {
     return (

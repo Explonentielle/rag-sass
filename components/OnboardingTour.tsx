@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Card';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import ChatWidget from '@/components/ChatWidget';
+import { usePublicWidgetConfig } from '@/components/usePublicWidgetConfig';
 import { IconBadge, ICONS } from '@/components/icons';
 import type { DocumentStatus } from '@/types/database';
 import { Dialog } from '@/components/ui/Dialog';
@@ -48,6 +49,8 @@ export default function OnboardingTour({
   const [chatbotId, setChatbotId] = useState<string | null>(null);
   const [chatbotName, setChatbotName] = useState('');
   const [selectedExistingId, setSelectedExistingId] = useState(existingChatbots[0]?.id ?? '');
+  // Le test de l'étape 4 montre le widget tel que les visiteurs le verront (accueil, suggestions).
+  const widgetConfig = usePublicWidgetConfig(chatbotId, step === 4);
 
   // Étape "document"
   const inputRef = useRef<HTMLInputElement>(null);
@@ -284,7 +287,13 @@ export default function OnboardingTour({
               Posez-lui une question, comme le feraient vos visiteurs.
             </p>
             <div className="mt-4 flex h-80 flex-col">
-              <ChatWidget chatbotId={chatbotId} placeholder="Essayez une question..." />
+              <ChatWidget
+                chatbotId={chatbotId}
+                placeholder="Essayez une question..."
+                loadingMessages={widgetConfig?.loadingMessages}
+                showLoadingSteps={widgetConfig?.showLoadingSteps}
+                appearance={widgetConfig?.appearance ? { ...widgetConfig.appearance, showBranding: false } : undefined}
+              />
             </div>
           </div>
         )}

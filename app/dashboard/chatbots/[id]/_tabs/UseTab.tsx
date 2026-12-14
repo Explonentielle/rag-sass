@@ -122,7 +122,11 @@ export async function AnalysisTab({ chatbot }: TabProps) {
           description="Comparez, totalisez ou retrouvez une information sur l'ensemble des documents analysés."
         >
           <div className="flex h-[32rem] flex-col">
-            <ChatWidget chatbotId={chatbot.id} />
+            <ChatWidget
+              chatbotId={chatbot.id}
+              loadingMessages={chatbot.loading_messages ?? undefined}
+              showLoadingSteps={chatbot.show_loading_steps}
+            />
           </div>
         </TabSection>
       )}

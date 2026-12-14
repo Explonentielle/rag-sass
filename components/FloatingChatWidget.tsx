@@ -5,31 +5,43 @@ import { usePathname } from 'next/navigation';
 import ChatWidget from '@/components/ChatWidget';
 import { Icon, ICONS } from '@/components/icons';
 import { LogoMark } from '@/components/ui/Logo';
+import { usePublicWidgetConfig } from '@/components/usePublicWidgetConfig';
 
 /**
  * Floating support widget, shown site-wide (landing + app) when
  * NEXT_PUBLIC_SUPPORT_CHATBOT_ID is configured. Points at the public,
  * unauthenticated /api/public-chat endpoint — see docs/integration.md.
+ * Mêmes réglages d'affichage que le widget installé chez un client, chargés à la première ouverture.
  */
 export default function FloatingChatWidget() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const chatbotId = process.env.NEXT_PUBLIC_SUPPORT_CHATBOT_ID;
+  const hidden = !chatbotId || !!pathname?.startsWith('/embed');
+  const config = usePublicWidgetConfig(chatbotId, open && !hidden);
 
   // The /embed/[chatbotId] page IS a chat widget — don't stack a second
   // floating one on top of it.
-  if (!chatbotId || pathname?.startsWith('/embed')) return null;
+  if (hidden) return null;
 
   return (
     <div className="fixed bottom-5 right-5 z-40">
       {open && (
-        <div className="mb-3 h-[28rem] w-80 sm:w-96">
-          <ChatWidget
-            chatbotId={chatbotId}
-            apiEndpoint="/api/public-chat"
-            placeholder="Une question sur Corpus.ai ?"
-            className="h-full rounded-xl border border-slate-200 shadow-float"
-          />
+        <div className="mb-3 h-[32rem] w-80 sm:w-96">
+          {config ? (
+            <ChatWidget
+              chatbotId={chatbotId as string}
+              apiEndpoint="/api/public-chat"
+              placeholder="Une question sur Corpus.ai ?"
+              className="h-full rounded-xl border border-slate-200 shadow-float"
+              loadingMessages={config.loadingMessages}
+              allowUploads={config.allowUploads}
+              showLoadingSteps={config.showLoadingSteps}
+              appearance={config.appearance}
+            />
+          ) : (
+            <div className="h-full animate-pulse rounded-xl border border-slate-200 bg-white shadow-float" aria-label="Chargement du chat" />
+          )}
         </div>
       )}
       <button
