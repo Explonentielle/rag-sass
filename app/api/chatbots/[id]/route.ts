@@ -552,12 +552,15 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
     return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
   }
 
-  const { data: documents } = await supabase
-    .from('documents')
-    .select('storage_path')
-    .eq('chatbot_id', chatbot.id);
+  const [{ data: documents }, { data: trashed }] = await Promise.all([
+    supabase.from('documents').select('storage_path').eq('chatbot_id', chatbot.id),
+    supabase.from('document_trash').select('document').eq('chatbot_id', chatbot.id),
+  ]);
 
-  const storagePaths = (documents ?? []).map((d) => d.storage_path);
+  const storagePaths = [
+    ...(documents ?? []).map((d) => d.storage_path),
+    ...(trashed ?? []).map((t) => t.document.storage_path),
+  ].filter((p): p is string => !!p);
 
   try {
     await deleteChatbotChunks(chatbot.id);

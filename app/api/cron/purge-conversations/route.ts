@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { purgeExpiredConversations } from '@/lib/retentionPurge';
+import { purgeExpiredDocumentTrash } from '@/lib/documents/documentTrash';
 import { logError } from '@/lib/logger';
 
 // Without CRON_SECRET set, the auth check below never reads `request`
@@ -25,8 +26,10 @@ export async function GET(request: Request) {
   }
 
   try {
-    const result = await purgeExpiredConversations(getAdminClient());
-    return NextResponse.json(result);
+    const admin = getAdminClient();
+    const result = await purgeExpiredConversations(admin);
+    const documents = await purgeExpiredDocumentTrash(admin);
+    return NextResponse.json({ ...result, trashedDocumentsPurged: documents.purged });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Erreur inconnue.';
     logError('cron.purge_conversations_failed', { error: message });

@@ -217,6 +217,18 @@ textes ni recalculer les vecteurs.
 `GET /api/documents/[id]/original` (lien signé d'une minute) ou l'outil MCP
 `get_original`.
 
+**Corbeille** (roadmap V2 P6.7, `lib/documents/documentTrash.ts`, migration
+0057) : une suppression depuis le tableau de bord copie la ligne dans
+`document_trash`, retire ses segments de l'index et la ligne de `documents`,
+mais garde l'original. Rien d'autre (recherche, plafonds, synchronisations,
+MCP) n'a donc à filtrer un état « à la corbeille ». « Restaurer » recrée la
+ligne avec le même identifiant et la réindexe depuis l'original (une page web
+est relue en ligne) ; la purge quotidienne (`/api/cron/purge-conversations`)
+efface ligne et original après 30 jours. Les suppressions par MCP, le
+retrait des produits absents d'un réimport et la suppression d'un corpus
+restent définitifs. Les liens d'une tâche ou d'un document généré vers le
+document (`on delete set null`) ne reviennent pas avec lui.
+
 ## 6. Le flux d'une question, étape par étape
 
 Le même code sert les quatre points d'entrée : le chat du tableau de bord

@@ -665,7 +665,7 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.4 | Mentions à compléter jamais recopiées au visiteur, alerte dans le comportement | 🚀 2026-12-10, à vérifier en prod |
 | P6.5 | Rapidité de l'application (région Vercel, requêtes, chargements) | 🛠️ 2026-12-10, voir ci-dessous |
 | P6.6 | Refonte visuelle du tableau de bord : plus agréable, plus simple, plus accessible | 🟡 fondations et écrans principaux poussés le 2026-12-12, passe finale à faire |
-| P6.7 | Corbeille : suppression réversible des conversations et des documents pendant 30 jours | 🛠️ 2026-12-10 : conversations faites (migration 0056 appliquée) ; documents écartés, voir ci-dessous |
+| P6.7 | Corbeille : suppression réversible des conversations et des documents pendant 30 jours | 🚀 conversations le 2026-12-10 (migration 0056) ; documents le 2026-12-14 (migration 0057), à vérifier en prod |
 | P6.8 | Listes longues : sélection multiple, suppression groupée, recherche et pagination partout | ✅ 2026-12-10 |
 | P6.9 | Bot public : question hors sujet acceptée quand l'envoi de fichiers est activé ; pouces 👍/👎 plus visibles ; source citée deux fois | ✅ 2026-12-10, à vérifier en prod |
 
@@ -833,6 +833,19 @@ une synchronisation. Leur suppression garde la sélection multiple et la
 confirmation existantes ; un fichier supprimé se réimporte, un catalogue se
 réimporte, une page se réindexe. À reprendre si le besoin se confirme, avec
 un drapeau dans l'index et un filtre commun à toutes les recherches.
+
+**Fait le 2026-12-14 (documents, demande du fondateur)**, sans drapeau :
+la ligne part dans une table à part, `document_trash` (migration 0057), ses
+segments quittent l'index, l'original reste dans Storage ; les ~80 lectures
+de `documents` n'ont donc rien à filtrer et aucune synchronisation ne voit
+un document fantôme. Suppression unitaire et groupée du tableau de bord ;
+section « Corbeille » en bas de l'onglet Connaissances (Restaurer, Supprimer
+définitivement) ; restauration avec le même identifiant puis réindexation
+depuis l'original en arrière-plan (20 au plus par requête, page web relue en
+ligne) ; purge quotidienne après 30 jours, originaux compris ; originaux de
+la corbeille retirés aussi à la suppression d'un corpus ou d'une
+organisation. Restent définitifs : suppressions MCP, produits retirés par un
+réimport. Les originaux à la corbeille comptent dans l'espace de stockage.
 
 **P6.9 : hors sujet et fichiers des visiteurs** (test du 2026-12-10). Sur le
 widget d'un client, « capitale du Pérou ? » a reçu « Lima », alors que

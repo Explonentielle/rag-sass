@@ -8,6 +8,8 @@ import { Card } from '@/components/ui/Card';
 import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import DeleteDocumentButton from '@/components/DeleteDocumentButton';
 import { DocumentCheckbox, DocumentSelectionProvider } from '@/components/DocumentSelection';
+import DocumentTrashList from '@/components/DocumentTrashList';
+import { TRASH_DAYS } from '@/lib/retentionPurge';
 import CatalogImport from '@/components/CatalogImport';
 import CatalogFieldsSection from '@/components/CatalogFieldsSection';
 import { acceptsCatalog, describeImportJob } from '@/lib/catalog/importJobs';
@@ -60,7 +62,7 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
   const connectorsAllowed = !!plan && CONNECTORS_ALLOWED_PLANS.includes(plan);
   // Produits du catalogue à part, et seulement les plus récents : un catalogue de
   // plusieurs milliers de fiches ne se charge ni ne s'affiche en entier.
-  const [{ data, error }, productsResult, connections, originalSizes, importsResult] = await Promise.all([
+  const [{ data, error }, productsResult, connections, originalSizes, importsResult, trashResult] = await Promise.all([
     supabase
       .from('documents')
       .select(DOCUMENT_COLUMNS)
@@ -82,6 +84,8 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
     getOriginalSizes(supabase, chatbot.organization_id),
     // Derniers imports de catalogue (item 105), pour suivre ceux en cours.
     supabase.from('import_jobs').select('*').eq('chatbot_id', chatbot.id).order('created_at', { ascending: false }).limit(3),
+    // Corbeille (roadmap V2 P6.7, migration 0057).
+    supabase.from('document_trash').select('id, document, deleted_at').eq('chatbot_id', chatbot.id).order('deleted_at', { ascending: false }).limit(500),
   ]);
   const others = logQueryError('corpus_knowledge.documents_failed', { chatbotId: chatbot.id }, data, error) ?? [];
   const products =
@@ -97,6 +101,12 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
     })
   );
   const connected = new Set(connections.map((c) => c.provider));
+  const trashed = (logQueryError('corpus_knowledge.trash_failed', { chatbotId: chatbot.id }, trashResult.data, trashResult.error) ?? []).map((t) => ({
+    id: t.id,
+    filename: t.document.filename,
+    deletedAt: t.deleted_at,
+    purgeAt: new Date(new Date(t.deleted_at).getTime() + TRASH_DAYS * 24 * 60 * 60 * 1000).toISOString(),
+  }));
 
   // Ce que l'onglet affiche dépend du type du corpus (roadmap V2 P6.1) ; le reste
   // est derrière « Afficher tous les réglages ».
@@ -275,6 +285,15 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
         splitProducts ? 'Autres documents' : 'Documents',
         others,
         'Aucun document pour l’instant. Commencez par ajouter un fichier ou l’adresse d’une page.'
+      )}
+
+      {trashed.length > 0 && (
+        <TabSection
+          title={`Corbeille (${trashed.length.toLocaleString('fr-FR')})`}
+          description={`Documents mis à la corbeille : le corpus ne s’en sert plus. Restaurez-les dans les ${TRASH_DAYS} jours ; au-delà, ils sont supprimés définitivement avec leur original.`}
+        >
+          <DocumentTrashList documents={trashed} />
+        </TabSection>
       )}
 
       {hidden.length > 0 && <MoreSettings>{hidden.map((s) => blocks[s])}</MoreSettings>}

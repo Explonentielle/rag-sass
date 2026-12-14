@@ -384,6 +384,25 @@ export interface Database {
           indexed_at?: string | null;
         };
       };
+      document_trash: {
+        Row: {
+          id: string;
+          chatbot_id: string;
+          document: Database['public']['Tables']['documents']['Row'];
+          deleted_at: string;
+          deleted_by: string | null;
+        };
+        Insert: {
+          id: string;
+          chatbot_id: string;
+          document: Database['public']['Tables']['documents']['Row'];
+          deleted_at?: string;
+          deleted_by?: string | null;
+        };
+        Update: {
+          deleted_at?: string;
+        };
+      };
       conversations: {
         Row: {
           id: string;

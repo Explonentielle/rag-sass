@@ -118,6 +118,7 @@ Quelques autres limites de Corpus.ai :
 - une analyse de contrat porte sur un seul contrat ;
 - un corpus qui contient des enregistrements vocaux, ou une Analyse de documents, ne peut pas devenir public ;
 - la position de la bulle du widget (en bas à droite) n'est pas réglable, ni la police ;
-- un document supprimé ne passe pas par une corbeille : seules les conversations en ont une ;
+- un document supprimé par un outil d'IA branché en MCP ne passe pas par la corbeille : seuls ceux supprimés depuis le tableau de bord y vont ;
+- un document restauré depuis la corbeille est relu depuis son original ; une page web est relue en ligne, dans sa version du jour ;
 - l'application et les textes du widget sont en français uniquement, même si les réponses suivent la langue du visiteur ;
 - la prise de rendez-vous en ligne avec l'équipe Corpus.ai n'existe pas : le contact se fait par email, téléphone ou WhatsApp.

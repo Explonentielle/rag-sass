@@ -46,7 +46,7 @@ export function DocumentSelectionProvider({ documentIds, children }: { documentI
   async function handleDelete() {
     const ids = [...selected];
     const count = ids.length;
-    if (!(await confirm({ title: `Supprimer ${count} document${count > 1 ? 's' : ''} ?`, message: `${count > 1 ? 'Ils seront retirés' : 'Il sera retiré'} du corpus, qui ne s’en servira plus.`, confirmLabel: 'Supprimer', tone: 'danger' }))) return;
+    if (!(await confirm({ title: `Mettre ${count} document${count > 1 ? 's' : ''} à la corbeille ?`, message: `Le corpus ne s’en servira plus. Vous pourrez ${count > 1 ? 'les' : 'le'} restaurer pendant 30 jours depuis la corbeille, en bas de l’onglet Connaissances du corpus.`, confirmLabel: 'Mettre à la corbeille', tone: 'danger' }))) return;
     setDeleting(true);
     setError(null);
     let done = 0;

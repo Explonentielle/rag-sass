@@ -12,7 +12,7 @@ export default function DeleteDocumentButton({ documentId }: { documentId: strin
   async function handleDelete(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    if (!(await confirm({ title: 'Supprimer ce document ?', message: 'Il sera retiré du corpus, qui ne s’en servira plus.', confirmLabel: 'Supprimer', tone: 'danger' }))) {
+    if (!(await confirm({ title: 'Mettre ce document à la corbeille ?', message: 'Le corpus ne s’en servira plus. Vous pourrez le restaurer pendant 30 jours depuis la corbeille, en bas de l’onglet Connaissances du corpus.', confirmLabel: 'Mettre à la corbeille', tone: 'danger' }))) {
       return;
     }
     setLoading(true);

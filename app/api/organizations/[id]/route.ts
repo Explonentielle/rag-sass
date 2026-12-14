@@ -53,12 +53,15 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
     return NextResponse.json({ error: 'Organisation introuvable.' }, { status: 404 });
   }
 
-  const { data: documents } = await supabase
-    .from('documents')
-    .select('storage_path, chatbots!inner(organization_id)')
-    .eq('chatbots.organization_id', params.id);
+  const [{ data: documents }, { data: trashed }] = await Promise.all([
+    supabase.from('documents').select('storage_path, chatbots!inner(organization_id)').eq('chatbots.organization_id', params.id),
+    supabase.from('document_trash').select('document, chatbots!inner(organization_id)').eq('chatbots.organization_id', params.id),
+  ]);
 
-  const storagePaths = (documents ?? []).map((d) => d.storage_path);
+  const storagePaths = [
+    ...(documents ?? []).map((d) => d.storage_path),
+    ...(trashed ?? []).map((t) => t.document.storage_path),
+  ].filter((p): p is string => !!p);
 
   try {
     await deleteOrganizationChunks(params.id);

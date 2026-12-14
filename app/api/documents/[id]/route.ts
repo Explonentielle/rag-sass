@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { reportDbError } from '@/lib/reportError';
 import { createClient } from '@/lib/supabase/server';
-import { deleteDocument } from '@/lib/documents/deleteDocument';
+import { trashDocument } from '@/lib/documents/documentTrash';
 
 // Polled by DocumentUploader while a document is being processed in the
 // background (see waitUntil in app/api/documents/upload/route.ts).
@@ -40,19 +40,11 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
 
   // RLS (documents_select: scoped via chatbots.organization_id) enforces
   // tenant scoping — a documentId from another org simply won't be found.
-  const { data: document, error: fetchError } = await supabase
-    .from('documents')
-    .select('id, storage_path, chatbot_id')
-    .eq('id', params.id)
-    .single();
-
-  if (fetchError || !document) {
-    return NextResponse.json({ error: 'Document introuvable.' }, { status: 404 });
-  }
-
-  const deleted = await deleteDocument(supabase, document);
-  if (!deleted.ok) {
-    const { message } = reportDbError('document.delete_failed', deleted.error, { documentId: document.id });
+  // Mis à la corbeille, restaurable 30 jours (roadmap V2 P6.7).
+  const trashed = await trashDocument(supabase, params.id, user.id);
+  if (!trashed.ok) {
+    if (!trashed.dbError) return NextResponse.json({ error: trashed.error }, { status: 404 });
+    const { message } = reportDbError('document.trash_failed', trashed.dbError, { documentId: params.id });
     return NextResponse.json({ error: message }, { status: 400 });
   }
   return NextResponse.json({ ok: true });
