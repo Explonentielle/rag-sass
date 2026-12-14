@@ -271,7 +271,9 @@ corpus en a, la liste de ses champs avec des exemples de valeurs et leurs
 - `criteria`, seulement si le corpus a des champs : `filters` (par champ :
   valeurs voulues, valeurs refusées `exclude`, minimum, maximum, dates) et
   `sort` (« le moins cher » : prix croissant). Les valeurs sont écrites dans
-  la langue du catalogue.
+  la langue du catalogue. Un nombre qui fait partie d'un nom ou d'une
+  référence (« iPhone 15 », « BA13 ») n'est pas une mesure : il reste dans
+  les mots-clés.
 
 En cas d'échec, la question brute sert de requête et il n'y a pas de critère.
 
@@ -492,6 +494,11 @@ centre, ses sources, les endroits où il répond). Audit et maquettes :
   `FieldError` ;
 - `Dialog` (portail, focus retenu, Échap) et `useConfirm()` à la place de
   `window.confirm()` ; `Pagination` ; `Skeleton` ;
+- logo « Strates » (`components/ui/Logo.tsx`) : `LogoMark` (symbole, version
+  `reduced` sous 20 px) et `Wordmark` (« Corpus·ai », point vert sur fond
+  sombre, bleu sur fond clair) ; le favicon `app/icon.svg` reprend les mêmes
+  tracés, à modifier ensemble ; le widget d'un client garde son propre logo,
+  seule la mention « Propulsé par » porte celui de Corpus.ai ;
 - page d'accueil : `components/landing/Pieuvre.tsx` (SVG animé sans
   JavaScript) et `components/landing/MetierDemo.tsx` (onglets accessibles,
   produits des catalogues de `test-data/`).
