@@ -30,7 +30,8 @@ R = épaisseur (en mètres) ÷ lambda. Plus le lambda est petit, plus l'isolant 
 
 - Entre chevrons puis sous chevrons, en deux couches croisées pour couper les ponts thermiques.
 - Pare-vapeur continu côté pièce, joints scotchés (CV-MB-HYGRO + CV-MB-ADH), avant la plaque de plâtre sur fourrures.
-- Fibre de bois ou ouate recommandées sous une toiture exposée au soleil (voir « Confort d'été »).
+- Sous une toiture exposée au soleil, préférer la fibre de bois (CV-FB-100, CV-FB-145) ou la ouate de cellulose en panneau (CV-OC-100) : voir « Confort d'été ». La ouate en vrac est réservée aux combles perdus.
+- Pour atteindre R = 6 en rampants : deux couches, par exemple 145 mm puis 100 mm de fibre de bois (R = 3,80 + 2,60 = 6,40), ou 145 mm de fibre de bois puis 100 mm de ouate en panneau (R = 3,80 + 2,50 = 6,30).
 
 ## Murs par l'intérieur
 
