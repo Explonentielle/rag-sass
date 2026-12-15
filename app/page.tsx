@@ -89,6 +89,7 @@ function TopNav({ isLoggedIn }: { isLoggedIn: boolean }) {
           <a href="#fonctionnement" className="hover:text-white">Fonctionnement</a>
           <a href="#securite" className="hover:text-white">Sécurité</a>
           <a href="#tarifs" className="hover:text-white">Tarifs</a>
+          <Link href="/demos" className="hover:text-white">Démos</Link>
         </div>
         <div className="ml-auto flex items-center gap-2.5">
           {isLoggedIn ? (
@@ -133,9 +134,9 @@ function Hero({ isLoggedIn, start }: { isLoggedIn: boolean; start: string }) {
               {isLoggedIn ? 'Ouvrir mon espace' : 'Créer mon corpus'}
               <Arrow />
             </Link>
-            <a href="#metiers" className={`${btn} h-[52px] px-6 text-base text-white ring-[1.5px] ring-inset ring-night-500 hover:ring-night-300 focus-visible:outline-signal-400`}>
-              Voir une démonstration
-            </a>
+            <Link href="/demos" className={`${btn} h-[52px] px-6 text-base text-white ring-[1.5px] ring-inset ring-night-500 hover:ring-night-300 focus-visible:outline-signal-400`}>
+              Essayer les démos en direct
+            </Link>
           </div>
           <ul className="mt-12 grid gap-5 border-t border-night-700 pt-6 text-sm leading-[21px] text-night-300 sm:grid-cols-3">
             <li>
@@ -168,6 +169,12 @@ function Metiers() {
           Il connaît vos produits mieux qu’une fiche. Il les compte, les compare, les chiffre.
         </h2>
         <MetierDemo />
+        <p className="mt-6 text-[15px] text-slate-600">
+          Envie de poser vos propres questions ?{' '}
+          <Link href="/demos" className="font-semibold text-brand-700 hover:text-brand-800">
+            Essayez les démos en direct : une agence de voyage et un négoce de matériaux →
+          </Link>
+        </p>
       </div>
     </section>
   );

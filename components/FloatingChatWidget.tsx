@@ -17,11 +17,10 @@ export default function FloatingChatWidget() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const chatbotId = process.env.NEXT_PUBLIC_SUPPORT_CHATBOT_ID;
-  const hidden = !chatbotId || !!pathname?.startsWith('/embed');
+  // /embed est déjà un widget, /demos en montre deux : pas de bulle de support en plus.
+  const hidden = !chatbotId || !!pathname?.startsWith('/embed') || !!pathname?.startsWith('/demos');
   const config = usePublicWidgetConfig(chatbotId, open && !hidden);
 
-  // The /embed/[chatbotId] page IS a chat widget — don't stack a second
-  // floating one on top of it.
   if (hidden) return null;
 
   return (
