@@ -19,6 +19,9 @@ export default function DemosPage() {
             <LogoMark className="h-[30px] w-[30px]" />
             <Wordmark tone="dark" />
           </Link>
+          <Link href="/" className="ml-6 hidden text-[15px] text-night-300 hover:text-white sm:inline">
+            ← Retour à l’accueil
+          </Link>
           <Link
             href="/signup"
             className="ml-auto inline-flex h-11 items-center rounded-xl bg-signal-400 px-[18px] text-[15px] font-semibold text-night-950 hover:bg-signal-500"
