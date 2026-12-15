@@ -44,11 +44,11 @@ const RIGHTS: { id: Right; label: string; hint: string }[] = [
     label: 'Modification',
     hint: 'remplacer le contenu d’un document Markdown ; il est réindexé aussitôt, l’ancien texte est écrasé.',
   },
-  { id: 'canDelete', label: 'Suppression', hint: 'supprimer définitivement un document, son texte indexé et son original.' },
+  { id: 'canDelete', label: 'Suppression', hint: 'mettre un document à la corbeille : il n’est plus utilisé, et reste restaurable 30 jours depuis le tableau de bord.' },
   {
     id: 'canConfigure',
     label: 'Configuration',
-    hint: 'lire et modifier le comportement (pré-prompt) des corpus ouverts, y compris un corpus public, pour régler le bot depuis l’outil IA.',
+    hint: 'lire et modifier le comportement et les champs du catalogue des corpus ouverts, y compris un corpus public, pour les régler depuis l’outil IA.',
   },
 ];
 
@@ -401,8 +401,8 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
             </label>
           ))}
           <p className="text-xs text-slate-500">
-            Ajout, modification et suppression ne s’appliquent qu’aux corpus privés, jamais à un corpus public servi aux
-            visiteurs.
+            Ajout, modification et suppression s’appliquent à tous les corpus ouverts, publics compris (sauf une analyse de
+            documents) : sur un corpus public, le widget répond aussitôt avec le contenu modifié.
           </p>
         </fieldset>
         <div className="flex flex-wrap items-center justify-end gap-3">

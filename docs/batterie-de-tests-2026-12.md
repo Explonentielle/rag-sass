@@ -167,6 +167,28 @@ ce que tu viens de dire.
 
 ---
 
+## I. Préparer les démos publiques (à faire par toi, 5 minutes)
+
+**Pourquoi** : la page d'accueil a une section « Démos » (et un bouton « Voir
+les démos ») prête mais masquée. Un prospect pourrait y essayer le widget sur
+un vrai catalogue, sans créer de compte. Les corpus de test actuels (Point P,
+Carrefour voyage) sont remplis avec des fiches de sites tiers et de vraies
+marques : interdit de les montrer en public. Il faut donc deux corpus remplis
+avec des catalogues **inventés** (une agence de voyage et un négoce de
+matériaux, noms fictifs), que j'écris et importe moi-même.
+
+**Pourquoi vides et créés par toi** : la clé MCP sait remplir un corpus
+(import du catalogue, champs, comportement), mais pas en créer un. Il me faut
+donc deux coquilles vides, ouvertes à la clé que j'utilise.
+
+| # | Étapes | Attendu |
+|---|---|---|
+| I1 | Connecteurs > « Vos corpus dans vos assistants IA » : ouvrir la clé utilisée par Claude | Elle porte sur « Tous les corpus, y compris les futurs » et a les droits **Ajout** et **Configuration** (sinon les cocher, ou créer une clé ainsi et me donner son nom) |
+| I2 | Corpus > Nouveau corpus > « Catalogue produits », nom **Démo voyage** ; ne rien importer | Corpus vide créé |
+| I3 | Même chose, nom **Démo matériaux** | Corpus vide créé |
+| I4 | Pour chacun : Paramètres > Visibilité « Public », puis onglet Widget > publier ; laisser « Sites autorisés » vide | « Public, widget publié » dans Paramètres |
+| I5 | Me dire « corpus démo prêts » | Je remplis les deux (catalogue inventé d'environ 100 fiches et quelques guides chacun), règle champs et comportement, mesure les réponses, puis active la section Démos de la page d'accueil |
+
 ## Décisions qui t'attendent (pas des tests)
 
 1. **Fiches techniques PDF (P4)** : reportée (« on verra après ») ; d'après ta sortie de A2, service docling
@@ -177,5 +199,4 @@ ce que tu viens de dire.
    Stripe en mode réel, prix des paliers, démos publiques.
 4. **Onglet « Leads et intégrations »** : ajouter la liste des prospects
    qualifiés dans l'onglet, ou le renommer « Réglages des prospects ».
-5. **Démos** : créer deux corpus publics vides « Catalogue produits » ouverts
-   à ta clé MCP, que je remplis avec deux catalogues inventés.
+5. **Démos** : voir la section I ci-dessus.
