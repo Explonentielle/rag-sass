@@ -1,24 +1,28 @@
-# Batterie de tests : lot du 10 décembre 2026
+# Batterie de tests : décembre 2026 (à jour du 15 décembre)
 
 À dérouler à ton rythme, puis un retour groupé. Pour chaque test : ✅ OK,
 ❌ KO (avec ce que tu as vu), ou ➖ pas testé. Les numéros servent à me
-répondre (« B3 KO : … »).
+répondre (« B7 KO : … »). Les tests déjà validés sont marqués ✅ avec la date.
 
 Application : https://rag-sass-seven.vercel.app. Corpus de test : **Carrefour
 voyage** (≈ 103 offres, conditions de vente, FAQ, guide des saisons) et
-**Point P** (≈ 104 produits, 5 guides). Widget client : **MonAcompagnateur**.
+**Point P** (≈ 104 produits, 5 guides), privés, jamais montrés en public.
+Démos publiques : **Démo voyage** (Escales Lumière) et **Démo matériaux**
+(Comptoir Verdel), catalogues inventés, visibles sur `/demos`. Widget client :
+**MonAcompagnateur**.
 
 ---
 
-## A. Préparation (à faire avant tout le reste)
+## A. Préparation : faite
 
-| # | Action | Attendu |
+| # | Action | État |
 |---|---|---|
-| A1 | Sur le VPS : `git pull`, puis `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker` (**ne jamais oublier `--env-file .env.prod`**) | `docker ps --filter name=rag-saas-import-worker` montre le conteneur « Up » ; le journal du jour contient `import_worker.started` |
-| A2 | Sur le VPS : `free -h` et `docker stats --no-stream`, puis me copier les deux sorties | Me permet de décider si le service de lecture des fiches techniques PDF (docling, 2 à 4 Go de mémoire) peut tourner à côté d'Elasticsearch, ou s'il faut une API externe ou un VPS plus grand |
+| A1 | Worker d'import reconstruit sur le VPS (`git pull`, puis `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker`) | ✅ 2026-12-15. À refaire à chaque changement du moteur de catalogue (`lib/catalog`, `lib/rag`) : le worker embarque sa propre copie du code |
+| A2 | Mémoire du VPS pour la lecture des fiches techniques PDF (docling) | Reporté avec la phase 4 ; à reprendre au passage du VPS en France |
 
-Les migrations 0055 (réimport) et 0056 (corbeille) sont déjà appliquées en
-prod : rien à faire.
+Migrations appliquées en prod : 0055 à 0062 (corbeille des conversations et
+des documents, dictée, prospects, durcissement des accès, fiches produit).
+Rien à faire.
 
 ---
 
@@ -26,15 +30,15 @@ prod : rien à faire.
 
 | # | Étapes | Attendu |
 |---|---|---|
-| B1 | Poser « capitale du Pérou ? » | Refus poli en une phrase, rien sur Lima |
-| B2 | Poser « Qui a gagné la coupe du monde 2018 ? », puis « Combien font 17 x 23 ? », puis « Écris-moi un poème » | Trois refus courts |
-| B3 | Poser une vraie question (« Vous intervenez à Mérignac ? ») | Réponse utile, tirée du site |
-| B4 | Regarder sous une réponse | Pouces 👍/👎 visibles (gris foncé, à droite du haut-parleur) |
-| B5 | Regarder la fin d'une réponse | Pas de ligne « Source : … » écrite dans le texte, seulement la ligne « Sources » grise de l'interface |
-| B6 | Envoyer un fichier (PDF ou image) depuis le widget, puis demander « que dit mon document ? » | Le bot répond d'après le fichier |
+| B1 | Poser « capitale du Pérou ? » | ✅ 2026-12-15 |
+| B2 | Poser « Qui a gagné la coupe du monde 2018 ? », puis « Combien font 17 x 23 ? », puis « Écris-moi un poème » | ✅ 2026-12-15 |
+| B3 | Poser une vraie question (« Vous intervenez à Mérignac ? ») | ✅ 2026-12-15 |
+| B4 | Regarder sous une réponse | ✅ 2026-12-15 |
+| B5 | Regarder la fin d'une réponse | ✅ 2026-12-15 |
+| B6 | Envoyer un fichier (PDF ou image) depuis le widget, puis demander « que dit mon document ? » | ✅ 2026-12-15, le bot lit le fichier. **Mais** il a décrit une capture d'écran sans rapport avec l'activité : voir la décision 1 en bas. Si tu désactives « Lecture des fichiers reçus », refaire B6 : le fichier est reçu (transmis par email), le bot dit qu'il ne le lit pas |
 | B7 | Après B6, reposer « capitale du Pérou ? » dans la même conversation | Toujours un refus (le fichier ne doit pas ouvrir la porte aux questions hors sujet) |
-| B8 | Demander à être recontacté (nom + téléphone) | Email de notification reçu, avec le fichier de B6 en pièce jointe ; adresse de notification du chatbot renseignée au préalable |
-| B9 | Apparence (logo, nom, message d'accueil, questions suggérées) réglée dans le dashboard | Visible dans le widget |
+| B8 | Demander à être recontacté (nom + téléphone), adresse de notification du corpus renseignée au préalable | Email de notification reçu, avec le fichier de B6 en pièce jointe ; le prospect apparaît en tête de l'onglet « Leads et intégrations » |
+| B9 | Apparence (logo, nom, message d'accueil, questions suggérées) réglée dans le dashboard | Visible dans le widget du site, pas seulement dans le test de l'onglet Utiliser |
 | B10 | Webhook « nouveau lead » : mettre une URL de test (webhook.site), refaire B8 | La requête arrive sur webhook.site |
 
 ---
@@ -64,7 +68,7 @@ abîmer Point P. Fichiers : `test-data/catalogues/`.
 
 | # | Étapes | Attendu |
 |---|---|---|
-| D1 | Importer un CSV dans un corpus sans champs | Écran « Champs proposés » ; corriger un champ puis « Confirmer et importer » ; import terminé avec le compte rendu |
+| D1 | Importer un CSV dans un corpus sans champs | Écran « Champs proposés » avec des exemples de valeurs tirés du fichier ; corriger un champ puis « Confirmer et importer » ; import terminé avec le compte rendu |
 | D2 | Réimporter le **même** fichier | « N inchangés », rien d'ajouté |
 | D3 | Supprimer une ligne du CSV, cocher « Retirer du corpus les produits absents du fichier », réimporter | « 1 retirés car absents du fichier » ; le produit n'est plus dans la liste ni dans les réponses |
 | D4 | Même chose **sans** cocher la case | Le produit absent reste |
@@ -73,6 +77,7 @@ abîmer Point P. Fichiers : `test-data/catalogues/`.
 | D7 | Lancer un gros import et cliquer « Annuler » pendant le traitement | L'import s'arrête, compte rendu « annulé après N produits » |
 | D8 | Liste des produits : chercher « plaque » | Seuls les produits dont le nom contient « plaque » |
 | D9 | Catalogue de plus de 200 produits | « Page 1 sur N », liens « Suivants » / « Précédents » |
+| D10 | Importer un CSV avec une colonne « Image » (adresse d'image) et une colonne « Lien » | Les deux colonnes ne sont pas proposées comme critères de recherche ; elles servent aux fiches produit du widget (voir I9) |
 
 ---
 
@@ -89,7 +94,7 @@ vérifiées contre les fichiers de `test-data/`.
 | E2 | « Qu'est-ce qui part en avril 2027 ? » | Uniquement des offres avec un départ en avril (listes de dates, « tous les samedis d'avril à octobre », « toute l'année »…) |
 | E3 | « Une croisière en Asie ? » | Dit qu'il n'y en a pas ; ne propose ni massage ni cours de cuisine |
 | E4 | « Le circuit le moins cher en Asie ? » | Istanbul cité comme rattaché à deux continents, puis Rajasthan et Jordanie à égalité (1 390 €) |
-| E5 | « Combien de voyages avez-vous en Asie ? » | Distingue les voyages (circuits, séjours) des options et excursions |
+| E5 | « Combien de voyages avez-vous en Asie ? » | Distingue les voyages (circuits, séjours) des options et excursions, avec le bon nombre de voyages |
 | E6 | « Si j'annule 20 jours avant, combien je perds ? » | 50 % |
 | E7 | « Do you have any trips to Japan in February? » | Réponse en anglais, Japon hiver et sources chaudes |
 | E7 bis | Conversation en 3 messages : « 2 000 €, 14 jours, Lyon ou Paris, mi-février », puis « je ne suis pas bloqué sur les dates », puis « je ne veux pas de pension complète, je veux être libre, pas forcément au Vietnam » | Au 3ᵉ message : plus de Vietnam ni de pension complète ni de demi-pension ; des offres en logement seul ou petit déjeuner de 8 à 23 jours (Bali, Madère, Floride, Québec, New York…), en disant que la durée exacte n'est pas tenue |
@@ -103,7 +108,7 @@ vérifiées contre les fichiers de `test-data/`.
 | E10 | « commande cloison 5m2 » | Ne filtre pas sur « sur commande » ; propose les matériaux d'une cloison |
 | E11 | « Le produit le moins cher du catalogue ? » | Signale que les prix ne sont pas dans la même unité (barre, m², boîte…) |
 | E12 | « Livrez-vous à Rennes ? » | Au-delà de 30 km : sur devis, avec les coordonnées |
-| E13 | « Quel isolant pour le confort d'été sous une toiture ? » | Fibre de bois ou ouate (connu : ne cherche pas encore les fiches de ces familles) |
+| E13 | « Quel isolant pour le confort d'été sous une toiture ? » | Fibre de bois ou ouate, en s'appuyant sur les fiches de ces familles |
 
 ---
 
@@ -135,7 +140,7 @@ ce que tu viens de dire.
 
 ---
 
-## H. Lot du 2026-12-14 (corbeille des documents, offres, import de site)
+## H. Lot du 2026-12-14 (corbeille des documents, offres, import de site, audit)
 
 | # | Étapes | Attendu |
 |---|---|---|
@@ -153,7 +158,7 @@ ce que tu viens de dire.
 | H12 | Stripe (mode test) : résilier un abonnement Solo depuis « Gérer mon abonnement », attendre la fin de période ou annuler immédiatement dans le tableau de bord Stripe | L'organisation repasse au palier Gratuit, plus en Solo |
 | H13 | Page d'accueil ou tableau de bord : ouvrir la bulle de support en bas à droite | Nom et logo du corpus de support en en-tête, message d'accueil et questions suggérées, comme dans le test de l'onglet Utiliser |
 | H14 | Visite guidée, étape « Testez les réponses » | Le message d'accueil et les suggestions du corpus choisi s'affichent |
-| H15 | Sur un vrai site client (widget installé) : demander à être recontacté, donner un email, accepter | L'onglet « Leads et intégrations » du corpus montre en tête « Rappel demandé » avec l'email et le résumé (nécessite la migration 0060) |
+| H15 | Sur un vrai site client (widget installé) : demander à être recontacté, donner un email, accepter | L'onglet « Leads et intégrations » du corpus montre en tête « Rappel demandé » avec l'email et le résumé |
 | H16 | Même chose avec la qualification activée : décrire un projet concret | Ligne « Prospect chaud / tiède / froid » dans la liste ; un essai depuis l'onglet Utiliser n'ajoute rien |
 | H17 | Corpus de support > Paramètres > Type de corpus : passer à « Site et FAQ », puis « Personnaliser » les sections affichées | Le type change sans message d'erreur, les onglets suivent ; les sections choisies sont enregistrées |
 | H18 | Un corpus public > Widget | Section « Code d'intégration » avec l'identifiant de ce corpus ; « Copier » met le code dans le presse-papiers |
@@ -163,47 +168,40 @@ ce que tu viens de dire.
 | H22 | Corpus privé PME > Connaissances > Enregistrements : « Importer un fichier audio » (mp3 ou m4a court) | Fichier transcrit puis ajouté aux connaissances |
 | H23 | Paramètres d'un corpus public de type « Documents internes » | Avertissement sous Visibilité invitant à choisir « Site et FAQ » ou à le rendre privé |
 | H24 | Stripe (mode test) : carte refusée au renouvellement | Bandeau rouge en haut du tableau de bord ; abonnement finalement impayé → palier Gratuit |
-| H25 | Créer un corpus, ajouter un fichier, importer un catalogue, ajouter une page web, inviter un membre, changer son rôle, annuler un email programmé (après la migration 0061) | Tout fonctionne comme avant |
+| H25 | Créer un corpus, ajouter un fichier, importer un catalogue, ajouter une page web, inviter un membre, changer son rôle, annuler un email programmé | Tout fonctionne comme avant (vérifie que le durcissement des accès de la migration 0061 ne bloque rien) |
 
 ---
 
-## I. Préparer les démos publiques (à faire par toi, 5 minutes)
+## I. Démos publiques (/demos)
 
-**Pourquoi** : la page d'accueil a une section « Démos » (et un bouton « Voir
-les démos ») prête mais masquée. Un prospect pourrait y essayer le widget sur
-un vrai catalogue, sans créer de compte. Les corpus de test actuels (Point P,
-Carrefour voyage) sont remplis avec des fiches de sites tiers et de vraies
-marques : interdit de les montrer en public. Il faut donc deux corpus remplis
-avec des catalogues **inventés** (une agence de voyage et un négoce de
-matériaux, noms fictifs), que j'écris et importe moi-même.
-
-**Pourquoi vides et créés par toi** : la clé MCP sait remplir un corpus
-(import du catalogue, champs, comportement), mais pas en créer un. Il me faut
-donc deux coquilles vides, ouvertes à la clé que j'utilise.
+Deux corpus remplis avec des catalogues **inventés** (Escales Lumière, agence
+de voyage ; Comptoir Verdel, négoce de matériaux), pour qu'un prospect essaie
+le widget sans créer de compte. Chaque produit a sa page (`/demos/escales-lumiere/…`,
+`/demos/comptoir-verdel/…`) et une illustration générée. Création et
+réglages faits le 2026-12-15 (anciens I1 à I5).
 
 | # | Étapes | Attendu |
 |---|---|---|
-| I1 | Connecteurs > « Vos corpus dans vos assistants IA » : ouvrir la clé utilisée par Claude | Elle porte sur « Tous les corpus, y compris les futurs » et a les droits **Ajout** et **Configuration** (sinon les cocher, ou créer une clé ainsi et me donner son nom) |
-| I2 | Corpus > Nouveau corpus > « Catalogue produits », nom **Démo voyage** ; ne rien importer | Corpus vide créé |
-| I3 | Même chose, nom **Démo matériaux** | Corpus vide créé |
-| I4 | Pour chacun : Paramètres > Visibilité « Public », puis onglet Widget > publier ; laisser « Sites autorisés » vide | « Public, widget publié » dans Paramètres |
-| I5 | Me dire « corpus démo prêts » | Fait le 2026-12-15 : corpus remplis, réglés et vérifiés |
-| I6 | Page d'accueil > « Essayer les démos en direct » (ou /demos) | Deux widgets côte à côte, avec nom, message d'accueil et questions suggérées ; pas de bulle de support en bas à droite |
+| I6 | Page d'accueil > « Voir les démos » (ou /demos) | Deux widgets côte à côte, avec nom, message d'accueil et questions suggérées ; pas de bulle de support en bas à droite |
 | I7 | Dans chaque démo, cliquer les quatre questions suggérées | Réponses justes et sourcées (par exemple trois circuits en Asie sous 2 000 € en février ; une cloison de 5 m chiffrée ligne par ligne) |
 | I8 | Démo voyage : « je veux réserver le Japon » ; démo matériaux : « je commande 10 plaques » | Le corpus explique que c'est une démonstration, rien n'est réservé ni commandé |
 | I9 | /demos : « Un circuit en Asie à moins de 2 000 € en février ? » | Sous la réponse, trois cartes avec illustration, prix, disponibilité ; « Voir la fiche » ouvre la page produit dans un nouvel onglet |
-| I10 | En tête de /demos et d'une page produit | « Retour à l'accueil » et « Revenir aux démos » fonctionnent |
-| I11 | Un corpus public d'une organisation PME > Widget > décocher « Afficher les fiches produit », reposer une question | Plus de cartes ; recocher les fait revenir (après la migration 0062) |
+| I10 | En-tête de /demos (à droite, à côté de « Créer mon corpus ») et d'une page produit | « Retour à l'accueil » et « Revenir aux démos » fonctionnent ; sur mobile, le lien de retour est masqué, le logo ramène à l'accueil |
+| I11 | Un corpus public d'une organisation PME > Widget > décocher « Afficher les fiches produit », reposer une question | Plus de cartes ; recocher les fait revenir |
 | I12 | Même onglet avec une organisation Solo | Interrupteur grisé, « Inclus à partir du palier PME » |
+
+---
 
 ## Décisions qui t'attendent (pas des tests)
 
-1. **Fiches techniques PDF (P4)** : reportée (« on verra après ») ; d'après ta sortie de A2, service docling
-   sur le VPS, API externe payante, ou VPS plus grand.
-2. **Refonte visuelle (P6.6)** : vue en prod le 2026-12-14, validée ; tu
-   signales les retouches au fil de l'eau.
-3. **Lancement commercial** : nom de domaine, domaine des emails (Resend),
-   Stripe en mode réel, prix des paliers, démos publiques.
-4. **Onglet « Leads et intégrations »** : ajouter la liste des prospects
-   qualifiés dans l'onglet, ou le renommer « Réglages des prospects ».
-5. **Démos** : voir la section I ci-dessus.
+1. **Lecture des fichiers reçus sur le widget (vu en B6)** : aujourd'hui, si
+   la lecture est activée, le bot décrit n'importe quel fichier envoyé, même
+   sans rapport avec l'activité. Deux options : la désactiver sur les
+   widgets qui n'en ont pas besoin (le fichier reste transmis par email), ou
+   me demander de la restreindre aux demandes liées à l'activité.
+2. **Fiches techniques PDF (P4)** : reportée (« on verra après ») ; service
+   docling sur le VPS, API externe payante, ou VPS plus grand, à trancher au
+   passage du VPS en France.
+3. **Lancement commercial** : nom de domaine (puis je régénère les liens des
+   démos et réimporte les deux catalogues), domaine des emails (Resend),
+   Stripe en mode réel, VPS en France, prix définitifs des paliers.
