@@ -184,6 +184,8 @@ export interface Database {
           notification_email: string | null;
           allow_visitor_uploads: boolean;
           allow_visitor_dictation: boolean;
+          /** Cartes produit sous les réponses du widget (migration 0062). */
+          show_product_cards: boolean;
           show_loading_steps: boolean;
           loading_messages: string[] | null;
           use_case: ChatbotUseCase;
@@ -228,6 +230,7 @@ export interface Database {
           notification_email?: string | null;
           allow_visitor_uploads?: boolean;
           allow_visitor_dictation?: boolean;
+          show_product_cards?: boolean;
           show_loading_steps?: boolean;
           loading_messages?: string[] | null;
           use_case?: ChatbotUseCase;
@@ -271,6 +274,7 @@ export interface Database {
           notification_email?: string | null;
           allow_visitor_uploads?: boolean;
           allow_visitor_dictation?: boolean;
+          show_product_cards?: boolean;
           show_loading_steps?: boolean;
           loading_messages?: string[] | null;
           use_case?: ChatbotUseCase;

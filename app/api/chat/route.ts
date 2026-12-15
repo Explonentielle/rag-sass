@@ -26,11 +26,13 @@ import {
 } from '@/lib/calendar/calendarTools';
 import { loadConversationAttachments, loadConversationFileContents, visitorFilesNote } from '@/lib/chat/conversationFiles';
 import { buildFileContextBlock } from '@/lib/rag/fileContext';
+import { productCards, productCardsEnabled } from '@/lib/chat/productCards';
 import { listConnections } from '@/lib/connectors/connections';
 import {
   CONNECTORS_ALLOWED_PLANS,
   DOCUMENT_AGENT_ALLOWED_PLANS,
   GENERATED_DOCS_ALLOWED_PLANS,
+  PRODUCT_CARDS_ALLOWED_PLANS,
   SLOT_SUGGESTION_ALLOWED_PLANS,
   VISITOR_FILE_ANALYSIS_ALLOWED_PLANS,
 } from '@/lib/billing/plans';
@@ -536,6 +538,13 @@ export async function POST(request: Request) {
           if (agentSources.size > 0 || cited.length !== sources.length) {
             sources = Array.from(new Set([...cited, ...agentSources]));
             controller.enqueue(encoder.encode(sseEvent('sources', { sources })));
+          }
+          // Cartes produit, comme dans le widget (migration 0062).
+          if (PRODUCT_CARDS_ALLOWED_PLANS.includes(org.plan)) {
+            const products = productCards(chunks, sources);
+            if (products.length > 0 && (await productCardsEnabled(supabase, chatbot.id))) {
+              controller.enqueue(encoder.encode(sseEvent('products', { products })));
+            }
           }
 
           const { assistantMessageId } = await appendTurn(supabase, conversationId, {

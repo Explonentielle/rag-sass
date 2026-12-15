@@ -64,7 +64,7 @@ function inferUnit(values: string[]): string | null {
 export function detectCatalogFields(rows: CatalogRow[], columns: CatalogColumns): CatalogField[] {
   const sample = rows.slice(0, SAMPLE_ROWS);
   if (sample.length === 0) return [];
-  const reserved = new Set([columns.title, columns.url, columns.key, columns.description].filter(Boolean));
+  const reserved = new Set([columns.title, columns.url, columns.image, columns.key, columns.description].filter(Boolean));
   const names = Array.from(new Set(sample.flatMap((r) => Object.keys(r)))).filter((c) => !reserved.has(c));
 
   const fields: CatalogField[] = [];

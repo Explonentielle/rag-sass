@@ -6,9 +6,10 @@ import WidgetAppearanceForm from '@/components/WidgetAppearanceForm';
 import VisitorUploadsToggle from '@/components/VisitorUploadsToggle';
 import FileAnalysisToggle from '@/components/FileAnalysisToggle';
 import VisitorDictationToggle from '@/components/VisitorDictationToggle';
+import ProductCardsToggle from '@/components/ProductCardsToggle';
 import LoadingMessagesForm from '@/components/LoadingMessagesForm';
 import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
-import { VISITOR_FILE_ANALYSIS_ALLOWED_PLANS, WIDGET_BRANDING_PLANS } from '@/lib/billing/plans';
+import { PRODUCT_CARDS_ALLOWED_PLANS, VISITOR_FILE_ANALYSIS_ALLOWED_PLANS, WIDGET_BRANDING_PLANS } from '@/lib/billing/plans';
 import { TabSection, type TabProps } from './shared';
 
 export default async function WidgetTab({ chatbot, plan }: TabProps) {
@@ -41,6 +42,14 @@ export default async function WidgetTab({ chatbot, plan }: TabProps) {
           initialSuggestedQuestions={chatbot.suggested_questions}
           initialLogoUrl={getLogoPublicUrl(supabase, chatbot.logo_path)}
           brandingShown={!plan || WIDGET_BRANDING_PLANS.includes(plan)}
+        />
+      </TabSection>
+
+      <TabSection title="Fiches produit" description="Les produits cités par une réponse, en cartes avec image et lien.">
+        <ProductCardsToggle
+          chatbotId={chatbot.id}
+          initialValue={chatbot.show_product_cards !== false}
+          allowed={!!plan && PRODUCT_CARDS_ALLOWED_PLANS.includes(plan)}
         />
       </TabSection>
 

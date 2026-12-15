@@ -72,6 +72,14 @@ describe('catalogProducts', () => {
     expect(products.map((p) => p.key)).toEqual(['https://exemple.fr/ciment', 'sable', 'sable#2']);
   });
 
+  it('writes the product images after the link, keeping only web addresses', () => {
+    const { products } = catalogProducts([
+      { Nom: 'Circuit Maroc', Lien: 'https://agence.fr/maroc', Photos: 'https://agence.fr/a.jpg, https://agence.fr/b.jpg pas-une-image.jpg', Prix: '576 €' },
+    ]);
+    expect(products[0].markdown).toContain('- Lien : https://agence.fr/maroc\n- Image : https://agence.fr/a.jpg, https://agence.fr/b.jpg');
+    expect(products[0].markdown).not.toContain('Photos');
+  });
+
   it('moves long values into their own section instead of a key/value line', () => {
     const long = 'Caractéristique technique. '.repeat(20);
     const { products } = catalogProducts([{ nom: 'Parpaing', 'Fiche technique': long }]);

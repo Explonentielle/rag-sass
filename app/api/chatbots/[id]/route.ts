@@ -51,6 +51,9 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
   const analyzeVisitorFiles: boolean | undefined = body?.analyzeVisitorFiles;
   const allowVisitorDictation: boolean | undefined =
     typeof body?.allowVisitorDictation === 'boolean' ? body.allowVisitorDictation : undefined;
+  // Cartes produit (migration 0062) : le palier est vérifié au moment de répondre, pas ici.
+  const showProductCards: boolean | undefined =
+    typeof body?.showProductCards === 'boolean' ? body.showProductCards : undefined;
   const allowLeadQualification: boolean | undefined = body?.allowLeadQualification;
   const showLoadingSteps: boolean | undefined = body?.showLoadingSteps;
   const loadingMessagesInput: unknown = body?.loadingMessages;
@@ -469,6 +472,7 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
     ...(allowVisitorUploads !== undefined ? { allow_visitor_uploads: allowVisitorUploads } : {}),
     ...(analyzeVisitorFiles !== undefined ? { analyze_visitor_files: analyzeVisitorFiles } : {}),
     ...(allowVisitorDictation !== undefined ? { allow_visitor_dictation: allowVisitorDictation } : {}),
+    ...(showProductCards !== undefined ? { show_product_cards: showProductCards } : {}),
     ...(allowLeadQualification !== undefined ? { allow_lead_qualification: allowLeadQualification } : {}),
     ...(showLoadingSteps !== undefined ? { show_loading_steps: showLoadingSteps } : {}),
     ...(notificationEmail !== undefined ? { notification_email: notificationEmail } : {}),

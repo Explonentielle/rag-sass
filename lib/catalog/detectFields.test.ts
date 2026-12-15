@@ -41,7 +41,7 @@ describe('detectCatalogFields', () => {
   });
 
   it('proposes nothing for an empty file', () => {
-    expect(detectCatalogFields([], { title: null, url: null, key: null, description: null })).toEqual([]);
+    expect(detectCatalogFields([], { title: null, url: null, image: null, key: null, description: null })).toEqual([]);
   });
 });
 

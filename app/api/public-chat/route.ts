@@ -15,11 +15,13 @@ import { checkPublicChatRateLimit, checkRateLimit, getClientIp } from '@/lib/cha
 import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/chat/feedback';
 import { createLeadWebhookNotifier, resolveWebhookTarget } from '@/lib/agent/leadWebhook';
 import { withLeadRecording } from '@/lib/agent/leadRecords';
+import { productCards, productCardsEnabled } from '@/lib/chat/productCards';
 import { checkPublicLimits, checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { buildCalendarPromptNote, createCalendarTools } from '@/lib/calendar/calendarTools';
 import {
   CONNECTORS_ALLOWED_PLANS,
   LEAD_WEBHOOK_ALLOWED_PLANS,
+  PRODUCT_CARDS_ALLOWED_PLANS,
   SLOT_SUGGESTION_ALLOWED_PLANS,
   VISITOR_FILE_ANALYSIS_ALLOWED_PLANS,
 } from '@/lib/billing/plans';
@@ -439,6 +441,13 @@ export async function POST(request: Request) {
           if (cited.length !== sources.length) {
             sources = cited;
             controller.enqueue(encoder.encode(sseEvent('sources', { sources })));
+          }
+          // Cartes produit sous la réponse (migration 0062), palier vérifié ici.
+          if (PRODUCT_CARDS_ALLOWED_PLANS.includes(chatbot.plan)) {
+            const products = productCards(chunks, sources);
+            if (products.length > 0 && (await productCardsEnabled(admin, chatbot.id))) {
+              controller.enqueue(encoder.encode(sseEvent('products', { products })));
+            }
           }
 
           const { assistantMessageId } = await appendTurn(admin, conversationId, {

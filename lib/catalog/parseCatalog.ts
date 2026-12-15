@@ -25,6 +25,8 @@ export interface CatalogProduct {
 
 const TITLE_COLUMNS = ['nom', 'name', 'titre', 'title', 'produit', 'product', 'product_name', 'nom_produit', 'designation', 'libelle', 'intitule'];
 const URL_COLUMNS = ['url', 'lien', 'link', 'permalink', 'product_url', 'url_produit', 'lien_produit', 'page'];
+// Image du produit : une ou plusieurs adresses (séparées par des virgules ou des espaces), montrées sur les cartes du widget.
+const IMAGE_COLUMNS = ['image', 'images', 'image_url', 'url_image', 'image_link', 'photo', 'photos', 'visuel', 'visuels', 'picture', 'img'];
 const KEY_COLUMNS = ['id', 'sku', 'ref', 'reference', 'code', 'code_article', 'ean', 'gtin', 'product_id', 'pid', 'id_produit'];
 const DESCRIPTION_COLUMNS = ['description', 'descriptif', 'desc', 'details', 'detail', 'resume', 'texte', 'body', 'contenu'];
 
@@ -131,6 +133,7 @@ function findColumn(headers: string[], candidates: string[]): string | null {
 export interface CatalogColumns {
   title: string | null;
   url: string | null;
+  image: string | null;
   key: string | null;
   description: string | null;
 }
@@ -141,9 +144,18 @@ export function detectColumns(rows: CatalogRow[]): CatalogColumns {
   return {
     title: findColumn(headers, TITLE_COLUMNS),
     url: findColumn(headers, URL_COLUMNS),
+    image: findColumn(headers, IMAGE_COLUMNS),
     key: findColumn(headers, KEY_COLUMNS),
     description: findColumn(headers, DESCRIPTION_COLUMNS),
   };
+}
+
+/** Adresses d'images d'une case (http ou https seulement), quatre au plus. */
+export function productImages(value: string): string[] {
+  return value
+    .split(/[\s,;|]+/)
+    .filter((v) => /^https?:\/\/\S+$/i.test(v))
+    .slice(0, 4);
 }
 
 /** Une ligne du catalogue en fiche produit ; null si aucun titre n'est trouvable. */
@@ -157,11 +169,13 @@ export function rowToProduct(row: CatalogRow, columns: CatalogColumns): CatalogP
   const sections: string[] = [];
   for (const [column, rawValue] of Object.entries(row)) {
     const value = rawValue?.trim();
-    if (!value || column === columns.title || column === columns.url || column === columns.description) continue;
+    if (!value || column === columns.title || column === columns.url || column === columns.image || column === columns.description) continue;
     if (value.length > SHORT_VALUE_MAX || value.includes('\n')) sections.push(`## ${column}\n\n${value}`);
     else lines.push(`- ${column} : ${value}`);
   }
   if (url) lines.push(`- Lien : ${url}`);
+  const images = columns.image ? productImages(row[columns.image] ?? '') : [];
+  if (images.length > 0) lines.push(`- Image : ${images.join(', ')}`);
   const description = columns.description ? row[columns.description]?.trim() : '';
   if (description) sections.unshift(`## Description\n\n${description}`);
 

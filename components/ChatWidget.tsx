@@ -83,6 +83,8 @@ function ThumbIcon({ className, down }: { className?: string; down?: boolean }) 
 }
 import { resolveLoadingMessages } from '@/lib/chat/loadingMessages';
 import { splitChatTables } from '@/lib/documents/markdownBlocks';
+import ProductCards from '@/components/ProductCards';
+import type { ProductCard } from '@/lib/chat/productCards';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { readableTextOn } from '@/lib/chat/widgetAppearance';
 import { MAX_VISITOR_DICTATION_SECONDS, VISITOR_DICTATION_BITRATE } from '@/lib/chat/dictationRules';
@@ -268,6 +270,8 @@ interface Message {
   /** Set when this user message is a file the visitor sent (item 48). */
   attachment?: { id: string; filename: string } | null;
   sources?: string[] | null;
+  /** Fiches produit citées, en cartes sous la réponse (migration 0062). */
+  products?: ProductCard[];
   /** Données lues par les outils de l'assistant pour cette réponse (item 86). */
   workingNotes?: string | null;
   error?: string;
@@ -940,6 +944,14 @@ export default function ChatWidget({
                 next[next.length - 1] = { ...next[next.length - 1], sources: data.sources };
                 return next;
               });
+            } else if (event === 'products') {
+              if (Array.isArray(data.products)) {
+                setMessages((prev) => {
+                  const next = [...prev];
+                  next[next.length - 1] = { ...next[next.length - 1], products: data.products };
+                  return next;
+                });
+              }
             } else if (event === 'notes') {
               // Données lues par les outils (item 86), affichées en détail sous la réponse.
               if (typeof data.notes === 'string') {
@@ -1099,6 +1111,8 @@ export default function ChatWidget({
                   Réponse tronquée (limite de longueur atteinte) : reformulez pour une réponse plus courte si besoin.
                 </p>
               )}
+
+              {m.products && m.products.length > 0 && <ProductCards products={m.products} />}
 
               {m.sources && m.sources.length > 0 && (
                 <div className="mt-2 border-t border-slate-300/60 pt-1.5 text-xs text-slate-500">

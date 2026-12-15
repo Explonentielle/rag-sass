@@ -136,6 +136,7 @@ export const PLAN_FEATURES: Record<OrgPlan, string[]> = {
     'Lecture des fichiers envoyés par les visiteurs',
     'Envoi des prospects vers votre CRM',
     'Créneaux de rendez-vous proposés aux visiteurs',
+    'Fiches produit avec image et lien dans le widget',
   ],
   metier: ['Volume et intégrations sur mesure', 'Accompagnement à la mise en place', 'Option hébergement en France'],
 };
@@ -266,3 +267,6 @@ export const PLAN_STORAGE_LIMITS: Record<OrgPlan, number | null> = {
  * option, il vérifie seulement le créneau demandé par le visiteur.
  */
 export const SLOT_SUGGESTION_ALLOWED_PLANS: OrgPlan[] = ['pme', 'metier'];
+
+/** Cartes produit (image, prix, disponibilité, lien) sous les réponses du widget : fonction avancée du widget. */
+export const PRODUCT_CARDS_ALLOWED_PLANS: OrgPlan[] = ['pme', 'metier'];
