@@ -36,10 +36,10 @@ Rien à faire.
 | B4 | Regarder sous une réponse | ✅ 2026-12-15 |
 | B5 | Regarder la fin d'une réponse | ✅ 2026-12-15 |
 | B6 | Envoyer un fichier (PDF ou image) depuis le widget, puis demander « que dit mon document ? » | ✅ 2026-12-15, le bot lit le fichier. **Mais** il a décrit une capture d'écran sans rapport avec l'activité : voir la décision 1 en bas. Si tu désactives « Lecture des fichiers reçus », refaire B6 : le fichier est reçu (transmis par email), le bot dit qu'il ne le lit pas |
-| B7 | Après B6, reposer « capitale du Pérou ? » dans la même conversation | Toujours un refus (le fichier ne doit pas ouvrir la porte aux questions hors sujet) |
-| B8 | Demander à être recontacté (nom + téléphone), adresse de notification du corpus renseignée au préalable | Email de notification reçu, avec le fichier de B6 en pièce jointe ; le prospect apparaît en tête de l'onglet « Leads et intégrations » |
-| B9 | Apparence (logo, nom, message d'accueil, questions suggérées) réglée dans le dashboard | Visible dans le widget du site, pas seulement dans le test de l'onglet Utiliser |
-| B10 | Webhook « nouveau lead » : mettre une URL de test (webhook.site), refaire B8 | La requête arrive sur webhook.site |
+| B7 | Après B6, reposer « capitale du Pérou ? » dans la même conversation | ✅ 2026-12-15 (testé sur la démo voyage) : refus les deux fois ; la seconde réponse cite Lima comme étape du circuit Pérou du catalogue, ce qui est une info produit et pas une réponse de culture générale |
+| B8 | Dans la même conversation que B6 (où un fichier a été envoyé), demander à être recontacté (nom + téléphone) ; adresse de notification du corpus renseignée au préalable | Email de notification reçu, avec le fichier envoyé en B6 joint à l'email ; le prospect apparaît en tête de l'onglet « Leads et intégrations » |
+| B9 | Apparence (logo, nom, message d'accueil, questions suggérées) réglée dans le dashboard | ✅ 2026-12-15 |
+| B10 | Webhook « nouveau lead » : ouvrir https://webhook.site (gratuit, sans compte, rien à installer), copier « Your unique URL », la coller dans l'onglet « Leads et intégrations » > webhook, refaire B8 | Une requête apparaît dans la colonne de gauche de webhook.site, avec le nom et le téléphone du prospect |
 
 ---
 
@@ -49,14 +49,14 @@ Corpus MonAcompagnateur > onglet des conversations.
 
 | # | Étapes | Attendu |
 |---|---|---|
-| C1 | Cliquer « Corbeille » sur une conversation | Elle disparaît de la liste, message « mise à la corbeille, restaurable pendant 30 jours » |
-| C2 | Ouvrir l'onglet « Corbeille » | Elle y est, avec la date de mise à la corbeille ; on peut la déplier pour lire les messages |
-| C3 | « Restaurer » | Elle revient dans « Conversations » |
-| C4 | Cocher 3 conversations, puis « Mettre à la corbeille (3) » | Les 3 partent en une fois, sans confirmation par ligne |
-| C5 | « Tout sélectionner » | Coche les lignes affichées (pas plus de 50 à la fois) |
-| C6 | Filtres « Visiteurs / Équipe » et « 7 / 30 derniers jours », recherche | La liste et le compteur suivent |
-| C7 | Dans la corbeille : cocher, « Supprimer définitivement (N) » | Une seule confirmation qui annonce le nombre ; elles disparaissent pour de bon |
-| C8 | Statistiques du corpus après C1 | La conversation à la corbeille ne compte plus |
+| C1 | Cliquer « Corbeille » sur une conversation | ✅ 2026-12-15 |
+| C2 | Ouvrir l'onglet « Corbeille » | ✅ 2026-12-15 |
+| C3 | « Restaurer » | ✅ 2026-12-15 |
+| C4 | Cocher 3 conversations, puis « Mettre à la corbeille (3) » | ✅ 2026-12-15 |
+| C5 | « Tout sélectionner » | ✅ 2026-12-15 |
+| C6 | Filtres « Visiteurs / Équipe » et « 7 / 30 derniers jours », recherche | ✅ 2026-12-15 |
+| C7 | Dans la corbeille : cocher, « Supprimer définitivement (N) » | ✅ 2026-12-15 |
+| C8 | Statistiques du corpus après C1 | ✅ 2026-12-15 |
 | C9 | Côté widget : mettre à la corbeille la conversation en cours depuis le dashboard, puis écrire à nouveau dans le widget (même onglet) | Le message part dans une nouvelle conversation, la conversation à la corbeille n'est pas complétée |
 
 ---
