@@ -142,7 +142,7 @@ d'eux-mêmes.
 |---|---|---|
 | P3.1 | Critères structurés et filtres (item 108) : version générique 🚀, migration 0052 appliquée, import JSON avec confirmation des champs validé le 2026-12-09 |
 | P3.2 | Variété des résultats : plusieurs fiches par réponse | 🚀 |
-| P3.3 | Réimport : retirer les produits absents du fichier | ✅ 2026-12-10, migration 0055 appliquée, worker à reconstruire |
+| P3.3 | Réimport : retirer les produits absents du fichier | ✅ 2026-12-10, migration 0055 appliquée, worker reconstruit le 2026-12-15 |
 | P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | ✅ 2026-12-10 |
 | P3.5 | Évaluation catalogue : 30 questions à réponse vérifiée (`eval/catalog/questions.json`) | ✅ 2026-12-10 : 27/30, puis 28/30, puis **30/30** en prod sur ~100 fiches par corpus |
 | P3.6 | Import de site : `robots.txt`, sitemaps, JSON-LD (item 103) | 🚀 2026-12-10 : robots.txt, sitemaps déclarés, JSON-LD ; 2026-12-14 : filtre par chemin, 500 pages, ajout par vagues ; à vérifier en prod |
@@ -301,8 +301,8 @@ dont la clé n'est pas dans le fichier sont supprimés partout
 réimport dans un corpus qui a déjà ses champs compare les colonnes du
 fichier aux champs (`newCatalogFields`) et propose les nouvelles
 (`new_fields`) : bouton « Ajouter ces critères » (`POST
-/api/imports/[id]/add-fields`) ou `set_catalog_fields` par MCP. Le
-travailleur du VPS est à reconstruire pour en profiter.
+/api/imports/[id]/add-fields`) ou `set_catalog_fields` par MCP. Travailleur
+du VPS reconstruit le 2026-12-15.
 
 **P3.5 : score de départ, le 2026-12-10.** Les 20 questions de
 `eval/catalog/questions.json` posées en prod avec `ask_corpus` (debug) sur
@@ -1081,7 +1081,7 @@ fondateur) :
 1. **Imports de catalogue vers le corpus d'une autre entreprise** : règle
    d'accès des imports (corpus et fichier de la même organisation,
    migration 0061) et contrôle par le travailleur (`runCatalogImport`,
-   **worker à reconstruire sur le VPS**).
+   worker reconstruit sur le VPS le 2026-12-15).
 2. **Palier modifiable par le client en base** : seules les colonnes nom et
    mode de dépassement restent modifiables (migration 0061).
 3. **Fonctions payantes** (indexation assistée, lecture des fichiers des
@@ -1191,22 +1191,19 @@ Laissés tels quels (décision du fondateur) : fin de la migration 0033
     `PRICE_TAX_NOTE` : à repasser en « HT » si l'entreprise devient
     redevable de la TVA ;
   - ✅ `docs/guide-utilisateur.md` supprimé, remplacé par
-    `docs/onboarding-bot/`.
+    `docs/onboarding-bot/` ;
+  - ✅ documents générés réservés aux paliers Solo et supérieurs (`9b95be3`) ;
+  - ✅ onglet Widget : code d'intégration affiché avec un bouton Copier
+    (`ed6db13`) ;
+  - ✅ import d'un fichier audio existant dans le sélecteur (`3d2de1b`) ;
+    dictée vocale des visiteurs dans le widget (P6.10, `b39bb4b`) ;
+  - ✅ liste des prospects dans l'onglet « Leads et intégrations »
+    (`403b4de`, migration 0060).
   Restent :
   - « option hébergement en France » (Métier) alors que le VPS est au
     Canada : **VPS à déplacer en France avant le lancement** (décision du
     fondateur, 2026-12-14), puis mettre à jour `docs/onboarding-bot/07` et
     `09` et la page Confidentialité ;
-  - documents générés annoncés à partir de Solo, aucun palier vérifié dans
-    le code ;
-  - onglet Widget : dit de coller le code d'intégration sans l'afficher
-    (seulement dans l'aide et la visite guidée) ;
-  - envoi d'un fichier audio accepté par la route, absent du sélecteur ;
-    dictée vocale dite « dans le widget » par la roadmap, réservée au
-    tableau de bord dans le code ;
-  - onglet « Leads et intégrations » : ne contient que des réglages, les
-    prospects qualifiés ne sont envoyés que par email (et webhook dès PME),
-    aucune liste dans l'application : à décider ;
   - à confirmer en prod : connecteurs Google, Microsoft, Dropbox, Notion ;
     rappels « une heure avant » (la tâche planifiée ne tourne qu'une fois
     par jour).
