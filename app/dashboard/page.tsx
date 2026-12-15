@@ -8,6 +8,7 @@ import UsageGauge from '@/components/UsageGauge';
 import { ButtonLink } from '@/components/ui/Button';
 import { PageHeader, Stat } from '@/components/ui/Page';
 import { CORPUS_TYPE_LABELS, corpusKind, corpusTypeOf } from '@/lib/ai/corpusModels';
+import { CorpusTypeBadge } from '@/components/icons';
 import { loadChatbotStats, type ChatbotStats } from '@/lib/chat/chatbotStats';
 import { getMonthlyUsage, startOfCurrentMonthDate } from '@/lib/billing/usage';
 import { addDays, formatDue, isTaskOverdue, normalizeTime, todayInParis } from '@/lib/tasks/taskDates';
@@ -295,21 +296,16 @@ export default async function DashboardPage() {
               const kind = corpusKind(bot.use_case);
               const st = stats[i];
               const base = `/dashboard/chatbots/${bot.id}`;
-              const initials = bot.name.split(/\s+/).map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
+              const type = corpusTypeOf(bot);
               return (
                 <article key={bot.id} className="flex flex-col gap-3.5 rounded-2xl border border-slate-200 bg-white p-[18px]">
                   <div className="flex items-center gap-3">
-                    <span
-                      aria-hidden
-                      className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[10px] bg-slate-900 font-display text-sm font-extrabold text-signal-400"
-                    >
-                      {initials}
-                    </span>
+                    <CorpusTypeBadge type={type} />
                     <span className="min-w-0 flex-1">
                       <Link href={base} className="block truncate font-display text-base font-bold text-slate-900 hover:text-brand-700">
                         {bot.name}
                       </Link>
-                      <span className="text-xs text-slate-500">{CORPUS_TYPE_LABELS[corpusTypeOf(bot)]}</span>
+                      <span className="text-xs text-slate-500">{CORPUS_TYPE_LABELS[type]}</span>
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
