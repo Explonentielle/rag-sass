@@ -267,6 +267,22 @@ describe('catalogNote', () => {
     expect(catalogNote(match({ requested: espagne, applied: espagne, cards: [placed('Tenerife', 'Péninsule Ibérique > Canaries > Tenerife')] }))).not.toContain('plusieurs continents');
   });
 
+  it('names the sheets tied at the top once the two-continent one is set aside (P3.15)', () => {
+    const sheet = (id: string, destination: string, price: number) =>
+      chunk(id, 0, `Document : ${id}\n- Destination : ${destination}\n- Prix : à partir de ${price} € par personne`);
+    const asie = ask({ filters: [{ field: 'destination', values: ['Asie'], min: null, max: null }], sort: { field: 'prix', order: 'asc' } });
+    const cards = [
+      sheet('Escapade à Istanbul', 'Bassin Méditerranéen > Turquie > Istanbul', 399),
+      sheet('Rajasthan', 'Asie > Inde > Jaipur', 1390),
+      sheet('Jordanie', 'Moyen-Orient > Jordanie > Amman', 1390),
+      sheet('Vietnam', 'Asie > Vietnam > Hanoï', 1750),
+    ];
+    const note = catalogNote(match({ requested: asie, applied: asie, cards }));
+    expect(note).toContain('à égalité en tête de ce classement : Rajasthan, Jordanie. Cite-les toutes.');
+    const alone = catalogNote(match({ requested: asie, applied: asie, cards: [cards[0], cards[1], cards[3]] }));
+    expect(alone).toContain('la première fiche située sans ambiguïté dans la zone : Rajasthan.');
+  });
+
   it('flags a ranking on values in different units (P3.14)', () => {
     const priced = (id: string, price: string) => chunk(id, 0, `Document : ${id}\n- Prix : ${price}`);
     const note = catalogNote(match({ cards: [priced('rail', '1,90 € HT la barre'), priced('laine', '2,08 € HT / m²')] }));

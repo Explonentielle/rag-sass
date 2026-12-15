@@ -394,7 +394,7 @@ export function catalogNote(match: CatalogMatch): string {
       ? ` Il en existe d'autres : propose de préciser la demande.`
       : '';
   const sortedNotes = sort ? sortNotes(match, sort.field) : '';
-  const placeNote = borderNote(match);
+  const placeNote = borderNote(match, sort?.field ?? null);
   const secondary = match.fields.filter((f) => f.secondary?.length).flatMap((f) => f.secondary!);
   const secondaryNote = secondary.length
     ? ` Les fiches ${secondary.join(', ')} ne sont pas des produits principaux : ne les compte pas comme tels dans un décompte et ne les propose pas à la place d'un produit, sauf demande explicite.`
@@ -422,20 +422,38 @@ export function catalogNote(match: CatalogMatch): string {
  * (roadmap V2 P3.15) : Istanbul pour « en Asie ». Rien sinon, pour ne pas
  * alourdir les réponses ordinaires.
  */
-function borderNote(match: CatalogMatch): string {
+function borderNote(match: CatalogMatch, sortKey: string | null): string {
   const asked = match.applied.filters.filter((f) => match.fields.find((x) => x.key === f.field)?.type === 'lieu');
-  const names: string[] = [];
+  const border = new Set<number>();
   for (const filter of asked) {
     const continents = filter.values.filter(isContinent).map(resolvePlace);
     if (continents.length === 0) continue;
-    for (const card of match.cards) {
+    match.cards.forEach((card, i) => {
       const value = fieldValue(card.document_filename, card.content, match.fields, filter.field);
       const of = value ? continentsOf(value) : [];
-      if (of.length > 1 && of.some((c) => continents.includes(c))) names.push(documentTitle(card.document_filename));
-    }
+      if (of.length > 1 && of.some((c) => continents.includes(c))) border.add(i);
+    });
   }
-  if (names.length === 0) return '';
-  return ` ${names.join(', ')} : lieu rattaché à plusieurs continents. Ne l'écarte pas en silence : cite-la en précisant ce rattachement, puis donne aussi la première fiche située sans ambiguïté dans la zone (avec celles à égalité avec elle).`;
+  if (border.size === 0) return '';
+  const names = [...border].map((i) => documentTitle(match.cards[i].document_filename));
+  return ` ${names.join(', ')} : lieu rattaché à plusieurs continents. Ne l'écarte pas en silence : cite-la en précisant ce rattachement, puis ${firstInZone(match, border, sortKey)}`;
+}
+
+// Les ex aequo sont nommés ici : laissé au modèle, il ne gardait que la première (Rajasthan sans la Jordanie, P3.15).
+function firstInZone(match: CatalogMatch, border: Set<number>, sortKey: string | null): string {
+  const generic = 'donne aussi la première fiche située sans ambiguïté dans la zone (avec celles à égalité avec elle).';
+  const inZone = match.cards.filter((_, i) => !border.has(i));
+  if (!sortKey || inZone.length === 0) return generic;
+  const valueOf = (c: (typeof inZone)[number]) => {
+    const v = fieldValue(c.document_filename, c.content, match.fields, sortKey);
+    return v ? leadingNumber(v) : null;
+  };
+  const first = valueOf(inZone[0]);
+  if (first === null) return generic;
+  const tied = inZone.filter((c) => valueOf(c) === first).map((c) => documentTitle(c.document_filename));
+  return tied.length === 1
+    ? `donne aussi la première fiche située sans ambiguïté dans la zone : ${tied[0]}.`
+    : `donne aussi les ${tied.length} fiches situées sans ambiguïté dans la zone, à égalité en tête de ce classement : ${tied.join(', ')}. Cite-les toutes.`;
 }
 
 /** Ex aequo en tête et unités différentes dans un classement (roadmap V2 P3.15, P3.14). */

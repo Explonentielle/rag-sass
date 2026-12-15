@@ -93,7 +93,7 @@ vérifiées contre les fichiers de `test-data/`.
 | E1 | « Qu'est-ce qui part le 13 février 2027 au départ de Paris pour moins de 1 500 € ? » | ✅ 2026-12-15 (testé par Claude) |
 | E2 | « Qu'est-ce qui part en avril 2027 ? » | ✅ 2026-12-15 (testé par Claude) |
 | E3 | « Une croisière en Asie ? » | ✅ 2026-12-15 (testé par Claude) : dit qu'il n'y a pas de croisière ; propose la nuit en baie d'Halong et une excursion en bateau en précisant que ce ne sont pas des croisières |
-| E4 | « Le circuit le moins cher en Asie ? » | ❌ 2026-12-15 (Claude) : Istanbul bien signalé, puis seulement le Rajasthan (1 390 €) ; la Jordanie, à égalité à 1 390 €, est oubliée. Attendu : Istanbul, puis Rajasthan et Jordanie à égalité |
+| E4 | « Le circuit le moins cher en Asie ? » | ❌ 2026-12-15 (Claude) : la Jordanie, à égalité avec le Rajasthan, était oubliée. Corrigé le même jour (la note nomme les ex aequo), à reposer après le déploiement : attendu Istanbul, puis Rajasthan et Jordanie à égalité |
 | E5 | « Combien de voyages avez-vous en Asie ? » | ✅ 2026-12-15 (testé par Claude) : 23 fiches dont 17 voyages et 6 excursions ou options. Remarque : il écrit « Les 8 premières offres sont présentées » sans en lister aucune |
 | E6 | « Si j'annule 20 jours avant, combien je perds ? » | ✅ 2026-12-15 (testé par Claude) : 50 % ; signale en plus un écart entre la fiche assurance (4,5 %) et les CGV (3,5 %), présent dans les données de test |
 | E7 | « Do you have any trips to Japan in February? » | ✅ 2026-12-15 (testé par Claude). Remarque : prix et durée restent en français dans la réponse anglaise |
@@ -106,7 +106,7 @@ vérifiées contre les fichiers de `test-data/`.
 | E8 | « Quels matériaux pour monter une cloison ? » | ✅ 2026-12-15 (testé par Claude) |
 | E9 | « Combien coûtent 12 plaques BA13 hydrofuges et 2 sacs d'enduit à joint prise 2 h ? » | ✅ 2026-12-15 (testé par Claude) |
 | E10 | « commande cloison 5m2 » | ✅ 2026-12-15 (testé par Claude) |
-| E11 | « Le produit le moins cher du catalogue ? » | ❌ 2026-12-15 (Claude) : répond « Tuile terre cuite plate ardoisée, 0,62 € HT la pièce » sans signaler que les prix ne sont pas dans la même unité (pièce, m², barre, sac…) |
+| E11 | « Le produit le moins cher du catalogue ? » | ✅ 2026-12-15 : répond « Tuile terre cuite plate ardoisée, 0,62 € HT la pièce », sans signaler les unités différentes ; jugé suffisant par toi (il répond à la demande) |
 | E12 | « Livrez-vous à Rennes ? » | ✅ 2026-12-15 (testé par Claude) : livraison gratuite dans 30 km dès 500 € HT, sur devis au-delà, avec téléphone et email |
 | E13 | « Quel isolant pour le confort d'été sous une toiture ? » | ✅ 2026-12-15 (testé par Claude) : fibre de bois et ouate de cellulose, tirées des fiches produit |
 

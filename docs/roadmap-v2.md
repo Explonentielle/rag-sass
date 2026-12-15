@@ -195,7 +195,7 @@ d'eux-mêmes.
 | P3.12 | Critères dans la langue du catalogue | 🚀 2026-12-10, à vérifier en prod |
 | P3.13 | Options et accessoires séparés des produits principaux | ✅ 2026-12-10, à vérifier en prod |
 | P3.14 | Tri sur des prix d'unités différentes : le signaler | ✅ 2026-12-10 |
-| P3.15 | Lieu à cheval sur deux zones : le signaler | ✅ 2026-12-10, à vérifier en prod |
+| P3.15 | Lieu à cheval sur deux zones : le signaler | ✅ 2026-12-10 ; ex aequo après la fiche à cheval nommés le 2026-12-15 |
 | P3.16 | Question générale répondue par le détail de quelques fiches (délai de livraison) | ✅ 2026-12-10 (consigne), à vérifier sur un corpus sans conditions |
 | P3.17 | Conversation qui affine : valeurs refusées, critère relâché, souhait traduit en valeurs | ✅ 2026-12-10, à vérifier en prod |
 
@@ -644,6 +644,14 @@ zone par une partie de sa destination. Consigne commune : une question
 générale se répond par la règle générale, jamais par le détail d'une fiche
 présenté comme la règle. Reformulation : « commande », « acheter », « devis »
 ne sont pas une disponibilité.
+
+**Complété le 2026-12-15 (P3.15)** : testé en prod, Istanbul était bien
+signalé, mais la Jordanie (1 390 €, à égalité avec le Rajasthan) restait
+oubliée : la consigne d'ex aequo ne regardait que la tête du tri (Istanbul,
+seul à 399 €), et la note « avec celles à égalité » laissait le modèle
+trouver les ex aequo lui-même. `firstInZone` (lib/rag/retrieve.ts) calcule
+maintenant, hors fiches à cheval, les premières fiches de la zone à égalité
+et les nomme dans la note.
 
 **P6.4 : texte à compléter laissé dans le comportement.** Les comportements
 modèles (`lib/ai/prompts.ts`, lignes 75 et 98) et la création assistée
