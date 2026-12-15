@@ -161,8 +161,7 @@ prix, disponibilité et lien (`lib/chat/productCards.ts`, événement
 `products` du flux, `components/ProductCards.tsx`), dans le widget et le
 test du tableau de bord. Colonne image lue à l'import (« Image », « Photo »,
 « Visuel »…). Interrupteur dans l'onglet Widget, activé par défaut
-(migration 0062, lu à part : sans la colonne, les cartes restent
-activées) ; paliers PME et Métier (`PRODUCT_CARDS_ALLOWED_PLANS`, choix
+(migration 0062, appliquée en prod le 2026-12-15) ; paliers PME et Métier (`PRODUCT_CARDS_ALLOWED_PLANS`, choix
 « plan avancé » du fondateur), vérifié au moment de répondre. Démos : une
 page produit par fiche (`/demos/escales-lumiere/<réf>`,
 `/demos/comptoir-verdel/<réf>`, générées depuis `demo/*/catalogue.json`) et
