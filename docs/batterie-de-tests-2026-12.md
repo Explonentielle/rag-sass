@@ -6,7 +6,7 @@ répondre (« B7 KO : … »). Les tests déjà validés sont marqués ✅ avec 
 
 Application : https://rag-sass-seven.vercel.app. Corpus de test : **Carrefour
 voyage** (≈ 103 offres, conditions de vente, FAQ, guide des saisons) et
-**Point P** (≈ 104 produits, 5 guides), à ne jamais montrer en public (fiches de sites tiers et vraies marques ; ils sont réglés « public » en ce moment, sans widget installé nulle part).
+**Point P** (≈ 104 produits, 5 guides), à ne jamais montrer en public (fiches de sites tiers et vraies marques ; ils sont réglés « public » en ce moment).
 Démos publiques : **Démo voyage** (Escales Lumière) et **Démo matériaux**
 (Comptoir Verdel), catalogues inventés, visibles sur `/demos`. Widget client :
 **MonAcompagnateur**.
