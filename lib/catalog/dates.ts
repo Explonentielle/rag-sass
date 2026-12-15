@@ -46,6 +46,21 @@ function recurringRule(text: string): DateRule | null {
     (!from || inMonthRange(day, monthIndex(from), monthIndex(to), year ? Number(year) : null));
 }
 
+/** « [tous les samedis | départ libre] du 6 mars 2027 au 26 juin 2027 » : chaque jour de la période, ou seulement le jour de la semaine donné. */
+function periodRule(text: string): DateRule | null {
+  const match = text.match(
+    new RegExp(
+      `^(?:tous les (jours|lundis|mardis|mercredis|jeudis|vendredis|samedis|dimanches) |(?:depart libre|departs?|disponible) )?du (\\d{1,2})(?:er)? ${MONTH} (\\d{4}) au (\\d{1,2})(?:er)? ${MONTH} (\\d{4})$`
+    )
+  );
+  if (!match) return null;
+  const [, every, d1, m1, y1, d2, m2, y2] = match;
+  const start = Date.UTC(Number(y1), monthIndex(m1), Number(d1));
+  const end = Date.UTC(Number(y2), monthIndex(m2), Number(d2));
+  const weekday = every && every !== 'jours' ? weekdayIndex(every) : null;
+  return (day) => day.getTime() >= start && day.getTime() <= end && (weekday === null || day.getUTCDay() === weekday);
+}
+
 function listRule(text: string): DateRule | null {
   // Ponctuation déjà retirée : « 3, 10 et 24 février » est devenu « 3 10 et 24 fevrier ».
   const group = new RegExp(`\\b(\\d{1,2}(?:er)?(?:\\s+(?:et\\s+)?\\d{1,2}(?:er)?)*)\\s+${MONTH}(?:\\s+(\\d{4}))?`, 'g');
@@ -64,10 +79,14 @@ function listRule(text: string): DateRule | null {
 
 /** Règle des dates d'une fiche ; null quand le texte ne se lit pas (« selon le circuit »). */
 export function parseDepartureDates(value: string): DateRule | null {
-  const text = normalizeTerm(value.replace(/[’']/g, ' ')).replace(/\bd (?=[a-z])/g, 'de ').replace(/\s+/g, ' ').trim();
+  // Dates en chiffres d'un export de tableur (08/02/2027, 2027-02-08) écrites en toutes lettres avant la lecture.
+  const spelled = value
+    .replace(/\b(\d{1,2})[/.](\d{1,2})[/.](\d{4})\b/g, (whole, d, m, y) => (MONTHS[Number(m) - 1] ? ` ${Number(d)} ${MONTHS[Number(m) - 1]} ${y} ` : whole))
+    .replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (whole, y, m, d) => (MONTHS[Number(m) - 1] ? ` ${Number(d)} ${MONTHS[Number(m) - 1]} ${y} ` : whole));
+  const text = normalizeTerm(spelled.replace(/[’']/g, ' ')).replace(/\bd (?=[a-z])/g, 'de ').replace(/\s+/g, ' ').trim();
   if (!text) return null;
   if (/^(?:toute l annee|toutes (?:les )?dates|tous les jours|toute la saison|toute l annee \d{4})$/.test(text)) return () => true;
-  return recurringRule(text) ?? listRule(text);
+  return recurringRule(text) ?? periodRule(text) ?? listRule(text);
 }
 
 /** Jour ISO (AAAA-MM-JJ) en date UTC, null s'il est invalide. */

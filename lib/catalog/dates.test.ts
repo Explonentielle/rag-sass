@@ -44,6 +44,22 @@ describe('departsWithin (roadmap V2 P3.11)', () => {
     expect(departsWithin('7 novembre 2027', between('2027-10-01', '2027-10-31'))).toBe(false);
   });
 
+  it('reads dates written in figures, as exported from a spreadsheet', () => {
+    expect(departsWithin('11/01/2027, 08/02/2027, 15/11/2027', between('2027-02-01', '2027-02-28'))).toBe(true);
+    expect(departsWithin('11/01/2027, 15/11/2027', between('2027-02-01', '2027-02-28'))).toBe(false);
+    expect(departsWithin('2027-02-08', on('2027-02-08'))).toBe(true);
+  });
+
+  it('reads periods, every day or one day a week', () => {
+    // Le 13 février 2027 est un samedi.
+    expect(departsWithin('Tous les samedis du 06/03/2027 au 26/06/2027', on('2027-03-13'))).toBe(true);
+    expect(departsWithin('Tous les samedis du 06/03/2027 au 26/06/2027', on('2027-03-14'))).toBe(false);
+    expect(departsWithin('Tous les samedis du 06/03/2027 au 26/06/2027', on('2027-02-13'))).toBe(false);
+    expect(departsWithin('Départ libre du 01/03/2027 au 30/11/2027', between('2027-07-01', '2027-07-31'))).toBe(true);
+    expect(departsWithin('Tous les jours du 01/01/2027 au 31/12/2027', on('2027-08-15'))).toBe(true);
+    expect(departsWithin('du 1er mars 2027 au 30 novembre 2027', on('2027-12-01'))).toBe(false);
+  });
+
   it('cannot read vague dates', () => {
     expect(parseDepartureDates('selon le circuit')).toBeNull();
     expect(departsWithin('selon disponibilité', on('2027-02-13'))).toBeNull();
