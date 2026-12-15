@@ -274,13 +274,14 @@ function withAncestors(entry: PlaceEntry, into: Set<string>): void {
 
 /**
  * Termes de lieu d'une fiche, pour le filtrage : chaque niveau de la valeur
- * (« Maghreb > Maroc > Marrakech », « Finistère - Bénodet »), plus le pays,
+ * (« Maghreb > Maroc > Marrakech », « Finistère - Bénodet », « Vietnam (Hanoï,
+ * Hué) »), plus le pays,
  * les zones et les continents des lieux reconnus.
  */
 export function placeTerms(values: string[]): string[] {
   const terms = new Set<string>();
   for (const value of values) {
-    for (const part of value.split(/\s*(?:>|\/|,|;|\s-\s)\s*/)) {
+    for (const part of value.split(/\s*(?:>|\/|,|;|\(|\)|\s-\s)\s*/)) {
       const term = normalizeTerm(part);
       if (!term) continue;
       const entry = lookupPlace(term);

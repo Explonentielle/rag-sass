@@ -32,6 +32,13 @@ describe('placeTerms', () => {
     );
   });
 
+  it('reads the country before the cities listed in brackets', () => {
+    expect(placeTerms(['Vietnam (Hanoï, baie d’Halong, Hué)'])).toEqual(
+      expect.arrayContaining(['vietnam', 'asie', 'hanoi', 'hue'])
+    );
+    expect(placeTerms(['Inde (Delhi, Jaipur)'])).toEqual(expect.arrayContaining(['inde', 'asie']));
+  });
+
   it('recognises an island written with its prefix', () => {
     expect(placeTerms(['Île Maurice'])).toEqual(expect.arrayContaining(['maurice', 'afrique', 'ocean indien']));
   });

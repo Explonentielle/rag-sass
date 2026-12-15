@@ -280,6 +280,13 @@ describe('catalogNote', () => {
     expect(note).toContain('ne les compte pas comme tels');
   });
 
+  it('counts the main products itself, without the options', () => {
+    const note = catalogNote(
+      match({ breakdown: { field: 'Type', values: [{ value: 'circuit', count: 15 }, { value: 'option', count: 4 }, { value: 'transfert', count: 6 }] } })
+    );
+    expect(note).toContain('Produits principaux : 15 sur 25 (sans les 10 fiches option, transfert)');
+  });
+
   it('gives the real total of the catalogue for a count without criteria (P3.17)', () => {
     const note = catalogNote(match({ requested: ask({}), applied: ask({}), total: 300 }));
     expect(note).toContain('Le catalogue compte 300 fiches au total');

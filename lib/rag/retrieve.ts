@@ -399,8 +399,20 @@ export function catalogNote(match: CatalogMatch): string {
   const secondaryNote = secondary.length
     ? ` Les fiches ${secondary.join(', ')} ne sont pas des produits principaux : ne les compte pas comme tels dans un décompte et ne les propose pas à la place d'un produit, sauf demande explicite.`
     : '';
+  // Le décompte des produits principaux est fait ici : laissé au modèle, il oubliait une catégorie d'options.
+  const kindField = match.breakdown ? match.fields.find((f) => f.label === match.breakdown!.field) : undefined;
+  const secondaryTerms = new Set((kindField?.secondary ?? []).map(normalizeTerm));
+  const principal = match.breakdown?.values.filter((v) => !secondaryTerms.has(normalizeTerm(v.value))) ?? [];
+  const principalCount = principal.reduce((sum, v) => sum + v.count, 0);
+  const principalNote =
+    match.breakdown && secondaryTerms.size > 0 && principal.length < match.breakdown.values.length
+      ? ` Produits principaux : ${principalCount} sur ${match.total} (sans les ${match.total - principalCount} fiches ${match.breakdown.values
+          .filter((v) => secondaryTerms.has(normalizeTerm(v.value)))
+          .map((v) => v.value)
+          .join(', ')}) ; c'est ce nombre qu'il faut donner pour un décompte de produits.`
+      : '';
   const kindNote = match.breakdown
-    ? ` Répartition des ${match.total} fiches par ${match.breakdown.field} : ${match.breakdown.values.map((v) => `${v.value} (${v.count})`).join(', ')}.${secondaryNote}`
+    ? ` Répartition des ${match.total} fiches par ${match.breakdown.field} : ${match.breakdown.values.map((v) => `${v.value} (${v.count})`).join(', ')}.${principalNote}${secondaryNote}`
     : '';
   return `${head} ${listing}${scopeNote}${sortedNotes}${placeNote}${kindNote}`;
 }
