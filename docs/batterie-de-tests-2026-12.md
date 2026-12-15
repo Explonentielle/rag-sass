@@ -187,7 +187,10 @@ donc deux coquilles vides, ouvertes à la clé que j'utilise.
 | I2 | Corpus > Nouveau corpus > « Catalogue produits », nom **Démo voyage** ; ne rien importer | Corpus vide créé |
 | I3 | Même chose, nom **Démo matériaux** | Corpus vide créé |
 | I4 | Pour chacun : Paramètres > Visibilité « Public », puis onglet Widget > publier ; laisser « Sites autorisés » vide | « Public, widget publié » dans Paramètres |
-| I5 | Me dire « corpus démo prêts » | Je remplis les deux (catalogue inventé d'environ 100 fiches et quelques guides chacun), règle champs et comportement, mesure les réponses, puis active la section Démos de la page d'accueil |
+| I5 | Me dire « corpus démo prêts » | Fait le 2026-12-15 : corpus remplis, réglés et vérifiés |
+| I6 | Page d'accueil > « Essayer les démos en direct » (ou /demos) | Deux widgets côte à côte, avec nom, message d'accueil et questions suggérées ; pas de bulle de support en bas à droite |
+| I7 | Dans chaque démo, cliquer les quatre questions suggérées | Réponses justes et sourcées (par exemple trois circuits en Asie sous 2 000 € en février ; une cloison de 5 m chiffrée ligne par ligne) |
+| I8 | Démo voyage : « je veux réserver le Japon » ; démo matériaux : « je commande 10 plaques » | Le corpus explique que c'est une démonstration, rien n'est réservé ni commandé |
 
 ## Décisions qui t'attendent (pas des tests)
 

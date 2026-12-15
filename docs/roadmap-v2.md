@@ -114,10 +114,10 @@ offres grands comptes.
 
 | # | Item | Statut |
 |---|---|---|
-| P2.1 | Démo voyage : corpus Site web public | 📝 catalogue inventé à écrire ; en attente de deux corpus « Catalogue produits » vides ouverts à la clé MCP (2026-12-14) |
-| P2.2 | Démo matériaux : corpus Site web public | 📝 même attente que P2.1 |
+| P2.1 | Démo voyage : corpus Site web public | 🚀 2026-12-15 : « Escales Lumière », agence inventée, 63 fiches (55 voyages, 8 options) et 5 guides (`demo/voyage`) |
+| P2.2 | Démo matériaux : corpus Site web public | 🚀 2026-12-15 : « Comptoir Verdel », négoce inventé, 64 fiches, 3 guides de chantier et 5 fiches techniques (`demo/materiaux`) |
 | P2.3 | Comportements « Conseiller voyage » et « Conseiller matériaux » | ✅ 2026-12-09 : comportements de départ du type Catalogue (`lib/ai/prompts.ts`), réglables ensuite avec `ask_corpus` |
-| P2.4 | Renseigner `DEMOS` dans `app/page.tsx` | 📝 |
+| P2.4 | Démos accessibles depuis le site | 🚀 2026-12-15 : page `/demos` (les deux vrais widgets), liens depuis le haut de la page d'accueil, le menu et la section Métiers |
 
 **P2.1** : les fiches de test voyage (item 101, hors dépôt) viennent d'un
 site tiers : réservées au test, **jamais montrées en public**. Il faut un
@@ -128,6 +128,29 @@ catalogue fictif réaliste ou celui d'une agence qui l'accepte par écrit.
 techniques PDF de fabricants, sous réserve que leur réutilisation publique
 soit permise. C'est la démo de P4 : « la caractéristique cachée dans le
 tableau page 3 ».
+
+**Fait le 2026-12-15 (P2.1, P2.2, P2.4)** : catalogues, guides et fiches
+techniques inventés écrits dans `demo/` (scripts de génération inclus),
+importés par MCP dans deux corpus publics créés par le fondateur ; champs
+réglés avec leurs valeurs, comportements adaptés (enseignes de
+démonstration, rien à réserver ni commander). Page `/demos` : présentation
+(nom, accueil, questions suggérées) fixée dans `lib/landing/demos.ts`, bulle
+de support masquée. Vérifiés par MCP : circuits en Asie sous 2 000 € en
+février, 55 voyages au total, total famille à Majorque, séjour au soleil en
+juillet depuis Paris, voyages en promotion (13), cloison de 5 m chiffrée,
+douche à l'italienne (limite de la fiche technique), confort d'été,
+isolants biosourcés en stock. Les questions des visiteurs consomment les
+crédits de l'organisation du fondateur (PME, débit automatique), dans la
+limite de 40 questions par visiteur et par jour.
+
+Corrigés au passage dans le moteur, utiles à tout client : un lieu écrit
+« Vietnam (Hanoï, Hué) » n'était rattaché à aucun pays ni continent
+(parenthèses) ; le nombre de produits principaux était laissé au modèle, qui
+oubliait une catégorie d'options ; les dates de départ en chiffres
+(08/02/2027) et les périodes « du … au … » n'étaient pas lues. Reste un
+défaut : des champs posés par modèle avant l'import n'ont pas de valeurs
+d'exemple, ce qui égare la reformulation (« biosourcé » pris pour une
+catégorie) ; l'import devrait les remplir à partir du fichier (à faire).
 
 **P2.3** : comportement réglé et mesuré avec `ask_corpus` (item 107).
 Questions d'accueil propres à chaque démo.
