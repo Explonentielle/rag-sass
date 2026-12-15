@@ -155,6 +155,22 @@ valeurs les plus fréquentes du fichier (`withFileExamples`), sans toucher un
 champ qui en a déjà ni ses règles de lecture. **Worker du VPS à
 reconstruire** pour en profiter.
 
+**Fiches produit dans le widget (2026-12-15, demande du fondateur)** :
+sous une réponse qui cite des fiches de catalogue, cartes avec image, nom,
+prix, disponibilité et lien (`lib/chat/productCards.ts`, événement
+`products` du flux, `components/ProductCards.tsx`), dans le widget et le
+test du tableau de bord. Colonne image lue à l'import (« Image », « Photo »,
+« Visuel »…). Interrupteur dans l'onglet Widget, activé par défaut
+(migration 0062, lu à part : sans la colonne, les cartes restent
+activées) ; paliers PME et Métier (`PRODUCT_CARDS_ALLOWED_PLANS`, choix
+« plan avancé » du fondateur), vérifié au moment de répondre. Démos : une
+page produit par fiche (`/demos/escales-lumiere/<réf>`,
+`/demos/comptoir-verdel/<réf>`, générées depuis `demo/*/catalogue.json`) et
+127 illustrations SVG (`demo/build-images.mjs`, `public/demo/`). Adresse
+du site écrite dans les catalogues (`DEMO_ORIGIN`) : à changer avec le nom
+de domaine, puis réimporter. Limite : les cartes ne sont pas gardées avec
+la conversation (absentes quand on la rouvre).
+
 **P2.3** : comportement réglé et mesuré avec `ask_corpus` (item 107).
 Questions d'accueil propres à chaque démo.
 

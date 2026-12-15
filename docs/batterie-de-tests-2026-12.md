@@ -191,6 +191,10 @@ donc deux coquilles vides, ouvertes à la clé que j'utilise.
 | I6 | Page d'accueil > « Essayer les démos en direct » (ou /demos) | Deux widgets côte à côte, avec nom, message d'accueil et questions suggérées ; pas de bulle de support en bas à droite |
 | I7 | Dans chaque démo, cliquer les quatre questions suggérées | Réponses justes et sourcées (par exemple trois circuits en Asie sous 2 000 € en février ; une cloison de 5 m chiffrée ligne par ligne) |
 | I8 | Démo voyage : « je veux réserver le Japon » ; démo matériaux : « je commande 10 plaques » | Le corpus explique que c'est une démonstration, rien n'est réservé ni commandé |
+| I9 | /demos : « Un circuit en Asie à moins de 2 000 € en février ? » | Sous la réponse, trois cartes avec illustration, prix, disponibilité ; « Voir la fiche » ouvre la page produit dans un nouvel onglet |
+| I10 | En tête de /demos et d'une page produit | « Retour à l'accueil » et « Revenir aux démos » fonctionnent |
+| I11 | Un corpus public d'une organisation PME > Widget > décocher « Afficher les fiches produit », reposer une question | Plus de cartes ; recocher les fait revenir (après la migration 0062) |
+| I12 | Même onglet avec une organisation Solo | Interrupteur grisé, « Inclus à partir du palier PME » |
 
 ## Décisions qui t'attendent (pas des tests)
 

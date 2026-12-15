@@ -58,7 +58,7 @@ Les fichiers envoyés depuis votre ordinateur ne sont pas concernés : pour mett
 
 Dans Corpus.ai, un catalogue s'importe depuis la section Catalogue de l'onglet Connaissances, avec le bouton « Importer un catalogue produits ». Le fichier doit contenir un produit par ligne, au format CSV, TSV, JSON, JSON Lines ou Excel.
 
-Corpus.ai repère les colonnes utiles d'après leur nom : nom, titre ou désignation du produit, lien ou adresse, référence ou code article, description. Les autres colonnes (prix, dimensions, destination, stock...) deviennent les caractéristiques de chaque fiche.
+Corpus.ai repère les colonnes utiles d'après leur nom : nom, titre ou désignation du produit, lien ou adresse, image ou photo (une ou plusieurs adresses d'images), référence ou code article, description. Les autres colonnes (prix, dimensions, destination, stock...) deviennent les caractéristiques de chaque fiche.
 
 Avant le premier import, Corpus.ai propose les critères de recherche détectés dans les colonnes du fichier. Corrigez-les si besoin, puis lancez l'import. Le traitement se fait en arrière-plan, avec l'avancement affiché à l'écran et la possibilité d'annuler.
 

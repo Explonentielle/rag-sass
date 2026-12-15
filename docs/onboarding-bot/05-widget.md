@@ -106,6 +106,12 @@ Le pied du widget indique « Vous échangez avec un assistant IA ». Le visiteur
 
 Un corpus qui répond à partir de documents répond dans la langue de la question, par exemple en anglais pour un touriste qui écrit en anglais. Les boutons et les mentions du widget restent en français.
 
+## Le widget Corpus.ai peut-il montrer les produits avec leur photo ?
+
+Oui, à partir du palier PME. Quand une réponse cite des produits de votre catalogue, le widget les affiche sous la réponse en cartes : image, nom, prix, disponibilité et bouton « Voir la fiche » vers la page du produit sur votre site. Il faut pour cela des colonnes de lien (« Lien », « url ») et d'image (« Image », « Photo ») dans le catalogue importé. Les cartes sont activées par défaut ; l'interrupteur « Afficher les fiches produit sous les réponses » de l'onglet Widget permet de les couper.
+
+Les démos de la page d'accueil de Corpus.ai (/demos) les montrent en situation.
+
 ## Les visiteurs peuvent-ils envoyer des fichiers dans le widget Corpus.ai ?
 
 Oui, si vous l'activez. Dans Corpus.ai, onglet Widget, section Fichiers des visiteurs, cochez « Autoriser les visiteurs à envoyer des fichiers dans le chat ». Un bouton d'envoi apparaît alors dans le widget.
