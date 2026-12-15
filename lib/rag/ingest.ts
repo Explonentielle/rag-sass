@@ -19,7 +19,7 @@ import { reportError } from '@/lib/reportError';
 import { logInfo, logWarn } from '@/lib/logger';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 import { recordUsageEvent } from '@/lib/billing/usage';
-import { AI_INDEXING_ALLOWED_PLANS } from '@/lib/billing/plans';
+import { AI_INDEXING_ALLOWED_PLANS, PAPERWORK_DIGITIZER_ALLOWED_PLANS } from '@/lib/billing/plans';
 import { isValidDueDate, todayInParis } from '@/lib/tasks/taskDates';
 import { DEFAULT_REMINDER_MINUTES, TASK_TITLE_MAX } from '@/lib/tasks/taskInput';
 
@@ -186,6 +186,17 @@ async function aiIndexingFor(
   return !!data && AI_INDEXING_ALLOWED_PLANS.includes(data.plan);
 }
 
+// Extraction de champs seulement si le palier inclut l'analyse au moment d'indexer (palier baissé, type écrit hors de l'application).
+async function documentFormatFor(
+  supabase: SupabaseClient<Database>,
+  organizationId: string,
+  requested: DocumentFormat | null | undefined
+): Promise<DocumentFormat | null> {
+  if (!requested) return null;
+  const { data } = await supabase.from('organizations').select('plan').eq('id', organizationId).maybeSingle();
+  return data && PAPERWORK_DIGITIZER_ALLOWED_PLANS.includes(data.plan) ? requested : null;
+}
+
 async function resolveChunks(text: string, useAiIndexing: boolean | undefined): Promise<ResolvedChunks> {
   const aiChunks = useAiIndexing ? await structureChunksWithAI(text) : null;
   return {
@@ -333,9 +344,9 @@ export async function processDocument(
     // once on 'indexed' and expects the result to be ready.
     const [resolved] = await Promise.all([
       aiIndexingFor(supabase, organizationId, useAiIndexing).then((ai) => resolveChunks(text, ai)),
-      documentFormat
-        ? analyzeAndStoreDocumentFields(supabase, documentId, chatbotId, documentFormat, text)
-        : Promise.resolve(),
+      documentFormatFor(supabase, organizationId, documentFormat).then((format) =>
+        format ? analyzeAndStoreDocumentFields(supabase, documentId, chatbotId, format, text) : undefined
+      ),
       extractTasks
         ? extractAndStoreTasks(
             supabase,

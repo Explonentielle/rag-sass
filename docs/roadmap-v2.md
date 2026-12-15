@@ -1108,6 +1108,11 @@ fondateur) :
 14. **Emails programmés** : un membre ne peut que les annuler (migration 0061).
 15. **Plafonds contournables** : création de corpus et dépôt des originaux par
     le serveur seulement (migration 0061).
+16. **Analyse de documents** (vu en relisant l'audit le 2026-12-15) : le
+    palier n'était vérifié qu'à la création du corpus ; un corpus passé en
+    analyseur en écrivant directement en base, ou gardé après une baisse de
+    palier, extrayait ses champs sans palier Pro. Palier revérifié à chaque
+    indexation (`processDocument`, `PAPERWORK_DIGITIZER_ALLOWED_PLANS`).
 
 Laissés tels quels (décision du fondateur) : fin de la migration 0033
 (`contract_analyzer` encore permis, colonne `contract_summary`), colonne

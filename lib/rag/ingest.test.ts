@@ -26,9 +26,11 @@ vi.mock('@/lib/rag/chunking', () => ({ chunkText: (...args: unknown[]) => chunkT
 
 const embedTextsMock = vi.fn();
 const structureChunksWithAIMock = vi.fn();
+const extractDocumentFieldsMock = vi.fn();
 vi.mock('@/lib/ai/openai', () => ({
   embedTexts: (...args: unknown[]) => embedTextsMock(...args),
   structureChunksWithAI: (...args: unknown[]) => structureChunksWithAIMock(...args),
+  extractDocumentFields: (...args: unknown[]) => extractDocumentFieldsMock(...args),
 }));
 
 const bulkMock = vi.fn();
@@ -50,7 +52,7 @@ function fakeSupabase(downloadResult: { data: unknown; error: unknown } = { data
   const updates: Array<{ patch: Record<string, unknown> }> = [];
   const supabase = {
     from: () => ({
-      // Palier de l'organisation, lu quand l'indexation assistée est demandée.
+      // Palier de l'organisation, lu quand l'indexation assistée ou l'analyse est demandée.
       select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { plan }, error: null }) }) }),
       update: (patch: Record<string, unknown>) => ({
         eq: async () => {
@@ -121,6 +123,30 @@ describe('processDocument', () => {
 
     expect(result).toEqual({ status: 'indexed', chunkCount: 1 });
     expect(structureChunksWithAIMock).not.toHaveBeenCalled();
+  });
+
+  it('extracts document fields when the plan includes document analysis', async () => {
+    extractTextMock.mockResolvedValueOnce('facture extraite');
+    chunkTextMock.mockReturnValueOnce(['chunk']);
+    extractDocumentFieldsMock.mockResolvedValueOnce({ montant: '120 €' });
+    const { supabase, updates } = fakeSupabase(undefined, 'pro');
+
+    await processDocument(supabase, { ...baseParams, documentFormat: 'facture' });
+
+    expect(extractDocumentFieldsMock).toHaveBeenCalledWith('facture extraite', 'facture');
+    expect(updates.some((u) => 'extracted_fields' in u.patch)).toBe(true);
+  });
+
+  it('skips document field extraction when the plan no longer includes document analysis', async () => {
+    extractTextMock.mockResolvedValueOnce('facture extraite');
+    chunkTextMock.mockReturnValueOnce(['chunk']);
+    const { supabase, updates } = fakeSupabase(undefined, 'free');
+
+    const result = await processDocument(supabase, { ...baseParams, documentFormat: 'facture' });
+
+    expect(result).toEqual({ status: 'indexed', chunkCount: 1 });
+    expect(extractDocumentFieldsMock).not.toHaveBeenCalled();
+    expect(updates.some((u) => 'extracted_fields' in u.patch)).toBe(false);
   });
 
   it('falls back to the mechanical chunker when AI indexing fails', async () => {
