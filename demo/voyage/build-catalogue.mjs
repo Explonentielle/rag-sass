@@ -73,7 +73,17 @@ const ROWS = [
   ['Supplément chambre individuelle', 'EL-OPT-08', 'supplément', 'Toutes destinations', '', '', '', '', 'Selon voyage, de 150 € à 690 €', '', 'disponible', 'Pour voyager seul dans une chambre : le montant exact est indiqué sur demande pour chaque voyage.'],
 ];
 
+// Page produit et illustration hébergées par Corpus.ai (app/demos/[shop]/[ref], public/demo) : à changer avec le nom de domaine.
+const DEMO_ORIGIN = 'https://rag-sass-seven.vercel.app';
+const SHOP = 'escales-lumiere';
+const ref = (row) => row[1];
+const withLinks = ROWS.map((row) => [...row.slice(0, -1), `${DEMO_ORIGIN}/demos/${SHOP}/${ref(row)}`, `${DEMO_ORIGIN}/demo/${SHOP}/${ref(row)}.svg`, row[row.length - 1]]);
+const HEADERS = [...COLUMNS.slice(0, -1), 'Lien', 'Image', COLUMNS[COLUMNS.length - 1]];
+
 const quote = (v) => (/[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-const csv = [COLUMNS, ...ROWS].map((r) => r.map(quote).join(';')).join('\n') + '\n';
+const csv = [HEADERS, ...withLinks].map((r) => r.map(quote).join(';')).join('\n') + '\n';
 writeFileSync(fileURLToPath(new URL('./catalogue.csv', import.meta.url)), csv);
+// Même catalogue en JSON pour les pages produit de la démo.
+const json = withLinks.map((row) => Object.fromEntries(HEADERS.map((h, i) => [h, row[i]])));
+writeFileSync(fileURLToPath(new URL('./catalogue.json', import.meta.url)), JSON.stringify(json, null, 2) + '\n');
 console.log(`${ROWS.length} lignes`);
