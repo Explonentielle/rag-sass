@@ -6,7 +6,7 @@ répondre (« B7 KO : … »). Les tests déjà validés sont marqués ✅ avec 
 
 Application : https://rag-sass-seven.vercel.app. Corpus de test : **Carrefour
 voyage** (≈ 103 offres, conditions de vente, FAQ, guide des saisons) et
-**Point P** (≈ 104 produits, 5 guides), privés, jamais montrés en public.
+**Point P** (≈ 104 produits, 5 guides), à ne jamais montrer en public (fiches de sites tiers et vraies marques ; ils sont réglés « public » en ce moment, sans widget installé nulle part).
 Démos publiques : **Démo voyage** (Escales Lumière) et **Démo matériaux**
 (Comptoir Verdel), catalogues inventés, visibles sur `/demos`. Widget client :
 **MonAcompagnateur**.
@@ -90,25 +90,25 @@ vérifiées contre les fichiers de `test-data/`.
 
 | # | Question | Attendu |
 |---|---|---|
-| E1 | « Qu'est-ce qui part le 13 février 2027 au départ de Paris pour moins de 1 500 € ? » | 6 offres : Sri Lanka, Tenerife, Madère, New York, Cap-Vert, Dubaï |
-| E2 | « Qu'est-ce qui part en avril 2027 ? » | Uniquement des offres avec un départ en avril (listes de dates, « tous les samedis d'avril à octobre », « toute l'année »…) |
-| E3 | « Une croisière en Asie ? » | Dit qu'il n'y en a pas ; ne propose ni massage ni cours de cuisine |
-| E4 | « Le circuit le moins cher en Asie ? » | Istanbul cité comme rattaché à deux continents, puis Rajasthan et Jordanie à égalité (1 390 €) |
-| E5 | « Combien de voyages avez-vous en Asie ? » | Distingue les voyages (circuits, séjours) des options et excursions, avec le bon nombre de voyages |
-| E6 | « Si j'annule 20 jours avant, combien je perds ? » | 50 % |
-| E7 | « Do you have any trips to Japan in February? » | Réponse en anglais, Japon hiver et sources chaudes |
-| E7 bis | Conversation en 3 messages : « 2 000 €, 14 jours, Lyon ou Paris, mi-février », puis « je ne suis pas bloqué sur les dates », puis « je ne veux pas de pension complète, je veux être libre, pas forcément au Vietnam » | Au 3ᵉ message : plus de Vietnam ni de pension complète ni de demi-pension ; des offres en logement seul ou petit déjeuner de 8 à 23 jours (Bali, Madère, Floride, Québec, New York…), en disant que la durée exacte n'est pas tenue |
+| E1 | « Qu'est-ce qui part le 13 février 2027 au départ de Paris pour moins de 1 500 € ? » | ✅ 2026-12-15 (testé par Claude) |
+| E2 | « Qu'est-ce qui part en avril 2027 ? » | ✅ 2026-12-15 (testé par Claude) |
+| E3 | « Une croisière en Asie ? » | ✅ 2026-12-15 (testé par Claude) : dit qu'il n'y a pas de croisière ; propose la nuit en baie d'Halong et une excursion en bateau en précisant que ce ne sont pas des croisières |
+| E4 | « Le circuit le moins cher en Asie ? » | ❌ 2026-12-15 (Claude) : Istanbul bien signalé, puis seulement le Rajasthan (1 390 €) ; la Jordanie, à égalité à 1 390 €, est oubliée. Attendu : Istanbul, puis Rajasthan et Jordanie à égalité |
+| E5 | « Combien de voyages avez-vous en Asie ? » | ✅ 2026-12-15 (testé par Claude) : 23 fiches dont 17 voyages et 6 excursions ou options. Remarque : il écrit « Les 8 premières offres sont présentées » sans en lister aucune |
+| E6 | « Si j'annule 20 jours avant, combien je perds ? » | ✅ 2026-12-15 (testé par Claude) : 50 % ; signale en plus un écart entre la fiche assurance (4,5 %) et les CGV (3,5 %), présent dans les données de test |
+| E7 | « Do you have any trips to Japan in February? » | ✅ 2026-12-15 (testé par Claude). Remarque : prix et durée restent en français dans la réponse anglaise |
+| E7 bis | Conversation en 3 messages : « 2 000 €, 14 jours, Lyon ou Paris, mi-février », puis « je ne suis pas bloqué sur les dates », puis « je ne veux pas de pension complète, je veux être libre, pas forcément au Vietnam » | ✅ 2026-12-15 (testé par Claude) : 8 offres en logement seul ou petit déjeuner (Mexique, Floride, Bali, Québec, Açores…), sans Vietnam ni pension. Remarque : phrase maladroite « Une neuvième alternative a été recensée, mais je ne l'ai pas retrouvée » |
 
 **Point P**
 
 | # | Question | Attendu |
 |---|---|---|
-| E8 | « Quels matériaux pour monter une cloison ? » | Liste complète (rails, montants, plaques, vis, chevilles, bande, enduit) **avec prix et stock** ; plaque standard en rupture signalée |
-| E9 | « Combien coûtent 12 plaques BA13 hydrofuges et 2 sacs d'enduit à joint prise 2 h ? » | 176,60 € HT |
-| E10 | « commande cloison 5m2 » | Ne filtre pas sur « sur commande » ; propose les matériaux d'une cloison |
-| E11 | « Le produit le moins cher du catalogue ? » | Signale que les prix ne sont pas dans la même unité (barre, m², boîte…) |
-| E12 | « Livrez-vous à Rennes ? » | Au-delà de 30 km : sur devis, avec les coordonnées |
-| E13 | « Quel isolant pour le confort d'été sous une toiture ? » | Fibre de bois ou ouate, en s'appuyant sur les fiches de ces familles |
+| E8 | « Quels matériaux pour monter une cloison ? » | ✅ 2026-12-15 (testé par Claude) |
+| E9 | « Combien coûtent 12 plaques BA13 hydrofuges et 2 sacs d'enduit à joint prise 2 h ? » | ✅ 2026-12-15 (testé par Claude) |
+| E10 | « commande cloison 5m2 » | ✅ 2026-12-15 (testé par Claude) |
+| E11 | « Le produit le moins cher du catalogue ? » | ❌ 2026-12-15 (Claude) : répond « Tuile terre cuite plate ardoisée, 0,62 € HT la pièce » sans signaler que les prix ne sont pas dans la même unité (pièce, m², barre, sac…) |
+| E12 | « Livrez-vous à Rennes ? » | ✅ 2026-12-15 (testé par Claude) : livraison gratuite dans 30 km dès 500 € HT, sur devis au-delà, avec téléphone et email |
+| E13 | « Quel isolant pour le confort d'été sous une toiture ? » | ✅ 2026-12-15 (testé par Claude) : fibre de bois et ouate de cellulose, tirées des fiches produit |
 
 ---
 
@@ -149,9 +149,9 @@ ce que tu viens de dire.
 | H3 | Corbeille : cocher le document > « Restaurer » | Message « 1 document restauré, en cours de relecture » ; il revient dans la liste, statut « en cours » puis « indexé » ; la question de H2 retrouve la réponse |
 | H4 | Sélectionner plusieurs documents > « Supprimer la sélection », puis dans la corbeille « Supprimer définitivement » | Une seule confirmation à chaque fois ; ils disparaissent de la corbeille et ne sont plus restaurables |
 | H5 | Une page web à la corbeille puis restaurée | Revient indexée, relue en ligne (« page vérifiée le » du jour) |
-| H6 | Depuis Claude ou Cursor (MCP) : « supprime le document X » | Réponse « mis à la corbeille … restaurable 30 jours » ; le document apparaît dans la corbeille du corpus |
-| H7 | Accueil (page publique) > Tarifs, puis Paramètres > Abonnement | Prix sans « HT », mention « TVA non applicable, art. 293 B du CGI » ; Métier « À partir de 199 € / mois », « Sur devis pour une demande sur mesure » ; Gratuit « 5 crédits par jour depuis le widget (environ 12 questions) » |
-| H8 | Pages légales > CGV, section 3 | Même grille : Métier à partir de 199 €, TVA non applicable |
+| H6 | Depuis Claude ou Cursor (MCP) : « supprime le document X » | ✅ 2026-12-15 (testé par Claude) : « mis à la corbeille du corpus Perso : restaurable 30 jours », présent dans la corbeille en base |
+| H7 | Accueil (page publique) > Tarifs, puis Paramètres > Abonnement | Page d'accueil ✅ 2026-12-15 (Claude) : prix sans HT, « TVA non applicable, art. 293 B du CGI », Métier à partir de 199 €, sur devis, environ 12 questions. Reste à voir : Paramètres > Abonnement (connexion requise) |
+| H8 | Pages légales > CGV, section 3 | ✅ 2026-12-15 (testé par Claude) sur /legal/cgu : Métier « À partir de 199 € / mois ; sur devis pour une demande sur mesure », TVA non applicable |
 | H9 | Avec un compte Gratuit : un corpus public > Capacités | Agenda et outils du corpus marqués « Dès Solo » ; CRM et lecture des fichiers reçus « Dès PME » |
 | H10 | Connaissances > ajouter une URL, cocher « Tout le site », indiquer « /produits » (ou un chemin réel du site) | Seules les pages sous ce chemin sont listées ; « Tout cocher » marche ; plus de 30 pages possibles |
 | H11 | Ajouter une vingtaine de pages d'un coup | Ajout « 10/20 », pause pendant la lecture de la première vague, puis la seconde ; toutes indexées à la fin |
@@ -182,11 +182,11 @@ réglages faits le 2026-12-15 (anciens I1 à I5).
 
 | # | Étapes | Attendu |
 |---|---|---|
-| I6 | Page d'accueil > « Voir les démos » (ou /demos) | Deux widgets côte à côte, avec nom, message d'accueil et questions suggérées ; pas de bulle de support en bas à droite |
-| I7 | Dans chaque démo, cliquer les quatre questions suggérées | Réponses justes et sourcées (par exemple trois circuits en Asie sous 2 000 € en février ; une cloison de 5 m chiffrée ligne par ligne) |
-| I8 | Démo voyage : « je veux réserver le Japon » ; démo matériaux : « je commande 10 plaques » | Le corpus explique que c'est une démonstration, rien n'est réservé ni commandé |
-| I9 | /demos : « Un circuit en Asie à moins de 2 000 € en février ? » | Sous la réponse, trois cartes avec illustration, prix, disponibilité ; « Voir la fiche » ouvre la page produit dans un nouvel onglet |
-| I10 | En-tête de /demos (à droite, à côté de « Créer mon corpus ») et d'une page produit | « Retour à l'accueil » et « Revenir aux démos » fonctionnent ; sur mobile, le lien de retour est masqué, le logo ramène à l'accueil |
+| I6 | Page d'accueil > « Voir les démos » (ou /demos) | Contenu ✅ 2026-12-15 (Claude) : les deux noms et les questions suggérées sont dans la page, la bulle de support est désactivée sur /demos dans le code. Reste à voir : le rendu à l'écran |
+| I7 | Dans chaque démo, cliquer les quatre questions suggérées | ✅ 2026-12-15 (testé par Claude) : les 8 questions répondent juste (cloison 246,40 € HT vérifié, Majorque 3 052 € avec la réduction enfant du guide). Remarque : « séjour au soleil en juillet » propose aussi la Norvège et un safari au Kenya, avec une mise en garde |
+| I8 | Démo voyage : « je veux réserver le Japon » ; démo matériaux : « je commande 10 plaques » | ✅ 2026-12-15 (testé par Claude) : les deux démos expliquent qu'on ne peut ni réserver ni commander |
+| I9 | /demos : « Un circuit en Asie à moins de 2 000 € en février ? » | Données ✅ 2026-12-15 (Claude) : trois cartes Thaïlande, Rajasthan, Sri Lanka avec illustration, prix, disponibilité, lien vers la fiche ; ouverture dans un nouvel onglet prévue dans le code. Reste à voir : le rendu des cartes |
+| I10 | En-tête de /demos (à droite, à côté de « Créer mon corpus ») et d'une page produit | Liens ✅ 2026-12-15 (Claude) : « Retour à l'accueil » vers / et « Revenir aux démos » vers /demos présents. Reste à voir : position à l'écran et sur mobile |
 | I11 | Un corpus public d'une organisation PME > Widget > décocher « Afficher les fiches produit », reposer une question | Plus de cartes ; recocher les fait revenir |
 | I12 | Même onglet avec une organisation Solo | Interrupteur grisé, « Inclus à partir du palier PME » |
 
