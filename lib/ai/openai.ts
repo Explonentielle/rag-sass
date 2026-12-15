@@ -140,6 +140,35 @@ export interface ChatTool {
  * exactly like today's no-tools path — no added latency for the common
  * case where no tool is needed.
  */
+const ALREADY_SHOWN_NOTE =
+  "Le texte que tu as écrit avant l'appel d'outil est déjà affiché à l'interlocuteur. Ne le répète pas : écris seulement ce qui manque à la suite, ou rien si ta réponse est déjà complète.";
+const REPEAT_PROBE = 60;
+
+/** Coupe un tour qui recommence le texte déjà affiché ; sinon le laisse passer, séparé du précédent. */
+export function createRepeatGuard(shown: string): { push: (delta: string) => string; end: () => string } {
+  const norm = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
+  const shownNorm = norm(shown);
+  const separator = /\s$/.test(shown) ? '' : '\n\n';
+  let buffer = '';
+  let state: 'probing' | 'pass' | 'drop' = 'probing';
+  const decide = (final: boolean): string => {
+    const probe = norm(buffer);
+    if (!final && probe.length < REPEAT_PROBE) return '';
+    state = probe && shownNorm.startsWith(probe.slice(0, REPEAT_PROBE)) ? 'drop' : 'pass';
+    return state === 'pass' && probe ? separator + buffer : '';
+  };
+  return {
+    push(delta) {
+      if (state !== 'probing') return state === 'pass' ? delta : '';
+      buffer += delta;
+      return decide(false);
+    },
+    end() {
+      return state === 'probing' ? decide(true) : '';
+    },
+  };
+}
+
 export async function* streamAnswer(params: {
   systemPrompt: string;
   history: ChatTurn[];
@@ -194,8 +223,11 @@ export async function* streamAnswer(params: {
   // only produce a final answer — this bounds the loop. The tools stay
   // attached on that last round: they are part of the cached prefix, and
   // removing them made it miss the cache written by the previous round.
+  let spoken = '';
   for (let round = 0; round <= maxToolRounds; round++) {
     const lastRound = round === maxToolRounds;
+    const guard = spoken ? createRepeatGuard(spoken) : null;
+    let roundText = '';
     const stream = await openai.responses.create({
       model: model || DEFAULT_CHAT_MODEL,
       input,
@@ -227,9 +259,14 @@ export async function* streamAnswer(params: {
 
     for await (const event of stream) {
       switch (event.type) {
-        case 'response.output_text.delta':
-          if (event.delta) yield event.delta;
+        case 'response.output_text.delta': {
+          const out = !event.delta ? '' : guard ? guard.push(event.delta) : event.delta;
+          if (out) {
+            roundText += out;
+            yield out;
+          }
           break;
+        }
         case 'response.output_item.done':
           if (event.item.type === 'function_call') calls.push(event.item);
           break;
@@ -245,6 +282,12 @@ export async function* streamAnswer(params: {
       }
     }
     recordResponseUsage(final?.usage);
+    const rest = guard?.end() ?? '';
+    if (rest) {
+      roundText += rest;
+      yield rest;
+    }
+    spoken += roundText;
 
     if (calls.length === 0 || !tools || !final || lastRound) {
       return {
@@ -277,6 +320,8 @@ export async function* streamAnswer(params: {
         output: anotherToolRound && i === calls.length - 1 ? [cachedText(result)] : result,
       });
     }
+    // Texte écrit avec l'appel d'outil : déjà affiché, le tour suivant le réécrivait en entier (widget, 2026-12-15).
+    if (roundText.trim()) input.push({ role: 'developer', content: ALREADY_SHOWN_NOTE });
   }
 
   return { truncated: false };

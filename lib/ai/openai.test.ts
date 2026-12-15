@@ -478,6 +478,44 @@ describe('streamAnswer', () => {
     expect(createMock.mock.calls[0][0].store).toBe(false);
   });
 
+  // Widget, 2026-12-15 : le modèle écrivait sa réponse avec l'appel d'outil, puis la réécrivait au tour suivant.
+  it('does not stream the answer twice when the model wrote it alongside a tool call', async () => {
+    const answer = 'Pour le départ du 5 avril 2027, l’offre correspondant à vos critères est le Japon en liberté avec pass ferroviaire.';
+    createMock
+      .mockResolvedValueOnce(
+        fakeStream([{ content: answer }, { toolCall: { index: 0, id: 'c1', name: 'score_and_route_lead', args: '{}' } }, { finishReason: 'stop' }])
+      )
+      .mockResolvedValueOnce(fakeStream([{ content: answer.slice(0, 30) }, { content: answer.slice(30) }, { finishReason: 'stop' }]));
+
+    const result = await drain(
+      streamAnswer({
+        ...baseParams,
+        tools: [{ name: 'score_and_route_lead', description: '...', parameters: {}, execute: vi.fn().mockResolvedValueOnce('ok') }],
+      })
+    );
+
+    expect(result.text).toBe(answer);
+    expect(createMock.mock.calls[1][0].input.at(-1)).toMatchObject({ role: 'developer' });
+    expect(createMock.mock.calls[1][0].input.at(-1).content).toContain('déjà affiché');
+  });
+
+  it('keeps a real continuation written after the tool call, separated from the first text', async () => {
+    createMock
+      .mockResolvedValueOnce(
+        fakeStream([{ content: 'Je préviens notre équipe.' }, { toolCall: { index: 0, id: 'c1', name: 'notify_bot_owner', args: '{}' } }, { finishReason: 'stop' }])
+      )
+      .mockResolvedValueOnce(fakeStream([{ content: 'C’est fait, vous serez rappelé.' }, { finishReason: 'stop' }]));
+
+    const result = await drain(
+      streamAnswer({
+        ...baseParams,
+        tools: [{ name: 'notify_bot_owner', description: '...', parameters: {}, execute: vi.fn().mockResolvedValueOnce('ok') }],
+      })
+    );
+
+    expect(result.text).toBe('Je préviens notre équipe.\n\nC’est fait, vous serez rappelé.');
+  });
+
   // Cache de prompt en mode explicite : seuls les blocs marqués sont écrits
   // puis relus ; la partie fixe passe dans un message developer, car
   // `instructions` n'accepte pas de point de cache.

@@ -169,6 +169,9 @@ ce que tu viens de dire.
 | H23 | Paramètres d'un corpus public de type « Documents internes » | Avertissement sous Visibilité invitant à choisir « Site et FAQ » ou à le rendre privé |
 | H24 | Stripe (mode test) : carte refusée au renouvellement | Bandeau rouge en haut du tableau de bord ; abonnement finalement impayé → palier Gratuit |
 | H25 | Créer un corpus, ajouter un fichier, importer un catalogue, ajouter une page web, inviter un membre, changer son rôle, annuler un email programmé | Tout fonctionne comme avant (vérifie que le durcissement des accès de la migration 0061 ne bloque rien) |
+| H26 | Qualification activée (onglet « Leads et intégrations ») : dans le widget, décrire un projet concret et décidé (« on veut réserver vite, budget 6 000 € ») | Le bot demande « téléphone ou email ? » ; après réponse, mail « Lead qualifié (chaud) » avec les coordonnées. ✅ 2026-12-15 (Claude) pour la demande de coordonnées |
+| H27 | Même chose avec une simple question de prix (« combien pour 2 adultes et un enfant ? ») | Pas de demande de coordonnées (voulu pour un prospect tiède ou froid) ; mail « Lead qualifié (tiède) » avec « Coordonnées : (aucune) ». ✅ 2026-12-15 (mail reçu par toi) |
+| H28 | Une réponse qui déclenche un outil (qualification, demande de rappel) | Le texte de la réponse n'apparaît qu'une fois. ❌ 2026-12-15 (Claude) : réponse écrite deux fois ; corrigé le même jour, à revérifier après déploiement |
 
 ---
 

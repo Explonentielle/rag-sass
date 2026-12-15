@@ -1168,6 +1168,18 @@ Laissés tels quels (décision du fondateur) : fin de la migration 0033
 (`contract_analyzer` encore permis, colonne `contract_summary`), colonne
 `extra_sections` inutilisée.
 
+**Tests en prod du 2026-12-15 (widget de la démo voyage, qualification activée)**
+
+- Réponse écrite deux fois : quand le modèle écrivait sa réponse en même
+  temps qu'un appel d'outil, le texte était déjà affiché, puis le tour
+  suivant le réécrivait en entier. Corrigé dans `streamAnswer`
+  (lib/ai/openai.ts) : consigne au tour suivant de ne pas répéter, et
+  `createRepeatGuard` coupe un tour qui recommence le texte déjà affiché.
+- Restent à trancher : un produit nommé par le visiteur (« le circuit des
+  temples aux Alpes ») est dit introuvable quand il sort des critères gardés
+  de la conversation (budget dépassé) au lieu d'être retrouvé avec le
+  critère non rempli ; la qualification redemande un budget déjà donné.
+
 ## Dette connue, à garder en vue
 
 - Connaissance métier dans le moteur (constatée et retirée le 2026-12-14,
