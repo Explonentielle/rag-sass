@@ -53,6 +53,24 @@ export function newCatalogFields(detected: CatalogField[], current: CatalogField
   return detected.filter((f) => !f.columns.some((column) => fieldForColumn(current, column)));
 }
 
+/**
+ * Champs liste réglés sans valeurs connues (posés par un modèle avant tout import) :
+ * complétés avec les valeurs les plus fréquentes du fichier. Sans elles, la
+ * reformulation ne sait pas à quel champ rattacher un mot (« biosourcé » pris pour
+ * une catégorie). Un champ qui a déjà des valeurs n'est jamais modifié ; null si rien ne change.
+ */
+export function withFileExamples(current: CatalogField[], detected: CatalogField[]): CatalogField[] | null {
+  let changed = false;
+  const next = current.map((field) => {
+    if (field.type !== 'liste' || field.examples.length > 0) return field;
+    const source = detected.find((d) => d.type === 'liste' && d.examples.length > 0 && d.columns.some((c) => fieldForColumn([field], c)));
+    if (!source) return field;
+    changed = true;
+    return { ...field, examples: source.examples };
+  });
+  return changed ? next : null;
+}
+
 /** Écrit (création ou mise à jour) puis indexe un produit ; renvoie ce qui a été fait. */
 async function syncProduct(
   admin: Admin,
@@ -137,7 +155,13 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
     let catalogFields = await loadCatalogFields(admin, job.chatbot_id);
     let newFields: CatalogField[] = [];
     if (catalogFields !== null) {
-      newFields = newCatalogFields(detectCatalogFields(rows, detectColumns(rows)), catalogFields);
+      const detected = detectCatalogFields(rows, detectColumns(rows));
+      newFields = newCatalogFields(detected, catalogFields);
+      const completed = withFileExamples(catalogFields, detected);
+      if (completed && (await saveCatalogFields(admin, job.chatbot_id, completed))) {
+        catalogFields = completed;
+        logInfo('catalog_import.examples_filled', logCtx);
+      }
     } else {
       const detected = detectCatalogFields(rows, detectColumns(rows));
       if (job.confirm_fields) {

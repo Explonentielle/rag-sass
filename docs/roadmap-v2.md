@@ -147,10 +147,13 @@ Corrigés au passage dans le moteur, utiles à tout client : un lieu écrit
 « Vietnam (Hanoï, Hué) » n'était rattaché à aucun pays ni continent
 (parenthèses) ; le nombre de produits principaux était laissé au modèle, qui
 oubliait une catégorie d'options ; les dates de départ en chiffres
-(08/02/2027) et les périodes « du … au … » n'étaient pas lues. Reste un
-défaut : des champs posés par modèle avant l'import n'ont pas de valeurs
-d'exemple, ce qui égare la reformulation (« biosourcé » pris pour une
-catégorie) ; l'import devrait les remplir à partir du fichier (à faire).
+(08/02/2027) et les périodes « du … au … » n'étaient pas lues. Des champs
+posés par modèle avant l'import n'avaient pas de valeurs d'exemple, ce qui
+égarait la reformulation (« biosourcé » pris pour une catégorie) : corrigé
+le même jour, l'import complète les champs liste sans valeurs avec les
+valeurs les plus fréquentes du fichier (`withFileExamples`), sans toucher un
+champ qui en a déjà ni ses règles de lecture. **Worker du VPS à
+reconstruire** pour en profiter.
 
 **P2.3** : comportement réglé et mesuré avec `ask_corpus` (item 107).
 Questions d'accueil propres à chaque démo.

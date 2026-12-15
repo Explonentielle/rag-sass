@@ -8,7 +8,7 @@ vi.mock('@/lib/rag/ingest', () => ({ reindexDocumentFromText: vi.fn(async () => 
 vi.mock('@/lib/rag/documentCaps', () => ({ checkDocumentCap: vi.fn(async () => ({ ok: true })) }));
 vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
 
-const { runCatalogImport } = await import('./runCatalogImport');
+const { runCatalogImport, withFileExamples } = await import('./runCatalogImport');
 const { reindexDocumentFromText } = await import('@/lib/rag/ingest');
 
 const CSV = 'nom;formule;prix\nCircuit Maroc;Demi-pension;576 €\nSéjour Crète;Tout compris;562 €\n';
@@ -97,6 +97,29 @@ describe('runCatalogImport, catalog fields', () => {
     expect(saved.map((f) => f.key)).toEqual(['formule', 'prix']);
     expect(inserted).toHaveLength(2);
     expect(vi.mocked(reindexDocumentFromText).mock.calls.every(([, p]) => p.catalogFields === saved)).toBe(true);
+  });
+
+  it('fills the values of a list field set without any, and indexes with them', async () => {
+    const fields: CatalogField[] = [
+      { key: 'formule', label: 'Formule', type: 'liste', unit: null, columns: ['formule'], examples: [], hints: 'être libre : sans pension' },
+      { key: 'prix', label: 'Prix', type: 'prix', unit: null, columns: [], examples: [] },
+    ];
+    const { admin, chatbotUpdates } = fakeAdmin(fields);
+    await runCatalogImport(admin, job);
+
+    const saved = chatbotUpdates[0]?.catalog_fields as CatalogField[];
+    expect(saved.find((f) => f.key === 'formule')).toMatchObject({ examples: ['Demi-pension', 'Tout compris'], hints: 'être libre : sans pension' });
+    expect(saved.find((f) => f.key === 'prix')).toEqual(fields[1]);
+    expect(vi.mocked(reindexDocumentFromText).mock.calls.every(([, p]) => p.catalogFields === saved)).toBe(true);
+  });
+
+  it('never changes a list field that already has values, nor one missing from the file', () => {
+    const detected: CatalogField[] = [
+      { key: 'formule', label: 'Formule', type: 'liste', unit: null, columns: ['formule'], examples: ['Demi-pension'] },
+    ];
+    const known: CatalogField = { key: 'formule', label: 'Formule', type: 'liste', unit: null, columns: [], examples: ['Pension complète'] };
+    const absent: CatalogField = { key: 'marque', label: 'Marque', type: 'liste', unit: null, columns: [], examples: [] };
+    expect(withFileExamples([known, absent], detected)).toBeNull();
   });
 
   it('keeps the fields already set on the corpus', async () => {
