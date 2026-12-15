@@ -1076,7 +1076,8 @@ pilote.
 
 Audit complet après deux bugs d'affilée (type de corpus, widget de support).
 Corrigé le 2026-12-14 et 15, sauf les restes en base (laissés par le
-fondateur) :
+fondateur). Migration 0061 appliquée en prod le 2026-12-15 et vérifiée
+(colonnes modifiables, règles d'accès, fonction `is_org_owner`) :
 
 1. **Imports de catalogue vers le corpus d'une autre entreprise** : règle
    d'accès des imports (corpus et fichier de la même organisation,
