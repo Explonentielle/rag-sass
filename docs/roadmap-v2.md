@@ -734,6 +734,7 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.10 | Dictée vocale des visiteurs dans le widget, voix de lecture | 🚀 2026-12-14, migration 0059 appliquée, à vérifier en prod |
 | P6.11 | Widget de support de Corpus.ai sans nom, logo, accueil ni suggestions ; mêmes réglages pour tout widget | 🚀 2026-12-14, à vérifier en prod |
 | P6.12 | Liste des prospects dans l'onglet « Leads et intégrations » | 🚀 2026-12-14, migration 0060 appliquée, à vérifier en prod |
+| P6.13 | Accueil : « Vos corpus » n'affiche que 4 corpus sur 6, sans dire qu'il en manque | 📝 noté le 2026-12-16 |
 
 **P6.5 : rapidité** (retour d'usage du 2026-12-10 : navigation lente). Cause
 principale mesurée : les fonctions Vercel tournaient à Washington (`iad1`, en-tête
@@ -939,6 +940,18 @@ avant le webhook, pour les vrais visiteurs seulement (pas le test du tableau
 de bord) ; résumé et coordonnées chiffrés comme les messages ; supprimés avec
 leur conversation. Section « Prospects » en tête de l'onglet. Sans la table,
 l'écriture échoue sans bloquer (journalisée) et la liste se dit indisponible.
+
+**P6.13 : corpus manquants sur l'accueil** (retour du fondateur, 2026-12-16).
+Avec 6 corpus, la section « Vos corpus » de l'accueil n'en montre que 4 (les
+plus récents) : Point P et MonAcompagnateur n'y sont pas, alors que la page
+Corpus affiche bien « Tous 6 ». Cause : plafond volontaire
+`CORPUS_SHOWN = 4` (`app/dashboard/page.tsx`, refonte P6.6 du 2026-12-12),
+mais rien ne signale les corpus cachés à part le lien « Tous les corpus », et
+4 cartes dans une grille de 3 colonnes laissent une carte seule sur la
+seconde ligne. Le fondateur croit à un bug. Pistes : tout afficher (une
+organisation a rarement plus d'une dizaine de corpus) ; ou un multiple de 3
+avec « Voir les N autres » ; ou trier par activité récente plutôt que par
+date de création.
 
 **P6.9 : hors sujet et fichiers des visiteurs** (test du 2026-12-10). Sur le
 widget d'un client, « capitale du Pérou ? » a reçu « Lima », alors que
