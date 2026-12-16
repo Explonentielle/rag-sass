@@ -14,7 +14,7 @@ import { reportDbError, reportError } from '@/lib/reportError';
 import { checkPublicChatRateLimit, checkRateLimit, getClientIp } from '@/lib/chat/rateLimit';
 import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/chat/feedback';
 import { createLeadWebhookNotifier, resolveWebhookTarget } from '@/lib/agent/leadWebhook';
-import { withLeadRecording } from '@/lib/agent/leadRecords';
+import { hasQualifiedLead, withLeadRecording } from '@/lib/agent/leadRecords';
 import { productCards, productCardsEnabled } from '@/lib/chat/productCards';
 import { checkPublicLimits, checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { buildCalendarPromptNote, createCalendarTools } from '@/lib/calendar/calendarTools';
@@ -315,7 +315,10 @@ export async function POST(request: Request) {
           controller.enqueue(encoder.encode(sseEvent('sources', { sources })));
 
           const notifyEmail = chatbot.allow_email_tool ? chatbot.notification_email : null;
-          const leadQualificationEmail = chatbot.allow_lead_qualification ? chatbot.notification_email : null;
+          const leadQualificationEmail =
+            chatbot.allow_lead_qualification && !(await hasQualifiedLead(admin, chatbot.id, conversationId))
+              ? chatbot.notification_email
+              : null;
           // Outgoing webhook (docs/roadmap.md item 62) — real visitors only: the
           // dashboard test chat (app/api/chat/route.ts) never fires it, so a
           // team member trying the lead flow doesn't push fake leads into a CRM.

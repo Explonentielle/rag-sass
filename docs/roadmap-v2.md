@@ -1203,6 +1203,10 @@ Laissés tels quels (décision du fondateur) : fin de la migration 0033
   `score_and_route_lead` refuse désormais un lead chaud sans coordonnées et
   demande au bot de les réclamer, puis de réessayer au message suivant
   (avec les coordonnées ou « demandées, non données »).
+- Deux mails « Lead qualifié » pour une même conversation : la consigne
+  « une seule fois » n'était pas tenue. La route publique ne propose plus la
+  qualification à une conversation qui a déjà un prospect qualifié
+  (hasQualifiedLead, table leads).
 
 ## Dette connue, à garder en vue
 

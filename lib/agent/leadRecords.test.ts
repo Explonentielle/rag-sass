@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
-import { listLeads, withLeadRecording } from './leadRecords';
+import { hasQualifiedLead, listLeads, withLeadRecording } from './leadRecords';
 
 // Clé de test générée ici : ne lit jamais la vraie CONVERSATION_ENCRYPTION_KEY.
 const ENV_VAR = 'CONVERSATION_ENCRYPTION_KEY';
@@ -65,5 +65,30 @@ describe('withLeadRecording', () => {
       contact: 'y',
     });
     expect(webhook).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('hasQualifiedLead', () => {
+  function countClient(result: { count: number | null; error: { message: string } | null }) {
+    const filters: [string, unknown][] = [];
+    const query = {
+      eq: (column: string, value: unknown) => {
+        filters.push([column, value]);
+        return filters.length === 3 ? Promise.resolve(result) : query;
+      },
+    };
+    const client = { from: () => ({ select: () => query }) } as unknown as SupabaseClient<Database>;
+    return { client, filters };
+  }
+
+  it('is true once the conversation has a qualified lead', async () => {
+    const { client, filters } = countClient({ count: 1, error: null });
+    expect(await hasQualifiedLead(client, 'c1', 'v1')).toBe(true);
+    expect(filters).toEqual([['chatbot_id', 'c1'], ['conversation_id', 'v1'], ['kind', 'qualified']]);
+  });
+
+  it('is false without one, and when the check fails (qualification stays possible)', async () => {
+    expect(await hasQualifiedLead(countClient({ count: 0, error: null }).client, 'c1', 'v1')).toBe(false);
+    expect(await hasQualifiedLead(countClient({ count: null, error: { message: 'boom' } }).client, 'c1', 'v1')).toBe(false);
   });
 });

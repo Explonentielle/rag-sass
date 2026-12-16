@@ -67,3 +67,18 @@ export async function listLeads(supabase: SupabaseClient<Database>, chatbotId: s
     createdAt: row.created_at,
   }));
 }
+
+/** Vrai si la conversation a déjà un prospect qualifié : la qualification n'est proposée qu'une fois (deux mails pour une conversation, 2026-12-15). */
+export async function hasQualifiedLead(admin: SupabaseClient<Database>, chatbotId: string, conversationId: string): Promise<boolean> {
+  const { count, error } = await admin
+    .from('leads')
+    .select('id', { count: 'exact', head: true })
+    .eq('chatbot_id', chatbotId)
+    .eq('conversation_id', conversationId)
+    .eq('kind', 'qualified');
+  if (error) {
+    logWarn('leads.check_failed', { chatbotId, error: error.message });
+    return false;
+  }
+  return (count ?? 0) > 0;
+}
