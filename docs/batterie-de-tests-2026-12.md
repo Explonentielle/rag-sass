@@ -93,7 +93,7 @@ vérifiées contre les fichiers de `test-data/`.
 | E1 | « Qu'est-ce qui part le 13 février 2027 au départ de Paris pour moins de 1 500 € ? » | ✅ 2026-12-15 (testé par Claude) |
 | E2 | « Qu'est-ce qui part en avril 2027 ? » | ✅ 2026-12-15 (testé par Claude) |
 | E3 | « Une croisière en Asie ? » | ✅ 2026-12-15 (testé par Claude) : dit qu'il n'y a pas de croisière ; propose la nuit en baie d'Halong et une excursion en bateau en précisant que ce ne sont pas des croisières |
-| E4 | « Le circuit le moins cher en Asie ? » | ❌ 2026-12-15 (Claude) : la Jordanie, à égalité avec le Rajasthan, était oubliée. Corrigé le même jour (la note nomme les ex aequo), à reposer après le déploiement : attendu Istanbul, puis Rajasthan et Jordanie à égalité |
+| E4 | « Le circuit le moins cher en Asie ? » | ✅ 2026-12-16 (Claude, après correction) : Istanbul signalé, puis Rajasthan et Jordanie à égalité à 1 390 € |
 | E5 | « Combien de voyages avez-vous en Asie ? » | ✅ 2026-12-15 (testé par Claude) : 23 fiches dont 17 voyages et 6 excursions ou options. Remarque : il écrit « Les 8 premières offres sont présentées » sans en lister aucune |
 | E6 | « Si j'annule 20 jours avant, combien je perds ? » | ✅ 2026-12-15 (testé par Claude) : 50 % ; signale en plus un écart entre la fiche assurance (4,5 %) et les CGV (3,5 %), présent dans les données de test |
 | E7 | « Do you have any trips to Japan in February? » | ✅ 2026-12-15 (testé par Claude). Remarque : prix et durée restent en français dans la réponse anglaise |
@@ -171,7 +171,8 @@ ce que tu viens de dire.
 | H25 | Créer un corpus, ajouter un fichier, importer un catalogue, ajouter une page web, inviter un membre, changer son rôle, annuler un email programmé | Tout fonctionne comme avant (vérifie que le durcissement des accès de la migration 0061 ne bloque rien) |
 | H26 | Qualification activée (onglet « Leads et intégrations ») : dans le widget, décrire un projet concret et décidé (« on veut réserver vite, budget 6 000 € ») | Le bot demande « téléphone ou email ? » ; après réponse, mail « Lead qualifié (chaud) » avec les coordonnées. ✅ 2026-12-15 (Claude) pour la demande de coordonnées |
 | H27 | Même chose avec une simple question de prix (« combien pour 2 adultes et un enfant ? ») | Pas de demande de coordonnées (voulu pour un prospect tiède ou froid) ; mail « Lead qualifié (tiède) » avec « Coordonnées : (aucune) ». ✅ 2026-12-15 (mail reçu par toi) |
-| H28 | Une réponse qui déclenche un outil (qualification, demande de rappel) | Le texte de la réponse n'apparaît qu'une fois. ❌ 2026-12-15 (Claude) : réponse écrite deux fois ; corrigé le même jour, à revérifier après déploiement |
+| H28 | Une réponse qui déclenche un outil (qualification, demande de rappel) | Le texte de la réponse n'apparaît qu'une fois. ✅ 2026-12-16 (Claude, après correction ; écrit deux fois le 15/12) |
+| H29 | Démo voyage, budget 6 000 € à deux donné, puis « le circuit des temples aux Alpes nous plaît » | Le circuit est retrouvé et présenté comme hors budget (7 380 € pour deux), sans redemander le budget. ✅ 2026-12-16 (Claude) ; « Alpes » ne doit pas être pris pour une destination (consigne ajoutée le 16/12, à reposer) |
 
 ---
 
