@@ -1188,10 +1188,16 @@ Laissés tels quels (décision du fondateur) : fin de la migration 0033
   suivant le réécrivait en entier. Corrigé dans `streamAnswer`
   (lib/ai/openai.ts) : consigne au tour suivant de ne pas répéter, et
   `createRepeatGuard` coupe un tour qui recommence le texte déjà affiché.
-- Restent à trancher : un produit nommé par le visiteur (« le circuit des
-  temples aux Alpes ») est dit introuvable quand il sort des critères gardés
-  de la conversation (budget dépassé) au lieu d'être retrouvé avec le
-  critère non rempli ; la qualification redemande un budget déjà donné.
+- Produit nommé hors critères : « le circuit des temples aux Alpes » était
+  dit introuvable, car il dépasse le budget gardé de la conversation et toute
+  la recherche est filtrée par les critères. Corrigé (2026-12-16) : quand des
+  critères filtrent, une recherche sans critères sur les fiches retrouve celles
+  que la question nomme (`namesCard` : au moins deux mots distinctifs du
+  titre et 60 % d'entre eux) ; elles sont données au modèle après les autres,
+  avec la consigne de dire quel critère elles ne remplissent pas.
+- Qualification : redemandait un budget déjà donné. La consigne
+  (`buildLeadQualificationPromptNote`) demande de relire la conversation et de
+  ne jamais redemander une information déjà donnée.
 
 ## Dette connue, à garder en vue
 

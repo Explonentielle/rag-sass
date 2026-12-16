@@ -28,6 +28,9 @@ const REFERENCE_CARDS = 14;
 // Extraits de guides cherchés à part dans un corpus à catalogue : sans eux, les fiches prenaient toutes les places.
 const GUIDE_CHUNKS = 3;
 const NOT_A_CARD = { bool: { must_not: { term: { facet_indexed: true } } } };
+const FIRST_CARD_CHUNK = { bool: { filter: [{ term: { chunk_index: 0 } }, { term: { facet_indexed: true } }] } };
+// Fiches lues pour retrouver un produit nommé hors des critères retenus.
+const NAMED_SCAN = 5;
 
 export interface CatalogMatch {
   fields: CatalogField[];
@@ -40,6 +43,8 @@ export interface CatalogMatch {
   nearest?: string;
   /** Répartition des fiches retenues par type ou catégorie (roadmap V2 P3.13). */
   breakdown?: { field: string; values: { value: string; count: number }[] };
+  /** Fiches nommées dans la question mais écartées par les critères (« le circuit des temples aux Alpes » hors budget). */
+  named?: RetrievedChunk[];
 }
 
 export interface Retrieval {
@@ -218,7 +223,9 @@ export async function retrieveForQuestion(params: {
   // Corpus à catalogue : les guides sont aussi cherchés seuls, une question
   // d'information (« quel temps au Vietnam en février ? ») ne trouvait sinon
   // que des fiches qui citent le lieu.
-  const [[main, ...subs], guides] = await Promise.all([
+  // Un produit nommé hors des critères gardés de la conversation était dit introuvable (démo voyage, 2026-12-15).
+  const lookForNamed = catalog !== null && criteriaFilter !== null && hasCriteria(catalog.applied);
+  const [[main, ...subs], guides, namedHits] = await Promise.all([
     Promise.all([
       hybridSearch({
         ...scope,
@@ -234,13 +241,28 @@ export async function retrieveForQuestion(params: {
     fields
       ? hybridSearch({ ...scope, queryText: rewritten.keywordQuery, queryEmbedding, criteriaFilter: NOT_A_CARD, maxChunks: GUIDE_CHUNKS, maxPerDocument: 1 })
       : Promise.resolve([]),
+    lookForNamed
+      ? hybridSearch({ ...scope, queryText: question, queryEmbedding, criteriaFilter: FIRST_CARD_CHUNK, maxChunks: NAMED_SCAN, maxPerDocument: 1 }).catch(
+          (err) => {
+            logWarn('retrieve.named_failed', { chatbotId, error: err instanceof Error ? err.message : String(err) });
+            return [];
+          }
+        )
+      : Promise.resolve([]),
   ]);
+  if (catalog && namedHits.length > 0) {
+    const shown = new Set(catalog.cards.map((c) => c.document_id));
+    const named = namedHits
+      .filter((c) => !shown.has(c.document_id) && namesCard(question, c.document_filename))
+      .map((c) => ({ ...c, content: documentCard(c.document_filename, c.content) }));
+    if (named.length > 0) catalog.named = named;
+  }
   const searched = subs.length > 0 ? interleave([main, ...subs]) : main;
   const known = new Set(searched.map((c) => `${c.document_id}:${c.chunk_index}`));
   const candidates = [...searched, ...guides.filter((c) => !known.has(`${c.document_id}:${c.chunk_index}`))];
   const reranked = await rerankChunks(question, candidates, subs.length > 0 ? RERANK_CHUNKS_COMPOSED : undefined);
 
-  const cards = catalog?.cards ?? [];
+  const cards = [...(catalog?.cards ?? []), ...(catalog?.named ?? [])];
   const carded = new Set(cards.map((c) => c.document_id));
   const kept = [...cards, ...reranked.filter((c) => !(c.chunk_index === 0 && carded.has(c.document_id)))];
   // Références des guides et extraits d'abord, celles des fiches résumées ensuite.
@@ -258,6 +280,26 @@ export async function retrieveForQuestion(params: {
 }
 
 const stem = (word: string) => word.replace(/[sx]$/, '');
+
+const NAME_STOPWORDS = new Set(['avec', 'pour', 'dans', 'sans', 'sous', 'chez', 'plus', 'tout', 'toute', 'tous', 'leur', 'notre', 'votre']);
+
+/** Mots qui distinguent un nom : au moins 4 lettres ou un chiffre, sans mots de liaison. */
+function nameWords(text: string): string[] {
+  const words = normalizeTerm(text)
+    .split(' ')
+    .filter((w) => (w.length >= 4 || /\d/.test(w)) && !NAME_STOPWORDS.has(w))
+    .map(stem);
+  return [...new Set(words)];
+}
+
+/** Vrai si la question reprend le nom d'une fiche : au moins deux de ses mots distinctifs et 60 % d'entre eux. */
+export function namesCard(question: string, filename: string): boolean {
+  const title = nameWords(documentTitle(filename));
+  if (title.length < 2) return false;
+  const asked = new Set(nameWords(question));
+  const found = title.filter((w) => asked.has(w)).length;
+  return found >= 2 && found / title.length >= 0.6;
+}
 
 /** Mots significatifs d'un texte, dans l'ordre : au moins 3 lettres ou un chiffre, sans pluriel (« rails R48 » : rail r48). */
 function significantWords(text: string): string[] {
@@ -414,7 +456,13 @@ export function catalogNote(match: CatalogMatch): string {
   const kindNote = match.breakdown
     ? ` Répartition des ${match.total} fiches par ${match.breakdown.field} : ${match.breakdown.values.map((v) => `${v.value} (${v.count})`).join(', ')}.${principalNote}${secondaryNote}`
     : '';
-  return `${head} ${listing}${scopeNote}${sortedNotes}${placeNote}${kindNote}`;
+  return `${head} ${listing}${scopeNote}${sortedNotes}${placeNote}${kindNote}${namedNote(match, requested)}`;
+}
+
+function namedNote(match: CatalogMatch, requested: string): string {
+  if (!match.named?.length) return '';
+  const names = match.named.map((c) => documentTitle(c.document_filename)).join(', ');
+  return ` Fiche${match.named.length > 1 ? 's' : ''} nommée${match.named.length > 1 ? 's' : ''} dans la demande mais hors des critères retenus (${requested}) : ${names}, donnée${match.named.length > 1 ? 's' : ''} après les autres. Ne dis jamais qu'elle n'existe pas : présente-la en disant quel critère elle ne remplit pas (par exemple le budget), puis rappelle les fiches qui le remplissent.`;
 }
 
 /**

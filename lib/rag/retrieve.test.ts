@@ -24,7 +24,7 @@ vi.mock('@/lib/logger', () => ({ logWarn: vi.fn() }));
 const { rewriteQuery, rerankChunks } = await import('@/lib/ai/openai');
 const { hybridSearch, facetSearch, referenceSearch } = await import('@/lib/rag/elasticsearch');
 const { loadCatalogFields } = await import('@/lib/catalog/catalogFields');
-const { retrieveForQuestion, catalogNote, interleave, citedReferences, unitText, retrievalNote, byProximity, rankedCriteria, answerSources } = await import('@/lib/rag/retrieve');
+const { retrieveForQuestion, catalogNote, interleave, citedReferences, unitText, retrievalNote, byProximity, rankedCriteria, answerSources, namesCard } = await import('@/lib/rag/retrieve');
 
 const VOYAGE = CATALOG_PRESETS.find((p) => p.id === 'voyage')!.fields;
 const client = {} as never;
@@ -183,11 +183,40 @@ describe('retrieveForQuestion', () => {
 
     const result = await retrieveForQuestion({ ...scope, question: '12 plaques hydrofuges et 2 sacs d’enduit ?' });
 
-    expect(hybridSearch).toHaveBeenCalledTimes(4);
+    // 5e recherche : un produit nommé hors des critères (2026-12-15).
+    expect(hybridSearch).toHaveBeenCalledTimes(5);
+    expect(hybridSearch).toHaveBeenNthCalledWith(5, expect.objectContaining({ queryText: '12 plaques hydrofuges et 2 sacs d’enduit ?', maxChunks: 5 }));
     expect(hybridSearch).toHaveBeenNthCalledWith(1, expect.objectContaining({ criteriaFilter: expect.objectContaining({ bool: expect.anything() }) }));
     expect(hybridSearch).toHaveBeenNthCalledWith(3, expect.objectContaining({ queryText: 'enduit', queryEmbedding: [0.3, 0.4] }));
     expect(vi.mocked(hybridSearch).mock.calls[2][0].criteriaFilter).toBeUndefined();
     expect(result.candidates.map((c) => c.document_id)).toEqual(['p', 'enduit', 'q', 'guide']);
+  });
+
+  // Démo voyage, 2026-12-15 : « le circuit des temples aux Alpes » (hors budget) était dit introuvable.
+  it('gives a sheet named in the question even when the kept criteria rule it out', async () => {
+    rewritten(ask({ filters: [{ field: 'prix', values: [], min: null, max: 3000 }] }));
+    vi.mocked(facetSearch).mockResolvedValueOnce({ total: 1, hits: [card('Japon en liberté', 2290)] });
+    const temples = { ...card('Japon, des temples aux Alpes', 3690) };
+    vi.mocked(hybridSearch)
+      .mockResolvedValueOnce([chunk('guide', 1)])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([temples, card('Japon en liberté', 2290), card('Séjour Bali', 1890)]);
+
+    const result = await retrieveForQuestion({ ...scope, question: 'Le circuit des temples aux Alpes nous plaît, départ le 5 avril.' });
+
+    expect(vi.mocked(hybridSearch).mock.calls[2][0].criteriaFilter).toEqual({
+      bool: { filter: [{ term: { chunk_index: 0 } }, { term: { facet_indexed: true } }] },
+    });
+    expect(result.catalog?.named?.map((c) => c.document_id)).toEqual(['Japon, des temples aux Alpes']);
+    expect(result.chunks.map((c) => c.document_id).slice(0, 2)).toEqual(['Japon en liberté', 'Japon, des temples aux Alpes']);
+    expect(catalogNote(result.catalog!)).toContain('hors des critères retenus (Prix : au plus 3000 €) : Japon, des temples aux Alpes');
+  });
+
+  it('recognises a sheet named in a question only from its distinctive words', () => {
+    expect(namesCard('Le circuit des temples aux Alpes nous plaît', 'Japon, des temples aux Alpes.md')).toBe(true);
+    expect(namesCard('Un séjour au Japon ?', 'Japon, des temples aux Alpes.md')).toBe(false);
+    expect(namesCard('Je veux des plaques', 'Plaque de plâtre BA13.md')).toBe(false);
+    expect(namesCard('La plaque de plâtre BA13 hydrofuge', 'Plaque de plâtre hydrofuge BA13.md')).toBe(true);
   });
 
   it('runs a single search without sub-queries in a corpus without fields', async () => {
