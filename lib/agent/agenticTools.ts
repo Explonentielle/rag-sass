@@ -151,6 +151,9 @@ Dès que l'interlocuteur exprime un besoin ou un projet concret, pose 2 à 3 que
  *
  * `visitorMessages` : messages écrits par l'interlocuteur, pour le garde-fou de lib/agent/toolGuards.ts.
  */
+const HOT_LEAD_WITHOUT_CONTACT_RESULT =
+  "Lead chaud non transmis : aucune coordonnée. Dans ta réponse, demande-lui naturellement comment le recontacter (prénom et email ou téléphone). Au message suivant, utilise de nouveau l'outil avec ses coordonnées, ou avec « demandées, non données » s'il ne veut pas les donner.";
+
 export function createLeadQualificationTool(
   ownerEmail: string,
   visitorMessages: string[],
@@ -177,7 +180,7 @@ export function createLeadQualificationTool(
         contact: {
           type: 'string',
           description:
-            "Coordonnées de l'interlocuteur (email, téléphone, nom) si elles ont été données, ou si demandées sans succès pour un lead chaud ; chaîne vide seulement pour un lead tiède/froid où la question n'avait pas lieu d'être posée.",
+            "Coordonnées de l'interlocuteur (email, téléphone, nom) si elles ont été données ; « demandées, non données » s'il ne les a pas données après qu'on les lui a demandées pour un lead chaud ; chaîne vide seulement pour un lead tiède/froid où la question n'avait pas lieu d'être posée. Un lead chaud avec une chaîne vide est refusé.",
         },
       },
       required: ['lead_score', 'summary', 'contact'],
@@ -190,6 +193,11 @@ export function createLeadQualificationTool(
       if (contactsNotFromVisitor([contact], visitorMessages).length) {
         logWarn('agentic_tool.contact_not_from_visitor', { ...logCtx, tool: 'score_and_route_lead' });
         return CONTACT_NOT_FROM_VISITOR_RESULT;
+      }
+      // Un lead chaud était notifié avec « (aucune) » coordonnée, sans qu'on les ait demandées (démo voyage, 2026-12-15).
+      if (leadScore === 'chaud' && !contact) {
+        logInfo('agentic_tool.hot_lead_without_contact', { ...logCtx, tool: 'score_and_route_lead' });
+        return HOT_LEAD_WITHOUT_CONTACT_RESULT;
       }
       const scoreLabel = LEAD_SCORE_LABELS[leadScore] ?? leadScore;
 

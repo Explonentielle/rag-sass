@@ -1198,6 +1198,11 @@ Laissés tels quels (décision du fondateur) : fin de la migration 0033
 - Qualification : redemandait un budget déjà donné. La consigne
   (`buildLeadQualificationPromptNote`) demande de relire la conversation et de
   ne jamais redemander une information déjà donnée.
+- Lead chaud sans coordonnées : un mail « Lead qualifié (chaud) » arrivait
+  avec « Coordonnées : (aucune) », sans qu'on les ait demandées. L'outil
+  `score_and_route_lead` refuse désormais un lead chaud sans coordonnées et
+  demande au bot de les réclamer, puis de réessayer au message suivant
+  (avec les coordonnées ou « demandées, non données »).
 
 ## Dette connue, à garder en vue
 
