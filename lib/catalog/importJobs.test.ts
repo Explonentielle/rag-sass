@@ -38,6 +38,7 @@ const baseJob = {
   removed_count: 0,
   skipped_count: 0,
   new_fields: null,
+  analysis: null,
 };
 
 function fakeClient() {

@@ -57,6 +57,22 @@ export interface ImportJobRow {
   skipped_count: number;
   /** Colonnes du fichier sans champ du corpus, proposées comme champs (P3.9). */
   new_fields: CatalogField[] | null;
+  /** Analyse des colonnes : messages au client et règle d'extraction (migration 0065, P3.19 bis). */
+  analysis: ImportAnalysis | null;
+}
+/** Une information extraite d'une colonne : le texte entre `before` et `after`. */
+export interface ExtractionField {
+  label: string;
+  before: string;
+  after: string;
+}
+export interface ColumnRule {
+  column: string;
+  fields: ExtractionField[];
+}
+export interface ImportAnalysis {
+  notes: string[];
+  rules: ColumnRule[];
 }
 export type ConnectionProvider = 'google' | 'microsoft' | 'notion' | 'dropbox';
 export type CalendarProvider = 'google' | 'microsoft';

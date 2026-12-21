@@ -1,6 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, ImportJobRow } from '@/types/database';
-import { CATALOG_MAX_BYTES, catalogProducts, detectColumns, parseCatalog, type CatalogProduct } from '@/lib/catalog/parseCatalog';
+import { CATALOG_MAX_BYTES, catalogProducts, detectColumns, parseCatalog, type CatalogProduct, type CatalogRow } from '@/lib/catalog/parseCatalog';
+import { analyzeCatalogColumns, applyColumnRules } from '@/lib/catalog/columnAnalysis';
+import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
+import { recordUsageEvent } from '@/lib/billing/usage';
 import { fieldForColumn, loadCatalogFields, saveCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
 import { detectCatalogFields } from '@/lib/catalog/detectFields';
 import { hashText } from '@/lib/connectors/sourceRefreshRules';
@@ -15,7 +18,8 @@ import { logInfo, logWarn } from '@/lib/logger';
 // (scripts/import-worker.mts, docs/roadmap.md item 105). Synchronisation par
 // différence : chaque produit est retrouvé par sa clé (`external_id`) ; un
 // produit inchangé (même empreinte) n'est ni réécrit ni réindexé. Toujours
-// l'indexation standard : aucun crédit consommé.
+// l'indexation standard ; seule l'analyse des colonnes d'un premier import
+// (columnAnalysis.ts) peut appeler un modèle, une fois par import.
 
 const BATCH_SIZE = 25;
 const INDEX_CONCURRENCY = 4;
@@ -121,6 +125,48 @@ async function syncProduct(
   return existing ? 'updated' : 'created';
 }
 
+/**
+ * Colonnes qui regroupent plusieurs informations (roadmap V2 P3.19 bis) : la
+ * dernière règle trouvée pour ce corpus est réappliquée sans modèle (reprise
+ * après confirmation des champs, réimport) ; sinon, au premier import
+ * seulement, un petit modèle en cherche une, facturée comme une indexation.
+ */
+async function withColumnRules(admin: Admin, job: ImportJobRow, rows: CatalogRow[], firstImport: boolean): Promise<CatalogRow[]> {
+  // Étape facultative, comme l'indexation assistée : un échec n'arrête jamais l'import.
+  try {
+    return await applyAnalysis(admin, job, rows, firstImport);
+  } catch (err) {
+    logWarn('catalog_import.column_rules_failed', { jobId: job.id, error: err instanceof Error ? err.message : String(err) });
+    return rows;
+  }
+}
+
+async function applyAnalysis(admin: Admin, job: ImportJobRow, rows: CatalogRow[], firstImport: boolean): Promise<CatalogRow[]> {
+  const { data: previous } = await admin
+    .from('import_jobs')
+    .select('analysis')
+    .eq('chatbot_id', job.chatbot_id)
+    .not('analysis', 'is', null)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (previous?.analysis) return applyColumnRules(rows, previous.analysis.rules ?? []);
+  if (!firstImport) return rows;
+
+  const analysis = await withUsageMeter(async () => {
+    const result = await analyzeCatalogColumns(rows, detectColumns(rows));
+    const usage = currentUsage();
+    if (usage && (usage.inputTokens > 0 || usage.outputTokens > 0)) {
+      await recordUsageEvent({ organizationId: job.organization_id, chatbotId: job.chatbot_id, kind: 'document', usage });
+    }
+    return result;
+  });
+  if (!analysis) return rows;
+  await admin.from('import_jobs').update({ analysis }).eq('id', job.id);
+  logInfo('catalog_import.column_analysis', { jobId: job.id, chatbotId: job.chatbot_id, rules: analysis.rules.length, notes: analysis.notes.length });
+  return applyColumnRules(rows, analysis.rules);
+}
+
 export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise<void> {
   const logCtx = { jobId: job.id, organizationId: job.organization_id, chatbotId: job.chatbot_id };
   const finish = (fields: Database['public']['Tables']['import_jobs']['Update']) =>
@@ -142,7 +188,9 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
       return;
     }
 
-    const rows = parseCatalog(Buffer.from(await file.arrayBuffer()), job.file_format);
+    const parsed = parseCatalog(Buffer.from(await file.arrayBuffer()), job.file_format);
+    let catalogFields = await loadCatalogFields(admin, job.chatbot_id);
+    const rows = await withColumnRules(admin, job, parsed, catalogFields === null);
     const { products, skipped } = catalogProducts(rows);
     if (products.length === 0) {
       await finish({ status: 'error', error_message: 'Aucun produit trouvé : il faut une colonne de titre (nom, titre, name, désignation…).' });
@@ -152,7 +200,6 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
     // Champs du catalogue (roadmap V2 P3.1 bis) : jamais réglés sur ce corpus,
     // ils sont proposés d'après le fichier ; depuis l'application, l'import
     // attend leur confirmation, par MCP ils s'appliquent directement.
-    let catalogFields = await loadCatalogFields(admin, job.chatbot_id);
     let newFields: CatalogField[] = [];
     if (catalogFields !== null) {
       const detected = detectCatalogFields(rows, detectColumns(rows));

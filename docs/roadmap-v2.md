@@ -202,6 +202,7 @@ d'eux-mêmes.
 | P3.17 | Conversation qui affine : valeurs refusées, critère relâché, souhait traduit en valeurs | ✅ 2026-12-10, à vérifier en prod |
 | P3.18 | Import d'un flux produits XML (Google Merchant RSS/Atom), en fichier ou par adresse | ✅ 2026-12-21, migration 0063 appliquée |
 | P3.19 | Colonne qui regroupe plusieurs caractéristiques (« Auteur X, Pages 576 ») découpée en critères, sans modèle | ✅ 2026-12-21 |
+| P3.19 bis | Autres formes (« Couleur=rouge;Taille=M », phrase rédigée) : règle proposée par un petit modèle, signal au client si rien de fiable | ✅ 2026-12-21, migration 0065 appliquée |
 | P3.20 | Diagnostic du catalogue après import : fiches mal rangées ou ambiguës signalées au client, qui corrige sa source | 📝 |
 
 **P3.1** : type, destination, prix, durée, disponibilité, dimensions,
@@ -510,6 +511,23 @@ même avec des milliers de valeurs. Sur le flux réel : Auteur, Edition,
 Pages, Langue et état B/TB en critères, aucune description restante.
 Limites : la date de parution (ISO) n'est pas un critère ; s'applique aussi
 aux réimports des corpus existants (aucun n'a de colonne de ce genre).
+
+**P3.19 bis : règle de découpage proposée par un modèle** (2026-12-21).
+Pour les formes que P3.19 ne reconnaît pas (« Couleur=rouge;Taille=M »,
+« Ce volume de 416 pages, signé par Nicholas Evans »).
+`lib/catalog/columnAnalysis.ts` : au premier import d'un corpus seulement,
+pour au plus deux colonnes de texte assez longues et remplies, un petit
+modèle lit 30 valeurs et propose, par information, le texte qui la précède
+et celui qui la suit (jamais une expression régulière : rien que le modèle
+ou le catalogue puisse rendre coûteux). Le code applique la règle à tout le
+fichier et ne garde que les informations trouvées sur 60 % des produits ;
+la colonne d'origine reste, cherchable. Sinon, un message dit au client que
+la colonne mélange des informations à mettre dans des colonnes à part.
+Messages et règle dans `import_jobs.analysis` (migration 0065), montrés au-dessus
+des champs proposés ; la règle est réappliquée sans modèle à la reprise
+après confirmation et aux réimports. Un appel par import, facturé comme une
+indexation (de l'ordre de 0,1 à 0,3 crédit). Étape facultative : un échec
+n'arrête jamais l'import.
 
 **P3.20 : diagnostic du catalogue après import** (idée du 2026-12-21). Plutôt
 que de réparer un flux mal tenu à la place du client (il a intérêt à corriger

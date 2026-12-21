@@ -22,6 +22,7 @@ interface JobView {
   summary: string;
   detectedFields?: CatalogField[] | null;
   newFields?: CatalogField[] | null;
+  notes?: string[] | null;
 }
 
 export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: string; initialJobs: JobView[] }) {
@@ -58,6 +59,7 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
                 summary: next.summary,
                 detectedFields: next.job.detected_fields ?? null,
                 newFields: next.job.new_fields ?? null,
+                notes: next.job.analysis?.notes ?? null,
               }
             : job;
         })
@@ -202,6 +204,13 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
           {jobs.map((job) => (
             <li key={job.id} className="flex flex-wrap items-center gap-2">
               <span className={job.status === 'error' ? 'text-danger-600' : ''}>{job.summary}</span>
+              {job.notes && job.notes.length > 0 && (
+                <ul className="w-full space-y-1 rounded-lg border border-brass-200 bg-brass-50 p-3 text-sm text-brass-800">
+                  {job.notes.map((note) => (
+                    <li key={note}>{note}</li>
+                  ))}
+                </ul>
+              )}
               {ACTIVE.includes(job.status) && (
                 <button type="button" onClick={() => handleCancel(job.id)} className="font-medium text-slate-500 hover:text-slate-700">
                   Annuler
