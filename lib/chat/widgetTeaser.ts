@@ -2,7 +2,8 @@
 
 export const DEFAULT_WIDGET_TEASER = 'Une question ? Je vous réponds tout de suite.';
 export const WIDGET_TEASER_MAX_CHARS = 120;
-export const WIDGET_TEASER_DELAY_MS = 4000;
+// Court : le widget lui-même arrive déjà après le chargement de la page (2026-12-21, 4 s jugées trop longues).
+export const WIDGET_TEASER_DELAY_MS = 1500;
 export const WIDGET_TEASER_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
 /** Date de fermeture de la bulle, par corpus, dans le navigateur du visiteur. */
 export const teaserDismissedKey = (chatbotId: string) => `corpus-teaser-dismissed:${chatbotId}`;

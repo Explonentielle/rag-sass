@@ -66,7 +66,7 @@ export default function WidgetTeaserForm({
         <span className="flex-1">
           <span className="block text-sm font-medium text-slate-900">Afficher une bulle d’invitation à côté du bouton</span>
           <span className="block text-xs text-slate-500">
-            Quelques secondes après l’arrivée d’un visiteur sur votre site. Elle ne revient pas s’il a déjà ouvert le chat, ni
+            Un peu plus d’une seconde après l’apparition du bouton sur votre site. Elle ne revient pas s’il a déjà ouvert le chat, ni
             pendant 7 jours s’il l’a fermée.
           </span>
         </span>

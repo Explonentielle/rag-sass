@@ -1324,7 +1324,7 @@ Laissés tels quels (décision du fondateur) : fin de la migration 0033
 - Cartes produit : ordre de la réponse, produits en rupture en dernier.
 - Widget public : conversation neuve après 24 h sans message
   (`lib/chat/conversationResume.ts`).
-- Bulle d'invitation du widget (migration 0064 appliquée) : quelques secondes
+- Bulle d'invitation du widget (migration 0064 appliquée) : 1,5 seconde
   après l'arrivée, à côté du bouton fermé ; activée par défaut pour tous les
   widgets, y compris ceux déjà installés (décision du fondateur) ; texte
   personnalisable (120 caractères) dans l'onglet Widget ; ne revient pas
