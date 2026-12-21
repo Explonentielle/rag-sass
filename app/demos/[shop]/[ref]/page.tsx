@@ -1,37 +1,23 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import TopNav from '@/components/landing/TopNav';
-import voyage from '@/demo/voyage/catalogue.json';
-import materiaux from '@/demo/materiaux/catalogue.json';
+import { DEMO_SHOPS, findDemoProduct } from '@/lib/landing/demoCatalogs';
 
 // Pages produit des démos (cartes du widget) : générées depuis les catalogues inventés de demo/.
 
-type Row = Record<string, string>;
-
-const SHOPS: Record<string, { name: string; rows: Row[]; hidden: string[] }> = {
-  'escales-lumiere': { name: 'Escales Lumière', rows: voyage as Row[], hidden: ['Nom', 'Lien', 'Image', 'Description'] },
-  'comptoir-verdel': { name: 'Comptoir Verdel', rows: materiaux as Row[], hidden: ['Nom', 'Lien', 'Image', 'Description'] },
-};
-
-function find(shop: string, ref: string) {
-  const s = SHOPS[shop];
-  const row = s?.rows.find((r) => r['Référence'] === ref);
-  return s && row ? { shop: s, row } : null;
-}
-
 export function generateStaticParams() {
-  return Object.entries(SHOPS).flatMap(([shop, s]) => s.rows.map((r) => ({ shop, ref: r['Référence'] })));
+  return Object.entries(DEMO_SHOPS).flatMap(([shop, s]) => s.rows.map((r) => ({ shop, ref: r['Référence'] })));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ shop: string; ref: string }> }): Promise<Metadata> {
   const { shop, ref } = await params;
-  const found = find(shop, ref);
+  const found = findDemoProduct(shop, ref);
   return { title: found ? `${found.row['Nom']} | ${found.shop.name} (démo)` : 'Démo | Corpus.ai', robots: { index: false } };
 }
 
 export default async function DemoProductPage({ params }: { params: Promise<{ shop: string; ref: string }> }) {
   const { shop, ref } = await params;
-  const found = find(shop, ref);
+  const found = findDemoProduct(shop, ref);
   if (!found) notFound();
   const { row } = found;
   const details = Object.entries(row).filter(([k, v]) => v && !found.shop.hidden.includes(k));

@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import ChatWidget from '@/components/ChatWidget';
 import TopNav from '@/components/landing/TopNav';
+import DemoSettingsDialog from '@/components/landing/DemoSettingsDialog';
+import { demoProductGroups } from '@/lib/landing/demoCatalogs';
+import { loadDemoSettings } from '@/lib/landing/demoSettings';
 import { PUBLIC_DEMOS } from '@/lib/landing/demos';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { loadPublicWidgetConfig } from '@/lib/chat/publicWidgetConfig';
@@ -16,7 +19,10 @@ export const revalidate = 60;
 // Démos publiques (roadmap V2 P2.4) : les vrais widgets de deux corpus de démonstration, avec leurs réglages.
 export default async function DemosPage() {
   const admin = getAdminClient();
-  const configs = await Promise.all(PUBLIC_DEMOS.map((demo) => loadPublicWidgetConfig(admin, demo.corpusId)));
+  const [configs, settings] = await Promise.all([
+    Promise.all(PUBLIC_DEMOS.map((demo) => loadPublicWidgetConfig(admin, demo.corpusId))),
+    Promise.all(PUBLIC_DEMOS.map((demo) => loadDemoSettings(admin, demo.corpusId))),
+  ]);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -41,6 +47,13 @@ export default async function DemosPage() {
                 </h2>
                 <p className="mt-1 text-sm text-slate-600">{demo.pitch}</p>
               </div>
+              {settings[i] && (
+                <DemoSettingsDialog
+                  botName={configs[i].appearance?.botName || demo.sector}
+                  settings={settings[i]}
+                  groups={demoProductGroups(demo.shop)}
+                />
+              )}
               <div className="flex h-[40rem] flex-col">
                 <ChatWidget
                   chatbotId={demo.corpusId}
