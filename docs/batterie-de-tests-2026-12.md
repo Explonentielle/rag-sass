@@ -206,6 +206,7 @@ réglages faits le 2026-12-15 (anciens I1 à I5).
 | J4 | Modifier le message d'accueil de Démo voyage, attendre une minute, recharger /demos | Le nouveau message s'affiche sur /demos ; remettre l'ancien ensuite |
 | J5 | Accueil du dashboard avec 6 corpus | Les 6 apparaissent. Avec plus de 6, le lien affiche « Voir les N corpus » |
 | J6 | Refaire H26 dans /demos, Démo voyage, nouvelle conversation : projet concret et décidé, puis « on prend la première » sans répondre à la question des coordonnées, puis donner son email | Aucun mail tant que l'email n'est pas écrit (jamais « demandées, non données ») ; dès le message avec l'email, un seul mail « Lead qualifié (Chaud) » avec le résumé et l'email ; le bot remercie sans redemander de confirmation ; le lead apparaît dans « Leads et intégrations » avec l'email |
+| J7 | /demos : poser une question dans une démo, puis « + Nouvelle conversation » en haut à droite du widget | Le message d'accueil et les 4 questions suggérées reviennent ; la question suivante part sans le contexte de la précédente. Le bouton n'apparaît qu'une fois la conversation commencée, et seulement sur /demos |
 
 ---
 

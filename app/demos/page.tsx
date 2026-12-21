@@ -53,6 +53,7 @@ export default async function DemosPage() {
                   allowDictation={configs[i].allowDictation}
                   showLoadingSteps={configs[i].showLoadingSteps}
                   appearance={configs[i].appearance}
+                  allowNewConversation
                 />
               </div>
             </section>

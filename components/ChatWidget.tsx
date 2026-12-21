@@ -482,6 +482,7 @@ export default function ChatWidget({
   allowDictation,
   showLoadingSteps,
   appearance,
+  allowNewConversation,
 }: {
   chatbotId: string;
   apiEndpoint?: string;
@@ -513,6 +514,8 @@ export default function ChatWidget({
   // Name, logo, welcome message, suggested questions and the "Propulsé par"
   // mention (docs/roadmap.md item 60). Omitted = the plain widget.
   appearance?: WidgetAppearance;
+  // Bouton « Nouvelle conversation » dans la barre du widget public (démos de /demos) : accueil et suggestions de nouveau.
+  allowNewConversation?: boolean;
 }) {
   const confirm = useConfirm();
   const accentText = accentColor ? readableTextOn(accentColor) : undefined;
@@ -728,6 +731,7 @@ export default function ChatWidget({
     // one server-side (no conversationId sent).
     setActiveConversationId(null);
     setMessages([]);
+    setUploadError(null);
   }
 
   function handleSelectConversation(id: string) {
@@ -1103,14 +1107,25 @@ export default function ChatWidget({
 
   return (
     <div className={`flex flex-1 flex-col overflow-hidden bg-white ${className}`}>
-      {(appearance?.botName || appearance?.logoUrl) && (
-        <div className="flex items-center gap-2.5 border-b border-slate-200 px-4 py-2.5">
-          {appearance.logoUrl && (
+      {(appearance?.botName || appearance?.logoUrl || allowNewConversation) && (
+        <div className="flex min-h-[3.25rem] items-center gap-2.5 border-b border-slate-200 px-4 py-2.5">
+          {appearance?.logoUrl && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={appearance.logoUrl} alt="" className="h-7 w-7 flex-shrink-0 rounded-full object-cover" />
           )}
-          {appearance.botName && (
+          {appearance?.botName && (
             <span className="min-w-0 truncate text-sm font-semibold text-slate-900">{appearance.botName}</span>
+          )}
+          {allowNewConversation && messages.length > 0 && (
+            <button
+              type="button"
+              onClick={handleReset}
+              disabled={loading}
+              className="ml-auto inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <span aria-hidden="true">+</span>
+              Nouvelle conversation
+            </button>
           )}
         </div>
       )}
