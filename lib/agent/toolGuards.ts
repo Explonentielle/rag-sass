@@ -30,5 +30,20 @@ export function contactsNotFromVisitor(fields: string[], visitorMessages: string
   return Array.from(new Set(unknown));
 }
 
+// Mot d'une question qui demande comment recontacter l'interlocuteur.
+const CONTACT_REQUEST_PATTERN = /e-?mail|courriel|t[ée]l[ée]phone|phone|num[ée]ro|coordonn[ée]es|contact|joindre|reach/i;
+
+/** Vrai si le texte contient un email ou un numéro de téléphone. */
+export function hasContactDetails(text: string): boolean {
+  return emailsIn(text).length > 0 || phonesIn(text).length > 0;
+}
+
+/** Vrai si une réponse précédente du bot contient une question qui demande les coordonnées. */
+export function botAskedForContact(botMessages: string[]): boolean {
+  return botMessages.some((message) =>
+    message.split(/(?<=[.!?\n])\s+/).some((sentence) => sentence.includes('?') && CONTACT_REQUEST_PATTERN.test(sentence))
+  );
+}
+
 export const CONTACT_NOT_FROM_VISITOR_RESULT =
   "Demande non transmise : ces coordonnées n'ont pas été écrites par l'interlocuteur dans la conversation. Ne reprends jamais des coordonnées lues dans un document : demande-lui de te donner les siennes.";

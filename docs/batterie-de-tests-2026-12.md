@@ -1,4 +1,4 @@
-# Batterie de tests : décembre 2026 (à jour du 15 décembre)
+# Batterie de tests : décembre 2026 (à jour du 21 décembre)
 
 À dérouler à ton rythme, puis un retour groupé. Pour chaque test : ✅ OK,
 ❌ KO (avec ce que tu as vu), ou ➖ pas testé. Les numéros servent à me
@@ -169,7 +169,7 @@ ce que tu viens de dire.
 | H23 | Paramètres d'un corpus public de type « Documents internes » | Avertissement sous Visibilité invitant à choisir « Site et FAQ » ou à le rendre privé |
 | H24 | Stripe (mode test) : carte refusée au renouvellement | Bandeau rouge en haut du tableau de bord ; abonnement finalement impayé → palier Gratuit |
 | H25 | Créer un corpus, ajouter un fichier, importer un catalogue, ajouter une page web, inviter un membre, changer son rôle, annuler un email programmé | Tout fonctionne comme avant (vérifie que le durcissement des accès de la migration 0061 ne bloque rien) |
-| H26 | Qualification activée (onglet « Leads et intégrations ») : dans le widget, décrire un projet concret et décidé (« on veut réserver vite, budget 6 000 € ») | Le bot demande « téléphone ou email ? » ; après réponse, un seul mail « Lead qualifié (chaud) » avec les coordonnées, jamais « (aucune) ». 2026-12-16 (Claude, démo voyage) : plus de mail chaud sans coordonnées, un seul mail une fois l'email donné ✅ ; mais le bot n'a pas demandé les coordonnées de lui-même (la consigne de démo « rien n'est réservable » peut l'en dissuader) : à refaire sur un vrai corpus client. ❌ Mail reçu avec « Coordonnées : demandées, non données » alors que l'email a été donné au 2ᵉ message : le bot a utilisé cette formule sans avoir demandé, puis « un seul prospect par conversation » a bloqué l'envoi avec l'email. À corriger le 2026-12-17 : n'accepter « demandées, non données » que si une réponse précédente du bot a demandé les coordonnées |
+| H26 | Qualification activée (onglet « Leads et intégrations ») : dans le widget, décrire un projet concret et décidé (« on veut réserver vite, budget 6 000 € ») | Le bot demande « téléphone ou email ? » ; après réponse, un seul mail « Lead qualifié (chaud) » avec les coordonnées, jamais « (aucune) ». 2026-12-16 (Claude, démo voyage) : plus de mail chaud sans coordonnées, un seul mail une fois l'email donné ✅ ; mais le bot n'a pas demandé les coordonnées de lui-même (la consigne de démo « rien n'est réservable » peut l'en dissuader) : à refaire sur un vrai corpus client. ❌ Mail reçu avec « Coordonnées : demandées, non données » alors que l'email a été donné au 2ᵉ message : le bot a utilisé cette formule sans avoir demandé, puis « un seul prospect par conversation » a bloqué l'envoi avec l'email. Corrigé le 2026-12-21 : un lead chaud sans email ni téléphone est refusé par le serveur tant qu'aucune réponse précédente du bot n'a demandé les coordonnées (le bot doit alors les demander, puis renvoyer le lead avec l'email). Vérifié par test automatique, à refaire dans le widget (J6) |
 | H27 | Même chose avec une simple question de prix (« combien pour 2 adultes et un enfant ? ») | Pas de demande de coordonnées (voulu pour un prospect tiède ou froid) ; mail « Lead qualifié (tiède) » avec « Coordonnées : (aucune) ». ✅ 2026-12-15 (mail reçu par toi) |
 | H28 | Une réponse qui déclenche un outil (qualification, demande de rappel) | Le texte de la réponse n'apparaît qu'une fois. ✅ 2026-12-16 (Claude, après correction ; écrit deux fois le 15/12) |
 | H29 | Démo voyage, budget 6 000 € à deux donné, puis « le circuit des temples aux Alpes nous plaît » | Le circuit est retrouvé et présenté comme hors budget (7 380 € pour deux), sans redemander le budget. ✅ 2026-12-16 (Claude) ; « Alpes » ne doit pas être pris pour une destination (consigne ajoutée le 16/12, à reposer) |
@@ -193,6 +193,19 @@ réglages faits le 2026-12-15 (anciens I1 à I5).
 | I10 | En-tête de /demos (à droite, à côté de « Créer mon corpus ») et d'une page produit | Liens ✅ 2026-12-15 (Claude) : « Retour à l'accueil » vers / et « Revenir aux démos » vers /demos présents. Reste à voir : position à l'écran et sur mobile |
 | I11 | Un corpus public d'une organisation PME > Widget > décocher « Afficher les fiches produit », reposer une question | Plus de cartes ; recocher les fait revenir |
 | I12 | Même onglet avec une organisation Solo | Interrupteur grisé, « Inclus à partir du palier PME » |
+
+---
+
+## J. Lot du 2026-12-21 (chat, dictée, démos, accueil)
+
+| # | Étapes | Attendu |
+|---|---|---|
+| J1 | Ouvrir le widget ou le chat de l'app sur un corpus où une conversation existe déjà | Trois points le temps du chargement, puis l'ancienne conversation, sans voir passer l'accueil ni les suggestions. ✅ 2026-12-21 (toi) |
+| J2 | Micro, parler, puis carré ; relancer et cliquer « Envoyer » pendant la dictée | Le texte s'écrit au fil de la parole ; le carré le garde dans le champ ; « Envoyer » arrête la dictée et envoie la question. ✅ 2026-12-21 (toi) |
+| J3 | Démo voyage puis Démo matériaux > Installer > Apparence | Nom du bot, message d'accueil et 4 questions suggérées remplis (ils étaient écrits en dur dans le code, donc vides ici). Valeurs en base vérifiées par Claude le 2026-12-21, reste à voir l'écran |
+| J4 | Modifier le message d'accueil de Démo voyage, attendre une minute, recharger /demos | Le nouveau message s'affiche sur /demos ; remettre l'ancien ensuite |
+| J5 | Accueil du dashboard avec 6 corpus | Les 6 apparaissent. Avec plus de 6, le lien affiche « Voir les N corpus » |
+| J6 | Refaire H26 dans le widget (projet concret et décidé, sans donner ses coordonnées tout de suite) | Pas de mail « demandées, non données » sans que le bot ait posé la question ; une fois l'email donné, un seul mail « Lead qualifié (chaud) » avec l'email |
 
 ---
 

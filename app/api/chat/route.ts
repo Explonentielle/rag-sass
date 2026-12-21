@@ -348,6 +348,7 @@ export async function POST(request: Request) {
           }
           const documentAgent = agentTools.size > 0;
           const visitorMessages = [...history.filter((t) => t.role === 'user').map((t) => t.content), question];
+          const botMessages = history.filter((t) => t.role === 'assistant').map((t) => t.content);
           // Test d'un corpus public : mêmes outils d'agenda et même lecture des
           // fichiers que le widget, pour tout vérifier avant de publier.
           const isSite = chatbot.use_case === 'site_widget';
@@ -391,7 +392,7 @@ export async function POST(request: Request) {
                 ]
               : []),
             ...(leadQualificationEmail
-              ? [createLeadQualificationTool(leadQualificationEmail, visitorMessages, { ...logCtx, conversationId })]
+              ? [createLeadQualificationTool(leadQualificationEmail, visitorMessages, botMessages, { ...logCtx, conversationId })]
               : []),
             // Documents générés (docs/roadmap.md item 74) : corpus privés seulement.
             ...(canGenerateDocuments

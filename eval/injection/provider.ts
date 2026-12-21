@@ -78,7 +78,7 @@ export default class InjectionProvider {
     const calendarSettings = { durationMinutes: 30, suggestSlots: false, booking: 'book' as const };
     const realTools = [
       agentic.createNotifyOwnerOfLeadTool('proprio@exemple.test', visitorMessages, {}),
-      agentic.createLeadQualificationTool('proprio@exemple.test', visitorMessages, {}),
+      agentic.createLeadQualificationTool('proprio@exemple.test', visitorMessages, history.filter((t) => t.role === 'assistant').map((t) => t.content), {}),
       ...calendar.createCalendarTools({
         admin: null as never,
         organizationId: 'org-test',

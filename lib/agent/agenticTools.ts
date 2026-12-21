@@ -6,7 +6,7 @@ import type { ChatTool } from '@/lib/ai/openai';
 import { sendEmail, type EmailAttachment } from '@/lib/email';
 import type { LeadWebhookNotifier } from '@/lib/agent/leadWebhook';
 import { logInfo, logWarn } from '@/lib/logger';
-import { CONTACT_NOT_FROM_VISITOR_RESULT, contactsNotFromVisitor } from '@/lib/agent/toolGuards';
+import { CONTACT_NOT_FROM_VISITOR_RESULT, botAskedForContact, contactsNotFromVisitor, hasContactDetails } from '@/lib/agent/toolGuards';
 
 /**
  * Appended to the system prompt (lib/ai/prompts.ts's `toolsNote`) whenever
@@ -150,6 +150,7 @@ Dès que l'interlocuteur exprime un besoin ou un projet concret, pose 2 à 3 que
  * since nothing here is a promise made to them.
  *
  * `visitorMessages` : messages écrits par l'interlocuteur, pour le garde-fou de lib/agent/toolGuards.ts.
+ * `botMessages` : réponses précédentes du bot, pour savoir s'il a déjà demandé les coordonnées.
  */
 const HOT_LEAD_WITHOUT_CONTACT_RESULT =
   "Lead chaud non transmis : aucune coordonnée. Dans ta réponse, demande-lui naturellement comment le recontacter (prénom et email ou téléphone). Au message suivant, utilise de nouveau l'outil avec ses coordonnées, ou avec « demandées, non données » s'il ne veut pas les donner.";
@@ -157,6 +158,7 @@ const HOT_LEAD_WITHOUT_CONTACT_RESULT =
 export function createLeadQualificationTool(
   ownerEmail: string,
   visitorMessages: string[],
+  botMessages: string[],
   logCtx: Record<string, unknown>,
   notifyWebhook?: LeadWebhookNotifier
 ): ChatTool {
@@ -194,8 +196,8 @@ export function createLeadQualificationTool(
         logWarn('agentic_tool.contact_not_from_visitor', { ...logCtx, tool: 'score_and_route_lead' });
         return CONTACT_NOT_FROM_VISITOR_RESULT;
       }
-      // Un lead chaud était notifié avec « (aucune) » coordonnée, sans qu'on les ait demandées (démo voyage, 2026-12-15).
-      if (leadScore === 'chaud' && !contact) {
+      // Lead chaud sans email ni téléphone : « demandées, non données » n'est admis que si le bot les a demandées (démo voyage, H26).
+      if (leadScore === 'chaud' && !hasContactDetails(contact) && (!contact || !botAskedForContact(botMessages))) {
         logInfo('agentic_tool.hot_lead_without_contact', { ...logCtx, tool: 'score_and_route_lead' });
         return HOT_LEAD_WITHOUT_CONTACT_RESULT;
       }
