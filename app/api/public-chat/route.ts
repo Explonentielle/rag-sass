@@ -468,7 +468,7 @@ export async function POST(request: Request) {
           }
           // Cartes produit sous la réponse (migration 0062), palier vérifié ici.
           if (PRODUCT_CARDS_ALLOWED_PLANS.includes(chatbot.plan)) {
-            const products = productCards(chunks, sources);
+            const products = productCards(chunks, sources, answer);
             if (products.length > 0 && (await productCardsEnabled(admin, chatbot.id))) {
               controller.enqueue(encoder.encode(sseEvent('products', { products })));
             }

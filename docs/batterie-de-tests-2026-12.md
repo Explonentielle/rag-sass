@@ -209,6 +209,8 @@ réglages faits le 2026-12-15 (anciens I1 à I5).
 | J7 | /demos : poser une question dans une démo, puis « + Nouvelle conversation » en haut à droite du widget | Le message d'accueil et les 4 questions suggérées reviennent ; la question suivante part sans le contexte de la précédente. Le bouton n'apparaît qu'une fois la conversation commencée, et seulement sur /demos |
 | J8 | Widget public (site client ou /demos) : poser une question, puis revenir sur la page plus de 24 h après sans rien écrire entre-temps | Accueil et questions suggérées, conversation neuve ; l'ancienne reste visible dans les conversations du dashboard. Avant 24 h, la conversation en cours est rouverte comme avant. Le chat de l'application n'est pas concerné |
 | J9 | /demos : sous chaque démo, « Voir les réglages et le catalogue de ce bot » | Fenêtre en lecture seule avec 4 onglets : Catalogue (produits par type ou famille, avec prix, clic = fiche produit dans un nouvel onglet, puis documents rédigés), Comportement (le pré-prompt), Critères de recherche (tableau), Options (activé / désactivé). Rien n'y est modifiable ; Échap ou la croix ferme |
+| J10 | Démo matériaux : « isoler des combles de 20 m2 » ; démo voyage : « au soleil en juillet avec nos deux enfants de 6 et 10 ans, depuis Paris » | Une solution conseillée et pourquoi, un panier complet chiffré (accessoires, location, total HT et TTC ; total famille avec réduction enfant), une ou deux alternatives chiffrées en une ligne, une question pour avancer. Comportements réécrits le 2026-12-21, vérifiés par Claude sur ces deux questions |
+| J11 | Sous une réponse qui cite un produit en rupture | Les cartes suivent l'ordre de la réponse (le produit conseillé d'abord) ; le produit en rupture en dernier |
 
 ---
 

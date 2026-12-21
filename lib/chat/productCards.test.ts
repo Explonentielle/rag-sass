@@ -36,6 +36,15 @@ describe('productCards', () => {
     ]);
   });
 
+  // Démo matériaux, 2026-12-21 : la carte d'un produit en rupture passait en premier, avant la solution conseillée.
+  it('follows the order of the answer and puts unavailable products last', () => {
+    const fibre = chunk('Fibre de bois 200 mm.md', ['- Prix HT : 37,60 €', '- Stock : Rupture', '- Image : https://negoce.fr/fb.svg']);
+    const laine = chunk('Laine à souffler.md', ['- Prix HT : 21,50 €', '- Stock : En stock', '- Image : https://negoce.fr/laine.svg']);
+    const answer = 'Je vous conseille la Plaque BA13, puis la laine à souffler. La Fibre de bois 200 mm est en rupture.';
+    const cards = productCards([fibre, laine, plaque], ['Fibre de bois 200 mm.md', 'Laine à souffler.md', 'Plaque BA13.md'], answer);
+    expect(cards.map((c) => c.title)).toEqual(['Plaque BA13', 'Laine à souffler', 'Fibre de bois 200 mm']);
+  });
+
   it('skips guides, uncited sheets, sheets without link nor image, and unsafe addresses', () => {
     const guide = chunk('Conditions de vente.md', ['- Lien : https://agence.fr/cgv'], false);
     const bare = chunk('Séjour Crète.md', ['- Prix : 990 €']);

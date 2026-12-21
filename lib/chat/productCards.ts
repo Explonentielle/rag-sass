@@ -42,11 +42,18 @@ export async function productCardsEnabled(client: SupabaseClient<Database>, chat
   return !!data && data.show_product_cards !== false;
 }
 
-/** Cartes des fiches citées, dans l'ordre des sources ; seulement celles qui ont un lien ou une image. */
-export function productCards(chunks: RetrievedChunk[], citedFilenames: string[]): ProductCard[] {
+/** Produit indisponible d'après sa carte : affiché après les autres. */
+const UNAVAILABLE = /rupture|epuise|indisponible|complet/;
+
+/**
+ * Cartes des fiches citées, seulement celles qui ont un lien ou une image.
+ * Avec la réponse : dans l'ordre où elle cite les produits (la solution
+ * conseillée d'abord), les produits indisponibles en dernier. Sans elle :
+ * l'ordre des sources.
+ */
+export function productCards(chunks: RetrievedChunk[], citedFilenames: string[], answer?: string): ProductCard[] {
   const cards: ProductCard[] = [];
   for (const filename of citedFilenames) {
-    if (cards.length >= PRODUCT_CARDS_MAX) break;
     const chunk = chunks.find((c) => c.card && c.document_filename === filename && /^\s*-\s*(lien|image)\s+:/im.test(c.content));
     if (!chunk) continue;
     const fields = fieldsOf(chunk.content);
@@ -62,5 +69,15 @@ export function productCards(chunks: RetrievedChunk[], citedFilenames: string[])
       availability: firstField(fields, (k) => /disponibilite|stock|availability/.test(k)),
     });
   }
-  return cards;
+  const text = answer ? normalizeTerm(answer) : '';
+  const position = (card: ProductCard) => {
+    const at = text ? text.indexOf(normalizeTerm(card.title)) : -1;
+    return at < 0 ? Number.POSITIVE_INFINITY : at;
+  };
+  const unavailable = (card: ProductCard) => (card.availability && UNAVAILABLE.test(normalizeTerm(card.availability)) ? 1 : 0);
+  return cards
+    .map((card, index) => ({ card, index, position: position(card), unavailable: unavailable(card) }))
+    .sort((a, b) => a.unavailable - b.unavailable || a.position - b.position || a.index - b.index)
+    .slice(0, PRODUCT_CARDS_MAX)
+    .map((x) => x.card);
 }

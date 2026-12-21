@@ -544,7 +544,7 @@ export async function POST(request: Request) {
           }
           // Cartes produit, comme dans le widget (migration 0062).
           if (PRODUCT_CARDS_ALLOWED_PLANS.includes(org.plan)) {
-            const products = productCards(chunks, sources);
+            const products = productCards(chunks, sources, answer);
             if (products.length > 0 && (await productCardsEnabled(supabase, chatbot.id))) {
               controller.enqueue(encoder.encode(sseEvent('products', { products })));
             }
