@@ -87,6 +87,22 @@ L'ordre des critères compte : le premier est le plus important. Quand aucun pro
 
 Les critères se règlent dans la section Catalogue, rubrique « Critères de recherche du catalogue ».
 
+## Comment aider le corpus à comprendre les questions de vos clients sur un critère ?
+
+Sous chaque critère, le lien « Aider le bot à comprendre les questions (facultatif) » ouvre deux réglages. Ils ne modifient pas vos fiches : ils servent seulement à traduire les mots d'un client en critères de recherche. Laissez-les vides si le corpus comprend déjà bien les questions.
+
+**Comment vos clients le disent** : les expressions de vos clients et ce que le corpus doit en comprendre, sous la forme « ce que dit le client » : ce qu'il faut comprendre. Séparez plusieurs règles par un point-virgule. Exemples :
+- critère État : « comme neuf », « pas d'occasion » : exclure Occasion ;
+- critère Formule d'un voyage : « être libre », « sans repas imposés » : exclure Pension complète et Demi-pension ;
+- critère Épaisseur : « épais », « costaud » : au moins 100 mm ;
+- critère Disponibilité : « commander », « devis » disent une intention d'achat, pas une disponibilité « sur commande ».
+
+**Valeurs qui ne sont pas des produits** (critères de type liste) : les valeurs qui désignent des options, accessoires ou services vendus en plus d'un produit. Cliquez-les parmi les valeurs connues du critère, ou tapez-les séparées par des virgules. Le corpus ne les propose plus à la place d'un produit et ne les compte plus dans « le moins cher », un budget ou un nombre de produits, sauf si le client les demande. Exemples :
+- critère Type d'une agence de voyage : option, assurance, excursion, transfert ;
+- critère Catégorie d'une boutique : accessoire, service, garantie.
+
+Laissez ce réglage vide quand toutes les valeurs sont de vrais produits, par exemple un critère État avec Neuf et Occasion.
+
 ## Combien de produits peut-on importer dans Corpus.ai ?
 
 Un import de catalogue dans Corpus.ai accepte jusqu'à 100 000 produits et un fichier de 200 Mo au plus.

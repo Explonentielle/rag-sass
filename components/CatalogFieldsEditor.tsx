@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { CATALOG_FIELDS_MAX, CATALOG_PRESETS, FIELD_TYPE_LABELS, FIELD_TYPES, HINTS_MAX_CHARS } from '@/lib/catalog/catalogFields';
 import type { CatalogField, CatalogFieldType } from '@/types/database';
+import { hintsExample, isSecondaryValue, toggleSecondaryValue } from '@/lib/catalog/fieldHelp';
 
 // Champs du catalogue d'un corpus (roadmap V2 P3.1 bis) : partir d'un preset
 // ou des champs proposés à l'import, puis corriger. L'ordre est l'ordre
@@ -183,28 +184,64 @@ export default function CatalogFieldsEditor({
                 <tr key={`${row.id}-lecture`}>
                   <td colSpan={5} className="pb-3 pr-2">
                     <details className="text-xs text-slate-500" open={!!(row.hints || row.secondary)}>
-                      <summary className="cursor-pointer">Lecture des demandes</summary>
-                      <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
+                      <summary className="cursor-pointer">
+                        Aider le bot à comprendre les questions{row.label ? ` sur « ${row.label} »` : ''} (facultatif)
+                      </summary>
+                      <div className="mt-2 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                        <p className="text-slate-600">
+                          Ces réglages ne changent pas vos fiches : ils aident seulement le bot à traduire les mots d’un client en critères de
+                          recherche. Laissez vide si ce n’est pas utile.
+                        </p>
                         <label className="block">
-                          Mots courants
+                          <span className="font-medium text-slate-800">Comment vos clients le disent</span>
+                          <span className="mt-0.5 block text-slate-500">
+                            Ce qu’un client écrit, deux-points, ce que le bot doit en comprendre. Séparez plusieurs règles par un point-virgule.
+                          </span>
                           <input
-                            className={`${inputClass} mt-0.5`}
+                            className={`${inputClass} mt-1`}
                             value={row.hints}
                             maxLength={HINTS_MAX_CHARS}
-                            placeholder="« sans engagement » : valeur Mensuel"
+                            placeholder={`Ex. : ${hintsExample(row.type, row.examples, row.unit)}`}
                             onChange={(e) => update(row.id, { hints: e.target.value })}
                           />
                         </label>
                         {row.type === 'liste' && (
-                          <label className="block">
-                            Valeurs secondaires (options, accessoires)
+                          <div>
+                            <span className="font-medium text-slate-800">Valeurs qui ne sont pas des produits</span>
+                            <span className="mt-0.5 block text-slate-500">
+                              Les options, accessoires ou services vendus en plus d’un produit. Le bot ne les propose pas à la place d’un produit et
+                              ne les compte pas dans « le moins cher », un budget ou un nombre de produits, sauf si le client les demande. Laissez
+                              vide si toutes les valeurs sont de vrais produits.
+                            </span>
+                            {row.examples.length > 0 && (
+                              <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Valeurs connues de ce champ">
+                                {row.examples.map((value) => {
+                                  const on = isSecondaryValue(row.secondary, value);
+                                  return (
+                                    <button
+                                      key={value}
+                                      type="button"
+                                      aria-pressed={on}
+                                      onClick={() => update(row.id, { secondary: toggleSecondaryValue(row.secondary, value) })}
+                                      className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                                        on ? 'border-brand-600 bg-brand-50 text-brand-800' : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400'
+                                      }`}
+                                    >
+                                      {on ? '✓ ' : ''}
+                                      {value}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
                             <input
-                              className={`${inputClass} mt-0.5`}
+                              className={`${inputClass} mt-1.5`}
                               value={row.secondary}
-                              placeholder="option, accessoire"
+                              placeholder={row.examples.length > 0 ? 'Cliquez les valeurs ci-dessus, ou tapez-les séparées par des virgules' : 'Ex. : option, accessoire, service'}
+                              aria-label="Valeurs qui ne sont pas des produits"
                               onChange={(e) => update(row.id, { secondary: e.target.value })}
                             />
-                          </label>
+                          </div>
                         )}
                       </div>
                     </details>

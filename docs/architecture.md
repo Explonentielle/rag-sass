@@ -132,7 +132,10 @@ son vocabulaire se règle sur le champ, pas dans le moteur.
   assurance, excursion, transfert, supplément, service ; le modèle
   Catalogue sur Catégorie : accessoire, option, service.
 
-Les deux se règlent dans l'éditeur des champs (« Lecture des demandes ») ou
+Les deux se règlent dans l'éditeur des champs (sous chaque champ, « Aider le
+bot à comprendre les questions » : « Comment vos clients le disent » pour
+`hints`, « Valeurs qui ne sont pas des produits » pour `secondary`, valeurs
+connues cliquables, renommés le 2026-12-21) ou
 par l'outil MCP `set_catalog_fields`. Un corpus réglé avant cette date n'a
 ni l'un ni l'autre tant que ses champs ne sont pas réenregistrés.
 

@@ -215,6 +215,7 @@ réglages faits le 2026-12-15 (anciens I1 à I5).
 | J13 | Corpus MonAcompagnateur > Widget > « Invitation à écrire » : changer le texte, enregistrer, puis rouvrir le site en navigation privée ; ensuite décocher l'interrupteur | Le nouveau texte s'affiche dans la bulle (aperçu identique dans l'onglet) ; décoché, plus aucune bulle |
 | J14 | Ouvrir le chat une fois, le fermer, recharger la page | Plus de bulle pour ce visiteur |
 | J15 | Ouvrir le site du client avec ?corpus_teaser=1 à la fin de l'adresse (ex. https://votreaccompagnateur.fr/?corpus_teaser=1), même après avoir déjà utilisé le chat | La bulle apparaît au bout de 1,5 seconde à chaque chargement ; au chargement de la page, plus de carré blanc autour du bouton |
+| J16 | Catalogue > Critères de recherche : sous un critère de type liste, « Aider le bot à comprendre les questions sur … (facultatif) » | Une explication, « Comment vos clients le disent » avec un exemple tiré des vraies valeurs du critère, « Valeurs qui ne sont pas des produits » avec les valeurs du critère en pastilles cliquables (un clic coche, un second décoche), puis enregistrer : le réglage est gardé |
 
 ---
 
