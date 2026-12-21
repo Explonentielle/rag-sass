@@ -274,6 +274,7 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
                   </p>
                   <CatalogFieldsEditor
                     initialFields={job.detectedFields ?? []}
+                    detectedLabel="Champs détectés dans votre fichier (recommandé)"
                     submitLabel="Confirmer et importer"
                     onSubmit={(fields) => handleConfirm(job.id, fields)}
                     extraAction={

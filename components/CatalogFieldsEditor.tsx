@@ -32,6 +32,8 @@ const toRow = (f: CatalogField): Row => ({
   hints: f.hints ?? '',
 });
 
+const DETECTED = 'detected';
+
 const splitList = (value: string) => value.split(',').map((c) => c.trim()).filter(Boolean);
 
 const inputClass =
@@ -42,14 +44,18 @@ export default function CatalogFieldsEditor({
   submitLabel,
   onSubmit,
   extraAction,
+  detectedLabel,
 }: {
   initialFields: CatalogField[];
+  /** Champs proposés d'après un fichier : première option du menu des modèles, choisie au départ, pour pouvoir y revenir. */
+  detectedLabel?: string;
   submitLabel: string;
   /** Renvoie un message d'erreur, ou null si c'est enregistré. */
   onSubmit: (fields: CatalogField[]) => Promise<string | null>;
   extraAction?: React.ReactNode;
 }) {
   const [rows, setRows] = useState<Row[]>(() => initialFields.map(toRow));
+  const [source, setSource] = useState(detectedLabel ? DETECTED : '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,13 +93,21 @@ export default function CatalogFieldsEditor({
         Partir d’un modèle :
         <select
           className={`${inputClass} w-auto`}
-          value=""
+          value={source}
           onChange={(e) => {
-            const preset = CATALOG_PRESETS.find((p) => p.id === e.target.value);
-            if (preset) setRows(preset.fields.map(toRow));
+            const value = e.target.value;
+            if (value === DETECTED) {
+              setRows(initialFields.map(toRow));
+              setSource(value);
+              return;
+            }
+            const preset = CATALOG_PRESETS.find((p) => p.id === value);
+            if (!preset) return;
+            setRows(preset.fields.map(toRow));
+            setSource(value);
           }}
         >
-          <option value="">Choisir…</option>
+          {detectedLabel ? <option value={DETECTED}>{detectedLabel}</option> : <option value="">Choisir…</option>}
           {CATALOG_PRESETS.map((preset) => (
             <option key={preset.id} value={preset.id}>
               {preset.label} : {preset.description}
