@@ -23,7 +23,44 @@ interface JobView {
   detectedFields?: CatalogField[] | null;
   newFields?: CatalogField[] | null;
   notes?: string[] | null;
+  processed?: number;
+  total?: number;
 }
+
+// Bandeau d'un import, teinté selon son état : l'avancement doit se voir sans chercher.
+const STATUS_TONES: Record<ImportJobStatus, string> = {
+  awaiting_upload: 'border-brand-200 bg-brand-50 text-brand-800',
+  queued: 'border-brand-200 bg-brand-50 text-brand-800',
+  running: 'border-brand-200 bg-brand-50 text-brand-800',
+  awaiting_confirmation: 'border-brass-200 bg-brass-50 text-brass-800',
+  done: 'border-success-200 bg-success-50 text-success-800',
+  error: 'border-danger-200 bg-danger-50 text-danger-800',
+  cancelled: 'border-slate-200 bg-slate-50 text-slate-700',
+};
+
+function StatusBanner({ job }: { job: JobView }) {
+  const active = ACTIVE.includes(job.status);
+  const percent = job.status === 'running' && job.total ? Math.min(100, Math.round(((job.processed ?? 0) / job.total) * 100)) : null;
+  return (
+    <div className={`w-full rounded-lg border px-3 py-2 text-sm font-medium ${STATUS_TONES[job.status]}`}>
+      <div className="flex items-center gap-2">
+        {active && <span className="h-3.5 w-3.5 flex-shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />}
+        <span>{job.summary}</span>
+      </div>
+      {percent !== null && (
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-brand-100" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+          <div className={`h-full rounded-full bg-brand-500 transition-all ${PROGRESS_WIDTHS[Math.round(percent / 5)]}`} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Largeurs par pas de 5 % : classes écrites en entier pour que Tailwind les génère (pas de style en ligne).
+const PROGRESS_WIDTHS = [
+  'w-0', 'w-[5%]', 'w-[10%]', 'w-[15%]', 'w-[20%]', 'w-[25%]', 'w-[30%]', 'w-[35%]', 'w-[40%]', 'w-[45%]', 'w-[50%]',
+  'w-[55%]', 'w-[60%]', 'w-[65%]', 'w-[70%]', 'w-[75%]', 'w-[80%]', 'w-[85%]', 'w-[90%]', 'w-[95%]', 'w-full',
+];
 
 export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: string; initialJobs: JobView[] }) {
   const router = useRouter();
@@ -60,6 +97,8 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
                 detectedFields: next.job.detected_fields ?? null,
                 newFields: next.job.new_fields ?? null,
                 notes: next.job.analysis?.notes ?? null,
+                processed: next.job.processed,
+                total: next.job.total,
               }
             : job;
         })
@@ -200,10 +239,10 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
       </label>
       {error && <p className="text-sm text-danger-600">{error}</p>}
       {jobs.length > 0 && (
-        <ul className="space-y-1 text-xs text-slate-600">
+        <ul className="mt-2 w-full max-w-3xl space-y-2 text-sm text-slate-600">
           {jobs.map((job) => (
             <li key={job.id} className="flex flex-wrap items-center gap-2">
-              <span className={job.status === 'error' ? 'text-danger-600' : ''}>{job.summary}</span>
+              <StatusBanner job={job} />
               {job.notes && job.notes.length > 0 && (
                 <ul className="w-full space-y-1 rounded-lg border border-brass-200 bg-brass-50 p-3 text-sm text-brass-800">
                   {job.notes.map((note) => (

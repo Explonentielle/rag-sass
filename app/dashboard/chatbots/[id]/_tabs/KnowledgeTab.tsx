@@ -99,6 +99,8 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
       detectedFields: job.detected_fields ?? null,
       newFields: job.new_fields ?? null,
       notes: job.analysis?.notes ?? null,
+      processed: job.processed,
+      total: job.total,
     })
   );
   const connected = new Set(connections.map((c) => c.provider));
