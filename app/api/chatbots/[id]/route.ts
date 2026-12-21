@@ -25,6 +25,7 @@ import {
 } from '@/lib/chat/widgetAppearance';
 import { logInfo, logError } from '@/lib/logger';
 import { WIDGET_TEASER_MAX_CHARS } from '@/lib/chat/widgetTeaser';
+import { invalidateWidgetConfig } from '@/lib/chat/cachedWidgetConfig';
 import { isAgentToolId } from '@/lib/agent/agentTools';
 import { parseSections, type KnowledgeSection } from '@/lib/ai/corpusModels';
 
@@ -515,6 +516,7 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
     return NextResponse.json({ error: message }, { status: 400 });
   }
 
+  invalidateWidgetConfig(params.id);
   return NextResponse.json({ ok: true });
 }
 

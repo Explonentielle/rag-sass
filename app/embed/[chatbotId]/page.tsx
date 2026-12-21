@@ -1,7 +1,6 @@
 import ChatWidget from '@/components/ChatWidget';
 import EmbedBubbleWidget from '@/components/EmbedBubbleWidget';
-import { getAdminClient } from '@/lib/supabase/admin';
-import { loadPublicWidgetConfig } from '@/lib/chat/publicWidgetConfig';
+import { loadCachedPublicWidgetConfig } from '@/lib/chat/cachedWidgetConfig';
 
 // Only #rgb / #rrggbb / #rrggbbaa — the value flows into inline styles, so
 // this keeps it to a harmless CSS color instead of trusting an arbitrary
@@ -38,8 +37,7 @@ export default async function EmbedPage({ params: paramsPromise, searchParams: s
   // exist.
   // Bouton fichier et micro : affichage seulement, /api/public-chat/files et
   // /api/public-chat/transcribe vérifient les réglages côté serveur.
-  const { loadingMessages, allowUploads, allowDictation, showLoadingSteps, appearance, teaser } = await loadPublicWidgetConfig(
-    getAdminClient(),
+  const { loadingMessages, allowUploads, allowDictation, showLoadingSteps, appearance, teaser } = await loadCachedPublicWidgetConfig(
     params.chatbotId
   );
 

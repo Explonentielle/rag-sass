@@ -1,3 +1,4 @@
+import { invalidateWidgetConfig } from '@/lib/chat/cachedWidgetConfig';
 import { NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
 import { createClient } from '@/lib/supabase/server';
@@ -70,6 +71,7 @@ export async function POST(request: Request, { params: paramsPromise }: { params
   }
 
   await removeChatbotLogos(admin, [chatbot.logo_path]);
+  invalidateWidgetConfig(chatbot.id);
   return NextResponse.json({ logoUrl: getLogoPublicUrl(admin, path) });
 }
 
@@ -85,5 +87,6 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
     return NextResponse.json({ error: 'Impossible de retirer le logo.' }, { status: 500 });
   }
   await removeChatbotLogos(getAdminClient(), [chatbot.logo_path]);
+  invalidateWidgetConfig(chatbot.id);
   return NextResponse.json({ ok: true });
 }
