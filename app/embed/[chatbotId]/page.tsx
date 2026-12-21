@@ -23,7 +23,7 @@ function readAccentColor(color: string | undefined): string | undefined {
 // data-primary-color and readAccentColor() above.
 export default async function EmbedPage({ params: paramsPromise, searchParams: searchParamsPromise }: {
   params: Promise<{ chatbotId: string }>;
-  searchParams: Promise<{ widget?: string; color?: string }>;
+  searchParams: Promise<{ widget?: string; color?: string; teaser?: string }>;
 }) {
   const params = await paramsPromise;
   const searchParams = await searchParamsPromise;
@@ -54,6 +54,7 @@ export default async function EmbedPage({ params: paramsPromise, searchParams: s
         showLoadingSteps={showLoadingSteps}
         appearance={appearance}
         teaser={teaser}
+        teaserPreview={searchParams.teaser === 'preview'}
       />
     );
   }

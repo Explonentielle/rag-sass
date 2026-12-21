@@ -6,6 +6,12 @@ body {
   @apply bg-slate-50 text-slate-900 antialiased;
 }
 
+/* Widget flottant (/embed?widget=1) : fond transparent dès le premier affichage, sinon un carré blanc apparaît autour du bouton le temps du chargement. */
+html:has([data-embed-bubble]),
+html:has([data-embed-bubble]) body {
+  background: transparent;
+}
+
 h1, h2, h3 {
   font-family: var(--font-heading), var(--font-body), system-ui, sans-serif;
   letter-spacing: -0.02em;

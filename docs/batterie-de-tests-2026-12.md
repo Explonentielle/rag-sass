@@ -214,6 +214,7 @@ réglages faits le 2026-12-15 (anciens I1 à I5).
 | J12 | Sur le site MonAcompagnateur (widget installé), en navigation privée : attendre 4 secondes sans rien faire | Bulle « Une question ? Je vous réponds tout de suite. » à gauche du bouton ; un clic dessus ouvre le chat ; la croix la ferme ; recharger la page : elle ne revient pas (7 jours) |
 | J13 | Corpus MonAcompagnateur > Widget > « Invitation à écrire » : changer le texte, enregistrer, puis rouvrir le site en navigation privée ; ensuite décocher l'interrupteur | Le nouveau texte s'affiche dans la bulle (aperçu identique dans l'onglet) ; décoché, plus aucune bulle |
 | J14 | Ouvrir le chat une fois, le fermer, recharger la page | Plus de bulle pour ce visiteur |
+| J15 | Ouvrir le site du client avec ?corpus_teaser=1 à la fin de l'adresse (ex. https://votreaccompagnateur.fr/?corpus_teaser=1), même après avoir déjà utilisé le chat | La bulle apparaît au bout de 4 secondes à chaque chargement ; au chargement de la page, plus de carré blanc autour du bouton |
 
 ---
 

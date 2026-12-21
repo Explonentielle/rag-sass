@@ -29,6 +29,8 @@
 
   var origin = new URL(script.src, window.location.href).origin;
   var color = script.getAttribute('data-primary-color');
+  // Aperçu de la bulle d'invitation : ?corpus_teaser=1 sur la page du site l'affiche même chez un visiteur qui l'a déjà vue.
+  var teaserPreview = /[?&]corpus_teaser=1(?:&|$)/.test(window.location.search);
 
   var iframe = document.createElement('iframe');
   iframe.src =
@@ -36,7 +38,8 @@
     '/embed/' +
     encodeURIComponent(chatbotId) +
     '?widget=1' +
-    (color ? '&color=' + encodeURIComponent(color) : '');
+    (color ? '&color=' + encodeURIComponent(color) : '') +
+    (teaserPreview ? '&teaser=preview' : '');
   iframe.title = 'Assistant Corpus.ai';
   // Dictée vocale (roadmap V2 P6.10) : sans cette délégation, le navigateur refuse le micro à l'iframe.
   // Le bouton micro n'apparaît que si l'assistant l'autorise.

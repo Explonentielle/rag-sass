@@ -30,6 +30,7 @@ export default function EmbedBubbleWidget({
   showLoadingSteps,
   appearance,
   teaser,
+  teaserPreview = false,
 }: {
   chatbotId: string;
   accentColor?: string;
@@ -40,6 +41,8 @@ export default function EmbedBubbleWidget({
   appearance?: WidgetAppearance;
   /** Bulle d'invitation (migration 0064), absente si désactivée. */
   teaser?: string;
+  /** ?corpus_teaser=1 sur le site (public/widget.js) : bulle affichée sans tenir compte des visites précédentes. */
+  teaserPreview?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [teaserVisible, setTeaserVisible] = useState(false);
@@ -53,14 +56,16 @@ export default function EmbedBubbleWidget({
     if (!teaser) return;
     let allowed = false;
     try {
-      allowed = teaserAllowed(localStorage.getItem(teaserDismissedKey(chatbotId)), localStorage.getItem(VISITOR_ID_KEY) !== null);
+      allowed =
+        teaserPreview ||
+        teaserAllowed(localStorage.getItem(teaserDismissedKey(chatbotId)), localStorage.getItem(VISITOR_ID_KEY) !== null);
     } catch {
       allowed = false;
     }
     if (!allowed) return;
     const timer = window.setTimeout(() => setTeaserVisible(true), WIDGET_TEASER_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [teaser, chatbotId]);
+  }, [teaser, teaserPreview, chatbotId]);
 
   function dismissTeaser() {
     setTeaserVisible(false);
@@ -87,7 +92,7 @@ export default function EmbedBubbleWidget({
   }, []);
 
   return (
-    <div className="flex h-screen flex-col justify-end bg-transparent p-3">
+    <div data-embed-bubble className="flex h-screen flex-col justify-end bg-transparent p-3">
       {open && (
         <div className="mb-3 min-h-0 flex-1">
           <ChatWidget
