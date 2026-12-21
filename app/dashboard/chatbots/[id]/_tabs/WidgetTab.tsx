@@ -7,6 +7,7 @@ import VisitorUploadsToggle from '@/components/VisitorUploadsToggle';
 import FileAnalysisToggle from '@/components/FileAnalysisToggle';
 import VisitorDictationToggle from '@/components/VisitorDictationToggle';
 import ProductCardsToggle from '@/components/ProductCardsToggle';
+import WidgetTeaserForm from '@/components/WidgetTeaserForm';
 import LoadingMessagesForm from '@/components/LoadingMessagesForm';
 import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
 import { PRODUCT_CARDS_ALLOWED_PLANS, VISITOR_FILE_ANALYSIS_ALLOWED_PLANS, WIDGET_BRANDING_PLANS } from '@/lib/billing/plans';
@@ -42,6 +43,14 @@ export default async function WidgetTab({ chatbot, plan }: TabProps) {
           initialSuggestedQuestions={chatbot.suggested_questions}
           initialLogoUrl={getLogoPublicUrl(supabase, chatbot.logo_path)}
           brandingShown={!plan || WIDGET_BRANDING_PLANS.includes(plan)}
+        />
+      </TabSection>
+
+      <TabSection title="Invitation à écrire" description="Une petite bulle à côté du bouton du widget, pour inviter vos visiteurs à poser leur question.">
+        <WidgetTeaserForm
+          chatbotId={chatbot.id}
+          initialEnabled={chatbot.widget_teaser_enabled !== false}
+          initialText={chatbot.widget_teaser_text ?? null}
         />
       </TabSection>
 

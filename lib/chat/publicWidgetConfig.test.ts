@@ -41,6 +41,13 @@ describe('loadPublicWidgetConfig', () => {
     expect((await loadPublicWidgetConfig(client({ ...row, allow_visitor_dictation: true }), 'c1')).allowDictation).toBe(true);
   });
 
+  // Migration 0064 : bulle d'invitation activée par défaut, texte du propriétaire sinon le texte par défaut.
+  it('gives the invitation bubble text unless the owner turned it off', async () => {
+    expect((await loadPublicWidgetConfig(client({ ...row, widget_teaser_enabled: true, widget_teaser_text: null }), 'c1')).teaser).toBe('Une question ? Je vous réponds tout de suite.');
+    expect((await loadPublicWidgetConfig(client({ ...row, widget_teaser_enabled: true, widget_teaser_text: 'Un projet ?' }), 'c1')).teaser).toBe('Un projet ?');
+    expect((await loadPublicWidgetConfig(client({ ...row, widget_teaser_enabled: false, widget_teaser_text: 'Un projet ?' }), 'c1')).teaser).toBeUndefined();
+  });
+
   it('falls back to a plain widget for an unknown corpus', async () => {
     expect(await loadPublicWidgetConfig(client(null), 'cx')).toEqual({ allowUploads: false, allowDictation: false, showLoadingSteps: false });
   });

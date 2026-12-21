@@ -24,6 +24,7 @@ import {
   MAX_WELCOME_MESSAGE_CHARS,
 } from '@/lib/chat/widgetAppearance';
 import { logInfo, logError } from '@/lib/logger';
+import { WIDGET_TEASER_MAX_CHARS } from '@/lib/chat/widgetTeaser';
 import { isAgentToolId } from '@/lib/agent/agentTools';
 import { parseSections, type KnowledgeSection } from '@/lib/ai/corpusModels';
 
@@ -54,6 +55,10 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
   // Cartes produit (migration 0062) : le palier est vérifié au moment de répondre, pas ici.
   const showProductCards: boolean | undefined =
     typeof body?.showProductCards === 'boolean' ? body.showProductCards : undefined;
+  // Bulle d'invitation du widget (migration 0064).
+  const widgetTeaserEnabled: boolean | undefined =
+    typeof body?.widgetTeaserEnabled === 'boolean' ? body.widgetTeaserEnabled : undefined;
+  const widgetTeaserTextInput: unknown = body?.widgetTeaserText;
   const allowLeadQualification: boolean | undefined = body?.allowLeadQualification;
   const showLoadingSteps: boolean | undefined = body?.showLoadingSteps;
   const loadingMessagesInput: unknown = body?.loadingMessages;
@@ -179,6 +184,12 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
     const parsed = parseOptionalText(botNameInput, 'Le nom du bot', MAX_BOT_NAME_CHARS);
     if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
     botName = parsed.value;
+  }
+  let widgetTeaserText: string | null | undefined;
+  if (widgetTeaserTextInput !== undefined) {
+    const parsed = parseOptionalText(widgetTeaserTextInput, "Le texte de l'invitation", WIDGET_TEASER_MAX_CHARS);
+    if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+    widgetTeaserText = parsed.value;
   }
   let welcomeMessage: string | null | undefined;
   if (welcomeMessageInput !== undefined) {
@@ -473,6 +484,8 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
     ...(analyzeVisitorFiles !== undefined ? { analyze_visitor_files: analyzeVisitorFiles } : {}),
     ...(allowVisitorDictation !== undefined ? { allow_visitor_dictation: allowVisitorDictation } : {}),
     ...(showProductCards !== undefined ? { show_product_cards: showProductCards } : {}),
+    ...(widgetTeaserEnabled !== undefined ? { widget_teaser_enabled: widgetTeaserEnabled } : {}),
+    ...(widgetTeaserText !== undefined ? { widget_teaser_text: widgetTeaserText } : {}),
     ...(allowLeadQualification !== undefined ? { allow_lead_qualification: allowLeadQualification } : {}),
     ...(showLoadingSteps !== undefined ? { show_loading_steps: showLoadingSteps } : {}),
     ...(notificationEmail !== undefined ? { notification_email: notificationEmail } : {}),

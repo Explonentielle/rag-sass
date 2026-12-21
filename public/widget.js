@@ -48,7 +48,8 @@
   iframe.style.colorScheme = 'normal';
   iframe.style.transition = 'width 0.15s ease, height 0.15s ease';
 
-  function applySize(open) {
+  // teaser : bulle d'invitation à côté du bouton fermé (migration 0064), l'iframe s'agrandit le temps qu'elle s'affiche.
+  function applySize(open, teaser) {
     var mobile = window.innerWidth < 480;
     if (open && mobile) {
       iframe.style.top = '0';
@@ -63,9 +64,9 @@
       iframe.style.left = '';
       iframe.style.bottom = '20px';
       iframe.style.right = '20px';
-      iframe.style.width = open ? '380px' : '72px';
-      iframe.style.height = open ? '580px' : '72px';
-      iframe.style.borderRadius = open ? '12px' : '50%';
+      iframe.style.width = open ? '380px' : teaser ? '300px' : '72px';
+      iframe.style.height = open ? '580px' : teaser ? '170px' : '72px';
+      iframe.style.borderRadius = open ? '12px' : teaser ? '0' : '50%';
     }
   }
 
@@ -75,7 +76,7 @@
     if (event.source !== iframe.contentWindow) return;
     var data = event.data;
     if (!data || data.source !== 'corpus-widget') return;
-    applySize(!!data.open);
+    applySize(!!data.open, !!data.teaser);
   });
 
   window.addEventListener('resize', function () {

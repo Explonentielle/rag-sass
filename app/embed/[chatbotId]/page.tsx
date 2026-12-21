@@ -38,7 +38,7 @@ export default async function EmbedPage({ params: paramsPromise, searchParams: s
   // exist.
   // Bouton fichier et micro : affichage seulement, /api/public-chat/files et
   // /api/public-chat/transcribe vérifient les réglages côté serveur.
-  const { loadingMessages, allowUploads, allowDictation, showLoadingSteps, appearance } = await loadPublicWidgetConfig(
+  const { loadingMessages, allowUploads, allowDictation, showLoadingSteps, appearance, teaser } = await loadPublicWidgetConfig(
     getAdminClient(),
     params.chatbotId
   );
@@ -53,6 +53,7 @@ export default async function EmbedPage({ params: paramsPromise, searchParams: s
         allowDictation={allowDictation}
         showLoadingSteps={showLoadingSteps}
         appearance={appearance}
+        teaser={teaser}
       />
     );
   }

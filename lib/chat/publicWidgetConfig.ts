@@ -3,6 +3,7 @@ import type { Database } from '@/types/database';
 import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
 import { WIDGET_BRANDING_PLANS } from '@/lib/billing/plans';
 import { toWidgetAppearance, type WidgetAppearance } from '@/lib/chat/widgetAppearance';
+import { widgetTeaserText } from '@/lib/chat/widgetTeaser';
 
 export interface PublicWidgetConfig {
   loadingMessages?: string[];
@@ -10,6 +11,8 @@ export interface PublicWidgetConfig {
   allowDictation: boolean;
   showLoadingSteps: boolean;
   appearance?: WidgetAppearance;
+  /** Bulle d'invitation à côté du bouton du widget (migration 0064), absente si désactivée. */
+  teaser?: string;
 }
 
 /**
@@ -34,6 +37,7 @@ export async function loadPublicWidgetConfig(admin: SupabaseClient<Database>, ch
     allowUploads: chatbot.allow_visitor_uploads ?? false,
     allowDictation: 'allow_visitor_dictation' in chatbot && chatbot.allow_visitor_dictation === true,
     showLoadingSteps: chatbot.show_loading_steps ?? false,
+    teaser: widgetTeaserText(chatbot.widget_teaser_enabled, chatbot.widget_teaser_text),
     appearance: toWidgetAppearance(chatbot, {
       logoUrl: getLogoPublicUrl(admin, chatbot.logo_path),
       showBranding: !org || WIDGET_BRANDING_PLANS.includes(org.plan),

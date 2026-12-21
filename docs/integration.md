@@ -35,7 +35,9 @@ propre bulle par-dessus le reste de la page hôte (barrière de sécurité du
 navigateur) — à la place, l'iframe prévient la page parente par
 `postMessage` quand elle s'ouvre/se ferme, et `widget.js` redimensionne
 l'élément iframe en conséquence (petit cercle fermé, grand panneau ouvert,
-plein écran sur mobile). Le `data-chatbot-id` doit correspondre à un
+plein écran sur mobile, et 300 × 170 px le temps qu'une bulle d'invitation
+s'affiche à côté du bouton fermé : réglable dans l'onglet Widget, activée par
+défaut, migration 0064). Le `data-chatbot-id` doit correspondre à un
 chatbot existant ; `origin` est déduit automatiquement de l'URL du script,
 donc ça fonctionne sans configuration supplémentaire quel que soit le nom
 de domaine où l'app Corpus.ai est déployée.

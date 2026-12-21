@@ -20,7 +20,7 @@ Démos publiques : **Démo voyage** (Escales Lumière) et **Démo matériaux**
 | A1 | Worker d'import reconstruit sur le VPS (`git pull`, puis `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker`) | ✅ 2026-12-15. À refaire à chaque changement du moteur de catalogue (`lib/catalog`, `lib/rag`) : le worker embarque sa propre copie du code |
 | A2 | Mémoire du VPS pour la lecture des fiches techniques PDF (docling) | Reporté avec la phase 4 ; à reprendre au passage du VPS en France |
 
-Migrations appliquées en prod : 0055 à 0062 (corbeille des conversations et
+Migrations appliquées en prod : 0055 à 0064 (corbeille des conversations et
 des documents, dictée, prospects, durcissement des accès, fiches produit).
 Rien à faire.
 
@@ -211,6 +211,9 @@ réglages faits le 2026-12-15 (anciens I1 à I5).
 | J9 | /demos : sous chaque démo, « Voir les réglages et le catalogue de ce bot » | Fenêtre en lecture seule avec 4 onglets : Catalogue (produits par type ou famille, avec prix, clic = fiche produit dans un nouvel onglet, puis documents rédigés), Comportement (le pré-prompt), Critères de recherche (tableau), Options (activé / désactivé). Rien n'y est modifiable ; Échap ou la croix ferme |
 | J10 | Démo matériaux : « isoler des combles de 20 m2 » ; démo voyage : « au soleil en juillet avec nos deux enfants de 6 et 10 ans, depuis Paris » | Une solution conseillée et pourquoi, un panier complet chiffré (accessoires, location, total HT et TTC ; total famille avec réduction enfant), une ou deux alternatives chiffrées en une ligne, une question pour avancer. Comportements réécrits le 2026-12-21, vérifiés par Claude sur ces deux questions |
 | J11 | Sous une réponse qui cite un produit en rupture | Les cartes suivent l'ordre de la réponse (le produit conseillé d'abord) ; le produit en rupture en dernier |
+| J12 | Sur le site MonAcompagnateur (widget installé), en navigation privée : attendre 4 secondes sans rien faire | Bulle « Une question ? Je vous réponds tout de suite. » à gauche du bouton ; un clic dessus ouvre le chat ; la croix la ferme ; recharger la page : elle ne revient pas (7 jours) |
+| J13 | Corpus MonAcompagnateur > Widget > « Invitation à écrire » : changer le texte, enregistrer, puis rouvrir le site en navigation privée ; ensuite décocher l'interrupteur | Le nouveau texte s'affiche dans la bulle (aperçu identique dans l'onglet) ; décoché, plus aucune bulle |
+| J14 | Ouvrir le chat une fois, le fermer, recharger la page | Plus de bulle pour ce visiteur |
 
 ---
 

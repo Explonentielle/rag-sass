@@ -1258,6 +1258,24 @@ Laissés tels quels (décision du fondateur) : fin de la migration 0033
   qualification à une conversation qui a déjà un prospect qualifié
   (hasQualifiedLead, table leads).
 
+**Démos et widget, 2026-12-21**
+
+- Démos : même menu que l'accueil (`components/landing/TopNav.tsx`, partagé),
+  bouton « Nouvelle conversation » dans les deux widgets, fenêtre « Voir les
+  réglages et le catalogue » en lecture seule (catalogue, comportement,
+  critères, options, lus en direct sur les corpus ; pas de compte de démo
+  dans le dashboard, décision du fondateur). Comportements des deux démos
+  réécrits en conseiller-vendeur (solution conseillée, panier chiffré HT et
+  TTC ou total famille, alternatives, substitut en stock, question finale).
+- Cartes produit : ordre de la réponse, produits en rupture en dernier.
+- Widget public : conversation neuve après 24 h sans message
+  (`lib/chat/conversationResume.ts`).
+- Bulle d'invitation du widget (migration 0064 appliquée) : quelques secondes
+  après l'arrivée, à côté du bouton fermé ; activée par défaut pour tous les
+  widgets, y compris ceux déjà installés (décision du fondateur) ; texte
+  personnalisable (120 caractères) dans l'onglet Widget ; ne revient pas
+  chez un visiteur qui a déjà ouvert le chat, ni 7 jours après fermeture.
+
 ## Dette connue, à garder en vue
 
 - Connaissance métier dans le moteur (constatée et retirée le 2026-12-14,
