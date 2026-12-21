@@ -1,6 +1,7 @@
 import { parse as parseCsv } from 'csv-parse/sync';
 import * as XLSX from 'xlsx';
 import type { CatalogFileFormat } from '@/types/database';
+import { parseProductFeed } from '@/lib/catalog/parseFeed';
 
 // Import de catalogue (docs/roadmap.md item 105) : un fichier où chaque ligne
 // est un produit devient une fiche Markdown par produit. Aucun appel à un
@@ -36,6 +37,30 @@ export function detectCatalogFormat(filename: string): CatalogFileFormat | null 
   if (ext === 'csv' || ext === 'tsv' || ext === 'txt') return 'csv';
   if (ext === 'json' || ext === 'jsonl' || ext === 'ndjson') return 'json';
   if (ext === 'xlsx' || ext === 'xls') return 'xlsx';
+  if (ext === 'xml' || ext === 'rss' || ext === 'atom') return 'xml';
+  return null;
+}
+
+/**
+ * Nom de fichier d'un catalogue récupéré par adresse (roadmap V2 P3.18) : le
+ * dernier segment s'il porte une extension connue, sinon d'après le type
+ * annoncé ou le contenu. null si le format n'est pas reconnu.
+ */
+export function catalogFilenameFromUrl(url: URL, contentType: string, head: string): string | null {
+  const raw = url.pathname.split('/').filter(Boolean).pop() ?? '';
+  let segment: string;
+  try {
+    segment = decodeURIComponent(raw).slice(0, 150);
+  } catch {
+    segment = raw.slice(0, 150);
+  }
+  if (segment && detectCatalogFormat(segment)) return segment;
+  const base = (segment.replace(/\.[^.]*$/, '') || url.hostname).replace(/[^\w.-]+/g, '-');
+  const type = contentType.toLowerCase();
+  const start = head.replace(/^﻿/, '').trimStart();
+  if (/xml|rss|atom/.test(type) || start.startsWith('<')) return `${base}.xml`;
+  if (/json/.test(type) || start.startsWith('[') || start.startsWith('{')) return `${base}.json`;
+  if (/csv|tab-separated/.test(type)) return `${base}.csv`;
   return null;
 }
 
@@ -111,6 +136,8 @@ export function parseCatalog(buffer: Buffer, format: CatalogFileFormat): Catalog
     rows = parseJsonRows(buffer.toString('utf-8'))
       .filter((r) => r && typeof r === 'object')
       .map(flattenRecord);
+  } else if (format === 'xml') {
+    rows = parseProductFeed(buffer.toString('utf-8'));
   } else {
     const workbook = XLSX.read(buffer, { type: 'buffer' });
     const sheet = workbook.Sheets[workbook.SheetNames[0]];

@@ -354,6 +354,17 @@ async function readBoundedText(response: Response): Promise<string> {
   return text;
 }
 
+/** Fichier public (flux produits d'un catalogue, roadmap V2 P3.18), mêmes protections que les pages, taille bornée. */
+export async function fetchPublicFile(rawUrl: string, maxBytes: number): Promise<{ buffer: Buffer; contentType: string; url: URL }> {
+  const { response, url } = await fetchPublicUrl(rawUrl);
+  const declared = Number(response.headers.get('content-length'));
+  const tooBig = () => new UnsupportedDocumentError(`Ce fichier dépasse ${Math.round(maxBytes / 1024 / 1024)} Mo.`);
+  if (declared > maxBytes) throw tooBig();
+  const buffer = Buffer.from(await response.arrayBuffer());
+  if (buffer.byteLength > maxBytes) throw tooBig();
+  return { buffer, contentType: response.headers.get('content-type') || '', url };
+}
+
 async function fetchPublicHtml(rawUrl: string): Promise<{ html: string; url: URL }> {
   const { response, url } = await fetchPublicUrl(rawUrl);
   const contentType = response.headers.get('content-type') || '';

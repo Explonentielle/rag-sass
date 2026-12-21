@@ -23,7 +23,7 @@ export type DocumentSourceProvider = 'google_drive' | 'onedrive' | 'dropbox' | '
 
 /** Import de catalogue en masse (migration 0050, docs/roadmap.md item 105). */
 export type ImportJobStatus = 'awaiting_upload' | 'awaiting_confirmation' | 'queued' | 'running' | 'done' | 'error' | 'cancelled';
-export type CatalogFileFormat = 'csv' | 'json' | 'xlsx';
+export type CatalogFileFormat = 'csv' | 'json' | 'xlsx' | 'xml';
 export interface ImportJobRow {
   id: string;
   organization_id: string;

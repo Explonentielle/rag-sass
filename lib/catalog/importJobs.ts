@@ -67,7 +67,7 @@ export async function prepareCatalogImport(
   }
 ): Promise<{ ok: true; job: ImportJobRow; upload: { path: string; token: string; signedUrl: string } } | { ok: false; error: string }> {
   const format = detectCatalogFormat(params.filename);
-  if (!format) return { ok: false, error: 'Format non pris en charge : CSV, JSON (ou JSON Lines) ou Excel.' };
+  if (!format) return { ok: false, error: 'Format non pris en charge : CSV, JSON (ou JSON Lines), Excel ou flux XML (Google Merchant, RSS).' };
 
   const storagePath = `${params.organizationId}/${params.chatbotId}/imports/${uuidv4()}-${sanitizeFilenameForPath(params.filename)}`;
   const { data: upload, error: signError } = await client.storage.from('documents').createSignedUploadUrl(storagePath);

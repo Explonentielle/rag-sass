@@ -200,6 +200,7 @@ d'eux-mêmes.
 | P3.15 | Lieu à cheval sur deux zones : le signaler | ✅ 2026-12-10 ; ex aequo après la fiche à cheval nommés le 2026-12-15 |
 | P3.16 | Question générale répondue par le détail de quelques fiches (délai de livraison) | ✅ 2026-12-10 (consigne), à vérifier sur un corpus sans conditions |
 | P3.17 | Conversation qui affine : valeurs refusées, critère relâché, souhait traduit en valeurs | ✅ 2026-12-10, à vérifier en prod |
+| P3.18 | Import d'un flux produits XML (Google Merchant RSS/Atom), en fichier ou par adresse | ✅ 2026-12-21, migration 0063 à appliquer |
 
 **P3.1** : type, destination, prix, durée, disponibilité, dimensions,
 usage… stockés à côté du texte dans Elasticsearch, lus dans la question par
@@ -475,6 +476,22 @@ Vérifié en prod le 2026-12-12 :
 - **Demande familiale** : le −30 % enfant est appliqué au premier tour (Bénodet 1 428 €) sur 1 des 2 essais. L'autre essai n'avait pas cherché les conditions de vente, donc le résultat reste aléatoire.
 - **Décompte** : la recherche structurée compte bien tout le catalogue (103 fiches), mais le bot gardait sa réserve « les documents ne couvrent pas l'ensemble ». La cause était la règle générale du prompt de base sur les totaux partiels ; elle fait maintenant une exception pour un compte fait sur toutes les fiches.
 - **Non expliqué** : une fois, la recherche structurée n'est pas sortie du tout (intention « série » mais aucun résultat de catalogue). L'échec est probablement passé par le `catch` de `matchCatalog`, mais rien n'est visible sans les journaux Vercel.
+
+**P3.18 : flux produits XML** (2026-12-21, catalogue d'une association de
+livres d'occasion : 8 056 fiches exposées en `products.xml`). L'import de
+catalogue lit le flux Google Merchant (RSS `<item>`, Atom `<entry>`, ou
+`<product>`) que Shopify, WooCommerce et PrestaShop exposent déjà :
+`lib/catalog/parseFeed.ts`, sans dépendance. Les attributs connus prennent un
+libellé français (Prix, Disponibilité « En stock »/« Épuisé », État
+« Neuf »/« Occasion »…), les images supplémentaires rejoignent l'image, la
+catégorie Google numérique et les doublons techniques sont ignorés. Par
+adresse : `POST /api/imports/from-url` télécharge le flux (mêmes protections
+SSRF que les pages, 50 Mo au plus), le dépose dans Storage, puis même chemin
+qu'un fichier envoyé. Migration 0063 : `xml` ajouté aux formats de
+`import_jobs`. Sur le flux réel : 8 056 fiches en 0,6 s, champs Prix,
+Disponibilité, État et dimensions proposés. Reste : un descriptif structuré
+propre à une boutique (« Paru : 2006, Edition ACTES SUD, Auteur … ») n'est pas
+découpé en champs ; le serveur MCP n'annonce pas encore ce format.
 
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot

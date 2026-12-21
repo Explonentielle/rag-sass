@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Card';
 import CatalogFieldsEditor from '@/components/CatalogFieldsEditor';
 import type { CatalogField, ImportJobStatus } from '@/types/database';
 
@@ -31,6 +32,7 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
   const [error, setError] = useState<string | null>(null);
   const [removeMissing, setRemoveMissing] = useState(false);
   const [addingId, setAddingId] = useState<string | null>(null);
+  const [feedUrl, setFeedUrl] = useState('');
 
   const activeIds = jobs.filter((j) => ACTIVE.includes(j.status)).map((j) => j.id).join(',');
 
@@ -98,6 +100,30 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
     }
   }
 
+  // Flux produits par adresse (roadmap V2 P3.18) : le serveur le récupère, puis même suite qu'un fichier.
+  async function handleFeedUrl(e: React.FormEvent) {
+    e.preventDefault();
+    const url = feedUrl.trim();
+    if (!url) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/imports/from-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chatbotId, url, removeMissing }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || 'Le flux n’a pas pu être importé.');
+      setJobs((prev) => [{ id: body.job.id, status: 'queued', summary: body.summary }, ...prev]);
+      setFeedUrl('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Le flux n’a pas pu être importé.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleConfirm(id: string, fields: CatalogField[]): Promise<string | null> {
     const res = await fetch(`/api/imports/${id}/confirm`, {
       method: 'POST',
@@ -141,13 +167,26 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
       <input
         ref={inputRef}
         type="file"
-        accept=".csv,.tsv,.json,.jsonl,.ndjson,.xlsx,.xls"
+        accept=".csv,.tsv,.json,.jsonl,.ndjson,.xlsx,.xls,.xml,.rss,.atom"
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];
           if (file) handleFile(file);
         }}
       />
+      <form onSubmit={handleFeedUrl} className="mt-1 flex w-full max-w-xl flex-wrap items-center gap-2">
+        <Input
+          type="url"
+          value={feedUrl}
+          onChange={(e) => setFeedUrl(e.target.value)}
+          placeholder="ou l’adresse de votre flux produits : https://boutique.fr/products.xml"
+          disabled={busy}
+          className="min-w-[12rem] flex-1"
+        />
+        <Button type="submit" variant="secondary" size="sm" disabled={busy || !feedUrl.trim()} className="flex-shrink-0 whitespace-nowrap">
+          Importer le flux
+        </Button>
+      </form>
       <label className="mt-1 flex items-center gap-2 text-xs text-slate-600">
         <input
           type="checkbox"

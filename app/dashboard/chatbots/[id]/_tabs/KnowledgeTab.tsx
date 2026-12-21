@@ -129,7 +129,7 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
       <TabSection
         key="catalogue"
         title="Catalogue"
-        description="Votre catalogue produits : un fichier .csv, .xlsx ou .json avec un produit par ligne. Chaque produit devient une fiche ; réimporter le fichier à jour ne met à jour que les produits modifiés."
+        description="Votre catalogue produits : un fichier .csv, .xlsx ou .json avec un produit par ligne, ou le flux produits de votre boutique (Google Merchant, celui de Shopify, WooCommerce ou PrestaShop). Chaque produit devient une fiche ; réimporter le catalogue à jour ne met à jour que les produits modifiés."
       >
         <Card className="space-y-6 p-5">
           <CatalogImport chatbotId={chatbot.id} initialJobs={recentImports} />
