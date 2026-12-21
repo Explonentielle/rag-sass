@@ -134,8 +134,10 @@ techniques inventés écrits dans `demo/` (scripts de génération inclus),
 importés par MCP dans deux corpus publics créés par le fondateur ; champs
 réglés avec leurs valeurs, comportements adaptés (enseignes de
 démonstration, rien à réserver ni commander). Page `/demos` : présentation
-(nom, accueil, questions suggérées) fixée dans `lib/landing/demos.ts`, bulle
-de support masquée. Vérifiés par MCP : circuits en Asie sous 2 000 € en
+(nom, accueil, questions suggérées, étapes de recherche) lue dans les réglages
+de chaque corpus depuis le 2026-12-21 (avant : écrite en dur dans
+`lib/landing/demos.ts`, invisible dans le dashboard), relue au plus toutes
+les minutes ; bulle de support masquée. Vérifiés par MCP : circuits en Asie sous 2 000 € en
 février, 55 voyages au total, total famille à Majorque, séjour au soleil en
 juillet depuis Paris, voyages en promotion (13), cloison de 5 m chiffrée,
 douche à l'italienne (limite de la fiche technique), confort d'été,
@@ -735,7 +737,7 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.11 | Widget de support de Corpus.ai sans nom, logo, accueil ni suggestions ; mêmes réglages pour tout widget | 🚀 2026-12-14, à vérifier en prod |
 | P6.12 | Liste des prospects dans l'onglet « Leads et intégrations » | 🚀 2026-12-14, migration 0060 appliquée, à vérifier en prod |
 | P6.13 | Accueil : « Vos corpus » n'affiche que 4 corpus sur 6, sans dire qu'il en manque | 📝 noté le 2026-12-16 |
-| P6.14 | Chat : accueil et suggestions affichés puis remplacés par l'ancienne conversation au chargement ; dictée écrite au fur et à mesure | 🚀 2026-12-21 : historique poussé ; dictée en direct écrite, à vérifier en prod |
+| P6.14 | Chat : accueil et suggestions affichés puis remplacés par l'ancienne conversation au chargement ; dictée écrite au fur et à mesure | ✅ 2026-12-21 : historique et dictée en direct poussés, testés en prod par le fondateur |
 
 **P6.5 : rapidité** (retour d'usage du 2026-12-10 : navigation lente). Cause
 principale mesurée : les fonctions Vercel tournaient à Washington (`iad1`, en-tête

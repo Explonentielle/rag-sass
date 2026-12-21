@@ -3,14 +3,22 @@ import Link from 'next/link';
 import ChatWidget from '@/components/ChatWidget';
 import { LogoMark, Wordmark } from '@/components/ui/Logo';
 import { PUBLIC_DEMOS } from '@/lib/landing/demos';
+import { getAdminClient } from '@/lib/supabase/admin';
+import { loadPublicWidgetConfig } from '@/lib/chat/publicWidgetConfig';
 
 export const metadata: Metadata = {
   title: 'Démos en direct | Corpus.ai',
   description: 'Essayez Corpus.ai sur le catalogue d’une agence de voyage et d’un négoce de matériaux, sans créer de compte.',
 };
 
-// Démos publiques (roadmap V2 P2.4) : les vrais widgets de deux corpus de démonstration.
-export default function DemosPage() {
+// Réglages des corpus relus au plus toutes les minutes : une modification dans le dashboard s'y voit sans redéploiement.
+export const revalidate = 60;
+
+// Démos publiques (roadmap V2 P2.4) : les vrais widgets de deux corpus de démonstration, avec leurs réglages.
+export default async function DemosPage() {
+  const admin = getAdminClient();
+  const configs = await Promise.all(PUBLIC_DEMOS.map((demo) => loadPublicWidgetConfig(admin, demo.corpusId)));
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-night-800 bg-night-950 text-night-100">
@@ -42,7 +50,7 @@ export default function DemosPage() {
         </p>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-2">
-          {PUBLIC_DEMOS.map((demo) => (
+          {PUBLIC_DEMOS.map((demo, i) => (
             <section key={demo.id} aria-labelledby={`demo-${demo.id}`} className="flex flex-col gap-3">
               <div>
                 <h2 id={`demo-${demo.id}`} className="font-display text-xl font-bold tracking-[-0.02em]">
@@ -56,8 +64,11 @@ export default function DemosPage() {
                   apiEndpoint="/api/public-chat"
                   placeholder="Posez votre question..."
                   className="h-full rounded-2xl border border-slate-200 bg-white shadow-float"
-                  showLoadingSteps
-                  appearance={demo.appearance}
+                  loadingMessages={configs[i].loadingMessages}
+                  allowUploads={configs[i].allowUploads}
+                  allowDictation={configs[i].allowDictation}
+                  showLoadingSteps={configs[i].showLoadingSteps}
+                  appearance={configs[i].appearance}
                 />
               </div>
             </section>
