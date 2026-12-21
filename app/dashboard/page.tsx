@@ -16,7 +16,8 @@ import { logQueryError } from '@/lib/supabaseResult';
 
 // Fenêtre courte : l'accueil montre ce qui demande une action maintenant.
 const ATTENTION_DAYS = 7;
-const CORPUS_SHOWN = 4;
+// Multiple de 2 et de 3 : la grille reste pleine sur 2 comme sur 3 colonnes (P6.13).
+const CORPUS_SHOWN = 6;
 
 function plural(n: number, word: string, pluralWord = `${word}s`) {
   return `${n.toLocaleString('fr-FR')} ${n > 1 ? pluralWord : word}`;
@@ -280,7 +281,7 @@ export default async function DashboardPage() {
             Vos corpus
           </h2>
           <Link href="/dashboard/chatbots" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
-            Tous les corpus
+            {chatbots.length > CORPUS_SHOWN ? `Voir les ${chatbots.length} corpus` : 'Tous les corpus'}
           </Link>
         </div>
         {chatbots.length === 0 ? (

@@ -736,7 +736,7 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.10 | Dictée vocale des visiteurs dans le widget, voix de lecture | 🚀 2026-12-14, migration 0059 appliquée, à vérifier en prod |
 | P6.11 | Widget de support de Corpus.ai sans nom, logo, accueil ni suggestions ; mêmes réglages pour tout widget | 🚀 2026-12-14, à vérifier en prod |
 | P6.12 | Liste des prospects dans l'onglet « Leads et intégrations » | 🚀 2026-12-14, migration 0060 appliquée, à vérifier en prod |
-| P6.13 | Accueil : « Vos corpus » n'affiche que 4 corpus sur 6, sans dire qu'il en manque | 📝 noté le 2026-12-16 |
+| P6.13 | Accueil : « Vos corpus » n'affiche que 4 corpus sur 6, sans dire qu'il en manque | 🚀 2026-12-21 : 6 corpus affichés, lien « Voir les N corpus » au-delà |
 | P6.14 | Chat : accueil et suggestions affichés puis remplacés par l'ancienne conversation au chargement ; dictée écrite au fur et à mesure | ✅ 2026-12-21 : historique et dictée en direct poussés, testés en prod par le fondateur |
 
 **P6.5 : rapidité** (retour d'usage du 2026-12-10 : navigation lente). Cause
@@ -954,7 +954,8 @@ mais rien ne signale les corpus cachés à part le lien « Tous les corpus », e
 seconde ligne. Le fondateur croit à un bug. Pistes : tout afficher (une
 organisation a rarement plus d'une dizaine de corpus) ; ou un multiple de 3
 avec « Voir les N autres » ; ou trier par activité récente plutôt que par
-date de création.
+date de création. Fait le 2026-12-21 : 6 corpus affichés (multiple de 2 et de
+3, la grille reste pleine) et, au-delà, le lien devient « Voir les N corpus ».
 
 **P6.14 : chargement du chat et dictée en direct** (retour du fondateur,
 2026-12-21). Le widget et le chat de l'app affichaient l'accueil et les
