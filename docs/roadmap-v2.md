@@ -204,6 +204,7 @@ d'eux-mêmes.
 | P3.19 | Colonne qui regroupe plusieurs caractéristiques (« Auteur X, Pages 576 ») découpée en critères, sans modèle | ✅ 2026-12-21 |
 | P3.19 bis | Autres formes (« Couleur=rouge;Taille=M », phrase rédigée) : règle proposée par un petit modèle, signal au client si rien de fiable | ✅ 2026-12-21, migration 0065 appliquée |
 | P3.20 | Diagnostic du catalogue après import : fiches mal rangées ou ambiguës signalées au client, qui corrige sa source | 📝 |
+| P3.21 | Modèles de catalogue de l'organisation : enregistrer des champs comme modèle, section dans la page Modèles | 📝 après le test du catalogue Lire et Créer |
 
 **P3.1** : type, destination, prix, durée, disponibilité, dimensions,
 usage… stockés à côté du texte dans Elasticsearch, lus dans la question par
@@ -540,6 +541,21 @@ de fiches pour ce qui ne se compte pas (catégorie qui contredit le titre,
 deux critères qui disent la même chose). Une analyse par import, pas par
 fiche : de l'ordre de 0,003 $. Montré sous l'import, avec deux ou trois
 fiches en exemple et la correction conseillée dans la source.
+
+**P3.21 : modèles de catalogue de l'organisation** (demande du 2026-12-21, en
+important le flux Lire et Créer). Aujourd'hui le menu « Partir d'un modèle »
+ne propose que les trois modèles du code (Catalogue, Voyage, Matériaux) ; les
+champs détectés dans le fichier en sont la première option depuis le même
+jour. À faire : un bouton « Enregistrer comme modèle » sous l'éditeur des
+champs, une table des modèles par organisation (migration, RLS
+`is_org_member` en lecture, `is_org_admin` en écriture), une section
+« Modèles de catalogue » dans la page Modèles, modifiable avec le même
+éditeur, et ces modèles dans le menu sous ceux du code. Utile surtout pour
+plusieurs catalogues du même genre (agence, plusieurs boutiques) ou pour des
+modèles par métier tirés de vrais catalogues ; pour un seul catalogue, les
+champs confirmés restent déjà sur le corpus et servent aux réimports. À faire
+après le test du catalogue Lire et Créer, pour ne pas figer des champs pas
+encore validés. Environ une demi-journée.
 
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
