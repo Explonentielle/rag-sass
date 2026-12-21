@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { botAskedForContact, contactsNotFromVisitor, hasContactDetails } from './toolGuards';
+import { botAskedForContact, contactDetailsIn, contactsNotFromVisitor, hasContactDetails } from './toolGuards';
 
 describe('contactsNotFromVisitor', () => {
   it('accepte un email écrit par le visiteur, quelle que soit la casse', () => {
@@ -45,5 +45,12 @@ describe('hasContactDetails', () => {
     expect(hasContactDetails('Marie, marie@example.com')).toBe(true);
     expect(hasContactDetails('06 12 34 56 78')).toBe(true);
     expect(hasContactDetails('demandées, non données')).toBe(false);
+  });
+});
+
+describe('contactDetailsIn', () => {
+  it('extrait les emails et les numéros écrits par le visiteur', () => {
+    expect(contactDetailsIn('Mon email : Marie@Exemple.fr, ou le 06 12 34 56 78.')).toEqual(['marie@exemple.fr', '06 12 34 56 78']);
+    expect(contactDetailsIn('Départ le 2026-12-01 à 14:00')).toEqual([]);
   });
 });

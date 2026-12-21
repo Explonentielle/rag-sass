@@ -5,6 +5,7 @@ import {
   createNotifyOwnerOfLeadTool,
   NOTIFY_OWNER_PROMPT_NOTE,
   createLeadQualificationTool,
+  HOT_LEAD_SENT_NOTE,
   buildLeadQualificationPromptNote,
 } from '@/lib/agent/agenticTools';
 import type { RetrievedChunk } from '@/lib/rag/elasticsearch';
@@ -14,7 +15,7 @@ import { reportDbError, reportError } from '@/lib/reportError';
 import { checkPublicChatRateLimit, checkRateLimit, getClientIp } from '@/lib/chat/rateLimit';
 import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/chat/feedback';
 import { createLeadWebhookNotifier, resolveWebhookTarget } from '@/lib/agent/leadWebhook';
-import { hasQualifiedLead, withLeadRecording } from '@/lib/agent/leadRecords';
+import { completeHotLeadContact, hasQualifiedLead, recordPendingHotLead, withLeadRecording } from '@/lib/agent/leadRecords';
 import { productCards, productCardsEnabled } from '@/lib/chat/productCards';
 import { checkPublicLimits, checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { buildCalendarPromptNote, createCalendarTools } from '@/lib/calendar/calendarTools';
@@ -325,19 +326,27 @@ export async function POST(request: Request) {
           // dashboard test chat (app/api/chat/route.ts) never fires it, so a
           // team member trying the lead flow doesn't push fake leads into a CRM.
           // Chaque prospect est aussi enregistré pour la liste de l'onglet « Leads et intégrations ».
-          const notifyWebhook = withLeadRecording(
-            admin,
-            { chatbotId: chatbot.id, conversationId },
-            createLeadWebhookNotifier(
-              // Palier revérifié à l'envoi : le réglage peut dater d'un palier supérieur.
-              LEAD_WEBHOOK_ALLOWED_PLANS.includes(chatbot.plan)
-                ? resolveWebhookTarget(chatbot.lead_webhook_url, chatbot.lead_webhook_secret)
-                : null,
-              { chatbot: { id: chatbot.id, name: chatbot.name }, conversationId },
-              { ...logCtx, conversationId }
-            ),
+          const leadWebhook = createLeadWebhookNotifier(
+            // Palier revérifié à l'envoi : le réglage peut dater d'un palier supérieur.
+            LEAD_WEBHOOK_ALLOWED_PLANS.includes(chatbot.plan)
+              ? resolveWebhookTarget(chatbot.lead_webhook_url, chatbot.lead_webhook_secret)
+              : null,
+            { chatbot: { id: chatbot.id, name: chatbot.name }, conversationId },
             { ...logCtx, conversationId }
           );
+          const notifyWebhook = withLeadRecording(admin, { chatbotId: chatbot.id, conversationId }, leadWebhook, { ...logCtx, conversationId });
+          // Lead chaud en attente de coordonnées : transmis par le serveur dès que le visiteur les écrit (H26).
+          const pendingLeadSent =
+            chatbot.allow_lead_qualification && chatbot.notification_email && requestedConversationId
+              ? await completeHotLeadContact(admin, {
+                  chatbotId: chatbot.id,
+                  conversationId,
+                  visitorMessage: question,
+                  ownerEmail: chatbot.notification_email,
+                  notifyWebhook: leadWebhook,
+                  logCtx: { ...logCtx, conversationId },
+                })
+              : false;
           // Demandes de rendez-vous (docs/roadmap.md item 80) : agenda connecté au corpus.
           const calendarEnabled = !!chatbot.calendar_provider && CONNECTORS_ALLOWED_PLANS.includes(chatbot.plan);
           const calendarSettings = {
@@ -376,7 +385,15 @@ export async function POST(request: Request) {
                 ]
               : []),
             ...(leadQualificationEmail
-              ? [createLeadQualificationTool(leadQualificationEmail, visitorMessages, botMessages, { ...logCtx, conversationId }, notifyWebhook)]
+              ? [createLeadQualificationTool(
+                  leadQualificationEmail,
+                  visitorMessages,
+                  botMessages,
+                  { ...logCtx, conversationId },
+                  notifyWebhook,
+                  (summary) => recordPendingHotLead(admin, { chatbotId: chatbot.id, conversationId }, summary, { ...logCtx, conversationId })
+                ),
+              ]
               : []),
             ...calendarTools,
           ];
@@ -388,6 +405,7 @@ export async function POST(request: Request) {
               ? buildLeadQualificationPromptNote(chatbot.lead_qualification_criteria, chatbot.meeting_link)
               : null,
             calendarTools.length ? buildCalendarPromptNote(calendarSettings, new Date()) : null,
+            pendingLeadSent ? HOT_LEAD_SENT_NOTE : null,
           ]
             .filter(Boolean)
             .join('\n\n');

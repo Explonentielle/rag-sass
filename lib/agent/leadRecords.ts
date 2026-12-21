@@ -2,7 +2,10 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
 import { decryptText, encryptText } from '@/lib/crypto';
 import type { LeadWebhookNotifier } from '@/lib/agent/leadWebhook';
-import { logWarn } from '@/lib/logger';
+import { contactDetailsIn, hasContactDetails } from '@/lib/agent/toolGuards';
+import { sendEmail } from '@/lib/email';
+import { leadEmail } from '@/lib/agent/agenticTools';
+import { logInfo, logWarn } from '@/lib/logger';
 
 // Prospects reçus par le widget (migration 0058), listés dans l'onglet « Leads et intégrations ».
 
@@ -81,4 +84,72 @@ export async function hasQualifiedLead(admin: SupabaseClient<Database>, chatbotI
     return false;
   }
   return (count ?? 0) > 0;
+}
+
+/** Lead chaud dont les coordonnées ont été demandées sans être données : enregistré sans mail ni webhook (H26). */
+export async function recordPendingHotLead(
+  admin: SupabaseClient<Database>,
+  base: { chatbotId: string; conversationId: string },
+  summary: string,
+  logCtx: Record<string, unknown>
+): Promise<void> {
+  const { error } = await admin.from('leads').insert({
+    chatbot_id: base.chatbotId,
+    conversation_id: base.conversationId,
+    kind: 'qualified',
+    score: 'chaud',
+    summary: encryptText(summary),
+    contact: encryptText(''),
+  });
+  if (error) logWarn('leads.pending_record_failed', { ...logCtx, error: error.message });
+}
+
+/**
+ * Coordonnées écrites par le visiteur pour un lead chaud en attente : le serveur complète la fiche et envoie le mail
+ * du lead (et son webhook), sans dépendre du modèle. Vrai si le lead a été transmis.
+ */
+export async function completeHotLeadContact(
+  admin: SupabaseClient<Database>,
+  params: {
+    chatbotId: string;
+    conversationId: string;
+    visitorMessage: string;
+    ownerEmail: string;
+    notifyWebhook?: LeadWebhookNotifier;
+    logCtx: Record<string, unknown>;
+  }
+): Promise<boolean> {
+  const given = contactDetailsIn(params.visitorMessage);
+  if (!given.length) return false;
+
+  const { data: lead, error } = await admin
+    .from('leads')
+    .select('id, summary, contact')
+    .eq('chatbot_id', params.chatbotId)
+    .eq('conversation_id', params.conversationId)
+    .eq('kind', 'qualified')
+    .eq('score', 'chaud')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) {
+    logWarn('leads.pending_check_failed', { ...params.logCtx, error: error.message });
+    return false;
+  }
+  if (!lead || hasContactDetails(decryptText(lead.contact))) return false;
+
+  const contact = given.join(', ');
+  const summary = decryptText(lead.summary);
+  const { error: updateError } = await admin.from('leads').update({ contact: encryptText(contact) }).eq('id', lead.id);
+  if (updateError) logWarn('leads.pending_update_failed', { ...params.logCtx, error: updateError.message });
+
+  await params.notifyWebhook?.('lead.qualified', { score: 'chaud', summary, contact });
+  try {
+    await sendEmail({ to: params.ownerEmail, ...leadEmail('chaud', summary, contact) });
+    logInfo('leads.pending_sent', params.logCtx);
+    return true;
+  } catch (err) {
+    logWarn('leads.pending_email_failed', { ...params.logCtx, error: err instanceof Error ? err.message : String(err) });
+    return false;
+  }
 }

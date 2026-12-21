@@ -417,7 +417,11 @@ progression (`searching`, `writing`). Dans un corpus privé, le modèle peut
 appeler des outils : agent sur les documents (lire en détail, relever une
 série, comparer, calculer, `lib/agent/`), création d'actions, documents
 générés, agenda. Dans le widget : courriel au propriétaire et qualification
-de prospect si activés. Les documents utilisés sont listés sous la réponse ;
+de prospect si activés. Un prospect chaud n'est jamais transmis sans email
+ni téléphone : s'il ne les a pas donnés après que le bot les a demandés, il
+est enregistré en attente (`recordPendingHotLead`), et le serveur envoie le
+mail et le webhook dès que le visiteur les écrit (`completeHotLeadContact`,
+`lib/agent/leadRecords.ts`), sans passer par le modèle. Les documents utilisés sont listés sous la réponse ;
 la question et la réponse sont enregistrées chiffrées (`appendTurn`) et les
 crédits décomptés.
 

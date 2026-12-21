@@ -31,17 +31,25 @@ describe('score_and_route_lead', () => {
     expect(sendEmail).toHaveBeenCalledTimes(1);
   });
 
-  it('sends a hot lead noted as refused once the bot has asked for contact details', async () => {
+  // H26, 2026-12-21 : le mail partait avec « demandées, non données » et l'email donné ensuite était perdu.
+  it('holds a hot lead without contact details once the bot has asked, without any email or webhook', async () => {
+    const notify = vi.fn();
+    const pending = vi.fn(async () => {});
     const tool = createLeadQualificationTool(
       'owner@example.com',
-      ['On veut réserver vite.', 'Je préfère ne pas les donner.'],
+      ['On veut réserver vite.', 'On prend la première.'],
       ['Très bien ! Comment puis-je vous recontacter, par email ou téléphone ?'],
-      {}
+      {},
+      notify,
+      pending
     );
 
-    await tool.execute({ lead_score: 'chaud', summary: 'Japon à deux', contact: 'demandées, non données' });
+    const result = await tool.execute({ lead_score: 'chaud', summary: 'Japon à deux', contact: 'demandées, non données' });
 
-    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(result).toContain('en attente');
+    expect(pending).toHaveBeenCalledWith('Japon à deux');
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
   });
 
   // H26, démo voyage 2026-12-16 : « demandées, non données » sans question du bot, l'email donné ensuite n'a jamais été transmis.

@@ -154,13 +154,28 @@ Dès que l'interlocuteur exprime un besoin ou un projet concret, pose 2 à 3 que
  */
 const HOT_LEAD_WITHOUT_CONTACT_RESULT =
   "Lead chaud non transmis : aucune coordonnée. Dans ta réponse, demande-lui naturellement comment le recontacter (prénom et email ou téléphone). Au message suivant, utilise de nouveau l'outil avec ses coordonnées, ou avec « demandées, non données » s'il ne veut pas les donner.";
+const HOT_LEAD_PENDING_RESULT =
+  "Lead chaud gardé en attente : le propriétaire sera prévenu automatiquement, avec sa demande, dès que l'interlocuteur écrira un email ou un téléphone. Continue la conversation normalement, sans insister sur ses coordonnées et sans mentionner cette attente.";
+
+export const HOT_LEAD_SENT_NOTE =
+  "Les coordonnées que l'interlocuteur vient d'écrire ont déjà été transmises au propriétaire avec sa demande : remercie-le brièvement, ne lui demande pas de confirmation et ne propose pas de prévenir l'équipe une seconde fois.";
+
+/** Mail d'un lead qualifié, le même qu'il parte de l'outil ou des coordonnées données après coup. */
+export function leadEmail(leadScore: string, summary: string, contact: string): { subject: string; body: string } {
+  const scoreLabel = LEAD_SCORE_LABELS[leadScore] ?? leadScore;
+  return {
+    subject: `Lead qualifié (${scoreLabel}) sur votre widget Corpus.ai`,
+    body: `Score : ${scoreLabel}\n\nRésumé :\n${summary || '(non précisé)'}\n\nCoordonnées données :\n${contact || '(aucune)'}`,
+  };
+}
 
 export function createLeadQualificationTool(
   ownerEmail: string,
   visitorMessages: string[],
   botMessages: string[],
   logCtx: Record<string, unknown>,
-  notifyWebhook?: LeadWebhookNotifier
+  notifyWebhook?: LeadWebhookNotifier,
+  onHotLeadPending?: (summary: string) => Promise<void>
 ): ChatTool {
   return {
     name: 'score_and_route_lead',
@@ -182,7 +197,7 @@ export function createLeadQualificationTool(
         contact: {
           type: 'string',
           description:
-            "Coordonnées de l'interlocuteur (email, téléphone, nom) si elles ont été données ; « demandées, non données » s'il ne les a pas données après qu'on les lui a demandées pour un lead chaud ; chaîne vide seulement pour un lead tiède/froid où la question n'avait pas lieu d'être posée. Un lead chaud avec une chaîne vide est refusé.",
+            "Coordonnées de l'interlocuteur (email, téléphone, nom) si elles ont été données ; « demandées, non données » s'il ne les a pas données après qu'on les lui a demandées pour un lead chaud (le lead attend alors qu'il les donne) ; chaîne vide seulement pour un lead tiède/froid où la question n'avait pas lieu d'être posée. Un lead chaud avec une chaîne vide est refusé.",
         },
       },
       required: ['lead_score', 'summary', 'contact'],
@@ -196,15 +211,17 @@ export function createLeadQualificationTool(
         logWarn('agentic_tool.contact_not_from_visitor', { ...logCtx, tool: 'score_and_route_lead' });
         return CONTACT_NOT_FROM_VISITOR_RESULT;
       }
-      // Lead chaud sans email ni téléphone : « demandées, non données » n'est admis que si le bot les a demandées (démo voyage, H26).
-      if (leadScore === 'chaud' && !hasContactDetails(contact) && (!contact || !botAskedForContact(botMessages))) {
-        logInfo('agentic_tool.hot_lead_without_contact', { ...logCtx, tool: 'score_and_route_lead' });
-        return HOT_LEAD_WITHOUT_CONTACT_RESULT;
+      // Jamais de mail chaud sans email ni téléphone (H26) : le bot les demande, puis le lead attend qu'ils soient donnés.
+      if (leadScore === 'chaud' && !hasContactDetails(contact)) {
+        if (!contact || !botAskedForContact(botMessages)) {
+          logInfo('agentic_tool.hot_lead_without_contact', { ...logCtx, tool: 'score_and_route_lead' });
+          return HOT_LEAD_WITHOUT_CONTACT_RESULT;
+        }
+        await onHotLeadPending?.(summary);
+        logInfo('agentic_tool.hot_lead_pending', { ...logCtx, tool: 'score_and_route_lead' });
+        return HOT_LEAD_PENDING_RESULT;
       }
-      const scoreLabel = LEAD_SCORE_LABELS[leadScore] ?? leadScore;
-
-      const subject = `Lead qualifié (${scoreLabel}) sur votre widget Corpus.ai`;
-      const body = `Score : ${scoreLabel}\n\nRésumé :\n${summary || '(non précisé)'}\n\nCoordonnées données :\n${contact || '(aucune)'}`;
+      const { subject, body } = leadEmail(leadScore, summary, contact);
 
       // Roadmap item 62 — see the note in createNotifyOwnerOfLeadTool.
       await notifyWebhook?.('lead.qualified', { score: leadScore, summary, contact });

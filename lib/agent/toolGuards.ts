@@ -33,6 +33,15 @@ export function contactsNotFromVisitor(fields: string[], visitorMessages: string
 // Mot d'une question qui demande comment recontacter l'interlocuteur.
 const CONTACT_REQUEST_PATTERN = /e-?mail|courriel|t[ée]l[ée]phone|phone|num[ée]ro|coordonn[ée]es|contact|joindre|reach/i;
 
+/** Emails et numéros de téléphone écrits dans le texte, tels quels. */
+export function contactDetailsIn(text: string): string[] {
+  const emails = emailsIn(text);
+  const phones = (text.match(PHONE_PATTERN) ?? [])
+    .map((p) => p.trim())
+    .filter((p) => p.replace(/\D/g, '').length >= PHONE_MIN_DIGITS);
+  return Array.from(new Set([...emails, ...phones]));
+}
+
 /** Vrai si le texte contient un email ou un numéro de téléphone. */
 export function hasContactDetails(text: string): boolean {
   return emailsIn(text).length > 0 || phonesIn(text).length > 0;
