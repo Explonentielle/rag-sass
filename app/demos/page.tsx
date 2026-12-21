@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import ChatWidget from '@/components/ChatWidget';
-import { LogoMark, Wordmark } from '@/components/ui/Logo';
+import DemoHeader, { BackLink } from '@/components/landing/DemoHeader';
 import { PUBLIC_DEMOS } from '@/lib/landing/demos';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { loadPublicWidgetConfig } from '@/lib/chat/publicWidgetConfig';
@@ -21,26 +20,11 @@ export default async function DemosPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-night-800 bg-night-950 text-night-100">
-        <nav aria-label="Navigation principale" className="mx-auto flex h-[72px] w-full max-w-[75rem] items-center gap-6 px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-[-0.03em] text-white">
-            <LogoMark className="h-[30px] w-[30px]" />
-            <Wordmark tone="dark" />
-          </Link>
-          <Link href="/" className="ml-auto hidden px-3.5 text-[15px] font-semibold text-night-100 hover:text-white sm:inline">
-            ← Retour à l’accueil
-          </Link>
-          <Link
-            href="/signup"
-            className="ml-auto inline-flex sm:ml-0 h-11 items-center rounded-xl bg-signal-400 px-[18px] text-[15px] font-semibold text-night-950 hover:bg-signal-500"
-          >
-            Créer mon corpus
-          </Link>
-        </nav>
-      </header>
+      <DemoHeader />
 
-      <main className="mx-auto w-full max-w-[75rem] px-5 py-12 sm:px-8">
-        <p className="font-mono text-[13px] tracking-[0.1em] text-brand-700">DÉMOS EN DIRECT</p>
+      <main className="mx-auto w-full max-w-[75rem] px-5 py-8 sm:px-8">
+        <BackLink href="/">Retour à l’accueil</BackLink>
+        <p className="mt-6 font-mono text-[13px] tracking-[0.1em] text-brand-700">DÉMOS EN DIRECT</p>
         <h1 className="mt-3 max-w-3xl font-display text-[2.25rem] font-extrabold leading-[1.1] tracking-[-0.04em] sm:text-5xl">
           Posez-leur vos questions, comme le feraient vos clients.
         </h1>

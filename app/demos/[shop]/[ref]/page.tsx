@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import DemoHeader, { BackLink } from '@/components/landing/DemoHeader';
 import voyage from '@/demo/voyage/catalogue.json';
 import materiaux from '@/demo/materiaux/catalogue.json';
 
@@ -38,13 +38,14 @@ export default async function DemoProductPage({ params }: { params: Promise<{ sh
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <p className="bg-night-950 px-5 py-2.5 text-center text-sm text-night-100">
-        Page de démonstration : {found.shop.name} est une entreprise inventée pour présenter Corpus.ai.{' '}
-        <Link href="/demos" className="font-semibold text-signal-400 hover:underline">
-          Revenir aux démos
-        </Link>
-      </p>
-      <main className="mx-auto grid w-full max-w-[64rem] gap-8 px-5 py-10 md:grid-cols-[1.1fr_1fr] sm:px-8">
+      <DemoHeader />
+      <div className="mx-auto w-full max-w-[64rem] px-5 pt-8 sm:px-8">
+        <BackLink href="/demos">Revenir aux démos</BackLink>
+        <p className="mt-3 text-sm text-slate-500">
+          Page de démonstration : {found.shop.name} est une entreprise inventée pour présenter Corpus.ai.
+        </p>
+      </div>
+      <main className="mx-auto grid w-full max-w-[64rem] gap-8 px-5 pb-10 pt-6 md:grid-cols-[1.1fr_1fr] sm:px-8">
         {/* Illustration SVG de la démo, servie telle quelle : pas d'optimisation d'image nécessaire. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={row['Image']} alt="" className="w-full rounded-2xl border border-slate-200 bg-white" />
