@@ -90,6 +90,7 @@ import { readableTextOn } from '@/lib/chat/widgetAppearance';
 import { MAX_VISITOR_DICTATION_SECONDS, VISITOR_DICTATION_BITRATE } from '@/lib/chat/dictationRules';
 import { LiveDictationRefused, startLiveDictation, type LiveDictation } from '@/lib/chat/liveDictation';
 import { pickSpeechVoice } from '@/lib/chat/speechVoice';
+import { shouldResumeConversation } from '@/lib/chat/conversationResume';
 
 // How long each message stays on screen before rotating to the next
 // (docs/roadmap.md item 47) — short enough that even a fast answer shows
@@ -694,7 +695,8 @@ export default function ChatWidget({
       if (cancelled) return;
       const list: ConversationSummary[] = Array.isArray(body?.conversations) ? body.conversations : [];
       setConversations(list);
-      if (list.length > 0) {
+      // Widget public : une conversation sans message depuis 24 h n'est pas rouverte, le visiteur revient sur l'accueil.
+      if (list.length > 0 && (!isPublic || shouldResumeConversation(list[0].updatedAt))) {
         // La route joint la dernière conversation à la liste ; sinon (ancienne version en cache) un second appel.
         if (Array.isArray(body?.messages)) {
           instantScrollRef.current = true;
