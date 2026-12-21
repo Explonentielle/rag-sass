@@ -120,12 +120,15 @@ const config: Config = {
         },
         breathe: { '0%, 100%': { transform: 'translateZ(var(--z))' }, '50%': { transform: 'translateZ(calc(var(--z) + 26px))' } },
         caret: { '50%': { opacity: '0' } },
+        // Apparition des messages et des suggestions du chat.
+        fade: { from: { opacity: '0', transform: 'translateY(4px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
       },
       animation: {
         ring: 'ring 3.2s ease-out infinite',
         drift: 'drift 7s ease-in-out infinite',
         breathe: 'breathe 6s ease-in-out infinite',
         caret: 'caret 1.4s steps(2) infinite',
+        fade: 'fade 220ms ease-out',
       },
     },
   },

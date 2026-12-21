@@ -89,7 +89,9 @@ export async function GET(request: Request) {
   try {
     if (!conversationId) {
       const conversations = await listConversations(admin, { chatbotId, visitorId });
-      return Response.json({ conversations });
+      // Dernière conversation jointe à la liste : un seul aller-retour à l'ouverture du chat.
+      const messages = conversations.length > 0 ? await loadHistory(admin, conversations[0].id) : [];
+      return Response.json({ conversations, messages });
     }
 
     const owned = await getConversationForIdentity(admin, conversationId, { chatbotId, visitorId });

@@ -445,15 +445,15 @@ function generateVisitorId(): string {
 // across sites). Falls back to a fresh, unpersisted id if storage is
 // unavailable (private browsing, storage blocked) — history just won't
 // survive a reload in that case, same as before this feature existed.
-function getOrCreateVisitorId(): string {
+function getOrCreateVisitorId(): { id: string; fresh: boolean } {
   try {
     const existing = localStorage.getItem(VISITOR_ID_KEY);
-    if (existing) return existing;
+    if (existing) return { id: existing, fresh: false };
     const fresh = generateVisitorId();
     localStorage.setItem(VISITOR_ID_KEY, fresh);
-    return fresh;
+    return { id: fresh, fresh: true };
   } catch {
-    return generateVisitorId();
+    return { id: generateVisitorId(), fresh: true };
   }
 }
 
@@ -528,6 +528,8 @@ export default function ChatWidget({
   const [loadingStep, setLoadingStep] = useState<string | null>(null);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
+  // Faux tant que l'historique n'est pas chargé : ni accueil vide ni suggestions avant de savoir s'il y a une conversation à reprendre.
+  const [historyReady, setHistoryReady] = useState(false);
   // Read from localStorage in an effect, not a useState initializer — that
   // initializer also runs during server-side rendering, where localStorage
   // doesn't exist.
@@ -540,12 +542,18 @@ export default function ChatWidget({
   const [voiceStream, setVoiceStream] = useState<MediaStream | null>(null);
   const [voiceStartedAt, setVoiceStartedAt] = useState(0);
   const bottomRef = useRef<HTMLDivElement>(null);
+  // Conversation chargée d'un bloc : défilement immédiat jusqu'en bas, sans parcourir l'historique.
+  const instantScrollRef = useRef(false);
+  const freshVisitorRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const voiceChunksRef = useRef<Blob[]>([]);
 
   useEffect(() => {
-    if (isPublic) setVisitorId(getOrCreateVisitorId());
+    if (!isPublic) return;
+    const visitor = getOrCreateVisitorId();
+    freshVisitorRef.current = visitor.fresh;
+    setVisitorId(visitor.id);
   }, [isPublic]);
 
   // Bug connu de Chrome : speechSynthesis s'arrête de lui-même au bout
@@ -644,6 +652,7 @@ export default function ChatWidget({
     if (!res?.ok) return;
     const body = await res.json().catch(() => null);
     if (Array.isArray(body?.messages)) {
+      instantScrollRef.current = true;
       setActiveConversationId(conversationId);
       setMessages(body.messages);
     }
@@ -655,16 +664,30 @@ export default function ChatWidget({
   // conversations per chatbot). Public mode waits for visitorId first.
   useEffect(() => {
     if (isPublic && !visitorId) return;
+    // Visiteur qui vient d'avoir son identifiant : aucune conversation possible, accueil tout de suite.
+    if (isPublic && freshVisitorRef.current) {
+      setHistoryReady(true);
+      return;
+    }
     let cancelled = false;
 
     async function loadConversationList() {
       const res = await fetch(historyUrl()).catch(() => null);
-      if (!res?.ok || cancelled) return;
-      const body = await res.json().catch(() => null);
-      const list: ConversationSummary[] = Array.isArray(body?.conversations) ? body.conversations : [];
+      const body = res?.ok ? await res.json().catch(() => null) : null;
       if (cancelled) return;
+      const list: ConversationSummary[] = Array.isArray(body?.conversations) ? body.conversations : [];
       setConversations(list);
-      if (list.length > 0) await loadConversation(list[0].id);
+      if (list.length > 0) {
+        // La route joint la dernière conversation à la liste ; sinon (ancienne version en cache) un second appel.
+        if (Array.isArray(body?.messages)) {
+          instantScrollRef.current = true;
+          setActiveConversationId(list[0].id);
+          setMessages(body.messages);
+        } else {
+          await loadConversation(list[0].id);
+        }
+      }
+      if (!cancelled) setHistoryReady(true);
     }
 
     loadConversationList();
@@ -679,7 +702,8 @@ export default function ChatWidget({
   // view stays pinned to the bottom while a long answer streams in, and
   // you land on the end of it instead of the start once it's done.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    bottomRef.current?.scrollIntoView({ behavior: instantScrollRef.current ? 'auto' : 'smooth' });
+    instantScrollRef.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages.length]);
 
@@ -879,7 +903,7 @@ export default function ChatWidget({
   }
 
   async function submitQuestion(question: string) {
-    if (!question || loading || (isPublic && !visitorId)) return;
+    if (!question || loading || !historyReady || (isPublic && !visitorId)) return;
 
     setMessages((prev) => [...prev, { role: 'user', content: question }, { role: 'assistant', content: '' }]);
     setInput('');
@@ -1049,14 +1073,24 @@ export default function ChatWidget({
           </div>
         )}
 
-        {messages.length === 0 && !appearance?.welcomeMessage && (
+        {!historyReady && (
+          <div className="flex justify-start" role="status" aria-label="Chargement de la conversation">
+            <div className="flex gap-1.5 rounded-lg bg-slate-100 px-4 py-3.5">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-slate-400" />
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-slate-400 [animation-delay:150ms]" />
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-slate-400 [animation-delay:300ms]" />
+            </div>
+          </div>
+        )}
+
+        {historyReady && messages.length === 0 && !appearance?.welcomeMessage && (
           <div className={`flex items-center justify-center ${suggestedQuestions.length > 0 ? 'py-4' : 'h-full'}`}>
             <p className="text-sm text-slate-500">{placeholder}</p>
           </div>
         )}
 
-        {messages.length === 0 && suggestedQuestions.length > 0 && (
-          <div className="flex flex-wrap gap-2">
+        {historyReady && messages.length === 0 && suggestedQuestions.length > 0 && (
+          <div className="flex flex-wrap gap-2 motion-safe:animate-fade">
             {suggestedQuestions.map((q) => (
               <button
                 key={q}
@@ -1075,7 +1109,7 @@ export default function ChatWidget({
         )}
 
         {messages.map((m, i) => (
-          <div key={i} className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
+          <div key={i} className={`motion-safe:animate-fade ${m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}`}>
             <div
               style={m.role === 'user' && accentColor ? { backgroundColor: accentColor, color: accentText } : undefined}
               className={`max-w-[85%] break-words px-4 py-2.5 text-base leading-relaxed ${
@@ -1275,7 +1309,7 @@ export default function ChatWidget({
         )}
         <Button
           type="submit"
-          disabled={loading || recordingVoice || transcribing || !input.trim()}
+          disabled={loading || !historyReady || recordingVoice || transcribing || !input.trim()}
           style={accentColor ? { backgroundColor: accentColor, borderColor: accentColor, color: accentText } : undefined}
         >
           Envoyer

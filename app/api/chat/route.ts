@@ -93,7 +93,9 @@ export async function GET(request: Request) {
   try {
     if (!conversationId) {
       const conversations = await listConversations(supabase, { chatbotId, userId: user.id });
-      return Response.json({ conversations });
+      // Dernière conversation jointe à la liste : un seul aller-retour à l'ouverture du chat.
+      const messages = conversations.length > 0 ? await loadHistory(supabase, conversations[0].id) : [];
+      return Response.json({ conversations, messages });
     }
 
     const owned = await getConversationForIdentity(supabase, conversationId, {

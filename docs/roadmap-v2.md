@@ -735,6 +735,7 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.11 | Widget de support de Corpus.ai sans nom, logo, accueil ni suggestions ; mêmes réglages pour tout widget | 🚀 2026-12-14, à vérifier en prod |
 | P6.12 | Liste des prospects dans l'onglet « Leads et intégrations » | 🚀 2026-12-14, migration 0060 appliquée, à vérifier en prod |
 | P6.13 | Accueil : « Vos corpus » n'affiche que 4 corpus sur 6, sans dire qu'il en manque | 📝 noté le 2026-12-16 |
+| P6.14 | Chat : accueil et suggestions affichés puis remplacés par l'ancienne conversation au chargement ; dictée écrite au fur et à mesure | 🚀 historique le 2026-12-21, à vérifier en prod ; dictée en direct en cours |
 
 **P6.5 : rapidité** (retour d'usage du 2026-12-10 : navigation lente). Cause
 principale mesurée : les fonctions Vercel tournaient à Washington (`iad1`, en-tête
@@ -952,6 +953,20 @@ seconde ligne. Le fondateur croit à un bug. Pistes : tout afficher (une
 organisation a rarement plus d'une dizaine de corpus) ; ou un multiple de 3
 avec « Voir les N autres » ; ou trier par activité récente plutôt que par
 date de création.
+
+**P6.14 : chargement du chat et dictée en direct** (retour du fondateur,
+2026-12-21). Le widget et le chat de l'app affichaient l'accueil et les
+questions suggérées, puis les remplaçaient par l'ancienne conversation une
+fois chargée (deux appels successifs : liste, puis messages). Corrigé : la
+route renvoie la dernière conversation avec la liste (un seul appel) ;
+pendant le chargement, une bulle d'attente remplace les suggestions et
+l'envoi attend la fin du chargement ; un visiteur dont l'identifiant vient
+d'être créé n'a aucun appel à faire ; défilement immédiat en bas ; messages
+et suggestions en fondu (désactivé si l'utilisateur réduit les animations).
+Dictée : le texte doit s'écrire dans le champ au fur et à mesure, pas
+seulement à l'arrêt ; transcription en direct d'OpenAI retenue (même
+sous-traitant, pas de reconnaissance du navigateur qui enverrait la voix
+chez Google sous Chrome).
 
 **P6.9 : hors sujet et fichiers des visiteurs** (test du 2026-12-10). Sur le
 widget d'un client, « capitale du Pérou ? » a reçu « Lima », alors que
