@@ -42,6 +42,7 @@ const {
   transcribeAudio,
   streamAnswer,
   parseSubQueries,
+  createLiveTranscriptionSecret,
 } = await import('./openai');
 
 // Fabrique un faux flux d'événements de l'API Responses. Chaque entrée de
@@ -337,6 +338,39 @@ describe('extractDocumentFields', () => {
 
     const userMessage = createMock.mock.calls[0][0].input;
     expect(userMessage.length).toBe(60_000);
+  });
+});
+
+describe('createLiveTranscriptionSecret (roadmap V2 P6.14)', () => {
+  it('asks for a short-lived transcription session in French or English and returns the secret', async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ value: 'ek_test', expires_at: 1234 }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const secret = await createLiveTranscriptionSecret('visitor:v1');
+
+      expect(secret).toEqual({ value: 'ek_test', expiresAt: 1234 });
+      const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+      expect(url).toBe('https://api.openai.com/v1/realtime/client_secrets');
+      const body = JSON.parse(String(init.body));
+      expect(body.expires_after).toEqual({ anchor: 'created_at', seconds: 60 });
+      expect(body.session.type).toBe('transcription');
+      expect(body.session.audio.input.transcription).toEqual({ model: 'gpt-live-transcribe', languages: ['fr', 'en'] });
+      expect(body.session.audio.input.turn_detection).toBeNull();
+      // Identifiant haché, jamais l'identifiant du visiteur en clair.
+      const safetyId = (init.headers as Record<string, string>)['OpenAI-Safety-Identifier'];
+      expect(safetyId).toMatch(/^[0-9a-f]{64}$/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('throws when OpenAI refuses the session', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('nope', { status: 400 })));
+    try {
+      await expect(createLiveTranscriptionSecret('user:u1')).rejects.toThrow('400');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

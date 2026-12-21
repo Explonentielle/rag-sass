@@ -1,5 +1,6 @@
 import { quotedFieldList } from '@/lib/documents/documentFormatFields';
 import OpenAI, { toFile } from 'openai';
+import { createHash } from 'node:crypto';
 import { logWarn } from '@/lib/logger';
 import { recordAudioSeconds, recordTokenUsage } from '@/lib/ai/usageMeter';
 import type { DocumentFormat } from '@/types/database';
@@ -759,6 +760,46 @@ export async function transcribeAudio(buffer: Buffer, filename: string): Promise
   });
   recordAudioSeconds(Math.ceil(response.duration ?? 0));
   return response.text;
+}
+
+// Dictée en direct (roadmap V2 P6.14) : le navigateur se connecte lui-même en WebRTC avec ce jeton temporaire, la clé d'API reste ici.
+const LIVE_TRANSCRIBE_MODEL = process.env.OPENAI_LIVE_TRANSCRIBE_MODEL || 'gpt-live-transcribe';
+// Le jeton ne sert qu'à ouvrir la session, juste après sa création.
+const LIVE_SECRET_TTL_SECONDS = 60;
+
+export interface LiveTranscriptionSecret {
+  value: string;
+  expiresAt: number;
+}
+
+/** Jeton temporaire d'une session de transcription en continu ; `safetyId` identifie l'utilisateur ou le visiteur auprès d'OpenAI, haché. */
+export async function createLiveTranscriptionSecret(safetyId: string): Promise<LiveTranscriptionSecret> {
+  const res = await fetch('https://api.openai.com/v1/realtime/client_secrets', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+      'Content-Type': 'application/json',
+      'OpenAI-Safety-Identifier': createHash('sha256').update(safetyId).digest('hex'),
+    },
+    body: JSON.stringify({
+      expires_after: { anchor: 'created_at', seconds: LIVE_SECRET_TTL_SECONDS },
+      session: {
+        type: 'transcription',
+        audio: {
+          input: {
+            noise_reduction: { type: 'near_field' },
+            transcription: { model: LIVE_TRANSCRIBE_MODEL, languages: ['fr', 'en'] },
+            // Ce modèle ne détecte pas les fins de phrase : le navigateur valide la dictée à l'arrêt.
+            turn_detection: null,
+          },
+        },
+      },
+    }),
+  });
+  if (!res.ok) throw new Error(`Jeton de transcription refusé (${res.status})`);
+  const body = await res.json().catch(() => null);
+  if (typeof body?.value !== 'string' || !body.value) throw new Error('Jeton de transcription absent de la réponse');
+  return { value: body.value, expiresAt: Number(body.expires_at) || 0 };
 }
 
 // ---------------------------------------------------------------------------

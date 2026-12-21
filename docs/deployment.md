@@ -364,6 +364,7 @@ reçoit la ligne attendue, avant d'envisager un abonnement live.
 | `OPENAI_API_KEY` | platform.openai.com, avec facturation active |
 | `OPENAI_EMBEDDING_MODEL` | `text-embedding-3-small` (défaut) |
 | `OPENAI_CHAT_MODEL` | `gpt-5.6-luna` (défaut, ou un modèle plus cher si besoin de qualité) |
+| `OPENAI_LIVE_TRANSCRIBE_MODEL` | Optionnel : modèle de la dictée en direct, `gpt-live-transcribe` par défaut |
 | `CONVERSATION_ENCRYPTION_KEY` | `openssl rand -base64 32` — **si plusieurs environnements partagent la même base Supabase, cette clé doit être strictement identique partout**, sinon les messages chiffrés sur l'un deviennent illisibles depuis l'autre |
 | `CRON_SECRET` | Project Settings → Cron Jobs sur Vercel en génère un automatiquement à l'activation, ou en définir un toi-même (`openssl rand -base64 24`). **Fortement recommandé en prod** — sans ça, `/api/cron/purge-conversations` n'a aucune authentification (voir item 48 du roadmap) |
 | `RESEND_API_KEY` | Clé API Resend (platform resend.com → API Keys) — pour l'outil email agentique (`lib/email.ts`), distinct du SMTP Supabase de l'étape 3 ci-dessus mais même compte/domaine Resend |

@@ -88,6 +88,7 @@ import type { ProductCard } from '@/lib/chat/productCards';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { readableTextOn } from '@/lib/chat/widgetAppearance';
 import { MAX_VISITOR_DICTATION_SECONDS, VISITOR_DICTATION_BITRATE } from '@/lib/chat/dictationRules';
+import { LiveDictationRefused, startLiveDictation, type LiveDictation } from '@/lib/chat/liveDictation';
 import { pickSpeechVoice } from '@/lib/chat/speechVoice';
 
 // How long each message stays on screen before rotating to the next
@@ -548,6 +549,19 @@ export default function ChatWidget({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const voiceChunksRef = useRef<Blob[]>([]);
+  // Dictée en direct (roadmap V2 P6.14) : session, micro, et texte déjà saisi avant de dicter.
+  const [liveDictating, setLiveDictating] = useState(false);
+  const liveRef = useRef<{ dictation: LiveDictation; stream: MediaStream; base: string } | null>(null);
+
+  useEffect(
+    () => () => {
+      const live = liveRef.current;
+      if (!live) return;
+      void live.dictation.stop();
+      live.stream.getTracks().forEach((track) => track.stop());
+    },
+    []
+  );
 
   useEffect(() => {
     if (!isPublic) return;
@@ -796,9 +810,27 @@ export default function ChatWidget({
   // de bord, et widget public quand l'assistant l'autorise (roadmap V2 P6.10,
   // route publique, durée plafonnée). Pas de document créé : le texte vient
   // remplir `input` comme si l'utilisateur l'avait tapé.
+  // Arrête la dictée en direct et renvoie le texte complet du champ (texte saisi avant, puis texte dicté).
+  async function finishLiveDictation(): Promise<string | null> {
+    const live = liveRef.current;
+    if (!live) return null;
+    setTranscribing(true);
+    const text = await live.dictation.stop();
+    live.stream.getTracks().forEach((track) => track.stop());
+    if (liveRef.current === live) liveRef.current = null;
+    setVoiceStream(null);
+    setRecordingVoice(false);
+    setLiveDictating(false);
+    setTranscribing(false);
+    const full = [live.base, text.trim()].filter(Boolean).join(' ');
+    setInput(full);
+    return full;
+  }
+
   async function handleMicClick() {
     if (recordingVoice) {
-      mediaRecorderRef.current?.stop();
+      if (liveRef.current) void finishLiveDictation();
+      else mediaRecorderRef.current?.stop();
       return;
     }
     if (isPublic && !visitorId) return;
@@ -813,6 +845,34 @@ export default function ChatWidget({
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
       setUploadError('Accès au micro refusé ou indisponible.');
+      return;
+    }
+
+    // Le texte s'écrit dans le champ au fil de la parole ; si OpenAI est injoignable, repli sur l'enregistrement puis transcription.
+    const base = input.trim();
+    setTranscribing(true);
+    let live: LiveDictation | null;
+    try {
+      live = await startLiveDictation({
+        stream,
+        url: isPublic ? '/api/public-chat/transcribe/live' : '/api/transcribe/live',
+        payload: isPublic ? { chatbotId, visitorId: visitorId! } : {},
+        onText: (text) => setInput([base, text].filter(Boolean).join(' ')),
+        onAutoStop: () => void finishLiveDictation(),
+      });
+    } catch (err) {
+      stream.getTracks().forEach((track) => track.stop());
+      setUploadError(err instanceof LiveDictationRefused ? err.message : 'Erreur lors de la dictée.');
+      setTranscribing(false);
+      return;
+    }
+    setTranscribing(false);
+    if (live) {
+      liveRef.current = { dictation: live, stream, base };
+      setVoiceStream(stream);
+      setVoiceStartedAt(Date.now());
+      setLiveDictating(true);
+      setRecordingVoice(true);
       return;
     }
 
@@ -899,6 +959,13 @@ export default function ChatWidget({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    // Envoyer pendant une dictée en direct : arrêt, texte final, puis envoi.
+    if (liveRef.current) {
+      void finishLiveDictation().then((text) => {
+        if (text) void submitQuestion(text);
+      });
+      return;
+    }
     void submitQuestion(input.trim());
   }
 
@@ -1292,7 +1359,17 @@ export default function ChatWidget({
             )}
           </button>
         )}
-        {recordingVoice ? (
+        {liveDictating ? (
+          <Input
+            type="text"
+            value={input}
+            readOnly
+            placeholder="Je vous écoute…"
+            aria-label="Votre question, en cours de dictée"
+            aria-live="polite"
+            className="border-brand-500 text-base ring-[3px] ring-brand-200"
+          />
+        ) : recordingVoice ? (
           <div className="flex min-h-11 min-w-0 flex-1 items-center rounded-lg border border-brand-500 px-3 ring-[3px] ring-brand-200">
             <VoiceRecordingStatus stream={voiceStream} startedAt={voiceStartedAt} label="Je vous écoute, cliquez sur le carré pour finir" />
           </div>
@@ -1309,7 +1386,7 @@ export default function ChatWidget({
         )}
         <Button
           type="submit"
-          disabled={loading || !historyReady || recordingVoice || transcribing || !input.trim()}
+          disabled={loading || !historyReady || transcribing || (liveDictating ? false : recordingVoice || !input.trim())}
           style={accentColor ? { backgroundColor: accentColor, borderColor: accentColor, color: accentText } : undefined}
         >
           Envoyer

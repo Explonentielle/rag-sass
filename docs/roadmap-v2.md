@@ -735,7 +735,7 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.11 | Widget de support de Corpus.ai sans nom, logo, accueil ni suggestions ; mêmes réglages pour tout widget | 🚀 2026-12-14, à vérifier en prod |
 | P6.12 | Liste des prospects dans l'onglet « Leads et intégrations » | 🚀 2026-12-14, migration 0060 appliquée, à vérifier en prod |
 | P6.13 | Accueil : « Vos corpus » n'affiche que 4 corpus sur 6, sans dire qu'il en manque | 📝 noté le 2026-12-16 |
-| P6.14 | Chat : accueil et suggestions affichés puis remplacés par l'ancienne conversation au chargement ; dictée écrite au fur et à mesure | 🚀 historique le 2026-12-21, à vérifier en prod ; dictée en direct en cours |
+| P6.14 | Chat : accueil et suggestions affichés puis remplacés par l'ancienne conversation au chargement ; dictée écrite au fur et à mesure | 🚀 2026-12-21 : historique poussé ; dictée en direct écrite, à vérifier en prod |
 
 **P6.5 : rapidité** (retour d'usage du 2026-12-10 : navigation lente). Cause
 principale mesurée : les fonctions Vercel tournaient à Washington (`iad1`, en-tête
@@ -966,7 +966,22 @@ et suggestions en fondu (désactivé si l'utilisateur réduit les animations).
 Dictée : le texte doit s'écrire dans le champ au fur et à mesure, pas
 seulement à l'arrêt ; transcription en direct d'OpenAI retenue (même
 sous-traitant, pas de reconnaissance du navigateur qui enverrait la voix
-chez Google sous Chrome).
+chez Google sous Chrome). Fait le même jour : nos routes
+(`/api/transcribe/live`, `/api/public-chat/transcribe/live`) délivrent un
+jeton temporaire (`createLiveTranscriptionSecret`, modèle
+`gpt-live-transcribe`, français ou anglais, 60 s pour ouvrir la session) ;
+le navigateur envoie le micro en WebRTC à OpenAI et reçoit le texte par
+morceaux (`lib/chat/liveDictation.ts`), écrit dans le champ au fil de la
+parole ; l'arrêt valide la dictée et attend le texte final, « Envoyer »
+pendant la dictée arrête puis envoie. Mêmes contrôles qu'avant pour les
+visiteurs (`checkVisitorDictation` : débit, réglage, quota, 20 dictées par
+jour), mêmes durées maximales (60 s visiteur, 3 min dans l'application).
+L'audio n'arrive plus sur nos serveurs : la durée maximale est décomptée à
+l'ouverture (`startLiveDictation`), puis ramenée à la durée réelle à la fin
+(`settleLiveDictation`, une seule fois, dans les 15 minutes). Si OpenAI est
+injoignable, repli sur l'enregistrement puis transcription d'avant. Prix
+OpenAI : 0,017 $ la minute (whisper-1 : 0,006 $), à comparer aux 0,75
+crédit la minute facturés.
 
 **P6.9 : hors sujet et fichiers des visiteurs** (test du 2026-12-10). Sur le
 widget d'un client, « capitale du Pérou ? » a reçu « Lima », alors que
@@ -1268,6 +1283,15 @@ Laissés tels quels (décision du fondateur) : fin de la migration 0033
   lu comme une épaisseur de 13 mm, d'où une « alternative » à 12,5 mm ;
   règle ajoutée à la reformulation : un nombre qui fait partie d'un nom ou
   d'une référence n'est pas une mesure.
+- Dictée en direct (P6.14) : la durée de la session n'est bornée que par le
+  navigateur ; un visiteur qui réutilise le jeton hors du widget peut
+  dicter plus longtemps que 60 s sans le payer (une heure coûte environ
+  1 $). La dictée reste décomptée à sa durée maximale s'il ne la solde pas.
+- **whisper-1 arrêté par OpenAI le 2027-02-26** (annoncé dans la doc de la
+  transcription en direct) : c'est le modèle par défaut de
+  `transcribeAudio` (enregistrements, ancienne dictée, repli de la dictée en
+  direct). Passer `OPENAI_TRANSCRIBE_MODEL` sur un modèle maintenu avant
+  cette date.
 - Limite de débit MCP en mémoire, par instance Vercel : compteur partagé
   (base ou Redis) si une limite exacte devient nécessaire (item 104).
 - Écritures MCP sans portée restreinte : historique des versions, plafond de

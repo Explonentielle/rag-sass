@@ -1,7 +1,6 @@
-import { getAdminClient } from '@/lib/supabase/admin';
-import { getAccessibleChatbot, isValidVisitorId } from '@/lib/chat/publicChatAccess';
-import { checkPublicChatRateLimit, getClientIp } from '@/lib/chat/rateLimit';
-import { checkPublicLimits, checkQuota, recordUsageEvent, visitorCanDictate } from '@/lib/billing/usage';
+import { isValidVisitorId } from '@/lib/chat/publicChatAccess';
+import { checkVisitorDictation } from '@/lib/chat/visitorDictation';
+import { recordUsageEvent } from '@/lib/billing/usage';
 import { transcribeAudio } from '@/lib/ai/openai';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 import { MAX_VISITOR_DICTATION_BYTES } from '@/lib/chat/dictationRules';
@@ -30,50 +29,9 @@ export async function POST(request: Request) {
   if (file.size === 0) return new Response('Enregistrement vide.', { status: 400 });
   if (file.size > MAX_VISITOR_DICTATION_BYTES) return new Response('Enregistrement trop long.', { status: 413 });
 
-  const ip = getClientIp(request);
-  const rateLimit = checkPublicChatRateLimit(chatbotId, ip);
-  if (!rateLimit.allowed) {
-    if (rateLimit.blacklisted) {
-      logWarn('public-transcribe.blacklisted_ip_blocked', { chatbotId, ip });
-      return new Response('Accès bloqué.', { status: 403 });
-    }
-    logWarn('public-transcribe.rate_limited', { chatbotId, ip });
-    return new Response('Trop de requêtes, réessayez dans un instant.', {
-      status: 429,
-      headers: rateLimit.retryAfterSeconds ? { 'Retry-After': String(rateLimit.retryAfterSeconds) } : undefined,
-    });
-  }
-
-  const admin = getAdminClient();
-  const access = await getAccessibleChatbot(admin, chatbotId, request);
-  if (!access.ok) {
-    logWarn('public-transcribe.blocked', { chatbotId, reason: access.reason });
-    return new Response('Chatbot introuvable.', { status: 404 });
-  }
-  const { chatbot } = access;
-  if (!chatbot.allow_visitor_dictation) {
-    return new Response("La dictée vocale n'est pas activée sur ce chatbot.", { status: 403 });
-  }
-
-  const { blocked } = await checkQuota(admin, {
-    organizationId: chatbot.organization_id,
-    plan: chatbot.plan,
-    overageMode: chatbot.overage_mode,
-  });
-  if (blocked) {
-    logWarn('public-transcribe.quota_blocked', { chatbotId: chatbot.id });
-    return new Response('Ce chatbot a atteint son quota pour ce mois. Écrivez votre question au clavier.', { status: 402 });
-  }
-  const limits = await checkPublicLimits({
-    organizationId: chatbot.organization_id,
-    chatbotId: chatbot.id,
-    visitorId: null,
-    plan: chatbot.plan,
-  });
-  if (!limits.allowed || !(await visitorCanDictate({ chatbotId: chatbot.id, visitorId }))) {
-    logWarn('public-transcribe.daily_limit', { chatbotId: chatbot.id });
-    return new Response("Dictée indisponible pour aujourd'hui. Écrivez votre question au clavier.", { status: 429 });
-  }
+  const check = await checkVisitorDictation(request, chatbotId, visitorId);
+  if (!check.ok) return check.response;
+  const { chatbot } = check;
 
   const logCtx = { chatbotId: chatbot.id, organizationId: chatbot.organization_id, public: true };
   try {

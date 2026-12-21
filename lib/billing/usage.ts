@@ -8,7 +8,7 @@ import {
   VISITOR_DAILY_QUESTION_LIMIT,
 } from '@/lib/billing/plans';
 import { creditsForDictation, creditsForTokens, reachedThresholds, type CreditedAction } from '@/lib/billing/credits';
-import { VISITOR_DAILY_DICTATION_LIMIT } from '@/lib/chat/dictationRules';
+import { LIVE_DICTATION_SETTLE_MINUTES, VISITOR_DAILY_DICTATION_LIMIT, settledDictationSeconds } from '@/lib/chat/dictationRules';
 import type { UsageTotals } from '@/lib/ai/usageMeter';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
@@ -205,6 +205,75 @@ export async function recordUsageEvent(params: {
       error: err instanceof Error ? err.message : String(err),
     });
   }
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Dictée en direct (roadmap V2 P6.14) : l'audio va du navigateur à OpenAI, la durée maximale est décomptée d'avance puis soldée.
+export async function startLiveDictation(params: {
+  organizationId: string;
+  chatbotId: string | null;
+  visitorId?: string | null;
+  maxSeconds: number;
+}): Promise<string | null> {
+  const credits = creditsForDictation(params.maxSeconds);
+  try {
+    const admin = getAdminClient();
+    const before = (await usageSince(admin, params.organizationId, startOfCurrentMonthUtc())).credits;
+    const { data, error } = await admin
+      .from('usage_events')
+      .insert({
+        organization_id: params.organizationId,
+        chatbot_id: params.chatbotId,
+        kind: 'dictation',
+        audio_seconds: params.maxSeconds,
+        credits,
+        visitor_id: params.visitorId ?? null,
+      })
+      .select('id')
+      .single();
+    if (error || !data) throw new Error(error?.message ?? 'identifiant absent');
+    await sendUsageAlerts(params.organizationId, before + credits);
+    return data.id;
+  } catch (err) {
+    logError('usage.live_dictation_start_failed', {
+      organizationId: params.organizationId,
+      error: err instanceof Error ? err.message : String(err),
+    });
+    return null;
+  }
+}
+
+// Ramène une dictée en direct à sa durée réelle : une seule fois, peu après l'ouverture, même organisation, assistant et visiteur.
+export async function settleLiveDictation(params: {
+  eventId: unknown;
+  organizationId: string;
+  chatbotId: string | null;
+  visitorId?: string | null;
+  maxSeconds: number;
+  seconds: unknown;
+}): Promise<boolean> {
+  if (typeof params.eventId !== 'string' || !UUID_PATTERN.test(params.eventId)) return false;
+  const seconds = settledDictationSeconds(params.seconds, params.maxSeconds);
+  if (seconds === params.maxSeconds) return true;
+
+  const since = new Date(Date.now() - LIVE_DICTATION_SETTLE_MINUTES * 60_000).toISOString();
+  let query = getAdminClient()
+    .from('usage_events')
+    .update({ audio_seconds: seconds, credits: creditsForDictation(seconds) })
+    .eq('id', params.eventId)
+    .eq('organization_id', params.organizationId)
+    .eq('kind', 'dictation')
+    .eq('audio_seconds', params.maxSeconds)
+    .gte('created_at', since);
+  query = params.chatbotId ? query.eq('chatbot_id', params.chatbotId) : query.is('chatbot_id', null);
+  query = params.visitorId ? query.eq('visitor_id', params.visitorId) : query.is('visitor_id', null);
+  const { data, error } = await query.select('id');
+  if (error) {
+    logWarn('usage.live_dictation_settle_failed', { organizationId: params.organizationId, error: error.message });
+    return false;
+  }
+  return (data?.length ?? 0) > 0;
 }
 
 async function sendUsageAlerts(organizationId: string, used: number): Promise<void> {
