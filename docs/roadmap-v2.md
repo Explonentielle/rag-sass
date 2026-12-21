@@ -200,7 +200,9 @@ d'eux-mêmes.
 | P3.15 | Lieu à cheval sur deux zones : le signaler | ✅ 2026-12-10 ; ex aequo après la fiche à cheval nommés le 2026-12-15 |
 | P3.16 | Question générale répondue par le détail de quelques fiches (délai de livraison) | ✅ 2026-12-10 (consigne), à vérifier sur un corpus sans conditions |
 | P3.17 | Conversation qui affine : valeurs refusées, critère relâché, souhait traduit en valeurs | ✅ 2026-12-10, à vérifier en prod |
-| P3.18 | Import d'un flux produits XML (Google Merchant RSS/Atom), en fichier ou par adresse | ✅ 2026-12-21, migration 0063 à appliquer |
+| P3.18 | Import d'un flux produits XML (Google Merchant RSS/Atom), en fichier ou par adresse | ✅ 2026-12-21, migration 0063 appliquée |
+| P3.19 | Colonne qui regroupe plusieurs caractéristiques (« Auteur X, Pages 576 ») découpée en critères, sans modèle | ✅ 2026-12-21 |
+| P3.20 | Diagnostic du catalogue après import : fiches mal rangées ou ambiguës signalées au client, qui corrige sa source | 📝 |
 
 **P3.1** : type, destination, prix, durée, disponibilité, dimensions,
 usage… stockés à côté du texte dans Elasticsearch, lus dans la question par
@@ -489,9 +491,37 @@ adresse : `POST /api/imports/from-url` télécharge le flux (mêmes protections
 SSRF que les pages, 50 Mo au plus), le dépose dans Storage, puis même chemin
 qu'un fichier envoyé. Migration 0063 : `xml` ajouté aux formats de
 `import_jobs`. Sur le flux réel : 8 056 fiches en 0,6 s, champs Prix,
-Disponibilité, État et dimensions proposés. Reste : un descriptif structuré
-propre à une boutique (« Paru : 2006, Edition ACTES SUD, Auteur … ») n'est pas
-découpé en champs ; le serveur MCP n'annonce pas encore ce format.
+Disponibilité, État et dimensions proposés. Reste : le serveur MCP n'annonce
+pas encore ce format.
+
+**P3.19 : colonne qui regroupe plusieurs caractéristiques** (2026-12-21, même
+flux : « Paru : 2006-01-01, Edition ACTES SUD, Pages 576, Etat B, Langue FR,
+Auteur Stieg LARSSON » dans la description). `lib/catalog/packedColumns.ts`,
+sans modèle, à la lecture de tout catalogue : une colonne dont presque toutes
+les valeurs (80 %) sont des segments « Libellé valeur » (libellé en
+majuscule, avec ou sans « : », valeurs courtes), avec au moins trois libellés
+qui reviennent sur 20 % des produits, devient une colonne par libellé. Une
+virgule dans une valeur (« Auteur DUPONT, Jean ») reste dans la valeur ; un
+libellé qui porte le nom d'une colonne existante garde sa provenance
+(« Etat (Description) » à côté de « État »). Une description rédigée n'est
+jamais découpée. Les noms propres (auteur, éditeur, marque) deviennent un
+critère texte, cherché par expression (« Larsson » trouve « Stieg LARSSON »),
+même avec des milliers de valeurs. Sur le flux réel : Auteur, Edition,
+Pages, Langue et état B/TB en critères, aucune description restante.
+Limites : la date de parution (ISO) n'est pas un critère ; s'applique aussi
+aux réimports des corpus existants (aucun n'a de colonne de ce genre).
+
+**P3.20 : diagnostic du catalogue après import** (idée du 2026-12-21). Plutôt
+que de réparer un flux mal tenu à la place du client (il a intérêt à corriger
+sa source, que lisent aussi Google Shopping et son référencement) : après
+l'import, un compte rendu dit si les fiches sont bien rangées, et sinon
+lesquelles regarder. Mesures sans modèle (taux de remplissage par critère,
+valeurs quasi uniques, prix manquants, doublons de titre, colonne fourre-tout
+découpée par P3.19), puis un petit modèle sur un échantillon d'une trentaine
+de fiches pour ce qui ne se compte pas (catégorie qui contredit le titre,
+deux critères qui disent la même chose). Une analyse par import, pas par
+fiche : de l'ordre de 0,003 $. Montré sous l'import, avec deux ou trois
+fiches en exemple et la correction conseillée dans la source.
 
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
@@ -721,6 +751,12 @@ locaux.
 | P5.3 | HubSpot | 📝 |
 | P5.4 | Palier revendeur pour agences web : marque blanche, plusieurs clients | 📝 |
 | P5.5 | Éditions par secteur : champ « édition » sur l'organisation, onboarding et modèle d'assistant par secteur (item 101) | ⏸️ |
+| P5.6 | Tâches par le serveur MCP : créer, lister, terminer une tâche (avec échéance et rappel) | 📝 |
+
+**P5.6** (2026-12-21) : le serveur MCP n'a aucun outil de tâche ; un rappel
+demandé à un agent a dû être écrit directement dans la table `tasks`. Outils
+`create_task`, `list_tasks`, `complete_task` sur la clé ou la connexion
+OAuth existante, mêmes règles que l'onglet Tâches (échéance, rappel, priorité).
 
 **P5.5** : reporté. La landing générique et les deux démos passent d'abord ;
 une édition par secteur seulement si un secteur décolle.

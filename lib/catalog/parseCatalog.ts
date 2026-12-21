@@ -2,6 +2,7 @@ import { parse as parseCsv } from 'csv-parse/sync';
 import * as XLSX from 'xlsx';
 import type { CatalogFileFormat } from '@/types/database';
 import { parseProductFeed } from '@/lib/catalog/parseFeed';
+import { splitPackedColumns } from '@/lib/catalog/packedColumns';
 
 // Import de catalogue (docs/roadmap.md item 105) : un fichier où chaque ligne
 // est un produit devient une fiche Markdown par produit. Aucun appel à un
@@ -146,7 +147,7 @@ export function parseCatalog(buffer: Buffer, format: CatalogFileFormat): Catalog
   if (rows.length > CATALOG_MAX_ROWS) {
     throw new Error(`Catalogue trop grand : ${rows.length} produits, ${CATALOG_MAX_ROWS} au plus par import.`);
   }
-  return rows;
+  return splitPackedColumns(rows, detectColumns(rows));
 }
 
 function findColumn(headers: string[], candidates: string[]): string | null {

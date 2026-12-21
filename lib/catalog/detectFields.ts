@@ -28,6 +28,8 @@ const NAME_HINTS: [RegExp, CatalogFieldType][] = [
   [/\b(?:prix|price|tarif|cost|cout)\b/, 'prix'],
   [/\b(?:duree|duration)\b/, 'duree'],
 ];
+// Noms propres (auteur, éditeur, marque) : des milliers de valeurs, cherchées par expression plutôt que listées.
+const NAME_FIELD = /\b(?:auteurs?|authors?|ecrivains?|editeurs?|editions?|publishers?|marques?|brands?|fabricants?|manufacturers?)\b/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(?:[T ]\d|$)/;
 const FILENAME = /^[^\s/]+\.[a-z0-9]{2,4}$/i;
 const NUMBER_WITH_UNIT =/^-?\d+(?:[.,]\d+)?\s*([a-zA-Zµ²³%°/.]{1,8})?$/;
@@ -80,10 +82,12 @@ export function detectCatalogFields(rows: CatalogRow[], columns: CatalogColumns)
     const preset = fieldForColumn(PRESET_FIELDS, column);
     const hint = NAME_HINTS.find(([pattern]) => pattern.test(name))?.[1];
     const parses = (v: string) => (hint === 'duree' ? (parseDays(v) ?? parseNumber(v)) : parsePrice(v)) !== undefined;
-    const type = preset?.type ?? (hint && share(values, parses) >= 0.8 ? hint : inferType(values));
+    const inferred = preset?.type ?? (hint && share(values, parses) >= 0.8 ? hint : inferType(values));
+    const allDistinct = values.length >= 3 && new Set(values.map((v) => normalizeTerm(v))).size === values.length;
+    const type = NAME_FIELD.test(name) && (!inferred || (inferred === 'liste' && allDistinct && !preset)) ? 'texte' : inferred;
     if (!type) continue;
     // Valeurs toutes différentes (noms, références libres) : pas une liste sur laquelle filtrer.
-    if (!preset && type === 'liste' && values.length >= 3 && new Set(values.map((v) => normalizeTerm(v))).size === values.length) continue;
+    if (!preset && type === 'liste' && allDistinct) continue;
     const columnName = column.replace(/\s+/g, ' ').trim().slice(0, 60);
     // Reconnue par un modèle : son nom de champ et ses autres noms de colonne, pour lire aussi
     // les fiches écrites autrement dans le même corpus (« Prix » et « priceFrom »).
