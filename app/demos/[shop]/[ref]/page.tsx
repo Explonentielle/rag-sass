@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import DemoHeader, { BackLink } from '@/components/landing/DemoHeader';
+import TopNav from '@/components/landing/TopNav';
 import voyage from '@/demo/voyage/catalogue.json';
 import materiaux from '@/demo/materiaux/catalogue.json';
 
@@ -38,10 +38,9 @@ export default async function DemoProductPage({ params }: { params: Promise<{ sh
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <DemoHeader />
+      <TopNav active="demos" />
       <div className="mx-auto w-full max-w-[64rem] px-5 pt-8 sm:px-8">
-        <BackLink href="/demos">Revenir aux démos</BackLink>
-        <p className="mt-3 text-sm text-slate-500">
+        <p className="text-sm text-slate-500">
           Page de démonstration : {found.shop.name} est une entreprise inventée pour présenter Corpus.ai.
         </p>
       </div>

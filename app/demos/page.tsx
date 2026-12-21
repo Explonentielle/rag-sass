@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import ChatWidget from '@/components/ChatWidget';
-import DemoHeader, { BackLink } from '@/components/landing/DemoHeader';
+import TopNav from '@/components/landing/TopNav';
 import { PUBLIC_DEMOS } from '@/lib/landing/demos';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { loadPublicWidgetConfig } from '@/lib/chat/publicWidgetConfig';
@@ -20,11 +20,10 @@ export default async function DemosPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <DemoHeader />
+      <TopNav active="demos" />
 
-      <main className="mx-auto w-full max-w-[75rem] px-5 py-8 sm:px-8">
-        <BackLink href="/">Retour à l’accueil</BackLink>
-        <p className="mt-6 font-mono text-[13px] tracking-[0.1em] text-brand-700">DÉMOS EN DIRECT</p>
+      <main className="mx-auto w-full max-w-[75rem] px-5 py-12 sm:px-8">
+        <p className="font-mono text-[13px] tracking-[0.1em] text-brand-700">DÉMOS EN DIRECT</p>
         <h1 className="mt-3 max-w-3xl font-display text-[2.25rem] font-extrabold leading-[1.1] tracking-[-0.04em] sm:text-5xl">
           Posez-leur vos questions, comme le feraient vos clients.
         </h1>

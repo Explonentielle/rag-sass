@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import Pieuvre from '@/components/landing/Pieuvre';
 import MetierDemo from '@/components/landing/MetierDemo';
+import TopNav from '@/components/landing/TopNav';
 import { LogoMark, Wordmark } from '@/components/ui/Logo';
 import {
   PLAN_FEATURES,
@@ -59,7 +60,7 @@ export default async function LandingPage() {
 
   return (
     <div className="bg-slate-50 text-[17px] leading-7 text-slate-900">
-      <TopNav isLoggedIn={isLoggedIn} />
+      <TopNav isLoggedIn={isLoggedIn} onLanding />
       <Hero isLoggedIn={isLoggedIn} start={start} />
       <main>
         <Metiers />
@@ -72,42 +73,6 @@ export default async function LandingPage() {
         <FinalCta start={start} isLoggedIn={isLoggedIn} />
       </main>
       <Footer />
-    </div>
-  );
-}
-
-function TopNav({ isLoggedIn }: { isLoggedIn: boolean }) {
-  return (
-    <div className="sticky top-0 z-30 border-b border-night-800 bg-night-950/90 text-night-100 backdrop-blur">
-      <nav aria-label="Navigation principale" className={`${wrap} flex h-[72px] items-center gap-8`}>
-        <Link href="/" className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-[-0.03em] text-white">
-          <LogoMark className="h-[30px] w-[30px]" />
-          <Wordmark tone="dark" />
-        </Link>
-        <div className="ml-6 hidden gap-7 text-[15px] text-night-300 md:flex">
-          <a href="#metiers" className="hover:text-white">Métiers</a>
-          <a href="#fonctionnement" className="hover:text-white">Fonctionnement</a>
-          <a href="#securite" className="hover:text-white">Sécurité</a>
-          <a href="#tarifs" className="hover:text-white">Tarifs</a>
-          <Link href="/demos" className="hover:text-white">Démos</Link>
-        </div>
-        <div className="ml-auto flex items-center gap-2.5">
-          {isLoggedIn ? (
-            <Link href="/dashboard" className={`${btnSignal} h-11 px-[18px] text-[15px]`}>
-              Ouvrir mon espace
-            </Link>
-          ) : (
-            <>
-              <Link href="/login" className="hidden px-3.5 text-[15px] font-semibold text-night-100 hover:text-white sm:inline">
-                Se connecter
-              </Link>
-              <Link href="/signup" className={`${btnSignal} h-11 px-[18px] text-[15px]`}>
-                Essayer gratuitement
-              </Link>
-            </>
-          )}
-        </div>
-      </nav>
     </div>
   );
 }
