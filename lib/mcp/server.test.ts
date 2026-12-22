@@ -948,3 +948,46 @@ describe('catalog fields tools (roadmap V2 P3.1 bis)', () => {
     expect(refreshCorpusFacets).not.toHaveBeenCalled();
   });
 });
+
+describe('settings tools (roadmap V2 P5.7)', () => {
+  beforeEach(() => {
+    updated.length = 0;
+  });
+
+  it('are offered only to a key with the configuration right', async () => {
+    expect(await toolNames({ canConfigure: true })).toEqual(expect.arrayContaining(['get_settings', 'set_settings']));
+    expect(await toolNames({ canWrite: true, canUpdate: true, canDelete: true })).not.toContain('set_settings');
+  });
+
+  it('lists the settings of a corpus with the names set_settings takes', async () => {
+    const res = await callTool(null, 'get_settings', { corpus_id: 'c2' }, { canConfigure: true, keyId: 'k10' });
+    expect(res.isError).toBe(false);
+    expect(res.text).toContain('Réglages du corpus « Site »');
+    expect(res.text).toContain('- welcome_message (');
+    expect(res.text).toContain('- visibility (');
+  });
+
+  it('changes only the settings given, through the same checks as the dashboard, and returns the previous values', async () => {
+    const res = await callTool(
+      null,
+      'set_settings',
+      { corpus_id: 'c2', bot_name: 'Le libraire', suggested_questions: ['Un polar à moins de 5 € ?'] },
+      { canConfigure: true, keyId: 'k10' }
+    );
+    expect(res.isError).toBe(false);
+    expect(res.text).toContain('modifiés : bot_name, suggested_questions');
+    expect(res.text).toContain('Anciennes valeurs');
+    expect(updated).toEqual([
+      { table: 'chatbots', id: 'c2', row: { bot_name: 'Le libraire', suggested_questions: ['Un polar à moins de 5 € ?'] } },
+    ]);
+  });
+
+  it('refuses an invalid value with the dashboard message, and a call without any setting', async () => {
+    const bad = await callTool(null, 'set_settings', { corpus_id: 'c2', notification_email: 'pas-une-adresse' }, { canConfigure: true, keyId: 'k10' });
+    expect(bad.isError).toBe(true);
+    expect(bad.text).toContain("Cette adresse email n'est pas valide.");
+    expect((await callTool(null, 'set_settings', { corpus_id: 'c2' }, { canConfigure: true, keyId: 'k10' })).isError).toBe(true);
+    expect((await callTool(null, 'set_settings', { corpus_id: 'x1', bot_name: 'X' }, { canConfigure: true, keyId: 'k10' })).isError).toBe(true);
+    expect(updated).toEqual([]);
+  });
+});

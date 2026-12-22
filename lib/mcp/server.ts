@@ -26,6 +26,7 @@ import { CATALOG_FIELDS_MAX, CATALOG_PRESETS, HINTS_MAX_CHARS, loadCatalogFields
 import { CATALOG_PLAN_ERROR } from '@/lib/catalog/catalogAccess';
 import { CATALOG_ALLOWED_PLANS } from '@/lib/billing/plans';
 import { refreshCorpusFacets } from '@/lib/rag/refreshFacets';
+import { updateCorpusSettings } from '@/lib/chatbots/updateSettings';
 import { describeImportJob, prepareCatalogImport, startCatalogImport } from '@/lib/catalog/importJobs';
 import { answerTestQuestion, formatTrace } from '@/lib/chat/testAnswer';
 import { hashText } from '@/lib/connectors/sourceRefreshRules';
@@ -193,6 +194,33 @@ function placeholdersNotice(prompt: string): string {
 
 const text = (value: string) => ({ content: [{ type: 'text' as const, text: value }] });
 const failure = (value: string) => ({ content: [{ type: 'text' as const, text: value }], isError: true });
+// Réglages d'un corpus lus et modifiés par get_settings / set_settings (roadmap V2 P5.7) :
+// nom du paramètre MCP, clé du corps attendu par updateCorpusSettings, colonne, libellé.
+const SETTINGS = [
+  ['name', 'name', 'name', 'Nom du corpus'],
+  ['visibility', 'visibility', 'use_case', 'Visibilité (public : widget possible ; private : usage interne)'],
+  ['widget_published', 'isPublic', 'is_public', 'Widget publié sur les sites autorisés'],
+  ['allowed_origins', 'allowedOrigins', 'allowed_origins', 'Sites autorisés à afficher le widget'],
+  ['bot_name', 'botName', 'bot_name', 'Nom affiché dans le widget'],
+  ['welcome_message', 'welcomeMessage', 'welcome_message', "Message d'accueil"],
+  ['suggested_questions', 'suggestedQuestions', 'suggested_questions', 'Questions proposées aux visiteurs'],
+  ['widget_teaser_enabled', 'widgetTeaserEnabled', 'widget_teaser_enabled', "Bulle d'invitation à côté du bouton"],
+  ['widget_teaser_text', 'widgetTeaserText', 'widget_teaser_text', "Texte de la bulle d'invitation"],
+  ['show_loading_steps', 'showLoadingSteps', 'show_loading_steps', "Étapes affichées pendant l'attente"],
+  ['loading_messages', 'loadingMessages', 'loading_messages', "Messages d'attente"],
+  ['show_product_cards', 'showProductCards', 'show_product_cards', 'Fiches produit sous les réponses (paliers PME et Métier)'],
+  ['allow_visitor_uploads', 'allowVisitorUploads', 'allow_visitor_uploads', 'Envoi de fichiers par les visiteurs'],
+  ['analyze_visitor_files', 'analyzeVisitorFiles', 'analyze_visitor_files', 'Lecture des fichiers des visiteurs (paliers PME et Métier)'],
+  ['allow_visitor_dictation', 'allowVisitorDictation', 'allow_visitor_dictation', 'Dictée vocale dans le widget'],
+  ['allow_lead_qualification', 'allowLeadQualification', 'allow_lead_qualification', 'Qualification des prospects'],
+  ['lead_qualification_criteria', 'leadQualificationCriteria', 'lead_qualification_criteria', "Critères d'un prospect qualifié"],
+  ['notification_email', 'notificationEmail', 'notification_email', 'Adresse prévenue des prospects'],
+  ['meeting_link', 'meetingLink', 'meeting_link', 'Lien de prise de rendez-vous'],
+  ['use_documents', 'useDocuments', 'use_documents', 'Répond à partir de ses documents'],
+  ['source_refresh', 'sourceRefresh', 'source_refresh', 'Mise à jour automatique des pages web (off, daily, weekly)'],
+  ['corpus_type', 'corpusType', 'corpus_type', 'Type de corpus (catalogue, site, equipe)'],
+] as const;
+
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 // Pas en lecture seule : les clients MCP demandent alors l'accord de l'utilisateur avant l'appel.
 const ADDS_CONTENT = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
@@ -632,6 +660,92 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         logInfo('mcp.set_behavior', { ...logCtx, chatbotId: corpus.id, length: system_prompt.length, previousLength: corpus.systemPromptTemplate.length });
         return text(
           `Comportement du corpus « ${corpus.name} » remplacé.${placeholdersNotice(system_prompt)}\n\nAncien texte, pour revenir en arrière :\n\n${corpus.systemPromptTemplate}`
+        );
+      }
+    );
+
+    // Réglages du corpus (roadmap V2 P5.7) : mêmes contrôles et paliers que l'onglet du tableau de bord.
+    const settingsColumns = Array.from(new Set(['id', ...SETTINGS.map(([, , column]) => column)])).join(', ');
+    async function readSettings(corpusId: string): Promise<Record<string, unknown> | null> {
+      const { data } = await admin.from('chatbots').select(settingsColumns).eq('id', corpusId).eq('organization_id', key.organizationId).maybeSingle();
+      if (!data) return null;
+      const row = data as unknown as Record<string, unknown>;
+      return Object.fromEntries(
+        SETTINGS.map(([param, , column]) => [param, param === 'visibility' ? visibilityOf(row.use_case as ChatbotUseCase) : row[column] ?? null])
+      );
+    }
+
+    server.registerTool(
+      'get_settings',
+      {
+        title: 'Lire les réglages d’un corpus',
+        description:
+          'Renvoie les réglages d’un corpus hors comportement et champs du catalogue : nom, visibilité, widget (publication, sites autorisés, nom affiché, message d’accueil, questions proposées, bulle d’invitation, messages d’attente, fiches produit), options des visiteurs (fichiers, dictée), prospects et rendez-vous, mise à jour des pages. Chaque réglage avec le nom à donner à set_settings.',
+        inputSchema: z.object({
+          corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus est ouvert.'),
+        }),
+        annotations: READ_ONLY,
+      },
+      async ({ corpus_id }) => {
+        const picked = pickCorpus(await loadCorpora(), corpus_id);
+        if ('error' in picked) return failure(picked.error);
+        const settings = await readSettings(picked.corpus.id);
+        if (!settings) return failure('Réglages du corpus indisponibles.');
+        const lines = SETTINGS.map(([param, , , label]) => `- ${param} (${label}) : ${JSON.stringify(settings[param])}`);
+        return text(`Réglages du corpus « ${picked.corpus.name} » :\n${lines.join('\n')}\n\nComportement : get_behavior. Champs du catalogue : get_catalog_fields.`);
+      }
+    );
+
+    server.registerTool(
+      'set_settings',
+      {
+        title: 'Modifier les réglages d’un corpus',
+        description:
+          'Modifie un ou plusieurs réglages d’un corpus (noms donnés par get_settings), avec les mêmes contrôles et les mêmes paliers que le tableau de bord. Seuls les réglages donnés changent ; null efface un texte ou une liste. Prend effet immédiatement, y compris sur le widget en ligne. Les anciennes valeurs sont renvoyées, pour pouvoir revenir en arrière.',
+        inputSchema: z.object({
+          corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus est ouvert.'),
+          name: z.string().min(1).max(100).optional(),
+          visibility: z.enum(['public', 'private']).optional(),
+          widget_published: z.boolean().optional().describe('Widget affiché sur les sites autorisés (corpus public seulement).'),
+          allowed_origins: z.array(z.string().max(200)).max(20).optional().describe('Adresses complètes, par exemple https://exemple.fr.'),
+          bot_name: z.string().max(100).nullable().optional(),
+          welcome_message: z.string().max(2000).nullable().optional(),
+          suggested_questions: z.array(z.string().max(200)).max(10).nullable().optional(),
+          widget_teaser_enabled: z.boolean().optional(),
+          widget_teaser_text: z.string().max(200).nullable().optional(),
+          show_loading_steps: z.boolean().optional(),
+          loading_messages: z.array(z.string().max(200)).max(10).nullable().optional(),
+          show_product_cards: z.boolean().optional(),
+          allow_visitor_uploads: z.boolean().optional(),
+          analyze_visitor_files: z.boolean().optional(),
+          allow_visitor_dictation: z.boolean().optional(),
+          allow_lead_qualification: z.boolean().optional(),
+          lead_qualification_criteria: z.string().max(2000).nullable().optional(),
+          notification_email: z.string().max(254).nullable().optional(),
+          meeting_link: z.string().max(500).nullable().optional(),
+          use_documents: z.boolean().optional(),
+          source_refresh: z.enum(['off', 'daily', 'weekly']).optional(),
+          corpus_type: z.enum(['catalogue', 'site', 'equipe']).optional(),
+        }),
+        annotations: REPLACES_CONTENT,
+      },
+      async (input) => {
+        const rateError = checkWriteRate();
+        if (rateError) return failure(rateError);
+        const picked = pickCorpus(await loadCorpora(), input.corpus_id);
+        if ('error' in picked) return failure(picked.error);
+        const values = input as Record<string, unknown>;
+        const given = SETTINGS.filter(([param]) => values[param] !== undefined);
+        if (given.length === 0) return failure('Aucun réglage donné : voir les noms avec get_settings.');
+
+        const before = await readSettings(picked.corpus.id);
+        const body = Object.fromEntries(given.map(([param, bodyKey]) => [bodyKey, values[param]]));
+        const result = await updateCorpusSettings(admin, picked.corpus.id, body);
+        if (!result.ok) return failure(result.error);
+        logInfo('mcp.set_settings', { ...logCtx, chatbotId: picked.corpus.id, settings: given.map(([param]) => param) });
+        const previous = Object.fromEntries(given.map(([param]) => [param, before?.[param] ?? null]));
+        return text(
+          `Réglages du corpus « ${picked.corpus.name} » modifiés : ${given.map(([param]) => param).join(', ')}.\n\nAnciennes valeurs, pour revenir en arrière :\n${JSON.stringify(previous, null, 2)}`
         );
       }
     );

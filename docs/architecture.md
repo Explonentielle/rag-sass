@@ -460,7 +460,7 @@ limité à l'organisation de la clé et aux corpus qu'elle ouvre.
 | Droit | Outils |
 |---|---|
 | Lecture | `list_corpora`, `list_documents`, `get_document`, `get_original`, `search_corpus`, `ask_corpus` |
-| Configuration | `get_behavior`, `set_behavior`, `get_catalog_fields`, `set_catalog_fields` |
+| Configuration | `get_behavior`, `set_behavior`, `get_catalog_fields`, `set_catalog_fields`, `get_settings`, `set_settings` (même fonction que le PATCH du tableau de bord, `lib/chatbots/updateSettings.ts`) |
 | Ajout | `add_document`, `add_documents`, `add_url`, `get_upload_url`, `finish_upload`, `import_catalog`, `start_import`, `get_import_status` |
 | Modification | `update_document`, `reindex_documents` (`get_document_status` avec l'ajout ou la modification) |
 | Suppression | `delete_document`, `delete_documents` |

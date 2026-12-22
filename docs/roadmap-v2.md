@@ -858,6 +858,29 @@ locaux.
 | P5.4 | Palier revendeur pour agences web : marque blanche, plusieurs clients | 📝 |
 | P5.5 | Éditions par secteur : champ « édition » sur l'organisation, onboarding et modèle d'assistant par secteur (item 101) | ⏸️ |
 | P5.6 | Tâches par le serveur MCP : créer, lister, terminer une tâche (avec échéance et rappel) | 📝 |
+| P5.7 | Réglages d'un corpus par le serveur MCP (`get_settings`, `set_settings`) | ✅ 2026-12-22 |
+| P5.8 | Transfert d'un corpus vers une autre organisation (documents, catalogue, réglages) | 📝 demandé le 2026-12-22 (corpus Lire et Créer vers le compte de l'association) |
+
+**P5.7** (2026-12-22) : `get_settings` / `set_settings` pour régler un corpus
+entier depuis un agent (Claude Code ou autre), comme dans l'onglet du tableau
+de bord : la logique du PATCH `/api/chatbots/[id]` est passée dans
+`lib/chatbots/updateSettings.ts`, appelée par les deux (mêmes contrôles, mêmes
+paliers). Restent au seul tableau de bord : webhook des prospects (envoi de
+données vers une adresse externe), outil email, tâches, agenda, documents
+générés, logo (fichier). Au passage : passer un corpus en type « catalogue »
+depuis ses réglages vérifie maintenant le palier (P1.5), ce que le PATCH ne
+faisait pas.
+
+**P5.8** (demande du 2026-12-22) : préparer un corpus sur son compte puis le
+donner au client (Lire et Créer). Pas un simple changement de
+`chatbots.organization_id` : les originaux sont rangés sous
+`<organisation>/<corpus>/` dans Storage, les segments Elasticsearch portent
+`organization_id`, et conversations, prospects, imports et consommation sont
+rattachés à l'organisation. À prévoir : déplacement des fichiers, mise à jour
+des segments (update_by_query, sans recalculer les vecteurs), accord d'un
+administrateur de l'organisation qui reçoit, vérification de son palier
+(catalogue au Pro, plafond de documents). Outil réservé au propriétaire du
+service, pas une clé MCP client.
 
 **P5.6** (2026-12-21) : le serveur MCP n'a aucun outil de tâche ; un rappel
 demandé à un agent a dû être écrit directement dans la table `tasks`. Outils

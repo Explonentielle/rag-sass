@@ -131,6 +131,8 @@ Régler un bot depuis l'outil IA (item 107) :
 | `set_behavior` | Droit **configuration**. Remplace le comportement d'un corpus, effet immédiat (widget en ligne compris) ; renvoie l'ancien texte pour revenir en arrière | Non |
 | `get_catalog_fields` | Droit **configuration**. Lit les champs du catalogue d'un corpus (ce sur quoi il filtre et trie), dans l'ordre d'importance, et les modèles disponibles | Non |
 | `set_catalog_fields` | Droit **configuration**. Remplace les champs par un modèle (`catalogue`, `voyage`, `materiaux`) ou une liste, puis recalcule les critères de tous les documents du corpus dans Elasticsearch (sans relire les textes) | Non |
+| `get_settings` | Droit **configuration**. Lit les réglages d'un corpus hors comportement et champs : nom, visibilité, widget (publication, sites autorisés, nom affiché, accueil, questions proposées, bulle d'invitation, messages d'attente, fiches produit), options des visiteurs, prospects et rendez-vous, mise à jour des pages | Non |
+| `set_settings` | Droit **configuration**. Modifie les réglages donnés (noms de `get_settings`) par `lib/chatbots/updateSettings.ts`, la même fonction que l'onglet du tableau de bord : mêmes contrôles, mêmes paliers ; renvoie les anciennes valeurs. Webhook des prospects, outil email, tâches, agenda et documents générés restent au tableau de bord | Non |
 
 Tout ajout ou modification par MCP passe par l'indexation standard, jamais
 par l'indexation IA du corpus (item 105) : l'outil du client prépare lui-même
