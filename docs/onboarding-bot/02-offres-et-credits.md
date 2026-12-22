@@ -46,9 +46,9 @@ Le palier Gratuit sert à découvrir Corpus.ai sur vos propres contenus avant de
 
 Le palier Solo de Corpus.ai coûte 9 € par mois. Il est pensé pour « un indépendant, un corpus ». Il comprend :
 - 400 crédits par mois ;
-- 1 corpus : votre catalogue, votre site ou vos documents ;
+- 1 corpus : votre site, votre FAQ ou vos documents (le catalogue produits commence au palier Pro) ;
 - 1 membre ;
-- jusqu'à 2 000 documents et 1 Go d'espace pour les fichiers ;
+- jusqu'à 200 documents et 1 Go d'espace pour les fichiers ;
 - le widget intégrable sur votre site, avec la mention « Propulsé par Corpus.ai » ;
 - les connecteurs Google Drive, OneDrive, Dropbox et Notion ;
 - les demandes de rendez-vous via votre agenda Google ou Outlook ;
@@ -56,12 +56,13 @@ Le palier Solo de Corpus.ai coûte 9 € par mois. Il est pensé pour « un ind�
 - les questions sur l'ensemble de vos documents (totaux, décomptes, comparaisons) ;
 - l'accès à vos corpus depuis vos outils d'intelligence artificielle (Claude, Cursor, n8n).
 
-Le palier Solo convient par exemple à un consultant indépendant, à un petit cabinet ou à une boutique qui veut un seul assistant bien réglé.
+Le palier Solo convient par exemple à un consultant indépendant, à un petit cabinet ou à un artisan qui veut répondre aux questions de son site. Une boutique qui veut mettre son catalogue produits dans Corpus.ai prend le palier Pro.
 
 ## Que comprend le palier Pro de Corpus.ai ?
 
 Le palier Pro de Corpus.ai coûte 19 € par mois. Il est pensé pour « un professionnel, plusieurs usages ». Il comprend :
 - 1 000 crédits par mois ;
+- le catalogue produits : import d'un fichier ou du flux produits de votre boutique, recherche par critères (budget, dimensions, disponibilité) ;
 - 3 corpus ;
 - jusqu'à 2 membres ;
 - jusqu'à 10 000 documents et 5 Go d'espace pour les fichiers ;
@@ -107,7 +108,7 @@ Corpus.ai fixe deux plafonds par organisation, tous corpus confondus.
 
 Nombre de documents :
 - Gratuit : 50 ;
-- Solo : 2 000 ;
+- Solo : 200 ;
 - Pro : 10 000 ;
 - PME et Métier : sans limite.
 

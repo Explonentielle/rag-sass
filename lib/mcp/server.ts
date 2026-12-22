@@ -23,6 +23,8 @@ import { BULK_DELETE_MAX } from '@/lib/documents/deleteDocuments';
 import { trashDocument, trashDocuments } from '@/lib/documents/documentTrash';
 import { stripContextHeader } from '@/lib/rag/chunkContext';
 import { CATALOG_FIELDS_MAX, CATALOG_PRESETS, HINTS_MAX_CHARS, loadCatalogFields, parseCatalogFields, saveCatalogFields } from '@/lib/catalog/catalogFields';
+import { CATALOG_PLAN_ERROR } from '@/lib/catalog/catalogAccess';
+import { CATALOG_ALLOWED_PLANS } from '@/lib/billing/plans';
 import { refreshCorpusFacets } from '@/lib/rag/refreshFacets';
 import { describeImportJob, prepareCatalogImport, startCatalogImport } from '@/lib/catalog/importJobs';
 import { answerTestQuestion, formatTrace } from '@/lib/chat/testAnswer';
@@ -700,6 +702,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         const source = preset ? CATALOG_PRESETS.find((p) => p.id === preset)?.fields : input;
         const fields = source ? parseCatalogFields(source) : null;
         if (!fields) return failure('Donne un modèle (preset) ou une liste de champs valide.');
+        if (fields.length > 0 && !CATALOG_ALLOWED_PLANS.includes(key.plan)) return failure(CATALOG_PLAN_ERROR);
 
         if (!(await saveCatalogFields(admin, picked.corpus.id, fields))) return failure('Les champs n’ont pas pu être enregistrés.');
         const refreshed = await refreshCorpusFacets({ organizationId: key.organizationId, chatbotId: picked.corpus.id }, fields);
@@ -1261,7 +1264,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
     {
       title: 'Importer un catalogue',
       description:
-        'Prépare l’import d’un catalogue (fichier CSV, JSON ou Excel, une ligne par produit) dans un corpus : chaque produit devient une fiche, avec son titre, son lien et ses autres colonnes en champs « Clé : valeur ». Renvoie la commande curl pour envoyer le fichier directement (son contenu ne passe pas par la conversation), puis appelle start_import. Un réimport du même catalogue ne réindexe que les produits modifiés. À préférer à add_documents pour plus de quelques dizaines de produits.',
+        'Prépare l’import d’un catalogue (fichier CSV, JSON ou Excel, une ligne par produit, ou flux produits XML Google Merchant) dans un corpus : chaque produit devient une fiche, avec son titre, son lien et ses autres colonnes en champs « Clé : valeur ». Renvoie la commande curl pour envoyer le fichier directement (son contenu ne passe pas par la conversation), puis appelle start_import. Un réimport du même catalogue ne réindexe que les produits modifiés. À préférer à add_documents pour plus de quelques dizaines de produits.',
       inputSchema: z.object({
         filename: z.string().min(1).max(200).describe('Nom du fichier avec son extension, par exemple « catalogue.csv ».'),
         corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus est ouvert à l’écriture.'),

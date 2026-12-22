@@ -41,7 +41,7 @@ const baseJob = {
   analysis: null,
 };
 
-function fakeClient() {
+function fakeClient(plan = 'pro') {
   const updates: Record<string, unknown>[] = [];
   const inserted: Record<string, unknown>[] = [];
   const removed: string[][] = [];
@@ -52,7 +52,9 @@ function fakeClient() {
         remove: async (paths: string[]) => (removed.push(paths), { error: null }),
       }),
     },
-    from: () => ({
+    from: (table: string) => ({
+      // Palier de l'organisation : le catalogue est réservé au Pro et au-delà (2026-12-21).
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: table === 'organizations' ? { plan } : null, error: null }) }) }),
       insert: (row: Record<string, unknown>) => ({
         select: () => ({ single: async () => (inserted.push(row), { data: { ...baseJob, ...row }, error: null }) }),
       }),
@@ -77,6 +79,13 @@ describe('prepareCatalogImport', () => {
     expect(res.ok).toBe(true);
     expect(inserted[0]).toMatchObject({ organization_id: 'org1', chatbot_id: 'c1', file_format: 'xlsx' });
     expect(String(inserted[0].storage_path)).toMatch(/^org1\/c1\/imports\//);
+  });
+
+  it('refuses an organization whose plan does not include the catalogue', async () => {
+    const { client, inserted } = fakeClient('solo');
+    const res = await prepareCatalogImport(client, { organizationId: 'org1', chatbotId: 'c1', filename: 'catalogue.csv' });
+    expect(res).toEqual({ ok: false, error: 'Le catalogue produits est disponible à partir du palier Pro.' });
+    expect(inserted).toHaveLength(0);
   });
 
   it('refuses an unsupported format', async () => {

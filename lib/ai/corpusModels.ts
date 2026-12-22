@@ -1,5 +1,5 @@
 import type { ChatbotUseCase, CorpusTypeId, DocumentFormat, OrgPlan } from '@/types/database';
-import { PAPERWORK_DIGITIZER_ALLOWED_PLANS } from '@/lib/billing/plans';
+import { CATALOG_ALLOWED_PLANS, PAPERWORK_DIGITIZER_ALLOWED_PLANS } from '@/lib/billing/plans';
 
 // Un « corpus » (nom provisoire) est l'unique objet du produit : en base, une
 // ligne de `chatbots`. Son modèle de départ (`use_case`) ne fait que pré-régler
@@ -57,11 +57,11 @@ export const CORPUS_MODELS: CorpusModel[] = [
     label: 'Catalogue produits',
     tagline: 'Répond à vos clients à partir de votre catalogue : prix, caractéristiques, disponibilité.',
     features: [
-      'Import de catalogue (CSV, Excel, JSON), réimport des seuls produits modifiés',
+      'Import de catalogue (CSV, Excel, JSON ou flux produits), réimport des seuls produits modifiés',
       'Recherche par critères : budget, dimensions, lieu, « le moins cher »',
       'Widget pour votre site, prospects et questions sans réponse',
     ],
-    allowedPlans: null,
+    allowedPlans: CATALOG_ALLOWED_PLANS,
     taskCreation: false,
     sections: ['catalogue', 'pages', 'documents'],
     variants: [

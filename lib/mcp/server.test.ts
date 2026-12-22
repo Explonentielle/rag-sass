@@ -296,14 +296,14 @@ function fakeAdmin() {
 
 // Droits d'une clé : `true` = ajout seul (item 99), ou le détail ajout / modification / suppression (item 104).
 // `keyId` change la clé simulée : la limite d'écritures par minute est comptée par clé, et partagée par tout le fichier.
-type Rights = boolean | { canWrite?: boolean; canUpdate?: boolean; canDelete?: boolean; canConfigure?: boolean; keyId?: string };
+type Rights = boolean | { canWrite?: boolean; canUpdate?: boolean; canDelete?: boolean; canConfigure?: boolean; keyId?: string; plan?: 'solo' | 'pro' };
 
 const keyFor = (chatbotIds: string[] | null, rights: Rights = false) => {
   const r = typeof rights === 'boolean' ? { canWrite: rights } : rights;
   return {
     keyId: r.keyId ?? 'k1',
     organizationId: 'org1',
-    plan: 'solo' as const,
+    plan: (typeof rights === 'boolean' ? undefined : rights.plan) ?? ('solo' as const),
     overageMode: 'block' as const,
     chatbotIds,
     canWrite: r.canWrite ?? false,
@@ -916,7 +916,7 @@ describe('catalog fields tools (roadmap V2 P3.1 bis)', () => {
   });
 
   it('applies a preset, then recomputes the criteria of the corpus documents', async () => {
-    const res = await callTool(null, 'set_catalog_fields', { corpus_id: 'c2', preset: 'voyage' }, { canConfigure: true, keyId: 'k9' });
+    const res = await callTool(null, 'set_catalog_fields', { corpus_id: 'c2', preset: 'voyage' }, { canConfigure: true, keyId: 'k9', plan: 'pro' });
     expect(res.isError).toBe(false);
     expect(updated).toHaveLength(1);
     expect(updated[0]).toMatchObject({ table: 'chatbots', id: 'c2' });
@@ -932,6 +932,13 @@ describe('catalog fields tools (roadmap V2 P3.1 bis)', () => {
     ]);
     expect(refreshCorpusFacets).toHaveBeenCalledWith({ organizationId: 'org1', chatbotId: 'c2' }, expect.any(Array));
     expect(res.text).toContain('12 document(s), dont 10 avec des critères');
+  });
+
+  it('refuses catalogue fields on a plan without the catalogue (Solo)', async () => {
+    const res = await callTool(null, 'set_catalog_fields', { corpus_id: 'c2', preset: 'voyage' }, { canConfigure: true, keyId: 'k9' });
+    expect(res.isError).toBe(true);
+    expect(res.text).toContain('à partir du palier Pro');
+    expect(updated).toEqual([]);
   });
 
   it('refuses a call without preset nor fields, and a corpus of another organization', async () => {

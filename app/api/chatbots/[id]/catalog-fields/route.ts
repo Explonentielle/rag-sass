@@ -4,6 +4,7 @@ import { parseCatalogFields, saveCatalogFields } from '@/lib/catalog/catalogFiel
 import { refreshCorpusFacets } from '@/lib/rag/refreshFacets';
 import { reportError } from '@/lib/reportError';
 import { logInfo } from '@/lib/logger';
+import { CATALOG_PLAN_ERROR, catalogAllowedFor } from '@/lib/catalog/catalogAccess';
 
 // Champs du catalogue d'un corpus (roadmap V2 P3.1 bis) : enregistrés, puis
 // les critères de tous ses documents sont recalculés dans Elasticsearch, sans
@@ -25,6 +26,10 @@ export async function PUT(request: Request, { params: paramsPromise }: { params:
   // RLS : un corpus d'une autre organisation n'est jamais trouvé.
   const { data: chatbot } = await supabase.from('chatbots').select('id, organization_id').eq('id', id).maybeSingle();
   if (!chatbot) return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
+  // Vider les champs reste possible sur tout palier ; en régler fait du corpus un catalogue.
+  if (fields.length > 0 && !(await catalogAllowedFor(supabase, chatbot.organization_id))) {
+    return NextResponse.json({ error: CATALOG_PLAN_ERROR }, { status: 403 });
+  }
 
   if (!(await saveCatalogFields(supabase, chatbot.id, fields))) {
     return NextResponse.json({ error: 'Les champs n’ont pas pu être enregistrés.' }, { status: 500 });

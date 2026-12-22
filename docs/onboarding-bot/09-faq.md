@@ -138,13 +138,11 @@ Deux conseils améliorent les réponses : une colonne de référence stable, qui
 
 Un import de catalogue Corpus.ai accepte jusqu'à 100 000 produits et un fichier de 200 Mo au plus.
 
-Chaque produit compte pour un document dans le plafond de votre palier :
-- Gratuit : 50 documents ;
-- Solo : 2 000 documents ;
+L'import de catalogue est disponible à partir du palier Pro. Chaque produit compte pour un document dans le plafond de votre palier :
 - Pro : 10 000 documents ;
 - PME et Métier : sans limite.
 
-Un catalogue de 5 000 références demande donc au moins le palier Pro, et un catalogue de 20 000 références le palier PME. Lors d'un réimport, seuls les produits nouveaux sont comptés dans ce plafond.
+Un catalogue de 5 000 références tient donc dans le palier Pro, et un catalogue de 20 000 références le palier PME. Lors d'un réimport, seuls les produits nouveaux sont comptés dans ce plafond.
 
 ## Que se passe-t-il quand Corpus.ai ne trouve pas la réponse ?
 

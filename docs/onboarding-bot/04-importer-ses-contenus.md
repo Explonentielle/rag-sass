@@ -107,15 +107,13 @@ Laissez ce réglage vide quand toutes les valeurs sont de vrais produits, par ex
 
 Un import de catalogue dans Corpus.ai accepte jusqu'à 100 000 produits et un fichier de 200 Mo au plus.
 
-Le nombre de produits est aussi limité par le plafond de documents de votre palier, car chaque produit compte pour un document :
-- Gratuit : 50 documents ;
-- Solo : 2 000 documents ;
+L'import de catalogue est disponible à partir du palier Pro. Le nombre de produits est aussi limité par le plafond de documents de votre palier, car chaque produit compte pour un document :
 - Pro : 10 000 documents ;
 - PME et Métier : sans limite.
 
 Lors d'un réimport, seuls les produits nouveaux sont comptés dans ce plafond.
 
-Exemples : une boutique en ligne de 800 articles entre dans le palier Solo ; un négoce de 6 000 références demande le palier Pro ; un catalogue de 40 000 produits demande le palier PME ou l'offre Métier.
+Exemples : une boutique en ligne de 800 articles ou un négoce de 6 000 références entrent dans le palier Pro ; un catalogue de 40 000 produits demande le palier PME ou l'offre Métier.
 
 ## Comment importer depuis Google Drive, OneDrive, Dropbox ou Notion dans Corpus.ai ?
 

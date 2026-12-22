@@ -117,7 +117,15 @@ export async function POST(request: Request) {
   // since (unlike AI indexing) there's no later toggle to gate instead.
   if (useCase === 'paperwork_digitizer' && !PAPERWORK_DIGITIZER_ALLOWED_PLANS.includes(plan)) {
     return NextResponse.json(
-      { error: "L'analyseur de documents nécessite le plan PME ou Métier." },
+      { error: "L'analyseur de documents nécessite le palier Pro, PME ou Métier." },
+      { status: 403 }
+    );
+  }
+  // Type de corpus réservé à certains paliers (le catalogue à partir du Pro, décision du 2026-12-21).
+  const model = CORPUS_MODELS.find((m) => m.id === corpusType);
+  if (model?.allowedPlans && !model.allowedPlans.includes(plan)) {
+    return NextResponse.json(
+      { error: `Le type « ${model.label} » est disponible à partir du palier ${PLAN_LABELS[model.allowedPlans[0]]}.` },
       { status: 403 }
     );
   }

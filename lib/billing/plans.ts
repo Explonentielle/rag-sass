@@ -116,13 +116,14 @@ export const PLAN_TAGLINES: Record<OrgPlan, string> = {
 export const PLAN_FEATURES: Record<OrgPlan, string[]> = {
   free: ['1 corpus', 'Widget intégrable, avec la mention « Propulsé par »', '5 crédits par jour depuis le widget (environ 12 questions)'],
   solo: [
-    '1 corpus : votre catalogue, votre site ou vos documents',
+    '1 corpus : votre site, votre FAQ ou vos documents',
     'Widget intégrable sur votre site',
     'Connecteurs Drive, OneDrive, Dropbox, Notion',
     'Demandes de rendez-vous via votre agenda',
     'Documents générés en PDF et Word',
   ],
   pro: [
+    'Catalogue produits, avec recherche par critères (budget, dimensions…)',
     '3 corpus',
     "Jusqu'à 2 membres",
     'Analyseur de documents et export CSV',
@@ -158,6 +159,14 @@ export const AI_INDEXING_ALLOWED_PLANS: OrgPlan[] = ['pme', 'metier'];
  * app/api/chatbots/route.ts.
  */
 export const PAPERWORK_DIGITIZER_ALLOWED_PLANS: OrgPlan[] = ['pro', 'pme', 'metier'];
+
+/**
+ * Paliers qui ont droit au catalogue produits (décision du 2026-12-21) : le
+ * cœur de l'offre commence au Pro ; le Solo reste au site, à la FAQ et aux
+ * documents. Vérifié à la création d'un corpus Catalogue, à l'import et au
+ * réglage des champs du catalogue.
+ */
+export const CATALOG_ALLOWED_PLANS: OrgPlan[] = ['pro', 'pme', 'metier'];
 
 /**
  * Plans entitled to the meeting audio recorder (docs/roadmap.md item 46),
@@ -239,7 +248,7 @@ export const PLAN_ORDER: OrgPlan[] = ['free', 'solo', 'pro', 'pme', 'metier'];
  */
 export const PLAN_DOCUMENT_LIMITS: Record<OrgPlan, number | null> = {
   free: 50,
-  solo: 2000,
+  solo: 200,
   pro: 10000,
   pme: null,
   metier: null,

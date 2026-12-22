@@ -6,6 +6,7 @@ import { sanitizeFilenameForPath } from '@/lib/chat/visitorFileRules';
 import { checkStorageCap, getOriginalSizes } from '@/lib/billing/storage';
 import { saveCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
 import { refreshCorpusFacets } from '@/lib/rag/refreshFacets';
+import { CATALOG_PLAN_ERROR, catalogAllowedFor } from '@/lib/catalog/catalogAccess';
 
 // Préparation et lancement d'un import de catalogue, partagés par les routes
 // /api/imports (application, client sous RLS) et le serveur MCP (client admin
@@ -68,6 +69,7 @@ export async function prepareCatalogImport(
 ): Promise<{ ok: true; job: ImportJobRow; upload: { path: string; token: string; signedUrl: string } } | { ok: false; error: string }> {
   const format = detectCatalogFormat(params.filename);
   if (!format) return { ok: false, error: 'Format non pris en charge : CSV, JSON (ou JSON Lines), Excel ou flux XML (Google Merchant, RSS).' };
+  if (!(await catalogAllowedFor(client, params.organizationId))) return { ok: false, error: CATALOG_PLAN_ERROR };
 
   const storagePath = `${params.organizationId}/${params.chatbotId}/imports/${uuidv4()}-${sanitizeFilenameForPath(params.filename)}`;
   const { data: upload, error: signError } = await client.storage.from('documents').createSignedUploadUrl(storagePath);
