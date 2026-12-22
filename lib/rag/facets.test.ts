@@ -248,3 +248,29 @@ describe('excluded values (roadmap V2 P3.17)', () => {
     expect(c.filters[0]).not.toHaveProperty('exclude');
   });
 });
+
+describe('strict bounds (« moins de 3 € »)', () => {
+  it('reads strict on a numeric field only', () => {
+    const c = parseCriteria(
+      { filters: [{ field: 'prix', values: [], exclude: [], min: null, max: 3, strict: true }, { field: 'type', values: ['Circuit'], exclude: [], min: null, max: null, strict: true }] },
+      VOYAGE
+    );
+    expect(c.filters).toEqual([
+      { field: 'prix', values: [], min: null, max: 3, strict: true },
+      { field: 'type', values: ['Circuit'], min: null, max: null },
+    ]);
+  });
+
+  it('excludes the bound in the search, and keeps it for an inclusive bound', () => {
+    const strict = criteriaClauses(ask({ filters: [{ field: 'prix', values: [], min: 100, max: 3000, strict: true }] }), VOYAGE);
+    expect(JSON.stringify(strict)).toContain('{"range":{"facet_numbers.value":{"gt":100,"lt":3000}}}');
+    const inclusive = criteriaClauses(ask({ filters: [{ field: 'prix', values: [], min: null, max: 3000 }] }), VOYAGE);
+    expect(JSON.stringify(inclusive)).toContain('{"range":{"facet_numbers.value":{"lte":3000}}}');
+  });
+
+  it('describes a strict bound as « moins de » or « plus de »', () => {
+    expect(describeCriteria(ask({ filters: [{ field: 'prix', values: [], min: null, max: 3, strict: true }] }), VOYAGE)).toContain('moins de 3');
+    expect(describeCriteria(ask({ filters: [{ field: 'duree', values: [], min: 7, max: null, strict: true }] }), VOYAGE)).toContain('plus de 7');
+    expect(describeCriteria(ask({ filters: [{ field: 'prix', values: [], min: null, max: 3 }] }), VOYAGE)).toContain('au plus 3');
+  });
+});

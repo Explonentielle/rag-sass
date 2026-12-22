@@ -135,6 +135,8 @@ export interface FieldFilter {
   values: string[];
   min: number | null;
   max: number | null;
+  /** Bornes exclues : « moins de 3 € » (prix < 3), « plus de 300 pages » ; sinon comprises (« 3 € maximum », « au moins 300 pages »). */
+  strict?: boolean;
   /** Valeurs refusées d'un champ texte, liste ou lieu : « pas de pension complète » (roadmap V2 P3.17). */
   exclude?: string[];
 }
@@ -168,7 +170,7 @@ export function parseCriteria(raw: unknown, fields: CatalogField[]): QueryCriter
     const field = byKey.get(f.field as string);
     if (!field || filters.some((x) => x.field === field.key)) continue;
     const filter: FieldFilter = isNumericField(field)
-      ? { field: field.key, values: [], min: finiteNumber(f.min), max: finiteNumber(f.max) }
+      ? { field: field.key, values: [], min: finiteNumber(f.min), max: finiteNumber(f.max), ...(f.strict === true && { strict: true }) }
       : field.type === 'date'
         ? { field: field.key, values: stringList(f.values).filter((v) => parseIsoDay(v) !== null).slice(0, 2), min: null, max: null }
         : { field: field.key, values: stringList(f.values), min: null, max: null, exclude: stringList(f.exclude) };
@@ -200,7 +202,10 @@ export function criteriaClauses(c: QueryCriteria, fields: CatalogField[]): EsCla
     // Dates : texte libre lu par le code après la recherche (lib/catalog/dates.ts), pas une clause.
     if (!field || field.type === 'date') continue;
     if (isNumericField(field)) {
-      const range = { ...(filter.min !== null && { gte: filter.min }), ...(filter.max !== null && { lte: filter.max }) };
+      const range = {
+        ...(filter.min !== null && { [filter.strict ? 'gt' : 'gte']: filter.min }),
+        ...(filter.max !== null && { [filter.strict ? 'lt' : 'lte']: filter.max }),
+      };
       clauses.push(nested('facet_numbers', [{ term: { 'facet_numbers.key': field.key } }, { range: { 'facet_numbers.value': range } }]));
     } else {
       const matching = (values: string[]) =>
@@ -336,8 +341,17 @@ export function describeCriteria(c: QueryCriteria, fields: CatalogField[]): stri
     }
     const unit = field ? unitOf(field) : '';
     const { min, max } = filter;
-    const range =
-      min !== null && max !== null ? `${min} à ${max}${unit}` : min !== null ? `au moins ${min}${unit}` : `au plus ${max}${unit}`;
+    const range = filter.strict
+      ? min !== null && max !== null
+        ? `entre ${min} et ${max}${unit}, bornes exclues`
+        : min !== null
+          ? `plus de ${min}${unit}`
+          : `moins de ${max}${unit}`
+      : min !== null && max !== null
+        ? `${min} à ${max}${unit}`
+        : min !== null
+          ? `au moins ${min}${unit}`
+          : `au plus ${max}${unit}`;
     return `${label} : ${range}`;
   });
   if (c.sort) {
