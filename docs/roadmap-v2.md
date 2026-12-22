@@ -220,7 +220,7 @@ d'eux-mêmes.
 | P3.20 | Diagnostic du catalogue après import : fiches mal rangées ou ambiguës signalées au client, qui corrige sa source | 📝 |
 | P3.21 | Modèles de catalogue de l'organisation : enregistrer des champs comme modèle, section dans la page Modèles | 📝 après le test du catalogue Lire et Créer |
 | P3.22 | Catalogue Shopify par `/products.json` paginé : toutes les pages, variantes aplaties en colonnes, HTML retiré | 📝 quand un prospect Shopify se présente |
-| P3.23 | Enrichissement à l'import, en option : photos produit lues par un modèle (texte visible, caractéristiques) et page de la fiche produit lue, en plus du catalogue | 📝 idée, à chiffrer sur un vrai catalogue |
+| P3.23 | Enrichissement à l'import, en option : photos produit lues par un modèle (texte visible, caractéristiques) et page de la fiche produit lue, en plus du catalogue | 📝 idée ; volet photos mis de côté le 2026-12-22 |
 
 **P3.1** : type, destination, prix, durée, disponibilité, dimensions,
 usage… stockés à côté du texte dans Elasticsearch, lus dans la question par
@@ -605,6 +605,17 @@ avant de lancer. Réimport : ne retraiter que les produits dont la photo ou la
 page a changé. Ordre de grandeur estimé le 2026-12-22 (gpt-5.6-luna, nombre
 de tokens d'une image non vérifié) : ~0,001 $ par produit et par volet, soit
 ~0,25 crédit par produit avec les deux volets.
+Volet photos mis de côté le 2026-12-22 : utile surtout pour les livres (résumé
+seulement sur la 4e de couverture, cas Lire et Créer, ~4 à 8 $ pour 8 056
+livres), ailleurs le texte est déjà sur la fiche ; principe retenu, le client
+complète son catalogue (P3.20). Risques relevés : miniatures trop petites pour
+lire le texte, modèle qui devine un mot flou ou récite le résumé d'un livre
+connu de mémoire. Avant de le reprendre : regarder 3 ou 4 photos réelles du
+flux (résolution), puis un essai sur ~30 photos (moins de 0,05 $). Piste
+gratuite pour les livres : résumé par ISBN (Google Books, Open Library) si le
+flux le donne. Volet page sans modèle (texte de la page indexé tel quel,
+rattaché au produit) : ~0,50 $ d'embeddings pour 8 000 produits, 0 crédit,
+~2 h d'import ; à condition de retirer les blocs répétés d'une page à l'autre.
 
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
