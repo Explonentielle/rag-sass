@@ -410,7 +410,7 @@ reçoit la ligne attendue, avant d'envisager un abonnement live.
 | `CONVERSATION_ENCRYPTION_KEY` | `openssl rand -base64 32` — **si plusieurs environnements partagent la même base Supabase, cette clé doit être strictement identique partout**, sinon les messages chiffrés sur l'un deviennent illisibles depuis l'autre |
 | `CRON_SECRET` | Project Settings → Cron Jobs sur Vercel en génère un automatiquement à l'activation, ou en définir un toi-même (`openssl rand -base64 24`). **Fortement recommandé en prod** — sans ça, `/api/cron/purge-conversations` n'a aucune authentification (voir item 48 du roadmap) |
 | `RESEND_API_KEY` | Clé API Resend (platform resend.com → API Keys) — pour l'outil email agentique (`lib/email.ts`), distinct du SMTP Supabase de l'étape 3 ci-dessus mais même compte/domaine Resend |
-| `RESEND_FROM_EMAIL` | Une adresse du domaine vérifié sur Resend (ex. `notifications@corpus-ai.fr`) — sans domaine vérifié, reste à `onboarding@resend.dev` (fonctionne mais moins pro, limites d'envoi) |
+| `RESEND_FROM_EMAIL` | **À ne pas poser en prod** depuis le 2026-12-22 : l'expéditeur est écrit dans `lib/email.ts` (`DEFAULT_FROM`). La variable ne sert qu'à le remplacer (essais en local) ; posée sur Vercel, elle passe avant le code |
 | `PRODUCT_OWNER_EMAIL` | Optionnel : ton adresse, qui reçoit un récapitulatif à chaque « Je suis intéressé » sur la page Connecteurs |
 | `APP_URL` | Optionnel : adresse publique de l'app (ex. `https://rag-sass-seven.vercel.app`), utilisée pour l'adresse de retour Google. Sans elle, l'adresse de la requête est utilisée |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Connecteur Google Drive, voir §8 |
@@ -422,6 +422,12 @@ reçoit la ligne attendue, avant d'envisager un abonnement live.
 | `STRIPE_SECRET_KEY` | Optionnel (étape 4) — Stripe Dashboard → Developers → API keys |
 | `STRIPE_WEBHOOK_SECRET` | Optionnel (étape 4) — généré à la création du webhook |
 | `STRIPE_PRICE_SOLO` / `_PRO` / `_PME` / `_METIER` | Optionnel (étape 4) — ids `price_...` de chaque plan |
+
+**Mise à jour du 2026-12-22** : domaine `votreaccompagnateur.fr` vérifié sur le même compte
+Resend, expéditeur provisoire `Corpus.ai <corpus@votreaccompagnateur.fr>` écrit dans
+`lib/email.ts` ; `RESEND_FROM_EMAIL` retirée de Vercel. Même adresse dans le SMTP de
+Supabase (clé Resend « Sending access » dédiée). Au vrai domaine : vérifier le domaine
+chez Resend, changer `DEFAULT_FROM` et l'expéditeur du SMTP Supabase.
 
 **État réel de `RESEND_API_KEY`/`RESEND_FROM_EMAIL` en prod (2026-11-27)** :
 configurées sur Vercel, mais sans domaine vérifié sur Resend. En mode
