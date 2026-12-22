@@ -199,6 +199,18 @@ export async function deleteOrganizationChunks(organizationId: string): Promise<
   });
 }
 
+/** Corpus qui ont des segments dans l'index (nettoyage des segments orphelins, lib/maintenance/orphanSweep.ts). */
+export async function listIndexedChatbotIds(max = 10_000): Promise<string[]> {
+  const es = getEsClient();
+  const result = await es.search({
+    index: CHUNKS_INDEX,
+    size: 0,
+    aggs: { chatbots: { terms: { field: 'chatbot_id', size: max } } },
+  });
+  const buckets = (result.aggregations?.chatbots as { buckets?: { key: string }[] } | undefined)?.buckets ?? [];
+  return buckets.map((b) => String(b.key));
+}
+
 export interface RetrievedChunk {
   content: string;
   document_id: string;

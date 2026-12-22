@@ -57,14 +57,17 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
     return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
   }
 
-  const [{ data: documents }, { data: trashed }] = await Promise.all([
+  // Fichiers de catalogue importés : leurs lignes partent avec le corpus, pas les fichiers (oubli constaté le 2026-12-22).
+  const [{ data: documents }, { data: trashed }, { data: imports }] = await Promise.all([
     supabase.from('documents').select('storage_path').eq('chatbot_id', chatbot.id),
     supabase.from('document_trash').select('document').eq('chatbot_id', chatbot.id),
+    supabase.from('import_jobs').select('storage_path').eq('chatbot_id', chatbot.id),
   ]);
 
   const storagePaths = [
     ...(documents ?? []).map((d) => d.storage_path),
     ...(trashed ?? []).map((t) => t.document.storage_path),
+    ...(imports ?? []).map((j) => j.storage_path),
   ].filter((p): p is string => !!p);
 
   try {

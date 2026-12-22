@@ -3,6 +3,7 @@ import { getAdminClient } from '@/lib/supabase/admin';
 import { purgeExpiredConversations } from '@/lib/retentionPurge';
 import { purgeExpiredDocumentTrash } from '@/lib/documents/documentTrash';
 import { purgeMcpJournal } from '@/lib/mcp/writeJournal';
+import { sweepOrphans } from '@/lib/maintenance/orphanSweep';
 import { logError } from '@/lib/logger';
 
 // Without CRON_SECRET set, the auth check below never reads `request`
@@ -32,7 +33,9 @@ export async function GET(request: Request) {
     const documents = await purgeExpiredDocumentTrash(admin);
     // Journal MCP (90 jours) et compteurs de débit (migration 0066) : au mieux.
     await purgeMcpJournal(admin);
-    return NextResponse.json({ ...result, trashedDocumentsPurged: documents.purged });
+    // Restes d'un corpus supprimé : fichiers stockés et segments de l'index orphelins.
+    const orphans = await sweepOrphans(admin);
+    return NextResponse.json({ ...result, trashedDocumentsPurged: documents.purged, orphans });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Erreur inconnue.';
     logError('cron.purge_conversations_failed', { error: message });
