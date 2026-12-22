@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CatalogField, ImportJobRow } from '@/types/database';
 
 vi.mock('@/lib/rag/ingest', () => ({ reindexDocumentFromText: vi.fn(async () => ({ status: 'indexed' })) }));
+// Compte rendu de qualité (P3.20) simulé : jamais d'appel au modèle dans les tests.
+vi.mock('@/lib/catalog/qualityReport', () => ({ catalogQualityReport: vi.fn(async () => ({ rows: 0, rowLabel: 'ligne', issues: [], sampled: false })) }));
 vi.mock('@/lib/rag/documentCaps', () => ({ checkDocumentCap: vi.fn(async () => ({ ok: true })) }));
 vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
 
@@ -42,6 +44,7 @@ const job: ImportJobRow = {
   skipped_count: 0,
   new_fields: null,
   analysis: null,
+  quality: null,
 };
 
 function fakeAdmin(catalogFields: CatalogField[] | null) {

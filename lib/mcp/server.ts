@@ -38,6 +38,7 @@ import { registerTaskTools } from '@/lib/mcp/taskTools';
 import { hitMcpRate, recordMcpWrite, type McpWriteEntry } from '@/lib/mcp/writeJournal';
 import { invalidateWidgetConfig } from '@/lib/chat/cachedWidgetConfig';
 import { MCP_SETTINGS } from '@/lib/mcp/mcpSettings';
+import { describeQualityReport } from '@/lib/catalog/qualityText';
 
 // Serveur MCP (docs/roadmap.md items 97 et 99) : les outils IA du
 // client (Claude Desktop, Cursor, n8n...) listent ses corpus et ses documents,
@@ -1436,7 +1437,8 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
     'get_import_status',
     {
       title: 'Suivre un import de catalogue',
-      description: 'Indique où en est un import de catalogue : produits traités sur le total, ajoutés, mis à jour, inchangés, en échec.',
+      description:
+        'Indique où en est un import de catalogue : produits traités sur le total, ajoutés, mis à jour, inchangés, en échec. Une fois terminé, donne aussi le compte rendu de qualité du fichier (prix manquants, doublons, critères presque vides…) avec les lignes en exemple et la correction à faire dans le fichier.',
       inputSchema: z.object({
         import_id: z.string().describe('Identifiant donné par import_catalog.'),
       }),
@@ -1445,7 +1447,10 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
     async ({ import_id }) => {
       const found = await findImportJob(import_id);
       if (!found) return failure('Import introuvable dans les corpus ouverts à cette clé.');
-      return text(describeImportJob(found.job));
+      const quality = found.job.status === 'done' && found.job.quality ? `
+
+${describeQualityReport(found.job.quality)}` : '';
+      return text(describeImportJob(found.job) + quality);
     }
   );
 

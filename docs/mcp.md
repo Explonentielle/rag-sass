@@ -109,7 +109,7 @@ Avec le droit **ajout** :
 | `get_document_status` | Où en est l'indexation d'un document : en attente, en cours, indexé, en erreur | Non |
 | `import_catalog` | Prépare l'import d'un catalogue (CSV, JSON ou Excel, une ligne par produit) : adresse d'envoi signée et commande `curl`, le contenu ne passe pas par la conversation | Non |
 | `start_import` | Lance le traitement du catalogue envoyé ; une fiche par produit, traitée par le travailleur du VPS ; un réimport ne réindexe que les produits modifiés | Non (indexation standard) |
-| `get_import_status` | Avancement d'un import : produits traités sur le total, ajoutés, mis à jour, inchangés, en échec | Non |
+| `get_import_status` | Avancement d'un import : produits traités sur le total, ajoutés, mis à jour, inchangés, en échec ; une fois terminé, compte rendu de qualité du fichier (roadmap V2 P3.20 : prix manquants, doublons, critères presque vides, liens mal formés, échantillon relu par un modèle), avec des lignes du fichier en exemple et la correction à faire | Non |
 
 Avec le droit **modification** ou **suppression** (cases à cocher à la
 création de la clé, item 104), sur tout document d'un corpus Assistant ou

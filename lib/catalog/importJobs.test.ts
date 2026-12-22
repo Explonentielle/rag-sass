@@ -39,6 +39,7 @@ const baseJob = {
   skipped_count: 0,
   new_fields: null,
   analysis: null,
+  quality: null,
 };
 
 function fakeClient(plan = 'pro') {

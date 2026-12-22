@@ -59,6 +59,8 @@ export interface ImportJobRow {
   new_fields: CatalogField[] | null;
   /** Analyse des colonnes : messages au client et règle d'extraction (migration 0065, P3.19 bis). */
   analysis: ImportAnalysis | null;
+  /** Compte rendu de qualité du fichier (migration 0067, roadmap V2 P3.20). */
+  quality: CatalogQualityReport | null;
 }
 /** Une information extraite d'une colonne : le texte entre `before` et `after`. */
 export interface ExtractionField {
@@ -69,6 +71,24 @@ export interface ExtractionField {
 export interface ColumnRule {
   column: string;
   fields: ExtractionField[];
+}
+/** Un problème du fichier d'un catalogue, avec quelques lignes en exemple et la correction conseillée (P3.20). */
+export interface CatalogQualityIssue {
+  kind: string;
+  severity: 'high' | 'medium' | 'low';
+  title: string;
+  count: number;
+  /** Ligne (numéro dans le fichier), nom du produit, valeur en cause. */
+  examples: { row: number; name: string; value?: string }[];
+  fix: string;
+}
+export interface CatalogQualityReport {
+  rows: number;
+  /** « ligne » (CSV, Excel) ou « produit n° » (JSON, flux) : comment citer une ligne. */
+  rowLabel: 'ligne' | 'produit n°';
+  issues: CatalogQualityIssue[];
+  /** Vérification d'un échantillon par un petit modèle faite (sinon, contrôles sans IA seulement). */
+  sampled: boolean;
 }
 export interface ImportAnalysis {
   notes: string[];

@@ -13,6 +13,7 @@ import { reindexDocumentFromText } from '@/lib/rag/ingest';
 import { reportError } from '@/lib/reportError';
 import { deleteDocument } from '@/lib/documents/deleteDocument';
 import { logInfo, logWarn } from '@/lib/logger';
+import { catalogQualityReport } from '@/lib/catalog/qualityReport';
 
 // Traitement d'une tâche d'import de catalogue par le travailleur du VPS
 // (scripts/import-worker.mts, docs/roadmap.md item 105). Synchronisation par
@@ -275,8 +276,15 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
       }
     }
 
-    await finish({ status: 'done', ...counters });
-    logInfo('catalog_import.done', { ...logCtx, ...counters });
+    // Compte rendu de qualité du fichier (roadmap V2 P3.20) : au mieux, l'import reste terminé sans lui.
+    let quality = null;
+    try {
+      quality = await catalogQualityReport(rows, catalogFields ?? [], job.file_format);
+    } catch (err) {
+      logWarn('catalog_import.quality_failed', { ...logCtx, error: err instanceof Error ? err.message : String(err) });
+    }
+    await finish({ status: 'done', ...counters, quality });
+    logInfo('catalog_import.done', { ...logCtx, ...counters, issues: quality?.issues.length ?? null });
   } catch (err) {
     const { message } = reportError('catalog_import.failed', err, logCtx);
     await finish({ status: 'error', error_message: message });

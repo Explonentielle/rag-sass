@@ -99,6 +99,7 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
       detectedFields: job.detected_fields ?? null,
       newFields: job.new_fields ?? null,
       notes: job.analysis?.notes ?? null,
+      quality: job.quality ?? null,
       processed: job.processed,
       total: job.total,
     })

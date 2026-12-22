@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import CatalogQualityReport from '@/components/CatalogQualityReport';
+import type { CatalogQualityReport as CatalogQualityReportData } from '@/types/database';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
@@ -23,6 +25,8 @@ interface JobView {
   detectedFields?: CatalogField[] | null;
   newFields?: CatalogField[] | null;
   notes?: string[] | null;
+  /** Compte rendu de qualité du fichier (P3.20). */
+  quality?: CatalogQualityReportData | null;
   processed?: number;
   total?: number;
 }
@@ -97,6 +101,7 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
                 detectedFields: next.job.detected_fields ?? null,
                 newFields: next.job.new_fields ?? null,
                 notes: next.job.analysis?.notes ?? null,
+                quality: next.job.quality ?? null,
                 processed: next.job.processed,
                 total: next.job.total,
               }
@@ -250,6 +255,7 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
                   ))}
                 </ul>
               )}
+              {job.status === 'done' && job.quality && <CatalogQualityReport report={job.quality} />}
               {ACTIVE.includes(job.status) && (
                 <button type="button" onClick={() => handleCancel(job.id)} className="font-medium text-slate-500 hover:text-slate-700">
                   Annuler

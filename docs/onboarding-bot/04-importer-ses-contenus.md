@@ -87,6 +87,18 @@ L'ordre des critères compte : le premier est le plus important. Quand aucun pro
 
 Les critères se règlent dans la section Catalogue, rubrique « Critères de recherche du catalogue ».
 
+## Comment savoir si mon fichier catalogue est bien rempli ?
+
+À la fin de chaque import, Corpus.ai affiche sous l'import un compte rendu « Qualité de votre fichier ». Il signale ce qui empêche le corpus de bien répondre :
+- produits sans prix lisible : ils n'apparaissent pas dans les recherches par budget ni dans « le moins cher » ;
+- lignes sans nom, ignorées à l'import ;
+- références ou noms en double ;
+- critère presque vide (rempli sur moins de 30 % des produits), critère avec une valeur différente à chaque produit, ou la même valeur partout ;
+- liens de fiche produit ou adresses d'images mal formés ;
+- quelques incohérences repérées par une relecture automatique d'un échantillon de 30 lignes (une catégorie qui contredit le nom du produit, une valeur dans la mauvaise colonne).
+
+Chaque point donne le numéro de ligne de quelques produits concernés dans votre fichier et la correction à faire. Corrigez de préférence votre fichier source, puis réimportez-le : seuls les produits modifiés sont réindexés. Cette analyse ne consomme pas de crédits.
+
 ## Comment aider le corpus à comprendre les questions de vos clients sur un critère ?
 
 Sous chaque critère, le lien « Aider le bot à comprendre les questions (facultatif) » ouvre deux réglages. Ils ne modifient pas vos fiches : ils servent seulement à traduire les mots d'un client en critères de recherche. Laissez-les vides si le corpus comprend déjà bien les questions.
