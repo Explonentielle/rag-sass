@@ -1632,9 +1632,10 @@ l'index.
   2026-12-09, les écritures MCP sont aussi permises dans les corpus Site web
   (publics) : un document piégé lu par l'outil du client pourrait y faire
   publier un texte. Risque accepté ; la corbeille et le journal le réduiraient.
-- Envoi direct `get_upload_url` jamais terminé : document laissé « en
-  attente », à nettoyer à la main ; envoi `curl -X PUT` vérifié en
-  prod le 2026-12-09 (item 105 A).
+- ✅ Envoi direct `get_upload_url` jamais terminé (corrigé le 2026-12-22) :
+  la purge de nuit supprime le document « en attente » et son fichier après
+  2 jours sans `finish_upload` (`lib/documents/abandonedUploads.ts`) ;
+  envoi `curl -X PUT` vérifié en prod le 2026-12-09 (item 105 A).
 - Import de site : originaux HTML lourds (item 103).
 - ✅ **Bug de facturation** (vu et corrigé le 2026-12-14) : à la fin d'un
   abonnement, le webhook Stripe repassait l'organisation en Solo au lieu de

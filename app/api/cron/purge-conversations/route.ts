@@ -5,6 +5,7 @@ import { purgeExpiredDocumentTrash } from '@/lib/documents/documentTrash';
 import { purgeMcpJournal } from '@/lib/mcp/writeJournal';
 import { sweepOrphans } from '@/lib/maintenance/orphanSweep';
 import { purgeImportFiles } from '@/lib/catalog/importFiles';
+import { purgeAbandonedUploads } from '@/lib/documents/abandonedUploads';
 import { logError } from '@/lib/logger';
 
 // Without CRON_SECRET set, the auth check below never reads `request`
@@ -47,6 +48,8 @@ export async function GET(request: Request) {
   await step('journal', () => purgeMcpJournal(admin));
   // Fichiers des imports finis ou abandonnés (migration 0068).
   const importFiles = await step('imports', () => purgeImportFiles(admin));
+  // Envois directs MCP (get_upload_url) jamais terminés par finish_upload.
+  const uploads = await step('envois', () => purgeAbandonedUploads(admin));
   // Restes d'un corpus supprimé : fichiers stockés et segments de l'index orphelins.
   const orphans = await step('orphelins', () => sweepOrphans(admin));
   return NextResponse.json(
@@ -54,6 +57,7 @@ export async function GET(request: Request) {
       purged: conversations?.purged ?? null,
       trashedDocumentsPurged: documents?.purged ?? null,
       importFilesRemoved: importFiles?.removed ?? null,
+      abandonedUploadsRemoved: uploads?.removed ?? null,
       orphans,
       ...(failures.length > 0 && { errors: failures }),
     },
