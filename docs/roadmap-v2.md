@@ -1493,7 +1493,7 @@ Fait et poussé depuis le 21/12 (détail dans les commits et la batterie, sectio
   P5.6 (tâches par MCP) ; P1.1, P1.3, P1.4 attendent les prix ; lancement
   (domaine, Resend, Stripe live, VPS France) attend le fondateur.
 
-**Suppression d'un corpus vérifiée le 2026-12-22** : en base, rien ne reste (liaisons en cascade ; consommation, actions, journal MCP et documents générés gardés mais détachés). Dans le stockage, 10 fichiers de catalogue importés restaient sous 4 corpus supprimés : la suppression d'un corpus et d'une organisation les efface désormais (), et la purge quotidienne nettoie les restes d'un corpus disparu, fichiers stockés et segments de l'index dont la suppression aurait échoué (, rien n'est touché si la liste des corpus est illisible ou vide).
+**Suppression d'un corpus vérifiée le 2026-12-22** : en base, rien ne reste (liaisons en cascade ; consommation, actions, journal MCP et documents générés gardés mais détachés). Dans le stockage, 10 fichiers de catalogue importés restaient sous 4 corpus supprimés : la suppression d'un corpus et d'une organisation les efface désormais (`import_jobs.storage_path`), et la purge quotidienne nettoie les restes d'un corpus disparu, fichiers stockés et segments de l'index dont la suppression aurait échoué (`lib/maintenance/orphanSweep.ts`, rien n'est touché si la liste des corpus est illisible ou vide).
 
 
 ## Dette connue, à garder en vue
