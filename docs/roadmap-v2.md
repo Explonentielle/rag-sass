@@ -234,6 +234,7 @@ d'eux-mêmes.
 | P3.22 | Catalogue Shopify par `/products.json` paginé : toutes les pages, variantes aplaties en colonnes, HTML retiré | 📝 quand un prospect Shopify se présente |
 | P3.23 | Enrichissement à l'import, en option : photos produit lues par un modèle (texte visible, caractéristiques) et page de la fiche produit lue, en plus du catalogue | 📝 idée ; volet photos mis de côté le 2026-12-22 |
 | P3.24 | « moins de 3 € » exclut 3 € (borne stricte), « 3 € maximum » l'inclut | ✅ 2026-12-22, vérifié en prod |
+| P3.25 | Produits disponibles devant les épuisés dans les résultats de catalogue | ✅ 2026-12-22, vérifié en prod |
 
 **P3.1** : type, destination, prix, durée, disponibilité, dimensions,
 usage… stockés à côté du texte dans Elasticsearch, lus dans la question par
@@ -603,6 +604,18 @@ P3.18. Intérêt : un bot de démo sur le catalogue d'un prospect sans rien lui
 demander, et une resynchro sans export manuel. Ni stock chiffré, ni
 métachamps, ni commandes : ceux-là demandent l'API Admin, donc une appli
 Shopify (Phase 5 si la demande vient).
+
+**P3.25 : disponibles d'abord** (2026-12-22). Sur 56 livres de poche à
+moins de 3 €, les 8 fiches montrées au bot étaient choisies par pertinence, 6
+épuisées. `lib/catalog/stock.ts` : quand le corpus a un champ de
+disponibilité (Disponibilité, Stock, Availability), la recherche par critères
+lit 64 fiches et fait passer les disponibles (en stock, disponible, dernières
+places) devant les inconnues (sur commande) puis les indisponibles (épuisé,
+rupture, complet), dans l'ordre de la recherche à l'intérieur de chaque
+groupe, avant d'en garder 8. Un épuisé demandé par son titre reste trouvé.
+Vérifié en prod : les 8 fiches montrées sont en stock ; « Journal du dehors »
+(épuisé) toujours trouvé et signalé épuisé. Limite : au-delà de 64 fiches
+correspondantes, un disponible classé plus loin n'est pas remonté.
 
 **P3.24 : bornes strictes** (2026-12-22, catalogue Lire et Créer). « Un livre
 de poche à moins de 3 € » donnait « au plus 3 € » : 958 livres, les 8 montrés
