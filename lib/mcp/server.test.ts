@@ -214,6 +214,14 @@ const TABLES: Record<string, Record<string, unknown>[]> = {
     { id: 'g1', title: 'Synthèse', content: 'Trois points clés.', organization_id: 'org1' },
     { id: 'g2', title: 'Autre org', content: 'Secret.', organization_id: 'org2' },
   ],
+  // Actions (roadmap V2 P5.6).
+  tasks: [
+    { id: 't1', organization_id: 'org1', chatbot_id: null, title: 'Relancer le devis Dupont', description: null, due_date: null, due_time: null, priority: 'high', remind_before_minutes: null, status: 'pending' },
+    { id: 't2', organization_id: 'org1', chatbot_id: 'c2', title: 'Mettre à jour la FAQ', description: 'Horaires de Noël', due_date: '2027-01-05', due_time: null, priority: 'normal', remind_before_minutes: 1440, status: 'pending' },
+    { id: 't3', organization_id: 'org2', chatbot_id: 'x1', title: 'Secret autre org', description: null, due_date: null, due_time: null, priority: 'normal', remind_before_minutes: null, status: 'pending' },
+    { id: 't4', organization_id: 'org1', chatbot_id: 'c1', title: 'Classer les contrats', description: null, due_date: null, due_time: null, priority: 'normal', remind_before_minutes: null, status: 'done' },
+  ],
+  api_keys: [{ id: 'k20', created_by: 'u1' }],
 };
 
 // Originaux lus dans le Storage simulé.
@@ -989,5 +997,55 @@ describe('settings tools (roadmap V2 P5.7)', () => {
     expect((await callTool(null, 'set_settings', { corpus_id: 'c2' }, { canConfigure: true, keyId: 'k10' })).isError).toBe(true);
     expect((await callTool(null, 'set_settings', { corpus_id: 'x1', bot_name: 'X' }, { canConfigure: true, keyId: 'k10' })).isError).toBe(true);
     expect(updated).toEqual([]);
+  });
+});
+
+// Actions par MCP (roadmap V2 P5.6).
+describe('task tools', () => {
+  beforeEach(() => {
+    inserted.length = 0;
+    updated.length = 0;
+  });
+
+  it('lists the pending actions of the organization only, and only those of its corpora for a limited key', async () => {
+    const all = await callTool(null, 'list_tasks');
+    expect(all.text).toContain('Relancer le devis Dupont');
+    expect(all.text).toContain('Mettre à jour la FAQ');
+    expect(all.text).not.toContain('Secret autre org');
+    expect(all.text).not.toContain('Classer les contrats');
+    const limited = await callTool(['c2'], 'list_tasks');
+    expect(limited.text).toContain('Mettre à jour la FAQ');
+    expect(limited.text).not.toContain('Relancer le devis Dupont');
+    expect((await callTool(null, 'list_tasks', { status: 'done' })).text).toContain('Classer les contrats');
+  });
+
+  it('creates an action only with the add right, sent to the key creator and attached to the corpus of a limited key', async () => {
+    // Sans le droit d'ajout, l'outil n'est pas proposé à la clé.
+    await expect(callTool(null, 'create_task', { title: 'Appeler Lire et Créer' })).rejects.toThrow('not found');
+    const created = await callTool(['c1'], 'create_task', { title: 'Appeler le client', due_date: '2027-02-01', remind_before_minutes: 1440 }, { canWrite: true, keyId: 'k20' });
+    expect(created.isError).toBe(false);
+    expect(inserted).toEqual([
+      {
+        table: 'tasks',
+        row: expect.objectContaining({ organization_id: 'org1', created_by: 'u1', chatbot_id: 'c1', title: 'Appeler le client', due_date: '2027-02-01', remind_before_minutes: 1440 }),
+      },
+    ]);
+  });
+
+  it('says which details were ignored and refuses a corpus outside the key', async () => {
+    const created = await callTool(null, 'create_task', { title: 'Écrire au comptable', due_date: '1er février' }, { canWrite: true, keyId: 'k21' });
+    expect(created.text).toContain('échéance « 1er février » illisible');
+    expect((await callTool(['c1'], 'create_task', { title: 'X', corpus_id: 'c2' }, { canWrite: true, keyId: 'k21' })).isError).toBe(true);
+  });
+
+  it('completes or reopens an action with the update right, never one of another organization', async () => {
+    await expect(callTool(null, 'complete_task', { task_id: 't1' })).rejects.toThrow('not found');
+    expect((await callTool(null, 'complete_task', { task_id: 't3' }, { canUpdate: true, keyId: 'k22' })).isError).toBe(true);
+    expect((await callTool(null, 'complete_task', { task_id: 't1' }, { canUpdate: true, keyId: 'k22' })).text).toContain('terminée');
+    expect((await callTool(null, 'complete_task', { task_id: 't4', status: 'pending' }, { canUpdate: true, keyId: 'k22' })).text).toContain('rouverte');
+    expect(updated).toEqual([
+      { table: 'tasks', row: { status: 'done' }, id: 't1' },
+      { table: 'tasks', row: { status: 'pending' }, id: 't4' },
+    ]);
   });
 });

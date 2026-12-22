@@ -857,7 +857,7 @@ locaux.
 | P5.3 | HubSpot | 📝 |
 | P5.4 | Palier revendeur pour agences web : marque blanche, plusieurs clients | 📝 |
 | P5.5 | Éditions par secteur : champ « édition » sur l'organisation, onboarding et modèle d'assistant par secteur (item 101) | ⏸️ |
-| P5.6 | Tâches par le serveur MCP : créer, lister, terminer une tâche (avec échéance et rappel) | 📝 |
+| P5.6 | Tâches par le serveur MCP : créer, lister, terminer une tâche (avec échéance et rappel) | ✅ 2026-12-22 : `list_tasks`, `create_task` (droit ajout), `complete_task` (droit modification), `lib/mcp/taskTools.ts` |
 | P5.7 | Réglages d'un corpus par le serveur MCP (`get_settings`, `set_settings`) | ✅ 2026-12-22 |
 
 **P5.7** (2026-12-22) : `get_settings` / `set_settings` pour régler un corpus

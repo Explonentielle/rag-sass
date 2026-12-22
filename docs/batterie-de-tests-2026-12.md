@@ -216,6 +216,7 @@ réglages faits le 2026-12-15 (anciens I1 à I5).
 | J14 | Ouvrir le chat une fois, le fermer, recharger la page | Plus de bulle pour ce visiteur |
 | J15 | Ouvrir le site du client avec ?corpus_teaser=1 à la fin de l'adresse (ex. https://votreaccompagnateur.fr/?corpus_teaser=1), même après avoir déjà utilisé le chat | La bulle apparaît au bout de 1,5 seconde à chaque chargement ; au chargement de la page, plus de carré blanc autour du bouton |
 | J16 | Catalogue > Critères de recherche : sous un critère de type liste, « Aider le bot à comprendre les questions sur … (facultatif) » | Une explication, « Comment vos clients le disent » avec un exemple tiré des vraies valeurs du critère, « Valeurs qui ne sont pas des produits » avec les valeurs du critère en pastilles cliquables (un clic coche, un second décoche), puis enregistrer : le réglage est gardé |
+| J17 | Depuis Claude ou Cursor avec une clé MCP qui a le droit d'ajout : « Crée une action : relancer le devis Dupont vendredi, rappel la veille », puis « liste mes actions », puis « termine cette action » (droit de modification) | L'action apparaît dans la page Actions avec la bonne échéance et le rappel ; la liste la montre avec son task_id ; terminée, elle passe dans « Terminées ». La veille, l'email de rappel arrive à la personne qui a créé la clé |
 
 ---
 

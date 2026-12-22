@@ -146,6 +146,8 @@ Un propriétaire ou un administrateur crée une clé d'accès dans le menu Conne
 
 La clé n'est affichée qu'une fois, avec la configuration prête à copier. Elle se révoque en un clic. Les recherches faites par l'outil consomment des crédits comme des questions.
 
+L'outil peut aussi gérer vos actions (la page Actions) : les lister avec toutes les clés, en créer une avec le droit d'ajout (intitulé, échéance, rappel par email, corpus), et en terminer une avec le droit de modification. Par exemple : « Crée une action : relancer le devis Dupont vendredi, rappel la veille ». Le rappel est envoyé à la personne qui a créé la clé.
+
 ChatGPT et la version web de Claude ne sont pas encore pris en charge.
 
 ## Peut-on régler le ton et les règles de réponse dans Corpus.ai ?

@@ -38,11 +38,11 @@ type Rights = Record<Right, boolean>;
 const NO_RIGHTS: Rights = { canWrite: false, canUpdate: false, canDelete: false, canConfigure: false };
 
 const RIGHTS: { id: Right; label: string; hint: string }[] = [
-  { id: 'canWrite', label: 'Ajout', hint: 'ajouter un texte ou une page web. Chaque ajout est marqué « Ajouté via MCP » dans le corpus.' },
+  { id: 'canWrite', label: 'Ajout', hint: 'ajouter un texte ou une page web (marqué « Ajouté via MCP » dans le corpus) et créer une action dans la page Actions.' },
   {
     id: 'canUpdate',
     label: 'Modification',
-    hint: 'remplacer le contenu d’un document Markdown ; il est réindexé aussitôt, l’ancien texte est écrasé.',
+    hint: 'remplacer le contenu d’un document Markdown (réindexé aussitôt, l’ancien texte est écrasé) et terminer ou rouvrir une action.',
   },
   { id: 'canDelete', label: 'Suppression', hint: 'mettre un document à la corbeille : il n’est plus utilisé, et reste restaurable 30 jours depuis le tableau de bord.' },
   {

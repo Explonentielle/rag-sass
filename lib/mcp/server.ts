@@ -34,6 +34,7 @@ import { checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { checkRateLimit } from '@/lib/chat/rateLimit';
 import { logError, logInfo, logWarn } from '@/lib/logger';
 import type { McpKeyContext } from '@/lib/mcp/apiKeys';
+import { registerTaskTools } from '@/lib/mcp/taskTools';
 
 // Serveur MCP (docs/roadmap.md items 97 et 99) : les outils IA du
 // client (Claude Desktop, Cursor, n8n...) listent ses corpus et ses documents,
@@ -1090,6 +1091,9 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       }
     );
   }
+
+  // Actions de l'organisation (roadmap V2 P5.6) : lecture pour toute clé, création avec le droit d'ajout, fin avec celui de modification.
+  registerTaskTools(server, admin, key, { loadCorpora, checkWriteRate });
 
   if (!key.canWrite) return server;
 

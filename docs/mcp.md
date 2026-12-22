@@ -134,6 +134,18 @@ Régler un bot depuis l'outil IA (item 107) :
 | `get_settings` | Droit **configuration**. Lit les réglages d'un corpus hors comportement et champs : nom, visibilité, widget (publication, sites autorisés, nom affiché, accueil, questions proposées, bulle d'invitation, messages d'attente, fiches produit), options des visiteurs, prospects et rendez-vous, mise à jour des pages | Non |
 | `set_settings` | Droit **configuration**. Modifie les réglages donnés (noms de `get_settings`) par `lib/chatbots/updateSettings.ts`, la même fonction que l'onglet du tableau de bord : mêmes contrôles, mêmes paliers ; renvoie les anciennes valeurs. Webhook des prospects, outil email, tâches, agenda et documents générés restent au tableau de bord | Non |
 
+Actions de l'organisation (roadmap V2 P5.6, `lib/mcp/taskTools.ts`), les
+mêmes que la page Actions. Une clé limitée à certains corpus ne voit et ne
+crée que des actions rattachées à ses corpus ; une clé ouverte à tous voit
+aussi celles sans corpus. Le rappel par email va à la personne qui a créé la
+clé, comme pour une action créée dans l'application :
+
+| Outil | Rôle | Crédits |
+|---|---|---|
+| `list_tasks` | **Toutes les clés.** Actions à faire (par défaut), terminées ou toutes, filtre facultatif par corpus ; titre, échéance, priorité, rappel, corpus, `task_id` ; 100 au plus | Non |
+| `create_task` | Droit **ajout**. Crée une action : intitulé, détails, échéance AAAA-MM-JJ et heure facultatives (heure de Paris), priorité, rappel (à l'échéance, 1 h avant, la veille), corpus ; une date ou un rappel illisibles sont ignorés et signalés | Non |
+| `complete_task` | Droit **modification**. Termine une action, ou la rouvre (`status: pending`) | Non |
+
 Tout ajout ou modification par MCP passe par l'indexation standard, jamais
 par l'indexation IA du corpus (item 105) : l'outil du client prépare lui-même
 des documents propres, et l'indexation IA coûte environ 0,5 crédit par
