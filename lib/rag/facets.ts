@@ -158,6 +158,12 @@ function finiteNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
+// Bornes exclues et égales (« moins de 3 € » lu min 3, max 3) : intervalle vide, ramené à « moins de ».
+function strictBounds(field: string, min: number | null, max: number | null, strict: boolean): FieldFilter {
+  if (!strict) return { field, values: [], min, max };
+  return { field, values: [], min: min !== null && max !== null && min >= max ? null : min, max, strict: true };
+}
+
 /** Critères lus dans la sortie du modèle : champ inconnu, valeur absente ou tri sur un texte sont ignorés. */
 export function parseCriteria(raw: unknown, fields: CatalogField[]): QueryCriteria {
   if (!raw || typeof raw !== 'object') return { ...EMPTY_CRITERIA };
@@ -170,7 +176,7 @@ export function parseCriteria(raw: unknown, fields: CatalogField[]): QueryCriter
     const field = byKey.get(f.field as string);
     if (!field || filters.some((x) => x.field === field.key)) continue;
     const filter: FieldFilter = isNumericField(field)
-      ? { field: field.key, values: [], min: finiteNumber(f.min), max: finiteNumber(f.max), ...(f.strict === true && { strict: true }) }
+      ? strictBounds(field.key, finiteNumber(f.min), finiteNumber(f.max), f.strict === true)
       : field.type === 'date'
         ? { field: field.key, values: stringList(f.values).filter((v) => parseIsoDay(v) !== null).slice(0, 2), min: null, max: null }
         : { field: field.key, values: stringList(f.values), min: null, max: null, exclude: stringList(f.exclude) };

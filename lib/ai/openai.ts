@@ -409,8 +409,13 @@ ${fields.map(fieldLine).join('\n')}
   - exclude : les valeurs refusées d'un champ texte, liste ou lieu (« pas en noir », « sans abonnement », « ailleurs qu'en Bretagne », « tout sauf d'occasion »). Une valeur refusée n'est jamais dans values. Sinon une liste vide.
   - Un lieu dit par exclusion (« à l'étranger », « hors de France », « ailleurs qu'en … ») va dans exclude du champ lieu concerné, jamais dans un autre champ, même si une valeur d'un autre champ contient le même mot. Un critère déjà donné que le dernier message ne contredit pas reste.
   - Souhait exprimé en mots courants : traduis-le en valeurs du catalogue (values ou exclude) quand elles l'expriment clairement d'après les valeurs listées ci-dessus, en suivant d'abord les « mots courants » donnés pour un champ. N'ajoute jamais un critère que la demande ne porte pas (un type, une destination) pour traduire un souhait. Si aucune valeur ne correspond, ne mets pas de filtre. values pour un champ texte, liste ou lieu (les valeurs demandées, au plus près des valeurs du catalogue) ; min et max pour un champ numérique, dans l'unité du champ (convertis si besoin : 10 cm = 100 mm). Champs non exprimés : absents. Une question qui ne cherche pas dans le catalogue (procédure, conditions, explication) n'a aucun filtre.
-  - Prix : par personne ou par unité, comme dans le catalogue (un budget total pour N personnes est divisé par N). « moins de 800 € » : max 800.
-  - strict : true quand la borne est exclue (« moins de 800 € », « en dessous de 800 € », « plus de 300 pages », « au-delà de 10 kg ») ; false quand elle est comprise (« 800 € maximum », « jusqu'à 800 € », « au plus 800 € », « budget de 800 € », « au moins 300 pages », « entre 10 et 20 € ») et pour un champ non numérique.
+  - Prix : par personne ou par unité, comme dans le catalogue (un budget total pour N personnes est divisé par N). Une limite haute va dans max (min null), une limite basse dans min (max null) :
+    « moins de 800 € », « en dessous de 800 € » : min null, max 800, strict true.
+    « 800 € maximum », « 800 € max », « jusqu'à 800 € », « au plus 800 € », « budget de 800 € » : min null, max 800, strict false.
+    « plus de 300 pages », « au-delà de 300 pages » : min 300, max null, strict true.
+    « au moins 300 pages », « 300 pages minimum » : min 300, max null, strict false.
+    « entre 10 et 20 € » : min 10, max 20, strict false.
+  - strict vaut false pour un champ non numérique.
   - Durée en jours : « une semaine » 7 à 9 ; « un week-end » 2 à 3 ; « ce week-end » est à la fois une date et une durée de 2 à 3 ; « 10 jours » 9 à 11.
   - Un mot générique (« produit », « offre », « article ») n'est pas une valeur à filtrer.
   - Un nombre qui fait partie d'un nom, d'un modèle ou d'une référence (« iPhone 15 », « Clio 5 », « Windows 11 », « A320 ») n'est pas une mesure : il reste dans keywordQuery et ne donne ni min ni max à un champ numérique. De même, un lieu qui fait partie du nom d'un produit (« le circuit des temples aux Alpes », « la cuvée Côte de Nuits ») n'est pas un critère de lieu : le nom reste dans keywordQuery.

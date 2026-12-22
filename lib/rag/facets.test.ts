@@ -274,3 +274,10 @@ describe('strict bounds (« moins de 3 € »)', () => {
     expect(describeCriteria(ask({ filters: [{ field: 'prix', values: [], min: null, max: 3 }] }), VOYAGE)).toContain('au plus 3');
   });
 });
+
+describe('strict bounds read as an empty range', () => {
+  it('turns « moins de 3 € » read as min 3, max 3 into a strict upper bound', () => {
+    const c = parseCriteria({ filters: [{ field: 'prix', values: [], exclude: [], min: 3, max: 3, strict: true }] }, VOYAGE);
+    expect(c.filters).toEqual([{ field: 'prix', values: [], min: null, max: 3, strict: true }]);
+  });
+});
