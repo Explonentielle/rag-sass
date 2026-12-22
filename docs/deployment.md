@@ -248,6 +248,48 @@ personnalisé, pas appeler une API tierce. Resend fournit justement un
 
 Aucun changement de code nécessaire une fois ça configuré.
 
+### Liens des emails Supabase : mot de passe oublié et invitation (2026-12-22)
+
+`app/auth/callback/route.ts` accepte deux formes de lien : `code` (lien par
+défaut de Supabase, qui ne marche que dans le navigateur où la demande a été
+faite) et `token_hash` (valable sur n'importe quel appareil : demande faite
+sur l'ordinateur, email ouvert sur le téléphone). Les modèles ci-dessous
+utilisent `token_hash`.
+
+1. **Authentication → URL Configuration**
+   - Site URL : `https://rag-sass-seven.vercel.app` (puis le nom de domaine
+     définitif au lancement : c'est lui que `{{ .SiteURL }}` met dans les liens).
+   - Redirect URLs : `https://rag-sass-seven.vercel.app/auth/callback**`
+     (les `**` laissent passer `?type=recovery`), plus
+     `http://localhost:3000/auth/callback**` pour le local.
+2. **Authentication → Emails → Templates → Reset Password**
+   - Objet : `Choisissez un nouveau mot de passe Corpus.ai`
+   - Corps :
+     ```html
+     <h2>Nouveau mot de passe</h2>
+     <p>Bonjour,</p>
+     <p>Vous avez demandé à changer le mot de passe de votre compte Corpus.ai ({{ .Email }}).</p>
+     <p><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery">Choisir un nouveau mot de passe</a></p>
+     <p>Ce lien est valable une heure et ne sert qu'une fois. Si vous n'êtes pas à l'origine de cette demande, ignorez cet email : votre mot de passe actuel reste valable.</p>
+     <p>L'équipe Corpus.ai</p>
+     ```
+3. **Authentication → Emails → Templates → Invite user**
+   - Objet : `Vous êtes invité sur Corpus.ai`
+   - Corps :
+     ```html
+     <h2>Invitation sur Corpus.ai</h2>
+     <p>Bonjour,</p>
+     <p>Vous êtes invité à rejoindre une organisation sur Corpus.ai, l'outil qui répond à partir des documents et du catalogue de l'entreprise.</p>
+     <p><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=invite">Accepter l'invitation et choisir mon mot de passe</a></p>
+     <p>Ce lien ne sert qu'une fois. Si vous ne vous attendiez pas à cette invitation, ignorez cet email.</p>
+     <p>L'équipe Corpus.ai</p>
+     ```
+4. Tester : « Mot de passe oublié ? » sur la page de connexion avec un compte
+   existant, en ouvrant l'email sur un autre appareil ; puis une invitation
+   vers une adresse qui n'a jamais eu de compte. Sans SMTP personnalisé
+   (section précédente), l'expéditeur intégré de Supabase n'envoie que
+   quelques emails par heure.
+
 **Même domaine pour l'outil email agentique** : une fois le domaine vérifié
 sur Resend ici, il sert aussi à `RESEND_API_KEY`/`RESEND_FROM_EMAIL` (étape
 5, Vercel) — pas besoin de vérifier un deuxième domaine, une seule clé API

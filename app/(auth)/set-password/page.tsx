@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
@@ -20,6 +20,9 @@ export default function SetPasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Mot de passe oublié (?mode=reset, app/auth/callback) : même page, autres mots. Lu ici, pas via useSearchParams (Suspense).
+  const [reset, setReset] = useState(false);
+  useEffect(() => setReset(new URLSearchParams(window.location.search).get('mode') === 'reset'), []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -54,9 +57,13 @@ export default function SetPasswordPage() {
         </div>
 
         <Card className="p-8">
-          <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-slate-900">Bienvenue sur Corpus.ai</h1>
+          <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-slate-900">
+            {reset ? 'Nouveau mot de passe' : 'Bienvenue sur Corpus.ai'}
+          </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Choisissez un mot de passe pour votre compte avant de continuer.
+            {reset
+              ? 'Choisissez votre nouveau mot de passe : il remplace l’ancien dès l’enregistrement.'
+              : 'Choisissez un mot de passe pour votre compte avant de continuer.'}
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">

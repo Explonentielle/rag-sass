@@ -72,12 +72,24 @@ recherche sur catalogue, en libre-service et à prix affiché, pour les PME.
 | P0.3 | Domaine vérifié chez Resend | 📝 |
 | P0.4 | Stripe en mode live | 📝 |
 | P0.5 | VPS (Elasticsearch, OCR, travailleur) déplacé du Canada vers la France | 📝 décidé le 2026-12-14, avant le lancement ; puis mettre à jour Confidentialité et `docs/onboarding-bot/07`, `09` |
+| P0.6 | Mot de passe oublié (lien sur la connexion, email, nouveau mot de passe) | ✅ 2026-12-22 (code) ; modèles d'email et URL à régler dans Supabase, `docs/deployment.md` |
 
 **P0.1** : depuis le 2026-08-02, l'article 50 du règlement européen sur l'IA
 impose d'informer l'utilisateur qu'il échange avec une IA. Aucune mention
 trouvée le 2026-12-09 dans `components/ChatWidget.tsx` ni
 `components/EmbedBubbleWidget.tsx`. Une ligne discrète sous le message
 d'accueil ou dans l'en-tête suffit, non désactivable par le client.
+
+**P0.6** (2026-12-22) : aucun moyen de réinitialiser un mot de passe oublié
+jusque-là (seule la connexion Google dépannait). `/forgot-password` appelle
+`resetPasswordForEmail` (même message que le compte existe ou non),
+`app/auth/callback` accepte aussi les liens `token_hash` (valables sur un
+autre appareil que celui de la demande) et renvoie vers
+`/set-password?mode=reset`. Les modèles d'email « Reset Password » et
+« Invite user » en `token_hash` sont dans `docs/deployment.md` : avec le
+modèle d'invitation par défaut, `type=invite` n'arrive pas forcément dans
+l'adresse de retour, et l'invité pourrait ne jamais passer par le choix du
+mot de passe (à vérifier avec une adresse sans compte).
 
 **P0.3** : sans domaine vérifié, les emails (leads, rappels) ne partent que
 vers l'adresse du compte Resend, jamais vers un vrai client.

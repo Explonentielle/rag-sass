@@ -20,9 +20,9 @@ export default function LoginPage() {
 
   // Set by app/auth/callback when the Google return or the email link fails. Read here, not via useSearchParams (needs a Suspense boundary).
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('error') === 'callback') {
-      setError("La connexion n'a pas abouti. Réessayez.");
-    }
+    const code = new URLSearchParams(window.location.search).get('error');
+    if (code === 'callback') setError("La connexion n'a pas abouti. Réessayez.");
+    if (code === 'reset') setError('Ce lien de réinitialisation a expiré ou a déjà servi : demandez-en un nouveau avec « Mot de passe oublié ? ».');
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -79,7 +79,12 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="login-2">Mot de passe</Label>
+              <div className="flex items-baseline justify-between gap-2">
+                <Label htmlFor="login-2">Mot de passe</Label>
+                <Link href="/forgot-password" className="text-xs font-medium text-brand-700 hover:text-brand-800">
+                  Mot de passe oublié ?
+                </Link>
+              </div>
               <Input
                 id="login-2"
                 autoComplete="current-password"
