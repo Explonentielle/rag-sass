@@ -87,9 +87,23 @@ vers l'adresse du compte Resend, jamais vers un vrai client.
 | # | Item | Statut |
 |---|---|---|
 | P1.1 | Niveau de prix des paliers | ❓ |
-| P1.2 | Plafonds en nombre de produits, pas de documents | 🚀 2026-12-09 : gratuit 50, Solo 2 000, Pro 10 000 documents (un produit = un document), PME et Métier sans limite |
+| P1.2 | Plafonds en nombre de produits, pas de documents | 🚀 2026-12-09 : gratuit 50, Solo 2 000, Pro 10 000 documents (un produit = un document), PME et Métier sans limite ; Solo ramené à 200 le 2026-12-21 (P1.5) |
 | P1.3 | Forfait « mise en route catalogue » | ❓ |
 | P1.4 | Page tarifs : indexation standard incluse, indexation IA en option | 📝 |
+| P1.5 | Catalogue produits à partir du Pro ; Solo réduit au site, à la FAQ et aux documents (200 documents) | ✅ 2026-12-21 |
+
+**P1.5** (décision du 2026-12-21) : le Solo annonçait « votre catalogue, votre
+site ou vos documents » avec 2 000 documents, et rien n'empêchait un client
+Solo de créer un corpus Catalogue : le cœur de l'offre partait au prix
+d'entrée. Désormais `CATALOG_ALLOWED_PLANS` = Pro, PME, Métier (gratuit
+compris dans le refus, ouvrable plus tard pour un essai limité à 50 fiches),
+vérifié à la création d'un corpus Catalogue (type grisé, refus serveur), à
+l'import (fichier, flux, MCP, `prepareCatalogImport`) et au réglage des
+champs (onglet et MCP `set_catalog_fields`). Solo : « votre site, votre FAQ
+ou vos documents », 200 documents. Textes des paliers et documentation du bot
+d'aide (`docs/onboarding-bot`) mis à jour. Aucune organisation Solo en prod
+ce jour-là. Le Solo est gardé comme prix d'appel, sans le mettre en avant ; à
+supprimer s'il ne trouve pas preneur.
 
 **P1.1** : les paliers actuels (Solo 9 €, Pro 19 €, PME 49 €, Métier dès
 199 €, `lib/billing/plans.ts`) sont loin du panier visé dans l'item 101 (200
@@ -1345,6 +1359,40 @@ Laissés tels quels (décision du fondateur) : fin de la migration 0033
   widgets, y compris ceux déjà installés (décision du fondateur) ; texte
   personnalisable (120 caractères) dans l'onglet Widget ; ne revient pas
   chez un visiteur qui a déjà ouvert le chat, ni 7 jours après fermeture.
+
+**Passation du 2026-12-22 (session démos, widget, posture vendeuse)**
+
+Fait et poussé depuis le 21/12 (détail dans les commits et la batterie, section J) :
+- Démos : menu de l'accueil partagé (`components/landing/TopNav.tsx`), bouton
+  « Nouvelle conversation », fenêtre « Voir les réglages et le catalogue »
+  en lecture seule ; comportements des deux démos en conseiller-vendeur.
+- Widget : conversation neuve après 24 h ; bulle d'invitation (migration 0064
+  appliquée, 1,5 s, aperçu `?corpus_teaser=1`, fond transparent dès le
+  chargement) ; réglages de /embed en cache 5 min vidé à chaque
+  enregistrement (`lib/chat/cachedWidgetConfig.ts`).
+- Cartes produit dans l'ordre de la réponse, rupture en dernier.
+- Critères du catalogue : « Lecture des demandes » renommée et expliquée
+  (« Comment vos clients le disent », « Valeurs qui ne sont pas des
+  produits » en pastilles), section ajoutée à
+  `docs/onboarding-bot/04-importer-ses-contenus.md`.
+- Posture vendeuse par défaut dans les trois comportements de départ des
+  catalogues (`lib/ai/prompts.ts` : catalogue, voyage, matériaux). Les corpus
+  existants gardent leur texte.
+
+À reprendre :
+- Recharger `docs/onboarding-bot/04-importer-ses-contenus.md` dans le corpus
+  du bot de support (la clé MCP de l'agent n'y a pas accès).
+- Point P (corpus de test) garde le nouveau comportement « matériaux »
+  appliqué pour test le 22/12 (choix du fondateur) ; ancien texte : version
+  sans la section « Posture de conseiller-vendeur », style « précis et
+  sobre ».
+- Tests de la batterie à faire par le fondateur : J1 à J16 (rendu de la
+  bulle et des démos, réglages des critères), plus les sections B à I
+  restantes.
+- Prochaines étapes proposées : P3.20 (compte rendu de qualité du catalogue
+  après import, à coordonner avec la session qui travaille sur l'import),
+  P5.6 (tâches par MCP) ; P1.1, P1.3, P1.4 attendent les prix ; lancement
+  (domaine, Resend, Stripe live, VPS France) attend le fondateur.
 
 ## Dette connue, à garder en vue
 
