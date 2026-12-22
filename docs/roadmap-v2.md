@@ -1558,7 +1558,7 @@ Fait et poussé depuis le 21/12 (détail dans les commits et la batterie, sectio
   cette date.
 - ✅ 2026-12-22 : limite de débit MCP exacte, compteur partagé en base
   (`mcp_rate_hit`, migration 0066), repli en mémoire si la base ne répond pas.
-- ✅ 2026-12-22 : journal des écritures MCP (migration 0066) dans Connecteurs,
+- ✅ 2026-12-22 : journal des écritures MCP (migration 0066 appliquée) dans Connecteurs,
   90 jours, ancienne valeur du comportement, des réglages et des champs
   restaurable en un clic. Restent : historique des versions d'un document
   modifié, plafond de suppressions.
