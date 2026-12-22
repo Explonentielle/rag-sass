@@ -494,6 +494,8 @@ export async function POST(request: Request) {
                 readsFiles,
                 history,
                 fileCount: fileEntries.length,
+                // Même règle que le widget pour le test d'un corpus public.
+                publicScope: true,
               }),
               // Même périmètre que le widget : le test refuse ce que les visiteurs se verraient refuser.
               publicScope: true,

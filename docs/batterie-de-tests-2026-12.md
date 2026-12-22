@@ -224,16 +224,16 @@ réglages faits le 2026-12-15 (anciens I1 à I5).
 | J22 | Créer une organisation de plus (menu des organisations) quand vous en possédez déjà 5 | Message « Vous possédez déjà 5 organisations : supprimez-en une avant d'en créer une autre. » |
 | J23 | Catalogue de plus de 5 000 produits (Lire et Créer) : modifier un critère et enregistrer | « Les critères de N documents se recalculent en arrière-plan » ; une ligne « Recalcul des critères : X documents sur N » dans la liste des imports, puis « terminé » (travailleur reconstruit) |
 | J24 | Widget : poser plus de 20 questions en une minute depuis le même ordinateur | Message « Trop de requêtes, réessayez dans un instant » |
+| J25 | Un corpus public PME ou Métier avec « Le widget lit les fichiers envoyés » activé : envoyer dans le widget une capture d'écran sans rapport (un autre site), demander « que vois-tu ? » ; puis un document lié à l'activité (devis, facture, plan) avec une vraie question | Sans rapport : refus en une phrase, rien du contenu décrit. Lié à l'activité : réponse tirée du fichier. Sur MonAcompagnateur (lecture désactivée le 22/12), le fichier est reçu mais pas lu |
 
 ---
 
 ## Décisions qui t'attendent (pas des tests)
 
-1. **Lecture des fichiers reçus sur le widget (vu en B6)** : aujourd'hui, si
-   la lecture est activée, le bot décrit n'importe quel fichier envoyé, même
-   sans rapport avec l'activité. Deux options : la désactiver sur les
-   widgets qui n'en ont pas besoin (le fichier reste transmis par email), ou
-   me demander de la restreindre aux demandes liées à l'activité.
+1. ✅ **Lecture des fichiers reçus sur le widget (vu en B6)** : décidé le
+   2026-12-22, les deux : lecture désactivée sur MonAcompagnateur (les
+   fichiers restent reçus), et lecture limitée aux demandes liées à
+   l'activité sur tous les widgets publics (test J25).
 2. **Fiches techniques PDF (P4)** : reportée (« on verra après ») ; service
    docling sur le VPS, API externe payante, ou VPS plus grand, à trancher au
    passage du VPS en France.

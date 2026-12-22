@@ -436,6 +436,7 @@ export async function POST(request: Request) {
             readsFiles,
             history,
             fileCount: fileEntries.length,
+            publicScope: true,
           });
 
           const systemPrompt = buildSystemPrompt({

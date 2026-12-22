@@ -120,6 +120,8 @@ Formats acceptés : PDF, PNG, JPG, JPEG, WebP, DOCX, XLSX, CSV, TXT. Chaque fich
 
 Par défaut, le corpus ne lit pas ces fichiers. À partir du palier PME, l'option « Le widget lit les fichiers envoyés par les visiteurs » lui permet de répondre à partir du fichier : par exemple, un client joint un devis concurrent ou la photo d'une étiquette et pose sa question.
 
+Le corpus ne lit un fichier que pour une demande liée à votre activité. Si le fichier ou la question n'a pas de rapport avec votre offre (capture d'écran d'un autre site, document personnel, demande de description ou de traduction pour un autre usage), il répond qu'il ne peut aider que sur votre offre, sans décrire le fichier. Cela évite que votre widget serve d'outil gratuit et consomme vos crédits. Le fichier reste enregistré avec la conversation. Si votre activité n'a pas besoin de lire les fichiers, laissez cette option désactivée : les visiteurs peuvent toujours en envoyer, et vous les recevez.
+
 ## Le widget Corpus.ai fonctionne-t-il sur mobile ?
 
 Oui. Le widget Corpus.ai s'adapte au téléphone : sur un petit écran, le chat ouvert occupe tout l'écran, puis revient à une simple bulle une fois fermé. Sur ordinateur, il s'ouvre en panneau en bas à droite de la page.

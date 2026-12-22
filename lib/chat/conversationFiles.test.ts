@@ -3,6 +3,7 @@ import {
   ATTACHMENT_MESSAGE_PREFIX,
   VISITOR_FILE_ANALYSIS_PROMPT_NOTE,
   VISITOR_FILE_PROMPT_NOTE,
+  VISITOR_FILE_SCOPE_RULE,
   visitorFilesNote,
 } from './conversationFiles';
 import { buildSystemPrompt, buildUserMessage } from '../ai/prompts';
@@ -53,6 +54,16 @@ describe('visitorFilesNote', () => {
     expect(visitorFilesNote({ ...base, fileCount: 1 })).toBe(VISITOR_FILE_ANALYSIS_PROMPT_NOTE);
     const history = [{ role: 'user', content: `${ATTACHMENT_MESSAGE_PREFIX}devis.pdf` }];
     expect(visitorFilesNote({ ...base, readsFiles: false, history })).toBe(VISITOR_FILE_PROMPT_NOTE);
+  });
+
+  // Décision du 2026-12-22 (test B6) : sur un widget public, le bot décrivait n'importe quel fichier.
+  it('limits the reading to requests about the business on a public widget', () => {
+    const note = visitorFilesNote({ ...base, fileCount: 1, publicScope: true });
+    expect(note).toContain(VISITOR_FILE_ANALYSIS_PROMPT_NOTE);
+    expect(note).toContain(VISITOR_FILE_SCOPE_RULE);
+    expect(VISITOR_FILE_SCOPE_RULE).toContain('ne décris pas son contenu');
+    // Sans lecture, rien à limiter : la note « reçu et transmis » suffit.
+    expect(visitorFilesNote({ ...base, readsFiles: false, fileCount: 1, publicScope: true })).toBe(VISITOR_FILE_PROMPT_NOTE);
   });
 
   it('adds nothing when uploads are off', () => {

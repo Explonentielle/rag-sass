@@ -1527,6 +1527,10 @@ session :
    (`import_jobs.kind = 'facets'`, `lib/catalog/facetsJob.ts`), suivi dans la
    liste des imports ; tout de suite en dessous.
 11. Adresses IP jamais en clair dans les journaux (empreinte `ipFingerprint`).
+12. Lecture des fichiers reçus par le widget (vu en B6) : désactivée sur
+   MonAcompagnateur ; sur tout widget public, réservée aux demandes liées à
+   l'activité (`VISITOR_FILE_SCOPE_RULE`, lib/chat/conversationFiles.ts),
+   sinon refus en une phrase sans décrire le fichier.
 
 Optimisations sans effet aujourd'hui, à faire quand le trafic montera :
 index (corpus, visiteur) et date d'activité sur `conversations` ; index des
