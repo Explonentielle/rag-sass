@@ -1543,8 +1543,12 @@ Fait et poussé depuis le 21/12 (détail dans les commits et la batterie, sectio
   `transcribeAudio` (enregistrements, ancienne dictée, repli de la dictée en
   direct). Passer `OPENAI_TRANSCRIBE_MODEL` sur un modèle maintenu avant
   cette date.
-- Limite de débit MCP en mémoire, par instance Vercel : compteur partagé
-  (base ou Redis) si une limite exacte devient nécessaire (item 104).
+- ✅ 2026-12-22 : limite de débit MCP exacte, compteur partagé en base
+  (`mcp_rate_hit`, migration 0066), repli en mémoire si la base ne répond pas.
+- ✅ 2026-12-22 : journal des écritures MCP (migration 0066) dans Connecteurs,
+  90 jours, ancienne valeur du comportement, des réglages et des champs
+  restaurable en un clic. Restent : historique des versions d'un document
+  modifié, plafond de suppressions.
 - Écritures MCP sans portée restreinte : historique des versions, plafond de
   suppressions, journal des écritures (item 104) ; la corbeille est faite
   pour les suppressions (2026-12-14), pas pour les modifications. Depuis le

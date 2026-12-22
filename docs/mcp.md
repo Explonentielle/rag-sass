@@ -154,8 +154,20 @@ document de taille moyenne.
 `corpus_id` est facultatif quand la clé n'ouvre qu'un corpus (pour un ajout :
 qu'un corpus ouvert à l'écriture). Par clé et par minute : 300 recherches, 120
 écritures (ajout, modification, suppression ; un appel en lot compte pour une
-seule). Compteur en mémoire, par instance du serveur : une limite approchée,
-à passer dans un stockage partagé (base, Redis) si besoin d'une limite exacte.
+seule). Compteur partagé en base par toutes les instances du serveur
+(`mcp_rate_hit`, migration 0066) : une limite exacte ; si la base ne répond
+pas, repli sur un compteur en mémoire par instance plutôt que de bloquer.
+
+**Journal des écritures** (migration 0066, `lib/mcp/writeJournal.ts`) : chaque
+écriture réussie (ajout, modification, réindexation, corbeille, comportement,
+réglages, champs du catalogue, actions) est notée avec la clé, l'outil, le
+corpus et un résumé (titres, noms de réglages ; jamais de contenu de
+visiteur), lisible par les administrateurs dans Connecteurs, purgé après 90
+jours. Le comportement, les réglages et les champs du catalogue gardent leur
+ancienne valeur, restaurable en un clic (« Restaurer l'ancienne version »,
+`lib/mcp/restoreWrite.ts`, avec les droits de l'utilisateur connecté). Un
+document supprimé se restaure depuis la corbeille. Enregistrement au mieux :
+un échec du journal ne bloque pas l'écriture.
 Recherches et ajouts s'arrêtent au quota mensuel de l'organisation (sauf
 débit automatique activé), et un ajout au plafond de documents du palier. L'indexation d'un ajout se termine après la réponse :
 l'outil la suit avec `get_document_status`.

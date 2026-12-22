@@ -1,0 +1,26 @@
+// Réglages d'un corpus lus et modifiés par get_settings / set_settings (roadmap V2 P5.7) :
+// nom du paramètre MCP, clé du corps attendu par updateCorpusSettings, colonne, libellé.
+export const MCP_SETTINGS = [
+  ['name', 'name', 'name', 'Nom du corpus'],
+  ['visibility', 'visibility', 'use_case', 'Visibilité (public : widget possible ; private : usage interne)'],
+  ['widget_published', 'isPublic', 'is_public', 'Widget publié sur les sites autorisés'],
+  ['allowed_origins', 'allowedOrigins', 'allowed_origins', 'Sites autorisés à afficher le widget'],
+  ['bot_name', 'botName', 'bot_name', 'Nom affiché dans le widget'],
+  ['welcome_message', 'welcomeMessage', 'welcome_message', "Message d'accueil"],
+  ['suggested_questions', 'suggestedQuestions', 'suggested_questions', 'Questions proposées aux visiteurs'],
+  ['widget_teaser_enabled', 'widgetTeaserEnabled', 'widget_teaser_enabled', "Bulle d'invitation à côté du bouton"],
+  ['widget_teaser_text', 'widgetTeaserText', 'widget_teaser_text', "Texte de la bulle d'invitation"],
+  ['show_loading_steps', 'showLoadingSteps', 'show_loading_steps', "Étapes affichées pendant l'attente"],
+  ['loading_messages', 'loadingMessages', 'loading_messages', "Messages d'attente"],
+  ['show_product_cards', 'showProductCards', 'show_product_cards', 'Fiches produit sous les réponses (paliers PME et Métier)'],
+  ['allow_visitor_uploads', 'allowVisitorUploads', 'allow_visitor_uploads', 'Envoi de fichiers par les visiteurs'],
+  ['analyze_visitor_files', 'analyzeVisitorFiles', 'analyze_visitor_files', 'Lecture des fichiers des visiteurs (paliers PME et Métier)'],
+  ['allow_visitor_dictation', 'allowVisitorDictation', 'allow_visitor_dictation', 'Dictée vocale dans le widget'],
+  ['allow_lead_qualification', 'allowLeadQualification', 'allow_lead_qualification', 'Qualification des prospects'],
+  ['lead_qualification_criteria', 'leadQualificationCriteria', 'lead_qualification_criteria', "Critères d'un prospect qualifié"],
+  ['notification_email', 'notificationEmail', 'notification_email', 'Adresse prévenue des prospects'],
+  ['meeting_link', 'meetingLink', 'meeting_link', 'Lien de prise de rendez-vous'],
+  ['use_documents', 'useDocuments', 'use_documents', 'Répond à partir de ses documents'],
+  ['source_refresh', 'sourceRefresh', 'source_refresh', 'Mise à jour automatique des pages web (off, daily, weekly)'],
+  ['corpus_type', 'corpusType', 'corpus_type', 'Type de corpus (catalogue, site, equipe)'],
+] as const;

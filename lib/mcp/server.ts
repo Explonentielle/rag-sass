@@ -35,6 +35,9 @@ import { checkRateLimit } from '@/lib/chat/rateLimit';
 import { logError, logInfo, logWarn } from '@/lib/logger';
 import type { McpKeyContext } from '@/lib/mcp/apiKeys';
 import { registerTaskTools } from '@/lib/mcp/taskTools';
+import { hitMcpRate, recordMcpWrite, type McpWriteEntry } from '@/lib/mcp/writeJournal';
+import { invalidateWidgetConfig } from '@/lib/chat/cachedWidgetConfig';
+import { MCP_SETTINGS } from '@/lib/mcp/mcpSettings';
 
 // Serveur MCP (docs/roadmap.md items 97 et 99) : les outils IA du
 // client (Claude Desktop, Cursor, n8n...) listent ses corpus et ses documents,
@@ -195,32 +198,6 @@ function placeholdersNotice(prompt: string): string {
 
 const text = (value: string) => ({ content: [{ type: 'text' as const, text: value }] });
 const failure = (value: string) => ({ content: [{ type: 'text' as const, text: value }], isError: true });
-// Réglages d'un corpus lus et modifiés par get_settings / set_settings (roadmap V2 P5.7) :
-// nom du paramètre MCP, clé du corps attendu par updateCorpusSettings, colonne, libellé.
-const SETTINGS = [
-  ['name', 'name', 'name', 'Nom du corpus'],
-  ['visibility', 'visibility', 'use_case', 'Visibilité (public : widget possible ; private : usage interne)'],
-  ['widget_published', 'isPublic', 'is_public', 'Widget publié sur les sites autorisés'],
-  ['allowed_origins', 'allowedOrigins', 'allowed_origins', 'Sites autorisés à afficher le widget'],
-  ['bot_name', 'botName', 'bot_name', 'Nom affiché dans le widget'],
-  ['welcome_message', 'welcomeMessage', 'welcome_message', "Message d'accueil"],
-  ['suggested_questions', 'suggestedQuestions', 'suggested_questions', 'Questions proposées aux visiteurs'],
-  ['widget_teaser_enabled', 'widgetTeaserEnabled', 'widget_teaser_enabled', "Bulle d'invitation à côté du bouton"],
-  ['widget_teaser_text', 'widgetTeaserText', 'widget_teaser_text', "Texte de la bulle d'invitation"],
-  ['show_loading_steps', 'showLoadingSteps', 'show_loading_steps', "Étapes affichées pendant l'attente"],
-  ['loading_messages', 'loadingMessages', 'loading_messages', "Messages d'attente"],
-  ['show_product_cards', 'showProductCards', 'show_product_cards', 'Fiches produit sous les réponses (paliers PME et Métier)'],
-  ['allow_visitor_uploads', 'allowVisitorUploads', 'allow_visitor_uploads', 'Envoi de fichiers par les visiteurs'],
-  ['analyze_visitor_files', 'analyzeVisitorFiles', 'analyze_visitor_files', 'Lecture des fichiers des visiteurs (paliers PME et Métier)'],
-  ['allow_visitor_dictation', 'allowVisitorDictation', 'allow_visitor_dictation', 'Dictée vocale dans le widget'],
-  ['allow_lead_qualification', 'allowLeadQualification', 'allow_lead_qualification', 'Qualification des prospects'],
-  ['lead_qualification_criteria', 'leadQualificationCriteria', 'lead_qualification_criteria', "Critères d'un prospect qualifié"],
-  ['notification_email', 'notificationEmail', 'notification_email', 'Adresse prévenue des prospects'],
-  ['meeting_link', 'meetingLink', 'meeting_link', 'Lien de prise de rendez-vous'],
-  ['use_documents', 'useDocuments', 'use_documents', 'Répond à partir de ses documents'],
-  ['source_refresh', 'sourceRefresh', 'source_refresh', 'Mise à jour automatique des pages web (off, daily, weekly)'],
-  ['corpus_type', 'corpusType', 'corpus_type', 'Type de corpus (catalogue, site, equipe)'],
-] as const;
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 // Pas en lecture seule : les clients MCP demandent alors l'accord de l'utilisateur avant l'appel.
@@ -229,6 +206,8 @@ const REPLACES_CONTENT = { readOnlyHint: false, destructiveHint: true, idempoten
 
 export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyContext): McpServer {
   const logCtx = { organizationId: key.organizationId, keyId: key.keyId };
+  // Journal des écritures (migration 0066) : au mieux, jamais bloquant.
+  const journal = (entry: McpWriteEntry) => recordMcpWrite(admin, key, entry);
 
   async function loadCorpora(): Promise<McpCorpus[]> {
     const { data, error } = await admin
@@ -244,14 +223,14 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
   }
 
   // Une écriture de plus sur le débit de la clé ; un lot n'en compte qu'une.
-  function checkWriteRate(): string | null {
-    const limit = checkRateLimit(`mcp-write:${key.keyId}`, MCP_WRITES_PER_MINUTE);
+  async function checkWriteRate(): Promise<string | null> {
+    const limit = await hitMcpRate(admin, key.keyId, 'write', MCP_WRITES_PER_MINUTE);
     return limit.allowed ? null : `Trop d’écritures, réessaie dans ${limit.retryAfterSeconds ?? 60} secondes.`;
   }
 
   // Contrôles communs aux ajouts : débit, corpus ouvert à l’écriture (pas un analyseur), quota de crédits, plafond de documents.
   async function prepareWrite(corpusId: string | undefined, adding = 1): Promise<{ corpus: McpCorpus } | { error: string }> {
-    const rateError = checkWriteRate();
+    const rateError = await checkWriteRate();
     if (rateError) return { error: rateError };
 
     const picked = pickCorpus((await loadCorpora()).filter(isWritableCorpus), corpusId);
@@ -412,7 +391,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       annotations: READ_ONLY,
     },
     async ({ query, corpus_id }) => {
-      const limit = checkRateLimit(`mcp-search:${key.keyId}`, MCP_SEARCHES_PER_MINUTE);
+      const limit = await hitMcpRate(admin, key.keyId, 'search', MCP_SEARCHES_PER_MINUTE);
       if (!limit.allowed) return failure(`Trop de recherches, réessaie dans ${limit.retryAfterSeconds ?? 60} secondes.`);
 
       const picked = pickCorpus(await loadCorpora(), corpus_id);
@@ -587,7 +566,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       annotations: { ...READ_ONLY, idempotentHint: false },
     },
     async ({ question, corpus_id, history, debug }) => {
-      const limit = checkRateLimit(`mcp-search:${key.keyId}`, MCP_SEARCHES_PER_MINUTE);
+      const limit = await hitMcpRate(admin, key.keyId, 'search', MCP_SEARCHES_PER_MINUTE);
       if (!limit.allowed) return failure(`Trop de questions, réessaie dans ${limit.retryAfterSeconds ?? 60} secondes.`);
       const loaded = await loadCorpusSettings(corpus_id);
       if ('error' in loaded) return failure(loaded.error);
@@ -643,7 +622,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         annotations: REPLACES_CONTENT,
       },
       async ({ system_prompt, corpus_id }) => {
-        const rateError = checkWriteRate();
+        const rateError = await checkWriteRate();
         if (rateError) return failure(rateError);
         const loaded = await loadCorpusSettings(corpus_id);
         if ('error' in loaded) return failure(loaded.error);
@@ -659,6 +638,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
           return failure('Le comportement n’a pas pu être enregistré.');
         }
         logInfo('mcp.set_behavior', { ...logCtx, chatbotId: corpus.id, length: system_prompt.length, previousLength: corpus.systemPromptTemplate.length });
+        await journal({ tool: 'set_behavior', chatbotId: corpus.id, summary: `Corpus « ${corpus.name} »`, previous: { kind: 'behavior', systemPrompt: corpus.systemPromptTemplate } });
         return text(
           `Comportement du corpus « ${corpus.name} » remplacé.${placeholdersNotice(system_prompt)}\n\nAncien texte, pour revenir en arrière :\n\n${corpus.systemPromptTemplate}`
         );
@@ -666,13 +646,13 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
     );
 
     // Réglages du corpus (roadmap V2 P5.7) : mêmes contrôles et paliers que l'onglet du tableau de bord.
-    const settingsColumns = Array.from(new Set(['id', ...SETTINGS.map(([, , column]) => column)])).join(', ');
+    const settingsColumns = Array.from(new Set(['id', ...MCP_SETTINGS.map(([, , column]) => column)])).join(', ');
     async function readSettings(corpusId: string): Promise<Record<string, unknown> | null> {
       const { data } = await admin.from('chatbots').select(settingsColumns).eq('id', corpusId).eq('organization_id', key.organizationId).maybeSingle();
       if (!data) return null;
       const row = data as unknown as Record<string, unknown>;
       return Object.fromEntries(
-        SETTINGS.map(([param, , column]) => [param, param === 'visibility' ? visibilityOf(row.use_case as ChatbotUseCase) : row[column] ?? null])
+        MCP_SETTINGS.map(([param, , column]) => [param, param === 'visibility' ? visibilityOf(row.use_case as ChatbotUseCase) : row[column] ?? null])
       );
     }
 
@@ -692,7 +672,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         if ('error' in picked) return failure(picked.error);
         const settings = await readSettings(picked.corpus.id);
         if (!settings) return failure('Réglages du corpus indisponibles.');
-        const lines = SETTINGS.map(([param, , , label]) => `- ${param} (${label}) : ${JSON.stringify(settings[param])}`);
+        const lines = MCP_SETTINGS.map(([param, , , label]) => `- ${param} (${label}) : ${JSON.stringify(settings[param])}`);
         return text(`Réglages du corpus « ${picked.corpus.name} » :\n${lines.join('\n')}\n\nComportement : get_behavior. Champs du catalogue : get_catalog_fields.`);
       }
     );
@@ -731,20 +711,22 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         annotations: REPLACES_CONTENT,
       },
       async (input) => {
-        const rateError = checkWriteRate();
+        const rateError = await checkWriteRate();
         if (rateError) return failure(rateError);
         const picked = pickCorpus(await loadCorpora(), input.corpus_id);
         if ('error' in picked) return failure(picked.error);
         const values = input as Record<string, unknown>;
-        const given = SETTINGS.filter(([param]) => values[param] !== undefined);
+        const given = MCP_SETTINGS.filter(([param]) => values[param] !== undefined);
         if (given.length === 0) return failure('Aucun réglage donné : voir les noms avec get_settings.');
 
         const before = await readSettings(picked.corpus.id);
         const body = Object.fromEntries(given.map(([param, bodyKey]) => [bodyKey, values[param]]));
         const result = await updateCorpusSettings(admin, picked.corpus.id, body);
         if (!result.ok) return failure(result.error);
+        invalidateWidgetConfig(picked.corpus.id);
         logInfo('mcp.set_settings', { ...logCtx, chatbotId: picked.corpus.id, settings: given.map(([param]) => param) });
         const previous = Object.fromEntries(given.map(([param]) => [param, before?.[param] ?? null]));
+        await journal({ tool: 'set_settings', chatbotId: picked.corpus.id, summary: `Corpus « ${picked.corpus.name} » : ${given.map(([param]) => param).join(', ')}`, previous: { kind: 'settings', values: previous } });
         return text(
           `Réglages du corpus « ${picked.corpus.name} » modifiés : ${given.map(([param]) => param).join(', ')}.\n\nAnciennes valeurs, pour revenir en arrière :\n${JSON.stringify(previous, null, 2)}`
         );
@@ -810,7 +792,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         annotations: REPLACES_CONTENT,
       },
       async ({ corpus_id, preset, fields: input }) => {
-        const rateError = checkWriteRate();
+        const rateError = await checkWriteRate();
         if (rateError) return failure(rateError);
         const picked = pickCorpus(await loadCorpora(), corpus_id);
         if ('error' in picked) return failure(picked.error);
@@ -819,9 +801,11 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         if (!fields) return failure('Donne un modèle (preset) ou une liste de champs valide.');
         if (fields.length > 0 && !CATALOG_ALLOWED_PLANS.includes(key.plan)) return failure(CATALOG_PLAN_ERROR);
 
+        const previousFields = await loadCatalogFields(admin, picked.corpus.id);
         if (!(await saveCatalogFields(admin, picked.corpus.id, fields))) return failure('Les champs n’ont pas pu être enregistrés.');
         const refreshed = await refreshCorpusFacets({ organizationId: key.organizationId, chatbotId: picked.corpus.id }, fields);
         logInfo('mcp.set_catalog_fields', { ...logCtx, chatbotId: picked.corpus.id, fields: fields.length, ...refreshed });
+        await journal({ tool: 'set_catalog_fields', chatbotId: picked.corpus.id, summary: `Corpus « ${picked.corpus.name} » : ${fields.map((f) => f.label).join(', ') || 'aucun champ'}`, previous: { kind: 'catalog_fields', fields: previousFields } });
         return text(
           `Champs du corpus « ${picked.corpus.name} » enregistrés (${fields.map((f) => f.label).join(', ') || 'aucun'}). Critères recalculés sur ${refreshed.documents} document(s), dont ${refreshed.withCriteria} avec des critères.`
         );
@@ -844,7 +828,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         annotations: REPLACES_CONTENT,
       },
       async ({ document_id, content, title }) => {
-        const rateError = checkWriteRate();
+        const rateError = await checkWriteRate();
         if (rateError) return failure(rateError);
 
         const found = await findWritableDocument(document_id);
@@ -911,6 +895,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
           })
         );
         logInfo('mcp.update_document', { ...logCtx, chatbotId: corpus.id, documentId: doc.id, length: content.length });
+        await journal({ tool: 'update_document', chatbotId: corpus.id, targetId: doc.id, summary: `« ${filename} » dans « ${corpus.name} »` });
         return text(`Document « ${filename} » modifié dans le corpus « ${corpus.name} » (document_id ${doc.id}). Réindexation en cours.`);
       }
     );
@@ -930,7 +915,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         annotations: { ...REPLACES_CONTENT, destructiveHint: false },
       },
       async ({ corpus_id, document_ids, after }) => {
-        const rateError = checkWriteRate();
+        const rateError = await checkWriteRate();
         if (rateError) return failure(rateError);
 
         const picked = pickCorpus((await loadCorpora()).filter(isWritableCorpus), corpus_id);
@@ -979,6 +964,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
 
         const next = !document_ids && docs.length === REINDEX_BATCH ? docs[docs.length - 1].id : null;
         logInfo('mcp.reindex_documents', { ...logCtx, chatbotId: corpus.id, reindexed, skipped, failed: failed.length });
+        if (reindexed > 0) await journal({ tool: 'reindex_documents', chatbotId: corpus.id, summary: `${reindexed} document(s) de « ${corpus.name} »` });
         return text(
           [
             `Corpus « ${corpus.name} » : ${reindexed} document${reindexed > 1 ? 's' : ''} réindexé${reindexed > 1 ? 's' : ''}.`,
@@ -1006,7 +992,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         annotations: { ...REPLACES_CONTENT, idempotentHint: false },
       },
       async ({ document_id }) => {
-        const rateError = checkWriteRate();
+        const rateError = await checkWriteRate();
         if (rateError) return failure(rateError);
 
         const found = await findWritableDocument(document_id);
@@ -1019,6 +1005,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
           return failure('Le document n’a pas pu être supprimé.');
         }
         logInfo('mcp.delete_document', { ...logCtx, chatbotId: corpus.id, documentId: doc.id });
+        await journal({ tool: 'delete_document', chatbotId: corpus.id, targetId: doc.id, summary: `« ${doc.filename} » de « ${corpus.name} »` });
         return text(`Document « ${doc.filename} » mis à la corbeille du corpus « ${corpus.name} » : restaurable 30 jours depuis l’onglet Connaissances.`);
       }
     );
@@ -1034,7 +1021,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         annotations: { ...REPLACES_CONTENT, idempotentHint: false },
       },
       async ({ document_ids }) => {
-        const rateError = checkWriteRate();
+        const rateError = await checkWriteRate();
         if (rateError) return failure(rateError);
 
         const ids = [...new Set(document_ids)];
@@ -1046,6 +1033,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         const { trashed: deleted, failed } = await trashDocuments(admin, docs.map((d) => d.id), null);
         const notFound = ids.length - docs.length;
         logInfo('mcp.delete_documents', { ...logCtx, requested: ids.length, deleted: deleted.length, failed: failed.length });
+        if (deleted.length > 0) await journal({ tool: 'delete_documents', summary: `${deleted.length} document(s) : ${docs.filter((d) => deleted.includes(d.id)).map((d) => d.filename).slice(0, 10).join(', ')}` });
         return text(
           [
             `${deleted.length} document${deleted.length > 1 ? 's' : ''} mis à la corbeille (restaurable${deleted.length > 1 ? 's' : ''} 30 jours depuis le tableau de bord).`,
@@ -1093,7 +1081,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
   }
 
   // Actions de l'organisation (roadmap V2 P5.6) : lecture pour toute clé, création avec le droit d'ajout, fin avec celui de modification.
-  registerTaskTools(server, admin, key, { loadCorpora, checkWriteRate });
+  registerTaskTools(server, admin, key, { loadCorpora, checkWriteRate, journal });
 
   if (!key.canWrite) return server;
 
@@ -1123,6 +1111,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       indexInBackground(doc.id, doc.index);
       // Longueur, pas contenu (lib/logger.ts).
       logInfo('mcp.add_document', { ...logCtx, chatbotId: corpus.id, documentId: doc.id, length: content.length });
+      await journal({ tool: 'add_document', chatbotId: corpus.id, targetId: doc.id, summary: `« ${doc.filename} » dans « ${corpus.name} »` });
       return text(`Document « ${doc.filename} » ajouté au corpus « ${corpus.name} » (document_id ${doc.id}). Indexation en cours.`);
     }
   );
@@ -1186,6 +1175,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         })()
       );
       logInfo('mcp.add_documents', { ...logCtx, chatbotId: corpus.id, created: created.length, failed: failedTitles.length, length: totalChars });
+      if (created.length > 0) await journal({ tool: 'add_documents', chatbotId: corpus.id, summary: `${created.length} document(s) dans « ${corpus.name} » : ${created.map((d) => d.filename).slice(0, 10).join(', ')}` });
 
       const lines = created.map((doc) => `- ${doc.filename} (document_id ${doc.id})`);
       return text(
@@ -1244,6 +1234,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         })
       );
       logInfo('mcp.add_url', { ...logCtx, chatbotId: corpus.id, documentId: doc.id });
+      await journal({ tool: 'add_url', chatbotId: corpus.id, targetId: doc.id, summary: `${parsed} dans « ${corpus.name} »` });
       return text(`Page ${parsed} ajoutée au corpus « ${corpus.name} » (document_id ${doc.id}). Téléchargement et indexation en cours.`);
     }
   );
@@ -1359,6 +1350,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         })
       );
       logInfo('mcp.finish_upload', { ...logCtx, chatbotId: corpus.id, documentId: doc.id, size });
+      await journal({ tool: 'finish_upload', chatbotId: corpus.id, targetId: doc.id, summary: `« ${doc.filename} » dans « ${corpus.name} »` });
       return text(`Fichier « ${doc.filename} » reçu (${formatBytes(size)}), indexation en cours dans le corpus « ${corpus.name} ».`);
     }
   );
@@ -1394,7 +1386,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       annotations: ADDS_CONTENT,
     },
     async ({ filename, corpus_id, remove_missing }) => {
-      const rateError = checkWriteRate();
+      const rateError = await checkWriteRate();
       if (rateError) return failure(rateError);
       const picked = pickCorpus((await loadCorpora()).filter(isWritableCorpus), corpus_id);
       if ('error' in picked) return failure(`${picked.error} Un analyseur de documents n’accepte pas d’import de catalogue.`);
@@ -1435,6 +1427,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       const started = await startCatalogImport(admin, found.job);
       if (!started.ok) return failure(started.error);
       logInfo('mcp.start_import', { ...logCtx, chatbotId: found.corpus.id, importId: found.job.id });
+      await journal({ tool: 'start_import', chatbotId: found.corpus.id, targetId: found.job.id, summary: `« ${found.job.filename} » dans « ${found.corpus.name} »` });
       return text(`Import « ${found.job.filename} » lancé dans le corpus « ${found.corpus.name} ». Suis-le avec get_import_status.`);
     }
   );

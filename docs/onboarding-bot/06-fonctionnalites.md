@@ -148,6 +148,8 @@ La clé n'est affichée qu'une fois, avec la configuration prête à copier. Ell
 
 L'outil peut aussi gérer vos actions (la page Actions) : les lister avec toutes les clés, en créer une avec le droit d'ajout (intitulé, échéance, rappel par email, corpus), et en terminer une avec le droit de modification. Par exemple : « Crée une action : relancer le devis Dupont vendredi, rappel la veille ». Le rappel est envoyé à la personne qui a créé la clé.
 
+Toutes les modifications faites par un outil IA avec une clé sont notées dans le « Journal des modifications par MCP », sous les clés d'accès du menu Connecteurs, pendant 90 jours : la date, la clé utilisée et ce qui a changé. Un comportement, des réglages ou des critères du catalogue modifiés par l'outil se remettent comme avant avec « Restaurer l'ancienne version ». Un document supprimé par l'outil se restaure depuis la corbeille du corpus.
+
 ChatGPT et la version web de Claude ne sont pas encore pris en charge.
 
 ## Peut-on régler le ton et les règles de réponse dans Corpus.ai ?

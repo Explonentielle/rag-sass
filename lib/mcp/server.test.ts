@@ -233,6 +233,8 @@ const signed: { path: string; seconds: number; options: unknown }[] = [];
 // Lignes insérées ou modifiées par les outils d'écriture, relues par les tests.
 const inserted: { table: string; row: Record<string, unknown> }[] = [];
 const updated: { table: string; row: Record<string, unknown>; id: unknown }[] = [];
+// Lignes du journal des écritures MCP (migration 0066), rangées à part des écritures elles-mêmes.
+const journaled: Record<string, unknown>[] = [];
 
 function fakeAdmin() {
   return {
@@ -256,6 +258,10 @@ function fakeAdmin() {
       let rows = [...(TABLES[table] ?? [])];
       const builder = {
         insert: (row: Record<string, unknown>) => {
+          if (table === 'mcp_writes') {
+            journaled.push(row);
+            return Promise.resolve({ error: null });
+          }
           inserted.push({ table, row });
           return { select: () => ({ single: async () => ({ data: { id: 'new-doc' }, error: null }) }) };
         },
@@ -1046,6 +1052,19 @@ describe('task tools', () => {
     expect(updated).toEqual([
       { table: 'tasks', row: { status: 'done' }, id: 't1' },
       { table: 'tasks', row: { status: 'pending' }, id: 't4' },
+    ]);
+  });
+});
+
+// Journal des écritures MCP (migration 0066).
+describe('write journal', () => {
+  it('keeps the previous behavior of a corpus, and logs an action with its key', async () => {
+    journaled.length = 0;
+    await callTool(null, 'set_behavior', { corpus_id: 'c1', system_prompt: 'Tu es le nouvel assistant des contrats, précis et bref.' }, { canConfigure: true, keyId: 'k40' });
+    await callTool(null, 'create_task', { title: 'Relire le contrat Martin' }, { canWrite: true, keyId: 'k41' });
+    expect(journaled).toEqual([
+      expect.objectContaining({ organization_id: 'org1', api_key_id: 'k40', chatbot_id: 'c1', tool: 'set_behavior', previous: { kind: 'behavior', systemPrompt: 'Tu es l’assistant des contrats.' } }),
+      expect.objectContaining({ api_key_id: 'k41', tool: 'create_task' }),
     ]);
   });
 });

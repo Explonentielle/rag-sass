@@ -131,6 +131,12 @@ export interface CatalogField {
   hints?: string;
 }
 
+/** Ancienne valeur gardée par le journal des écritures MCP (migration 0066), restaurable depuis Connecteurs. */
+export type McpWritePrevious =
+  | { kind: 'behavior'; systemPrompt: string }
+  | { kind: 'settings'; values: Record<string, unknown> }
+  | { kind: 'catalog_fields'; fields: CatalogField[] | null };
+
 export interface Database {
   public: {
     Tables: {
@@ -412,6 +418,34 @@ export interface Database {
           uploaded_at?: string;
           indexed_at?: string | null;
         };
+      };
+      // Journal des écritures MCP (migration 0066).
+      mcp_writes: {
+        Row: {
+          id: string;
+          organization_id: string;
+          api_key_id: string | null;
+          chatbot_id: string | null;
+          tool: string;
+          target_id: string | null;
+          summary: string;
+          previous: McpWritePrevious | null;
+          restored_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          api_key_id?: string | null;
+          chatbot_id?: string | null;
+          tool: string;
+          target_id?: string | null;
+          summary: string;
+          previous?: McpWritePrevious | null;
+          restored_at?: string | null;
+          created_at?: string;
+        };
+        Update: { restored_at?: string | null };
       };
       leads: {
         Row: {
@@ -885,6 +919,10 @@ export interface Database {
       };
     };
     Functions: {
+      mcp_rate_hit: {
+        Args: { p_key_id: string; p_bucket: string; p_limit: number; p_window_seconds: number };
+        Returns: { allowed: boolean; retry_after: number }[];
+      };
       claim_import_job: {
         Args: Record<string, never>;
         Returns: ImportJobRow[];

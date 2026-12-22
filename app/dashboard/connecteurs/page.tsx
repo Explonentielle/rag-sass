@@ -6,6 +6,7 @@ import { Badge, Card } from '@/components/ui/Card';
 import ConnectorInterestButton from '@/components/ConnectorInterestButton';
 import ConnectionControls from '@/components/ConnectionControls';
 import McpAccessKeys from '@/components/McpAccessKeys';
+import McpWriteJournal, { type McpJournalRow } from '@/components/McpWriteJournal';
 import { CONNECTORS, CONNECTOR_STATUS_LABELS, type ConnectorDef, type ConnectorStatus } from '@/lib/connectors/connectors';
 import { CONNECTORS_ALLOWED_PLANS, MCP_ALLOWED_PLANS } from '@/lib/billing/plans';
 import { getProviderConfig, isConnectionProvider, providerLabel } from '@/lib/connectors/oauthProviders';
@@ -58,6 +59,7 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
 
   const planAllowed = CONNECTORS_ALLOWED_PLANS.includes(org.plan);
   const canManage = org.role !== 'member';
+  const journal = canManage && MCP_ALLOWED_PLANS.includes(org.plan) ? await loadMcpJournal(supabase, org.id, corpora) : [];
   const noticeDef = searchParams.connexion ? NOTICES[searchParams.connexion] : undefined;
   const noticeLabel = isConnectionProvider(searchParams.fournisseur) ? providerLabel(searchParams.fournisseur) : 'ce service';
 
@@ -167,7 +169,10 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
             </Link>
           </Card>
         ) : canManage ? (
-          <McpAccessKeys organizationId={org.id} corpora={corpora} />
+          <div className="space-y-8">
+            <McpAccessKeys organizationId={org.id} corpora={corpora} />
+            <McpWriteJournal rows={journal} />
+          </div>
         ) : (
           <Card className="px-6 py-4 text-sm text-slate-600">
             Seuls les propriétaires et administrateurs de l&apos;organisation peuvent brancher un outil.
@@ -176,4 +181,34 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
       </section>
     </div>
   );
+}
+
+// Journal des écritures MCP (migration 0066), lisible par les administrateurs (RLS) ; vide si la table manque encore.
+async function loadMcpJournal(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  orgId: string,
+  corpora: { id: string; name: string }[]
+): Promise<McpJournalRow[]> {
+  const [{ data: rows, error }, { data: keys }] = await Promise.all([
+    supabase
+      .from('mcp_writes')
+      .select('id, tool, summary, created_at, chatbot_id, api_key_id, previous, restored_at')
+      .eq('organization_id', orgId)
+      .order('created_at', { ascending: false })
+      .limit(100),
+    supabase.from('api_keys').select('id, name').eq('organization_id', orgId),
+  ]);
+  if (error) logQueryError('connectors_page.journal_failed', { orgId }, null, error);
+  const keyNames = new Map((keys ?? []).map((k) => [k.id, k.name]));
+  const corpusNames = new Map(corpora.map((c) => [c.id, c.name]));
+  return (rows ?? []).map((r) => ({
+    id: r.id,
+    tool: r.tool,
+    summary: r.summary,
+    createdAt: r.created_at,
+    keyName: r.api_key_id ? keyNames.get(r.api_key_id) ?? null : null,
+    corpusName: r.chatbot_id ? corpusNames.get(r.chatbot_id) ?? null : null,
+    restorable: r.previous !== null && r.chatbot_id !== null,
+    restoredAt: r.restored_at,
+  }));
 }

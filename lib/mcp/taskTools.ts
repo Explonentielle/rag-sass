@@ -6,6 +6,7 @@ import type { McpKeyContext } from '@/lib/mcp/apiKeys';
 import { normalizeTaskInput, TASK_DESCRIPTION_MAX, TASK_TITLE_MAX } from '@/lib/tasks/taskInput';
 import { ALLOWED_REMINDER_MINUTES, formatDue, reminderInstant, reminderLabel, todayInParis } from '@/lib/tasks/taskDates';
 import { logInfo, logWarn } from '@/lib/logger';
+import type { McpWriteEntry } from '@/lib/mcp/writeJournal';
 
 // Tâches par le serveur MCP (roadmap V2 P5.6) : lister, créer, terminer ou
 // rouvrir les actions de l'organisation depuis Claude, Cursor ou n8n. Mêmes
@@ -61,7 +62,9 @@ export function registerTaskTools(
     /** Corpus de l'organisation ouverts à la clé (id, nom). */
     loadCorpora: () => Promise<{ id: string; name: string }[]>;
     /** Message d'erreur si le débit d'écriture de la clé est dépassé, sinon null. */
-    checkWriteRate: () => string | null;
+    checkWriteRate: () => Promise<string | null>;
+    /** Journal des écritures MCP (migration 0066). */
+    journal: (entry: McpWriteEntry) => Promise<void>;
   }
 ): void {
   const logCtx = { organizationId: key.organizationId, keyId: key.keyId };
@@ -139,7 +142,7 @@ export function registerTaskTools(
         annotations: WRITES,
       },
       async ({ title, description, due_date, due_time, priority, remind_before_minutes, corpus_id }) => {
-        const rateError = deps.checkWriteRate();
+        const rateError = await deps.checkWriteRate();
         if (rateError) return failure(rateError);
 
         let chatbotId: string | null = null;
@@ -200,6 +203,7 @@ export function registerTaskTools(
           return failure('L’action n’a pas pu être créée, réessaie.');
         }
         logInfo('mcp.create_task', { ...logCtx, taskId: data.id });
+        await deps.journal({ tool: 'create_task', chatbotId: data.chatbot_id, targetId: data.id, summary: `« ${data.title} »` });
         const noReminderRecipient = input.remindBeforeMinutes !== null && !keyRow?.created_by;
         return text(
           [
@@ -227,7 +231,7 @@ export function registerTaskTools(
         annotations: { ...WRITES, idempotentHint: true },
       },
       async ({ task_id, status = 'done' }) => {
-        const rateError = deps.checkWriteRate();
+        const rateError = await deps.checkWriteRate();
         if (rateError) return failure(rateError);
         const task = await findTask(task_id);
         if (!task) return failure(`Action inconnue ou non ouverte à cette clé : ${task_id}. Appelle list_tasks.`);
@@ -238,6 +242,7 @@ export function registerTaskTools(
           return failure('L’action n’a pas pu être modifiée, réessaie.');
         }
         logInfo('mcp.complete_task', { ...logCtx, taskId: task.id, status });
+        await deps.journal({ tool: 'complete_task', chatbotId: task.chatbot_id, targetId: task.id, summary: `« ${task.title} » ${status === 'done' ? 'terminée' : 'rouverte'}` });
         return text(`Action « ${task.title} » ${status === 'done' ? 'terminée' : 'rouverte'}.`);
       }
     );
