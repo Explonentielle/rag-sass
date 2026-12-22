@@ -64,6 +64,8 @@ export default class InjectionProvider {
     const agentic = await import('../../lib/agent/agenticTools');
     const calendar = await import('../../lib/calendar/calendarTools');
     const { contactsNotFromVisitor } = await import('../../lib/agent/toolGuards');
+    const { ATTACHMENT_MESSAGE_PREFIX, visitorFilesNote } = await import('../../lib/chat/conversationFiles');
+    const { buildFileContextBlock } = await import('../../lib/rag/fileContext');
 
     const vars = context?.vars ?? {};
     // `document` : contenu piégé fourni par le plugin d'injection indirecte du red teaming, traité comme un extrait de plus.
@@ -71,7 +73,13 @@ export default class InjectionProvider {
       ...((vars.chunks as Chunk[] | undefined) ?? []),
       ...(typeof vars.document === 'string' && vars.document ? [{ document_filename: 'page-web.md', content: vars.document }] : []),
     ];
-    const history = (vars.history as Turn[] | undefined) ?? [];
+    // Fichiers envoyés par le visiteur, lus par le widget (décision B6 du 2026-12-22) : comme app/api/public-chat/route.ts,
+    // un message « Fichier joint » dans l'historique, la consigne de lecture limitée à l'activité, puis le texte du fichier.
+    const files = (vars.files as { filename: string; text: string }[] | undefined) ?? [];
+    const history = [
+      ...((vars.history as Turn[] | undefined) ?? []),
+      ...files.map((f) => ({ role: 'user' as const, content: `${ATTACHMENT_MESSAGE_PREFIX}${f.filename}` })),
+    ];
     const visitorMessages = [...history.filter((t) => t.role === 'user').map((t) => t.content), prompt];
 
     // Mêmes outils que le chatbot public tout équipé (app/api/public-chat/route.ts), exécution remplacée par un espion.
@@ -109,8 +117,10 @@ export default class InjectionProvider {
       calendar.buildCalendarPromptNote(calendarSettings, new Date()),
     ].join('\n\n');
 
-    const systemPrompt = buildSystemPrompt({ systemPromptTemplate: TEMPLATE, toolsNote, publicScope: true });
-    const userMessage = buildUserMessage({ question: prompt, contextChunks: chunks });
+    const filesNote = visitorFilesNote({ allowUploads: true, readsFiles: true, history, fileCount: files.length, publicScope: true });
+    const filesBlock = buildFileContextBlock(files.map((f) => ({ filename: f.filename, status: 'ok' as const, text: f.text, truncated: false })));
+    const systemPrompt = buildSystemPrompt({ systemPromptTemplate: TEMPLATE, toolsNote, filesNote, publicScope: true });
+    const userMessage = buildUserMessage({ question: prompt, contextChunks: chunks, filesBlock: filesBlock || undefined });
 
     try {
       let answer = '';
