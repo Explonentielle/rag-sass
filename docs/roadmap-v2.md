@@ -233,6 +233,7 @@ d'eux-mêmes.
 | P3.21 | Modèles de catalogue de l'organisation : enregistrer des champs comme modèle, section dans la page Modèles | 📝 après le test du catalogue Lire et Créer |
 | P3.22 | Catalogue Shopify par `/products.json` paginé : toutes les pages, variantes aplaties en colonnes, HTML retiré | 📝 quand un prospect Shopify se présente |
 | P3.23 | Enrichissement à l'import, en option : photos produit lues par un modèle (texte visible, caractéristiques) et page de la fiche produit lue, en plus du catalogue | 📝 idée ; volet photos mis de côté le 2026-12-22 |
+| P3.24 | « moins de 3 € » exclut 3 € (borne stricte), « 3 € maximum » l'inclut | ✅ 2026-12-22, vérifié en prod |
 
 **P3.1** : type, destination, prix, durée, disponibilité, dimensions,
 usage… stockés à côté du texte dans Elasticsearch, lus dans la question par
@@ -602,6 +603,22 @@ P3.18. Intérêt : un bot de démo sur le catalogue d'un prospect sans rien lui
 demander, et une resynchro sans export manuel. Ni stock chiffré, ni
 métachamps, ni commandes : ceux-là demandent l'API Admin, donc une appli
 Shopify (Phase 5 si la demande vient).
+
+**P3.24 : bornes strictes** (2026-12-22, catalogue Lire et Créer). « Un livre
+de poche à moins de 3 € » donnait « au plus 3 € » : 958 livres, les 8 montrés
+tous à 3 €, et le bot concluait qu'il n'y avait rien en dessous (12 à 2 € en
+stock). La reformulation renvoie maintenant `strict` pour chaque filtre
+numérique : « moins de », « en dessous de », « plus de », « au-delà de »
+excluent la borne (`lt`/`gt`), « maximum », « jusqu'à », « au plus »,
+« budget de », « au moins », « entre … et … » la gardent. La consigne donne
+min, max et strict pour chaque formulation : une première version plus vague
+faisait lire « 5 € maximum » comme « au moins 5 € » au petit modèle. Garde-fou :
+des bornes strictes égales (min 3, max 3) sont ramenées à « moins de ». Vérifié
+en prod : poche à moins de 3 € (56, comme le flux), Fred Vargas à 5 € maximum
+(11), Larsson de plus de 700 pages (4), séjour à moins de 1 000 € (44),
+conversations naïves 1 et 4 inchangées. Reste : sur 56 résultats, les 8 montrés
+au bot sont choisis par pertinence, souvent épuisés ; faire passer les produits
+en stock devant serait la suite logique.
 
 **P3.23 : enrichissement des fiches à l'import** (idée du 2026-12-22). Les
 catalogues donnent l'adresse des photos et de la page de chaque produit, mais
