@@ -120,7 +120,6 @@ export const PLAN_FEATURES: Record<OrgPlan, string[]> = {
     'Widget intégrable sur votre site',
     'Connecteurs Drive, OneDrive, Dropbox, Notion',
     'Demandes de rendez-vous via votre agenda',
-    'Documents générés en PDF et Word',
   ],
   pro: [
     'Catalogue produits, avec recherche par critères (budget, dimensions…)',
@@ -216,7 +215,7 @@ export const CONNECTORS_ALLOWED_PLANS: OrgPlan[] = ['solo', 'pro', 'pme', 'metie
  */
 export const DOCUMENT_AGENT_ALLOWED_PLANS: OrgPlan[] = ['solo', 'pro', 'pme', 'metier'];
 
-/** Documents générés (compte rendu, courrier, tableau enregistrés dans la Bibliothèque) : annoncés à partir de Solo. */
+/** Documents générés (compte rendu, courrier, tableau) : à partir de Solo, plus annoncés dans les paliers ni dans le menu depuis le 2026-12-22 (aucun en prod). */
 export const GENERATED_DOCS_ALLOWED_PLANS: OrgPlan[] = ['solo', 'pro', 'pme', 'metier'];
 
 // Serveur MCP (docs/roadmap.md item 97) : les outils IA du client lisent ses

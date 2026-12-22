@@ -116,7 +116,7 @@ Une question de ce type consomme plusieurs crédits, car chaque document est rel
 
 ## Corpus.ai peut-il rédiger des documents ?
 
-Oui. Dans Corpus.ai, les documents générés se trouvent dans Bibliothèque, puis Documents générés. Vous décrivez le document voulu (compte rendu, courrier, synthèse), avec un corpus comme source si besoin, ou vous le demandez dans le chat d'un corpus Documents internes. Corpus.ai rédige le texte, puis propose de l'enregistrer.
+Oui. Demandez le document voulu (compte rendu, courrier, synthèse) dans le chat d'un corpus Documents internes. Corpus.ai rédige le texte, puis propose de l'enregistrer ; la réponse donne le lien du document enregistré.
 
 Un document généré peut être :
 - téléchargé en PDF ou en Word ;
@@ -124,7 +124,7 @@ Un document généré peut être :
 - enregistré dans Google Drive, OneDrive ou Dropbox (dossier « Corpus.ai ») ou en page Notion, si le connecteur est branché avec le droit d'enregistrer ;
 - ajouté à la mémoire d'un corpus, pour devenir une de ses sources.
 
-Les documents générés figurent dans la grille des offres à partir du palier Solo.
+La rédaction de documents est disponible à partir du palier Solo.
 
 ## Comment fonctionnent les Actions et les rappels dans Corpus.ai ?
 

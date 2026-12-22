@@ -52,7 +52,6 @@ Le palier Solo de Corpus.ai coûte 9 € par mois. Il est pensé pour « un ind�
 - le widget intégrable sur votre site, avec la mention « Propulsé par Corpus.ai » ;
 - les connecteurs Google Drive, OneDrive, Dropbox et Notion ;
 - les demandes de rendez-vous via votre agenda Google ou Outlook ;
-- les documents générés en PDF et Word ;
 - les questions sur l'ensemble de vos documents (totaux, décomptes, comparaisons) ;
 - l'accès à vos corpus depuis vos outils d'intelligence artificielle (Claude, Cursor, n8n).
 

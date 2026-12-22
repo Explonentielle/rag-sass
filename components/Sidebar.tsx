@@ -70,16 +70,8 @@ const MAIN_ITEMS = (overdueTasks: number): NavItem[] => [
   { id: 'accueil', label: 'Accueil', icon: ICONS.grid, href: '/dashboard', exact: true },
   { id: 'corpus', label: 'Corpus', icon: ICONS.index, href: '/dashboard/chatbots' },
   { id: 'taches', label: 'Actions', icon: ICONS.checkCircle, href: '/dashboard/tasks', badge: overdueTasks },
-  {
-    id: 'bibliotheque',
-    label: 'Bibliothèque',
-    icon: ICONS.document,
-    href: '/dashboard/documents',
-    children: [
-      { label: 'Documents importés', href: '/dashboard/documents' },
-      { label: 'Documents générés', href: '/dashboard/bibliotheque/generes' },
-    ],
-  },
+  // Documents générés retirés du menu le 2026-12-22 (aucun en prod) : la page reste, ouverte depuis le chat.
+  { id: 'bibliotheque', label: 'Bibliothèque', icon: ICONS.document, href: '/dashboard/documents' },
   { id: 'connecteurs', label: 'Connecteurs', icon: ICONS.plug, href: '/dashboard/connecteurs' },
 ];
 

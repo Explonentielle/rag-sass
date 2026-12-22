@@ -312,7 +312,7 @@ function isValid(secret, timestamp, rawBody, header) {
             </div>
           </Section>
 
-          <Section id="documents-generes" title="Documents générés" intro="Bibliothèque, Documents générés.">
+          <Section id="documents-generes" title="Documents générés" intro="Depuis le chat d’un corpus Documents internes : le lien du document enregistré est donné dans la réponse.">
             <div className="grid gap-4 md:grid-cols-2">
               <Item title="Créer un document">
                 <p>Décrivez-le (avec un corpus comme source si besoin), partez de vos actions en cours, ou demandez-le dans le chat d’un corpus Documents internes : il rédige d’abord le texte, puis propose de l’enregistrer. Avec Notion connecté, choisissez une page comme modèle : le document en reprend les sections.</p>
