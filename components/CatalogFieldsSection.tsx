@@ -22,7 +22,9 @@ export default function CatalogFieldsSection({ chatbotId, initialFields }: { cha
     const body = await res?.json().catch(() => ({}));
     if (!res?.ok) return body?.error || 'Les champs n’ont pas pu être enregistrés.';
     setResult(
-      body.documents > 0
+      body.queued
+        ? `Enregistré : les critères de ${Number(body.documents).toLocaleString('fr-FR')} documents se recalculent en arrière-plan, suivi dans la liste des imports ci-dessous.`
+        : body.documents > 0
         ? `Enregistré : critères recalculés sur ${body.documents} document${body.documents > 1 ? 's' : ''}, dont ${body.withCriteria} avec des critères.`
         : 'Enregistré.'
     );

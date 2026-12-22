@@ -4,21 +4,34 @@ import { PLAN_LABELS, PLAN_STORAGE_LIMITS } from '@/lib/billing/plans';
 import { formatBytes } from '@/lib/billing/credits';
 import { logWarn } from '@/lib/logger';
 
-// Espace de stockage des originaux (docs/roadmap.md item 100), lu dans
-// Storage par la fonction SQL org_original_sizes (migration 0048).
+// Espace de stockage des originaux (docs/roadmap.md item 100), calculé en
+// base (migration 0068) : la liste de tous les fichiers d'une organisation
+// (org_original_sizes, migration 0048) était tronquée à 1 000 lignes par l'API.
 
-/** Taille de chaque original de l'organisation, par chemin dans le bucket. Vide en cas d'erreur de lecture. */
-export async function getOriginalSizes(
-  supabase: SupabaseClient<Database>,
-  organizationId: string
-): Promise<Map<string, number>> {
-  const { data, error } = await supabase.rpc('org_original_sizes', { p_organization_id: organizationId });
+const SIZES_BATCH = 500;
+
+/** Taille des fichiers demandés, par chemin dans le bucket ; un chemin absent n'existe pas. Vide en cas d'erreur de lecture. */
+export async function getOriginalSizes(supabase: SupabaseClient<Database>, paths: string[]): Promise<Map<string, number>> {
+  const sizes = new Map<string, number>();
+  for (let i = 0; i < paths.length; i += SIZES_BATCH) {
+    const { data, error } = await supabase.rpc('storage_object_sizes', { p_paths: paths.slice(i, i + SIZES_BATCH) });
+    if (error) {
+      logWarn('storage_usage.read_failed', { count: paths.length, error: error.message });
+      return new Map();
+    }
+    for (const row of data ?? []) sizes.set(row.path, Number(row.size_bytes) || 0);
+  }
+  return sizes;
+}
+
+/** Espace utilisé par tous les fichiers de l'organisation, en octets ; 0 en cas d'erreur de lecture. */
+export async function getStorageUsedBytes(supabase: SupabaseClient<Database>, organizationId: string): Promise<number> {
+  const { data, error } = await supabase.rpc('org_storage_bytes', { p_organization_id: organizationId });
   if (error) {
     logWarn('storage_usage.read_failed', { organizationId, error: error.message });
-    return new Map();
+    return 0;
   }
-  const rows: { path: string; size_bytes: number }[] = data ?? [];
-  return new Map(rows.map((row) => [row.path, Number(row.size_bytes) || 0]));
+  return Number(data) || 0;
 }
 
 export function totalBytes(sizes: Map<string, number>): number {
@@ -48,7 +61,7 @@ export async function checkStorageCap(
   if (!org) return { ok: true };
   const plan: OrgPlan = org.plan;
   if (PLAN_STORAGE_LIMITS[plan] === null) return { ok: true };
-  const used = totalBytes(await getOriginalSizes(supabase, organizationId));
+  const used = await getStorageUsedBytes(supabase, organizationId);
   const error = storageCapError(plan, used, adding);
   return error ? { ok: false, error } : { ok: true };
 }

@@ -137,8 +137,11 @@ export function describeAuthError(
  * Message pour une erreur renvoyée par Postgres/PostgREST sur une action de
  * l'utilisateur : les causes courantes sont expliquées, le reste est générique.
  */
-export function describeDbError(err: { code?: string | null } | null | undefined): string {
+export function describeDbError(err: { code?: string | null; message?: string | null } | null | undefined): string {
   switch (err?.code) {
+    // Message levé par nos fonctions SQL (raise exception), écrit pour l'utilisateur : create_organization (migration 0068).
+    case 'P0001':
+      return err.message || GENERIC_ERROR_MESSAGE;
     case '23505':
       return 'Cet élément existe déjà.';
     case '23503':

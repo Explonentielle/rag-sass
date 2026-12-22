@@ -122,3 +122,11 @@ Quelques autres limites de Corpus.ai :
 - un document restauré depuis la corbeille est relu depuis son original ; une page web est relue en ligne, dans sa version du jour ;
 - l'application et les textes du widget sont en français uniquement, même si les réponses suivent la langue du visiteur ;
 - la prise de rendez-vous en ligne avec l'équipe Corpus.ai n'existe pas : le contact se fait par email, téléphone ou WhatsApp.
+
+## Combien de questions un visiteur peut-il poser au widget Corpus.ai ?
+
+Pour protéger vos crédits contre les robots, le widget accepte au plus 20 questions par minute et 200 questions par jour depuis une même adresse internet, pour chaque corpus. Un bureau dont tous les postes sortent par la même adresse reste largement sous cette limite. Au-delà, le visiteur voit « Limite de questions atteinte pour aujourd'hui, réessayez demain ». Ces limites s'ajoutent au plafond de crédits de votre palier.
+
+## Combien d'organisations peut-on créer dans Corpus.ai ?
+
+Une même personne peut posséder jusqu'à 5 organisations. Pour en créer une sixième, supprimez d'abord une organisation inutilisée, ou faites-vous inviter comme membre dans celle d'un collègue (sans limite).

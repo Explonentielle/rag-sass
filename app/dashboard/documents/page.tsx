@@ -11,7 +11,7 @@ import { Pagination } from '@/components/ui/Pagination';
 import { Card, Input, Label, Select } from '@/components/ui/Card';
 import { logQueryError } from '@/lib/supabaseResult';
 import type { DocumentStatus } from '@/types/database';
-import { getOriginalSizes, totalBytes } from '@/lib/billing/storage';
+import { getOriginalSizes, getStorageUsedBytes } from '@/lib/billing/storage';
 import { formatBytes } from '@/lib/billing/credits';
 import { PLAN_STORAGE_LIMITS } from '@/lib/billing/plans';
 import { Eyebrow } from '@/components/ui/Page';
@@ -74,7 +74,7 @@ export default async function DocumentsPage({
     return q;
   };
 
-  const [listResult, totalResult, productsResult, originalSizes, catalogCounts] = await Promise.all([
+  const [listResult, totalResult, productsResult, storageUsed, catalogCounts] = await Promise.all([
     listQuery.order('uploaded_at', { ascending: false }).range(from, from + LIBRARY_PAGE_SIZE - 1),
     supabase
       .from('documents')
@@ -86,14 +86,18 @@ export default async function DocumentsPage({
       .select('id, chatbots!inner(organization_id)', { count: 'exact', head: true })
       .eq('chatbots.organization_id', org.id)
       .eq('source_provider', 'catalog'),
-    // Taille des originaux (item 100), lue dans Storage.
-    getOriginalSizes(supabase, org.id),
+    // Espace occupé par les originaux (item 100), calculé en base.
+    getStorageUsedBytes(supabase, org.id),
     Promise.all(catalogScope.map(async (c) => ({ corpus: c, count: (await catalogCount(c.id)).count ?? 0 }))),
   ]);
   const catalogs = catalogCounts.filter((c) => c.count > 0);
   const storageLimit = PLAN_STORAGE_LIMITS[org.plan];
   const documents =
     logQueryError('documents_page.documents_failed', { orgId: org.id }, listResult.data, listResult.error) ?? [];
+  const originalSizes = await getOriginalSizes(
+    supabase,
+    documents.map((d) => d.storage_path).filter((p): p is string => !!p)
+  );
 
   // Page au-delà de la dernière (documents supprimés entre-temps, lien ancien) : retour à la première.
   if (filters.page > 1 && documents.length === 0) redirect(libraryHref(BASE_PATH, filters, 1));
@@ -110,7 +114,7 @@ export default async function DocumentsPage({
         <Eyebrow>Bibliothèque</Eyebrow>
         <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">Documents importés</h1>
         <p className="mt-1 text-sm text-slate-600">
-          {plural(total, 'document')} sur tous vos corpus · originaux : {formatBytes(totalBytes(originalSizes))}
+          {plural(total, 'document')} sur tous vos corpus · originaux : {formatBytes(storageUsed)}
           {storageLimit !== null ? ` sur ${formatBytes(storageLimit)}` : ''}
         </p>
         {productCount > 0 && (

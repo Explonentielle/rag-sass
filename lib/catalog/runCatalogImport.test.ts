@@ -48,6 +48,7 @@ const job = {
   new_fields: null,
   analysis: null,
   quality: null,
+  file_removed_at: null,
 };
 
 function fakeAdmin(
@@ -57,7 +58,7 @@ function fakeAdmin(
   const inserted: Record<string, unknown>[] = [];
   const docUpdates: { row: Record<string, unknown>; id: unknown }[] = [];
   const admin = {
-    storage: { from: () => ({ download: async () => ({ data: new Blob([CSV]), error: null }) }) },
+    storage: { from: () => ({ download: async () => ({ data: new Blob([CSV]), error: null }), remove: async () => ({ error: null }) }) },
     from(table: string) {
       // Champs du catalogue déjà réglés sur le corpus : l'import n'en propose pas (cas couvert par runCatalogImport.fields.test.ts).
       if (table === 'chatbots') {

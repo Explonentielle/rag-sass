@@ -25,7 +25,6 @@ import { stripContextHeader } from '@/lib/rag/chunkContext';
 import { CATALOG_FIELDS_MAX, CATALOG_PRESETS, HINTS_MAX_CHARS, loadCatalogFields, parseCatalogFields, saveCatalogFields } from '@/lib/catalog/catalogFields';
 import { CATALOG_PLAN_ERROR } from '@/lib/catalog/catalogAccess';
 import { CATALOG_ALLOWED_PLANS } from '@/lib/billing/plans';
-import { refreshCorpusFacets } from '@/lib/rag/refreshFacets';
 import { updateCorpusSettings } from '@/lib/chatbots/updateSettings';
 import { describeImportJob, prepareCatalogImport, startCatalogImport } from '@/lib/catalog/importJobs';
 import { answerTestQuestion, formatTrace } from '@/lib/chat/testAnswer';
@@ -39,6 +38,7 @@ import { hitMcpRate, recordMcpWrite, type McpWriteEntry } from '@/lib/mcp/writeJ
 import { invalidateWidgetConfig } from '@/lib/chat/cachedWidgetConfig';
 import { MCP_SETTINGS } from '@/lib/mcp/mcpSettings';
 import { describeQualityReport } from '@/lib/catalog/qualityText';
+import { describeFacetsRefresh, refreshOrQueueFacets } from '@/lib/catalog/facetsJob';
 
 // Serveur MCP (docs/roadmap.md items 97 et 99) : les outils IA du
 // client (Claude Desktop, Cursor, n8n...) listent ses corpus et ses documents,
@@ -496,7 +496,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
           logWarn('mcp.get_original_failed', { ...logCtx, documentId: doc.id, error: signError?.message });
           return failure('Original indisponible pour le moment.');
         }
-        const size = (await getOriginalSizes(admin, key.organizationId)).get(doc.storage_path);
+        const size = (await getOriginalSizes(admin, [doc.storage_path])).get(doc.storage_path);
         logInfo('mcp.get_original', { ...logCtx, chatbotId: corpus.id, documentId: doc.id });
         return text(
           `Original de « ${doc.filename} » (corpus « ${corpus.name} ») : fichier « ${name} »${size !== undefined ? `, ${formatBytes(size)}` : ''}.\nLien de téléchargement, valable ${ORIGINAL_LINK_SECONDS / 60} minutes : ${signed.signedUrl}`
@@ -804,11 +804,11 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
 
         const previousFields = await loadCatalogFields(admin, picked.corpus.id);
         if (!(await saveCatalogFields(admin, picked.corpus.id, fields))) return failure('Les champs n’ont pas pu être enregistrés.');
-        const refreshed = await refreshCorpusFacets({ organizationId: key.organizationId, chatbotId: picked.corpus.id }, fields);
+        const refreshed = await refreshOrQueueFacets(admin, { organizationId: key.organizationId, chatbotId: picked.corpus.id }, fields);
         logInfo('mcp.set_catalog_fields', { ...logCtx, chatbotId: picked.corpus.id, fields: fields.length, ...refreshed });
         await journal({ tool: 'set_catalog_fields', chatbotId: picked.corpus.id, summary: `Corpus « ${picked.corpus.name} » : ${fields.map((f) => f.label).join(', ') || 'aucun champ'}`, previous: { kind: 'catalog_fields', fields: previousFields } });
         return text(
-          `Champs du corpus « ${picked.corpus.name} » enregistrés (${fields.map((f) => f.label).join(', ') || 'aucun'}). Critères recalculés sur ${refreshed.documents} document(s), dont ${refreshed.withCriteria} avec des critères.`
+          `Champs du corpus « ${picked.corpus.name} » enregistrés (${fields.map((f) => f.label).join(', ') || 'aucun'}). ${describeFacetsRefresh(refreshed)}`
         );
       }
     );
@@ -860,7 +860,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         if (blocked) return failure('Quota de crédits du mois atteint pour cette organisation (Paramètres > Organisation).');
 
         const newBytes = Buffer.byteLength(markdown, 'utf-8');
-        const oldBytes = doc.storage_path ? ((await getOriginalSizes(admin, key.organizationId)).get(doc.storage_path) ?? 0) : 0;
+        const oldBytes = doc.storage_path ? ((await getOriginalSizes(admin, [doc.storage_path])).get(doc.storage_path) ?? 0) : 0;
         if (newBytes > oldBytes) {
           const space = await checkStorageCap(admin, key.organizationId, newBytes - oldBytes);
           if (!space.ok) return failure(space.error);
@@ -1321,7 +1321,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       const fileType = detectFileType(doc.filename);
       if (!fileType || fileType === 'audio') return failure(`Format non pris en charge pour « ${doc.filename} ».`);
 
-      const size = (await getOriginalSizes(admin, key.organizationId)).get(doc.storage_path);
+      const size = (await getOriginalSizes(admin, [doc.storage_path])).get(doc.storage_path);
       if (size === undefined) {
         return failure(`Aucun fichier reçu pour « ${doc.filename} » : lance d’abord la commande curl donnée par get_upload_url.`);
       }

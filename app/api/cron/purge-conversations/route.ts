@@ -4,6 +4,7 @@ import { purgeExpiredConversations } from '@/lib/retentionPurge';
 import { purgeExpiredDocumentTrash } from '@/lib/documents/documentTrash';
 import { purgeMcpJournal } from '@/lib/mcp/writeJournal';
 import { sweepOrphans } from '@/lib/maintenance/orphanSweep';
+import { purgeImportFiles } from '@/lib/catalog/importFiles';
 import { logError } from '@/lib/logger';
 
 // Without CRON_SECRET set, the auth check below never reads `request`
@@ -27,18 +28,35 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Non autorisé.' }, { status: 401 });
   }
 
-  try {
-    const admin = getAdminClient();
-    const result = await purgeExpiredConversations(admin);
-    const documents = await purgeExpiredDocumentTrash(admin);
-    // Journal MCP (90 jours) et compteurs de débit (migration 0066) : au mieux.
-    await purgeMcpJournal(admin);
-    // Restes d'un corpus supprimé : fichiers stockés et segments de l'index orphelins.
-    const orphans = await sweepOrphans(admin);
-    return NextResponse.json({ ...result, trashedDocumentsPurged: documents.purged, orphans });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Erreur inconnue.';
-    logError('cron.purge_conversations_failed', { error: message });
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
+  // Étapes indépendantes (audit du 2026-12-22) : l'échec de l'une n'empêche plus les suivantes.
+  const admin = getAdminClient();
+  const failures: string[] = [];
+  const step = async <T,>(name: string, run: () => Promise<T>): Promise<T | null> => {
+    try {
+      return await run();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Erreur inconnue.';
+      logError('cron.purge_step_failed', { step: name, error: message });
+      failures.push(`${name} : ${message}`);
+      return null;
+    }
+  };
+  const conversations = await step('conversations', () => purgeExpiredConversations(admin));
+  const documents = await step('corbeille', () => purgeExpiredDocumentTrash(admin));
+  // Journal MCP (90 jours) et compteurs de débit (migrations 0066, 0068).
+  await step('journal', () => purgeMcpJournal(admin));
+  // Fichiers des imports finis ou abandonnés (migration 0068).
+  const importFiles = await step('imports', () => purgeImportFiles(admin));
+  // Restes d'un corpus supprimé : fichiers stockés et segments de l'index orphelins.
+  const orphans = await step('orphelins', () => sweepOrphans(admin));
+  return NextResponse.json(
+    {
+      purged: conversations?.purged ?? null,
+      trashedDocumentsPurged: documents?.purged ?? null,
+      importFilesRemoved: importFiles?.removed ?? null,
+      orphans,
+      ...(failures.length > 0 && { errors: failures }),
+    },
+    { status: failures.length > 0 ? 500 : 200 }
+  );
 }

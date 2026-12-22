@@ -1496,6 +1496,47 @@ Fait et poussé depuis le 21/12 (détail dans les commits et la batterie, sectio
 **Suppression d'un corpus vérifiée le 2026-12-22** : en base, rien ne reste (liaisons en cascade ; consommation, actions, journal MCP et documents générés gardés mais détachés). Dans le stockage, 10 fichiers de catalogue importés restaient sous 4 corpus supprimés : la suppression d'un corpus et d'une organisation les efface désormais (`import_jobs.storage_path`), et la purge quotidienne nettoie les restes d'un corpus disparu, fichiers stockés et segments de l'index dont la suppression aurait échoué (`lib/maintenance/orphanSweep.ts`, rien n'est touché si la liste des corpus est illisible ou vide).
 
 
+**Audit du 2026-12-22 (après la suppression d'un corpus) : corrections**
+
+Points importants et à corriger avant le lancement, corrigés le même jour
+(migration 0068) ; les points 5 (suppressions de fichiers par lots de 1 000,
+chemins lus page par page) et 8 (whisper-1 remplacé) l'ont été par une autre
+session :
+1. Purge quotidienne par lots de 100 (5 000 conversations par nuit au plus,
+   corbeille des documents aussi) ; étapes de la tâche quotidienne
+   indépendantes, l'échec de l'une n'arrête plus les suivantes.
+2. Espace de stockage calculé en base (`org_storage_bytes`,
+   `storage_object_sizes`) : la liste des fichiers d'une organisation était
+   tronquée à 1 000 lignes (espace sous-estimé, import qui ne trouvait pas son
+   fichier).
+3. Fichier d'un import de catalogue supprimé dès la fin de l'import
+   (`import_jobs.file_removed_at`) ; purge quotidienne des imports annulés et
+   abandonnés depuis 7 jours (`lib/catalog/importFiles.ts`).
+4. Widget public : 20 questions par minute et 200 par jour par adresse IP
+   hachée et par corpus, comptées en base pour toutes les instances
+   (`lib/chat/sharedRateLimit.ts`, `rate_hit`) ; la limite en mémoire reste
+   en premier rempart.
+6. `create_organization` : connexion requise, 5 organisations possédées au
+   plus ; message de la fonction affiché à l'utilisateur (`describeDbError`,
+   code P0001).
+7. Protection contre les mots de passe compromis : réglage Supabase, à
+   activer par le fondateur (Authentication > Providers > Email).
+9. Connaissances : les 500 documents les plus récents, avec le total et un
+   lien vers la page Documents (paginée, filtrée sur le corpus).
+10. Recalcul des critères au-delà de 5 000 documents confié au travailleur
+   (`import_jobs.kind = 'facets'`, `lib/catalog/facetsJob.ts`), suivi dans la
+   liste des imports ; tout de suite en dessous.
+11. Adresses IP jamais en clair dans les journaux (empreinte `ipFingerprint`).
+
+Optimisations sans effet aujourd'hui, à faire quand le trafic montera :
+index (corpus, visiteur) et date d'activité sur `conversations` ; index des
+liaisons `tasks.document_id`, `generated_documents.memory_document_id`,
+`leads.conversation_id` et des 17 autres signalées par Supabase ; trois
+règles d'accès à écrire avec `(select auth.uid())` ; purge de
+`usage_events` ; option `conflicts: 'proceed'` sur les suppressions dans
+l'index.
+
+
 ## Dette connue, à garder en vue
 
 - Flux Shopify annoncé à tort (constaté le 2026-12-22, voir P3.22) : P3.18

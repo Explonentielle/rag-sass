@@ -40,6 +40,7 @@ const baseJob = {
   new_fields: null,
   analysis: null,
   quality: null,
+  file_removed_at: null,
 };
 
 function fakeClient(plan = 'pro') {

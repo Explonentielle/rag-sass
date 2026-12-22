@@ -14,6 +14,7 @@ import { reportError } from '@/lib/reportError';
 import { deleteDocument } from '@/lib/documents/deleteDocument';
 import { logInfo, logWarn } from '@/lib/logger';
 import { catalogQualityReport } from '@/lib/catalog/qualityReport';
+import { removeImportFile } from '@/lib/catalog/importFiles';
 
 // Traitement d'une tâche d'import de catalogue par le travailleur du VPS
 // (scripts/import-worker.mts, docs/roadmap.md item 105). Synchronisation par
@@ -170,15 +171,23 @@ async function applyAnalysis(admin: Admin, job: ImportJobRow, rows: CatalogRow[]
 
 export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise<void> {
   const logCtx = { jobId: job.id, organizationId: job.organization_id, chatbotId: job.chatbot_id };
-  const finish = (fields: Database['public']['Tables']['import_jobs']['Update']) =>
-    admin.from('import_jobs').update({ ...fields, finished_at: new Date().toISOString(), heartbeat_at: new Date().toISOString() }).eq('id', job.id);
+  // Fin d'un import (terminé ou en échec) : son fichier ne sert plus, il quitte l'espace du client (migration 0068).
+  const finish = async (fields: Database['public']['Tables']['import_jobs']['Update'], keepFile = false) => {
+    const removed = !keepFile && (await removeImportFile(admin, job));
+    const now = new Date().toISOString();
+    await admin
+      .from('import_jobs')
+      .update({ ...fields, finished_at: now, heartbeat_at: now, ...(removed && { file_removed_at: now }) })
+      .eq('id', job.id);
+  };
 
   try {
     // Client serveur : rien d'autre ne garantit que le corpus et le fichier appartiennent à l'organisation de l'import.
     const { data: owner } = await admin.from('chatbots').select('organization_id').eq('id', job.chatbot_id).maybeSingle();
     if (owner?.organization_id !== job.organization_id || !job.storage_path.startsWith(`${job.organization_id}/`)) {
       logWarn('catalog_import.ownership_mismatch', logCtx);
-      await finish({ status: 'error', error_message: 'Import refusé : ce corpus ou ce fichier n’appartient pas à votre organisation.' });
+      // Fichier d'une autre organisation peut-être : jamais supprimé d'ici.
+      await finish({ status: 'error', error_message: 'Import refusé : ce corpus ou ce fichier n’appartient pas à votre organisation.' }, true);
       return;
     }
 

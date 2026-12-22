@@ -3,7 +3,8 @@ import type { Database, McpWritePrevious } from '@/types/database';
 import { MCP_SETTINGS } from '@/lib/mcp/mcpSettings';
 import { updateCorpusSettings } from '@/lib/chatbots/updateSettings';
 import { saveCatalogFields } from '@/lib/catalog/catalogFields';
-import { refreshCorpusFacets } from '@/lib/rag/refreshFacets';
+import { refreshOrQueueFacets } from '@/lib/catalog/facetsJob';
+import { getAdminClient } from '@/lib/supabase/admin';
 import { invalidateWidgetConfig } from '@/lib/chat/cachedWidgetConfig';
 import { logInfo, logWarn } from '@/lib/logger';
 
@@ -40,7 +41,7 @@ export async function restoreMcpWrite(supabase: SupabaseClient<Database>, entryI
     .maybeSingle();
   if (!corpus) return { ok: false, status: 404, error: 'Le corpus de cette modification n’existe plus.' };
 
-  let message: string;
+  let message: string | undefined;
   if (previous.kind === 'behavior') {
     const { data, error } = await supabase
       .from('chatbots')
@@ -60,15 +61,17 @@ export async function restoreMcpWrite(supabase: SupabaseClient<Database>, entryI
       return { ok: false, status: 403, error: 'Les champs n’ont pas pu être restaurés (droits insuffisants ?).' };
     }
     try {
-      await refreshCorpusFacets({ organizationId: corpus.organization_id, chatbotId: corpus.id }, fields);
+      // Accès vérifié par la restauration ci-dessus (RLS) : client serveur pour la mise en file d'un gros recalcul.
+      const refreshed = await refreshOrQueueFacets(getAdminClient(), { organizationId: corpus.organization_id, chatbotId: corpus.id }, fields);
+      if (refreshed.queued) message = 'Anciens champs du catalogue restaurés, critères en cours de recalcul en arrière-plan.';
     } catch (err) {
       logWarn('mcp.restore_refresh_failed', { chatbotId: corpus.id, error: err instanceof Error ? err.message : String(err) });
       return { ok: true, message: 'Anciens champs restaurés, mais les critères des documents n’ont pas été recalculés : réenregistrez-les depuis la section Catalogue.' };
     }
-    message = 'Anciens champs du catalogue restaurés, critères recalculés.';
+    message ??= 'Anciens champs du catalogue restaurés, critères recalculés.';
   }
 
   await supabase.from('mcp_writes').update({ restored_at: new Date().toISOString() }).eq('id', entry.id);
   logInfo('mcp.write_restored', { entryId: entry.id, chatbotId: corpus.id, kind: previous.kind });
-  return { ok: true, message };
+  return { ok: true, message: message ?? 'Restauré.' };
 }

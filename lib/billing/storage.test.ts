@@ -43,7 +43,8 @@ describe('checkStorageCap', () => {
     return {
       from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: { plan } }) }) }) }),
       rpc: async () => ({
-        data: rpcError ? null : sizes.map((size_bytes, i) => ({ path: `org1/c1/${i}`, size_bytes })),
+        // Total calculé en base (org_storage_bytes, migration 0068).
+        data: rpcError ? null : sizes.reduce((a, b) => a + b, 0),
         error: rpcError ? { message: rpcError } : null,
       }),
     } as never;

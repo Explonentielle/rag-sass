@@ -3,13 +3,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
 vi.mock('@/lib/chatbots/updateSettings', () => ({ updateCorpusSettings: vi.fn(async () => ({ ok: true })) }));
 vi.mock('@/lib/catalog/catalogFields', () => ({ saveCatalogFields: vi.fn(async () => true) }));
-vi.mock('@/lib/rag/refreshFacets', () => ({ refreshCorpusFacets: vi.fn(async () => ({ documents: 3, withCriteria: 3 })) }));
+// Recalcul tout de suite ou en arrière-plan selon la taille du corpus (audit du 2026-12-22).
+vi.mock('@/lib/catalog/facetsJob', () => ({ refreshOrQueueFacets: vi.fn(async () => ({ queued: false, documents: 3, withCriteria: 3 })) }));
+vi.mock('@/lib/supabase/admin', () => ({ getAdminClient: () => ({}) }));
 vi.mock('@/lib/chat/cachedWidgetConfig', () => ({ invalidateWidgetConfig: vi.fn() }));
 
 const { restoreMcpWrite, settingsBody } = await import('./restoreWrite');
 const { updateCorpusSettings } = await import('@/lib/chatbots/updateSettings');
 const { saveCatalogFields } = await import('@/lib/catalog/catalogFields');
-const { refreshCorpusFacets } = await import('@/lib/rag/refreshFacets');
+const { refreshOrQueueFacets } = await import('@/lib/catalog/facetsJob');
 
 // Client simulé : une entrée du journal, un corpus, et les mises à jour reçues.
 function client(entry: Record<string, unknown> | null, corpus: Record<string, unknown> | null = { id: 'c1', organization_id: 'org1' }) {
@@ -62,7 +64,7 @@ describe('restoreMcpWrite', () => {
     expect(updateCorpusSettings).toHaveBeenCalledWith(expect.anything(), 'c1', { botName: 'Léa' });
     await restoreMcpWrite(client(entry({ kind: 'catalog_fields', fields: null })).supabase, 'w1');
     expect(saveCatalogFields).toHaveBeenCalledWith(expect.anything(), 'c1', []);
-    expect(refreshCorpusFacets).toHaveBeenCalledWith({ organizationId: 'org1', chatbotId: 'c1' }, []);
+    expect(refreshOrQueueFacets).toHaveBeenCalledWith(expect.anything(), { organizationId: 'org1', chatbotId: 'c1' }, []);
   });
 
   it('refuses an unknown, already restored or non restorable entry', async () => {

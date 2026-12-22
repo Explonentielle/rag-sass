@@ -95,6 +95,8 @@ describe('describeAuthError', () => {
 describe('describeDbError', () => {
   it('explique les causes courantes', () => {
     expect(describeDbError({ code: '23505' })).toBe('Cet élément existe déjà.');
+    // Message levé par nos fonctions SQL (create_organization, migration 0068), écrit pour l'utilisateur.
+    expect(describeDbError({ code: 'P0001', message: 'Vous possédez déjà 5 organisations.' })).toBe('Vous possédez déjà 5 organisations.');
     expect(describeDbError({ code: '42501' })).toContain('droits');
   });
 

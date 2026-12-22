@@ -71,6 +71,10 @@ export async function purgeMcpJournal(admin: SupabaseClient<Database>, now: Date
     admin.from('mcp_writes').delete().lt('created_at', journalLimit),
     admin.from('mcp_rate_counters').delete().lt('window_start', counterLimit),
   ]);
+  // Compteurs du widget public (migration 0068) : la fenêtre la plus longue est d'un jour.
+  const sharedLimit = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString();
+  const shared = await admin.from('rate_counters').delete().lt('window_start', sharedLimit);
+  if (shared.error) logWarn('rate_limit.purge_failed', { error: shared.error.message });
   if (journal.error) logWarn('mcp.journal_purge_failed', { error: journal.error.message });
   if (counters.error) logWarn('mcp.rate_purge_failed', { error: counters.error.message });
 }

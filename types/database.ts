@@ -28,7 +28,8 @@ export interface ImportJobRow {
   id: string;
   organization_id: string;
   chatbot_id: string;
-  kind: 'catalog';
+  /** catalog : import d'un fichier ; facets : recalcul des critères d'un gros catalogue par le travailleur (migration 0068). */
+  kind: 'catalog' | 'facets';
   status: ImportJobStatus;
   filename: string;
   file_format: CatalogFileFormat;
@@ -61,6 +62,8 @@ export interface ImportJobRow {
   analysis: ImportAnalysis | null;
   /** Compte rendu de qualité du fichier (migration 0067, roadmap V2 P3.20). */
   quality: CatalogQualityReport | null;
+  /** Fichier de l'import supprimé du stockage (migration 0068) : il ne compte plus dans l'espace du client. */
+  file_removed_at: string | null;
 }
 /** Une information extraite d'une colonne : le texte entre `before` et `after`. */
 export interface ExtractionField {
@@ -925,7 +928,7 @@ export interface Database {
           id?: string;
           organization_id: string;
           chatbot_id: string;
-          kind?: 'catalog';
+          kind?: 'catalog' | 'facets';
           status?: ImportJobStatus;
           filename: string;
           file_format: CatalogFileFormat;
@@ -939,6 +942,18 @@ export interface Database {
       };
     };
     Functions: {
+      org_storage_bytes: {
+        Args: { p_organization_id: string };
+        Returns: number;
+      };
+      storage_object_sizes: {
+        Args: { p_paths: string[] };
+        Returns: { path: string; size_bytes: number }[];
+      };
+      rate_hit: {
+        Args: { p_key: string; p_limit: number; p_window_seconds: number };
+        Returns: { allowed: boolean; retry_after: number }[];
+      };
       mcp_rate_hit: {
         Args: { p_key_id: string; p_bucket: string; p_limit: number; p_window_seconds: number };
         Returns: { allowed: boolean; retry_after: number }[];

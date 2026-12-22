@@ -13,6 +13,7 @@ import { buildSystemPrompt, buildUserMessage } from '@/lib/ai/prompts';
 import { logInfo, logWarn } from '@/lib/logger';
 import { reportDbError, reportError } from '@/lib/reportError';
 import { checkPublicChatRateLimit, checkRateLimit, getClientIp } from '@/lib/chat/rateLimit';
+import { checkPublicQuestionRate, ipFingerprint } from '@/lib/chat/sharedRateLimit';
 import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/chat/feedback';
 import { createLeadWebhookNotifier, resolveWebhookTarget } from '@/lib/agent/leadWebhook';
 import { completeHotLeadContact, hasQualifiedLead, recordPendingHotLead, withLeadRecording } from '@/lib/agent/leadRecords';
@@ -210,10 +211,10 @@ export async function POST(request: Request) {
   const rateLimit = checkPublicChatRateLimit(chatbotId, ip);
   if (!rateLimit.allowed) {
     if (rateLimit.blacklisted) {
-      logWarn('public-chat.blacklisted_ip_blocked', { chatbotId, ip });
+      logWarn('public-chat.blacklisted_ip_blocked', { chatbotId, ip: ipFingerprint(ip) });
       return new Response('Accès bloqué.', { status: 403 });
     }
-    logWarn('public-chat.rate_limited', { chatbotId, ip });
+    logWarn('public-chat.rate_limited', { chatbotId, ip: ipFingerprint(ip) });
     return new Response('Trop de requêtes, réessayez dans un instant.', {
       status: 429,
       headers: rateLimit.retryAfterSeconds
@@ -223,6 +224,15 @@ export async function POST(request: Request) {
   }
 
   const admin = getAdminClient();
+  // Limite partagée par toutes les instances du serveur (audit du 2026-12-22, migration 0068).
+  const shared = await checkPublicQuestionRate(admin, chatbotId, ip);
+  if (!shared.allowed) {
+    logWarn('public-chat.rate_limited_shared', { chatbotId, ip: ipFingerprint(ip), scope: shared.scope });
+    return new Response(
+      shared.scope === 'day' ? 'Limite de questions atteinte pour aujourd’hui, réessayez demain.' : 'Trop de requêtes, réessayez dans un instant.',
+      { status: 429, headers: shared.retryAfterSeconds ? { 'Retry-After': String(shared.retryAfterSeconds) } : undefined }
+    );
+  }
   const access = await getAccessibleChatbot(admin, chatbotId, request);
   if (!access.ok) {
     logWarn('public-chat.post_blocked', { chatbotId, reason: access.reason });

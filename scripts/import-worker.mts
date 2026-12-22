@@ -16,6 +16,7 @@ if (!process.env.SUPABASE_SERVICE_ROLE_KEY && existsSync('.env')) {
 }
 
 const { runCatalogImport } = await import('../lib/catalog/runCatalogImport');
+const { runFacetsJob } = await import('../lib/catalog/facetsJob');
 const { logError, logInfo } = await import('../lib/logger');
 
 const IDLE_MS = 5_000;
@@ -49,7 +50,9 @@ while (!stopping) {
     await sleep(IDLE_MS);
     continue;
   }
-  logInfo('import_worker.claimed', { jobId: job.id, organizationId: job.organization_id, chatbotId: job.chatbot_id });
-  await runCatalogImport(admin, job);
+  logInfo('import_worker.claimed', { jobId: job.id, kind: job.kind, organizationId: job.organization_id, chatbotId: job.chatbot_id });
+  // Recalcul des critères d'un gros catalogue (migration 0068), sinon import d'un fichier.
+  if (job.kind === 'facets') await runFacetsJob(admin, job);
+  else await runCatalogImport(admin, job);
 }
 logInfo('import_worker.stopped', {});

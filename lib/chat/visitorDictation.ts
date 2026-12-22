@@ -3,6 +3,7 @@ import { getAccessibleChatbot, type ChatbotAccessResult } from '@/lib/chat/publi
 import { checkPublicChatRateLimit, getClientIp } from '@/lib/chat/rateLimit';
 import { checkPublicLimits, checkQuota, visitorCanDictate } from '@/lib/billing/usage';
 import { logWarn } from '@/lib/logger';
+import { ipFingerprint } from '@/lib/chat/sharedRateLimit';
 
 type AccessibleChatbot = Extract<ChatbotAccessResult, { ok: true }>['chatbot'];
 
@@ -16,10 +17,10 @@ export async function checkVisitorDictation(
   const rateLimit = checkPublicChatRateLimit(chatbotId, ip);
   if (!rateLimit.allowed) {
     if (rateLimit.blacklisted) {
-      logWarn('public-transcribe.blacklisted_ip_blocked', { chatbotId, ip });
+      logWarn('public-transcribe.blacklisted_ip_blocked', { chatbotId, ip: ipFingerprint(ip) });
       return { ok: false, response: new Response('Accès bloqué.', { status: 403 }) };
     }
-    logWarn('public-transcribe.rate_limited', { chatbotId, ip });
+    logWarn('public-transcribe.rate_limited', { chatbotId, ip: ipFingerprint(ip) });
     return {
       ok: false,
       response: new Response('Trop de requêtes, réessayez dans un instant.', {

@@ -45,6 +45,7 @@ const job: ImportJobRow = {
   new_fields: null,
   analysis: null,
   quality: null,
+  file_removed_at: null,
 };
 
 function fakeAdmin(catalogFields: CatalogField[] | null) {

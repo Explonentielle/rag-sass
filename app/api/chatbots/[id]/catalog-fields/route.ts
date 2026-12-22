@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { parseCatalogFields, saveCatalogFields } from '@/lib/catalog/catalogFields';
-import { refreshCorpusFacets } from '@/lib/rag/refreshFacets';
+import { refreshOrQueueFacets } from '@/lib/catalog/facetsJob';
+import { getAdminClient } from '@/lib/supabase/admin';
 import { reportError } from '@/lib/reportError';
 import { logInfo } from '@/lib/logger';
 import { CATALOG_PLAN_ERROR, catalogAllowedFor } from '@/lib/catalog/catalogAccess';
@@ -36,7 +37,8 @@ export async function PUT(request: Request, { params: paramsPromise }: { params:
   }
 
   try {
-    const refreshed = await refreshCorpusFacets({ organizationId: chatbot.organization_id, chatbotId: chatbot.id }, fields);
+    // Accès vérifié ci-dessus (RLS) : client serveur pour la mise en file d'un gros recalcul (audit du 2026-12-22).
+    const refreshed = await refreshOrQueueFacets(getAdminClient(), { organizationId: chatbot.organization_id, chatbotId: chatbot.id }, fields);
     logInfo('catalog_fields.saved', { chatbotId: chatbot.id, fields: fields.length, ...refreshed });
     return NextResponse.json({ fields, ...refreshed });
   } catch (err) {

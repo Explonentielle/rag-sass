@@ -61,7 +61,9 @@ async function applyFacets(scope: Scope, facetsByDocument: Map<string, ChunkFace
 /** Recalcule les critères de tous les documents d'un corpus selon ses champs ; renvoie le nombre de documents et de documents à critères. */
 export async function refreshCorpusFacets(
   scope: Scope,
-  fields: CatalogField[]
+  fields: CatalogField[],
+  /** Après chaque page de documents : avancement d'un recalcul suivi par le travailleur (migration 0068). */
+  onPage?: (documents: number) => Promise<void>
 ): Promise<{ documents: number; withCriteria: number }> {
   await ensureChunksIndex();
   const es = getEsClient();
@@ -90,6 +92,7 @@ export async function refreshCorpusFacets(
     }
     await applyFacets(scope, facetsByDocument);
     documents += hits.length;
+    await onPage?.(documents);
 
     if (hits.length < DOCUMENTS_PAGE) break;
     searchAfter = hits[hits.length - 1].sort as (string | number)[];

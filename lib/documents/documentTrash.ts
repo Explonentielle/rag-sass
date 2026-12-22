@@ -118,6 +118,8 @@ export async function restoreDocument(
   return { ok: true, reindex };
 }
 
+const TRASH_PURGE_BATCH = 100;
+
 /** Supprime pour de bon des documents de la corbeille, originaux compris. */
 export async function purgeTrashedDocuments(
   supabase: SupabaseClient<Database>,
@@ -129,8 +131,12 @@ export async function purgeTrashedDocuments(
     const { failed, error } = await removeStorageFiles(supabase, 'documents', paths);
     if (error) logError('document_trash.storage_remove_failed', { count: failed, error });
   }
-  const { error } = await supabase.from('document_trash').delete().in('id', rows.map((r) => r.id));
-  if (error) throw new Error(`Échec de la suppression de la corbeille : ${error.message}`);
+  // Par lots de 100 : une liste d'identifiants dans une requête a une longueur limitée (audit du 2026-12-22).
+  for (let i = 0; i < rows.length; i += TRASH_PURGE_BATCH) {
+    const ids = rows.slice(i, i + TRASH_PURGE_BATCH).map((r) => r.id);
+    const { error } = await supabase.from('document_trash').delete().in('id', ids);
+    if (error) throw new Error(`Échec de la suppression de la corbeille : ${error.message}`);
+  }
   return { purged: rows.length };
 }
 

@@ -6,6 +6,7 @@
 // behind a load balancer with several instances.
 
 import { logError } from '@/lib/logger';
+import { ipFingerprint } from '@/lib/chat/sharedRateLimit';
 
 interface Bucket {
   count: number;
@@ -102,7 +103,8 @@ function recordViolation(ip: string, windowStart: number): void {
   if (consecutiveWindows >= 2) {
     blacklist.set(ip, Date.now() + BLACKLIST_DURATION_MS);
     ipViolations.delete(ip);
-    logError('rateLimit.ip_blacklisted', { ip, consecutiveWindows });
+    // Empreinte, jamais l'adresse en clair dans les journaux (RGPD, audit du 2026-12-22).
+    logError('rateLimit.ip_blacklisted', { ip: ipFingerprint(ip), consecutiveWindows });
   }
 }
 

@@ -52,6 +52,8 @@ function formatCheckedAt(iso: string): string {
 const DOCUMENT_COLUMNS =
   'id, filename, file_type, status, error_message, chunk_count, last_checked_at, uploaded_at, source_provider, storage_path, source_url';
 const PRODUCTS_SHOWN = 200;
+// Au-delà, la page Documents (filtrée sur le corpus) pagine : la base renvoie 1 000 lignes au plus par lecture.
+const DOCUMENTS_SHOWN = 500;
 
 export default async function KnowledgeTab({ chatbot, plan, products: productView }: TabProps) {
   const supabase = await createClient();
@@ -62,13 +64,14 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
   const connectorsAllowed = !!plan && CONNECTORS_ALLOWED_PLANS.includes(plan);
   // Produits du catalogue à part, et seulement les plus récents : un catalogue de
   // plusieurs milliers de fiches ne se charge ni ne s'affiche en entier.
-  const [{ data, error }, productsResult, connections, originalSizes, importsResult, trashResult] = await Promise.all([
+  const [{ data, error, count: othersTotal }, productsResult, connections, importsResult, trashResult] = await Promise.all([
     supabase
       .from('documents')
-      .select(DOCUMENT_COLUMNS)
+      .select(DOCUMENT_COLUMNS, { count: 'exact' })
       .eq('chatbot_id', chatbot.id)
       .or('source_provider.is.null,source_provider.neq.catalog')
-      .order('uploaded_at', { ascending: false }),
+      .order('uploaded_at', { ascending: false })
+      .range(0, DOCUMENTS_SHOWN - 1),
     (() => {
       const query = supabase
         .from('documents')
@@ -80,17 +83,21 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
         .range((productPage - 1) * PRODUCTS_SHOWN, productPage * PRODUCTS_SHOWN - 1);
     })(),
     connectorsAllowed ? listConnections(supabase, chatbot.organization_id) : Promise.resolve([]),
-    // Taille des originaux (item 100), lue dans Storage.
-    getOriginalSizes(supabase, chatbot.organization_id),
     // Derniers imports de catalogue (item 105), pour suivre ceux en cours.
     supabase.from('import_jobs').select('*').eq('chatbot_id', chatbot.id).order('created_at', { ascending: false }).limit(3),
     // Corbeille (roadmap V2 P6.7, migration 0057).
     supabase.from('document_trash').select('id, document, deleted_at').eq('chatbot_id', chatbot.id).order('deleted_at', { ascending: false }).limit(500),
   ]);
   const others = logQueryError('corpus_knowledge.documents_failed', { chatbotId: chatbot.id }, data, error) ?? [];
+  const othersCount = othersTotal ?? others.length;
   const products =
     logQueryError('corpus_knowledge.products_failed', { chatbotId: chatbot.id }, productsResult.data, productsResult.error) ?? [];
   const productsTotal = productsResult.count ?? products.length;
+  // Taille des originaux affichés (item 100), lue en base pour ces seuls fichiers.
+  const originalSizes = await getOriginalSizes(
+    supabase,
+    [...others, ...products].map((d) => d.storage_path).filter((p): p is string => !!p)
+  );
   const recentImports = (logQueryError('corpus_knowledge.imports_failed', { chatbotId: chatbot.id }, importsResult.data, importsResult.error) ?? []).map(
     (job) => ({
       id: job.id,
@@ -294,7 +301,16 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
       {list(
         splitProducts ? 'Autres documents' : 'Documents',
         others,
-        'Aucun document pour l’instant. Commencez par ajouter un fichier ou l’adresse d’une page.'
+        'Aucun document pour l’instant. Commencez par ajouter un fichier ou l’adresse d’une page.',
+        othersCount,
+        othersCount > others.length ? (
+          <p className="text-sm text-slate-600">
+            Les {others.length.toLocaleString('fr-FR')} documents les plus récents sont affichés.{' '}
+            <Link href={`/dashboard/documents?corpus=${chatbot.id}`} className="font-medium text-brand-700 hover:underline">
+              Voir les {othersCount.toLocaleString('fr-FR')} documents, avec recherche
+            </Link>
+          </p>
+        ) : undefined
       )}
 
       {trashed.length > 0 && (

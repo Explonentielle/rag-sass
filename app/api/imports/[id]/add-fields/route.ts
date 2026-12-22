@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { CATALOG_FIELDS_MAX, fieldForColumn, parseCatalogFields, saveCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
-import { refreshCorpusFacets } from '@/lib/rag/refreshFacets';
+import { refreshOrQueueFacets } from '@/lib/catalog/facetsJob';
+import { getAdminClient } from '@/lib/supabase/admin';
 import { reportError } from '@/lib/reportError';
 import { logInfo } from '@/lib/logger';
 
@@ -34,7 +35,7 @@ export async function POST(_request: Request, { params: paramsPromise }: { param
   await supabase.from('import_jobs').update({ new_fields: null }).eq('id', job.id);
 
   try {
-    const refreshed = await refreshCorpusFacets({ organizationId: chatbot.organization_id, chatbotId: chatbot.id }, fields);
+    const refreshed = await refreshOrQueueFacets(getAdminClient(), { organizationId: chatbot.organization_id, chatbotId: chatbot.id }, fields);
     logInfo('catalog_import.fields_added', { jobId: job.id, chatbotId: chatbot.id, added: added.length, ...refreshed });
     return NextResponse.json({ fields, added: added.map((f) => f.label) });
   } catch (err) {

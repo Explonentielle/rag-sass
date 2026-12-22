@@ -23,8 +23,15 @@ export function acceptsCatalog(useCase: ChatbotUseCase): boolean {
 /** Ce que l'interface et le MCP montrent de l'avancement d'un import. */
 export function describeImportJob(
   job: Pick<ImportJobRow, 'status' | 'filename' | 'total' | 'processed' | 'created_count' | 'updated_count' | 'unchanged_count' | 'failed_count' | 'error_message'> &
-    Partial<Pick<ImportJobRow, 'removed_count' | 'skipped_count' | 'new_fields'>>
+    Partial<Pick<ImportJobRow, 'removed_count' | 'skipped_count' | 'new_fields' | 'kind'>>
 ): string {
+  // Recalcul des critères d'un gros catalogue par le travailleur (migration 0068).
+  if (job.kind === 'facets') {
+    if (job.status === 'done') return `Recalcul des critères terminé : ${job.processed} documents, dont ${job.updated_count} avec des critères.`;
+    if (job.status === 'error') return `Recalcul des critères en échec. ${job.error_message ?? ''}`.trim();
+    if (job.status === 'running') return `Recalcul des critères : ${job.processed} documents sur ${job.total}.`;
+    return `Recalcul des critères de ${job.total} documents : en file d'attente.`;
+  }
   const extra = [
     job.removed_count ? `${job.removed_count} retirés car absents du fichier` : null,
     job.skipped_count ? `${job.skipped_count} lignes sans nom ignorées` : null,
@@ -97,7 +104,7 @@ export async function prepareCatalogImport(
 /** Met l'import en file une fois le fichier reçu ; le retire s'il dépasse l'espace du palier. */
 export async function startCatalogImport(client: Client, job: ImportJobRow): Promise<{ ok: true } | { ok: false; error: string }> {
   if (job.status !== 'awaiting_upload') return { ok: false, error: describeImportJob(job) };
-  const size = (await getOriginalSizes(client, job.organization_id)).get(job.storage_path);
+  const size = (await getOriginalSizes(client, [job.storage_path])).get(job.storage_path);
   if (size === undefined) return { ok: false, error: `Aucun fichier reçu pour « ${job.filename} » : envoyez-le d'abord.` };
 
   // Le fichier est déjà compté dans l'espace utilisé : on vérifie que le total tient.

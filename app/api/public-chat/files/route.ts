@@ -12,6 +12,7 @@ import {
 } from '@/lib/chat/visitorFileRules';
 import { logInfo, logWarn } from '@/lib/logger';
 import { reportError } from '@/lib/reportError';
+import { ipFingerprint } from '@/lib/chat/sharedRateLimit';
 
 // Visitor file upload for the public chat widget (docs/roadmap.md item 48).
 // Same anonymous trust model as ../route.ts: access = chatbotId + is_public +
@@ -58,10 +59,10 @@ export async function POST(request: Request) {
   const rateLimit = checkPublicChatRateLimit(chatbotId, ip);
   if (!rateLimit.allowed) {
     if (rateLimit.blacklisted) {
-      logWarn('public-chat-files.blacklisted_ip_blocked', { chatbotId, ip });
+      logWarn('public-chat-files.blacklisted_ip_blocked', { chatbotId, ip: ipFingerprint(ip) });
       return new Response('Accès bloqué.', { status: 403 });
     }
-    logWarn('public-chat-files.rate_limited', { chatbotId, ip });
+    logWarn('public-chat-files.rate_limited', { chatbotId, ip: ipFingerprint(ip) });
     return new Response('Trop de requêtes, réessayez dans un instant.', {
       status: 429,
       headers: rateLimit.retryAfterSeconds

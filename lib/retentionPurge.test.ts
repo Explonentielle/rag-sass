@@ -20,7 +20,7 @@ function fakeSupabase(selectResult: { data: unknown; error: unknown }, deleteErr
   const deleteCalls: string[][] = [];
   const client = {
     from: () => ({
-      select: () => ({ or: async () => selectResult }),
+      select: () => ({ or: () => ({ limit: async () => selectResult }) }),
       delete: () => ({
         in: async (_col: string, ids: string[]) => {
           deleteCalls.push(ids);
@@ -89,7 +89,7 @@ describe('trash purge (roadmap V2 P6.7)', () => {
     let filter = '';
     const client = {
       from: () => ({
-        select: () => ({ or: async (f: string) => ((filter = f), { data: [], error: null }) }),
+        select: () => ({ or: (f: string) => ({ limit: async () => ((filter = f), { data: [], error: null }) }) }),
       }),
     };
     await purgeExpiredConversations(client as never);

@@ -9,6 +9,11 @@ import { logInfo, logError } from '@/lib/logger';
 export const RETENTION_DAYS = 90;
 // Corbeille des conversations (roadmap V2 P6.7, migration 0056).
 export const TRASH_DAYS = 30;
+// Par lots : une liste d'identifiants dans une requête a une longueur limitée
+// (audit du 2026-12-22 : au-delà de quelques centaines, la purge échouait chaque nuit).
+export const PURGE_BATCH = 100;
+/** Lots par nuit au plus (5 000 conversations) : le reste part les nuits suivantes. */
+export const PURGE_MAX_BATCHES = 50;
 
 /**
  * Purges conversations inactive for more than RETENTION_DAYS, Storage
@@ -26,34 +31,37 @@ export async function purgeExpiredConversations(
   const cutoff = new Date(Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
   const trashCutoff = new Date(Date.now() - TRASH_DAYS * 24 * 60 * 60 * 1000).toISOString();
 
-  // Inactives depuis 90 jours, ou à la corbeille depuis 30 jours.
-  const { data: expired, error } = await admin
-    .from('conversations')
-    .select('id')
-    .or(`updated_at.lt.${cutoff},deleted_at.lt.${trashCutoff}`);
+  let purged = 0;
+  for (let batch = 0; batch < PURGE_MAX_BATCHES; batch++) {
+    // Inactives depuis 90 jours, ou à la corbeille depuis 30 jours.
+    const { data: expired, error } = await admin
+      .from('conversations')
+      .select('id')
+      .or(`updated_at.lt.${cutoff},deleted_at.lt.${trashCutoff}`)
+      .limit(PURGE_BATCH);
 
-  if (error) {
-    logError('retention_purge.query_failed', { error: error.message });
-    throw new Error(`Échec de la requête de purge: ${error.message}`);
+    if (error) {
+      logError('retention_purge.query_failed', { error: error.message, purged });
+      throw new Error(`Échec de la requête de purge: ${error.message}`);
+    }
+
+    const ids = (expired ?? []).map((c) => c.id);
+    if (ids.length === 0) break;
+
+    // Storage first: once the conversations below are deleted, the
+    // conversation_files rows (and the storage_path they hold) cascade away
+    // with them — nothing could find those paths to clean afterwards.
+    await removeConversationFiles(admin, { conversationIds: ids });
+
+    const { error: deleteError } = await admin.from('conversations').delete().in('id', ids);
+    if (deleteError) {
+      logError('retention_purge.delete_failed', { error: deleteError.message, count: ids.length, purged });
+      throw new Error(`Échec de la suppression: ${deleteError.message}`);
+    }
+    purged += ids.length;
+    if (ids.length < PURGE_BATCH) break;
   }
 
-  const ids = (expired ?? []).map((c) => c.id);
-  if (ids.length === 0) {
-    logInfo('retention_purge.done', { purged: 0 });
-    return { purged: 0 };
-  }
-
-  // Storage first: once the conversations below are deleted, the
-  // conversation_files rows (and the storage_path they hold) cascade away
-  // with them — nothing could find those paths to clean afterwards.
-  await removeConversationFiles(admin, { conversationIds: ids });
-
-  const { error: deleteError } = await admin.from('conversations').delete().in('id', ids);
-  if (deleteError) {
-    logError('retention_purge.delete_failed', { error: deleteError.message, count: ids.length });
-    throw new Error(`Échec de la suppression: ${deleteError.message}`);
-  }
-
-  logInfo('retention_purge.done', { purged: ids.length });
-  return { purged: ids.length };
+  logInfo('retention_purge.done', { purged });
+  return { purged };
 }
