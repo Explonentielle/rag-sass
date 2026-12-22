@@ -1554,11 +1554,27 @@ Fait et poussé depuis le 21/12 (détail dans les commits et la batterie, sectio
   navigateur ; un visiteur qui réutilise le jeton hors du widget peut
   dicter plus longtemps que 60 s sans le payer (une heure coûte environ
   1 $). La dictée reste décomptée à sa durée maximale s'il ne la solde pas.
-- **whisper-1 arrêté par OpenAI le 2027-02-26** (annoncé dans la doc de la
-  transcription en direct) : c'est le modèle par défaut de
-  `transcribeAudio` (enregistrements, ancienne dictée, repli de la dictée en
-  direct). Passer `OPENAI_TRANSCRIBE_MODEL` sur un modèle maintenu avant
-  cette date.
+- ✅ 2026-12-22 : **whisper-1 remplacé par gpt-transcribe** (whisper-1,
+  gpt-4o-transcribe et gpt-4o-mini-transcribe arrêtés par OpenAI le
+  2027-02-26). `transcribeAudio` (enregistrements, repli de la dictée en
+  direct) utilise gpt-transcribe par défaut, 0,0045 $ la minute au lieu de
+  0,006 $ ; aucune variable `OPENAI_TRANSCRIBE_MODEL` sur Vercel, le
+  changement s'applique tel quel. gpt-transcribe ne connaît ni `language`
+  (remplacé par `languages`) ni `verbose_json` : la durée, qui compte les
+  minutes de transcription et les crédits de dictée, est lue dans `usage`
+  de la réponse. OpenAI ne documente pas ce champ pour ce modèle : s'il
+  manque, rien n'est décompté et `transcribe.duration_missing` est
+  journalisé. **À vérifier après la première dictée en prod** :
+  `audio_seconds` non nul dans `usage_events`.
+- ✅ 2026-12-22 : **suppressions de fichiers au-delà de 1 000.** Le Storage
+  refuse tout l'appel au-delà de 1 000 chemins (rien n'est supprimé), et
+  Supabase coupe une lecture à 1 000 lignes sans le signaler. Suppression
+  d'un corpus ou d'une organisation, purge de la corbeille, fichiers des
+  visiteurs et logos passent par `removeStorageFiles` (lots de 1 000, un
+  lot en échec n'arrête pas les suivants) ; les chemins sont lus page par
+  page (`allRows`). Avant, un corpus de plus de 1 000 documents gardait ses
+  fichiers au-delà du millième (rattrapés seulement par la purge
+  quotidienne des restes, pour le bucket des documents).
 - ✅ 2026-12-22 : limite de débit MCP exacte, compteur partagé en base
   (`mcp_rate_hit`, migration 0066), repli en mémoire si la base ne répond pas.
 - ✅ 2026-12-22 : journal des écritures MCP (migration 0066 appliquée) dans Connecteurs,
