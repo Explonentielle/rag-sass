@@ -8,6 +8,7 @@ import { departsWithin, requestedPeriod } from '@/lib/catalog/dates';
 import { continentsOf, isContinent, normalizeTerm, resolvePlace } from '@/lib/rag/geo';
 import { loadCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
 import { logWarn } from '@/lib/logger';
+import { availabilityField, availableFirst } from '@/lib/catalog/stock';
 
 // Recherche des extraits d'une question (roadmap V2 P3.1 et P3.1 bis),
 // commune au chat, au widget, à l'essai `ask_corpus` et à `search_corpus` :
@@ -20,6 +21,8 @@ const CATALOG_CARDS = 8;
 const DATE_SCAN = 500;
 // Fiches lues pour classer les alternatives d'une fourchette élargie par proximité.
 const NEAREST_SCAN = 60;
+// Fiches lues pour faire passer les disponibles devant (roadmap V2 P3.25) avant d'en garder CATALOG_CARDS.
+const STOCK_SCAN = 64;
 const MAX_CHUNKS_PER_DOCUMENT = 2;
 const SUB_QUERY_CHUNKS = 4;
 const RERANK_CHUNKS_COMPOSED = 8;
@@ -140,9 +143,14 @@ async function searchStep(
 ) {
   const dateFilters = criteria.filters.filter((f) => fields.find((x) => x.key === f.field)?.type === 'date');
   const base = { ...scope, clauses: criteriaClauses(rankedCriteria(fields, criteria), fields), queryText: keywordQuery, sort: criteria.sort };
+  const stock = availabilityField(fields);
+  const inStockFirst = (hits: RetrievedChunk[]) =>
+    stock ? availableFirst(hits, (hit) => fieldValue(hit.document_filename, hit.content, fields, stock.key)) : hits;
   if (dateFilters.length === 0) {
-    const found = await facetSearch({ ...base, size: nearest ? NEAREST_SCAN : CATALOG_CARDS, breakdown: breakdownField(fields, criteria)?.key ?? null });
-    return nearest ? { ...found, hits: byProximity(found.hits, fields, nearest).slice(0, CATALOG_CARDS) } : found;
+    const size = nearest ? NEAREST_SCAN : stock ? STOCK_SCAN : CATALOG_CARDS;
+    const found = await facetSearch({ ...base, size, breakdown: breakdownField(fields, criteria)?.key ?? null });
+    const ordered = nearest ? byProximity(found.hits, fields, nearest) : found.hits;
+    return { ...found, hits: inStockFirst(ordered).slice(0, CATALOG_CARDS) };
   }
 
   const scanned = await facetSearch({ ...base, size: DATE_SCAN });
@@ -155,7 +163,7 @@ async function searchStep(
     })
   );
   const ordered = nearest ? byProximity(matching, fields, nearest) : matching;
-  return { total: matching.length, hits: ordered.slice(0, CATALOG_CARDS) };
+  return { total: matching.length, hits: inStockFirst(ordered).slice(0, CATALOG_CARDS) };
 }
 
 /** Fiches de la plus proche à la plus éloignée de la fourchette d'origine ; ordre de pertinence à égalité. */

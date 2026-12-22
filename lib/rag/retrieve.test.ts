@@ -94,12 +94,26 @@ describe('retrieveForQuestion', () => {
     const result = await retrieveForQuestion({ ...scope, question: 'Le circuit le moins cher au Maroc ?' });
 
     expect(facetSearch).toHaveBeenCalledWith(
-      expect.objectContaining({ organizationId: 'org1', chatbotId: 'c1', sort: { field: 'prix', order: 'asc' }, size: 8, breakdown: 'type' })
+      expect.objectContaining({ organizationId: 'org1', chatbotId: 'c1', sort: { field: 'prix', order: 'asc' }, size: 64, breakdown: 'type' })
     );
     expect(hybridSearch).toHaveBeenCalledWith(expect.objectContaining({ criteriaFilter: expect.objectContaining({ bool: expect.anything() }) }));
     expect(result.catalog).toMatchObject({ total: 25, relaxed: [], fields: VOYAGE });
     expect(result.chunks.map((c) => `${c.document_id}#${c.chunk_index}`)).toEqual(['b#0', 'c#0', 'a#2']);
     expect(result.chunks[0].content).toBe('Document : b\n- Prix : 279 €\n- Formule : Demi-pension');
+  });
+
+  it('puts the available sheets before the sold-out ones, in the search order within each group (P3.25)', async () => {
+    const stocked = (id: string, price: number, availability: string) =>
+      chunk(id, 0, `Document : ${id}\n- Prix : ${price} €\n- Disponibilité : ${availability}\n\n# ${id}\n- Prix : ${price} €\n- Disponibilité : ${availability}`);
+    rewritten(ask({ filters: [maroc], sort: { field: 'prix', order: 'asc' } }));
+    vi.mocked(facetSearch).mockResolvedValueOnce({
+      total: 4,
+      hits: [stocked('x', 100, 'Complet'), stocked('y', 200, 'Disponible'), stocked('z', 300, 'Épuisé'), stocked('w', 400, 'Dernières places')],
+    });
+
+    const result = await retrieveForQuestion({ ...scope, question: 'Le circuit le moins cher au Maroc ?' });
+
+    expect(result.catalog?.cards.map((c) => c.document_id)).toEqual(['y', 'w', 'x', 'z']);
   });
 
   it('relaxes the least important criterion when nothing matches', async () => {
