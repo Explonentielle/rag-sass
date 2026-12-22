@@ -219,6 +219,8 @@ d'eux-mêmes.
 | P3.19 bis | Autres formes (« Couleur=rouge;Taille=M », phrase rédigée) : règle proposée par un petit modèle, signal au client si rien de fiable | ✅ 2026-12-21, migration 0065 appliquée |
 | P3.20 | Diagnostic du catalogue après import : fiches mal rangées ou ambiguës signalées au client, qui corrige sa source | 📝 |
 | P3.21 | Modèles de catalogue de l'organisation : enregistrer des champs comme modèle, section dans la page Modèles | 📝 après le test du catalogue Lire et Créer |
+| P3.22 | Catalogue Shopify par `/products.json` paginé : toutes les pages, variantes aplaties en colonnes, HTML retiré | 📝 quand un prospect Shopify se présente |
+| P3.23 | Enrichissement à l'import, en option : photos produit lues par un modèle (texte visible, caractéristiques) et page de la fiche produit lue, en plus du catalogue | 📝 idée, à chiffrer sur un vrai catalogue |
 
 **P3.1** : type, destination, prix, durée, disponibilité, dimensions,
 usage… stockés à côté du texte dans Elasticsearch, lus dans la question par
@@ -570,6 +572,39 @@ modèles par métier tirés de vrais catalogues ; pour un seul catalogue, les
 champs confirmés restent déjà sur le corpus et servent aux réimports. À faire
 après le test du catalogue Lire et Créer, pour ne pas figer des champs pas
 encore validés. Environ une demi-journée.
+
+**P3.22 : catalogue Shopify par `/products.json` paginé** (idée du
+2026-12-22, en regardant une boutique Shopify prospect). Shopify ne publie pas
+de flux Google Merchant en natif (il faut une appli de flux), mais toute
+boutique expose `/products.json`, public et sans clé. L'import par adresse
+le lit déjà (enveloppe `{ "products": [...] }`), avec trois limites :
+un seul appel (une trentaine de produits par défaut, 250 au plus avec
+`?limit=250`, la suite en `&page=2`…), variantes collées en JSON dans une
+seule cellule (`toCell`, donc pas de champ Prix ni Disponibilité
+filtrable) et `body_html` probablement indexé avec ses balises. À faire :
+reconnaître une boutique Shopify, parcourir toutes les pages en respectant
+la limite de requêtes (429 rencontré au premier essai), aplatir chaque
+produit en colonnes (Prix, Prix barré, Disponibilité, Variantes, Tags, Type,
+URL de la fiche), retirer le HTML de la description, puis même chemin que
+P3.18. Intérêt : un bot de démo sur le catalogue d'un prospect sans rien lui
+demander, et une resynchro sans export manuel. Ni stock chiffré, ni
+métachamps, ni commandes : ceux-là demandent l'API Admin, donc une appli
+Shopify (Phase 5 si la demande vient).
+
+**P3.23 : enrichissement des fiches à l'import** (idée du 2026-12-22). Les
+catalogues donnent l'adresse des photos et de la page de chaque produit, mais
+l'import ne lit que les colonnes. Option à cocher à l'import, désactivée par
+défaut : (1) un modèle avec vision lit les photos (texte de l'emballage,
+composition, étiquette, couleur, matière) ; (2) la page de la fiche est
+récupérée (JSON-LD déjà lu par P3.6, puis texte principal) et un modèle en
+extrait les informations absentes du catalogue. Le résultat va dans des champs
+à part, marqués « déduits », sans jamais écraser une valeur du catalogue.
+Contreparties : import beaucoup plus lent (travailleur du VPS, limite de
+requêtes des boutiques, 429 vu sur Shopify) et coût en crédits, à annoncer
+avant de lancer. Réimport : ne retraiter que les produits dont la photo ou la
+page a changé. Ordre de grandeur estimé le 2026-12-22 (gpt-5.6-luna, nombre
+de tokens d'une image non vérifié) : ~0,001 $ par produit et par volet, soit
+~0,25 crédit par produit avec les deux volets.
 
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
@@ -1396,6 +1431,15 @@ Fait et poussé depuis le 21/12 (détail dans les commits et la batterie, sectio
 
 ## Dette connue, à garder en vue
 
+- Flux Shopify annoncé à tort (constaté le 2026-12-22, voir P3.22) : P3.18
+  ci-dessus et la description de l'onglet Catalogue
+  (`app/dashboard/chatbots/[id]/_tabs/KnowledgeTab.tsx`, « le flux produits
+  de votre boutique (Google Merchant, celui de Shopify… ») disent que Shopify
+  expose un flux Google Merchant. Faux sans appli de flux installée par le
+  marchand : en natif, Shopify n'expose que `/products.json` et
+  `/collections/all.atom`. Le texte client promet donc un import que la
+  plupart des boutiques Shopify ne peuvent pas faire en l'état. Non corrigé,
+  à reprendre avec P3.22.
 - Connaissance métier dans le moteur (constatée et retirée le 2026-12-14,
   `docs/architecture.md` partie 4) : les consignes de reformulation
   contenaient des exemples des catalogues de test et des règles de voyage et
