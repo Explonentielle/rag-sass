@@ -15,6 +15,7 @@ import { getOriginalSizes, totalBytes } from '@/lib/billing/storage';
 import { formatBytes } from '@/lib/billing/credits';
 import { PLAN_STORAGE_LIMITS } from '@/lib/billing/plans';
 import { Eyebrow } from '@/components/ui/Page';
+import { CorpusTypeBadge } from '@/components/icons';
 import {
   containsPattern,
   hasActiveFilters,
@@ -50,7 +51,8 @@ export default async function DocumentsPage({
   const filters = parseLibraryFilters(await searchParamsPromise, corpora.map((c) => c.id));
 
   // Les produits de catalogue (des milliers de fiches) restent dans l'onglet
-  // Connaissances de leur corpus : ici, seulement leur nombre.
+  // Connaissances de leur corpus : ici, un encadré par catalogue avec le nombre
+  // de produits qui répondent aux mêmes filtres, et un lien vers eux.
   let listQuery = supabase
     .from('documents')
     .select(
@@ -64,7 +66,15 @@ export default async function DocumentsPage({
   if (filters.state) listQuery = listQuery.in('status', [...LIBRARY_STATES[filters.state].statuses]);
   const from = (filters.page - 1) * LIBRARY_PAGE_SIZE;
 
-  const [listResult, totalResult, productsResult, originalSizes] = await Promise.all([
+  const catalogScope = filters.corpusId ? corpora.filter((c) => c.id === filters.corpusId) : corpora;
+  const catalogCount = (chatbotId: string) => {
+    let q = supabase.from('documents').select('id', { count: 'exact', head: true }).eq('chatbot_id', chatbotId).eq('source_provider', 'catalog');
+    if (filters.query) q = q.ilike('filename', containsPattern(filters.query));
+    if (filters.state) q = q.in('status', [...LIBRARY_STATES[filters.state].statuses]);
+    return q;
+  };
+
+  const [listResult, totalResult, productsResult, originalSizes, catalogCounts] = await Promise.all([
     listQuery.order('uploaded_at', { ascending: false }).range(from, from + LIBRARY_PAGE_SIZE - 1),
     supabase
       .from('documents')
@@ -78,7 +88,9 @@ export default async function DocumentsPage({
       .eq('source_provider', 'catalog'),
     // Taille des originaux (item 100), lue dans Storage.
     getOriginalSizes(supabase, org.id),
+    Promise.all(catalogScope.map(async (c) => ({ corpus: c, count: (await catalogCount(c.id)).count ?? 0 }))),
   ]);
+  const catalogs = catalogCounts.filter((c) => c.count > 0);
   const storageLimit = PLAN_STORAGE_LIMITS[org.plan];
   const documents =
     logQueryError('documents_page.documents_failed', { orgId: org.id }, listResult.data, listResult.error) ?? [];
@@ -102,13 +114,11 @@ export default async function DocumentsPage({
           {storageLimit !== null ? ` sur ${formatBytes(storageLimit)}` : ''}
         </p>
         {productCount > 0 && (
-          <p className="mt-1 text-sm text-slate-600">
-            Plus {plural(productCount, 'produit')} de catalogue, listés dans l’onglet Connaissances de leur corpus.
-          </p>
+          <p className="mt-1 text-sm text-slate-600">Plus {plural(productCount, 'produit')} de catalogue, ci-dessous.</p>
         )}
       </div>
 
-      {total > 0 && (
+      {total + productCount > 0 && (
         <form action={BASE_PATH} method="get" role="search" className="flex flex-wrap items-end gap-3">
           <div className="min-w-[14rem] flex-[2] space-y-1.5">
             <Label htmlFor="library-q">Rechercher</Label>
@@ -158,9 +168,46 @@ export default async function DocumentsPage({
         </form>
       )}
 
+      {catalogs.length > 0 && filters.page === 1 && (
+        <section className="space-y-2" aria-labelledby="library-catalogs">
+          <h2 id="library-catalogs" className="text-sm font-semibold text-slate-900">
+            Catalogues
+          </h2>
+          <Card className="divide-y divide-slate-200">
+            {catalogs.map(({ corpus, count }) => {
+              const params = new URLSearchParams({ tab: 'connaissances', ...(filters.query && { produits: filters.query }) });
+              return (
+                <Link
+                  key={corpus.id}
+                  href={`/dashboard/chatbots/${corpus.id}?${params}`}
+                  className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 text-sm hover:bg-slate-50"
+                >
+                  <span className="flex min-w-0 items-center gap-3">
+                    <CorpusTypeBadge type="catalogue" />
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium text-slate-900">{corpus.name}</span>
+                      <span className="mt-0.5 block text-xs text-slate-600">
+                        {filters.query
+                          ? `${plural(count, 'produit')} contenant « ${filters.query} »`
+                          : `Catalogue de ${plural(count, 'produit')}`}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="flex-shrink-0 font-medium text-brand-700">Voir les produits →</span>
+                </Link>
+              );
+            })}
+          </Card>
+        </section>
+      )}
+
       {filtered && (
         <p className="text-sm text-slate-600" role="status">
-          {matching === 0 ? 'Aucun document ne correspond à ces critères.' : `${plural(matching, 'document')} trouvé${matching > 1 ? 's' : ''}.`}
+          {matching === 0
+            ? catalogs.length > 0
+              ? 'Aucun autre document ne correspond à ces critères.'
+              : 'Aucun document ne correspond à ces critères.'
+            : `${plural(matching, 'document')} trouvé${matching > 1 ? 's' : ''}.`}
         </p>
       )}
 
@@ -217,7 +264,7 @@ export default async function DocumentsPage({
         hrefFor={(p) => libraryHref(BASE_PATH, filters, p)}
       />
 
-      {total === 0 && (
+      {total + productCount === 0 && (
         <Card className="flex flex-col items-start gap-2 border-dashed border-slate-300 p-6">
           <p className="text-lg font-semibold text-slate-900">Aucun document pour l’instant</p>
           <p className="text-sm text-slate-600">
@@ -229,7 +276,7 @@ export default async function DocumentsPage({
         </Card>
       )}
 
-      {filtered && matching === 0 && total > 0 && (
+      {filtered && matching === 0 && catalogs.length === 0 && total + productCount > 0 && (
         <Card className="px-5 py-8 text-center text-sm text-slate-600">
           Essayez une autre recherche, ou{' '}
           <Link href={BASE_PATH} className="font-medium text-brand-700 hover:text-brand-800">
