@@ -742,7 +742,7 @@ export async function structureChunksWithAI(rawText: string): Promise<string[] |
 // ---------------------------------------------------------------------------
 // Audio transcription (docs/roadmap.md item 46, reformulé en "réunions
 // vocales indexées" plutôt qu'un widget vocal) : un enregistrement devient
-// un document comme un autre dans lib/rag/extract.ts, via Whisper plutôt que
+// un document comme un autre dans lib/rag/extract.ts, via gpt-transcribe plutôt que
 // mammoth/pdf-parse. Contrairement aux extractions "best-effort" ci-dessus
 // (clauses de contrat, champs de document), une transcription manquante
 // rend le document entier inutile : cette fonction lève une erreur sur tout
@@ -751,9 +751,10 @@ export async function structureChunksWithAI(rawText: string): Promise<string[] |
 // enrichissement optionnel.
 // ---------------------------------------------------------------------------
 
-// Configurable comme DEFAULT_CHAT_MODEL ci-dessus, pour pouvoir basculer
-// vers un modèle de transcription plus récent sans changement de code.
-const TRANSCRIBE_MODEL = process.env.OPENAI_TRANSCRIBE_MODEL || 'whisper-1';
+// whisper-1 est arrêté par OpenAI le 2027-02-26 (gpt-4o-transcribe et gpt-4o-mini-transcribe aussi) : gpt-transcribe le remplace.
+const TRANSCRIBE_MODEL = process.env.OPENAI_TRANSCRIBE_MODEL || 'gpt-transcribe';
+// Les anciens modèles prennent une seule langue (`language`), gpt-transcribe une liste (`languages`) ; envoyer les deux est refusé.
+const SINGLE_LANGUAGE_MODEL = /^(?:whisper-|gpt-4o-)/;
 
 /** Transcrit un enregistrement audio en texte brut, en français. */
 export async function transcribeAudio(buffer: Buffer, filename: string): Promise<string> {
@@ -762,10 +763,11 @@ export async function transcribeAudio(buffer: Buffer, filename: string): Promise
   const response = await openai.audio.transcriptions.create({
     file,
     model: TRANSCRIBE_MODEL,
-    language: 'fr',
-    response_format: 'verbose_json',
+    ...(SINGLE_LANGUAGE_MODEL.test(TRANSCRIBE_MODEL) ? { language: 'fr' } : { languages: ['fr'] }),
   });
-  recordAudioSeconds(Math.ceil(response.duration ?? 0));
+  // La durée sert aux minutes de transcription et aux crédits de dictée : son absence se voit dans les journaux.
+  if (response.usage?.type === 'duration') recordAudioSeconds(Math.ceil(response.usage.seconds));
+  else logWarn('transcribe.duration_missing', { model: TRANSCRIBE_MODEL, usageType: response.usage?.type ?? null });
   return response.text;
 }
 

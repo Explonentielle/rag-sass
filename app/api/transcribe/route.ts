@@ -6,7 +6,7 @@ import { getCurrentOrg } from '@/lib/org';
 import { recordUsageEvent } from '@/lib/billing/usage';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 
-// Marge sous la limite de 25 Mo de l'API Whisper, même raisonnement que
+// Marge sous la limite de 25 Mo de l'API de transcription, même raisonnement que
 // MAX_AUDIO_BYTES dans lib/rag/extract.ts, mais une dictée de question est
 // bien plus courte qu'une réunion entière (item 46), d'où une limite plus
 // basse ici.

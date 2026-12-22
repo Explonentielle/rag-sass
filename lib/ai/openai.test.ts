@@ -390,7 +390,35 @@ describe('transcribeAudio', () => {
     await transcribeAudio(buffer, 'reunion.webm');
 
     expect(toFileMock).toHaveBeenCalledWith(buffer, 'reunion.webm');
-    expect(transcribeMock.mock.calls[0][0]).toMatchObject({ language: 'fr' });
+    expect(transcribeMock.mock.calls[0][0]).toMatchObject({ model: 'gpt-transcribe', languages: ['fr'] });
+    expect(transcribeMock.mock.calls[0][0]).not.toHaveProperty('language');
+    expect(transcribeMock.mock.calls[0][0]).not.toHaveProperty('response_format');
+  });
+
+  it('counts the audio duration returned in usage, rounded up', async () => {
+    const { withUsageMeter, currentUsage } = await import('./usageMeter');
+    transcribeMock.mockResolvedValueOnce({ text: 'texte', usage: { type: 'duration', seconds: 61.2 } });
+
+    const usage = await withUsageMeter(async () => {
+      await transcribeAudio(Buffer.from('fake-audio-bytes'), 'reunion.webm');
+      return currentUsage();
+    });
+
+    expect(usage?.audioSeconds).toBe(62);
+  });
+
+  it('logs a warning and counts nothing when the duration is missing', async () => {
+    const { withUsageMeter, currentUsage } = await import('./usageMeter');
+    const { logWarn } = await import('@/lib/logger');
+    transcribeMock.mockResolvedValueOnce({ text: 'texte', usage: { type: 'tokens', input_tokens: 10, output_tokens: 2, total_tokens: 12 } });
+
+    const usage = await withUsageMeter(async () => {
+      await transcribeAudio(Buffer.from('fake-audio-bytes'), 'reunion.webm');
+      return currentUsage();
+    });
+
+    expect(usage?.audioSeconds).toBe(0);
+    expect(logWarn).toHaveBeenCalledWith('transcribe.duration_missing', { model: 'gpt-transcribe', usageType: 'tokens' });
   });
 
   it('propagates the API error on failure, letting the caller decide how to handle it', async () => {

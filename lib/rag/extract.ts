@@ -43,7 +43,7 @@ const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'webp']);
 // fichier audio uploadé directement (ex. export Zoom/Teams).
 const AUDIO_EXTENSIONS = new Set(['webm', 'mp4', 'm4a', 'mp3', 'wav', 'mpga', 'mpeg']);
 
-// Marge sous la limite de 25 Mo de l'API Whisper (~90 minutes à 32 kbit/s,
+// Marge sous la limite de 25 Mo de l'API de transcription (~90 minutes à 32 kbit/s,
 // le débit fixé par l'enregistreur du dashboard) : rejeté proprement plutôt
 // que de laisser échouer l'appel à l'API avec une erreur moins claire.
 const MAX_AUDIO_BYTES = 24 * 1024 * 1024;

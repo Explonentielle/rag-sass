@@ -170,7 +170,7 @@ export const CATALOG_ALLOWED_PLANS: OrgPlan[] = ['pro', 'pme', 'metier'];
 /**
  * Plans entitled to the meeting audio recorder (docs/roadmap.md item 46),
  * same reasoning as AI indexing above (real per-minute transcription cost
- * via Whisper). Enforced in app/api/documents/upload/route.ts (the
+ * via gpt-transcribe). Enforced in app/api/documents/upload/route.ts (the
  * recorder reuses the generic upload endpoint — see lib/rag/extract.ts's
  * 'audio' file type).
  */
