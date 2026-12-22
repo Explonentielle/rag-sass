@@ -208,9 +208,16 @@ export function criteriaClauses(c: QueryCriteria, fields: CatalogField[]): EsCla
           ? nested('facet_terms', [{ term: { 'facet_terms.key': field.key } }, { terms: { 'facet_terms.value': values.map(resolvePlace) } }])
           : // Expression dans la valeur, mots ramenés à leur racine : « tout compris »
             // trouve « Tout compris avec une offre culinaire », « circuits » trouve « Circuit ».
+            // Plus la valeur exacte : une valeur faite d'un mot vide du français (« EN »,
+            // « DE », « M »), retirée par l'analyseur, ne trouverait sinon rien.
             nested('facet_terms', [
               { term: { 'facet_terms.key': field.key } },
-              { bool: { should: values.map((v) => ({ match_phrase: { 'facet_terms.text': v } })), minimum_should_match: 1 } },
+              {
+                bool: {
+                  should: values.flatMap((v) => [{ match_phrase: { 'facet_terms.text': v } }, { term: { 'facet_terms.value': normalizeTerm(v) } }]),
+                  minimum_should_match: 1,
+                },
+              },
             ]);
       if (filter.values.length > 0) clauses.push(matching(filter.values));
       if (filter.exclude?.length) clauses.push({ bool: { must_not: [matching(filter.exclude)] } });

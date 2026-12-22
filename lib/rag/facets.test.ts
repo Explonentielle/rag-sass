@@ -110,6 +110,11 @@ describe('parseCriteria', () => {
 });
 
 describe('criteriaClauses', () => {
+  it('also matches the exact value, for a value made of a French stopword (« EN », « DE »)', () => {
+    const [clause] = criteriaClauses(ask({ filters: [{ field: 'formule', values: ['EN'], min: null, max: null }] }), VOYAGE);
+    expect(JSON.stringify(clause)).toContain('{"term":{"facet_terms.value":"en"}}');
+  });
+
   it('filters places by resolved terms, numbers by range and text by phrase, each on its key', () => {
     const clauses = criteriaClauses(
       ask({
@@ -144,7 +149,12 @@ describe('criteriaClauses', () => {
             bool: {
               filter: [
                 { term: { 'facet_terms.key': 'formule' } },
-                { bool: { should: [{ match_phrase: { 'facet_terms.text': 'tout compris' } }], minimum_should_match: 1 } },
+                {
+                  bool: {
+                    should: [{ match_phrase: { 'facet_terms.text': 'tout compris' } }, { term: { 'facet_terms.value': 'tout compris' } }],
+                    minimum_should_match: 1,
+                  },
+                },
               ],
             },
           },
