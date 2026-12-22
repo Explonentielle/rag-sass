@@ -1499,7 +1499,7 @@ Fait et poussé depuis le 21/12 (détail dans les commits et la batterie, sectio
 **Audit du 2026-12-22 (après la suppression d'un corpus) : corrections**
 
 Points importants et à corriger avant le lancement, corrigés le même jour
-(migration 0068) ; les points 5 (suppressions de fichiers par lots de 1 000,
+(migration 0068 appliquée, espace de stockage vérifié identique à l'ancien calcul) ; les points 5 (suppressions de fichiers par lots de 1 000,
 chemins lus page par page) et 8 (whisper-1 remplacé) l'ont été par une autre
 session :
 1. Purge quotidienne par lots de 100 (5 000 conversations par nuit au plus,

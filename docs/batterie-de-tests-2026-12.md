@@ -20,7 +20,7 @@ Démos publiques : **Démo voyage** (Escales Lumière) et **Démo matériaux**
 | A1 | Worker d'import reconstruit sur le VPS (`git pull`, puis `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker`) | ✅ 2026-12-15, refait le 2026-12-22 (compte rendu de qualité P3.20, flux XML, colonnes mixtes, palier Pro). À refaire à chaque changement du moteur de catalogue (`lib/catalog`, `lib/rag`) : le worker embarque sa propre copie du code |
 | A2 | Mémoire du VPS pour la lecture des fiches techniques PDF (docling) | Reporté avec la phase 4 ; à reprendre au passage du VPS en France |
 
-Migrations appliquées en prod : 0055 à 0066 (corbeille des conversations et
+Migrations appliquées en prod : 0055 à 0068 (corbeille des conversations et
 des documents, dictée, prospects, durcissement des accès, fiches produit).
 Rien à faire.
 
