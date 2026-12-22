@@ -6,6 +6,8 @@ import { removeConversationFiles } from '@/lib/chat/conversationFiles';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { removeChatbotLogos } from '@/lib/chat/chatbotLogo';
 import { logInfo, logError } from '@/lib/logger';
+import { removeStorageFiles } from '@/lib/storageRemove';
+import { allRows } from '@/lib/supabase/allRows';
 import { updateCorpusSettings } from '@/lib/chatbots/updateSettings';
 
 // Réglages : la logique est dans lib/chatbots/updateSettings.ts, partagée avec le serveur MCP (set_settings).
@@ -58,16 +60,16 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
   }
 
   // Fichiers de catalogue importés : leurs lignes partent avec le corpus, pas les fichiers (oubli constaté le 2026-12-22).
-  const [{ data: documents }, { data: trashed }, { data: imports }] = await Promise.all([
-    supabase.from('documents').select('storage_path').eq('chatbot_id', chatbot.id),
-    supabase.from('document_trash').select('document').eq('chatbot_id', chatbot.id),
-    supabase.from('import_jobs').select('storage_path').eq('chatbot_id', chatbot.id),
+  const [documents, trashed, imports] = await Promise.all([
+    allRows((from, to) => supabase.from('documents').select('storage_path').eq('chatbot_id', chatbot.id).order('id').range(from, to)),
+    allRows((from, to) => supabase.from('document_trash').select('document').eq('chatbot_id', chatbot.id).order('id').range(from, to)),
+    allRows((from, to) => supabase.from('import_jobs').select('storage_path').eq('chatbot_id', chatbot.id).order('id').range(from, to)),
   ]);
 
   const storagePaths = [
-    ...(documents ?? []).map((d) => d.storage_path),
-    ...(trashed ?? []).map((t) => t.document.storage_path),
-    ...(imports ?? []).map((j) => j.storage_path),
+    ...documents.rows.map((d) => d.storage_path),
+    ...trashed.rows.map((t) => t.document.storage_path),
+    ...imports.rows.map((j) => j.storage_path),
   ].filter((p): p is string => !!p);
 
   try {
@@ -84,12 +86,12 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
   }
 
   if (storagePaths.length > 0) {
-    const { error: storageError } = await supabase.storage.from('documents').remove(storagePaths);
+    const { failed, error: storageError } = await removeStorageFiles(supabase, 'documents', storagePaths);
     if (storageError) {
       logError('chatbot.delete_storage_failed', {
         chatbotId: chatbot.id,
-        error: storageError.message,
-        fileCount: storagePaths.length,
+        error: storageError,
+        fileCount: failed,
       });
     }
   }

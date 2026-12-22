@@ -2,6 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
 import { encryptText, decryptText, UNREADABLE_PLACEHOLDER } from '@/lib/crypto';
 import { logError } from '@/lib/logger';
+import { removeStorageFiles } from '@/lib/storageRemove';
+import { allRows } from '@/lib/supabase/allRows';
 import { UserFacingError } from '@/lib/userErrors';
 import { sanitizeFilenameForPath } from '@/lib/chat/visitorFileRules';
 import type { EmailAttachment } from '@/lib/email';
@@ -289,23 +291,26 @@ export async function removeConversationFiles(
   client: Client,
   scope: { conversationId: string } | { conversationIds: string[] } | { chatbotIds: string[] }
 ): Promise<void> {
-  const base = client.from('conversation_files').select('storage_path');
-  const { data, error } =
-    'conversationId' in scope
-      ? await base.eq('conversation_id', scope.conversationId)
-      : 'conversationIds' in scope
-        ? await base.in('conversation_id', scope.conversationIds)
-        : await base.in('chatbot_id', scope.chatbotIds);
+  const { rows, error } = await allRows((from, to) => {
+    const base = client.from('conversation_files').select('storage_path');
+    const scoped =
+      'conversationId' in scope
+        ? base.eq('conversation_id', scope.conversationId)
+        : 'conversationIds' in scope
+          ? base.in('conversation_id', scope.conversationIds)
+          : base.in('chatbot_id', scope.chatbotIds);
+    return scoped.order('id').range(from, to);
+  });
 
   if (error) {
-    logError('conversation_files.paths_query_failed', { error: error.message });
+    logError('conversation_files.paths_query_failed', { error });
     return;
   }
-  const paths = (data ?? []).map((row) => row.storage_path);
+  const paths = rows.map((row) => row.storage_path);
   if (paths.length === 0) return;
 
-  const { error: removeError } = await client.storage.from(CONVERSATION_FILES_BUCKET).remove(paths);
+  const { failed, error: removeError } = await removeStorageFiles(client, CONVERSATION_FILES_BUCKET, paths);
   if (removeError) {
-    logError('conversation_files.remove_failed', { error: removeError.message, fileCount: paths.length });
+    logError('conversation_files.remove_failed', { error: removeError, fileCount: failed });
   }
 }

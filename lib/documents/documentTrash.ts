@@ -6,6 +6,7 @@ import { checkDocumentCap } from '@/lib/rag/documentCaps';
 import type { SupportedFileType } from '@/lib/rag/extract';
 import { TRASH_DAYS } from '@/lib/retentionPurge';
 import { logError, logInfo } from '@/lib/logger';
+import { removeStorageFiles } from '@/lib/storageRemove';
 
 // Corbeille des documents (roadmap V2 P6.7, migration 0057) : la ligne quitte
 // `documents` pour `document_trash`, l'original reste dans Storage jusqu'à la purge.
@@ -125,8 +126,8 @@ export async function purgeTrashedDocuments(
   if (rows.length === 0) return { purged: 0 };
   const paths = rows.map((r) => r.document.storage_path).filter((p): p is string => !!p);
   if (paths.length > 0) {
-    const { error } = await supabase.storage.from('documents').remove(paths);
-    if (error) logError('document_trash.storage_remove_failed', { count: paths.length, error: error.message });
+    const { failed, error } = await removeStorageFiles(supabase, 'documents', paths);
+    if (error) logError('document_trash.storage_remove_failed', { count: failed, error });
   }
   const { error } = await supabase.from('document_trash').delete().in('id', rows.map((r) => r.id));
   if (error) throw new Error(`Échec de la suppression de la corbeille : ${error.message}`);

@@ -27,7 +27,11 @@ vi.mock('@/lib/supabase/server', () => ({
         eq: () =>
           table === 'chatbots'
             ? { single: async () => ({ data: { id: 'c1', organization_id: 'o1', name: 'Test', logo_path: null } }) }
-            : Promise.resolve({ data: ROWS[table] ?? [] }),
+            : {
+                order: () => ({
+                  range: async (from: number, to: number) => ({ data: (ROWS[table] ?? []).slice(from, to + 1), error: null }),
+                }),
+              },
       }),
       delete: () => ({
         eq: async (_col: string, id: string) => {
@@ -61,5 +65,19 @@ describe('DELETE /api/chatbots/[id]', () => {
     expect(removed).toEqual([['o1/c1/a.pdf', 'o1/c1/b.docx', 'o1/c1/imports/j1-catalogue.csv', 'o1/c1/imports/j2-flux.xml']]);
     expect(removeConversationFiles).toHaveBeenCalledWith(expect.anything(), { chatbotIds: ['c1'] });
     expect(deleted).toEqual(['chatbots:c1']);
+  });
+
+  // Supabase coupe une lecture à 1 000 lignes et le Storage refuse plus de 1 000 chemins par appel.
+  it('reads every page of a large corpus and removes its files in batches of 1,000', async () => {
+    const saved = ROWS.documents;
+    ROWS.documents = Array.from({ length: 2500 }, (_, i) => ({ storage_path: `o1/c1/${i}.pdf` }));
+    try {
+      const res = await DELETE(new Request('http://localhost/api/chatbots/c1', { method: 'DELETE' }), { params: Promise.resolve({ id: 'c1' }) });
+      expect(res.status).toBe(200);
+      expect(removed.map((batch) => batch.length)).toEqual([1000, 1000, 503]);
+      expect(new Set(removed.flat()).size).toBe(2503);
+    } finally {
+      ROWS.documents = saved;
+    }
   });
 });
