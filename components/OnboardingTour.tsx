@@ -10,6 +10,7 @@ import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import ChatWidget from '@/components/ChatWidget';
 import { usePublicWidgetConfig } from '@/components/usePublicWidgetConfig';
 import { IconBadge, ICONS } from '@/components/icons';
+import { CopyableCode } from '@/components/ui/CopyableCode';
 import type { DocumentStatus } from '@/types/database';
 import { Dialog } from '@/components/ui/Dialog';
 
@@ -306,12 +307,13 @@ export default function OnboardingTour({
               Collez ceci avant <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">&lt;/body&gt;</code> sur
               votre site :
             </p>
-            <pre className="mt-3 overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs leading-relaxed text-slate-100">
-{`<script
+            <CopyableCode
+              className="mt-3"
+              code={`<script
   src="${origin}/widget.js"
   data-chatbot-id="${chatbotId}"
 ></script>`}
-            </pre>
+            />
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
               Pensez à publier le widget et à indiquer vos sites autorisés dans l'onglet Widget. Couleur,
               cadre intégré et autres options : Aide, Documentation.

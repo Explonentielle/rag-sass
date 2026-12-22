@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import { logQueryError } from '@/lib/supabaseResult';
+import { CopyableCode } from '@/components/ui/CopyableCode';
 import { Card } from '@/components/ui/Card';
 import PageSections from '@/components/PageSections';
 import ReplayOnboardingButton from '@/components/ReplayOnboardingButton';
@@ -31,11 +32,7 @@ function Code({ children }: { children: string }) {
 }
 
 function CodeBlock({ children }: { children: string }) {
-  return (
-    <pre className="overflow-x-auto rounded-lg bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100">
-      {children}
-    </pre>
-  );
+  return <CopyableCode code={children} />;
 }
 
 function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: React.ReactNode }) {
