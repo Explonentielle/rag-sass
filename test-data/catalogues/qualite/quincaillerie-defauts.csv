@@ -1,0 +1,24 @@
+Nom;Référence;Catégorie;Marque;Prix;Stock;État;Lien;Image
+Marteau de menuisier 500 g;QD-001;Outillage à main;Forgex;14,90 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-001;https://quincaillerie-test.example/img/qd-001.jpg
+Tournevis plat 5 mm;QD-002;Outillage à main;;;en stock;Neuf;https://quincaillerie-test.example/p/qd-002;https://quincaillerie-test.example/img/qd-002.jpg
+Tournevis cruciforme PH2;QD-003;Outillage à main;;5,90 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-003;https://quincaillerie-test.example/img/qd-003.jpg
+Scie à bois 550 mm;QD-004;Outillage à main;;sur devis;sur commande;Neuf;https://quincaillerie-test.example/p/qd-004;https://quincaillerie-test.example/img/qd-004.jpg
+Mètre ruban 5 m;QD-005;Mesure;Mesurex;8,50 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-005;https://quincaillerie-test.example/img/qd-005.jpg
+Niveau à bulle 60 cm;QD-007;Mesure;;19,90 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-007;https://quincaillerie-test.example/img/qd-007.jpg
+Niveau à bulle 80 cm;QD-007;Mesure;;24,90 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-007;https://quincaillerie-test.example/img/qd-007.jpg
+Équerre de maçon;QD-008;Mesure;;11,00 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-008;https://quincaillerie-test.example/img/qd-008.jpg
+;QD-009;Fixation;;6,40 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-009;https://quincaillerie-test.example/img/qd-009.jpg
+Vis à bois 4x40 boîte de 200;QD-010;Fixation;;9,90 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-010;https://quincaillerie-test.example/img/qd-010.jpg
+Marteau arrache-clou;QD-011;Outillage à main;;12,50 €;en stock;Neuf;quincaillerie-test.example/marteau;https://quincaillerie-test.example/img/qd-011.jpg
+Chevilles nylon 6 mm boîte de 100;QD-012;Fixation;;4,90 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-012;https://quincaillerie-test.example/img/qd-012.jpg
+Tournevis électricien;QD-013;Outillage à main;;7,20 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-013;photo-tournevis.jpg
+Pinceau plat 50 mm;QD-014;Peinture;;3,90 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-014;https://quincaillerie-test.example/img/qd-014.jpg
+Perceuse visseuse 18 V;QD-015;Peinture;Voltix;89,00 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-015;https://quincaillerie-test.example/img/qd-015.jpg
+Rouleau anti-goutte 180 mm;QD-016;Peinture;;6,90 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-016;https://quincaillerie-test.example/img/qd-016.jpg
+Bac à peinture;QD-017;Peinture;;4,50 €;12,90 €;Neuf;https://quincaillerie-test.example/p/qd-017;https://quincaillerie-test.example/img/qd-017.jpg
+Ruban de masquage 50 m;QD-018;Peinture;;3,20 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-018;https://quincaillerie-test.example/img/qd-018.jpg
+Gants de protection taille 9;QD-019;Protection;;5,50 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-019;https://quincaillerie-test.example/img/qd-019.jpg
+Lunettes de protection;QD-020;Protection;;6,00 €;rupture;Neuf;https://quincaillerie-test.example/p/qd-020;https://quincaillerie-test.example/img/qd-020.jpg
+Masque anti-poussière FFP2 par 5;QD-021;Protection;;9,90 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-021;https://quincaillerie-test.example/img/qd-021.jpg
+Genouillères de chantier;QD-022;Protection;;15,90 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-022;https://quincaillerie-test.example/img/qd-022.jpg
+Cutter lame 18 mm;QD-023;Outillage à main;;4,20 €;en stock;Neuf;https://quincaillerie-test.example/p/qd-023;https://quincaillerie-test.example/img/qd-023.jpg

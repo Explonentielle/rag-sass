@@ -1,0 +1,23 @@
+Nom;Référence;Catégorie;Marque;Prix;Stock;État;Lien;Image
+Marteau modèle 1;QP-001;Outillage à main;Forgex;4,00 €;sur commande;Reconditionné;https://quincaillerie-test.example/p/qp-001;https://quincaillerie-test.example/img/qp-001.jpg
+Tournevis modèle 2;QP-002;Outillage à main;Mesurex;5,50 €;en stock;Neuf;https://quincaillerie-test.example/p/qp-002;https://quincaillerie-test.example/img/qp-002.jpg
+Pince modèle 3;QP-003;Outillage à main;Voltix;7,00 €;en stock;Neuf;https://quincaillerie-test.example/p/qp-003;https://quincaillerie-test.example/img/qp-003.jpg
+Clé plate modèle 4;QP-004;Outillage à main;Gardix;8,50 €;en stock;Reconditionné;https://quincaillerie-test.example/p/qp-004;https://quincaillerie-test.example/img/qp-004.jpg
+Mètre ruban modèle 5;QP-005;Outillage à main;Forgex;10,00 €;en stock;Neuf;https://quincaillerie-test.example/p/qp-005;https://quincaillerie-test.example/img/qp-005.jpg
+Niveau modèle 6;QP-006;Mesure;Mesurex;11,50 €;en stock;Neuf;https://quincaillerie-test.example/p/qp-006;https://quincaillerie-test.example/img/qp-006.jpg
+Équerre modèle 7;QP-007;Mesure;Voltix;13,00 €;en stock;Reconditionné;https://quincaillerie-test.example/p/qp-007;https://quincaillerie-test.example/img/qp-007.jpg
+Vis à bois modèle 8;QP-008;Mesure;Gardix;14,50 €;sur commande;Neuf;https://quincaillerie-test.example/p/qp-008;https://quincaillerie-test.example/img/qp-008.jpg
+Chevilles modèle 9;QP-009;Mesure;Forgex;16,00 €;en stock;Neuf;https://quincaillerie-test.example/p/qp-009;https://quincaillerie-test.example/img/qp-009.jpg
+Clous modèle 10;QP-010;Mesure;Mesurex;17,50 €;en stock;Reconditionné;https://quincaillerie-test.example/p/qp-010;https://quincaillerie-test.example/img/qp-010.jpg
+Pinceau modèle 11;QP-011;Fixation;Voltix;19,00 €;en stock;Neuf;https://quincaillerie-test.example/p/qp-011;https://quincaillerie-test.example/img/qp-011.jpg
+Rouleau modèle 12;QP-012;Fixation;Gardix;20,50 €;en stock;Neuf;https://quincaillerie-test.example/p/qp-012;https://quincaillerie-test.example/img/qp-012.jpg
+Bac à peinture modèle 13;QP-013;Fixation;Forgex;22,00 €;en stock;Reconditionné;https://quincaillerie-test.example/p/qp-013;https://quincaillerie-test.example/img/qp-013.jpg
+Ruban de masquage modèle 14;QP-014;Fixation;Mesurex;23,50 €;en stock;Neuf;https://quincaillerie-test.example/p/qp-014;https://quincaillerie-test.example/img/qp-014.jpg
+Gants modèle 15;QP-015;Fixation;Voltix;25,00 €;sur commande;Neuf;https://quincaillerie-test.example/p/qp-015;https://quincaillerie-test.example/img/qp-015.jpg
+Lunettes modèle 16;QP-016;Peinture;Gardix;26,50 €;en stock;Reconditionné;https://quincaillerie-test.example/p/qp-016;https://quincaillerie-test.example/img/qp-016.jpg
+Masque FFP2 modèle 17;QP-017;Peinture;Forgex;28,00 €;en stock;Neuf;https://quincaillerie-test.example/p/qp-017;https://quincaillerie-test.example/img/qp-017.jpg
+Genouillères modèle 18;QP-018;Peinture;Mesurex;29,50 €;en stock;Neuf;https://quincaillerie-test.example/p/qp-018;https://quincaillerie-test.example/img/qp-018.jpg
+Cutter modèle 19;QP-019;Peinture;Voltix;31,00 €;en stock;Reconditionné;https://quincaillerie-test.example/p/qp-019;https://quincaillerie-test.example/img/qp-019.jpg
+Scie modèle 20;QP-020;Peinture;Gardix;32,50 €;en stock;Neuf;https://quincaillerie-test.example/p/qp-020;https://quincaillerie-test.example/img/qp-020.jpg
+Râpe modèle 21;QP-021;Protection;Forgex;34,00 €;en stock;Neuf;https://quincaillerie-test.example/p/qp-021;https://quincaillerie-test.example/img/qp-021.jpg
+Lime modèle 22;QP-022;Protection;Mesurex;35,50 €;sur commande;Reconditionné;https://quincaillerie-test.example/p/qp-022;https://quincaillerie-test.example/img/qp-022.jpg
