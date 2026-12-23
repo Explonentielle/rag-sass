@@ -4,7 +4,6 @@ import { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Card';
-import { LogoMark } from '@/components/ui/Logo';
 import { validateVisitorFile, VISITOR_FILE_ACCEPT } from '@/lib/chat/visitorFileRules';
 import type { WidgetAppearance } from '@/lib/chat/widgetAppearance';
 import { GENERIC_ERROR_MESSAGE, describeFailedResponse } from '@/lib/userErrors';
@@ -81,47 +80,19 @@ function ThumbIcon({ className, down }: { className?: string; down?: boolean }) 
     </svg>
   );
 }
-import { resolveLoadingMessages } from '@/lib/chat/loadingMessages';
+import { LOADING_MESSAGE_INTERVAL_MS, describeLoadingStep, resolveLoadingMessages } from '@/lib/chat/loadingMessages';
 import { splitChatTables } from '@/lib/documents/markdownBlocks';
 import ProductCards from '@/components/ProductCards';
-import type { ProductCard } from '@/lib/chat/productCards';
+import AssistantMarkdown, { MARKDOWN_COMPONENTS } from '@/components/chat/AssistantMarkdown';
+import AiDisclosure from '@/components/chat/AiDisclosure';
+import { applyAnswerEvent, readSseStream, updateLastMessage, type StreamedAnswer } from '@/lib/chat/chatStream';
+import { getOrCreateVisitorId } from '@/lib/chat/visitorId';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { readableTextOn } from '@/lib/chat/widgetAppearance';
 import { MAX_VISITOR_DICTATION_SECONDS, VISITOR_DICTATION_BITRATE } from '@/lib/chat/dictationRules';
 import { LiveDictationRefused, startLiveDictation, type LiveDictation } from '@/lib/chat/liveDictation';
 import { pickSpeechVoice } from '@/lib/chat/speechVoice';
 import { shouldResumeConversation } from '@/lib/chat/conversationResume';
-
-// How long each message stays on screen before rotating to the next
-// (docs/roadmap.md item 47) — short enough that even a fast answer shows
-// at least two, long enough to actually be readable.
-const LOADING_MESSAGE_INTERVAL_MS = 1600;
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const MAX_STEP_TOPIC_CHARS = 50;
-
-/** Text for a `status` event from the chat routes, or null for an unknown
- * step (keeps the current message rather than showing nothing). */
-function describeLoadingStep(data: { step?: unknown; topic?: unknown; count?: unknown }): string | null {
-  if (data.step === 'searching') {
-    const topic = typeof data.topic === 'string' ? data.topic.trim() : '';
-    if (!topic) return 'Je cherche dans nos informations…';
-    const short = topic.length > MAX_STEP_TOPIC_CHARS ? `${topic.slice(0, MAX_STEP_TOPIC_CHARS).trimEnd()}…` : topic;
-    return `Je cherche "${short}" dans nos informations…`;
-  }
-  if (data.step === 'writing') return 'Je rédige la réponse…';
-  // Agent de lecture des documents (docs/roadmap.md item 84).
-  if (data.step === 'listing') return 'Je parcours la liste des documents…';
-  if (data.step === 'reading') {
-    const count = typeof data.count === 'number' ? data.count : 0;
-    return count > 1 ? `Je lis ${count} documents…` : 'Je lis le document…';
-  }
-  if (data.step === 'calculating') return 'Je fais le calcul…';
-  if (data.step === 'comparing') return 'Je compare les documents…';
-  if (data.step === 'saving') return 'J’enregistre…';
-  return null;
-}
 
 // Nettoyage sommaire avant lecture à voix haute (docs/roadmap.md item 65) :
 // la synthèse vocale lirait sinon les symboles Markdown tels quels
@@ -138,146 +109,10 @@ function stripMarkdownForSpeech(text: string): string {
     .trim();
 }
 
-function isEmbedded(): boolean {
-  return typeof window !== 'undefined' && window.self !== window.top;
-}
-
-// Inside the /embed iframe, a relative link in an answer ("/contact") belongs
-// to the site embedding the widget, not to ours — the browser would otherwise
-// resolve it against the iframe's own origin. The iframe's referrer is that
-// parent page; null when the browser withholds it.
-function getHostSiteOrigin(): string | null {
-  try {
-    return document.referrer ? new URL(document.referrer).origin : null;
-  } catch {
-    return null;
-  }
-}
-
-function textOf(children: React.ReactNode): string {
-  if (typeof children === 'string') return children;
-  if (Array.isArray(children)) return children.map(textOf).join('');
-  return '';
-}
-
-function ChatLink({ href, children }: { href?: string; children?: React.ReactNode }) {
-  const text = textOf(children).trim();
-
-  if (href?.startsWith('mailto:') || EMAIL_RE.test(text)) {
-    return (
-      <a href={href?.startsWith('mailto:') ? href : `mailto:${text}`} className="font-semibold text-brand-700 underline">
-        {children}
-      </a>
-    );
-  }
-
-  let resolved = href;
-  if (href?.startsWith('/') && !href.startsWith('//') && isEmbedded()) {
-    const hostOrigin = getHostSiteOrigin();
-    if (!hostOrigin) return <span>{children}</span>;
-    resolved = `${hostOrigin}${href}`;
-  }
-
-  return (
-    <a href={resolved} target="_blank" rel="noreferrer" className="text-brand-700 underline">
-      {children}
-    </a>
-  );
-}
-
-// Chat responses come back as Markdown (the LLM formats naturally with
-// **bold**, lists, headers) — render it instead of showing raw syntax.
-// Only used for assistant bubbles; user messages render as plain text.
-const MARKDOWN_COMPONENTS = {
-  p: ({ children }: { children?: React.ReactNode }) => (
-    <p className="mb-2 last:mb-0">{children}</p>
-  ),
-  strong: ({ children }: { children?: React.ReactNode }) => (
-    <strong className="font-semibold">{children}</strong>
-  ),
-  ul: ({ children }: { children?: React.ReactNode }) => (
-    <ul className="mb-2 list-disc space-y-1 pl-5 last:mb-0">{children}</ul>
-  ),
-  ol: ({ children }: { children?: React.ReactNode }) => (
-    <ol className="mb-2 list-decimal space-y-1 pl-5 last:mb-0">{children}</ol>
-  ),
-  li: ({ children }: { children?: React.ReactNode }) => <li>{children}</li>,
-  h1: ({ children }: { children?: React.ReactNode }) => (
-    <h1 className="mb-1 mt-2 font-semibold first:mt-0">{children}</h1>
-  ),
-  h2: ({ children }: { children?: React.ReactNode }) => (
-    <h2 className="mb-1 mt-2 font-semibold first:mt-0">{children}</h2>
-  ),
-  h3: ({ children }: { children?: React.ReactNode }) => (
-    <h3 className="mb-1 mt-2 font-semibold first:mt-0">{children}</h3>
-  ),
-  a: ChatLink,
-  code: ({ children }: { children?: React.ReactNode }) => (
-    <code className="rounded bg-slate-200 px-1 py-0.5 font-mono text-xs">{children}</code>
-  ),
-};
-
-// Dans une cellule de tableau : gras et liens, sans paragraphe autour.
-const CELL_COMPONENTS = { ...MARKDOWN_COMPONENTS, p: ({ children }: { children?: React.ReactNode }) => <>{children}</> };
-
-/**
- * Réponse de l'assistant : Markdown, plus les tableaux (item 86) que le rendu
- * Markdown seul affichait en une ligne de « | ».
- */
-function AssistantMarkdown({ content }: { content: string }) {
-  return (
-    <>
-      {splitChatTables(content).map((segment, i) =>
-        segment.type === 'text' ? (
-          <ReactMarkdown key={i} components={MARKDOWN_COMPONENTS}>
-            {segment.text}
-          </ReactMarkdown>
-        ) : (
-          <div key={i} className="mb-2 overflow-x-auto last:mb-0">
-            <table className="min-w-full border-collapse text-xs">
-              <thead>
-                <tr>
-                  {segment.header.map((cell, c) => (
-                    <th key={c} className="border border-slate-300 bg-slate-200/70 px-2 py-1 text-left font-semibold">
-                      <ReactMarkdown components={CELL_COMPONENTS}>{cell}</ReactMarkdown>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {segment.rows.map((row, r) => (
-                  <tr key={r}>
-                    {row.map((cell, c) => (
-                      <td key={c} className="border border-slate-300 bg-white/60 px-2 py-1 align-top">
-                        <ReactMarkdown components={CELL_COMPONENTS}>{cell}</ReactMarkdown>
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )
-      )}
-    </>
-  );
-}
-
-interface Message {
-  /** Id of a stored assistant answer — set once it's saved, needed to rate it (item 59). */
-  id?: string;
-  feedback?: 1 | -1 | null;
+interface Message extends StreamedAnswer {
   role: 'user' | 'assistant';
-  content: string;
   /** Set when this user message is a file the visitor sent (item 48). */
   attachment?: { id: string; filename: string } | null;
-  sources?: string[] | null;
-  /** Fiches produit citées, en cartes sous la réponse (migration 0062). */
-  products?: ProductCard[];
-  /** Données lues par les outils de l'assistant pour cette réponse (item 86). */
-  workingNotes?: string | null;
-  error?: string;
-  truncated?: boolean;
 }
 
 interface ConversationSummary {
@@ -412,64 +247,6 @@ function ConversationSwitcher({
       )}
     </div>
   );
-}
-
-const VISITOR_ID_KEY = 'corpus-visitor-id';
-
-// crypto.randomUUID() needs a fairly recent browser and a secure context,
-// not reliably present in every embed context this widget ends up in (seen
-// in practice: a site builder's own preview iframe threw "crypto.randomUUID
-// is not a function" and took down the whole widget via Next's error
-// boundary). Not a security credential, just a localStorage key to group a
-// visitor's own conversations, so a weaker fallback is fine here.
-function generateVisitorId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
-    const bytes = crypto.getRandomValues(new Uint8Array(16));
-    bytes[6] = (bytes[6] & 0x0f) | 0x40;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-  }
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    const v = c === 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-}
-
-// Anonymous identity for the public widget/embed — there's no Supabase
-// session to key conversation history on. Stored per-origin, so an iframe
-// embed keeps its own id scoped to wherever it's mounted (fine: it only
-// needs to survive a reload of that same page, not follow the visitor
-// across sites). Falls back to a fresh, unpersisted id if storage is
-// unavailable (private browsing, storage blocked) — history just won't
-// survive a reload in that case, same as before this feature existed.
-function getOrCreateVisitorId(): { id: string; fresh: boolean } {
-  try {
-    const existing = localStorage.getItem(VISITOR_ID_KEY);
-    if (existing) return { id: existing, fresh: false };
-    const fresh = generateVisitorId();
-    localStorage.setItem(VISITOR_ID_KEY, fresh);
-    return { id: fresh, fresh: true };
-  } catch {
-    return { id: generateVisitorId(), fresh: true };
-  }
-}
-
-function parseSseChunk(chunk: string): { event: string; data: any }[] {
-  return chunk
-    .split('\n\n')
-    .filter((block) => block.trim().length > 0)
-    .map((block) => {
-      const eventLine = block.split('\n').find((l) => l.startsWith('event: '));
-      const dataLine = block.split('\n').find((l) => l.startsWith('data: '));
-      const event = eventLine?.slice('event: '.length) ?? 'message';
-      const data = dataLine ? JSON.parse(dataLine.slice('data: '.length)) : {};
-      return { event, data };
-    });
 }
 
 export default function ChatWidget({
@@ -1002,95 +779,30 @@ export default function ChatWidget({
         return;
       }
 
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const parts = buffer.split('\n\n');
-        buffer = parts.pop() ?? '';
-
-        for (const part of parts) {
-          const events = parseSseChunk(part + '\n\n');
-          for (const { event, data } of events) {
-            if (event === 'conversation') {
-              setActiveConversationId((prev) => {
-                if (prev === data.conversationId) return prev;
-                // First message of a brand new conversation — add it to the
-                // switcher immediately rather than waiting for a refetch.
-                setConversations((prevList) => [
-                  {
-                    id: data.conversationId,
-                    createdAt: new Date().toISOString(),
-                    updatedAt: new Date().toISOString(),
-                    title: prevList.find((c) => c.id === data.conversationId)?.title ?? question,
-                  },
-                  ...prevList.filter((c) => c.id !== data.conversationId),
-                ]);
-                return data.conversationId;
-              });
-            } else if (event === 'status') {
-              if (showLoadingSteps) setLoadingStep((prev) => describeLoadingStep(data) ?? prev);
-            } else if (event === 'sources') {
-              setMessages((prev) => {
-                const next = [...prev];
-                next[next.length - 1] = { ...next[next.length - 1], sources: data.sources };
-                return next;
-              });
-            } else if (event === 'products') {
-              if (Array.isArray(data.products)) {
-                setMessages((prev) => {
-                  const next = [...prev];
-                  next[next.length - 1] = { ...next[next.length - 1], products: data.products };
-                  return next;
-                });
-              }
-            } else if (event === 'notes') {
-              // Données lues par les outils (item 86), affichées en détail sous la réponse.
-              if (typeof data.notes === 'string') {
-                setMessages((prev) => {
-                  const next = [...prev];
-                  next[next.length - 1] = { ...next[next.length - 1], workingNotes: data.notes };
-                  return next;
-                });
-              }
-            } else if (event === 'token') {
-              setMessages((prev) => {
-                const next = [...prev];
-                const last = next[next.length - 1];
-                next[next.length - 1] = { ...last, content: last.content + data.text };
-                return next;
-              });
-            } else if (event === 'error') {
-              const errorText = typeof data.message === 'string' && data.message ? data.message : GENERIC_ERROR_MESSAGE;
-              setMessages((prev) => {
-                const next = [...prev];
-                next[next.length - 1] = { ...next[next.length - 1], error: errorText };
-                return next;
-              });
-            } else if (event === 'truncated') {
-              setMessages((prev) => {
-                const next = [...prev];
-                next[next.length - 1] = { ...next[next.length - 1], truncated: true };
-                return next;
-              });
-            } else if (event === 'done') {
-              if (typeof data.messageId === 'string') {
-                const messageId: string = data.messageId;
-                setMessages((prev) => {
-                  const next = [...prev];
-                  next[next.length - 1] = { ...next[next.length - 1], id: messageId, feedback: null };
-                  return next;
-                });
-              }
-            }
-          }
+      await readSseStream(res.body, (event, data) => {
+        if (event === 'conversation') {
+          setActiveConversationId((prev) => {
+            if (prev === data.conversationId) return prev;
+            // First message of a brand new conversation: add it to the
+            // switcher immediately rather than waiting for a refetch.
+            setConversations((prevList) => [
+              {
+                id: data.conversationId,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                title: prevList.find((c) => c.id === data.conversationId)?.title ?? question,
+              },
+              ...prevList.filter((c) => c.id !== data.conversationId),
+            ]);
+            return data.conversationId;
+          });
+        } else if (event === 'status') {
+          if (showLoadingSteps) setLoadingStep((prev) => describeLoadingStep(data) ?? prev);
+        } else {
+          // Sources, cartes produit, notes (item 86), texte, erreur, troncature, id final : lib/chat/chatStream.ts.
+          setMessages((prev) => updateLastMessage(prev, (m) => applyAnswerEvent(m, event, data)));
         }
-      }
+      });
     } catch {
       // Network drop or a stream cut mid-answer: without this the visitor is
       // left with an empty bubble and no explanation.
@@ -1409,19 +1121,7 @@ export default function ChatWidget({
           Envoyer
         </Button>
       </form>
-      {/* Règlement européen sur l'IA, article 50 (roadmap V2 P0.1) : toujours affiché, jamais désactivable. */}
-      <p className="border-t border-slate-100 py-1.5 text-center text-xs text-slate-500">
-        Vous échangez avec un assistant IA
-        {appearance?.showBranding && (
-          <>
-            {' · '}Propulsé par{' '}
-            <a href="/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 align-bottom font-medium hover:text-slate-600">
-              <LogoMark reduced className="h-3.5 w-3.5" />
-              Corpus.ai
-            </a>
-          </>
-        )}
-      </p>
+      <AiDisclosure showBranding={appearance?.showBranding} className="border-t border-slate-100 py-1.5" />
     </div>
   );
 }

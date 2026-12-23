@@ -12,14 +12,22 @@ function availabilityTone(value: string): string {
 }
 
 // Cartes produit sous une réponse (migration 0062) : image, nom, prix, disponibilité, lien.
-export default function ProductCards({ products }: { products: ProductCard[] }) {
+// grid : barre de recherche intégrée à la page (roadmap V2 G2), où la largeur permet d'afficher les fiches côte à côte.
+export default function ProductCards({ products, layout = 'strip' }: { products: ProductCard[]; layout?: 'strip' | 'grid' }) {
+  const grid = layout === 'grid';
   return (
-    <ul className="-mx-1 mt-3 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1" aria-label="Produits cités">
+    <ul
+      className={grid ? 'mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4' : '-mx-1 mt-3 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1'}
+      aria-label="Produits cités"
+    >
       {products.map((p) => {
         const image = p.images.find((src) => SAFE_URL.test(src));
         const url = p.url && SAFE_URL.test(p.url) ? p.url : null;
         return (
-          <li key={p.title} className="flex w-48 flex-shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900">
+          <li
+            key={p.title}
+            className={`flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 ${grid ? 'min-w-0' : 'w-48 flex-shrink-0 snap-start'}`}
+          >
             {image && (
               // Image du catalogue du client, d'un domaine quelconque : pas d'optimisation Next possible.
               // eslint-disable-next-line @next/next/no-img-element

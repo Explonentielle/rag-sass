@@ -1,6 +1,8 @@
 import ChatWidget from '@/components/ChatWidget';
 import EmbedBubbleWidget from '@/components/EmbedBubbleWidget';
+import EmbedSearchWidget from '@/components/EmbedSearchWidget';
 import { loadCachedPublicWidgetConfig } from '@/lib/chat/cachedWidgetConfig';
+import { readSearchPlaceholder, resolveEmbedMode } from '@/lib/chat/embedSearch';
 
 // Only #rgb / #rrggbb / #rrggbbaa — the value flows into inline styles, so
 // this keeps it to a harmless CSS color instead of trusting an arbitrary
@@ -11,18 +13,19 @@ function readAccentColor(color: string | undefined): string | undefined {
   return color && HEX_COLOR_RE.test(color) ? color : undefined;
 }
 
-// Loaded inside an <iframe> on a third-party site. No auth, no nav — see
-// docs/integration.md. Two modes:
+// Loaded inside an <iframe> on a third-party site. No auth, no nav: see
+// docs/integration.md. Three modes (lib/chat/embedSearch.ts resolveEmbedMode):
 // - default: chrome-free, fills whatever the host page's iframe is sized
-//   to — for a client building their own bubble/toggle wrapper.
+//   to, for a client building their own bubble/toggle wrapper.
 // - ?widget=1: self-contained bubble+toggle chrome (EmbedBubbleWidget),
 //   paired with public/widget.js on the host page, which resizes the
-//   iframe itself in response — the "one script tag" integration path.
-// ?color=#rrggbb (either mode): pseudo white-label — see public/widget.js's
+//   iframe itself in response: the "one script tag" integration path.
+// - ?mode=search: barre de recherche posée dans la page (roadmap V2 G2), widget.js avec data-mode="search".
+// ?color=#rrggbb (any mode): pseudo white-label, see public/widget.js's
 // data-primary-color and readAccentColor() above.
 export default async function EmbedPage({ params: paramsPromise, searchParams: searchParamsPromise }: {
   params: Promise<{ chatbotId: string }>;
-  searchParams: Promise<{ widget?: string; color?: string; teaser?: string }>;
+  searchParams: Promise<{ widget?: string; color?: string; teaser?: string; mode?: string; placeholder?: string }>;
 }) {
   const params = await paramsPromise;
   const searchParams = await searchParamsPromise;
@@ -41,7 +44,22 @@ export default async function EmbedPage({ params: paramsPromise, searchParams: s
     params.chatbotId
   );
 
-  if (searchParams.widget === '1') {
+  const mode = resolveEmbedMode(searchParams);
+
+  if (mode === 'search') {
+    return (
+      <EmbedSearchWidget
+        chatbotId={params.chatbotId}
+        placeholder={readSearchPlaceholder(searchParams.placeholder)}
+        accentColor={accentColor}
+        loadingMessages={loadingMessages}
+        showLoadingSteps={showLoadingSteps}
+        appearance={appearance}
+      />
+    );
+  }
+
+  if (mode === 'bubble') {
     return (
       <EmbedBubbleWidget
         chatbotId={params.chatbotId}

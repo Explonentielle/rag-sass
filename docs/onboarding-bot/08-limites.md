@@ -32,8 +32,6 @@ Oui, à partir du palier PME. Quand une réponse cite des produits du catalogue,
 
 Au palier Pro, le widget répond en texte seulement : nom du produit, prix, caractéristiques utiles et lien vers la fiche de votre site. Quel que soit le palier, le widget n'affiche pas de carte géographique.
 
-Corpus.ai ne propose pas non plus de barre de recherche intégrée qui remplacerait le moteur de recherche de votre site : le chat s'affiche dans une bulle flottante ou dans un cadre intégré à une page.
-
 Pour que le visiteur voie le produit, le corpus donne le lien de chaque produit tel qu'il figure dans votre catalogue. Pensez donc à inclure une colonne de lien dans votre fichier.
 
 ## Existe-t-il une application mobile Corpus.ai ?

@@ -181,7 +181,7 @@ l'instant, noté pour mémoire.
 | # | Fonction chez Genial | Chez nous aujourd'hui | Priorité |
 |---|---|---|---|
 | G1 | **Résultats de recherche visuels** sur le site du client : fiches produits en cartes (image, prix, lien), carte géographique, partage | Cartes produit (image, nom, prix, disponibilité, lien) sous les réponses du widget depuis le 2026-12-15, à partir du palier PME (`4dde682`) ; ni carte géographique ni partage | B (pour la carte géographique et le partage) |
-| G2 | **Barre de recherche conversationnelle** qui remplace le moteur par mots-clés du site (intégrée dans la page, pas une bulle de chat) | Widget en bulle ou en page `/embed` seulement | A |
+| G2 | **Barre de recherche conversationnelle** qui remplace le moteur par mots-clés du site (intégrée dans la page, pas une bulle de chat) | Fait le 2026-12-23, à vérifier en prod : `widget.js` avec `data-mode="search"` et un conteneur `<div data-corpus-search>`, iframe pleine largeur `/embed/[id]?mode=search` dont la hauteur suit le contenu ; réponse, cartes produit en grille, « Affiner la recherche », même route `/api/public-chat` (batterie J26) | A (fait) |
 | G3 | **Connecteurs en nombre** (194 prêts, plus de 1 500 au catalogue, via un agrégateur MCP) : Salesforce, SAP, Sage, Cegid, HubSpot, Slack… | Google Drive et Agenda, Microsoft 365, Notion, Dropbox, webhook CRM, serveur MCP ; HubSpot prévu | A pour les ERP et logiciels de gestion commerciale (Sage, Cegid, EBP) qui portent les catalogues des PME ; B pour le reste |
 | G4 | **Agents qui agissent dans les outils** du client (mettre à jour un CRM, envoyer un email depuis sa propre adresse…), le client valide | Actions, rendez-vous et webhook ; écriture dans Drive, OneDrive, Dropbox, Notion et l'agenda ; actions créées et terminées par MCP (P5.6) ; documents générés sortis du menu le 2026-12-22 (`05de3da`, rédaction encore possible depuis le chat) ; pas d'écriture dans un CRM ni d'envoi depuis l'adresse du client (prévu, item 80) | B |
 | G5 | **Assistants métier préréglés** (« 8 Genis » : achats, commercial, marketing, RH, finance, service client, juridique, SI) | Modèles de comportement par usage (site, équipe, analyse) et capacités à activer une à une ; comportements de départ Catalogue, Voyage et Matériaux avec posture de conseiller-vendeur (P2.3, `d76d040`) ; aucun assistant prêt par métier interne (achats, RH…) | B |
@@ -237,9 +237,17 @@ Une note de passation s'écrit ici ; son récit daté va au journal.
   `node:24-slim`), conteneur à reconstruire sur le VPS (`docs/deployment.md`,
   étape 1b).
 
+**Barre de recherche G2 (2026-12-23)** :
+- Pages `docs/onboarding-bot/05-widget.md` et `08-limites.md` modifiées : à
+  recharger dans le corpus du bot de support.
+- À tester par le fondateur sur une vraie page tierce (batterie J26) : rendu,
+  hauteur qui suit le contenu, mobile, cartes au palier PME, site non autorisé
+  bloqué. Rien n'a été affiché dans un navigateur pendant le développement.
+
 **Vérifications en prod encore ouvertes** (statut 🚀 ou réserve dans les
 tableaux) :
 - P0.1 mention IA du widget ; P0.6 invitation d'une adresse sans compte.
+- G2 barre de recherche dans la page (batterie J26).
 - P2.4 rendu du menu des démos (batterie I10).
 - P3.6 import de site (filtre par chemin, 500 pages, vagues) ; P3.16 sur un
   corpus sans conditions de vente.

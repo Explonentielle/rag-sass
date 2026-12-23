@@ -12,6 +12,12 @@ html:has([data-embed-bubble]) body {
   background: transparent;
 }
 
+/* Barre de recherche dans la page du client (/embed?mode=search, roadmap V2 G2) : le fond de son site reste visible autour du cadre. */
+html:has([data-embed-search]),
+html:has([data-embed-search]) body {
+  background: transparent;
+}
+
 h1, h2, h3 {
   font-family: var(--font-heading), var(--font-body), system-ui, sans-serif;
   letter-spacing: -0.02em;

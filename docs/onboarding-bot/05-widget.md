@@ -47,6 +47,29 @@ L'attribut `allow="microphone"` sert à la dictée vocale des visiteurs : un bou
 
 Avec le cadre intégré, le chat remplit exactement la zone prévue. La taille, la position et l'affichage sur mobile sont à gérer dans votre site. Pour appliquer votre couleur, ajoutez `?color=` suivi du code couleur à la fin de l'adresse.
 
+## Peut-on mettre une barre de recherche Corpus.ai dans mon site ?
+
+Oui. En plus de la bulle flottante, Corpus.ai propose une barre de recherche à poser dans une page de votre site, à la place de votre moteur de recherche habituel : dans l'en-tête, sur une page « Recherche » ou en haut de votre catalogue. Ce n'est pas une bulle de chat : c'est un champ de recherche qui prend toute la largeur de l'emplacement choisi.
+
+Le visiteur y écrit sa demande en langage courant, par exemple « un circuit en Asie à moins de 2 000 € en février » ou « isolant biosourcé en stock ». La réponse s'affiche juste sous le champ, avec les fiches produit en cartes (image, nom, prix, disponibilité et lien vers la fiche) à partir du palier PME. Il peut ensuite affiner sa recherche, par exemple « moins cher » ou « plutôt en mars », sans tout retaper, ou repartir de zéro avec le bouton « Nouvelle recherche ». Les questions proposées du corpus s'affichent comme exemples sous le champ vide.
+
+Le code de la barre de recherche se trouve dans l'onglet Installer du corpus, section « Barre de recherche », prêt à copier avec le bouton « Copier le code ». Il figure aussi dans Aide, puis Documentation, rubrique « Intégrer le widget ». Sa forme est la suivante :
+
+```html
+<div data-corpus-search></div>
+<script
+  src="https://ADRESSE-DE-CORPUS-AI/widget.js"
+  data-chatbot-id="IDENTIFIANT-DE-VOTRE-CORPUS"
+  data-mode="search"
+></script>
+```
+
+Collez ce code à l'endroit exact de la page où la barre doit apparaître. Deux attributs facultatifs s'ajoutent avant `></script>` :
+- `data-primary-color="#2563eb"` applique votre couleur au bouton Rechercher ;
+- `data-placeholder="Rechercher un séjour"` remplace le texte affiché dans le champ vide, par défaut « Rechercher un produit ou poser une question ».
+
+La barre de recherche suit les mêmes règles que la bulle : le corpus doit être publié, les mêmes sites autorisés s'appliquent, ainsi que la même limite de questions par visiteur et les mêmes crédits. Elle affiche les mentions « Vous échangez avec un assistant IA » et, selon le palier, « Propulsé par Corpus.ai ». La bulle et la barre peuvent être installées sur la même page. La barre ne permet ni d'envoyer un fichier ni de dicter sa question, et une recherche repart vide quand le visiteur recharge la page.
+
 ## Sur quels sites peut-on installer le widget Corpus.ai ?
 
 Le widget Corpus.ai s'installe sur tout site qui permet d'ajouter un morceau de code HTML (une balise `script`) dans ses pages, qu'il s'agisse d'un site vitrine, d'une boutique en ligne ou d'un site développé sur mesure. Si vous utilisez un outil de création de site, vérifiez dans son aide qu'il autorise l'ajout de code personnalisé. Si vous ne savez pas où coller le code, la personne qui gère votre site pourra le faire.

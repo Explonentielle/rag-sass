@@ -1,7 +1,8 @@
 # Intégrer un chatbot Corpus.ai sur un site tiers
 
-Deux façons d'intégrer un chatbot sur le site d'un client, selon combien de
-contrôle il veut sur l'apparence.
+Trois façons d'intégrer un chatbot sur le site d'un client : la bulle
+flottante, la barre de recherche posée dans une page, ou l'iframe brute dont
+le client gère lui-même l'apparence.
 
 ## Option recommandée : bulle flottante prête à l'emploi
 
@@ -42,6 +43,54 @@ chatbot existant ; `origin` est déduit automatiquement de l'URL du script,
 donc ça fonctionne sans configuration supplémentaire quel que soit le nom
 de domaine où l'app Corpus.ai est déployée.
 
+## Barre de recherche dans la page (roadmap V2 G2)
+
+Remplace le moteur de recherche par mots-clés du site : un champ posé dans la
+page (en-tête, page « Recherche », page catalogue), pas une bulle. Le visiteur
+écrit sa demande en langage courant, la réponse s'affiche sous le champ avec
+les fiches produit en grille, puis il peut affiner (même conversation) ou
+repartir de zéro. Le conteneur se place là où la barre doit apparaître, le
+script juste après :
+
+```html
+<div data-corpus-search></div>
+<script
+  src="https://VOTRE-DOMAINE-CORPUS/widget.js"
+  data-chatbot-id="ID_DU_CHATBOT"
+  data-mode="search"
+  data-primary-color="#ff5a1f"
+  data-placeholder="Rechercher un séjour"
+></script>
+```
+
+- `data-mode="search"` : le même `widget.js` que la bulle, qui ne crée alors
+  pas de bulle mais une iframe pleine largeur vers
+  `/embed/[chatbotId]?mode=search`, insérée **dans** le conteneur (le site
+  garde ses classes CSS sur le `div` pour régler largeur et marges).
+- `data-primary-color` (facultatif) : bouton Rechercher et bordure des
+  exemples de recherche, même validation que pour la bulle.
+- `data-placeholder` (facultatif) : texte indicatif du champ, une ligne de
+  80 caractères au plus, « Rechercher un produit ou poser une question » par
+  défaut (`lib/chat/embedSearch.ts`).
+- Plusieurs barres sur une page : une balise `script` par conteneur, chaque
+  script prend le premier conteneur libre. La bulle et la barre peuvent
+  cohabiter (deux balises `script`, une sans `data-mode`).
+
+**Comment ça marche** : la page `/embed/[chatbotId]?mode=search`
+(`components/EmbedSearchWidget.tsx`) mesure sa propre hauteur
+(`ResizeObserver`) et l'envoie à la page parente par `postMessage`
+(`{ source: 'corpus-search', height }`) ; `widget.js` règle la hauteur de
+l'iframe en conséquence (bornée entre 48 et 20 000 px), d'où une barre sans
+ascenseur interne qui pousse le contenu de la page comme un bloc HTML normal.
+Les questions passent par `/api/public-chat`, avec le même identifiant de
+visiteur que la bulle : sites autorisés, limites par visiteur et par IP,
+quota, liste noire et palier des cartes produit s'appliquent sans
+différence. Les questions suggérées du corpus s'affichent comme exemples sous
+le champ vide ; les mentions « Vous échangez avec un assistant IA » et
+« Propulsé par Corpus.ai » (selon le palier) sont celles du widget. Pas de
+reprise de la conversation précédente au rechargement (une recherche repart
+vide), pas de fichier ni de dictée dans ce mode.
+
 ## Option alternative : iframe brute, wrapper géré par le client
 
 Pour un client qui veut son propre positionnement/style (pas de bulle,
@@ -81,10 +130,10 @@ variable n'est pas renseignée (`components/FloatingChatWidget.tsx`).
 
 ## Endpoint public
 
-`POST /api/public-chat` (`app/api/public-chat/route.ts`) — même pipeline
+`POST /api/public-chat` (`app/api/public-chat/route.ts`) : même pipeline
 RAG que le chat authentifié (`/api/chat`), mais **sans vérification de
-session**. Utilisé par le widget flottant interne, `/embed/[chatbotId]` et
-`/embed/[chatbotId]?widget=1`.
+session**. Utilisé par le widget flottant interne, `/embed/[chatbotId]`,
+`/embed/[chatbotId]?widget=1` et `/embed/[chatbotId]?mode=search`.
 
 ## Webhook « nouveau lead » (plans PME et Métier)
 
@@ -137,9 +186,10 @@ function isValid(secret, timestamp, rawBody, header) {
   restriction) réglable dans `/dashboard/chatbots/[id]` →
   `EmbedSettingsForm`. Appliquée en deux couches : header CSP
   `frame-ancestors` posé par `proxy.ts` (ex-`middleware.ts`) sur `/embed/[chatbotId]`
-  (bloque le chargement de l'iframe elle-même, couvre aussi bien le mode
-  `widget.js` que l'iframe brute puisque les deux passent par cette même
-  route), et vérification `Origin`/`Referer` côté `/api/public-chat` pour
+  (bloque le chargement de l'iframe elle-même, couvre aussi bien la bulle
+  et la barre de recherche de `widget.js` que l'iframe brute puisque toutes
+  passent par cette même route, quel que soit le paramètre `?widget=1` ou
+  `?mode=search`), et vérification `Origin`/`Referer` côté `/api/public-chat` pour
   les appels directs. Voir `lib/chat/embedAccess.ts`.
 - **Toggle "chatbot public/privé" ✅ fait** (même item) : colonne
   `is_public` (défaut `true`, rétrocompatible). Désactivé, `/api/public-chat`
@@ -147,8 +197,10 @@ function isValid(secret, timestamp, rawBody, header) {
   route) renvoient `404` uniformément, quel que soit le site appelant.
 - **`postMessage` en `'*'`** : `widget.js` et `EmbedBubbleWidget` échangent
   leur message d'état ouvert/fermé sans restreindre l'origine, puisque le
-  script est censé fonctionner sur n'importe quel domaine client — le
-  payload ne contient qu'un booléen, pas de donnée sensible.
+  script est censé fonctionner sur n'importe quel domaine client : le
+  payload ne contient qu'un booléen, pas de donnée sensible. Même chose pour
+  la barre de recherche (`EmbedSearchWidget`), qui n'envoie qu'une hauteur
+  en pixels ; `widget.js` vérifie que le message vient de sa propre iframe.
 - **Historique de conversation** : géré par `visitorId` (UUID en
   localStorage du navigateur du visiteur, scopé à l'origine de l'iframe —
   donc à Corpus.ai, pas au site du client). Voir `docs/roadmap.md` item 9.

@@ -78,6 +78,20 @@ La durée maximale est décomptée en crédits à l'ouverture, puis soldée à l
 durée réelle. Si OpenAI est injoignable, le widget enregistre puis envoie
 l'audio à `/api/transcribe` ou `/api/public-chat/transcribe` comme avant.
 
+Widget sur le site d'un client (`docs/integration.md`) : `public/widget.js`
+crée une iframe vers `/embed/[chatbotId]`, dont `proxy.ts` refuse le
+chargement si le corpus n'est pas public et pose l'en-tête CSP
+`frame-ancestors` des sites autorisés. Trois présentations de la même page,
+choisies par `resolveEmbedMode` (`lib/chat/embedSearch.ts`) : bulle flottante
+(`?widget=1`, `EmbedBubbleWidget`), barre de recherche posée dans la page
+(`?mode=search`, `EmbedSearchWidget`, roadmap V2 G2) et cadre brut
+(`ChatWidget`). La bulle et la barre envoient à `widget.js`, par
+`postMessage`, l'état ouvert ou fermé pour l'une, la hauteur du contenu pour
+l'autre ; `widget.js` redimensionne l'iframe. Toutes posent leurs questions à
+`/api/public-chat` avec le même identifiant de visiteur
+(`lib/chat/visitorId.ts`) et lisent le flux de réponse avec
+`lib/chat/chatStream.ts` (texte, sources, cartes produit, fin de réponse).
+
 ## 2. Où sont les données
 
 | Stockage | Rôle | Contenu | Isolation |

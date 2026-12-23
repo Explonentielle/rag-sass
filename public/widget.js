@@ -6,16 +6,21 @@
  *
  * data-primary-color (optional): hex color (#rgb/#rrggbb/#rrggbbaa) applied
  * to the bubble button, the send button and the visitor's message bubbles
- * inside the embed, so it can match the host site's brand — pseudo white
+ * inside the embed, so it can match the host site's brand: pseudo white
  * label, no per-client build/deploy needed. Invalid/missing values fall
  * back to Corpus.ai's default brand color (see app/embed/[chatbotId]).
  *
  * Creates a floating bubble in the bottom-right corner that opens into a
  * chat panel. The iframe it creates points at /embed/[chatbotId]?widget=1,
  * which renders its own bubble+toggle chrome (components/EmbedBubbleWidget.tsx)
- * and reports open/closed state back here via postMessage — an iframe can't
+ * and reports open/closed state back here via postMessage: an iframe can't
  * draw itself over the rest of the host page, so resizing the iframe element
  * itself (from here, the parent page) is what actually shows/hides the panel.
+ *
+ * Barre de recherche dans la page (roadmap V2 G2) : data-mode="search" sur la même balise, et un conteneur
+ * <div data-corpus-search></div> là où la barre doit apparaître. Le script y insère une iframe pleine largeur
+ * vers /embed/[chatbotId]?mode=search, dont la hauteur suit le contenu (components/EmbedSearchWidget.tsx).
+ * data-placeholder (facultatif) : texte indicatif du champ. data-primary-color fonctionne aussi.
  */
 (function () {
   var script = document.currentScript;
@@ -29,6 +34,12 @@
 
   var origin = new URL(script.src, window.location.href).origin;
   var color = script.getAttribute('data-primary-color');
+
+  if (script.getAttribute('data-mode') === 'search') {
+    mountSearchBar();
+    return;
+  }
+
   // Aperçu de la bulle d'invitation : ?corpus_teaser=1 sur la page du site l'affiche même chez un visiteur qui l'a déjà vue.
   var teaserPreview = /[?&]corpus_teaser=1(?:&|$)/.test(window.location.search);
 
@@ -96,5 +107,49 @@
     document.addEventListener('DOMContentLoaded', function () {
       document.body.appendChild(iframe);
     });
+  }
+
+  function mountSearchBar() {
+    var placeholder = script.getAttribute('data-placeholder');
+    var searchFrame = document.createElement('iframe');
+    searchFrame.src =
+      origin +
+      '/embed/' +
+      encodeURIComponent(chatbotId) +
+      '?mode=search' +
+      (color ? '&color=' + encodeURIComponent(color) : '') +
+      (placeholder ? '&placeholder=' + encodeURIComponent(placeholder) : '');
+    searchFrame.title = 'Recherche Corpus.ai';
+    searchFrame.setAttribute('scrolling', 'no');
+    searchFrame.style.display = 'block';
+    searchFrame.style.width = '100%';
+    searchFrame.style.height = '96px';
+    searchFrame.style.border = '0';
+    searchFrame.style.colorScheme = 'normal';
+
+    // Hauteur envoyée par l'iframe (lib/chat/embedSearch.ts searchHeightMessage), bornée au cas où.
+    window.addEventListener('message', function (event) {
+      if (event.source !== searchFrame.contentWindow) return;
+      var data = event.data;
+      if (!data || data.source !== 'corpus-search' || typeof data.height !== 'number') return;
+      searchFrame.style.height = Math.max(48, Math.min(Math.ceil(data.height), 20000)) + 'px';
+    });
+
+    // Premier conteneur libre : plusieurs balises en mode recherche sur une page ont chacune le leur.
+    function mount() {
+      var container = document.querySelector('[data-corpus-search]:not([data-corpus-search-ready])');
+      if (!container) {
+        console.error('[corpus-widget] conteneur <div data-corpus-search></div> introuvable dans la page.');
+        return;
+      }
+      container.setAttribute('data-corpus-search-ready', '');
+      container.appendChild(searchFrame);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', mount);
+    } else {
+      mount();
+    }
   }
 })();

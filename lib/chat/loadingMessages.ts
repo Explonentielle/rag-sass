@@ -17,3 +17,32 @@ export function resolveLoadingMessages(custom: string[] | null | undefined): str
   const trimmed = (custom ?? []).map((m) => m.trim()).filter(Boolean);
   return trimmed.length > 0 ? trimmed : DEFAULT_LOADING_MESSAGES;
 }
+
+// How long each message stays on screen before rotating to the next
+// (docs/roadmap.md item 47): short enough that even a fast answer shows
+// at least two, long enough to actually be readable.
+export const LOADING_MESSAGE_INTERVAL_MS = 1600;
+
+const MAX_STEP_TOPIC_CHARS = 50;
+
+/** Text for a `status` event from the chat routes, or null for an unknown
+ * step (keeps the current message rather than showing nothing). */
+export function describeLoadingStep(data: { step?: unknown; topic?: unknown; count?: unknown }): string | null {
+  if (data.step === 'searching') {
+    const topic = typeof data.topic === 'string' ? data.topic.trim() : '';
+    if (!topic) return 'Je cherche dans nos informations…';
+    const short = topic.length > MAX_STEP_TOPIC_CHARS ? `${topic.slice(0, MAX_STEP_TOPIC_CHARS).trimEnd()}…` : topic;
+    return `Je cherche "${short}" dans nos informations…`;
+  }
+  if (data.step === 'writing') return 'Je rédige la réponse…';
+  // Agent de lecture des documents (docs/roadmap.md item 84).
+  if (data.step === 'listing') return 'Je parcours la liste des documents…';
+  if (data.step === 'reading') {
+    const count = typeof data.count === 'number' ? data.count : 0;
+    return count > 1 ? `Je lis ${count} documents…` : 'Je lis le document…';
+  }
+  if (data.step === 'calculating') return 'Je fais le calcul…';
+  if (data.step === 'comparing') return 'Je compare les documents…';
+  if (data.step === 'saving') return 'J’enregistre…';
+  return null;
+}

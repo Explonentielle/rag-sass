@@ -223,6 +223,25 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
   data-primary-color="#0f766e"
 ></script>`}</CodeBlock>
             </Item>
+            <Item title="Barre de recherche dans une page">
+              <p>
+                Remplace le moteur de recherche de votre site : un champ posé dans la page (en-tête, page Recherche, catalogue), où le
+                visiteur écrit sa demande en langage courant. La réponse et les fiches produit s’affichent juste en dessous, puis il peut
+                affiner sa recherche. Collez le code à l’endroit voulu ; la barre prend toute la largeur de cet emplacement.
+              </p>
+              <CodeBlock>{`<div data-corpus-search></div>
+<script
+  src="${origin}/widget.js"
+  data-chatbot-id="${sampleId}"
+  data-mode="search"
+  data-primary-color="#0f766e"
+  data-placeholder="Rechercher un produit ou poser une question"
+></script>`}</CodeBlock>
+              <p>
+                <Code>data-primary-color</Code> et <Code>data-placeholder</Code> (texte du champ) sont facultatifs. La bulle et la barre peuvent
+                cohabiter sur une même page.
+              </p>
+            </Item>
             <Item title="Cadre intégré (iframe)">
               <p>Pour placer le chat où vous voulez, dans un panneau toujours visible par exemple.</p>
               <CodeBlock>{`<iframe

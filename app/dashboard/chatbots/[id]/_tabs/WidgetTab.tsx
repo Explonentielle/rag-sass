@@ -1,6 +1,6 @@
 import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
-import EmbedCode from '@/components/EmbedCode';
+import EmbedCode, { SearchBarEmbedCode } from '@/components/EmbedCode';
 import EmbedSettingsForm from '@/components/EmbedSettingsForm';
 import WidgetAppearanceForm from '@/components/WidgetAppearanceForm';
 import VisitorUploadsToggle from '@/components/VisitorUploadsToggle';
@@ -33,6 +33,13 @@ export default async function WidgetTab({ chatbot, plan }: TabProps) {
 
       <TabSection title="Code d'intégration" description="Le widget s'affiche sur votre site une fois publié, sur les sites autorisés ci-dessus.">
         <EmbedCode origin={origin} chatbotId={chatbot.id} />
+      </TabSection>
+
+      <TabSection
+        title="Barre de recherche"
+        description="À la place du moteur de recherche de votre site : le visiteur écrit sa demande dans un champ posé dans la page, et la réponse s'affiche juste en dessous avec les fiches produit. Il peut ensuite affiner sa recherche."
+      >
+        <SearchBarEmbedCode origin={origin} chatbotId={chatbot.id} />
       </TabSection>
 
       <TabSection title="Apparence" description="Nom, logo, message d'accueil et questions proposées aux visiteurs.">

@@ -1226,6 +1226,53 @@ publics de la recherche sur le site, extraction des factures, devis et
 contrats avec calculs exacts, questions sans réponse comme information
 commerciale.
 
+**G2** (2026-12-23) : barre de recherche conversationnelle posée dans une page
+du site du client, à la place de son moteur par mots-clés.
+- Intégration : le même `public/widget.js`, avec `data-mode="search"`, et un
+  conteneur `<div data-corpus-search></div>` là où la barre doit apparaître.
+  Le script insère dans ce conteneur (le site garde ses classes CSS) une
+  iframe pleine largeur vers `/embed/[id]?mode=search`, sans bulle.
+  `data-primary-color` et `data-placeholder` (texte du champ, 80 caractères)
+  facultatifs. La bulle n'a pas changé ; les deux peuvent cohabiter.
+- Hauteur : la page mesure son contenu (`ResizeObserver`) et envoie
+  `{ source: 'corpus-search', height }` par `postMessage` ; `widget.js`
+  n'accepte que les messages de sa propre iframe et borne la hauteur (48 à
+  20 000 px). Pas d'ascenseur interne : la barre pousse la page comme un bloc
+  HTML.
+- Écran (`components/EmbedSearchWidget.tsx`) : champ et bouton Rechercher,
+  questions suggérées du corpus en exemples sous le champ vide, puis la
+  demande, la réponse, les cartes produit en grille (`ProductCards`,
+  présentation `grid`) et les sources ; champ « Affiner la recherche » qui
+  continue la même conversation, bouton « Nouvelle recherche ». Une recherche
+  lancée depuis le champ principal repart d'une nouvelle conversation ; les
+  étapes précédentes restent consultables, repliées. Cartes sous le texte et
+  non au-dessus : elles arrivent à la fin du flux et auraient poussé le texte
+  en cours de lecture. Mentions « Vous échangez avec un assistant IA » et
+  « Propulsé par Corpus.ai » (selon le palier) identiques au widget,
+  `aria-live` et `aria-busy` sur le résultat, libellés sur les champs.
+- Sécurité et paliers inchangés : même route `/api/public-chat` (sites
+  autorisés, limites par visiteur et par IP, quota, liste noire), même
+  identifiant de visiteur que la bulle, même CSP `frame-ancestors` posée par
+  `proxy.ts` sur `/embed/[id]` quel que soit le paramètre. Cartes produit
+  toujours réservées à PME et Métier et soumises à leur réglage.
+- Code partagé avec le chat sans changer son comportement : identifiant de
+  visiteur (`lib/chat/visitorId.ts`), lecture du flux SSE et application des
+  événements à la réponse (`lib/chat/chatStream.ts`), rendu Markdown
+  (`components/chat/AssistantMarkdown.tsx`), mentions
+  (`components/chat/AiDisclosure.tsx`), étapes de chargement
+  (`lib/chat/loadingMessages.ts`), sortis de `ChatWidget.tsx`. Règles de la
+  page dans `lib/chat/embedSearch.ts` (mode, texte du champ, codes
+  d'intégration).
+- Dashboard : onglet Installer, section « Barre de recherche » avec le code et
+  le bouton Copier ; Aide, rubrique « Intégrer le widget ».
+- Tests : `embedSearch`, `chatStream`, `visitorId`, étapes de chargement,
+  et `public/widget.js` exécuté dans jsdom (bulle inchangée, iframe dans le
+  conteneur, paramètres, hauteur, conteneur absent). Non fait : ni reprise
+  de la recherche au rechargement, ni fichier, ni dictée, ni lecture à voix
+  haute, ni pouce utile ou pas utile dans ce mode ; ni recherche lancée depuis
+  un paramètre d'adresse (`?q=`) du site.
+- Non vérifié dans un navigateur ni sur un site tiers (batterie J26).
+
 ## Audit du 2026-12-14 : bugs et oublis
 
 Audit complet après deux bugs d'affilée (type de corpus, widget de support).
