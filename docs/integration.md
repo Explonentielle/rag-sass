@@ -27,7 +27,10 @@ build ni déploiement dédié. Propagée en `?color=` sur l'URL de l'iframe,
 validée côté `/embed/[chatbotId]` (`app/embed/[chatbotId]/page.tsx`) : toute
 valeur qui n'est pas un hex valide est ignorée et retombe sur la couleur de
 marque par défaut. Fonctionne aussi sur l'option iframe brute ci-dessous en
-ajoutant `?color=#rrggbb` directement à l'URL.
+ajoutant `?color=#rrggbb` directement à l'URL. Sans attribut ni `?color=`,
+`/embed` prend la couleur choisie dans l'onglet Personnaliser
+(`chatbots.widget_color`, migration 0073, roadmap V2 P6.22) : l'attribut passe
+avant, pour ne rien changer aux sites déjà installés avec lui.
 
 **Comment ça marche** : `public/widget.js` crée une `<iframe>` qui pointe
 vers `/embed/[chatbotId]?widget=1` (chrome bulle+toggle intégré, voir
@@ -37,7 +40,7 @@ navigateur) — à la place, l'iframe prévient la page parente par
 `postMessage` quand elle s'ouvre/se ferme, et `widget.js` redimensionne
 l'élément iframe en conséquence (petit cercle fermé, grand panneau ouvert,
 plein écran sur mobile, et 300 × 170 px le temps qu'une bulle d'invitation
-s'affiche à côté du bouton fermé : réglable dans l'onglet Widget, activée par
+s'affiche à côté du bouton fermé : réglable dans l'onglet Personnaliser, activée par
 défaut, migration 0064). Le `data-chatbot-id` doit correspondre à un
 chatbot existant ; `origin` est déduit automatiquement de l'URL du script,
 donc ça fonctionne sans configuration supplémentaire quel que soit le nom
@@ -183,8 +186,9 @@ function isValid(secret, timestamp, rawBody, header) {
 
 - **Allowlist de domaines ✅ fait** (`docs/roadmap.md` item 31) : chaque
   chatbot a une colonne `allowed_origins` (liste, vide par défaut = pas de
-  restriction) réglable dans `/dashboard/chatbots/[id]` →
-  `EmbedSettingsForm`. Appliquée en deux couches : header CSP
+  restriction) réglable dans l'onglet Installer, étape 2
+  (`components/InstallGuide.tsx` : l'adresse tapée est ramenée à son origine
+  et la version avec ou sans `www` ajoutée, `lib/chat/installGuide.ts`). Appliquée en deux couches : header CSP
   `frame-ancestors` posé par `proxy.ts` (ex-`middleware.ts`) sur `/embed/[chatbotId]`
   (bloque le chargement de l'iframe elle-même, couvre aussi bien la bulle
   et la barre de recherche de `widget.js` que l'iframe brute puisque toutes
@@ -209,8 +213,8 @@ function isValid(secret, timestamp, rawBody, header) {
 ## Idées pour la suite (non fait)
 
 - Personnalisation visuelle plus poussée (position, police). Aujourd'hui,
-  l'onglet Widget règle le nom affiché, le logo, le message d'accueil, les
-  questions proposées et la bulle d'invitation ; la couleur d'accent passe
-  par `data-primary-color` (voir plus haut).
+  l'onglet Personnaliser règle le nom affiché, le logo, la couleur, le message
+  d'accueil, les questions proposées et la bulle d'invitation, avec un aperçu
+  en direct (`components/WidgetPreview.tsx`).
 - Rôles/permissions différents par domaine autorisé (aujourd'hui
   `allowed_origins` est une liste plate, tout domaine listé a le même accès).

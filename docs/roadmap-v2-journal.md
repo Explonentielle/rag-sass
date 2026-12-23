@@ -1894,6 +1894,16 @@ l'index.
 - G2 barre de recherche : le fondateur l'avait prise pour une recherche dans la conversation ; c'est une seconde façon d'installer le même bot (champ posé dans la page). Pas d'interrupteur dédié : décidé le 2026-12-23 de ne pas en ajouter (le code collé ou non et les sites autorisés suffisent).
 - P6.22 proposé : onglet Installer jugé « trop tech » et fouillis par les collègues du fondateur (9 blocs mêlant mise en ligne, apparence et capacités, deux codes affichés, couleur à changer dans le code, « Publication » et « Visibilité » en doublon). Proposition détaillée dans la ligne P6.22 ; rien de codé, attend son feu vert.
 
+### 2026-12-23 (soir, suite) : P6.22, onglets Installer et Personnaliser
+
+- Feu vert du fondateur sur les points 1 à 3 de la proposition ; le point 4 (identité de l'organisation) attend sa confirmation.
+- Écart avec la proposition : « Publication » et « Visibilité » ne sont pas fusionnées. « Visibilité » change `use_case` (corpus public ou assistant d'équipe, donc les onglets eux-mêmes), alors que la mise en ligne est `is_public`. Gardée dans Réglages sous le titre « Pour qui est ce corpus ? » ; l'Installer a son propre bouton « Mettre en ligne / hors ligne ».
+- Installer (`components/InstallGuide.tsx`, règles dans `lib/chat/installGuide.ts`) : choix bulle ou barre gardé sur l'appareil (`localStorage`, il ne change que le code affiché) ; adresse tapée ramenée à son origine, version avec ou sans `www` ajoutée pour un domaine principal (pas pour un autre sous-domaine) ; message pour le webmaster ; pas à pas WordPress (extension WPCode), Wix (Code personnalisé, forfait Premium), Shopify (theme.liquid) écrits de mémoire, à vérifier sur un vrai site (J43). `EmbedCode.tsx` et `EmbedSettingsForm.tsx` supprimés.
+- Personnaliser (`_tabs/AppearanceTab.tsx`, `components/WidgetPreview.tsx`, `components/WidgetColorForm.tsx`) : aperçu par le vrai `ChatWidget` sur `/api/chat`, alimenté à chaque frappe ; couleur dans `chatbots.widget_color` (migration 0073, appliquée et vérifiée le 2026-12-23), `data-primary-color` et `?color=` restent prioritaires.
+- Capacités : fichiers, lecture des fichiers, dictée des visiteurs et nouvelle carte « Fiches produit » réglés sur place (`tab: null`).
+- Aide (05, 02, 08, 09), page Documentation, visite guidée, `integration.md`, `architecture.md` à jour ; pages d'aide rechargées dans le bot de support.
+- Rendu non vu à l'écran : typecheck, tests et `next build` seulement.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

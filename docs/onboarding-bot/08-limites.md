@@ -29,7 +29,7 @@ Un outil d'intelligence artificielle ou d'automatisation branché par clé d'acc
 
 ## Le widget Corpus.ai affiche-t-il des fiches produits avec photos ?
 
-Oui, à partir du palier PME. Quand une réponse cite des produits du catalogue, le widget Corpus.ai les montre sous la réponse en cartes : image, nom, prix, disponibilité et lien vers la fiche de votre site. L'option « Afficher les fiches produit sous les réponses » se règle dans l'onglet Installer du corpus, section Fiches produit. Il faut des colonnes « Lien » et « Image » dans le catalogue importé.
+Oui, à partir du palier PME. Quand une réponse cite des produits du catalogue, le widget Corpus.ai les montre sous la réponse en cartes : image, nom, prix, disponibilité et lien vers la fiche de votre site. L'option « Afficher les fiches produit sous les réponses » se règle dans l'onglet Réglages du corpus, puis Capacités, carte « Fiches produit ». Il faut des colonnes « Lien » et « Image » dans le catalogue importé.
 
 Au palier Pro, le widget répond en texte seulement : nom du produit, prix, caractéristiques utiles et lien vers la fiche de votre site. Quel que soit le palier, le widget n'affiche pas de carte géographique.
 
@@ -41,7 +41,7 @@ Non. Corpus.ai est une application web, utilisable depuis le navigateur d'un ord
 
 Le widget installé sur votre site s'adapte aux téléphones : il s'ouvre en plein écran sur un petit écran.
 
-La dictée vocale d'une question est disponible dans l'application, pour vous et votre équipe. Les visiteurs du widget public peuvent aussi dicter leur question si vous activez l'option « Dictée vocale » dans l'onglet Installer du corpus : le texte s'écrit au fil de la parole, le visiteur le relit avant d'envoyer, avec 60 secondes au plus par dictée et 20 dictées par visiteur et par jour. Les visiteurs peuvent également écouter les réponses à voix haute.
+La dictée vocale d'une question est disponible dans l'application, pour vous et votre équipe. Les visiteurs du widget public peuvent aussi dicter leur question si vous activez « Dictée vocale des visiteurs » dans l'onglet Réglages du corpus, puis Capacités : le texte s'écrit au fil de la parole, le visiteur le relit avant d'envoyer, avec 60 secondes au plus par dictée et 20 dictées par visiteur et par jour. Les visiteurs peuvent également écouter les réponses à voix haute.
 
 ## Peut-on choisir le modèle d'intelligence artificielle utilisé par Corpus.ai ?
 

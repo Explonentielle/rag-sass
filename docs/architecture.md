@@ -164,6 +164,15 @@ Un corpus est une ligne de `chatbots`. Ce qui le définit :
 - **Champs du catalogue** (`catalog_fields`, migration 0052) : voir 4 et 5.
 - **Réponse à partir des documents** (`use_documents`) : décoché, le corpus
   répond seulement avec son comportement, sans aucune recherche.
+- **Pages d'un corpus public** (roadmap V2 P6.22) : Personnaliser
+  (`_tabs/AppearanceTab.tsx`, tout ce que voit le visiteur, aperçu en direct
+  par `components/WidgetPreview.tsx`, un contexte React que les formulaires
+  alimentent à chaque frappe), Installer (`_tabs/WidgetTab.tsx` →
+  `components/InstallGuide.tsx` : en ligne ou non (`is_public`), bulle ou
+  barre, sites (`allowed_origins`), code et pas à pas), Capacités (fichiers,
+  lecture des fichiers, dictée des visiteurs, fiches produit). « Pour qui est
+  ce corpus ? » (Réglages, Général) change `use_case`, donc le type de page,
+  et n'a rien à voir avec la mise en ligne.
 
 ## 4. Ce qui est générique, ce qui est réglage
 

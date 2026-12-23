@@ -193,4 +193,4 @@ Corpus.ai applique deux limites au widget public, pour qu'un visiteur ne consomm
 
 Aux paliers Solo, Pro, PME et Métier, il n'y a pas de plafond quotidien propre au widget : seul le quota mensuel de crédits compte.
 
-Vous pouvez aussi limiter les sites autorisés à afficher votre widget, dans l'onglet Installer du corpus.
+Vous pouvez aussi réserver votre widget à votre site : indiquez son adresse à l'étape 2 de l'onglet Installer du corpus.

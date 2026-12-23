@@ -208,13 +208,12 @@ Pour produire une réponse, les extraits utiles de vos documents et la question 
 
 ## Peut-on mettre le chat Corpus.ai aux couleurs de son entreprise ?
 
-Oui. Dans Corpus.ai, l'onglet Installer d'un corpus permet de régler :
+Oui. Dans Corpus.ai, l'onglet Personnaliser d'un corpus permet de régler, avec un aperçu du widget qui change pendant que vous réglez :
 - le nom de l'assistant ;
 - son logo, en PNG, JPEG ou WebP ;
+- la couleur de votre marque ;
 - le message d'accueil ;
-- jusqu'à 4 questions proposées aux visiteurs.
-
-La couleur principale se règle dans le code d'intégration. À partir du palier Pro, la mention « Propulsé par Corpus.ai » disparaît du widget. La mention « Vous échangez avec un assistant IA » reste toujours affichée, quel que soit le palier.
+- jusqu'à 4 questions proposées aux visiteurs. À partir du palier Pro, la mention « Propulsé par Corpus.ai » disparaît du widget. La mention « Vous échangez avec un assistant IA » reste toujours affichée, quel que soit le palier.
 
 Corpus.ai ne propose pas d'offre revendeur en marque blanche pour les agences web.
 
@@ -264,15 +263,17 @@ Il n'existe pas encore de connexion directe à un CRM particulier. La connexion 
 ## Comment installer le chat Corpus.ai sur mon site ?
 
 Pour installer le chat Corpus.ai sur votre site :
-1. ouvrez votre corpus public, onglet Installer, et cochez « Accessible via le widget public et l'embed » ;
-2. copiez le code d'intégration depuis l'onglet Installer du corpus, section « Code d'intégration » ;
-3. collez ce code une fois dans votre site, juste avant la balise `</body>`.
+1. ouvrez votre corpus public, onglet Installer : il vous guide en trois étapes ;
+2. choisissez la bulle en bas de vos pages (recommandé) ou la barre de recherche dans une page ;
+3. tapez l'adresse de votre site, par exemple monsite.fr, et enregistrez ;
+4. copiez le code et collez-le une fois dans votre site, juste avant la balise `</body>` : des pas à pas pour WordPress, Wix et Shopify sont fournis, ainsi qu'un message tout prêt pour votre webmaster ;
+5. cliquez sur « Mettre en ligne », en haut de l'onglet.
 
-Une bulle apparaît en bas à droite de vos pages et s'ouvre sur le chat au clic. Vos visiteurs n'ont besoin ni de compte ni de connexion. Pour réserver le widget à votre site, indiquez votre adresse dans la liste des sites autorisés de l'onglet Installer.
+Une bulle apparaît en bas à droite de vos pages et s'ouvre sur le chat au clic. Vos visiteurs n'ont besoin ni de compte ni de connexion. Son apparence (nom, logo, couleur, accueil) se règle dans l'onglet Personnaliser.
 
 ## Le chat Corpus.ai fonctionne-t-il avec mon outil de création de site ?
 
-Le widget Corpus.ai fonctionne sur tout site qui permet d'ajouter un morceau de code HTML (une balise `script`) dans ses pages : site vitrine, boutique en ligne ou site développé sur mesure. Vérifiez dans l'aide de votre outil de création de site qu'il autorise l'ajout de code personnalisé.
+Le widget Corpus.ai fonctionne sur tout site qui permet d'ajouter un morceau de code HTML (une balise `script`) dans ses pages : site vitrine, boutique en ligne ou site développé sur mesure. L'onglet Installer donne des pas à pas pour WordPress, Wix et Shopify ; pour un autre outil, vérifiez dans son aide qu'il autorise l'ajout de code personnalisé.
 
 Corpus.ai propose aussi un cadre intégré (iframe), pour placer le chat à un endroit précis d'une page, par exemple dans une page Contact. Les deux codes sont fournis prêts à copier dans Aide, puis Documentation. Si vous ne gérez pas vous-même votre site, transmettez ce code à la personne qui s'en occupe.
 
@@ -311,7 +312,7 @@ Vos propres tests depuis l'application ne sont pas comptés. Les questions sans 
 
 ## Le chatbot Corpus.ai peut-il lire les fichiers envoyés par mes clients ?
 
-Dans Corpus.ai, les visiteurs peuvent joindre un fichier dans le widget si vous activez l'option, dans l'onglet Installer, section Fichiers des visiteurs. Formats acceptés : PDF, PNG, JPG, JPEG, WebP, DOCX, XLSX, CSV, TXT, avec 4 Mo au plus par fichier et 5 fichiers par conversation.
+Dans Corpus.ai, les visiteurs peuvent joindre un fichier dans le widget si vous activez l'option, dans l'onglet Réglages du corpus, puis Capacités, carte « Fichiers des visiteurs ». Formats acceptés : PDF, PNG, JPG, JPEG, WebP, DOCX, XLSX, CSV, TXT, avec 4 Mo au plus par fichier et 5 fichiers par conversation.
 
 Par défaut, les fichiers sont seulement enregistrés avec la conversation et joints à l'email de notification quand le visiteur demande à être recontacté. À partir du palier PME, une option permet au chatbot de lire ces fichiers pour répondre, par exemple sur un devis ou la photo d'une étiquette.
 
@@ -353,8 +354,9 @@ Le chatbot public de Corpus.ai s'en tient à votre activité :
 Oui. Dans Corpus.ai, tout se règle à tout moment depuis la page du corpus, sans repartir de zéro :
 - les contenus, dans l'onglet Connaissances ;
 - le ton et les règles, dans l'onglet Réglages, sous-onglet Comportement ;
-- les capacités activées, dans l'onglet Réglages, sous-onglet Capacités ;
-- l'apparence et la publication du widget, dans l'onglet Installer ;
+- les capacités activées, dont les fichiers et la dictée des visiteurs et les fiches produit, dans l'onglet Réglages, sous-onglet Capacités ;
+- l'apparence du widget (nom, logo, couleur, accueil), dans l'onglet Personnaliser ;
+- l'installation sur votre site et la mise en ligne, dans l'onglet Installer ;
 - le nom, la visibilité et les sections affichées, dans l'onglet Réglages, sous-onglet Général.
 
 Seul le type de pièces d'un corpus Analyse de documents ne peut plus être changé après la création : pour un autre type de pièces, créez un nouveau corpus.
