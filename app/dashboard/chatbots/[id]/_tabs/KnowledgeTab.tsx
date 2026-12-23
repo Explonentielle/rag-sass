@@ -21,6 +21,8 @@ import RefreshDocumentButton from '@/components/RefreshDocumentButton';
 import { logQueryError } from '@/lib/supabaseResult';
 import { AI_INDEXING_ALLOWED_PLANS, AUDIO_TRANSCRIPTION_ALLOWED_PLANS, CATALOG_ALLOWED_PLANS, CONNECTORS_ALLOWED_PLANS } from '@/lib/billing/plans';
 import { loadCatalogTemplates } from '@/lib/catalog/loadCatalogTemplates';
+import { loadCatalogSync } from '@/lib/catalog/loadCatalogSync';
+import CatalogSyncSetting from '@/components/CatalogSyncSetting';
 import { getUserOrgs } from '@/lib/org';
 import Link from 'next/link';
 import DriveImportButton from '@/components/DriveImportButton';
@@ -68,7 +70,7 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
   const catalogTemplatesShown = !!plan && CATALOG_ALLOWED_PLANS.includes(plan) && acceptsCatalog(chatbot.use_case);
   // Produits du catalogue à part, et seulement les plus récents : un catalogue de
   // plusieurs milliers de fiches ne se charge ni ne s'affiche en entier.
-  const [{ data, error, count: othersTotal }, productsResult, connections, importsResult, trashResult, catalogTemplates, orgs] = await Promise.all([
+  const [{ data, error, count: othersTotal }, productsResult, connections, importsResult, trashResult, catalogTemplates, orgs, catalogSync] = await Promise.all([
     supabase
       .from('documents')
       .select(DOCUMENT_COLUMNS, { count: 'exact' })
@@ -93,6 +95,8 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
     supabase.from('document_trash').select('id, document, deleted_at').eq('chatbot_id', chatbot.id).order('deleted_at', { ascending: false }).limit(500),
     catalogTemplatesShown ? loadCatalogTemplates(supabase, chatbot.organization_id) : Promise.resolve(null),
     catalogTemplatesShown ? getUserOrgs() : Promise.resolve([]),
+    // Mise à jour automatique du catalogue importé par adresse (roadmap V2 P3.26).
+    catalogTemplatesShown ? loadCatalogSync(supabase, chatbot.id) : Promise.resolve(null),
   ]);
   const role = orgs.find((o) => o.id === chatbot.organization_id)?.role;
   // Bouton « Enregistrer comme modèle » : administrateurs seulement (RLS de la migration 0069), table déjà créée.
@@ -155,6 +159,16 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
       >
         <Card className="space-y-6 p-5">
           <CatalogImport chatbotId={chatbot.id} initialJobs={recentImports} orgTemplates={orgTemplates} templateOrganizationId={templateOrganizationId} />
+          {catalogSync && (catalogSync.source || productsTotal > 0) && (
+            <div className="border-t border-slate-200 pt-4">
+              <CatalogSyncSetting
+                chatbotId={chatbot.id}
+                source={catalogSync.source}
+                lastSync={catalogSync.lastSync}
+                lastImportFromFile={catalogSync.lastImportFromFile}
+              />
+            </div>
+          )}
           <details className="group border-t border-slate-200 pt-4" open={!chatbot.catalog_fields?.length}>
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-brand-700 [&::-webkit-details-marker]:hidden">
               <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden>

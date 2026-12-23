@@ -16,6 +16,8 @@ import { logInfo, logWarn } from '@/lib/logger';
 import { catalogQualityReport } from '@/lib/catalog/qualityReport';
 import { removeImportFile } from '@/lib/catalog/importFiles';
 import { catalogAllowedFor } from '@/lib/catalog/catalogAccess';
+import { checkStorageCap } from '@/lib/billing/storage';
+import { fetchCatalogFeed, recordSyncOutcome } from '@/lib/catalog/catalogSync';
 import { pageOutcome, ProductPageReader, shouldReadPage, systemClock, withPageSection } from '@/lib/catalog/productPages';
 
 // Traitement d'une tâche d'import de catalogue par le travailleur du VPS
@@ -250,6 +252,12 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
       .from('import_jobs')
       .update({ ...fields, finished_at: now, heartbeat_at: now, ...(removed && { file_removed_at: now }) })
       .eq('id', job.id);
+    // Mise à jour automatique (roadmap V2 P3.26) : compteur d'échecs de la source, pause au 3e.
+    if (job.auto_sync && (fields.status === 'done' || fields.status === 'error')) {
+      await recordSyncOutcome(admin, job, fields.status === 'done').catch((err) =>
+        logWarn('catalog_sync.outcome_failed', { ...logCtx, error: err instanceof Error ? err.message : String(err) })
+      );
+    }
   };
 
   try {
@@ -262,15 +270,43 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
       return;
     }
 
-    const { data: file, error: downloadError } = await admin.storage.from('documents').download(job.storage_path);
-    if (downloadError || !file) throw new Error(`Fichier introuvable dans Storage : ${downloadError?.message ?? 'vide'}`);
-    if (file.size > CATALOG_MAX_BYTES) {
-      await finish({ status: 'error', error_message: `Fichier trop lourd (${Math.round(file.size / 1024 / 1024)} Mo, 200 Mo au plus).` });
-      return;
+    let content: Buffer;
+    if (job.auto_sync) {
+      // Mise à jour automatique (roadmap V2 P3.26) : le flux est relu à son adresse ici, rien n'est déposé dans Storage.
+      const feed = job.source_url ? await fetchCatalogFeed(job.source_url) : ({ ok: false, error: 'Adresse du catalogue absente.' } as const);
+      if (!feed.ok) {
+        logWarn('catalog_sync.feed_failed', logCtx);
+        await finish({ status: 'error', error_message: feed.error });
+        return;
+      }
+      // Même règle d'espace qu'un import manuel, où le fichier compte dans l'espace le temps de l'import.
+      const space = await checkStorageCap(admin, job.organization_id, feed.buffer.byteLength);
+      if (!space.ok) {
+        await finish({ status: 'error', error_message: space.error });
+        return;
+      }
+      if (feed.filename !== job.filename || feed.format !== job.file_format) {
+        job = { ...job, filename: feed.filename, file_format: feed.format };
+        await admin.from('import_jobs').update({ filename: feed.filename, file_format: feed.format }).eq('id', job.id);
+      }
+      content = feed.buffer;
+    } else {
+      const { data: file, error: downloadError } = await admin.storage.from('documents').download(job.storage_path);
+      if (downloadError || !file) throw new Error(`Fichier introuvable dans Storage : ${downloadError?.message ?? 'vide'}`);
+      if (file.size > CATALOG_MAX_BYTES) {
+        await finish({ status: 'error', error_message: `Fichier trop lourd (${Math.round(file.size / 1024 / 1024)} Mo, 200 Mo au plus).` });
+        return;
+      }
+      content = Buffer.from(await file.arrayBuffer());
     }
 
-    const parsed = parseCatalog(Buffer.from(await file.arrayBuffer()), job.file_format);
+    const parsed = parseCatalog(content, job.file_format);
     let catalogFields = await loadCatalogFields(admin, job.chatbot_id);
+    // Une mise à jour automatique ne propose jamais de champs : sans champs confirmés, elle s'arrête avant toute analyse.
+    if (job.auto_sync && catalogFields === null) {
+      await finish({ status: 'error', error_message: 'Champs du catalogue jamais confirmés : relancez un import depuis l’écran Catalogue.' });
+      return;
+    }
     const rows = await withColumnRules(admin, job, parsed, catalogFields === null);
     const { products, skipped } = catalogProducts(rows);
     if (products.length === 0) {

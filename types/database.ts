@@ -68,6 +68,34 @@ export interface ImportJobRow {
   read_product_pages?: boolean;
   /** Avancement de la lecture des pages produits (migration 0070) ; null sans l'option. */
   page_stats?: ImportPageStats | null;
+  /** Adresse lue par un import depuis une adresse (migration 0071, roadmap V2 P3.26) ; null pour un fichier envoyé, absente avant la migration. */
+  source_url?: string | null;
+  /** Import créé par la mise à jour automatique du catalogue : le travailleur télécharge source_url lui-même (migration 0071). */
+  auto_sync?: boolean;
+}
+
+/** Réglage de la mise à jour automatique d'un catalogue importé par adresse (migration 0071, roadmap V2 P3.26). */
+export type CatalogSyncFrequency = 'off' | 'daily';
+
+/** Adresse du catalogue d'un corpus et sa mise à jour automatique (migration 0071, roadmap V2 P3.26). */
+export interface CatalogSourceRow {
+  chatbot_id: string;
+  organization_id: string;
+  url: string;
+  filename: string;
+  sync_frequency: CatalogSyncFrequency;
+  remove_missing: boolean;
+  read_product_pages: boolean;
+  consecutive_failures: number;
+  /** Mise en pause après 3 échecs consécutifs ; relancée à la main depuis l'écran Catalogue. */
+  paused_at: string | null;
+  /** Email de mise en pause envoyé aux propriétaires et administrateurs. */
+  pause_notified_at: string | null;
+  /** Création de la dernière tâche de mise à jour automatique. */
+  last_sync_at: string | null;
+  last_sync_job_id: string | null;
+  created_at: string;
+  updated_at: string;
 }
 /** Lecture des pages produits d'un import (roadmap V2 P3.23) : compteurs, et empreintes des blocs répétés du site (jamais leur texte). */
 export interface ImportPageStats {
@@ -980,8 +1008,30 @@ export interface Database {
           confirm_fields?: boolean;
           remove_missing?: boolean;
           read_product_pages?: boolean;
+          source_url?: string | null;
+          auto_sync?: boolean;
         };
         Update: Partial<Omit<ImportJobRow, 'id' | 'organization_id' | 'chatbot_id'>>;
+      };
+      catalog_sources: {
+        Row: CatalogSourceRow;
+        Insert: {
+          chatbot_id: string;
+          organization_id: string;
+          url: string;
+          filename: string;
+          sync_frequency?: CatalogSyncFrequency;
+          remove_missing?: boolean;
+          read_product_pages?: boolean;
+          consecutive_failures?: number;
+          paused_at?: string | null;
+          pause_notified_at?: string | null;
+          last_sync_at?: string | null;
+          last_sync_job_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Omit<CatalogSourceRow, 'chatbot_id' | 'organization_id' | 'created_at'>>;
       };
     };
     Functions: {

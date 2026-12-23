@@ -145,11 +145,19 @@ site, `robots.txt` respecté) : rien à ouvrir en entrée, mais le VPS doit
 pouvoir joindre Internet en HTTP et HTTPS. Avant la migration, l'option est
 ignorée proprement (l'import ne lit que le fichier).
 
+**Mise à jour automatique du catalogue (2026-12-23, roadmap V2 P3.26)** : le
+travailleur télécharge lui-même le flux des catalogues dont la mise à jour
+quotidienne est activée (tâches mises en file par le cron
+`refresh-sources`). Appliquer `0071_catalog_sync.sql`, **puis** reconstruire
+le travailleur avec la commande ci-dessus. Aucune variable nouvelle : l'email
+de pause part de Vercel (cron), pas du travailleur. Avant la migration, le
+réglage n'est pas affiché et le cron saute l'étape.
+
 ---
 
 ## 2. Supabase — appliquer les migrations
 
-**Aucune des 69 migrations (de `0001` à `0070`, pas de `0058`) n'est protégée contre une double exécution par
+**Aucune des 70 migrations (de `0001` à `0071`, pas de `0058`) n'est protégée contre une double exécution par
 un mécanisme de suivi automatique** (pas de CLI Supabase liée, voir
 `supabase/migrations/`), mais la plupart sont écrites de façon
 idempotente (`create table if not exists`, `add column if not exists`,
@@ -227,6 +235,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 67 | `0068_audit_fixes.sql` | Rejouable (`create or replace function`, `if not exists`, contrainte retirée puis recréée). Corrections de l'audit du 2026-12-22 : espace de stockage calculé en base, fichier d'import supprimé après l'import, limite de débit du widget public, création d'organisation limitée à cinq, recalcul des critères confié au travailleur |
 | 68 | `0069_catalog_templates.sql` | Rejouable (`if not exists`, règles retirées puis recréées, droits de colonnes reposés). Modèles de catalogue de l'organisation (roadmap V2 P3.21), lus par les membres, écrits par les administrateurs. Le code déployé avant elle fonctionne : le bouton « Enregistrer comme modèle » reste masqué et la page Modèles affiche un message neutre |
 | 69 | `0070_product_pages.sql` | Sans effet si déjà appliquée (`add column if not exists`). Lecture des pages produits à l'import (roadmap V2 P3.23) : option de l'import, avancement, empreinte de la page par fiche. Le code déployé avant elle fonctionne : l'option cochée est ignorée et l'import ne lit que le fichier. **À appliquer avant de reconstruire le travailleur du VPS** (étape 1c) |
+| 70 | `0071_catalog_sync.sql` | Rejouable (`if not exists`, règles retirées puis recréées, droits de colonnes reposés). Mise à jour automatique d'un catalogue importé par son adresse (roadmap V2 P3.26) : table `catalog_sources` (une par corpus, lue et réglée par les membres, adresse et options écrites côté serveur), colonnes `import_jobs.source_url` et `import_jobs.auto_sync`. Le code déployé avant elle fonctionne : le réglage n'est pas affiché, l'étape du cron `refresh-sources` échoue proprement et l'import par adresse part comme avant. **À appliquer avant de reconstruire le travailleur du VPS** (étape 1c) |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au
@@ -417,7 +426,9 @@ reçoit la ligne attendue, avant d'envisager un abonnement live.
      dépassement des organisations en débit automatique (§4) ;
    - `/api/cron/refresh-sources` (`0 5 * * *`, item 61) : relecture des pages
      web et fichiers de connecteurs dont l'actualisation automatique est
-     activée ;
+     activée, et, en premier, mise en file de la mise à jour quotidienne des
+     catalogues importés par adresse avec l'email des mises à jour mises en
+     pause (roadmap V2 P3.26) ;
    - `/api/cron/task-reminders` (`0 6 * * *`) : rappels de tâches et envoi
      des emails programmés (voir ci-dessous pour un passage plus fréquent).
 

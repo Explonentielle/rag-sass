@@ -94,6 +94,8 @@ export async function prepareCatalogImport(
     removeMissing?: boolean;
     /** Lire aussi la page de chaque produit (roadmap V2 P3.23), même palier que le catalogue. */
     readProductPages?: boolean;
+    /** Adresse du flux pour un import depuis une adresse (roadmap V2 P3.26). */
+    sourceUrl?: string;
   }
 ): Promise<{ ok: true; job: ImportJobRow; upload: { path: string; token: string; signedUrl: string } } | { ok: false; error: string }> {
   const format = detectCatalogFormat(params.filename);
@@ -115,14 +117,18 @@ export async function prepareCatalogImport(
     ...(params.confirmFields && { confirm_fields: true }),
     ...(params.removeMissing && { remove_missing: true }),
   };
+  const extras = {
+    ...(params.readProductPages && { read_product_pages: true }),
+    ...(params.sourceUrl && { source_url: params.sourceUrl }),
+  };
   let { data: job, error } = await client
     .from('import_jobs')
-    .insert(params.readProductPages ? { ...base, read_product_pages: true } : base)
+    .insert({ ...base, ...extras })
     .select('*')
     .single();
-  // Colonne absente avant la migration 0070 : l'import part sans lire les pages plutôt que d'échouer.
-  if (error && params.readProductPages && isMissingColumn(error)) {
-    logWarn('catalog_import.pages_option_unavailable', { chatbotId: params.chatbotId });
+  // Colonnes absentes avant les migrations 0070 et 0071 : l'import part sans ces options plutôt que d'échouer.
+  if (error && Object.keys(extras).length > 0 && isMissingColumn(error)) {
+    logWarn(params.readProductPages ? 'catalog_import.pages_option_unavailable' : 'catalog_import.source_url_unavailable', { chatbotId: params.chatbotId });
     ({ data: job, error } = await client.from('import_jobs').insert(base).select('*').single());
   }
   if (error || !job) return { ok: false, error: 'L’import n’a pas pu être enregistré.' };

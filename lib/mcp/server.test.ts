@@ -979,6 +979,8 @@ describe('settings tools (roadmap V2 P5.7)', () => {
     expect(res.text).toContain('Réglages du corpus « Site »');
     expect(res.text).toContain('- welcome_message (');
     expect(res.text).toContain('- visibility (');
+    expect(res.text).toContain('Mise à jour automatique du catalogue');
+    expect(res.text).toContain('aucun catalogue importé par adresse');
   });
 
   it('changes only the settings given, through the same checks as the dashboard, and returns the previous values', async () => {

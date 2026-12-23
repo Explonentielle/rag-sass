@@ -18,10 +18,11 @@ Corpus.ai n'écrit pas dans votre CRM au-delà de cet envoi : il ne met pas à j
 
 ## Corpus.ai se synchronise-t-il avec ma boutique en ligne ou mon logiciel de gestion ?
 
-Pas automatiquement. Corpus.ai ne se branche pas aujourd'hui en continu sur une solution de boutique en ligne, un ERP ou un logiciel de gestion commerciale. Il ne consulte pas non plus vos prix et vos stocks en temps réel.
+Pas en temps réel. Corpus.ai ne se branche pas aujourd'hui en continu sur une solution de boutique en ligne, un ERP ou un logiciel de gestion commerciale. Il ne consulte pas non plus vos prix et vos stocks en temps réel.
 
-Votre catalogue entre dans Corpus.ai par un fichier (CSV, Excel, JSON ou flux produits XML) exporté depuis votre outil, par l'adresse du flux produits de votre boutique (format Google Merchant), ou par les pages de votre site. Un flux importé par son adresse est lu une fois, au moment de l'import : il n'est pas relu automatiquement ensuite. Pour tenir le catalogue à jour :
-- réimportez le fichier ou le flux à jour : seuls les produits modifiés sont mis à jour ;
+Votre catalogue entre dans Corpus.ai par un fichier (CSV, Excel, JSON ou flux produits XML) exporté depuis votre outil, par l'adresse du flux produits de votre boutique (format Google Merchant), ou par les pages de votre site. Un flux importé par son adresse peut être relu automatiquement une fois par jour ; un fichier envoyé depuis votre ordinateur n'est lu qu'une fois. Pour tenir le catalogue à jour :
+- importez le catalogue par l'adresse de son flux et activez « Mettre à jour le catalogue automatiquement » (Tous les jours) dans la section Catalogue : seuls les produits modifiés sont mis à jour ;
+- ou réimportez le fichier ou le flux à jour : seuls les produits modifiés sont mis à jour ;
 - ou activez la mise à jour automatique des pages web, quotidienne ou hebdomadaire.
 
 Un outil d'intelligence artificielle ou d'automatisation branché par clé d'accès (à partir du palier Solo) peut aussi ajouter ou mettre à jour des documents.
@@ -87,7 +88,8 @@ Quelques limites à connaître sur les fichiers dans Corpus.ai :
 - un fichier envoyé par un visiteur ne doit pas dépasser 4 Mo, avec 5 fichiers au plus par conversation ;
 - un enregistrement vocal dure 90 minutes au plus, et la transcription est réservée aux paliers PME et Métier ;
 - un import de catalogue accepte 100 000 produits et 200 Mo au plus, et 50 Mo pour un flux importé par son adresse ;
-- un fichier envoyé depuis votre ordinateur n'est pas mis à jour automatiquement : remplacez-le à la main.
+- un fichier envoyé depuis votre ordinateur n'est pas mis à jour automatiquement : remplacez-le à la main ;
+- un catalogue importé par l'adresse de son flux est relu au plus une fois par jour, tôt le matin : un prix changé dans la journée apparaît le lendemain. Après 3 échecs de lecture de suite, la mise à jour automatique se met en pause et un email prévient les propriétaires et administrateurs de l'organisation.
 
 ## Quelles limites pour les rendez-vous pris par Corpus.ai ?
 

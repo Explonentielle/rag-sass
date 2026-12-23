@@ -122,7 +122,7 @@ Non. Avec Corpus.ai, il suffit de réimporter votre fichier de catalogue ou votr
 - les produits modifiés sont mis à jour à leur place ;
 - les produits inchangés ne sont pas retraités.
 
-Si votre fichier représente le catalogue complet, une option retire du corpus les produits qui n'y figurent plus. Un flux importé par son adresse n'est pas relu automatiquement : réimportez-le pour le mettre à jour. Les pages de votre site ajoutées par adresse peuvent aussi être relues automatiquement, tous les jours ou toutes les semaines.
+Si votre fichier représente le catalogue complet, une option retire du corpus les produits qui n'y figurent plus. Un catalogue importé par l'adresse de son flux peut aussi se mettre à jour tout seul : activez « Mettre à jour le catalogue automatiquement » (Tous les jours) dans la section Catalogue, et Corpus.ai relit le flux chaque matin. Les pages de votre site ajoutées par adresse peuvent aussi être relues automatiquement, tous les jours ou toutes les semaines.
 
 Exemple : une agence de voyage qui ajoute des départs chaque semaine réimporte son export de catalogue, et seules les offres nouvelles ou modifiées sont traitées.
 

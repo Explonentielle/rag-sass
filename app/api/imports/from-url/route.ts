@@ -5,13 +5,13 @@ import { acceptsCatalog, describeImportJob, prepareCatalogImport, startCatalogIm
 import { catalogFilenameFromUrl } from '@/lib/catalog/parseCatalog';
 import { fetchPublicFile, UnsupportedDocumentError } from '@/lib/rag/extract';
 import { logInfo, logWarn } from '@/lib/logger';
+import { CATALOG_FEED_MAX_BYTES, saveCatalogSource } from '@/lib/catalog/catalogSync';
 
 export const maxDuration = 60;
 
 // Flux produits récupéré depuis son adresse (roadmap V2 P3.18) : la route le
 // télécharge (protections SSRF des pages web), le dépose dans Storage, puis
 // l'import suit le même chemin qu'un fichier envoyé (travailleur du VPS).
-const FEED_MAX_BYTES = 50 * 1024 * 1024;
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
 
   let file: Awaited<ReturnType<typeof fetchPublicFile>>;
   try {
-    file = await fetchPublicFile(rawUrl, FEED_MAX_BYTES);
+    file = await fetchPublicFile(rawUrl, CATALOG_FEED_MAX_BYTES);
   } catch (err) {
     if (err instanceof UnsupportedDocumentError) return NextResponse.json({ error: err.message }, { status: 400 });
     logWarn('catalog_import.feed_fetch_failed', { chatbotId: chatbot.id });
@@ -58,6 +58,7 @@ export async function POST(request: Request) {
     confirmFields: true,
     removeMissing,
     readProductPages,
+    sourceUrl: rawUrl,
   });
   if (!prepared.ok) return NextResponse.json({ error: prepared.error }, { status: 400 });
 
@@ -71,6 +72,16 @@ export async function POST(request: Request) {
 
   const started = await startCatalogImport(admin, prepared.job);
   if (!started.ok) return NextResponse.json({ error: started.error }, { status: 400 });
+
+  // Adresse et options gardées pour la mise à jour automatique (roadmap V2 P3.26), réglée ensuite dans l'écran Catalogue.
+  await saveCatalogSource(admin, {
+    organizationId: chatbot.organization_id,
+    chatbotId: chatbot.id,
+    url: rawUrl,
+    filename,
+    removeMissing,
+    readProductPages: prepared.job.read_product_pages === true,
+  });
 
   logInfo('catalog_import.feed_queued', { jobId: prepared.job.id, chatbotId: chatbot.id, format: prepared.job.file_format, bytes: file.buffer.byteLength });
   const job = { ...prepared.job, status: 'queued' as const };

@@ -277,6 +277,18 @@ Merchant en RSS ou Atom, migration 0063), sans passer par Vercel :
    (à la charge de Corpus.ai, jamais décompté des crédits). Affiché sous
    l'import et renvoyé par l'outil MCP `get_import_status`. Le fichier
    importé est ensuite supprimé de Storage (migration 0068).
+5. **Mise à jour automatique** d'un catalogue importé par son adresse
+   (roadmap V2 P3.26, migration 0071, `lib/catalog/catalogSync.ts`) :
+   `from-url` enregistre l'adresse et les options de l'import dans
+   `catalog_sources` (une par corpus, réglage `off` par défaut ou `daily`,
+   route `PATCH /api/chatbots/[id]/catalog-sync`). Chaque jour, le cron
+   `refresh-sources` met en file une tâche `import_jobs.auto_sync` par source
+   active (palier catalogue, pas d'import en cours, dernier import venu d'une
+   adresse) ; le travailleur télécharge lui-même le flux (`fetchCatalogFeed`,
+   mêmes protections que `from-url`), rien ne passe par Storage, puis
+   réimporte par différence avec les champs déjà confirmés et compte les
+   échecs. Au 3e échec consécutif, la source se met en pause ; le cron
+   suivant envoie l'email aux propriétaires et administrateurs.
 
 **Modèles de catalogue** (roadmap V2 P3.21, table `catalog_templates`,
 migration 0069) : « Enregistrer comme modèle » sous l'éditeur des champs

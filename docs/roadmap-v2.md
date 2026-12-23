@@ -116,6 +116,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 2.
 | P3.23 | Enrichissement à l'import, en option : photos produit lues par un modèle (texte visible, caractéristiques) et page de la fiche produit lue, en plus du catalogue | 🚀 2026-12-23 : volet page codé (sans modèle, 0 crédit, `lib/catalog/productPages.ts`), migration 0070 appliquée le 2026-12-23, travailleur à reconstruire ; volet photos mis de côté le 2026-12-22 |
 | P3.24 | « moins de 3 € » exclut 3 € (borne stricte), « 3 € maximum » l'inclut | ✅ 2026-12-22, vérifié en prod |
 | P3.25 | Produits disponibles devant les épuisés dans les résultats de catalogue | ✅ 2026-12-22, vérifié en prod |
+| P3.26 | Mise à jour automatique quotidienne d'un catalogue importé par son adresse (flux relu chaque jour, réimport par différence, pause et email après 3 échecs) | 🚀 2026-12-23 : codé, migration 0071 à appliquer, travailleur à reconstruire |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 3.
 
@@ -240,13 +241,21 @@ Une note de passation s'écrit ici ; son récit daté va au journal.
 - Confirmation d'email à l'inscription : active en prod ? À vérifier par le
   fondateur dans Supabase (Authentication > Providers > Email), rappel créé
   dans ses Actions.
-- J6 : le prospect chaud partait en demande de rappel sans score ; consigne
-  corrigée (`319e4ff`), à revérifier en prod par un visiteur simulé.
+- J6 : le prospect chaud partait en demande de rappel sans score, ou pas du
+  tout. Corrigé en imposant l'outil de qualification quand le visiteur écrit
+  ses coordonnées après la question du bot (`c7566d4`, `605839d`) ; validé
+  en prod par un visiteur simulé le 2026-12-23.
 - Pages d'aide : 05 et 08 (barre de recherche) rechargées dans le bot de
   support ; 03, 04 et 06 (modèles de catalogue, pages produits) à recharger
   après déploiement.
 - Seuil des blocs répétés (30 % des pages) et débit annoncé (90 produits par
   minute) de P3.23 à recaler sur un vrai catalogue (batterie J28).
+- P3.26 mise à jour automatique du catalogue : appliquer la migration 0071,
+  puis reconstruire le travailleur (il télécharge lui-même le flux des
+  mises à jour automatiques). Sans la migration, le code tourne sans la
+  fonction (réglage masqué). L'email de pause part au passage du cron qui
+  suit le 3e échec, soit le lendemain matin. Pages d'aide 04, 08 et 09 à
+  recharger dans le bot de support. Batterie J33.
 
 **Vérifications en prod encore ouvertes** (statut 🚀 ou réserve dans les
 tableaux) :
@@ -255,6 +264,8 @@ tableaux) :
 - P3.21 modèles de catalogue (batterie J27).
 - P3.23 pages produits lues à l'import (batterie J28), après la reconstruction
   du travailleur.
+- P3.26 mise à jour automatique du catalogue (batterie J33), après la
+  migration 0071 et la reconstruction du travailleur.
 - P2.4 rendu du menu des démos (batterie I10).
 - P3.6 import de site (filtre par chemin, 500 pages, vagues) ; P3.16 sur un
   corpus sans conditions de vente.

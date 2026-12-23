@@ -3,6 +3,7 @@ import { getAdminClient } from '@/lib/supabase/admin';
 import { refreshUrlDocument } from '@/lib/connectors/sourceRefresh';
 import { isRefreshDue } from '@/lib/connectors/sourceRefreshRules';
 import { refreshConnectorDocuments } from '@/lib/connectors/connectorRefresh';
+import { runCatalogSyncStep } from '@/lib/catalog/catalogSync';
 import { logInfo, logError } from '@/lib/logger';
 import type { DocumentStatus, SourceRefreshFrequency } from '@/types/database';
 
@@ -54,6 +55,8 @@ export async function GET(request: Request) {
 
   try {
     const admin = getAdminClient();
+    // Catalogues importés par adresse (roadmap V2 P3.26) : seulement mis en file ici, le travailleur du VPS fait le reste.
+    const catalogs = await runCatalogSyncStep(admin, now);
     const { data, error } = await admin
       .from('documents')
       .select(
@@ -94,8 +97,8 @@ export async function GET(request: Request) {
     // Fichiers et pages importés depuis un compte connecté : relus avec le temps restant.
     const connectors = await refreshConnectorDocuments(admin, startedAt + TIME_BUDGET_MS);
 
-    logInfo('source_refresh.cron_done', { ...results, connectors });
-    return NextResponse.json({ ...results, connectors });
+    logInfo('source_refresh.cron_done', { ...results, connectors, catalogs });
+    return NextResponse.json({ ...results, connectors, catalogs });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Erreur inconnue.';
     logError('source_refresh.cron_failed', { error: message });

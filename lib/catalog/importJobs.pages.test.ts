@@ -96,6 +96,14 @@ describe('prepareCatalogImport with product pages', () => {
     expect(inserted[0]).not.toHaveProperty('read_product_pages');
   });
 
+  it('records the feed address of an import by address (roadmap V2 P3.26), and nothing for a file', async () => {
+    const { client, inserted } = fakeClient('pro');
+    await prepareCatalogImport(client, { organizationId: 'org1', chatbotId: 'c1', filename: 'flux.xml', sourceUrl: 'https://boutique.test/flux.xml' });
+    await prepareCatalogImport(client, { organizationId: 'org1', chatbotId: 'c1', filename: 'catalogue.csv' });
+    expect(inserted[0]).toMatchObject({ source_url: 'https://boutique.test/flux.xml' });
+    expect(inserted[1]).not.toHaveProperty('source_url');
+  });
+
   it('before migration 0070, starts the import without reading pages instead of failing', async () => {
     const { client, inserted } = fakeClient('pro', true);
     const res = await prepareCatalogImport(client, { organizationId: 'org1', chatbotId: 'c1', filename: 'catalogue.csv', readProductPages: true });

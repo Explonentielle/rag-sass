@@ -58,7 +58,7 @@ Les fichiers envoyés depuis votre ordinateur ne sont pas concernés : pour mett
 
 Dans Corpus.ai, un catalogue s'importe depuis la section Catalogue de l'onglet Connaissances, avec le bouton « Importer un catalogue produits ». Le fichier doit contenir un produit par ligne, au format CSV, TSV, JSON, JSON Lines ou Excel. Le catalogue est disponible à partir du palier Pro.
 
-Corpus.ai lit aussi le flux produits XML au format Google Merchant (RSS ou Atom), proposé par WooCommerce ou PrestaShop, et par Shopify avec une application de flux. Envoyez le fichier du flux (.xml, .rss ou .atom), ou collez son adresse, par exemple https://boutique.fr/products.xml, dans le champ prévu sous le bouton, puis cliquez sur « Importer le flux ». Un flux importé par son adresse est lu au moment de l'import, pas ensuite : réimportez-le pour le mettre à jour.
+Corpus.ai lit aussi le flux produits XML au format Google Merchant (RSS ou Atom), proposé par WooCommerce ou PrestaShop, et par Shopify avec une application de flux. Envoyez le fichier du flux (.xml, .rss ou .atom), ou collez son adresse, par exemple https://boutique.fr/products.xml, dans le champ prévu sous le bouton, puis cliquez sur « Importer le flux ». Un flux importé par son adresse peut ensuite être relu automatiquement chaque jour, si vous activez la mise à jour automatique du catalogue (voir plus bas).
 
 Corpus.ai repère les colonnes utiles d'après leur nom : nom, titre ou désignation du produit, lien ou adresse, image ou photo (une ou plusieurs adresses d'images), référence ou code article, description. Les autres colonnes (prix, dimensions, destination, stock...) deviennent les caractéristiques de chaque fiche.
 
@@ -79,6 +79,16 @@ Si le nouveau fichier contient des colonnes qui n'existaient pas, Corpus.ai les 
 
 Exemple : un négoce qui change ses prix chaque trimestre exporte son fichier depuis son logiciel de gestion et le réimporte dans Corpus.ai. Seules les fiches dont le prix a changé sont mises à jour.
 
+## Mon catalogue peut-il se mettre à jour tout seul dans Corpus.ai ?
+
+Oui, s'il est importé par l'adresse de son flux produits. Dans Corpus.ai, après un import par adresse, la section Catalogue de l'onglet Connaissances affiche le réglage « Mettre à jour le catalogue automatiquement » : Désactivée (par défaut) ou Tous les jours. Il est disponible partout où le catalogue l'est, à partir du palier Pro.
+
+Chaque jour, tôt le matin, Corpus.ai relit le flux à son adresse et réimporte le catalogue de la même façon qu'un réimport à la main : produits nouveaux ajoutés, produits modifiés mis à jour, produits inchangés non retraités. Les options de votre dernier import par adresse sont reprises : retrait des produits absents du flux, lecture des pages produits. Les critères de recherche ne changent pas : une colonne nouvelle dans le flux est seulement signalée, à vous de l'ajouter aux critères.
+
+Sous le réglage, Corpus.ai affiche la dernière mise à jour automatique : sa date et son résultat (produits ajoutés, modifiés, retirés), ou l'échec et sa raison. Si la lecture du flux échoue 3 jours de suite (adresse qui ne répond plus, format changé...), la mise à jour se met en pause, les propriétaires et administrateurs de l'organisation reçoivent un email, et le réglage affiche « En pause après 3 échecs consécutifs ». Corrigez l'adresse ou le flux, puis cliquez sur « Relancer ». Le catalogue garde entre-temps les produits de la dernière mise à jour réussie.
+
+Un fichier envoyé depuis votre ordinateur n'est lu qu'une fois : seule une adresse peut être relue automatiquement. Si vous envoyez un fichier après avoir importé le flux, la mise à jour automatique s'arrête jusqu'au prochain import par l'adresse.
+
 ## Corpus.ai peut-il lire les pages produits de mon site pendant l'import ?
 
 Oui, si votre catalogue contient le lien de chaque produit vers sa page sur votre site. À l'import d'un catalogue, dans la section Catalogue de l'onglet Connaissances, cochez « Lire aussi la page de chaque produit sur votre site » avant de choisir le fichier ou le flux. La case est décochée par défaut. L'option est disponible partout où le catalogue l'est, à partir du palier Pro.
@@ -89,7 +99,7 @@ L'import est plus long : Corpus.ai lit au plus 2 pages par seconde pour ne pas s
 
 Une page introuvable, lente ou refusée ne fait pas échouer l'import : la fiche garde alors les seules données de votre fichier. Corpus.ai respecte le fichier robots.txt de votre site et ne suit pas une redirection vers un autre site.
 
-Au réimport, seules les pages des produits nouveaux ou modifiés dans le fichier, ou dont le lien a changé, sont relues, ainsi que celles qui n'avaient pas encore pu être lues. Les pages ne sont pas relues automatiquement ensuite : réimportez votre catalogue pour les relire.
+Au réimport, seules les pages des produits nouveaux ou modifiés dans le fichier, ou dont le lien a changé, sont relues, ainsi que celles qui n'avaient pas encore pu être lues. Avec la mise à jour automatique du catalogue, la même règle s'applique chaque jour ; la page d'un produit inchangé dans le fichier n'est pas relue.
 
 ## À quoi servent les critères de recherche d'un catalogue dans Corpus.ai ?
 

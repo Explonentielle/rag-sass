@@ -658,6 +658,73 @@ Non testé : aucune vraie page lue (réseau simulé), rien affiché dans un
 navigateur, débit réel d'un site, qualité de Readability sur de vraies fiches
 produits (Shopify, PrestaShop, WooCommerce).
 
+**P3.26 : mise à jour automatique d'un catalogue importé par son adresse**
+(2026-12-23, migration 0071, travailleur à reconstruire). Un flux produits
+importé par son adresse n'était lu qu'une fois : prix et stocks périmés le
+lendemain, premier reproche d'un client de catalogue. Choix retenus :
+- Source : table `catalog_sources`, une par corpus, écrite par la route
+  d'import par adresse à chaque import (adresse saisie, nom de fichier déduit,
+  retrait des absents, lecture des pages produits), réglage `sync_frequency`
+  `off` (défaut) ou `daily`. Lecture membres ; modification membres (comme les
+  imports et les réglages du corpus), limitée par `GRANT` au réglage et à la
+  reprise après pause ; adresse et options seulement côté serveur.
+  `import_jobs.source_url` (adresse d'un import par adresse, null pour un
+  fichier) et `import_jobs.auto_sync` (tâche de la mise à jour automatique).
+- Planification : étape ajoutée en tête du cron `refresh-sources` (5 h), pas
+  de cron nouveau : elle ne fait qu'insérer des tâches, quelques requêtes par
+  source. Pour chaque source `daily` non en pause, au plus une fois par 20 h
+  (un cron relancé à la main le même jour ne refait rien) : palier catalogue
+  (`CATALOG_ALLOWED_PLANS`) revérifié, pas d'import en cours sur le corpus
+  (file, en cours, champs à confirmer, ou envoi de fichier de moins d'une
+  heure), et dernier import terminé venu d'une adresse (un fichier envoyé
+  depuis l'ordinateur après le flux suspend la mise à jour sans la désactiver).
+  La tâche reprend les options du dernier import par adresse. Une source en
+  échec est journalisée et n'arrête pas les autres ; l'étape ne lève jamais
+  d'exception (la relecture des pages web suit).
+- Travailleur : pour une tâche `auto_sync`, il télécharge lui-même le flux
+  (`fetchCatalogFeed` : `fetchPublicFile` de l'import par adresse, garde SSRF à
+  chaque saut, 50 Mo, 60 s au plus) au lieu de le lire dans Storage : rien
+  n'est déposé. Le format est redéduit du flux reçu. Même règle d'espace de
+  stockage qu'un import manuel (`checkStorageCap` avec la taille du flux),
+  même plafond de documents, mêmes crédits (les embeddings des produits
+  modifiés, comme tout réimport). Jamais de confirmation des champs : sans
+  champs confirmés, la tâche s'arrête en échec avant toute analyse ; une
+  colonne nouvelle est signalée (`new_fields`), jamais ajoutée seule.
+- Échecs : le travailleur remet le compteur à zéro après un succès, l'augmente
+  après un échec (téléchargement, format, espace, aucun produit, erreur) ; au
+  3e échec consécutif, `paused_at`. Un résultat qui n'est plus celui de la
+  dernière tâche de la source est ignoré. Le travailleur n'a pas la clé
+  Resend : l'email part au passage suivant du cron (le lendemain matin), aux
+  propriétaires et administrateurs comme les alertes de quota, une fois
+  (`pause_notified_at`), retenté si aucun envoi n'a réussi. Il donne la raison
+  du dernier échec, jamais l'adresse.
+- Écran (section Catalogue) : réglage « Mettre à jour le catalogue
+  automatiquement : Désactivée / Tous les jours », domaine du flux seul (une
+  adresse de flux porte souvent une clé), « Dernière mise à jour automatique :
+  date, N ajoutés, N modifiés, N retirés » ou « échec » et sa raison, « En pause
+  après 3 échecs consécutifs » avec un bouton « Relancer ». Choisir un réglage
+  remet compteur et pause à zéro. Sans source, ou si le dernier import vient
+  d'un fichier, un court texte explique que seule une adresse est relue.
+- MCP : `get_settings` donne l'état (désactivée, tous les jours avec la
+  dernière mise à jour, ou en pause), en lecture seule ; le réglage ne passe
+  pas par `set_settings`.
+- Journaux : identifiants, compteurs, raison de saut ; jamais l'adresse ni le
+  contenu.
+- Sans la migration 0071 : l'import par adresse part sans `source_url`
+  (colonne retirée de l'insertion), la source n'est pas enregistrée
+  (avertissement), le réglage n'est pas affiché, l'étape du cron échoue
+  proprement et le travailleur ne voit aucune tâche `auto_sync`.
+Testé (Vitest) : sélection des sources (actives, palier, import en cours,
+dernier import venu d'un fichier, déjà faite dans la journée), aucune requête
+au-delà de la lecture des sources quand rien n'est actif, une source en échec
+n'arrêtant pas les autres, compteur et pause au 3e échec, email au 3e échec
+seulement et une seule fois, reprise des options, téléchargement par le
+travailleur à la place de Storage, colonne nouvelle signalée sans être
+ajoutée, refus sans champs confirmés, règle d'espace, import manuel inchangé,
+adresse absente des journaux. Non testé : migration appliquée, vrai flux
+téléchargé par le travailleur, cron réel, email réel, écran dans un
+navigateur.
+
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
 répond « sur commande, délai de 5 jours » d'après deux fiches (rail et montant

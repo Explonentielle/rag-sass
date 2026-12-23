@@ -26,7 +26,8 @@ import { CATALOG_FIELDS_MAX, CATALOG_PRESETS, HINTS_MAX_CHARS, loadCatalogFields
 import { CATALOG_PLAN_ERROR } from '@/lib/catalog/catalogAccess';
 import { CATALOG_ALLOWED_PLANS } from '@/lib/billing/plans';
 import { updateCorpusSettings } from '@/lib/chatbots/updateSettings';
-import { describeImportJob, prepareCatalogImport, startCatalogImport } from '@/lib/catalog/importJobs';
+import { acceptsCatalog, describeImportJob, prepareCatalogImport, startCatalogImport } from '@/lib/catalog/importJobs';
+import { describeCatalogSync } from '@/lib/catalog/catalogSyncText';
 import { answerTestQuestion, formatTrace } from '@/lib/chat/testAnswer';
 import { hashText } from '@/lib/connectors/sourceRefreshRules';
 import { checkQuota, recordUsageEvent } from '@/lib/billing/usage';
@@ -656,12 +657,33 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       );
     }
 
+    // Mise à jour automatique du catalogue (roadmap V2 P3.26), sans l'adresse du flux ; null avant la migration 0071.
+    async function readCatalogSync(corpusId: string): Promise<string | null> {
+      const { data: source, error } = await admin
+        .from('catalog_sources')
+        .select('sync_frequency, paused_at, last_sync_job_id')
+        .eq('chatbot_id', corpusId)
+        .eq('organization_id', key.organizationId)
+        .maybeSingle();
+      if (error) return null;
+      const job = source?.last_sync_job_id
+        ? (
+            await admin
+              .from('import_jobs')
+              .select('status, created_at, finished_at, created_count, updated_count, removed_count, error_message')
+              .eq('id', source.last_sync_job_id)
+              .maybeSingle()
+          ).data
+        : null;
+      return describeCatalogSync(source, job ?? null);
+    }
+
     server.registerTool(
       'get_settings',
       {
         title: 'Lire les réglages d’un corpus',
         description:
-          'Renvoie les réglages d’un corpus hors comportement et champs du catalogue : nom, visibilité, widget (publication, sites autorisés, nom affiché, message d’accueil, questions proposées, bulle d’invitation, messages d’attente, fiches produit), options des visiteurs (fichiers, dictée), prospects et rendez-vous, mise à jour des pages. Chaque réglage avec le nom à donner à set_settings.',
+          'Renvoie les réglages d’un corpus hors comportement et champs du catalogue : nom, visibilité, widget (publication, sites autorisés, nom affiché, message d’accueil, questions proposées, bulle d’invitation, messages d’attente, fiches produit), options des visiteurs (fichiers, dictée), prospects et rendez-vous, mise à jour des pages, et l’état de la mise à jour automatique du catalogue (lecture seule). Chaque réglage avec le nom à donner à set_settings.',
         inputSchema: z.object({
           corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus est ouvert.'),
         }),
@@ -673,6 +695,8 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         const settings = await readSettings(picked.corpus.id);
         if (!settings) return failure('Réglages du corpus indisponibles.');
         const lines = MCP_SETTINGS.map(([param, , , label]) => `- ${param} (${label}) : ${JSON.stringify(settings[param])}`);
+        const catalogSync = acceptsCatalog(picked.corpus.useCase) ? await readCatalogSync(picked.corpus.id) : null;
+        if (catalogSync) lines.push(`- Mise à jour automatique du catalogue (réglée dans l’écran Catalogue, pas par set_settings) : ${catalogSync}`);
         return text(`Réglages du corpus « ${picked.corpus.name} » :\n${lines.join('\n')}\n\nComportement : get_behavior. Champs du catalogue : get_catalog_fields.`);
       }
     );
