@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Card';
 import CatalogFieldsEditor from '@/components/CatalogFieldsEditor';
 import type { CatalogField, ImportJobStatus } from '@/types/database';
+import type { CatalogTemplateSummary } from '@/lib/catalog/catalogTemplates';
 
 // Import d'un catalogue (docs/roadmap.md item 105) : le fichier part directement
 // dans Storage (adresse signée), puis le travailleur du VPS crée une fiche par
@@ -66,7 +67,18 @@ const PROGRESS_WIDTHS = [
   'w-[55%]', 'w-[60%]', 'w-[65%]', 'w-[70%]', 'w-[75%]', 'w-[80%]', 'w-[85%]', 'w-[90%]', 'w-[95%]', 'w-full',
 ];
 
-export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: string; initialJobs: JobView[] }) {
+export default function CatalogImport({
+  chatbotId,
+  initialJobs,
+  orgTemplates,
+  templateOrganizationId,
+}: {
+  chatbotId: string;
+  initialJobs: JobView[];
+  /** Modèles de catalogue de l'organisation et droit d'en enregistrer (roadmap V2 P3.21). */
+  orgTemplates?: CatalogTemplateSummary[];
+  templateOrganizationId?: string;
+}) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [jobs, setJobs] = useState<JobView[]>(initialJobs);
@@ -283,6 +295,8 @@ export default function CatalogImport({ chatbotId, initialJobs }: { chatbotId: s
                     detectedLabel="Champs détectés dans votre fichier (recommandé)"
                     submitLabel="Confirmer et importer"
                     onSubmit={(fields) => handleConfirm(job.id, fields)}
+                    orgTemplates={orgTemplates}
+                    templateOrganizationId={templateOrganizationId}
                     extraAction={
                       <Button type="button" variant="ghost" size="sm" onClick={() => handleCancel(job.id)}>
                         Annuler l’import

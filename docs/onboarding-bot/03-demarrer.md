@@ -55,7 +55,7 @@ Corpus.ai propose des modèles de comportement adaptés au type de corpus :
 - **Assistant personnel**, **Référent interne de l'équipe**, **Appui commercial** : pour les corpus internes ;
 - **Analyse de pièces** : factures, devis, contrats ou plannings.
 
-Chaque modèle se modifie librement dans l'onglet Réglages du corpus, sous-onglet Comportement. Vous pouvez aussi enregistrer vos propres modèles dans Paramètres, Modèles de comportement.
+Chaque modèle se modifie librement dans l'onglet Réglages du corpus, sous-onglet Comportement. Vous pouvez aussi enregistrer vos propres modèles dans Paramètres, Modèles.
 
 ## À quoi servent les mentions entre crochets dans un comportement Corpus.ai ?
 

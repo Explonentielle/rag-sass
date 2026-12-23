@@ -117,6 +117,16 @@ Sous chaque critère, le lien « Aider le bot à comprendre les questions (facul
 
 Laissez ce réglage vide quand toutes les valeurs sont de vrais produits, par exemple un critère État avec Neuf et Occasion.
 
+## Peut-on réutiliser les critères d'un catalogue dans Corpus.ai ?
+
+Oui. Dans Corpus.ai, les critères de recherche d'un catalogue s'enregistrent comme modèle, pour repartir des mêmes critères sur un autre corpus : plusieurs boutiques, une agence et ses marques, ou des catalogues du même métier.
+
+Sous les critères, à l'import ou dans la rubrique « Critères de recherche du catalogue », cliquez sur « Enregistrer comme modèle », puis donnez-lui un nom. Le modèle garde chaque critère avec son type, son unité, son ordre, ses colonnes reconnues et ses deux réglages « Comment vos clients le disent » et « Valeurs qui ne sont pas des produits ». Il ne garde pas les valeurs connues du fichier : chaque import retrouve celles de son propre fichier.
+
+Le modèle apparaît ensuite dans le menu « Partir d'un modèle », sous les modèles fournis par Corpus.ai (Catalogue, Voyage, Matériaux), dans « Modèles de votre organisation ». À l'import, les critères détectés dans votre fichier restent proposés en premier.
+
+Les modèles de catalogue se renomment, se modifient et se suppriment dans Paramètres, Modèles, section « Modèles de catalogue ». Tous les membres de l'organisation les voient et peuvent s'en servir ; seuls les propriétaires et administrateurs peuvent en enregistrer, les modifier ou les supprimer. Modifier un modèle ne change pas les corpus qui s'en sont déjà servis. Les modèles de catalogue sont disponibles à partir du palier Pro, comme le catalogue.
+
 ## Combien de produits peut-on importer dans Corpus.ai ?
 
 Un import de catalogue dans Corpus.ai accepte jusqu'à 100 000 produits et un fichier de 200 Mo au plus. Un flux produits importé par son adresse fait 50 Mo au plus.

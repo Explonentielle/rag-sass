@@ -506,6 +506,32 @@ champs confirmés restent déjà sur le corpus et servent aux réimports. À fai
 après le test du catalogue Lire et Créer, pour ne pas figer des champs pas
 encore validés. Environ une demi-journée.
 
+Codé le 2026-12-23. Table `catalog_templates` (migration 0069) : nom de
+80 caractères au plus, 1 à 20 champs, lecture `is_org_member`, insertion,
+modification et suppression `is_org_admin`, seuls `label`, `fields` et
+`updated_at` modifiables. Routes `POST /api/catalog-templates` et
+`PATCH`/`DELETE /api/catalog-templates/[id]`, avec la session de
+l'utilisateur : champs validés par `parseCatalogFields`, palier catalogue
+revérifié à l'écriture (la suppression reste possible sur tout palier),
+50 modèles par organisation au plus. Un modèle garde tout le réglage d'un
+champ (type, unité, ordre, colonnes reconnues, « Comment vos clients le
+disent », « Valeurs qui ne sont pas des produits ») mais pas ses valeurs
+connues : elles viennent de chaque fichier, et l'import ne les complète que
+sur un champ qui n'en a pas (`withFileExamples`). « Enregistrer comme
+modèle » sous l'éditeur des champs, à l'import et dans les critères du
+catalogue, pour les administrateurs d'une organisation qui a le catalogue ;
+le menu « Partir d'un modèle » montre ensuite ceux de l'organisation sous
+ceux du code (« Modèles de votre organisation »), les champs détectés
+restant la première option. Page Modèles : entrée du menu renommée
+« Modèles » (elle s'appelait « Modèles de comportement »), section
+« Modèles de catalogue » visible des membres, modifiable avec le même
+éditeur par les administrateurs. Avant la migration, la lecture échoue
+proprement (`catalog_templates.load_failed` journalisé, liste vide) : le
+bouton reste masqué et la page affiche un message neutre. Le serveur MCP ne
+gère pas ces modèles. Tests : `lib/catalog/catalogTemplates.test.ts`,
+`app/api/catalog-templates/route.test.ts` ; rien n'a été affiché dans un
+navigateur (batterie J27).
+
 **P3.22 : catalogue Shopify par `/products.json` paginé** (idée du
 2026-12-22, en regardant une boutique Shopify prospect). Shopify ne publie pas
 de flux Google Merchant en natif (il faut une appli de flux), mais toute

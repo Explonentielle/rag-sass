@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { CATALOG_FIELDS_MAX, CATALOG_PRESETS, FIELD_TYPE_LABELS, FIELD_TYPES, HINTS_MAX_CHARS } from '@/lib/catalog/catalogFields';
+import { CATALOG_FIELDS_MAX, FIELD_TYPE_LABELS, FIELD_TYPES, HINTS_MAX_CHARS } from '@/lib/catalog/catalogFields';
+import { catalogTemplateChoices, type CatalogTemplateSummary } from '@/lib/catalog/catalogTemplates';
+import SaveCatalogTemplateButton from '@/components/SaveCatalogTemplateButton';
 import type { CatalogField, CatalogFieldType } from '@/types/database';
 import { hintsExample, isSecondaryValue, toggleSecondaryValue } from '@/lib/catalog/fieldHelp';
 
@@ -46,6 +48,8 @@ export default function CatalogFieldsEditor({
   onSubmit,
   extraAction,
   detectedLabel,
+  orgTemplates,
+  templateOrganizationId,
 }: {
   initialFields: CatalogField[];
   /** Champs proposés d'après un fichier : première option du menu des modèles, choisie au départ, pour pouvoir y revenir. */
@@ -54,7 +58,12 @@ export default function CatalogFieldsEditor({
   /** Renvoie un message d'erreur, ou null si c'est enregistré. */
   onSubmit: (fields: CatalogField[]) => Promise<string | null>;
   extraAction?: React.ReactNode;
+  /** Modèles de catalogue de l'organisation (roadmap V2 P3.21), proposés sous ceux de l'application. */
+  orgTemplates?: CatalogTemplateSummary[];
+  /** Organisation où enregistrer les champs comme modèle (administrateur, palier catalogue) ; absent : pas de bouton. */
+  templateOrganizationId?: string;
 }) {
+  const choices = catalogTemplateChoices(orgTemplates);
   const [rows, setRows] = useState<Row[]>(() => initialFields.map(toRow));
   const [source, setSource] = useState(detectedLabel ? DETECTED : '');
   const [busy, setBusy] = useState(false);
@@ -69,10 +78,8 @@ export default function CatalogFieldsEditor({
       return next;
     });
 
-  async function submit() {
-    setBusy(true);
-    setError(null);
-    const fields: CatalogField[] = rows
+  const currentFields = (): CatalogField[] =>
+    rows
       .filter((r) => r.label.trim())
       .map((r) => ({
         key: '',
@@ -84,7 +91,11 @@ export default function CatalogFieldsEditor({
         ...(r.type === 'liste' && splitList(r.secondary).length > 0 && { secondary: splitList(r.secondary) }),
         ...(r.hints.trim() && { hints: r.hints.trim() }),
       }));
-    setError(await onSubmit(fields));
+
+  async function submit() {
+    setBusy(true);
+    setError(null);
+    setError(await onSubmit(currentFields()));
     setBusy(false);
   }
 
@@ -102,18 +113,31 @@ export default function CatalogFieldsEditor({
               setSource(value);
               return;
             }
-            const preset = CATALOG_PRESETS.find((p) => p.id === value);
-            if (!preset) return;
-            setRows(preset.fields.map(toRow));
+            const choice = choices.find((c) => c.value === value);
+            if (!choice) return;
+            setRows(choice.fields.map(toRow));
             setSource(value);
           }}
         >
           {detectedLabel ? <option value={DETECTED}>{detectedLabel}</option> : <option value="">Choisir…</option>}
-          {CATALOG_PRESETS.map((preset) => (
-            <option key={preset.id} value={preset.id}>
-              {preset.label} : {preset.description}
-            </option>
-          ))}
+          {choices
+            .filter((c) => c.group === 'app')
+            .map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
+          {choices.some((c) => c.group === 'organization') && (
+            <optgroup label="Modèles de votre organisation">
+              {choices
+                .filter((c) => c.group === 'organization')
+                .map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+            </optgroup>
+          )}
         </select>
       </label>
 
@@ -267,6 +291,7 @@ export default function CatalogFieldsEditor({
         <Button type="button" size="sm" onClick={submit} disabled={busy}>
           {busy ? 'Enregistrement...' : submitLabel}
         </Button>
+        {templateOrganizationId && <SaveCatalogTemplateButton organizationId={templateOrganizationId} getFields={currentFields} />}
         {extraAction}
       </div>
       {error && <p className="text-sm text-danger-600">{error}</p>}

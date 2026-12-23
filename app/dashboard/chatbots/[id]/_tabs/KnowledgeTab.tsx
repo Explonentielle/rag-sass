@@ -19,7 +19,9 @@ import ViewChunksButton from '@/components/ViewChunksButton';
 import OpenOriginalButton from '@/components/OpenOriginalButton';
 import RefreshDocumentButton from '@/components/RefreshDocumentButton';
 import { logQueryError } from '@/lib/supabaseResult';
-import { AI_INDEXING_ALLOWED_PLANS, AUDIO_TRANSCRIPTION_ALLOWED_PLANS, CONNECTORS_ALLOWED_PLANS } from '@/lib/billing/plans';
+import { AI_INDEXING_ALLOWED_PLANS, AUDIO_TRANSCRIPTION_ALLOWED_PLANS, CATALOG_ALLOWED_PLANS, CONNECTORS_ALLOWED_PLANS } from '@/lib/billing/plans';
+import { loadCatalogTemplates } from '@/lib/catalog/loadCatalogTemplates';
+import { getUserOrgs } from '@/lib/org';
 import Link from 'next/link';
 import DriveImportButton from '@/components/DriveImportButton';
 import RemoteImportButton from '@/components/RemoteImportButton';
@@ -62,9 +64,11 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
   // Caractères spéciaux de LIKE neutralisés : « 50% » cherche « 50% », pas tout.
   const productPattern = `%${productQuery.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
   const connectorsAllowed = !!plan && CONNECTORS_ALLOWED_PLANS.includes(plan);
+  // Modèles de catalogue (roadmap V2 P3.21) : lus seulement si l'organisation a droit au catalogue.
+  const catalogTemplatesShown = !!plan && CATALOG_ALLOWED_PLANS.includes(plan) && acceptsCatalog(chatbot.use_case);
   // Produits du catalogue à part, et seulement les plus récents : un catalogue de
   // plusieurs milliers de fiches ne se charge ni ne s'affiche en entier.
-  const [{ data, error, count: othersTotal }, productsResult, connections, importsResult, trashResult] = await Promise.all([
+  const [{ data, error, count: othersTotal }, productsResult, connections, importsResult, trashResult, catalogTemplates, orgs] = await Promise.all([
     supabase
       .from('documents')
       .select(DOCUMENT_COLUMNS, { count: 'exact' })
@@ -87,7 +91,14 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
     supabase.from('import_jobs').select('*').eq('chatbot_id', chatbot.id).order('created_at', { ascending: false }).limit(3),
     // Corbeille (roadmap V2 P6.7, migration 0057).
     supabase.from('document_trash').select('id, document, deleted_at').eq('chatbot_id', chatbot.id).order('deleted_at', { ascending: false }).limit(500),
+    catalogTemplatesShown ? loadCatalogTemplates(supabase, chatbot.organization_id) : Promise.resolve(null),
+    catalogTemplatesShown ? getUserOrgs() : Promise.resolve([]),
   ]);
+  const role = orgs.find((o) => o.id === chatbot.organization_id)?.role;
+  // Bouton « Enregistrer comme modèle » : administrateurs seulement (RLS de la migration 0069), table déjà créée.
+  const templateOrganizationId =
+    catalogTemplates?.available && (role === 'owner' || role === 'admin') ? chatbot.organization_id : undefined;
+  const orgTemplates = catalogTemplates?.templates;
   const others = logQueryError('corpus_knowledge.documents_failed', { chatbotId: chatbot.id }, data, error) ?? [];
   const othersCount = othersTotal ?? others.length;
   const products =
@@ -143,7 +154,7 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
         description="Votre catalogue produits : un fichier .csv, .xlsx ou .json avec un produit par ligne, ou le flux produits de votre boutique au format Google Merchant (proposé par WooCommerce ou PrestaShop, et par Shopify avec une application de flux). Chaque produit devient une fiche ; réimporter le catalogue à jour ne met à jour que les produits modifiés."
       >
         <Card className="space-y-6 p-5">
-          <CatalogImport chatbotId={chatbot.id} initialJobs={recentImports} />
+          <CatalogImport chatbotId={chatbot.id} initialJobs={recentImports} orgTemplates={orgTemplates} templateOrganizationId={templateOrganizationId} />
           <details className="group border-t border-slate-200 pt-4" open={!chatbot.catalog_fields?.length}>
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-brand-700 [&::-webkit-details-marker]:hidden">
               <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden>
@@ -157,7 +168,12 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
                 100 mm », « le moins cher »). Le premier critère est le plus important : quand rien ne correspond, le dernier
                 est retiré en premier.
               </p>
-              <CatalogFieldsSection chatbotId={chatbot.id} initialFields={chatbot.catalog_fields ?? null} />
+              <CatalogFieldsSection
+                chatbotId={chatbot.id}
+                initialFields={chatbot.catalog_fields ?? null}
+                orgTemplates={orgTemplates}
+                templateOrganizationId={templateOrganizationId}
+              />
             </div>
           </details>
         </Card>

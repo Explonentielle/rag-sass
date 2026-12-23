@@ -161,7 +161,7 @@ Exemples de règles qu'un client ajoute :
 - une boutique en ligne : « Rappelle que la livraison est offerte dès 60 € d'achat » ;
 - un indépendant : « Tutoie les visiteurs et propose un appel découverte ».
 
-Vous pouvez enregistrer vos propres modèles dans Paramètres, Modèles de comportement, pour les réutiliser sur d'autres corpus. Modifier un modèle ne change pas les corpus qui l'utilisent déjà.
+Vous pouvez enregistrer vos propres modèles dans Paramètres, Modèles, pour les réutiliser sur d'autres corpus. Modifier un modèle ne change pas les corpus qui l'utilisent déjà.
 
 Les changements de comportement s'appliquent aux réponses suivantes, widget en ligne compris.
 

@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 
-export default function DeleteTemplateButton({ templateId }: { templateId: string }) {
+/** `endpoint` : route de suppression d'un autre genre de modèle (modèles de catalogue, roadmap V2 P3.21). */
+export default function DeleteTemplateButton({ templateId, endpoint }: { templateId: string; endpoint?: string }) {
   const confirm = useConfirm();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -14,7 +15,7 @@ export default function DeleteTemplateButton({ templateId }: { templateId: strin
       return;
     }
     setLoading(true);
-    const res = await fetch(`/api/templates/${templateId}`, { method: 'DELETE' });
+    const res = await fetch(endpoint ?? `/api/templates/${templateId}`, { method: 'DELETE' });
     setLoading(false);
     if (res.ok) router.refresh();
   }

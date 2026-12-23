@@ -154,6 +154,16 @@ export interface CatalogField {
   hints?: string;
 }
 
+/** Modèle de catalogue d'une organisation (migration 0069, roadmap V2 P3.21) : des champs sans leurs valeurs connues. */
+export interface CatalogTemplateRow {
+  id: string;
+  organization_id: string;
+  label: string;
+  fields: CatalogField[];
+  created_at: string;
+  updated_at: string;
+}
+
 /** Ancienne valeur gardée par le journal des écritures MCP (migration 0066), restaurable depuis Connecteurs. */
 export type McpWritePrevious =
   | { kind: 'behavior'; systemPrompt: string }
@@ -378,6 +388,22 @@ export interface Database {
           label?: string;
           template?: string;
           created_at?: string;
+        };
+      };
+      catalog_templates: {
+        Row: CatalogTemplateRow;
+        Insert: {
+          id?: string;
+          organization_id: string;
+          label: string;
+          fields: CatalogField[];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          label?: string;
+          fields?: CatalogField[];
+          updated_at?: string;
         };
       };
       documents: {

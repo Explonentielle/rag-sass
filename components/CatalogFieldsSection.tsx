@@ -4,11 +4,23 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import CatalogFieldsEditor from '@/components/CatalogFieldsEditor';
 import type { CatalogField } from '@/types/database';
+import type { CatalogTemplateSummary } from '@/lib/catalog/catalogTemplates';
 
 // Réglage des champs du catalogue depuis l'onglet Connaissances (roadmap V2
 // P3.1 bis) : à l'enregistrement, les critères de tous les documents du
 // corpus sont recalculés.
-export default function CatalogFieldsSection({ chatbotId, initialFields }: { chatbotId: string; initialFields: CatalogField[] | null }) {
+export default function CatalogFieldsSection({
+  chatbotId,
+  initialFields,
+  orgTemplates,
+  templateOrganizationId,
+}: {
+  chatbotId: string;
+  initialFields: CatalogField[] | null;
+  /** Modèles de catalogue de l'organisation et droit d'en enregistrer (roadmap V2 P3.21). */
+  orgTemplates?: CatalogTemplateSummary[];
+  templateOrganizationId?: string;
+}) {
   const router = useRouter();
   const [result, setResult] = useState<string | null>(null);
 
@@ -39,7 +51,13 @@ export default function CatalogFieldsSection({ chatbotId, initialFields }: { cha
           Pas encore de champs : ils seront proposés au premier import de catalogue, ou partez d’un modèle ci-dessous.
         </p>
       )}
-      <CatalogFieldsEditor initialFields={initialFields ?? []} submitLabel="Enregistrer les champs" onSubmit={save} />
+      <CatalogFieldsEditor
+        initialFields={initialFields ?? []}
+        submitLabel="Enregistrer les champs"
+        onSubmit={save}
+        orgTemplates={orgTemplates}
+        templateOrganizationId={templateOrganizationId}
+      />
       {result && <p className="text-sm text-success-600">{result}</p>}
     </div>
   );

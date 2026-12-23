@@ -196,7 +196,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
                 <p>
                   Chaque type de corpus propose des modèles adaptés (accueil, conseil et vente, support, assistant personnel,
                   analyse de pièces...). Complétez les passages entre crochets et ajustez le texte. Vos propres modèles
-                  se gèrent dans Paramètres, Modèles de comportement.
+                  se gèrent dans Paramètres, Modèles.
                 </p>
               </Item>
               <Item title="Sans documents">

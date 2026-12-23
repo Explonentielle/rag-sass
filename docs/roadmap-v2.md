@@ -111,7 +111,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 2.
 | P3.19 | Colonne qui regroupe plusieurs caractéristiques (« Auteur X, Pages 576 ») découpée en critères, sans modèle | ✅ 2026-12-21 |
 | P3.19 bis | Autres formes (« Couleur=rouge;Taille=M », phrase rédigée) : règle proposée par un petit modèle, signal au client si rien de fiable | ✅ 2026-12-21, migration 0065 appliquée |
 | P3.20 | Diagnostic du catalogue après import : fiches mal rangées ou ambiguës signalées au client, qui corrige sa source | ✅ 2026-12-22 : compte rendu à la fin de l'import (`lib/catalog/qualityReport.ts`, migration 0067), affiché sous l'import et dans `get_import_status` ; travailleur reconstruit le 2026-12-22 (`fa66863`) |
-| P3.21 | Modèles de catalogue de l'organisation : enregistrer des champs comme modèle, section dans la page Modèles | 📝 après le test du catalogue Lire et Créer |
+| P3.21 | Modèles de catalogue de l'organisation : enregistrer des champs comme modèle, section dans la page Modèles | 🚀 2026-12-23 : codé, migration 0069 à appliquer |
 | P3.22 | Catalogue Shopify par `/products.json` paginé : toutes les pages, variantes aplaties en colonnes, HTML retiré | 📝 quand un prospect Shopify se présente |
 | P3.23 | Enrichissement à l'import, en option : photos produit lues par un modèle (texte visible, caractéristiques) et page de la fiche produit lue, en plus du catalogue | 📝 idée ; volet photos mis de côté le 2026-12-22 |
 | P3.24 | « moins de 3 € » exclut 3 € (borne stricte), « 3 € maximum » l'inclut | ✅ 2026-12-22, vérifié en prod |
@@ -244,10 +244,20 @@ Une note de passation s'écrit ici ; son récit daté va au journal.
   hauteur qui suit le contenu, mobile, cartes au palier PME, site non autorisé
   bloqué. Rien n'a été affiché dans un navigateur pendant le développement.
 
+**Modèles de catalogue P3.21 (2026-12-23)** :
+- Migration `0069_catalog_templates.sql` à appliquer par le fondateur
+  (`docs/deployment.md`) ; sans elle le code tourne, sans les modèles.
+- Pages `docs/onboarding-bot/03-demarrer.md`, `04-importer-ses-contenus.md`
+  et `06-fonctionnalites.md` modifiées (entrée « Modèles » du menu, nouvelle
+  section) : à recharger dans le corpus du bot de support.
+- À tester par le fondateur (batterie J27) : rien n'a été affiché dans un
+  navigateur pendant le développement.
+
 **Vérifications en prod encore ouvertes** (statut 🚀 ou réserve dans les
 tableaux) :
 - P0.1 mention IA du widget ; P0.6 invitation d'une adresse sans compte.
 - G2 barre de recherche dans la page (batterie J26).
+- P3.21 modèles de catalogue (batterie J27), après la migration 0069.
 - P2.4 rendu du menu des démos (batterie I10).
 - P3.6 import de site (filtre par chemin, 500 pages, vagues) ; P3.16 sur un
   corpus sans conditions de vente.

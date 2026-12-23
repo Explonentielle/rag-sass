@@ -257,6 +257,15 @@ Merchant en RSS ou Atom, migration 0063), sans passer par Vercel :
    l'import et renvoyé par l'outil MCP `get_import_status`. Le fichier
    importé est ensuite supprimé de Storage (migration 0068).
 
+**Modèles de catalogue** (roadmap V2 P3.21, table `catalog_templates`,
+migration 0069) : « Enregistrer comme modèle » sous l'éditeur des champs
+envoie les champs affichés, sans leurs valeurs connues, à
+`POST /api/catalog-templates` ; la page Modèles les renomme, modifie et
+supprime (`/api/catalog-templates/[id]`). Lecture par les membres, écriture
+par les administrateurs (RLS), palier catalogue vérifié par les routes ; le
+menu « Partir d'un modèle » les liste sous ceux du code
+(`lib/catalog/catalogTemplates.ts`). Table absente : liste vide, rien ne casse.
+
 **Originaux** : chaque document garde dans Storage ce qui a été lu
 (`documents.storage_path`, `lib/rag/originals.ts`), rouvert par
 `GET /api/documents/[id]/original` (lien signé d'une minute) ou l'outil MCP
