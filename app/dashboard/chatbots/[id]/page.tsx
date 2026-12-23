@@ -19,6 +19,7 @@ import {
 } from '@/lib/ai/corpusModels';
 import type { ChatbotRow, TabProps } from './_tabs/shared';
 import { corpusNavGroups } from './_tabs/navGroups';
+import { parseListView } from '@/lib/documents/listView';
 import KnowledgeTab from './_tabs/KnowledgeTab';
 import BehaviorTab from './_tabs/BehaviorTab';
 import WidgetTab from './_tabs/WidgetTab';
@@ -61,7 +62,7 @@ function TabContent({ tab, kind, props }: { tab: CorpusTab; kind: CorpusKind; pr
 
 export default async function CorpusPage({ params: paramsPromise, searchParams: searchParamsPromise }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string; produits?: string; page?: string }>;
+  searchParams: Promise<{ tab?: string; produits?: string; page?: string; par?: string; docs?: string; dpage?: string; dpar?: string }>;
 }) {
   const params = await paramsPromise;
   const searchParams = await searchParamsPromise;
@@ -160,10 +161,10 @@ export default async function CorpusPage({ params: paramsPromise, searchParams: 
             props={{
               chatbot,
               plan: org?.plan ?? null,
-              products: {
+              lists: {
                 tab,
-                query: (searchParams.produits ?? '').trim().slice(0, 100),
-                page: Math.max(1, Math.floor(Number(searchParams.page)) || 1),
+                products: parseListView({ query: searchParams.produits, page: searchParams.page, size: searchParams.par }),
+                others: parseListView({ query: searchParams.docs, page: searchParams.dpage, size: searchParams.dpar }),
               },
             }}
           />

@@ -32,6 +32,8 @@ import type { DocumentSourceProvider } from '@/types/database';
 import { getOriginalSizes } from '@/lib/billing/storage';
 import { formatBytes } from '@/lib/billing/credits';
 import { TabSection, type TabProps } from './shared';
+import DocumentListToolbar from '@/components/DocumentListToolbar';
+import { DEFAULT_LIST_PAGE_SIZE, containsPattern, pageRange, parseListView, type ListView } from '@/lib/documents/listView';
 import { InfoTip } from '@/components/ui/InfoTip';
 
 const SOURCE_LABELS: Record<DocumentSourceProvider, string> = {
@@ -56,38 +58,38 @@ function formatCheckedAt(iso: string): string {
 
 const DOCUMENT_COLUMNS =
   'id, filename, file_type, status, error_message, chunk_count, last_checked_at, uploaded_at, source_provider, storage_path, source_url';
-const PRODUCTS_SHOWN = 200;
-// Au-delà, la page Documents (filtrée sur le corpus) pagine : la base renvoie 1 000 lignes au plus par lecture.
-const DOCUMENTS_SHOWN = 500;
 
-export default async function KnowledgeTab({ chatbot, plan, products: productView }: TabProps) {
+export default async function KnowledgeTab({ chatbot, plan, lists }: TabProps) {
   const supabase = await createClient();
-  const productQuery = productView?.query ?? '';
-  const productPage = productView?.page ?? 1;
+  const listTab = lists?.tab ?? '';
+  const productView = lists?.products ?? parseListView({});
+  const othersView = lists?.others ?? parseListView({});
   // Caractères spéciaux de LIKE neutralisés : « 50% » cherche « 50% », pas tout.
-  const productPattern = `%${productQuery.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
   const connectorsAllowed = !!plan && CONNECTORS_ALLOWED_PLANS.includes(plan);
   // Modèles de catalogue (roadmap V2 P3.21) : lus seulement si l'organisation a droit au catalogue.
   const catalogTemplatesShown = !!plan && CATALOG_ALLOWED_PLANS.includes(plan) && acceptsCatalog(chatbot.use_case);
   // Produits du catalogue à part, et seulement les plus récents : un catalogue de
   // plusieurs milliers de fiches ne se charge ni ne s'affiche en entier.
   const [{ data, error, count: othersTotal }, productsResult, connections, importsResult, trashResult, catalogTemplates, orgs, catalogSync] = await Promise.all([
-    supabase
-      .from('documents')
-      .select(DOCUMENT_COLUMNS, { count: 'exact' })
-      .eq('chatbot_id', chatbot.id)
-      .or('source_provider.is.null,source_provider.neq.catalog')
-      .order('uploaded_at', { ascending: false })
-      .range(0, DOCUMENTS_SHOWN - 1),
+    (() => {
+      const query = supabase
+        .from('documents')
+        .select(DOCUMENT_COLUMNS, { count: 'exact' })
+        .eq('chatbot_id', chatbot.id)
+        .or('source_provider.is.null,source_provider.neq.catalog');
+      return (othersView.query ? query.ilike('filename', containsPattern(othersView.query)) : query)
+        .order('uploaded_at', { ascending: false })
+        .range(...pageRange(othersView));
+    })(),
     (() => {
       const query = supabase
         .from('documents')
         .select(DOCUMENT_COLUMNS, { count: 'exact' })
         .eq('chatbot_id', chatbot.id)
         .eq('source_provider', 'catalog');
-      return (productQuery ? query.ilike('filename', productPattern) : query)
+      return (productView.query ? query.ilike('filename', containsPattern(productView.query)) : query)
         .order('uploaded_at', { ascending: false })
-        .range((productPage - 1) * PRODUCTS_SHOWN, productPage * PRODUCTS_SHOWN - 1);
+        .range(...pageRange(productView));
     })(),
     connectorsAllowed ? listConnections(supabase, chatbot.organization_id) : Promise.resolve([]),
     // Derniers imports de catalogue (item 105), pour suivre ceux en cours.
@@ -264,8 +266,8 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
     ),
   };
 
-  const list = (title: string, docs: typeof others, empty: string, total = docs.length, toolbar?: React.ReactNode) => (
-    <TabSection title={`${title} (${total.toLocaleString('fr-FR')})`}>
+  const list = (anchor: string, title: string, docs: typeof others, empty: string, total = docs.length, toolbar?: React.ReactNode) => (
+    <TabSection id={anchor} title={`${title} (${total.toLocaleString('fr-FR')})`}>
       {toolbar}
       <DocumentSelectionProvider documentIds={docs.map((d) => d.id)}>
         <Card className="divide-y divide-slate-100">
@@ -320,32 +322,44 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
 
       {splitProducts &&
         list(
+          'liste-produits',
           'Produits du catalogue',
           products,
-          productQuery ? `Aucun produit ne contient « ${productQuery} ».` : 'Aucun produit pour l’instant : importez votre catalogue ci-dessus.',
+          productView.query ? `Aucun produit ne contient « ${productView.query} ».` : 'Aucun produit pour l’instant : importez votre catalogue ci-dessus.',
           productsTotal,
-          <ProductsToolbar
+          <DocumentListToolbar
             baseHref={`/dashboard/chatbots/${chatbot.id}`}
-            tab={productView?.tab ?? ''}
-            query={productQuery}
-            page={productPage}
-            pages={Math.max(1, Math.ceil(productsTotal / PRODUCTS_SHOWN))}
+            tab={listTab}
+            anchor="liste-produits"
+            names={{ query: 'produits', page: 'page', size: 'par' }}
+            view={productView}
+            total={productsTotal}
             shown={products.length}
+            keep={listParams(othersView, { query: 'docs', page: 'dpage', size: 'dpar' })}
+            placeholder="Chercher un produit par son nom..."
+            noun="produits"
           />
         )}
       {list(
+        'liste-documents',
         splitProducts ? 'Autres documents' : 'Documents',
         others,
-        'Aucun document pour l’instant. Commencez par ajouter un fichier ou l’adresse d’une page.',
+        othersView.query
+          ? `Aucun document ne contient « ${othersView.query} ».`
+          : 'Aucun document pour l’instant. Commencez par ajouter un fichier ou l’adresse d’une page.',
         othersCount,
-        othersCount > others.length ? (
-          <p className="text-sm text-slate-600">
-            Les {others.length.toLocaleString('fr-FR')} documents les plus récents sont affichés.{' '}
-            <Link href={`/dashboard/documents?corpus=${chatbot.id}`} className="font-medium text-brand-700 hover:underline">
-              Voir les {othersCount.toLocaleString('fr-FR')} documents, avec recherche
-            </Link>
-          </p>
-        ) : undefined
+        <DocumentListToolbar
+          baseHref={`/dashboard/chatbots/${chatbot.id}`}
+          tab={listTab}
+          anchor="liste-documents"
+          names={{ query: 'docs', page: 'dpage', size: 'dpar' }}
+          view={othersView}
+          total={othersCount}
+          shown={others.length}
+          keep={splitProducts ? listParams(productView, { query: 'produits', page: 'page', size: 'par' }) : {}}
+          placeholder="Chercher un document par son nom..."
+          noun="documents"
+        />
       )}
 
       {trashed.length > 0 && (
@@ -362,59 +376,11 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
   );
 }
 
-/** Recherche par nom et pages de 200 produits (roadmap V2 P6.8), sans JavaScript : un formulaire GET et des liens. */
-function ProductsToolbar({
-  baseHref,
-  tab,
-  query,
-  page,
-  pages,
-  shown,
-}: {
-  baseHref: string;
-  tab: string;
-  query: string;
-  page: number;
-  pages: number;
-  shown: number;
-}) {
-  const href = (p: number) => {
-    const params = new URLSearchParams({ tab, ...(query && { produits: query }), ...(p > 1 && { page: String(p) }) });
-    return `${baseHref}?${params.toString()}`;
+/** Paramètres d'adresse d'une liste, à garder quand on navigue dans l'autre. */
+function listParams(view: ListView, names: { query: string; page: string; size: string }): Record<string, string> {
+  return {
+    ...(view.query && { [names.query]: view.query }),
+    ...(view.page > 1 && { [names.page]: String(view.page) }),
+    ...(view.size !== DEFAULT_LIST_PAGE_SIZE && { [names.size]: String(view.size) }),
   };
-  return (
-    <div className="mb-3 flex flex-wrap items-center gap-3">
-      <form action={baseHref} method="get" className="flex min-w-[16rem] flex-1 gap-2">
-        <input type="hidden" name="tab" value={tab} />
-        <input
-          type="search"
-          name="produits"
-          defaultValue={query}
-          placeholder="Chercher un produit par son nom..."
-          aria-label="Chercher un produit"
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-        />
-        <button type="submit" className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 hover:border-slate-900">
-          Chercher
-        </button>
-      </form>
-      {pages > 1 && (
-        <nav className="flex items-center gap-2 text-sm text-slate-600" aria-label="Pages des produits">
-          {page > 1 ? (
-            <Link href={href(page - 1)} className="rounded px-2 py-1 hover:bg-slate-100">
-              ← Précédents
-            </Link>
-          ) : null}
-          <span>
-            Page {page} sur {pages} ({shown} affichés)
-          </span>
-          {page < pages ? (
-            <Link href={href(page + 1)} className="rounded px-2 py-1 hover:bg-slate-100">
-              Suivants →
-            </Link>
-          ) : null}
-        </nav>
-      )}
-    </div>
-  );
 }
