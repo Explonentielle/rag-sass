@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database, ImportJobRow } from '@/types/database';
+import type { Database, ImportJobRow, ImportPageStats } from '@/types/database';
 import { CATALOG_MAX_BYTES, catalogProducts, detectColumns, parseCatalog, type CatalogProduct, type CatalogRow } from '@/lib/catalog/parseCatalog';
 import { analyzeCatalogColumns, applyColumnRules } from '@/lib/catalog/columnAnalysis';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
@@ -15,6 +15,8 @@ import { deleteDocument } from '@/lib/documents/deleteDocument';
 import { logInfo, logWarn } from '@/lib/logger';
 import { catalogQualityReport } from '@/lib/catalog/qualityReport';
 import { removeImportFile } from '@/lib/catalog/importFiles';
+import { catalogAllowedFor } from '@/lib/catalog/catalogAccess';
+import { pageOutcome, ProductPageReader, shouldReadPage, systemClock, withPageSection } from '@/lib/catalog/productPages';
 
 // Traitement d'une tâche d'import de catalogue par le travailleur du VPS
 // (scripts/import-worker.mts, docs/roadmap.md item 105). Synchronisation par
@@ -32,19 +34,25 @@ type Counters = Pick<
   ImportJobRow,
   'processed' | 'created_count' | 'updated_count' | 'unchanged_count' | 'failed_count' | 'skipped_count' | 'removed_count'
 >;
-type Existing = { id: string; hash: string | null; storage_path: string | null };
+type Existing = { id: string; hash: string | null; storage_path: string | null; page_hash?: string | null };
+/** Lecture des pages produits pour un produit : section undefined si sa page n'est pas lue (roadmap V2 P3.23). */
+type PageSync = { supported: boolean; section?: string | null };
 
-async function existingProducts(admin: Admin, chatbotId: string): Promise<Map<string, Existing>> {
+// Empreinte de page lue seulement avec l'option : la colonne n'existe pas avant la migration 0070.
+async function existingProducts(admin: Admin, chatbotId: string, withPageHash = false): Promise<Map<string, Existing>> {
+  const columns = withPageHash ? 'id, external_id, content_hash, storage_path, page_hash' : 'id, external_id, content_hash, storage_path';
   const found = new Map<string, Existing>();
   for (let from = 0; ; from += 1000) {
     const { data, error } = await admin
       .from('documents')
-      .select('id, external_id, content_hash, storage_path')
+      .select(columns as 'id, external_id, content_hash, storage_path, page_hash')
       .eq('chatbot_id', chatbotId)
       .eq('source_provider', SOURCE)
       .range(from, from + 999);
     if (error) throw new Error(`Lecture des produits existants : ${error.message}`);
-    for (const d of data ?? []) if (d.external_id) found.set(d.external_id, { id: d.id, hash: d.content_hash, storage_path: d.storage_path });
+    for (const d of data ?? []) {
+      if (d.external_id) found.set(d.external_id, { id: d.id, hash: d.content_hash, storage_path: d.storage_path, page_hash: d.page_hash });
+    }
     if (!data || data.length < 1000) return found;
   }
 }
@@ -83,17 +91,27 @@ async function syncProduct(
   job: ImportJobRow,
   product: CatalogProduct,
   existing: Existing | undefined,
-  catalogFields: CatalogField[] | null
+  catalogFields: CatalogField[] | null,
+  pages: PageSync = { supported: false }
 ): Promise<'created' | 'updated' | 'unchanged' | 'failed'> {
   const hash = hashText(product.markdown);
-  if (existing && existing.hash === hash) return 'unchanged';
+  const outcome = pageOutcome({ catalogChanged: !existing || existing.hash !== hash, storedPageHash: existing?.page_hash, section: pages.section });
+  if (existing && !outcome.reindex) {
+    // Page lue sans rien d'utile (ou introuvable) : retenue, elle n'est pas relue au prochain import.
+    if (pages.supported && outcome.pageHash !== (existing.page_hash ?? null)) {
+      await admin.from('documents').update({ page_hash: outcome.pageHash }).eq('id', existing.id);
+    }
+    return 'unchanged';
+  }
+  // Sans la migration 0070, la colonne n'est jamais écrite : l'import reste celui d'avant.
+  const pageHash = pages.supported ? { page_hash: outcome.pageHash } : {};
 
   let documentId: string;
   if (existing) {
     documentId = existing.id;
     const { error } = await admin
       .from('documents')
-      .update({ filename: product.filename, content_hash: hash, status: 'pending', error_message: null })
+      .update({ filename: product.filename, content_hash: hash, status: 'pending', error_message: null, ...pageHash })
       .eq('id', documentId);
     if (error) return 'failed';
   } else {
@@ -107,6 +125,7 @@ async function syncProduct(
         source_provider: SOURCE,
         external_id: product.key,
         content_hash: hash,
+        ...(outcome.pageHash && pageHash),
       })
       .select('id')
       .single();
@@ -119,7 +138,7 @@ async function syncProduct(
     chatbotId: job.chatbot_id,
     organizationId: job.organization_id,
     filename: product.filename,
-    text: markdownToPlainText(product.markdown, { keepHeadings: true }),
+    text: withPageSection(markdownToPlainText(product.markdown, { keepHeadings: true }), pages.section),
     useAiIndexing: false,
     catalogFields,
   });
@@ -167,6 +186,58 @@ async function applyAnalysis(admin: Admin, job: ImportJobRow, rows: CatalogRow[]
   await admin.from('import_jobs').update({ analysis }).eq('id', job.id);
   logInfo('catalog_import.column_analysis', { jobId: job.id, chatbotId: job.chatbot_id, rules: analysis.rules.length, notes: analysis.notes.length });
   return applyColumnRules(rows, analysis.rules);
+}
+
+/** Blocs répétés du site retenus par le dernier import qui a lu les pages de ce corpus (empreintes seulement). */
+async function previousBoilerplate(admin: Admin, job: ImportJobRow): Promise<string[]> {
+  try {
+    const { data } = await admin
+      .from('import_jobs')
+      .select('page_stats')
+      .eq('chatbot_id', job.chatbot_id)
+      .neq('id', job.id)
+      .not('page_stats', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    return data?.page_stats?.boilerplate ?? [];
+  } catch {
+    return [];
+  }
+}
+
+/** Lecteur des pages produits de cet import (roadmap V2 P3.23) ; le module réseau n'est chargé qu'avec l'option. */
+async function createPageReader(
+  admin: Admin,
+  job: ImportJobRow,
+  products: CatalogProduct[],
+  existing: Map<string, Existing>,
+  catalogFields: CatalogField[] | null
+): Promise<ProductPageReader> {
+  const { fetchProductPage, productPageContent, readRobotsRules } = await import('@/lib/rag/extract');
+  const toRead = products.filter((p) => {
+    const known = existing.get(p.key);
+    return shouldReadPage({ url: p.url, catalogChanged: !known || known.hash !== hashText(p.markdown), storedPageHash: known?.page_hash });
+  }).length;
+  return new ProductPageReader(
+    { fetchPage: fetchProductPage, readRobots: readRobotsRules, parse: productPageContent, clock: systemClock },
+    { toRead, knownBoilerplate: await previousBoilerplate(admin, job), catalogFields }
+  );
+}
+
+/** Pages à lire dans ce lot : par clé produit, le texte de la partie page, ou null après un échec passager. */
+async function readBatchPages(reader: ProductPageReader, batch: CatalogProduct[], existing: Map<string, Existing>): Promise<Map<string, string | null>> {
+  const items = batch
+    .filter((p) => {
+      const known = existing.get(p.key);
+      return shouldReadPage({ url: p.url, catalogChanged: !known || known.hash !== hashText(p.markdown), storedPageHash: known?.page_hash });
+    })
+    .map((p) => ({ key: p.key, url: p.url as string, catalogText: markdownToPlainText(p.markdown, { keepHeadings: true }) }));
+  return items.length > 0 ? reader.readBatch(items) : new Map();
+}
+
+function pageCounts(stats: ImportPageStats) {
+  return { pagesToRead: stats.toRead, pagesDone: stats.done, pagesEnriched: stats.enriched, pagesFailed: stats.failed };
 }
 
 export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise<void> {
@@ -233,7 +304,15 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
       logInfo('catalog_import.fields_detected', { ...logCtx, fields: detected.length });
     }
 
-    const existing = await existingProducts(admin, job.chatbot_id);
+    // Lecture des pages produits (roadmap V2 P3.23) : colonnes absentes avant la migration 0070, l'option est alors ignorée.
+    const pagesSupported = job.read_product_pages !== undefined;
+    let readPages = job.read_product_pages === true;
+    if (readPages && !(await catalogAllowedFor(admin, job.organization_id))) {
+      readPages = false;
+      logWarn('catalog_import.pages_plan_refused', logCtx);
+    }
+
+    const existing = await existingProducts(admin, job.chatbot_id, readPages);
     const newCount = products.filter((p) => !existing.has(p.key)).length;
     const cap = await checkDocumentCap(admin, job.organization_id, newCount);
     if (!cap.ok) {
@@ -243,11 +322,12 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
 
     // Une reprise après un redémarrage repart du début : les produits déjà écrits sont reconnus inchangés.
     const counters: Counters = { processed: 0, created_count: 0, updated_count: 0, unchanged_count: 0, failed_count: 0, skipped_count: skipped, removed_count: 0 };
+    const pageReader = readPages ? await createPageReader(admin, job, products, existing, catalogFields) : null;
     await admin
       .from('import_jobs')
-      .update({ total: products.length, ...counters, new_fields: newFields.length > 0 ? newFields : null })
+      .update({ total: products.length, ...counters, new_fields: newFields.length > 0 ? newFields : null, ...(pageReader && { page_stats: pageReader.stats }) })
       .eq('id', job.id);
-    logInfo('catalog_import.start', { ...logCtx, products: products.length, newCount, skipped });
+    logInfo('catalog_import.start', { ...logCtx, products: products.length, newCount, skipped, ...(pageReader && pageCounts(pageReader.stats)) });
 
     for (let i = 0; i < products.length; i += BATCH_SIZE) {
       if (await isCancelled(admin, job.id)) {
@@ -255,9 +335,13 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
         return;
       }
       const batch = products.slice(i, i + BATCH_SIZE);
+      // Pages du lot lues avant d'indexer, en série par site (2 par seconde au plus) ; une page en erreur laisse la fiche du catalogue seule.
+      const sections = pageReader ? await readBatchPages(pageReader, batch, existing) : null;
       for (let j = 0; j < batch.length; j += INDEX_CONCURRENCY) {
         const results = await Promise.all(
-          batch.slice(j, j + INDEX_CONCURRENCY).map((p) => syncProduct(admin, job, p, existing.get(p.key), catalogFields))
+          batch
+            .slice(j, j + INDEX_CONCURRENCY)
+            .map((p) => syncProduct(admin, job, p, existing.get(p.key), catalogFields, { supported: pagesSupported, section: sections?.get(p.key) }))
         );
         for (const r of results) {
           if (r === 'created') counters.created_count++;
@@ -267,7 +351,10 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
         }
       }
       counters.processed += batch.length;
-      await admin.from('import_jobs').update({ ...counters, heartbeat_at: new Date().toISOString() }).eq('id', job.id);
+      await admin
+        .from('import_jobs')
+        .update({ ...counters, ...(pageReader && { page_stats: pageReader.stats }), heartbeat_at: new Date().toISOString() })
+        .eq('id', job.id);
     }
 
     // Synchronisation complète (roadmap V2 P3.3) : les produits absents du fichier sont retirés.
@@ -292,8 +379,8 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
     } catch (err) {
       logWarn('catalog_import.quality_failed', { ...logCtx, error: err instanceof Error ? err.message : String(err) });
     }
-    await finish({ status: 'done', ...counters, quality });
-    logInfo('catalog_import.done', { ...logCtx, ...counters, issues: quality?.issues.length ?? null });
+    await finish({ status: 'done', ...counters, quality, ...(pageReader && { page_stats: pageReader.summary() }) });
+    logInfo('catalog_import.done', { ...logCtx, ...counters, issues: quality?.issues.length ?? null, ...(pageReader && pageCounts(pageReader.stats)) });
   } catch (err) {
     const { message } = reportError('catalog_import.failed', err, logCtx);
     await finish({ status: 'error', error_message: message });

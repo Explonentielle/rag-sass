@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/Card';
 import CatalogFieldsEditor from '@/components/CatalogFieldsEditor';
 import type { CatalogField, ImportJobStatus } from '@/types/database';
 import type { CatalogTemplateSummary } from '@/lib/catalog/catalogTemplates';
+import { pageReadEstimate } from '@/lib/catalog/pageReadEstimate';
 
 // Import d'un catalogue (docs/roadmap.md item 105) : le fichier part directement
 // dans Storage (adresse signée), puis le travailleur du VPS crée une fiche par
@@ -85,6 +86,7 @@ export default function CatalogImport({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [removeMissing, setRemoveMissing] = useState(false);
+  const [readProductPages, setReadProductPages] = useState(false);
   const [addingId, setAddingId] = useState<string | null>(null);
   const [feedUrl, setFeedUrl] = useState('');
 
@@ -132,7 +134,7 @@ export default function CatalogImport({
       const res = await fetch('/api/imports', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chatbotId, filename: file.name, removeMissing }),
+        body: JSON.stringify({ chatbotId, filename: file.name, removeMissing, readProductPages }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'L’import n’a pas pu être préparé.');
@@ -169,7 +171,7 @@ export default function CatalogImport({
       const res = await fetch('/api/imports/from-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chatbotId, url, removeMissing }),
+        body: JSON.stringify({ chatbotId, url, removeMissing, readProductPages }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'Le flux n’a pas pu être importé.');
@@ -254,6 +256,23 @@ export default function CatalogImport({
         />
         Retirer du corpus les produits absents du fichier (le fichier est le catalogue complet)
       </label>
+      <label className="flex items-center gap-2 text-xs text-slate-600">
+        <input
+          type="checkbox"
+          checked={readProductPages}
+          onChange={(e) => setReadProductPages(e.target.checked)}
+          className="h-3.5 w-3.5 rounded border-slate-300"
+        />
+        Lire aussi la page de chaque produit sur votre site
+      </label>
+      {readProductPages && (
+        <p className="max-w-xl rounded-lg border border-brass-200 bg-brass-50 px-3 py-2 text-xs text-brass-800">
+          L’import sera plus long : {pageReadEstimate(100)}, {pageReadEstimate(1000)}, car Corpus.ai lit au plus 2 pages par seconde
+          pour ne pas surcharger votre site. Cette option ne consomme pas de crédits. Le texte de la page complète la fiche, après les
+          données du fichier, sans en remplacer aucune ; les critères de recherche restent ceux du fichier. Au réimport, seules les pages
+          des produits nouveaux ou modifiés sont relues.
+        </p>
+      )}
       {error && <p className="text-sm text-danger-600">{error}</p>}
       {jobs.length > 0 && (
         <ul className="mt-2 w-full max-w-3xl space-y-2 text-sm text-slate-600">

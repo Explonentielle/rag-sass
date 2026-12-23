@@ -7,6 +7,8 @@ import { checkStorageCap, getOriginalSizes } from '@/lib/billing/storage';
 import { saveCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
 import { refreshCorpusFacets } from '@/lib/rag/refreshFacets';
 import { CATALOG_PLAN_ERROR, catalogAllowedFor } from '@/lib/catalog/catalogAccess';
+import { pageReadEstimate } from '@/lib/catalog/pageReadEstimate';
+import { logWarn } from '@/lib/logger';
 
 // Préparation et lancement d'un import de catalogue, partagés par les routes
 // /api/imports (application, client sous RLS) et le serveur MCP (client admin
@@ -20,11 +22,29 @@ export function acceptsCatalog(useCase: ChatbotUseCase): boolean {
   return useCase !== 'paperwork_digitizer';
 }
 
+type DescribedJob = Pick<ImportJobRow, 'status' | 'filename' | 'total' | 'processed' | 'created_count' | 'updated_count' | 'unchanged_count' | 'failed_count' | 'error_message'> &
+  Partial<Pick<ImportJobRow, 'removed_count' | 'skipped_count' | 'new_fields' | 'kind' | 'read_product_pages' | 'page_stats'>>;
+
+/** Étape de lecture des pages produits d'un import (roadmap V2 P3.23), vide sans l'option. */
+export function describePageReading(job: DescribedJob): string {
+  if (!job.read_product_pages) return '';
+  const stats = job.page_stats;
+  if (job.status === 'awaiting_confirmation') return ` Lecture des pages produits ensuite : ${pageReadEstimate(job.total)}, sans crédits consommés.`;
+  if (job.status === 'queued') return ' Les pages produits seront lues aussi : import plus long, sans crédits consommés.';
+  if (!stats) return '';
+  if (stats.toRead === 0) return job.status === 'done' ? ' Pages produits : aucune à lire (produits inchangés ou sans lien).' : '';
+  const enriched = stats.enriched > 0 ? `, ${stats.enriched} fiches complétées` : '';
+  const failed = stats.failed > 0 ? `, ${stats.failed} illisibles ou indisponibles` : '';
+  if (job.status === 'running') return ` Lecture des pages produits : ${stats.done} sur ${stats.toRead}${enriched}${failed}.`;
+  if (job.status === 'done') {
+    const kept = stats.failed > 0 ? ' (ces fiches gardent les seules données du catalogue)' : '';
+    return ` Pages produits : ${stats.done} lues${enriched}${failed}${kept}.`;
+  }
+  return '';
+}
+
 /** Ce que l'interface et le MCP montrent de l'avancement d'un import. */
-export function describeImportJob(
-  job: Pick<ImportJobRow, 'status' | 'filename' | 'total' | 'processed' | 'created_count' | 'updated_count' | 'unchanged_count' | 'failed_count' | 'error_message'> &
-    Partial<Pick<ImportJobRow, 'removed_count' | 'skipped_count' | 'new_fields' | 'kind'>>
-): string {
+export function describeImportJob(job: DescribedJob): string {
   // Recalcul des critères d'un gros catalogue par le travailleur (migration 0068).
   if (job.kind === 'facets') {
     if (job.status === 'done') return `Recalcul des critères terminé : ${job.processed} documents, dont ${job.updated_count} avec des critères.`;
@@ -44,15 +64,15 @@ export function describeImportJob(
     case 'awaiting_upload':
       return `« ${job.filename} » : en attente du fichier.`;
     case 'awaiting_confirmation':
-      return `« ${job.filename} » : ${job.total} produits lus, champs du catalogue proposés à confirmer avant l'import.`;
+      return `« ${job.filename} » : ${job.total} produits lus, champs du catalogue proposés à confirmer avant l'import.${describePageReading(job)}`;
     case 'queued':
-      return `« ${job.filename} » : en file d'attente, le traitement va commencer.`;
+      return `« ${job.filename} » : en file d'attente, le traitement va commencer.${describePageReading(job)}`;
     case 'running':
       return job.total > 0
-        ? `« ${job.filename} » : ${job.processed} produits traités sur ${job.total} (${counts}).`
+        ? `« ${job.filename} » : ${job.processed} produits traités sur ${job.total} (${counts}).${describePageReading(job)}`
         : `« ${job.filename} » : lecture du fichier en cours.`;
     case 'done':
-      return `« ${job.filename} » : terminé, ${job.total} produits (${counts}).${newFields}`;
+      return `« ${job.filename} » : terminé, ${job.total} produits (${counts}).${describePageReading(job)}${newFields}`;
     case 'error':
       return `« ${job.filename} » : échec. ${job.error_message ?? ''}`.trim();
     case 'cancelled':
@@ -72,6 +92,8 @@ export async function prepareCatalogImport(
     confirmFields?: boolean;
     /** Retirer à la fin les produits du corpus absents du fichier (roadmap V2 P3.3). */
     removeMissing?: boolean;
+    /** Lire aussi la page de chaque produit (roadmap V2 P3.23), même palier que le catalogue. */
+    readProductPages?: boolean;
   }
 ): Promise<{ ok: true; job: ImportJobRow; upload: { path: string; token: string; signedUrl: string } } | { ok: false; error: string }> {
   const format = detectCatalogFormat(params.filename);
@@ -82,23 +104,34 @@ export async function prepareCatalogImport(
   const { data: upload, error: signError } = await client.storage.from('documents').createSignedUploadUrl(storagePath);
   if (signError || !upload) return { ok: false, error: 'Adresse d’envoi indisponible pour le moment.' };
 
-  const { data: job, error } = await client
+  const base: Database['public']['Tables']['import_jobs']['Insert'] = {
+    organization_id: params.organizationId,
+    chatbot_id: params.chatbotId,
+    filename: params.filename,
+    file_format: format,
+    storage_path: storagePath,
+    created_by: params.createdBy ?? null,
+    api_key_id: params.apiKeyId ?? null,
+    ...(params.confirmFields && { confirm_fields: true }),
+    ...(params.removeMissing && { remove_missing: true }),
+  };
+  let { data: job, error } = await client
     .from('import_jobs')
-    .insert({
-      organization_id: params.organizationId,
-      chatbot_id: params.chatbotId,
-      filename: params.filename,
-      file_format: format,
-      storage_path: storagePath,
-      created_by: params.createdBy ?? null,
-      api_key_id: params.apiKeyId ?? null,
-      ...(params.confirmFields && { confirm_fields: true }),
-      ...(params.removeMissing && { remove_missing: true }),
-    })
+    .insert(params.readProductPages ? { ...base, read_product_pages: true } : base)
     .select('*')
     .single();
+  // Colonne absente avant la migration 0070 : l'import part sans lire les pages plutôt que d'échouer.
+  if (error && params.readProductPages && isMissingColumn(error)) {
+    logWarn('catalog_import.pages_option_unavailable', { chatbotId: params.chatbotId });
+    ({ data: job, error } = await client.from('import_jobs').insert(base).select('*').single());
+  }
   if (error || !job) return { ok: false, error: 'L’import n’a pas pu être enregistré.' };
   return { ok: true, job, upload: { path: upload.path, token: upload.token, signedUrl: upload.signedUrl } };
+}
+
+/** Colonne inconnue de la base ou du cache de schéma de PostgREST. */
+function isMissingColumn(error: { code?: string }): boolean {
+  return error.code === 'PGRST204' || error.code === '42703';
 }
 
 /** Met l'import en file une fois le fichier reçu ; le retire s'il dépasse l'espace du palier. */

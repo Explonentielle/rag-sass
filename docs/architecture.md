@@ -249,6 +249,27 @@ Merchant en RSS ou Atom, migration 0063), sans passer par Vercel :
    (`runCatalogImport.ts`) : produit inchangé (même empreinte) ignoré,
    modifié mis à jour, absent du fichier retiré si l'option est cochée,
    ligne sans nom comptée « ignorée ».
+   **Pages produits** (option « Lire aussi la page de chaque produit sur
+   votre site », désactivée par défaut, `import_jobs.read_product_pages`,
+   migration 0070, roadmap V2 P3.23) : lot par lot, avant l'indexation, le
+   travailleur lit la page donnée par le lien de chaque produit
+   (`lib/catalog/productPages.ts`, réseau par `fetchProductPage` de
+   `lib/rag/extract.ts` : garde SSRF à chaque saut, aucune redirection vers
+   un autre site suivie, 20 s au plus par page, `robots.txt` respecté, 2
+   requêtes par seconde au plus vers un même site, pause allongée sur 429).
+   Aucun modèle : texte principal (menus, en-tête, pied de page retirés, puis
+   Readability) et lignes JSON-LD `Product` absentes du catalogue, sans les
+   lignes répétées sur plus de 30 % des pages lues de l'import (empreintes
+   gardées dans `import_jobs.page_stats` pour l'import suivant). Le texte va
+   après les données du catalogue, sous « D’après la page du produit sur
+   votre site » : les critères, lus dans les lignes qui ouvrent la fiche,
+   restent ceux du catalogue, et une information que le catalogue donne déjà
+   n'est pas reprise. Une page en erreur laisse la fiche du catalogue seule
+   sans faire échouer l'import. Réimport : seules les pages des produits
+   nouveaux ou modifiés (lien compris) et des pages jamais lues sont lues ;
+   `documents.page_hash` évite de réindexer un texte inchangé. Seul le coût
+   d'embeddings augmente, aucun crédit n'est décompté (les embeddings ne le
+   sont nulle part). Palier du catalogue revérifié par le travailleur.
 4. À la fin, le travailleur écrit le **compte rendu de qualité** du fichier
    (`lib/catalog/qualityReport.ts`, `import_jobs.quality`, migration 0067,
    roadmap V2 P3.20) : prix manquants, doublons, critères presque vides,

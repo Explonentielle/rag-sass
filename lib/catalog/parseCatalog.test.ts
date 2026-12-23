@@ -57,6 +57,7 @@ describe('catalogProducts', () => {
         filename: 'Circuit Coralia Grand Sud Marocain.md',
         markdown:
           '# Circuit Coralia Grand Sud Marocain\n\n- Référence : 146347\n- Prix : à partir de 576 €\n- Départ : Barcelone\n- Lien : https://exemple.fr/circuits/146347\n\n## Description\n\nJour 1 : arrivée à Marrakech.\n',
+        url: 'https://exemple.fr/circuits/146347',
       },
     ]);
   });

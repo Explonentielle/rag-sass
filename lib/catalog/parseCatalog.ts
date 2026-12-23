@@ -23,6 +23,8 @@ export interface CatalogProduct {
   title: string;
   filename: string;
   markdown: string;
+  /** Lien de la fiche sur le site du client, lu pendant l'import si l'option est cochée (roadmap V2 P3.23). */
+  url: string | null;
 }
 
 const TITLE_COLUMNS = ['nom', 'name', 'titre', 'title', 'produit', 'product', 'product_name', 'nom_produit', 'designation', 'libelle', 'intitule'];
@@ -208,7 +210,7 @@ export function rowToProduct(row: CatalogRow, columns: CatalogColumns): CatalogP
   if (description) sections.unshift(`## Description\n\n${description}`);
 
   const markdown = [`# ${title}`, lines.join('\n'), ...sections].filter(Boolean).join('\n\n') + '\n';
-  return { key: key.slice(0, 500), title, filename: `${title.slice(0, 190)}.md`, markdown };
+  return { key: key.slice(0, 500), title, filename: `${title.slice(0, 190)}.md`, markdown, url: url || null };
 }
 
 /** Toutes les fiches d'un catalogue ; deux produits de même clé gardent chacun la leur (suffixe). */

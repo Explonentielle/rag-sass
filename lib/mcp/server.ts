@@ -1382,10 +1382,16 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
           .boolean()
           .optional()
           .describe('Synchronisation complète : à la fin, retire du corpus les produits absents de ce fichier. Seulement si l’utilisateur le demande.'),
+        read_product_pages: z
+          .boolean()
+          .optional()
+          .describe(
+            'Lit aussi la page de chaque produit sur le site (colonne de lien) et ajoute son texte à la fiche, après les données du catalogue, sans créer de critère. Import plus long (environ 90 produits par minute), sans crédits. Seulement si l’utilisateur le demande.'
+          ),
       }),
       annotations: ADDS_CONTENT,
     },
-    async ({ filename, corpus_id, remove_missing }) => {
+    async ({ filename, corpus_id, remove_missing, read_product_pages }) => {
       const rateError = await checkWriteRate();
       if (rateError) return failure(rateError);
       const picked = pickCorpus((await loadCorpora()).filter(isWritableCorpus), corpus_id);
@@ -1397,6 +1403,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         filename,
         apiKeyId: key.keyId,
         removeMissing: remove_missing === true,
+        readProductPages: read_product_pages === true,
       });
       if (!prepared.ok) return failure(prepared.error);
       logInfo('mcp.import_catalog', { ...logCtx, chatbotId: picked.corpus.id, importId: prepared.job.id });
@@ -1406,6 +1413,13 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
           'Envoie le fichier avec cette commande (adresse valable 2 heures, à ne pas recopier ailleurs) :',
           `curl -X PUT -H "Content-Type: application/octet-stream" --data-binary @"<chemin du fichier>" "${prepared.upload.signedUrl}"`,
           `Puis appelle start_import avec import_id ${prepared.job.id}, et suis l’avancement avec get_import_status.`,
+          ...(read_product_pages === true
+            ? [
+                prepared.job.read_product_pages === true
+                  ? 'Les pages produits seront lues aussi : import plus long (environ 90 produits par minute), sans crédits.'
+                  : 'Lecture des pages produits indisponible pour le moment : l’import ne lira que le fichier.',
+              ]
+            : []),
         ].join('\n')
       );
     }

@@ -136,11 +136,20 @@ rag-saas-es-prod`), Elasticsearch reste « unhealthy » et le travailleur, qui
 l'attend, ne démarre pas (« Created »). Correction : relancer la commande
 avec `--env-file .env.prod`.
 
+**Lecture des pages produits (2026-12-23, roadmap V2 P3.23)** : l'option
+d'import « Lire aussi la page de chaque produit sur votre site » tourne dans
+ce service. Appliquer `0070_product_pages.sql`, **puis** reconstruire le
+travailleur avec la commande ci-dessus. Le travailleur fait alors des
+requêtes sortantes vers les sites des clients (au plus 2 par seconde et par
+site, `robots.txt` respecté) : rien à ouvrir en entrée, mais le VPS doit
+pouvoir joindre Internet en HTTP et HTTPS. Avant la migration, l'option est
+ignorée proprement (l'import ne lit que le fichier).
+
 ---
 
 ## 2. Supabase — appliquer les migrations
 
-**Aucune des 68 migrations (de `0001` à `0069`, pas de `0058`) n'est protégée contre une double exécution par
+**Aucune des 69 migrations (de `0001` à `0070`, pas de `0058`) n'est protégée contre une double exécution par
 un mécanisme de suivi automatique** (pas de CLI Supabase liée, voir
 `supabase/migrations/`), mais la plupart sont écrites de façon
 idempotente (`create table if not exists`, `add column if not exists`,
@@ -217,6 +226,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 66 | `0067_import_quality.sql` | Sans effet si déjà appliquée (`add column if not exists`). Compte rendu de qualité du fichier d'import (roadmap V2 P3.20). **À appliquer avant de reconstruire le travailleur du VPS** |
 | 67 | `0068_audit_fixes.sql` | Rejouable (`create or replace function`, `if not exists`, contrainte retirée puis recréée). Corrections de l'audit du 2026-12-22 : espace de stockage calculé en base, fichier d'import supprimé après l'import, limite de débit du widget public, création d'organisation limitée à cinq, recalcul des critères confié au travailleur |
 | 68 | `0069_catalog_templates.sql` | Rejouable (`if not exists`, règles retirées puis recréées, droits de colonnes reposés). Modèles de catalogue de l'organisation (roadmap V2 P3.21), lus par les membres, écrits par les administrateurs. Le code déployé avant elle fonctionne : le bouton « Enregistrer comme modèle » reste masqué et la page Modèles affiche un message neutre |
+| 69 | `0070_product_pages.sql` | Sans effet si déjà appliquée (`add column if not exists`). Lecture des pages produits à l'import (roadmap V2 P3.23) : option de l'import, avancement, empreinte de la page par fiche. Le code déployé avant elle fonctionne : l'option cochée est ignorée et l'import ne lit que le fichier. **À appliquer avant de reconstruire le travailleur du VPS** (étape 1c) |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au

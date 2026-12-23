@@ -64,6 +64,18 @@ export interface ImportJobRow {
   quality: CatalogQualityReport | null;
   /** Fichier de l'import supprimé du stockage (migration 0068) : il ne compte plus dans l'espace du client. */
   file_removed_at: string | null;
+  /** Lire aussi la page de chaque produit (migration 0070, roadmap V2 P3.23) ; absent avant la migration. */
+  read_product_pages?: boolean;
+  /** Avancement de la lecture des pages produits (migration 0070) ; null sans l'option. */
+  page_stats?: ImportPageStats | null;
+}
+/** Lecture des pages produits d'un import (roadmap V2 P3.23) : compteurs, et empreintes des blocs répétés du site (jamais leur texte). */
+export interface ImportPageStats {
+  toRead: number;
+  done: number;
+  enriched: number;
+  failed: number;
+  boilerplate?: string[];
 }
 /** Une information extraite d'une colonne : le texte entre `before` et `after`. */
 export interface ExtractionField {
@@ -419,6 +431,8 @@ export interface Database {
           chunk_count: number | null;
           extracted_fields: ExtractedFieldsJson | null;
           content_hash: string | null;
+          /** Empreinte du texte retenu de la page produit (migration 0070, roadmap V2 P3.23) ; null si jamais lue. */
+          page_hash?: string | null;
           last_checked_at: string | null;
           source_provider: DocumentSourceProvider | null;
           external_id: string | null;
@@ -439,6 +453,7 @@ export interface Database {
           chunk_count?: number | null;
           extracted_fields?: ExtractedFieldsJson | null;
           content_hash?: string | null;
+          page_hash?: string | null;
           last_checked_at?: string | null;
           source_provider?: DocumentSourceProvider | null;
           external_id?: string | null;
@@ -459,6 +474,7 @@ export interface Database {
           chunk_count?: number | null;
           extracted_fields?: ExtractedFieldsJson | null;
           content_hash?: string | null;
+          page_hash?: string | null;
           last_checked_at?: string | null;
           source_provider?: DocumentSourceProvider | null;
           external_id?: string | null;
@@ -963,6 +979,7 @@ export interface Database {
           api_key_id?: string | null;
           confirm_fields?: boolean;
           remove_missing?: boolean;
+          read_product_pages?: boolean;
         };
         Update: Partial<Omit<ImportJobRow, 'id' | 'organization_id' | 'chatbot_id'>>;
       };

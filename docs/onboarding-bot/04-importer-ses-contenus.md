@@ -79,6 +79,18 @@ Si le nouveau fichier contient des colonnes qui n'existaient pas, Corpus.ai les 
 
 Exemple : un négoce qui change ses prix chaque trimestre exporte son fichier depuis son logiciel de gestion et le réimporte dans Corpus.ai. Seules les fiches dont le prix a changé sont mises à jour.
 
+## Corpus.ai peut-il lire les pages produits de mon site pendant l'import ?
+
+Oui, si votre catalogue contient le lien de chaque produit vers sa page sur votre site. À l'import d'un catalogue, dans la section Catalogue de l'onglet Connaissances, cochez « Lire aussi la page de chaque produit sur votre site » avant de choisir le fichier ou le flux. La case est décochée par défaut. L'option est disponible partout où le catalogue l'est, à partir du palier Pro.
+
+Pour chaque produit qui a un lien, Corpus.ai lit la page et ajoute son texte principal à la fiche, comme information complémentaire, après les données de votre fichier, dans une partie intitulée « D'après la page du produit sur votre site ». Le menu, l'en-tête, le pied de page et les bandeaux qui se répètent d'une page à l'autre sont écartés. Aucune valeur de votre fichier n'est remplacée : si la page donne un autre prix que le fichier, c'est celui du fichier qui reste. Les critères de recherche restent ceux de votre fichier.
+
+L'import est plus long : Corpus.ai lit au plus 2 pages par seconde pour ne pas surcharger votre site, soit environ 12 minutes pour 1 000 produits. L'écran l'annonce avant le lancement et le bandeau d'avancement montre l'étape de lecture des pages. Cette option ne consomme pas de crédits.
+
+Une page introuvable, lente ou refusée ne fait pas échouer l'import : la fiche garde alors les seules données de votre fichier. Corpus.ai respecte le fichier robots.txt de votre site et ne suit pas une redirection vers un autre site.
+
+Au réimport, seules les pages des produits nouveaux ou modifiés dans le fichier, ou dont le lien a changé, sont relues, ainsi que celles qui n'avaient pas encore pu être lues. Les pages ne sont pas relues automatiquement ensuite : réimportez votre catalogue pour les relire.
+
 ## À quoi servent les critères de recherche d'un catalogue dans Corpus.ai ?
 
 Dans Corpus.ai, les critères de recherche d'un catalogue sont les caractéristiques sur lesquelles vos clients peuvent chercher et trier : prix, dimensions, épaisseur, destination, durée, date de départ, marque, stock.

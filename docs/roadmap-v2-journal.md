@@ -604,6 +604,60 @@ flux le donne. Volet page sans modèle (texte de la page indexé tel quel,
 rattaché au produit) : ~0,50 $ d'embeddings pour 8 000 produits, 0 crédit,
 ~2 h d'import ; à condition de retirer les blocs répétés d'une page à l'autre.
 
+**Volet page codé le 2026-12-23** (`lib/catalog/productPages.ts`, migration
+0070, travailleur à reconstruire). Case « Lire aussi la page de chaque produit
+sur votre site » à l'import, décochée par défaut, aussi en paramètre
+`read_product_pages` de l'outil MCP `import_catalog` ; palier du catalogue,
+revérifié par le travailleur. Choix retenus :
+- Sans modèle : texte principal de la page (menus, en-tête, pied de page et
+  boutons retirés, puis Readability ; à défaut le reste du corps), une ligne
+  par bloc, une ligne de tableau à deux cases lue « case : case », plus les
+  lignes JSON-LD `Product` (P3.6). Placé après les données du catalogue, sous
+  « D’après la page du produit sur votre site ». Les critères ne sont lus que
+  dans les lignes qui ouvrent la fiche : la partie page n'en crée ni n'en
+  modifie aucun (testé avec `extractFacets`).
+- Le catalogue l'emporte : une ligne JSON-LD dont la clé, le champ ou la
+  valeur figure déjà au catalogue n'est pas reprise (un prix de la page
+  différent du fichier n'apparaît pas), ni une ligne de texte que le
+  catalogue contient déjà (comparaison par mots entiers, sans accents ni
+  casse). Partie page bornée à 6 000 caractères.
+- Blocs répétés : une ligne présente sur plus de 30 % des pages lues de
+  l'import (au moins 2 pages, à partir de 3 pages lues) est écartée ; les
+  pages d'un lot de 25 sont toutes lues avant d'en tirer le texte. Les
+  empreintes (jamais le texte) sont gardées dans `import_jobs.page_stats`
+  et reprises par l'import suivant, pour qu'un réimport de quelques produits
+  les écarte aussi. Seuil à recaler sur un vrai catalogue.
+- Réseau : `fetchProductPage` (garde SSRF de l'import de site à chaque saut,
+  redirection vers un autre site non suivie, www compris comme le même site,
+  20 s au plus par page), `robots.txt` lu une fois par site, 2 requêtes par
+  seconde au plus vers un même site (2 lectures en parallèle, créneaux de
+  500 ms), délai doublé et pause (Retry-After, 30 s au plus) sur 429, site
+  abandonné pour l'import après 5 refus 429 de suite. Une page en erreur ne
+  fait jamais échouer l'import : 404, page non HTML, robots.txt ou autre site
+  laissent la fiche du catalogue seule et ne sont pas relus ; un échec
+  passager (429, 5xx, délai, réseau) laisse l'empreinte vide, la page est
+  relue au prochain import.
+- Réimport : page lue pour un produit nouveau ou modifié dans le fichier (un
+  lien changé modifie la fiche), ou dont la page n'a jamais été lue (option
+  cochée sur un catalogue déjà importé). `documents.page_hash` : un produit
+  inchangé dont la page n'apporte rien n'est pas réindexé. Pas de relecture
+  périodique. Option décochée : un produit modifié est réindexé sans partie
+  page (le texte de page n'est gardé nulle part ailleurs que dans l'index).
+- Coût : seuls les embeddings augmentent, et ils ne sont décomptés en crédits
+  nulle part (`embedTexts` ne passe pas par le compteur d'usage) : aucun
+  crédit facturé pour l'option, rien à changer dans la facturation.
+- Écran : la case affiche l'estimation (environ 90 produits par minute,
+  `lib/catalog/pageReadEstimate.ts`) et « sans crédits » ; le bandeau d'avancement
+  ajoute « Lecture des pages produits : N sur M », l'estimation précise quand
+  le nombre de produits est connu (confirmation des champs), et le bilan à la
+  fin.
+- Sans la migration 0070, rien ne change : l'option est retirée de l'insertion
+  si la colonne manque, le travailleur ne lit ni n'écrit aucune colonne
+  nouvelle (testé).
+Non testé : aucune vraie page lue (réseau simulé), rien affiché dans un
+navigateur, débit réel d'un site, qualité de Readability sur de vraies fiches
+produits (Shopify, PrestaShop, WooCommerce).
+
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
 répond « sur commande, délai de 5 jours » d'après deux fiches (rail et montant

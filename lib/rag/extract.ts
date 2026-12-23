@@ -19,6 +19,7 @@ import {
   MAX_SITE_PAGES,
   MAX_CRAWLED_PAGES,
   isUnderPath,
+  isSameSite,
   type RobotsRules,
 } from '@/lib/connectors/siteLinks';
 
@@ -269,6 +270,25 @@ function assertAllowedUrl(target: URL): void {
   }
 }
 
+/** Pourquoi une page produit n'a pas été lue (roadmap V2 P3.23). */
+export type PageFailureReason = 'rate_limited' | 'missing' | 'unavailable' | 'other_site' | 'not_html';
+
+/** Échec de lecture d'une adresse, avec sa cause : le message reste celui montré jusqu'ici. */
+export class PageFetchError extends UnsupportedDocumentError {
+  constructor(
+    message: string,
+    readonly reason: PageFailureReason,
+    readonly retryAfterSeconds: number | null = null
+  ) {
+    super(message);
+  }
+}
+
+function retryAfterSeconds(response: Response): number | null {
+  const value = Number(response.headers.get('retry-after'));
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
 async function fetchOneHop(target: URL): Promise<Response> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), URL_FETCH_TIMEOUT_MS);
@@ -295,9 +315,10 @@ async function fetchOneHop(target: URL): Promise<Response> {
  * Fetches a public URL with the SSRF guard applied to the URL and to every
  * redirect hop. Returns the final response (2xx) and the URL it came from
  * after redirects. Shared by page extraction and site discovery so both get
- * exactly the same protections.
+ * exactly the same protections. With `sameSiteOnly`, a redirect to another
+ * site is not followed (product pages of a catalog, roadmap V2 P3.23).
  */
-async function fetchPublicUrl(rawUrl: string): Promise<{ response: Response; url: URL }> {
+async function fetchPublicUrl(rawUrl: string, { sameSiteOnly = false }: { sameSiteOnly?: boolean } = {}): Promise<{ response: Response; url: URL }> {
   let url: URL;
   try {
     url = new URL(rawUrl);
@@ -305,11 +326,12 @@ async function fetchPublicUrl(rawUrl: string): Promise<{ response: Response; url
     throw new UnsupportedDocumentError('URL invalide.');
   }
   assertAllowedUrl(url);
+  const startHost = url.hostname;
 
   let response: Response;
   let redirectCount = 0;
 
-  // Each iteration re-validates the hostname before fetching — including
+  // Each iteration re-validates the hostname before fetching, including
   // every redirect target, not just the URL the user originally submitted.
   while (true) {
     await assertPublicHostname(url.hostname);
@@ -333,6 +355,9 @@ async function fetchPublicUrl(rawUrl: string): Promise<{ response: Response; url
         throw new UnsupportedDocumentError('Cette URL redirige vers une destination invalide.');
       }
       assertAllowedUrl(nextUrl);
+      if (sameSiteOnly && !isSameSite(nextUrl.hostname, startHost)) {
+        throw new PageFetchError('Cette page redirige vers un autre site.', 'other_site');
+      }
       url = nextUrl;
       continue;
     }
@@ -341,7 +366,8 @@ async function fetchPublicUrl(rawUrl: string): Promise<{ response: Response; url
   }
 
   if (!response.ok) {
-    throw new UnsupportedDocumentError(`Cette URL a répondu avec une erreur (${response.status}).`);
+    const reason: PageFailureReason = response.status === 429 ? 'rate_limited' : response.status >= 500 ? 'unavailable' : 'missing';
+    throw new PageFetchError(`Cette URL a répondu avec une erreur (${response.status}).`, reason, retryAfterSeconds(response));
   }
   return { response, url };
 }
@@ -365,15 +391,86 @@ export async function fetchPublicFile(rawUrl: string, maxBytes: number): Promise
   return { buffer, contentType: response.headers.get('content-type') || '', url };
 }
 
-async function fetchPublicHtml(rawUrl: string): Promise<{ html: string; url: URL }> {
-  const { response, url } = await fetchPublicUrl(rawUrl);
+async function fetchPublicHtml(rawUrl: string, options: { sameSiteOnly?: boolean } = {}): Promise<{ html: string; url: URL }> {
+  const { response, url } = await fetchPublicUrl(rawUrl, options);
   const contentType = response.headers.get('content-type') || '';
   if (!contentType.includes('text/html')) {
-    throw new UnsupportedDocumentError(
-      "Cette URL ne renvoie pas une page web (HTML), seules les pages web sont supportées pour l'instant."
+    throw new PageFetchError(
+      "Cette URL ne renvoie pas une page web (HTML), seules les pages web sont supportées pour l'instant.",
+      'not_html'
     );
   }
   return { html: await readBoundedText(response), url };
+}
+
+// Au-delà, une page produit est abandonnée même si son contenu arrive encore (le délai de fetchOneHop ne couvre que les en-têtes).
+const PRODUCT_PAGE_TIMEOUT_MS = 20_000;
+
+/** Résultat de la lecture d'une page produit : jamais d'exception, une page en erreur est simplement écartée. */
+export type ProductPageFetch = { ok: true; html: string; url: URL } | { ok: false; reason: PageFailureReason; retryAfterSeconds: number | null };
+
+/** Page produit d'un catalogue (roadmap V2 P3.23) : mêmes protections que l'import de site, sans suivre une redirection vers un autre site. */
+export async function fetchProductPage(rawUrl: string): Promise<ProductPageFetch> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new PageFetchError('Délai dépassé.', 'unavailable')), PRODUCT_PAGE_TIMEOUT_MS);
+  });
+  try {
+    const { html, url } = await Promise.race([fetchPublicHtml(rawUrl, { sameSiteOnly: true }), timeout]);
+    return { ok: true, html, url };
+  } catch (err) {
+    if (err instanceof PageFetchError) return { ok: false, reason: err.reason, retryAfterSeconds: err.retryAfterSeconds };
+    // Réseau, délai d'en-têtes, adresse non résolue ou interne, page trop lourde : réessayé au prochain import.
+    return { ok: false, reason: 'unavailable', retryAfterSeconds: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** robots.txt d'un site ; aucune règle s'il est absent ou illisible. */
+export async function readRobotsRules(origin: string): Promise<RobotsRules> {
+  return readRobots(origin).catch(() => parseRobots(''));
+}
+
+const PAGE_BLOCK_TAGS = 'p,li,h1,h2,h3,h4,h5,h6,dt,dd,blockquote,pre,figcaption,div,section,article,ul,ol,dl,table,header,footer,main,aside';
+// Pas « form » : certains sites enveloppent toute la page dans un formulaire.
+const PAGE_NOISE_TAGS = 'script,style,noscript,template,svg,iframe,button,select,nav,header,footer,aside';
+
+/** Lignes de texte d'un fragment HTML : une par bloc, une ligne de tableau à deux cases devient « case : case ». */
+function htmlLines(html: string): string[] {
+  const document = new JSDOM(`<body>${html}</body>`).window.document;
+  const body = document.body;
+  for (const el of Array.from(body.querySelectorAll(PAGE_NOISE_TAGS))) el.remove();
+  for (const row of Array.from(body.querySelectorAll('tr'))) {
+    const cells = Array.from(row.children)
+      .map((cell) => (cell.textContent ?? '').replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
+    row.replaceWith(document.createTextNode(`\n${cells.length === 2 ? `${cells[0]} : ${cells[1]}` : cells.join(' | ')}\n`));
+  }
+  for (const br of Array.from(body.querySelectorAll('br'))) br.replaceWith(document.createTextNode('\n'));
+  for (const el of Array.from(body.querySelectorAll(PAGE_BLOCK_TAGS))) {
+    el.before(document.createTextNode('\n'));
+    el.after(document.createTextNode('\n'));
+  }
+  return (body.textContent ?? '')
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter((line) => (line.match(/\p{L}/gu)?.length ?? 0) >= 2);
+}
+
+/**
+ * Texte principal d'une page produit, en lignes (roadmap V2 P3.23), et ses
+ * lignes JSON-LD Product. Menus, en-tête, pied de page et boutons retirés,
+ * puis Readability ; s'il ne trouve rien, le reste du corps. Aucun modèle.
+ */
+export function productPageContent(html: string, pageUrl: string): { lines: string[]; productLines: string[] } {
+  const productLines = productLinesFromHtml(html);
+  const document = new JSDOM(html, { url: pageUrl }).window.document;
+  for (const el of Array.from(document.querySelectorAll(PAGE_NOISE_TAGS))) el.remove();
+  const bodyHtml = document.body?.innerHTML ?? '';
+  const article = new Readability(document).parse();
+  const lines = article?.content ? htmlLines(article.content) : [];
+  return { lines: lines.length > 0 ? lines : htmlLines(bodyHtml), productLines };
 }
 
 /**

@@ -24,6 +24,7 @@ export async function POST(request: Request) {
   const chatbotId = typeof body?.chatbotId === 'string' ? body.chatbotId : '';
   const rawUrl = typeof body?.url === 'string' ? body.url.trim() : '';
   const removeMissing = body?.removeMissing === true;
+  const readProductPages = body?.readProductPages === true;
   if (!chatbotId || !rawUrl) return NextResponse.json({ error: 'chatbotId et url sont requis.' }, { status: 400 });
 
   // RLS : un corpus d'une autre organisation n'est jamais trouvé.
@@ -56,6 +57,7 @@ export async function POST(request: Request) {
     createdBy: user.id,
     confirmFields: true,
     removeMissing,
+    readProductPages,
   });
   if (!prepared.ok) return NextResponse.json({ error: prepared.error }, { status: 400 });
 

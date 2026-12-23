@@ -52,6 +52,11 @@ function siteKey(hostname: string): string {
   return hostname.toLowerCase().replace(/^www\./, '');
 }
 
+/** Deux noms d'hôte du même site (www. et le domaine nu comptent pour un seul). */
+export function isSameSite(a: string, b: string): boolean {
+  return siteKey(a) === siteKey(b);
+}
+
 /**
  * Canonical form used both to dedupe discovered pages and to recognise pages
  * already added as documents: no fragment, no query string (mostly tracking
