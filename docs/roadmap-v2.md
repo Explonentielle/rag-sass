@@ -171,6 +171,8 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.18 | Widget masqué quand le quota du mois est épuisé (mode `block`), au lieu d'un message d'erreur « a atteint son quota » affiché au visiteur après sa question | 🚀 2026-12-23 : `unavailable` dans la config publique (via `checkQuota`), bulle et barre masquées par `widget.js`, cadre brut neutre, cache de `/embed` ramené à 60 s ; `/api/public-chat` refuse toujours |
 | P6.19 | Inscription par email : demander de confirmer le mot de passe | 🚀 2026-12-23 : champ « Confirmer le mot de passe », même message que `set-password` |
 | P6.20 | Nom de l'organisation demandé deux fois à l'inscription par email | 🚀 2026-12-23 : nom gardé dans les métadonnées (`pending_org_name`), organisation créée au premier accès par `create_organization`, repli sur `CreateOrgForm` pré-rempli si la création échoue |
+| P6.21 | Page Modèles lisible : modèles de catalogue en tableau compact en tête, texte des modèles de comportement replié avec un dépliant (retour du fondateur du 2026-12-23) | 🚀 2026-12-23 (`e98c1d4`), batterie J42 |
+| P6.22 | Onglet Installer simplifié pour un client non technique (retour des collègues du fondateur du 2026-12-23 : « trop tech ») : parcours en 3 étapes (bulle ou barre de recherche au choix, un seul code affiché ; adresse du site ; code, texte pour le webmaster, guides WordPress, Wix, Shopify), « Publication » et « Visibilité » fusionnées ; apparence dans un onglet « Personnaliser » avec aperçu en direct et couleur réglable à l'écran ; fiches produit, fichiers et dictée dans « Capacités » ; plus tard, identité de marque (logo, couleur, nom) réglée une fois pour l'organisation | 💡 proposé le 2026-12-23, attend le feu vert du fondateur ; landing page hors périmètre pour l'instant |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -270,13 +272,16 @@ cochée est retirée à la session suivante.
 - [ ] Supabase : modèles d'email et URL du mot de passe oublié et de
   l'invitation (P0.6) ; protection contre les mots de passe compromis (P0.7).
 
+- [ ] Donner son feu vert sur P6.22 (onglet Installer simplifié, parcours en 3 étapes, onglet Personnaliser avec aperçu) : ordre proposé, 1 et 3 sans migration, puis 2 (une migration pour la couleur), 4 (identité de l'organisation) seulement sur confirmation.
+
 **Tests à l'écran** (`docs/batterie-de-tests-2026-12.md`, section « À faire
 par toi en priorité ») : J26 barre de recherche, J27 modèles de catalogue,
 J28 pages produits, J33 mise à jour automatique, J34 vraie boutique Shopify
 puis WooCommerce, J35 alerte de surveillance (couper l'OCR quelques minutes),
 J36 sauvegarde à la main et restauration d'essai de l'index (après la mise en
 service des sauvegardes), J38 à J41 retours des testeurs du 2026-12-23
-(inscription, widget au quota épuisé, liens du compte rendu de qualité),
+(inscription, widget au quota épuisé, liens du compte rendu de qualité), J42
+page Modèles (P6.21),
 puis le reste des sections B à J.
 
 **Lancement**

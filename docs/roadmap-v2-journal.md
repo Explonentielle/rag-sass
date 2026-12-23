@@ -1888,6 +1888,12 @@ règles d'accès à écrire avec `(select auth.uid())` ; purge de
 l'index.
 
 
+### 2026-12-23 (soir) : page Modèles et avis sur l'onglet Installer
+
+- P6.21 (`e98c1d4`) : sur la page Modèles, les modèles de comportement prenaient toute la page et cachaient les modèles de catalogue, vides, tout en bas (retour du fondateur). Modèles de catalogue passés en tête dans un tableau compact (hauteur limitée, défilement interne, critères dépliables), texte des modèles de comportement replié sur 4 lignes avec un dépliant (`<details>` natif, sans JavaScript), états vides réduits à une ligne. Batterie J42.
+- G2 barre de recherche : le fondateur l'avait prise pour une recherche dans la conversation ; c'est une seconde façon d'installer le même bot (champ posé dans la page). Pas d'interrupteur dédié : décidé le 2026-12-23 de ne pas en ajouter (le code collé ou non et les sites autorisés suffisent).
+- P6.22 proposé : onglet Installer jugé « trop tech » et fouillis par les collègues du fondateur (9 blocs mêlant mise en ligne, apparence et capacités, deux codes affichés, couleur à changer dans le code, « Publication » et « Visibilité » en doublon). Proposition détaillée dans la ligne P6.22 ; rien de codé, attend son feu vert.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).
