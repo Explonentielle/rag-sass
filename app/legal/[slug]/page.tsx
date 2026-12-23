@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Container, Card } from '@/components/ui/Card';
 import { Logo } from '@/components/ui/Logo';
 
-const LAST_UPDATED = '4 novembre 2026';
+const LAST_UPDATED = '23 décembre 2026';
 const CONTACT_EMAIL = 'adv.dev.france@gmail.com';
 const CONTACT_PHONE = '07 44 84 79 92';
 const APP_URL = 'https://rag-sass-seven.vercel.app';
@@ -284,7 +284,7 @@ function Confidentialite() {
             <tr className="border-b border-slate-100">
               <td className="py-1.5 pr-3">Supabase</td>
               <td className="py-1.5 pr-3">Base de données, authentification, stockage de fichiers</td>
-              <td className="py-1.5">Union européenne</td>
+              <td className="py-1.5">Union européenne (Paris)</td>
             </tr>
             <tr className="border-b border-slate-100">
               <td className="py-1.5 pr-3">OpenAI</td>
@@ -296,28 +296,50 @@ function Confidentialite() {
               <td className="py-1.5 pr-3">Traitement des paiements et abonnements</td>
               <td className="py-1.5">Union européenne / États-Unis (clauses contractuelles types)</td>
             </tr>
-            <tr>
+            <tr className="border-b border-slate-100">
               <td className="py-1.5 pr-3">OVH</td>
-              <td className="py-1.5 pr-3">Hébergement du moteur de recherche documentaire et de l'OCR</td>
-              <td className="py-1.5">Canada</td>
+              <td className="py-1.5 pr-3">Hébergement du moteur de recherche documentaire, de l'OCR et de l'import des catalogues</td>
+              <td className="py-1.5">Canada (décision d&apos;adéquation de la Commission européenne)</td>
+            </tr>
+            <tr className="border-b border-slate-100">
+              <td className="py-1.5 pr-3">Vercel</td>
+              <td className="py-1.5 pr-3">Hébergement de l&apos;application (aucune donnée conservée, journaux techniques)</td>
+              <td className="py-1.5">Traitements exécutés dans l&apos;Union européenne (Paris) ; société établie aux États-Unis (clauses contractuelles types)</td>
+            </tr>
+            <tr>
+              <td className="py-1.5 pr-3">Resend</td>
+              <td className="py-1.5 pr-3">Envoi des emails : invitations, notifications de prospects et demandes de rappel (avec les coordonnées et fichiers transmis par le visiteur), rappels, alertes de consommation</td>
+              <td className="py-1.5">États-Unis (clauses contractuelles types)</td>
             </tr>
           </tbody>
         </table>
+        <p>
+          Si le Client connecte un compte Google, Microsoft, Dropbox ou Notion, Corpus.ai accède uniquement aux fichiers,
+          pages et agendas qu&apos;il choisit, auprès de ces fournisseurs (établis aux États-Unis), pour les importer ou
+          y enregistrer ce qu&apos;il demande. Les outils d&apos;intelligence artificielle que le Client branche lui-même par
+          clé d&apos;accès sont choisis et contrôlés par lui.
+        </p>
       </Section>
 
       <Section title="5. Durées de conservation">
         <ul className="list-disc space-y-1 pl-5">
           <li>Compte utilisateur : pendant toute la durée de vie du compte.</li>
-          <li>Conversations : 90 jours, purgées automatiquement.</li>
-          <li>Documents déposés : pendant toute la durée de vie du corpus auquel ils sont rattachés.</li>
+          <li>Conversations : 90 jours après la dernière activité, purgées automatiquement ; une conversation supprimée reste 30 jours dans la corbeille, sauf suppression définitive immédiate.</li>
+          <li>Prospects et fichiers envoyés par les visiteurs : supprimés avec leur conversation.</li>
+          <li>Documents déposés : pendant toute la durée de vie du corpus auquel ils sont rattachés ; un document supprimé reste 30 jours dans la corbeille, sauf suppression définitive immédiate.</li>
+          <li>Fichiers de catalogue importés : supprimés à la fin de l&apos;import (au plus tard 7 jours après un import abandonné).</li>
+          <li>Journal des modifications faites par les outils d&apos;intelligence artificielle branchés par clé d&apos;accès : 90 jours.</li>
         </ul>
       </Section>
 
       <Section title="6. Transferts hors Union européenne">
         <p>
-          Certains prestataires (OpenAI, Stripe pour une partie de ses traitements) sont établis
-          hors de l'Union européenne. Ces transferts sont encadrés par les clauses contractuelles
-          types de la Commission européenne.
+          Certains prestataires (OpenAI, Stripe pour une partie de ses traitements, Vercel, Resend, et
+          les fournisseurs des comptes que le Client connecte) sont établis aux États-Unis. Ces transferts
+          sont encadrés par les clauses contractuelles types de la Commission européenne. Le moteur de
+          recherche documentaire, l&apos;OCR et l&apos;import des catalogues sont hébergés par OVH au Canada,
+          pays qui bénéficie d&apos;une décision d&apos;adéquation de la Commission européenne ; leur
+          déplacement vers un hébergement en France est prévu.
         </p>
       </Section>
 

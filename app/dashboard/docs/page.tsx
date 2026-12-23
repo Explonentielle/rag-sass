@@ -311,7 +311,7 @@ function isValid(secret, timestamp, rawBody, header) {
                 <p>Ajouté à la mémoire, le document devient une source du corpus, mise à jour quand vous le modifiez.</p>
               </Item>
               <Item title="Automatismes">
-                <p>Onglet Capacités : activer ou couper la création de documents, ajout automatique à la mémoire, envoi automatique à une adresse.</p>
+                <p>Réglages, puis Capacités : activer ou couper la création de documents, ajout automatique à la mémoire, envoi automatique à une adresse.</p>
               </Item>
             </div>
           </Section>

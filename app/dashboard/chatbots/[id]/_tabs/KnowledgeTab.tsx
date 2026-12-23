@@ -276,7 +276,7 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
     <div className="space-y-10">
       {!chatbot.use_documents && (
         <p className="rounded-xl border border-brass-200 bg-brass-50 px-4 py-3 text-sm text-brass-800">
-          Ce corpus répond uniquement à partir de son texte de comportement (onglet Comportement) : les documents ajoutés
+          Ce corpus répond uniquement à partir de son texte de comportement (Réglages, puis Comportement) : les documents ajoutés
           ici ne sont pas utilisés tant que ce mode est actif.
         </p>
       )}

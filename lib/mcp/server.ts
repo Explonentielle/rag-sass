@@ -552,7 +552,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
     {
       title: 'Interroger le bot d’un corpus',
       description:
-        'Pose une question au bot d’un corpus et renvoie sa vraie réponse : même pré-prompt, même recherche, mêmes réglages que dans Corpus.ai (règle du widget public pour un corpus Site web). Sert à tester et régler un bot. Aucun outil qui agit (courriel, tâche, agenda) n’est utilisé, et l’essai n’est pas enregistré comme conversation. Avec debug, détaille la reformulation, les extraits trouvés par la recherche hybride et ceux gardés. Consomme des crédits comme une question.',
+        'Pose une question au bot d’un corpus et renvoie sa vraie réponse : même pré-prompt, même recherche, mêmes réglages que dans Corpus.ai (règle du widget public pour un corpus public : Catalogue produits ou Site et FAQ). Sert à tester et régler un bot. Aucun outil qui agit (courriel, tâche, agenda) n’est utilisé, et l’essai n’est pas enregistré comme conversation. Avec debug, détaille la reformulation, les extraits trouvés par la recherche hybride et ceux gardés. Consomme des crédits comme une question.',
       inputSchema: z.object({
         question: z.string().min(1).max(4000).describe('La question, comme un utilisateur la poserait.'),
         corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus est ouvert.'),
@@ -614,7 +614,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       'set_behavior',
       {
         title: 'Modifier le comportement d’un corpus',
-        description: `Remplace le comportement (pré-prompt) d’un corpus. Prend effet immédiatement pour tous ses utilisateurs, y compris le widget en ligne d’un corpus Site web. Lis-le d’abord avec get_behavior, teste ensuite avec ask_corpus. L’ancien texte est renvoyé, pour pouvoir revenir en arrière. ${BEHAVIOR_MAX_CHARS.toLocaleString('fr-FR')} caractères au plus.`,
+        description: `Remplace le comportement (pré-prompt) d’un corpus. Prend effet immédiatement pour tous ses utilisateurs, y compris le widget en ligne d’un corpus public (Catalogue produits ou Site et FAQ). Lis-le d’abord avec get_behavior, teste ensuite avec ask_corpus. L’ancien texte est renvoyé, pour pouvoir revenir en arrière. ${BEHAVIOR_MAX_CHARS.toLocaleString('fr-FR')} caractères au plus.`,
         inputSchema: z.object({
           system_prompt: z.string().min(20).max(BEHAVIOR_MAX_CHARS).describe('Nouveau comportement complet du bot.'),
           corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus est ouvert.'),
