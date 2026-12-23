@@ -46,6 +46,7 @@ flowchart TB
     Browser --> App
     EmbedSite -->|POST /api/public-chat| App
     McpClient -->|POST /api/mcp| App
+    Monitor["Moniteur externe<br/>(UptimeRobot ou Better Stack)"] -->|GET /api/health, toutes les 5 min| App
     App --> PG
     App --> Auth
     App --> Storage
@@ -63,6 +64,17 @@ l'authentification est celle d'Elasticsearch (utilisateur et mot de passe,
 ou clé d'API) et le secret partagé du service OCR. L'outil IA du client se
 branche par une clé d'API en en-tête, sans OAuth : ChatGPT et claude.ai
 (web), qui exigent OAuth, ne sont pas pris en charge.
+
+Surveillance (roadmap V2 P6.16) : `GET /api/health` (`lib/monitoring/health.ts`)
+vérifie en parallèle, en 3 secondes au plus chacun, Supabase (une ligne lue),
+Elasticsearch (`ping`), le service OCR (une réponse HTTP quelconque, hors
+erreur de passerelle de Caddy) et le travailleur (battement de cœur de moins
+de 5 minutes dans la table `service_heartbeats`, écrit toutes les minutes par
+le travailleur, et aucune tâche bloquée en file). Réponse publique minimale,
+200 ou 503 avec « ok » ou « ko » par service, détail dans les journaux.
+Un moniteur externe gratuit l'appelle toutes les 5 minutes et envoie l'email
+d'alerte ; le cron quotidien `purge-conversations` refait les mêmes
+vérifications et écrit à `PRODUCT_OWNER_EMAIL` en cas de panne.
 
 Elasticsearch est sur le VPS plutôt que dans un service géré pour rester à
 deux fournisseurs (Supabase et OpenAI). Le modèle de chat et celui des
@@ -96,7 +108,7 @@ l'autre ; `widget.js` redimensionne l'iframe. Toutes posent leurs questions à
 
 | Stockage | Rôle | Contenu | Isolation |
 |---|---|---|---|
-| **Postgres (Supabase)** | Source de vérité | `organizations`, `chatbots` (un corpus par ligne), `documents` (métadonnées), `conversations`, `messages` et `leads` (prospects du widget) chiffrés en AES-256-GCM, `document_trash` (corbeille), `import_jobs`, `api_keys`, `mcp_writes` (journal MCP), `tasks`... | RLS sur chaque table, par `organization_id` |
+| **Postgres (Supabase)** | Source de vérité | `organizations`, `chatbots` (un corpus par ligne), `documents` (métadonnées), `conversations`, `messages` et `leads` (prospects du widget) chiffrés en AES-256-GCM, `document_trash` (corbeille), `import_jobs`, `api_keys`, `mcp_writes` (journal MCP), `tasks`, `service_heartbeats` (battements de cœur des services du VPS)... | RLS sur chaque table, par `organization_id` (`service_heartbeats` : client admin seulement, aucune règle) |
 | **Supabase Storage** | Originaux | Fichier envoyé, HTML d'une page lue, Markdown ajouté par MCP, fichier de catalogue importé (supprimé à la fin de l'import) | RLS sur le premier segment du chemin (`{organization_id}/...`) |
 | **Elasticsearch** | Recherche | Un segment de texte par entrée : texte, vecteur (1 536 dimensions), critères du catalogue (`facet_terms`, `facet_numbers`), `organization_id`, `chatbot_id`, `document_id` | **Aucune RLS** : filtre obligatoire sur l'organisation et le corpus dans chaque requête de `lib/rag/elasticsearch.ts`. Ne jamais le contourner. |
 | **Service OCR** | Texte des PDF scannés et des images | Rien de stocké | Secret partagé |

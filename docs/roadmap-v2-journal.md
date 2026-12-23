@@ -1447,6 +1447,60 @@ de documents introuvable à la création d'un assistant interne, case
   l'import du fichier.
 - Non vérifié dans un navigateur.
 
+**P6.16 : surveillance de la production** (2026-12-23). Constat : si le VPS
+(Elasticsearch, OCR, travailleur d'import) ne répondait plus, les widgets des
+clients répondaient à vide sans que personne ne le sache, et les crons Vercel
+ne tournent qu'une fois par jour. Fait :
+- Route publique `GET /api/health` (`app/api/health/route.ts`, logique dans
+  `lib/monitoring/health.ts`) : quatre vérifications en parallèle, chacune
+  bornée à 3 secondes. Supabase : une ligne de `organizations` lue par le
+  client admin. Elasticsearch : `ping` du client existant, sans nouvel essai.
+  OCR : un `GET` sur `OCR_SERVICE_URL` ; toute réponse compte comme joignable
+  (le service répond 404 à un `GET`), **sauf 502, 503 et 504** : derrière
+  Caddy, un conteneur OCR arrêté donne un 502 de la passerelle, qui sans
+  cette exception passerait pour un service joignable. OCR non configuré :
+  « ok » (service optionnel). Travailleur : voir ci-dessous. Réponse 200 si
+  tout va bien, 503 sinon, `{ ok, checks: { supabase, elasticsearch, ocr,
+  worker } }` avec seulement « ok » ou « ko » ; le détail (raison, code
+  d'erreur, statut HTTP, jamais le message d'erreur qui peut contenir une
+  adresse) va dans `lib/logger.ts` (`health.check_failed`). En-tête
+  `Cache-Control: no-store`, route dynamique, sortie du `proxy.ts` comme
+  `/api/mcp` (pas d'appel à Supabase Auth). Protection : limite en mémoire de
+  30 appels par minute et par adresse IP (`checkRateLimit`, sans écriture en
+  base, contrairement à `rate_hit`), et résultat partagé pendant 10 secondes
+  par instance, ce qui borne la charge sur les services quel que soit le
+  nombre d'adresses qui appellent.
+- Battement de cœur du travailleur : table `service_heartbeats` (migration
+  `0072`, RLS sans règle, droits retirés à `anon` et `authenticated`),
+  `scripts/import-worker.mts` y écrit son horodatage au démarrage puis toutes
+  les 60 secondes (`lib/monitoring/heartbeat.ts`), par une minuterie séparée
+  de la boucle : une longue tâche ne l'interrompt pas. Table absente ou base
+  injoignable : l'échec est journalisé une fois (`heartbeat.write_failed`)
+  jusqu'au prochain succès, jamais de plantage.
+- Règle du travailleur : « ko » si le battement a plus de 5 minutes. Le
+  contrôle de file proposé (tâche « en file » depuis plus de 15 minutes) est
+  étendu : il vaut aussi quand le battement est récent (une minuterie peut
+  battre alors que la boucle est bloquée) ou inconnu (table absente avant la
+  migration, ou ligne absente avant la reconstruction du travailleur). Une
+  tâche en file depuis 15 minutes n'est une panne que si aucune tâche « en
+  cours » n'a donné signe de vie (`heartbeat_at`) depuis 10 minutes : un seul
+  travailleur traite les tâches l'une après l'autre, et une file derrière un
+  long import vivant n'est pas une panne. Sans table et sans file bloquée :
+  « ok », journalisé une fois, donc pas de fausse alerte avant la migration.
+- Alerte : moniteur externe gratuit (UptimeRobot ou Better Stack) toutes les
+  5 minutes sur `/api/health`, procédure dans `docs/deployment.md`, section
+  « Surveillance ». Filet quotidien : étape « surveillance » en tête du cron
+  `purge-conversations` (3 h UTC, choisi parce que `task-reminders` peut être
+  appelé toutes les 10 minutes par un planificateur externe, ce qui
+  enverrait un email à chaque passage pendant une panne) : mêmes
+  vérifications, appel direct de la fonction, email à `PRODUCT_OWNER_EMAIL`
+  (variable existante, déjà « ton adresse ») seulement en cas de panne. Sans
+  cette variable : erreur journalisée, aucun email.
+- Tests : `lib/monitoring/health.test.ts`, `heartbeat.test.ts`,
+  `dailyHealthAlert.test.ts`, `app/api/health/route.test.ts` (27 cas).
+  Non testé en vrai : aucun appel réel aux services, migration non
+  appliquée, moniteur externe non créé (batterie J35).
+
 ## Écarts fonctionnels avec Genial : détail
 
 **Déjà chez nous, inutile de développer** : réponses sourcées, dictée

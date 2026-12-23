@@ -18,6 +18,7 @@ if (!process.env.SUPABASE_SERVICE_ROLE_KEY && existsSync('.env')) {
 const { runCatalogImport } = await import('../lib/catalog/runCatalogImport');
 const { runFacetsJob } = await import('../lib/catalog/facetsJob');
 const { logError, logInfo } = await import('../lib/logger');
+const { startHeartbeat, WORKER_HEARTBEAT_NAME } = await import('../lib/monitoring/heartbeat');
 
 const IDLE_MS = 5_000;
 const ERROR_BACKOFF_MS = 30_000;
@@ -38,6 +39,8 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 logInfo('import_worker.started', {});
+// Signe de vie lu par /api/health (roadmap V2 P6.16), écrit à part de la boucle : une longue tâche ne l'interrompt pas.
+const stopHeartbeat = startHeartbeat(admin, WORKER_HEARTBEAT_NAME);
 while (!stopping) {
   const { data, error } = await admin.rpc('claim_import_job');
   if (error) {
@@ -55,4 +58,5 @@ while (!stopping) {
   if (job.kind === 'facets') await runFacetsJob(admin, job);
   else await runCatalogImport(admin, job);
 }
+stopHeartbeat();
 logInfo('import_worker.stopped', {});

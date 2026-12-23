@@ -6,6 +6,7 @@ import { purgeMcpJournal } from '@/lib/mcp/writeJournal';
 import { sweepOrphans } from '@/lib/maintenance/orphanSweep';
 import { purgeImportFiles } from '@/lib/catalog/importFiles';
 import { purgeAbandonedUploads } from '@/lib/documents/abandonedUploads';
+import { runDailyHealthAlert } from '@/lib/monitoring/dailyHealthAlert';
 import { logError } from '@/lib/logger';
 
 // Without CRON_SECRET set, the auth check below never reads `request`
@@ -42,6 +43,8 @@ export async function GET(request: Request) {
       return null;
     }
   };
+  // Filet quotidien de la surveillance (roadmap V2 P6.16) : email au fondateur si un service est en panne.
+  const health = await step('surveillance', () => runDailyHealthAlert(admin));
   const conversations = await step('conversations', () => purgeExpiredConversations(admin));
   const documents = await step('corbeille', () => purgeExpiredDocumentTrash(admin));
   // Journal MCP (90 jours) et compteurs de débit (migrations 0066, 0068).
@@ -59,6 +62,7 @@ export async function GET(request: Request) {
       importFilesRemoved: importFiles?.removed ?? null,
       abandonedUploadsRemoved: uploads?.removed ?? null,
       orphans,
+      healthOk: health?.ok ?? null,
       ...(failures.length > 0 && { errors: failures }),
     },
     { status: failures.length > 0 ? 500 : 200 }

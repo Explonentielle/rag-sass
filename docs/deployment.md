@@ -162,11 +162,19 @@ sonder l'adresse (au plus 4 requêtes). Tant que le travailleur n'est pas
 reconstruit, un import de boutique se termine en échec (« Aucun produit
 trouvé ») ; les autres imports ne changent pas.
 
+**Battement de cœur (2026-12-23, roadmap V2 P6.16)** : le travailleur écrit
+toutes les minutes un horodatage dans la table `service_heartbeats`, lu par
+`/api/health` (§13). Appliquer `0072_service_heartbeats.sql`, **puis**
+reconstruire le travailleur avec la commande ci-dessus. Aucune variable
+nouvelle. Avant la migration, le journal du jour contient une seule ligne
+`heartbeat.write_failed` (`missingTable: true`) et le travailleur continue
+normalement.
+
 ---
 
 ## 2. Supabase — appliquer les migrations
 
-**Aucune des 70 migrations (de `0001` à `0071`, pas de `0058`) n'est protégée contre une double exécution par
+**Aucune des 71 migrations (de `0001` à `0072`, pas de `0058`) n'est protégée contre une double exécution par
 un mécanisme de suivi automatique** (pas de CLI Supabase liée, voir
 `supabase/migrations/`), mais la plupart sont écrites de façon
 idempotente (`create table if not exists`, `add column if not exists`,
@@ -245,6 +253,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 68 | `0069_catalog_templates.sql` | Rejouable (`if not exists`, règles retirées puis recréées, droits de colonnes reposés). Modèles de catalogue de l'organisation (roadmap V2 P3.21), lus par les membres, écrits par les administrateurs. Le code déployé avant elle fonctionne : le bouton « Enregistrer comme modèle » reste masqué et la page Modèles affiche un message neutre |
 | 69 | `0070_product_pages.sql` | Sans effet si déjà appliquée (`add column if not exists`). Lecture des pages produits à l'import (roadmap V2 P3.23) : option de l'import, avancement, empreinte de la page par fiche. Le code déployé avant elle fonctionne : l'option cochée est ignorée et l'import ne lit que le fichier. **À appliquer avant de reconstruire le travailleur du VPS** (étape 1c) |
 | 70 | `0071_catalog_sync.sql` | Rejouable (`if not exists`, règles retirées puis recréées, droits de colonnes reposés). Mise à jour automatique d'un catalogue importé par son adresse (roadmap V2 P3.26) : table `catalog_sources` (une par corpus, lue et réglée par les membres, adresse et options écrites côté serveur), colonnes `import_jobs.source_url` et `import_jobs.auto_sync`. Le code déployé avant elle fonctionne : le réglage n'est pas affiché, l'étape du cron `refresh-sources` échoue proprement et l'import par adresse part comme avant. **À appliquer avant de reconstruire le travailleur du VPS** (étape 1c) |
+| 71 | `0072_service_heartbeats.sql` | Rejouable (`if not exists`, droits retirés à chaque passage). Surveillance de la production (roadmap V2 P6.16) : table `service_heartbeats` (battement de cœur du travailleur, client admin seulement, RLS sans règle). Le code déployé avant elle fonctionne : le travailleur journalise une fois l'échec de son battement et continue, `/api/health` ne signale pas le travailleur en panne pour autant. **À appliquer avant de reconstruire le travailleur du VPS** (étape 1c) |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au
@@ -430,7 +439,8 @@ reçoit la ligne attendue, avant d'envisager un abonnement live.
    - `/api/cron/purge-conversations` (`0 3 * * *`, item 48 du roadmap) :
      conversations au-delà de la durée de conservation, corbeilles de plus
      de 30 jours, journal MCP de plus de 90 jours, fichiers d'import et envois
-     MCP abandonnés, restes des corpus supprimés (Storage et index) ;
+     MCP abandonnés, restes des corpus supprimés (Storage et index) ; en
+     premier, filet quotidien de la surveillance (§13) ;
    - `/api/cron/charge-overage` (`0 4 * * *`) : débit des tranches de
      dépassement des organisations en débit automatique (§4) ;
    - `/api/cron/refresh-sources` (`0 5 * * *`, item 61) : relecture des pages
@@ -484,7 +494,7 @@ reçoit la ligne attendue, avant d'envisager un abonnement live.
 | `CRON_SECRET` | Project Settings → Cron Jobs sur Vercel en génère un automatiquement à l'activation, ou en définir un toi-même (`openssl rand -base64 24`). **Fortement recommandé en prod** — sans ça, `/api/cron/purge-conversations` n'a aucune authentification (voir item 48 du roadmap) |
 | `RESEND_API_KEY` | Clé API Resend (platform resend.com → API Keys) — pour l'outil email agentique (`lib/email.ts`), distinct du SMTP Supabase de l'étape 3 ci-dessus mais même compte/domaine Resend |
 | `RESEND_FROM_EMAIL` | **À ne pas poser en prod** depuis le 2026-12-22 : l'expéditeur est écrit dans `lib/email.ts` (`DEFAULT_FROM`). La variable ne sert qu'à le remplacer (essais en local) ; posée sur Vercel, elle passe avant le code |
-| `PRODUCT_OWNER_EMAIL` | Optionnel : ton adresse, qui reçoit un récapitulatif à chaque « Je suis intéressé » sur la page Connecteurs |
+| `PRODUCT_OWNER_EMAIL` | Optionnel : ton adresse, qui reçoit un récapitulatif à chaque « Je suis intéressé » sur la page Connecteurs, et l'email du filet quotidien de la surveillance si un service est en panne (§13). Sans elle, ce filet ne fait que journaliser |
 | `APP_URL` | Optionnel : adresse publique de l'app (ex. `https://rag-sass-seven.vercel.app`), utilisée pour l'adresse de retour Google. Sans elle, l'adresse de la requête est utilisée |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Connecteur Google Drive, voir §8 |
 | `NEXT_PUBLIC_GOOGLE_API_KEY` / `NEXT_PUBLIC_GOOGLE_APP_ID` | Sélecteur de fichiers Google, voir §8 |
@@ -714,3 +724,82 @@ Un compte Google dont l'email vérifié existe déjà est rattaché au compte
 existant ; sinon un nouveau compte est créé et arrive sur la création
 d'organisation. Tant que le fournisseur n'est pas activé dans Supabase, le
 bouton affiche simplement une erreur.
+
+## 13. Surveillance (roadmap V2 P6.16)
+
+Sans surveillance, une panne du VPS (Elasticsearch, OCR, travailleur) passe
+inaperçue : les widgets des clients répondent à vide. L'app expose une route
+publique, `https://<adresse de l'app>/api/health`, qui vérifie en quelques
+secondes Supabase, Elasticsearch, le service OCR et le travailleur d'import :
+- **200** et `{"ok":true,"checks":{"supabase":"ok","elasticsearch":"ok","ocr":"ok","worker":"ok"}}`
+  quand tout répond ;
+- **503** et `"ok":false` dès qu'un service vaut `"ko"`.
+
+La réponse ne contient rien d'autre (ni adresse, ni message d'erreur). Le
+détail de chaque échec part dans les journaux (`health.check_failed`, avec
+la vérification, la raison et le code d'erreur), visibles dans Vercel →
+projet → Logs. Au plus 30 appels par minute et par adresse IP.
+
+**Prérequis** : migration `0072_service_heartbeats.sql` appliquée (§2), puis
+travailleur reconstruit (étape 1c) pour qu'il écrive son battement de cœur.
+Avant ça, la route ne signale pas le travailleur en panne, sauf si une tâche
+d'import reste bloquée en file plus de 15 minutes.
+
+### Créer le moniteur externe (gratuit, une seule fois)
+
+Vercel ne lance un cron qu'une fois par jour : c'est un service externe qui
+appelle la route toutes les 5 minutes et envoie l'email d'alerte. Au choix,
+**UptimeRobot** ou **Better Stack**, tous deux avec une offre gratuite
+suffisante pour un moniteur toutes les 5 minutes (relire leurs conditions à
+la création : usage commercial, nombre de moniteurs). Les libellés
+ci-dessous peuvent avoir changé depuis le 2026-12-23.
+
+Avec UptimeRobot :
+1. Créer un compte sur uptimerobot.com avec l'adresse qui doit recevoir les
+   alertes, puis confirmer cette adresse (lien reçu par email) : c'est le
+   « contact d'alerte » par défaut.
+2. « New monitor » → type **HTTP(s)**.
+3. « Friendly name » : `Corpus.ai production` ; « URL » :
+   `https://<adresse de l'app>/api/health`.
+4. « Monitoring interval » : **5 minutes**.
+5. Laisser la méthode `GET` et la vérification par défaut : UptimeRobot
+   déclare le moniteur en panne quand la réponse n'est pas un code 2xx ou 3xx,
+   donc sur le 503 de la route. Pas de mot-clé ni d'en-tête à ajouter (la
+   route est publique).
+6. « Alert contacts to notify » : cocher l'adresse email du point 1.
+7. « Create monitor ». Le premier contrôle part tout de suite : il doit être
+   vert (« Up »). S'il est rouge, ouvrir `/api/health` dans le navigateur
+   pour voir quel service vaut `"ko"`.
+
+Avec Better Stack (Uptime) : « Create monitor » → « Alert us when » : **URL
+becomes unavailable** (le 503 de la route compte comme indisponible) ; URL
+`https://<adresse de l'app>/api/health` ; « Check frequency » : 5 minutes ;
+« On-call escalation » : notifier par email l'adresse du compte.
+
+### Lire une alerte
+
+L'email du moniteur dit seulement que la route ne répond plus 200. Ouvrir
+`https://<adresse de l'app>/api/health` pour voir quel service vaut `"ko"`,
+puis :
+
+| Service `"ko"` | Quoi vérifier en premier |
+|---|---|
+| `elasticsearch` | Sur le VPS : `docker ps` (le conteneur `rag-saas-es-prod` doit être « healthy ») et `docker ps --filter name=rag-saas-caddy` (Caddy fait le TLS). Puis `docker logs --tail 50 rag-saas-es-prod`. Relancer avec `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d` (**jamais sans `--env-file .env.prod`**, voir l'incident de l'étape 1c) |
+| `ocr` | `docker ps --filter name=rag-saas-ocr-prod`, puis `docker logs --tail 50 rag-saas-ocr-prod`. Caddy répond 502 quand le conteneur OCR est arrêté : la route compte ce 502 comme une panne |
+| `worker` | `docker ps --filter name=rag-saas-import-worker`, puis le journal du jour : `tail -n 50 logs/$(date +%F).log` dans le dossier du projet sur le VPS (`import_worker.started`, `heartbeat.write_failed`, `import_worker.claim_failed`). Si le conteneur est arrêté ou « Created » : même commande `up -d` que ci-dessus. Le travailleur est « ko » si son dernier battement a plus de 5 minutes, ou si une tâche attend en file depuis plus de 15 minutes sans tâche en cours vivante |
+| `supabase` | Page d'état de Supabase (status.supabase.com) et tableau de bord du projet (projet en pause, quota). Rien à faire sur le VPS |
+| tous en même temps | Le VPS lui-même (redémarrage, disque plein : `df -h`) ou le réseau ; si `supabase` est aussi « ko », regarder d'abord Vercel |
+
+Un service tombé puis revenu seul (redémarrage Docker, `restart:
+unless-stopped`) se voit dans le moniteur comme une courte panne suivie d'un
+email « Up » : vérifier quand même le journal pour en connaître la cause.
+
+### Filet quotidien
+
+En plus du moniteur, le cron `/api/cron/purge-conversations` (3 h UTC) refait
+les mêmes vérifications en premier et, si un service est en panne, envoie un
+email à `PRODUCT_OWNER_EMAIL` (variable déjà décrite au §5, à poser sur
+Vercel avec ton adresse) avec la liste des services en panne. Sans cette
+variable, le filet ne fait que journaliser (`health.daily_check_failed`). Il
+ne remplace pas le moniteur : une panne à 4 h n'est vue par lui que le
+lendemain.

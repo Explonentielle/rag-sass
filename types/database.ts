@@ -1033,6 +1033,12 @@ export interface Database {
         };
         Update: Partial<Omit<CatalogSourceRow, 'chatbot_id' | 'organization_id' | 'created_at'>>;
       };
+      /** Battements de cœur des services du VPS (migration 0072, roadmap V2 P6.16) ; client admin seulement. */
+      service_heartbeats: {
+        Row: { name: string; seen_at: string };
+        Insert: { name: string; seen_at?: string };
+        Update: { seen_at?: string };
+      };
     };
     Functions: {
       org_storage_bytes: {
