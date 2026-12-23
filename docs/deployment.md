@@ -36,8 +36,8 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 curl -u elastic:LE_MOT_DE_PASSE https://es.corpus-ai.fr/_cluster/health
 ```
 
-Garder `.env.prod` et le mot de passe `ELASTIC_PASSWORD` — ils seront
-recopiés dans les variables d'environnement Vercel à l'étape 3.
+Garder `.env.prod` et le mot de passe `ELASTIC_PASSWORD` : ils seront
+recopiés dans les variables d'environnement Vercel à l'étape 5.
 
 **Note** : l'index `documents_chunks` (alias + analyseur français, item 39
 du roadmap) se crée automatiquement au premier appel de l'app
@@ -130,9 +130,9 @@ avec `--env-file .env.prod`.
 
 ## 2. Supabase — appliquer les migrations
 
-**Aucune des 31 migrations n'est protégée contre une double exécution par
+**Aucune des 67 migrations (de `0001` à `0068`, pas de `0058`) n'est protégée contre une double exécution par
 un mécanisme de suivi automatique** (pas de CLI Supabase liée, voir
-`supabase/migrations/`) — mais la plupart sont écrites de façon
+`supabase/migrations/`), mais la plupart sont écrites de façon
 idempotente (`create table if not exists`, `add column if not exists`,
 `drop ... if exists` avant de recréer). Dans **Supabase Dashboard → SQL
 Editor**, exécute-les dans l'ordre, une par une :
@@ -193,6 +193,19 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 52 | `0052_catalog_fields.sql` | Rejouable (`if not exists`, contrainte retirée puis recréée). Contient un `drop constraint` : à coller dans l'éditeur SQL. **À appliquer avant de déployer le code de la roadmap V2 P3.1 bis** : sans `import_jobs.confirm_fields`, un import de catalogue lancé depuis l'application échoue dès sa création ; sans `chatbots.catalog_fields`, les corpus sont traités sans champs (recherche comme avant) |
 | 53 | `0053_corpus_types.sql` | Rejouable (`if not exists`, mises à jour limitées aux corpus sans type). **À appliquer avant de déployer le code de la roadmap V2 P6.1** : sans `chatbots.corpus_type`, la création d'un corpus échoue et les listes de corpus ne se chargent plus ; l'onglet Connaissances, lui, déduit le type tant que la colonne manque |
 | 54 | `0054_corpus_sections.sql` | Rejouable (`if not exists`). **À appliquer avant de déployer le code de la roadmap V2 P6.3** : sans `chatbots.sections`, la création d'un corpus (hors analyseur) échoue ; le reste de l'application fonctionne |
+| 55 | `0055_import_sync.sql` | Sans effet si déjà appliquée (`add column if not exists`). Réimport d'un catalogue (roadmap V2 P3.3, P3.4, P3.9) : retrait des produits absents du fichier, lignes ignorées comptées à part, colonnes inconnues proposées comme champs |
+| 56 | `0056_conversation_trash.sql` | Sans effet si déjà appliquée (`if not exists`, `create or replace function`). Corbeille des conversations (roadmap V2 P6.7), restaurables 30 jours |
+| 57 | `0057_document_trash.sql` | Sans effet si déjà appliquée (`if not exists`, règles recréées). Corbeille des documents (table `document_trash`), purgée après 30 jours |
+| 58 | `0059_visitor_dictation.sql` | Sans effet si déjà appliquée (`add column if not exists`). Dictée vocale des visiteurs dans le widget (roadmap V2 P6.10), désactivée par défaut. Pas de fichier `0058` |
+| 59 | `0060_leads.sql` | Sans effet si déjà appliquée (`if not exists`, règles recréées). Prospects reçus par le widget, listés dans l'onglet des prospects, chiffrés comme les messages |
+| 60 | `0061_access_hardening.sql` | Rejouable (règles retirées puis recréées, droits de colonnes reposés). Durcissement des accès directs à la base (audit du 2026-12-14) : imports, organisation, rôles, emails programmés, création de corpus, dépôt des originaux |
+| 61 | `0062_product_cards.sql` | Sans effet si déjà appliquée (`add column if not exists`). Fiches produit dans le widget (paliers PME et Métier) ; avant elle, les cartes sont considérées comme activées |
+| 62 | `0063_catalog_xml_feed.sql` | Rejouable (`drop constraint if exists` avant recréation). Flux XML Google Merchant à l'import de catalogue (roadmap V2 P3.18) |
+| 63 | `0064_widget_teaser.sql` | Sans effet si déjà appliquée (`add column if not exists`, contrainte créée une seule fois). Bulle d'invitation du widget |
+| 64 | `0065_import_analysis.sql` | Sans effet si déjà appliquée (`add column if not exists`). Analyse des colonnes d'un catalogue à l'import (roadmap V2 P3.19 bis) |
+| 65 | `0066_mcp_journal.sql` | Sans effet si déjà appliquée (`if not exists`, `create or replace function`, règles recréées). Journal des écritures MCP (90 jours, restauration depuis Connecteurs) et limite de débit partagée par clé |
+| 66 | `0067_import_quality.sql` | Sans effet si déjà appliquée (`add column if not exists`). Compte rendu de qualité du fichier d'import (roadmap V2 P3.20). **À appliquer avant de reconstruire le travailleur du VPS** |
+| 67 | `0068_audit_fixes.sql` | Rejouable (`create or replace function`, `if not exists`, contrainte retirée puis recréée). Corrections de l'audit du 2026-12-22 : espace de stockage calculé en base, fichier d'import supprimé après l'import, limite de débit du widget public, création d'organisation limitée à cinq, recalcul des critères confié au travailleur |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au
@@ -244,7 +257,7 @@ personnalisé, pas appeler une API tierce. Resend fournit justement un
    - Username : `resend`
    - Password : la clé API Resend
    - Sender email : une adresse du domaine vérifié (ex. `no-reply@corpus-ai.fr`)
-4. Tester : inviter un membre depuis **Paramètres → Membres** dans l'app, vérifier que l'email arrive.
+4. Tester : inviter un membre depuis **Paramètres > Organisation et équipe** dans l'app, vérifier que l'email arrive.
 
 Aucun changement de code nécessaire une fois ça configuré.
 
@@ -303,29 +316,32 @@ Deux façons de souscrire, toutes les deux aboutissent au même webhook
 (`app/api/webhooks/stripe/route.ts`), qui garde `organizations.plan`
 synchronisé avec ce qui se passe côté Stripe :
 - **Self-service, depuis l'app** (2026-10-30) : bouton "Souscrire" dans
-  Paramètres > Organisation (`components/SubscribeButton.tsx` →
+  Paramètres > Abonnement (`app/dashboard/plan/page.tsx`, `components/SubscribeButton.tsx` →
   `POST /api/billing/checkout` → `createCheckoutSession`,
-  `lib/billing/stripe.ts`) — crée une vraie session Stripe Checkout avec le bon
+  `lib/billing/stripe.ts`) : crée une vraie session Stripe Checkout avec le bon
   `client_reference_id` injecté automatiquement (l'id de l'org
-  connectée), pas besoin de lien à partager à la main.
+  connectée), pas besoin de lien à partager à la main. Le bouton existe pour
+  Solo, Pro et PME seulement : `POST /api/billing/checkout` refuse `metier`
+  (sur devis, « Nous contacter » sur la page Abonnement), à souscrire par
+  Payment Link ou à la main.
 - **Manuel, via Payment Link** (toujours possible) : voir plus bas,
   utile pour un client qui ne passe pas par le flux normal de l'app.
 
 Une fois abonnée, une org gère elle-même son abonnement (changer de
 palier, mettre à jour sa carte, annuler) via le bouton "Gérer mon
-abonnement" (Paramètres > Organisation), qui ouvre le **portail client
+abonnement" (Paramètres > Abonnement), qui ouvre le **portail client
 Stripe** (`lib/billing/stripe.ts` `createBillingPortalSession`). **Configuration
 à faire une fois dans Stripe** (mode test, puis à refaire en mode live) :
 Dashboard → Settings → Billing → Customer portal → active "Update
-subscription" et sélectionne les prix Solo/PME comme destinations de
-changement autorisées — sans ça, le portail ne propose que
+subscription" et sélectionne les prix Solo/Pro/PME comme destinations de
+changement autorisées. Sans ça, le portail ne propose que
 l'annulation/moyen de paiement, pas le changement de palier.
 
 **Dépassement de quota (docs/roadmap.md items 17/36)** : chaque org
 choisit elle-même, dans Paramètres > Organisation, d'être bloquée au
 quota de son plan ou débitée automatiquement par tranche de dépassement
-(`lib/billing/plans.ts` : `OVERAGE_BLOCK_SIZE`/`OVERAGE_CHARGE_CENTS` —
-**valeurs placeholder, à confirmer avant d'activer en mode Stripe live**).
+(`lib/billing/plans.ts` : `OVERAGE_BLOCK_SIZE`/`OVERAGE_CHARGE_CENTS`,
+2 € les 100 crédits, aligné sur la landing depuis le 2026-11-29).
 Le débit automatique réutilise le moyen de paiement déjà enregistré lors
 du paiement via Payment Link (`lib/billing/stripe.ts` `chargeOverage`), facturé
 une fois par jour par le cron `app/api/cron/charge-overage/route.ts`
@@ -337,7 +353,7 @@ vérifie qu'un débit automatique réussit bien et que `overage_charges`
 reçoit la ligne attendue, avant d'envisager un abonnement live.
 
 1. Créer un compte Stripe (mode test d'abord), un produit par plan
-   (Solo/PME/Métier) avec un prix récurrent chacun.
+   (Solo/Pro/PME/Métier) avec un prix récurrent chacun.
 2. *(Optionnel, le bouton "Souscrire" dans l'app suffit pour l'usage
    normal)* Pour chaque prix, un **Payment Link** (Stripe Dashboard →
    Payment Links, aucun code requis) peut aussi être créé — utile pour un
@@ -348,7 +364,9 @@ reçoit la ligne attendue, avant d'envisager un abonnement live.
    ce qui permet au webhook de savoir quel org vient de payer.
 3. Récupérer les ids de prix (`price_...`, pas les ids de produit
    `prod_...`) et les mettre dans les variables d'environnement Vercel :
-   `STRIPE_PRICE_SOLO`, `STRIPE_PRICE_PME`, `STRIPE_PRICE_METIER`.
+   `STRIPE_PRICE_SOLO`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_PME`,
+   `STRIPE_PRICE_METIER` (ce dernier ne sert qu'au webhook, pour reconnaître
+   un abonnement Métier souscrit par Payment Link).
 4. Récupérer la clé secrète (Dashboard → Developers → API keys) →
    `STRIPE_SECRET_KEY`.
 5. Créer le webhook (Dashboard → Developers → Webhooks → Add endpoint) :
@@ -356,7 +374,7 @@ reçoit la ligne attendue, avant d'envisager un abonnement live.
    écouter : `checkout.session.completed`, `customer.subscription.updated`,
    `customer.subscription.deleted`. Récupérer le "Signing secret" généré →
    `STRIPE_WEBHOOK_SECRET`.
-6. Tester : depuis Paramètres > Organisation, clique "Souscrire" (ou paie
+6. Tester : depuis Paramètres > Abonnement, clique "Souscrire" (ou paie
    via un Payment Link) avec la carte de test Stripe
    (`4242 4242 4242 4242`), vérifier dans Supabase que l'organisation a
    bien `plan` et `stripe_customer_id` mis à jour. Confirmé fonctionnel en
@@ -367,9 +385,20 @@ reçoit la ligne attendue, avant d'envisager un abonnement live.
 ## 5. Vercel — déployer l'app
 
 1. Importer le repo GitHub dans Vercel (Next.js détecté automatiquement).
-   `vercel.json` à la racine du repo est déjà configuré pour le Cron Job de
-   purge de rétention (`0 3 * * *`, voir item 48 du roadmap) — rien à
-   configurer manuellement pour ça, juste `CRON_SECRET` ci-dessous.
+   `vercel.json` à la racine du repo déclare déjà les quatre Cron Jobs
+   quotidiens (heures UTC) ; rien à configurer manuellement pour eux, juste
+   `CRON_SECRET` ci-dessous :
+   - `/api/cron/purge-conversations` (`0 3 * * *`, item 48 du roadmap) :
+     conversations au-delà de la durée de conservation, corbeilles de plus
+     de 30 jours, journal MCP de plus de 90 jours, fichiers d'import et envois
+     MCP abandonnés, restes des corpus supprimés (Storage et index) ;
+   - `/api/cron/charge-overage` (`0 4 * * *`) : débit des tranches de
+     dépassement des organisations en débit automatique (§4) ;
+   - `/api/cron/refresh-sources` (`0 5 * * *`, item 61) : relecture des pages
+     web et fichiers de connecteurs dont l'actualisation automatique est
+     activée ;
+   - `/api/cron/task-reminders` (`0 6 * * *`) : rappels de tâches et envoi
+     des emails programmés (voir ci-dessous pour un passage plus fréquent).
 
    **Région des fonctions** : `"regions": ["cdg1"]` (Paris) dans `vercel.json`,
    au plus près de Supabase (`eu-west-3`). Sans ce réglage, Vercel exécute les
@@ -401,11 +430,14 @@ reçoit la ligne attendue, avant d'envisager un abonnement live.
 | `ELASTICSEARCH_URL` | `https://es.corpus-ai.fr` (le domaine de l'étape 1) |
 | `ELASTICSEARCH_USERNAME` | `elastic` |
 | `ELASTICSEARCH_PASSWORD` | Le `ELASTIC_PASSWORD` généré à l'étape 1 |
+| `ELASTICSEARCH_API_KEY` | Optionnel : clé d'API Elasticsearch, alternative au couple utilisateur et mot de passe (prioritaire si elle est posée) |
+| `ELASTICSEARCH_INDEX` | Optionnel : nom de l'index des segments, `documents_chunks` par défaut. Même valeur sur le travailleur du VPS (étape 1c) |
 | `OCR_SERVICE_URL` | `https://<ES_DOMAIN>:8443` (même domaine que ci-dessus, port 8443 — étape 1b) — optionnel, sans lui un PDF scanné est juste rejeté comme avant |
 | `OCR_SERVICE_SECRET` | Le `OCR_SERVICE_SECRET` généré à l'étape 1b |
 | `OPENAI_API_KEY` | platform.openai.com, avec facturation active |
 | `OPENAI_EMBEDDING_MODEL` | `text-embedding-3-small` (défaut) |
 | `OPENAI_CHAT_MODEL` | `gpt-5.6-luna` (défaut, ou un modèle plus cher si besoin de qualité) |
+| `OPENAI_TRANSCRIBE_MODEL` | Optionnel : modèle de transcription des fichiers audio et des dictées enregistrées, `gpt-transcribe` par défaut |
 | `OPENAI_LIVE_TRANSCRIBE_MODEL` | Optionnel : modèle de la dictée en direct, `gpt-live-transcribe` par défaut |
 | `CONVERSATION_ENCRYPTION_KEY` | `openssl rand -base64 32` — **si plusieurs environnements partagent la même base Supabase, cette clé doit être strictement identique partout**, sinon les messages chiffrés sur l'un deviennent illisibles depuis l'autre |
 | `CRON_SECRET` | Project Settings → Cron Jobs sur Vercel en génère un automatiquement à l'activation, ou en définir un toi-même (`openssl rand -base64 24`). **Fortement recommandé en prod** — sans ça, `/api/cron/purge-conversations` n'a aucune authentification (voir item 48 du roadmap) |
@@ -429,14 +461,8 @@ Resend, expéditeur provisoire `Corpus.ai <corpus@votreaccompagnateur.fr>` écri
 Supabase (clé Resend « Sending access » dédiée). Au vrai domaine : vérifier le domaine
 chez Resend, changer `DEFAULT_FROM` et l'expéditeur du SMTP Supabase.
 
-**État réel de `RESEND_API_KEY`/`RESEND_FROM_EMAIL` en prod (2026-11-27)** :
-configurées sur Vercel, mais sans domaine vérifié sur Resend. En mode
-sandbox (`onboarding@resend.dev`), Resend ne livre que vers l'adresse
-email du compte Resend lui-même, jamais vers un destinataire arbitraire.
-`lib/email.ts` (outil email agentique, item 33) et `lib/tasks/taskReminders.ts`
-(item 73) tournent donc sans erreur, mais n'atteignent concrètement que
-cette seule adresse pour l'instant. Accepté tel quel tant qu'il n'y a
-qu'un seul pilote ; à lever le jour où un domaine est vérifié sur Resend.
+*Historique* : du 2026-11-27 au 2026-12-22, faute de domaine vérifié, Resend
+était en mode bac à sable et ne livrait qu'à l'adresse du compte Resend.
 
 3. Déployer. Vercel gère `waitUntil`/`maxDuration` (déjà configurés dans
    le code pour l'ingestion async et le streaming de chat) nativement.

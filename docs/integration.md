@@ -88,7 +88,8 @@ session**. Utilisé par le widget flottant interne, `/embed/[chatbotId]` et
 
 ## Webhook « nouveau lead » (plans PME et Métier)
 
-Réglable dans `/dashboard/chatbots/[id]` → section Widget. À chaque lead
+Réglable dans `/dashboard/chatbots/[id]`, groupe Réglages > sous-onglet
+« Prospects et intégrations » > section « Envoi vers vos outils ». À chaque lead
 qualifié (`lead.qualified`) ou demande de rappel d'un visiteur
 (`contact.requested`), le chatbot envoie un `POST` JSON à l'adresse
 configurée (https obligatoire). Un bouton « Envoyer un test » émet un
@@ -155,8 +156,9 @@ function isValid(secret, timestamp, rawBody, header) {
 
 ## Idées pour la suite (non fait)
 
-- Personnalisation visuelle plus poussée (position, logo, police) —
-  aujourd'hui seule la couleur d'accent est paramétrable
-  (`data-primary-color`, voir plus haut).
+- Personnalisation visuelle plus poussée (position, police). Aujourd'hui,
+  l'onglet Widget règle le nom affiché, le logo, le message d'accueil, les
+  questions proposées et la bulle d'invitation ; la couleur d'accent passe
+  par `data-primary-color` (voir plus haut).
 - Rôles/permissions différents par domaine autorisé (aujourd'hui
   `allowed_origins` est une liste plate, tout domaine listé a le même accès).

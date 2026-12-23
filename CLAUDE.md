@@ -8,13 +8,21 @@ plus de ce fichier ; seul ce qui est propre à rag-saas est redit ici.
 
 ## Stack
 
-Next.js (App Router, TypeScript), Supabase (Postgres + RLS + Storage),
-Elasticsearch, OpenAI (génération + reranking + extraction), Tailwind CSS.
+Next.js 16 (App Router, TypeScript), React 19, Node 24, Supabase (Postgres
++ RLS + Storage + Auth), Elasticsearch, OpenAI (génération + reranking +
+extraction + transcription), Stripe (abonnements), Resend (emails), serveur
+MCP (`@modelcontextprotocol/server`, `/api/mcp`), Tailwind CSS. L'app tourne
+sur Vercel ; Elasticsearch, le service OCR (`ocr-service/`) et le travailleur
+d'import de catalogue (`Dockerfile.worker`) tournent sur le VPS
+(`docker-compose.prod.yml`, derrière Caddy).
 
 Scripts de référence (`package.json`) : `npm run typecheck` (`tsc
 --noEmit`), `npm test` (`vitest run`), `npm run smoke-test`, `npm run
-rag-eval`. **Avant de considérer une tâche terminée** : `typecheck` + `test`
-au vert.
+rag-eval`, `npm run injection-eval` et `npm run redteam` (promptfoo,
+tentatives de détournement). `rag-eval`, `injection-eval` et `redteam`
+chargent eux-mêmes les variables d'environnement du projet et appellent
+OpenAI (coût réel). **Avant de considérer une tâche terminée** :
+`typecheck` + `test` au vert.
 
 ## Git : pas de workflow par ticket ici
 
@@ -38,7 +46,8 @@ PR.
 Projet TypeScript, pas de PHPDoc/`@param`/`@return` à la façon des projets
 PHP du fichier global. Style observé et à garder : commentaire d'une ligne
 seulement quand le pourquoi n'est pas évident (contrainte cachée,
-contournement, lien vers `docs/roadmap.md item N`), jamais pour répéter ce
+contournement, lien vers `roadmap V2 Px.y` ; `docs/roadmap.md item N` dans
+les anciens commentaires), jamais pour répéter ce
 que le code dit déjà. Pas de bloc de commentaire multi-lignes.
 
 ## Style UI
@@ -73,9 +82,11 @@ texte de document...), seulement des longueurs/compteurs/ids.
 
 ## Documentation à tenir à jour (pas automatique, à faire explicitement)
 
-`docs/roadmap.md` est la mémoire centralisée du projet (items numérotés
-référencés depuis le code). Après une implémentation notable :
-- ajouter une entrée dans `docs/roadmap.md` ;
+`docs/roadmap-v2.md` est la mémoire centralisée du projet (items `Px.y`,
+cités « roadmap V2 Px.y » dans les nouveaux commentaires). `docs/roadmap.md`
+est figée : elle ne sert plus qu'aux références « item N » des anciens
+commentaires. Après une implémentation notable :
+- ajouter une entrée dans `docs/roadmap-v2.md` ;
 - mettre à jour `docs/deployment.md` si une étape de déploiement change ;
 - mettre à jour `docs/architecture.md` si un composant ou un flux de
   données change.

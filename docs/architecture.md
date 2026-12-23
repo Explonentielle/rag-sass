@@ -1,7 +1,7 @@
 # Architecture
 
 Vue d'ensemble des composants, des données et des flux, mise à jour le
-2026-12-14. Le guide de mise en production est dans `docs/deployment.md`,
+2026-12-23. Le guide de mise en production est dans `docs/deployment.md`,
 l'historique des décisions dans `docs/roadmap.md` et `docs/roadmap-v2.md`.
 
 **Comment lire ce document** : la partie 4 dit ce qui est générique et ce qui
@@ -15,7 +15,7 @@ flowchart TB
     subgraph Visiteurs["Visiteurs et clients"]
         Browser["Navigateur<br/>(tableau de bord Corpus.ai)"]
         EmbedSite["Site d'un client<br/>(widget.js)"]
-        McpClient["Outil IA du client<br/>(Claude, ChatGPT... via MCP)"]
+        McpClient["Outil IA du client<br/>(Claude Code, Claude Desktop, Cursor, n8n... via MCP)"]
     end
 
     subgraph Vercel["Vercel, région Paris (Next.js, App Router)"]
@@ -23,7 +23,7 @@ flowchart TB
     end
 
     subgraph VPS["VPS (Docker)"]
-        Caddy["Caddy<br/>TLS + authentification"]
+        Caddy["Caddy<br/>TLS + reverse proxy"]
         ES[("Elasticsearch<br/>index documents_chunks")]
         OCR["Service OCR<br/>(Tesseract)"]
         Worker["Travailleur d'import<br/>(scripts/import-worker.mts)"]
@@ -57,6 +57,12 @@ flowchart TB
     Worker --> Embeddings
 ```
 
+Caddy ne fait que le TLS et le renvoi vers chaque service (`Caddyfile`) :
+l'authentification est celle d'Elasticsearch (utilisateur et mot de passe,
+ou clé d'API) et le secret partagé du service OCR. L'outil IA du client se
+branche par une clé d'API en en-tête, sans OAuth : ChatGPT et claude.ai
+(web), qui exigent OAuth, ne sont pas pris en charge.
+
 Elasticsearch est sur le VPS plutôt que dans un service géré pour rester à
 deux fournisseurs (Supabase et OpenAI). Le modèle de chat et celui des
 embeddings se règlent par variables d'environnement (`OPENAI_CHAT_MODEL`,
@@ -75,10 +81,10 @@ l'audio à `/api/transcribe` ou `/api/public-chat/transcribe` comme avant.
 
 | Stockage | Rôle | Contenu | Isolation |
 |---|---|---|---|
-| **Postgres (Supabase)** | Source de vérité | `organizations`, `chatbots` (un corpus par ligne), `documents` (métadonnées), `conversations`, `messages` et `leads` (prospects du widget) chiffrés en AES-256-GCM, `document_trash` (corbeille), `import_jobs`, `api_keys`, `tasks`... | RLS sur chaque table, par `organization_id` |
-| **Supabase Storage** | Originaux | Fichier envoyé, HTML d'une page lue, Markdown ajouté par MCP, fichier de catalogue importé | RLS sur le premier segment du chemin (`{organization_id}/...`) |
+| **Postgres (Supabase)** | Source de vérité | `organizations`, `chatbots` (un corpus par ligne), `documents` (métadonnées), `conversations`, `messages` et `leads` (prospects du widget) chiffrés en AES-256-GCM, `document_trash` (corbeille), `import_jobs`, `api_keys`, `mcp_writes` (journal MCP), `tasks`... | RLS sur chaque table, par `organization_id` |
+| **Supabase Storage** | Originaux | Fichier envoyé, HTML d'une page lue, Markdown ajouté par MCP, fichier de catalogue importé (supprimé à la fin de l'import) | RLS sur le premier segment du chemin (`{organization_id}/...`) |
 | **Elasticsearch** | Recherche | Un segment de texte par entrée : texte, vecteur (1 536 dimensions), critères du catalogue (`facet_terms`, `facet_numbers`), `organization_id`, `chatbot_id`, `document_id` | **Aucune RLS** : filtre obligatoire sur l'organisation et le corpus dans chaque requête de `lib/rag/elasticsearch.ts`. Ne jamais le contourner. |
-| **Service OCR** | Texte des PDF scannés | Rien de stocké | Secret partagé |
+| **Service OCR** | Texte des PDF scannés et des images | Rien de stocké | Secret partagé |
 
 ## 3. Un corpus : type, visibilité, comportement
 
@@ -183,9 +189,11 @@ sequenceDiagram
 
 Étapes, dans `lib/rag/ingest.ts` :
 1. **Extraction** (`lib/rag/extract.ts`) : PDF, DOCX, TXT, MD, CSV, XLSX,
-   pages web (garde-fou SSRF, `robots.txt` respecté pour l'import de site).
-   PDF sans texte : service OCR. Les tableaux des PDF sont aplatis (limite
-   connue, docling prévu en phase 4).
+   images (PNG, JPG, WEBP, par le service OCR), audio (MP3, M4A, WAV,
+   WEBM..., transcrit par OpenAI, `transcribeAudio`), pages web (garde-fou
+   SSRF, `robots.txt` respecté pour l'import de site). PDF sans texte :
+   service OCR. Les tableaux des PDF sont aplatis (limite connue, docling
+   prévu en phase 4).
 2. **Découpage** (`lib/rag/chunking.ts`) : segments d'environ 650 jetons,
    coupés aux intertitres `#` quand il y en a, sinon par phrases avec 80
    jetons de recouvrement. En option, découpage par le modèle
@@ -209,10 +217,13 @@ Changer les champs d'un corpus recalcule les critères de tous ses segments
 directement dans Elasticsearch (`lib/rag/refreshFacets.ts`), sans relire les
 textes ni recalculer les vecteurs.
 
-**Import de catalogue** (CSV, JSON, Excel), sans passer par Vercel :
+**Import de catalogue** (CSV, JSON, Excel, flux produits XML Google
+Merchant en RSS ou Atom, migration 0063), sans passer par Vercel :
 1. `POST /api/imports` ou l'outil MCP `import_catalog` crée une ligne
    `import_jobs` et une adresse d'envoi signée ; le fichier va directement
-   dans Storage ; `POST /api/imports/[id]/start` le met en file.
+   dans Storage ; `POST /api/imports/[id]/start` le met en file. Un flux
+   donné par son adresse passe par `POST /api/imports/from-url`, qui le
+   télécharge (protections SSRF des pages web) et le dépose dans Storage.
 2. Le travailleur du VPS (`scripts/import-worker.mts`) prend la tâche,
    lit le fichier (`lib/catalog/parseCatalog.ts`) et propose les champs
    d'après les colonnes (`detectFields.ts`). Depuis l'application, il attend
@@ -223,6 +234,13 @@ textes ni recalculer les vecteurs.
    (`runCatalogImport.ts`) : produit inchangé (même empreinte) ignoré,
    modifié mis à jour, absent du fichier retiré si l'option est cochée,
    ligne sans nom comptée « ignorée ».
+4. À la fin, le travailleur écrit le **compte rendu de qualité** du fichier
+   (`lib/catalog/qualityReport.ts`, `import_jobs.quality`, migration 0067,
+   roadmap V2 P3.20) : prix manquants, doublons, critères presque vides,
+   liens et images mal formés, plus un échantillon relu par un petit modèle
+   (à la charge de Corpus.ai, jamais décompté des crédits). Affiché sous
+   l'import et renvoyé par l'outil MCP `get_import_status`. Le fichier
+   importé est ensuite supprimé de Storage (migration 0068).
 
 **Originaux** : chaque document garde dans Storage ce qui a été lu
 (`documents.storage_path`, `lib/rag/originals.ts`), rouvert par
@@ -459,10 +477,10 @@ limité à l'organisation de la clé et aux corpus qu'elle ouvre.
 
 | Droit | Outils |
 |---|---|
-| Lecture | `list_corpora`, `list_documents`, `get_document`, `get_original`, `search_corpus`, `ask_corpus` |
+| Lecture | `list_corpora`, `list_documents`, `get_document`, `get_original`, `search_corpus`, `ask_corpus`, `list_tasks` |
 | Configuration | `get_behavior`, `set_behavior`, `get_catalog_fields`, `set_catalog_fields`, `get_settings`, `set_settings` (même fonction que le PATCH du tableau de bord, `lib/chatbots/updateSettings.ts`) |
-| Ajout | `add_document`, `add_documents`, `add_url`, `get_upload_url`, `finish_upload`, `import_catalog`, `start_import`, `get_import_status` |
-| Modification | `update_document`, `reindex_documents` (`get_document_status` avec l'ajout ou la modification) |
+| Ajout | `add_document`, `add_documents`, `add_url`, `get_upload_url`, `finish_upload`, `import_catalog`, `start_import`, `get_import_status`, `create_task` |
+| Modification | `update_document`, `reindex_documents`, `complete_task` (`get_document_status` avec l'ajout ou la modification) |
 | Suppression | `delete_document`, `delete_documents` |
 
 Les écritures sont permises dans tout corpus sauf un corpus d'analyse, y
@@ -470,7 +488,16 @@ compris un corpus public (risque accepté le 2026-12-09 : un document piégé lu
 par l'outil du client pourrait faire publier un texte ; voir la dette de
 `docs/roadmap-v2.md`). Elles passent par les mêmes contrôles et le même code
 que l'application (quota de crédits, plafond de documents,
-`lib/documents/deleteDocument.ts`).
+`lib/documents/deleteDocument.ts`). Les outils d'actions sont dans
+`lib/mcp/taskTools.ts`.
+
+**Journal des écritures** (migration 0066, `lib/mcp/writeJournal.ts`) :
+chaque écriture réussie est notée (clé, outil, corpus, résumé sans contenu
+de visiteur) dans `mcp_writes`, affichée aux administrateurs dans
+Connecteurs (`components/McpWriteJournal.tsx`) et purgée après 90 jours.
+Comportement, réglages et champs du catalogue gardent l'ancienne valeur,
+restaurable en un clic (`lib/mcp/restoreWrite.ts`). La limite de débit par
+clé est un compteur partagé en base (`mcp_rate_hit`).
 
 ## 9. Isolation entre clients
 

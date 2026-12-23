@@ -5,8 +5,9 @@ Corpus.ai expose un serveur [MCP](https://modelcontextprotocol.io)
 Desktop, Cursor, n8n…) peut alors chercher dans les corpus d'une
 organisation et lire ses documents, puis rédiger lui-même la réponse. Avec
 une clé qui le permet, il peut aussi **ajouter**, **modifier** ou
-**supprimer** des documents dans les corpus Assistant et Site web (jamais
-dans une analyse de documents). Disponible à
+**supprimer** des documents dans tout corpus (Documents internes, Site et
+FAQ, Catalogue produits), jamais dans une Analyse de documents, et
+**configurer** un corpus (comportement, réglages, champs du catalogue). Disponible à
 partir du palier **Solo** (docs/roadmap.md items 97 et 99).
 
 ## 1. Créer une clé
@@ -19,9 +20,19 @@ aussi (« Brancher un assistant IA »).
    Desktop de Marie »).
 2. Choisir les corpus accessibles dans le menu : tous (y compris ceux créés
    plus tard), ou une sélection. Une clé ne voit jamais rien d'autre.
-3. Choisir les droits : **lecture seule** (par défaut), ou **lecture et
-   ajout de documents**. Le droit est fixé à la création : pour en changer,
-   générer une autre clé et révoquer l'ancienne.
+3. Choisir les droits : **lecture seule** (par défaut, aucune case cochée),
+   plus une ou plusieurs cases indépendantes :
+   - **Ajout** : ajouter un texte, une page web, un fichier ou un catalogue,
+     et créer une action dans la page Actions ;
+   - **Modification** : remplacer le contenu d'un document Markdown,
+     réindexer, terminer ou rouvrir une action ;
+   - **Suppression** : mettre un document à la corbeille (restaurable 30
+     jours) ;
+   - **Configuration** : lire et modifier le comportement, les réglages et
+     les champs du catalogue des corpus ouverts, y compris un corpus public.
+
+   Les droits sont fixés à la création : pour en changer, générer une autre
+   clé et révoquer l'ancienne.
 4. Générer la clé, puis la copier (`corpus_…`) : elle n'est **affichée
    qu'une fois**, avec la configuration prête à copier pour Claude Code,
    Cursor et Claude Desktop. La base n'en garde qu'un hachage.
@@ -101,26 +112,26 @@ Avec le droit **ajout** :
 
 | Outil | Rôle | Crédits |
 |---|---|---|
-| `add_document` | Ajoute un texte (titre et contenu en Markdown, 200 000 caractères au plus) à un corpus Assistant, puis l'indexe ; le Markdown est gardé comme original, à rouvrir depuis le dashboard | Comme un document envoyé depuis l'application |
+| `add_document` | Ajoute un texte (titre et contenu en Markdown, 200 000 caractères au plus) à un corpus ouvert à l'écriture, puis l'indexe ; le Markdown est gardé comme original, à rouvrir depuis le dashboard | Comme un document envoyé depuis l'application |
 | `add_documents` | Ajoute jusqu'à 50 textes en un appel (2 millions de caractères au plus en tout), indexés en arrière-plan ; à préférer pour un import | Idem, par document |
-| `add_url` | Importe une page web publique (http ou https) dans un corpus Assistant, puis l'indexe | Idem |
+| `add_url` | Importe une page web publique (http ou https) dans un corpus ouvert à l'écriture, puis l'indexe | Idem |
 | `get_upload_url` | Prépare l'envoi direct d'un fichier local (PDF, Word, texte, Markdown, tableur, image) : renvoie une adresse signée valable 2 heures et la commande `curl` ; le contenu ne passe pas par la conversation (aucun token) | Non |
 | `finish_upload` | Lance l'indexation d'un fichier envoyé avec `get_upload_url` (vérifie qu'il est bien arrivé et qu'il tient dans l'espace du palier) | Comme un document envoyé depuis l'application |
-| `get_document_status` | Où en est l'indexation d'un document : en attente, en cours, indexé, en erreur | Non |
-| `import_catalog` | Prépare l'import d'un catalogue (CSV, JSON ou Excel, une ligne par produit) : adresse d'envoi signée et commande `curl`, le contenu ne passe pas par la conversation | Non |
+| `get_document_status` | Où en est l'indexation d'un document : en attente, en cours, indexé, en erreur (aussi avec le seul droit modification) | Non |
+| `import_catalog` | Prépare l'import d'un catalogue (CSV, JSON ou Excel, une ligne par produit, ou flux produits XML Google Merchant) : adresse d'envoi signée et commande `curl`, le contenu ne passe pas par la conversation | Non |
 | `start_import` | Lance le traitement du catalogue envoyé ; une fiche par produit, traitée par le travailleur du VPS ; un réimport ne réindexe que les produits modifiés | Non (indexation standard) |
 | `get_import_status` | Avancement d'un import : produits traités sur le total, ajoutés, mis à jour, inchangés, en échec ; une fois terminé, compte rendu de qualité du fichier (roadmap V2 P3.20 : prix manquants, doublons, critères presque vides, liens mal formés, échantillon relu par un modèle), avec des lignes du fichier en exemple et la correction à faire | Non |
 
 Avec le droit **modification** ou **suppression** (cases à cocher à la
-création de la clé, item 104), sur tout document d'un corpus Assistant ou
-Site web ouvert à la clé :
+création de la clé, item 104), sur tout document d'un corpus ouvert à la
+clé, sauf une Analyse de documents :
 
 | Outil | Rôle | Crédits |
 |---|---|---|
 | `update_document` | Remplace le contenu d'un document Markdown (contenu complet sans le titre, titre facultatif), puis le réindexe en écrasant l'ancien index ; sans changement de contenu, rien n'est réindexé | Comme un ajout, sauf contenu identique (aucun) |
 | `delete_document` | Met un document à la corbeille : il n'est plus cherché, reste restaurable 30 jours depuis le tableau de bord (original gardé), puis est effacé | Non |
 | `delete_documents` | Met plusieurs documents à la corbeille en une fois (200 au plus) ; indique ceux traités, en échec et introuvables | Non |
-| `reindex_documents` (droit modification) | Réindexe à l'identique les documents Markdown d'un corpus Assistant (ajoutés via MCP, import de catalogue, envoi .md) depuis leur original, par lots de 25 dans l'ordre ; renvoie `after` pour le lot suivant. Sert à faire profiter un document ancien d'une évolution de l'indexation (critères structurés, roadmap V2 P3.1). PDF, pages web et connecteurs ignorés | Non (indexation standard) |
+| `reindex_documents` (droit modification) | Réindexe à l'identique les documents Markdown d'un corpus (ajoutés via MCP, import de catalogue, envoi .md) depuis leur original, par lots de 25 dans l'ordre ; renvoie `after` pour le lot suivant. Sert à faire profiter un document ancien d'une évolution de l'indexation (critères structurés, roadmap V2 P3.1). PDF, pages web et connecteurs ignorés | Non (indexation standard) |
 
 Régler un bot depuis l'outil IA (item 107) :
 
@@ -178,9 +189,10 @@ l'outil la suit avec `get_document_status`.
   n'écrit rien du tout : les outils d'écriture ne lui sont même pas proposés ;
   ajout, modification, suppression et configuration sont des droits distincts,
   cochés à la création de la clé.
-- Écriture possible dans les corpus **Assistant** et **Site web**, jamais
-  dans une analyse de documents (décision du 2026-12-09 : un catalogue public
-  s'alimente aussi par MCP ; jusque-là, les corpus Site web étaient exclus).
+- Écriture possible dans tout corpus (**Documents internes**, **Site et
+  FAQ**, **Catalogue produits**, publics compris), jamais dans une **Analyse
+  de documents** (décision du 2026-12-09 : un catalogue public s'alimente
+  aussi par MCP ; jusque-là, les corpus publics étaient exclus).
   **Risque accepté** : une page ou un email piégé lu par l'outil du client
   pourrait lui faire publier un texte dans le chatbot public. Pour le limiter :
   ne cocher l'ajout que sur les clés qui en ont besoin, et ouvrir la clé aux
@@ -209,9 +221,14 @@ l'outil la suit avec `get_document_status`.
   du SDK officiel `@modelcontextprotocol/server` (v2), une instance par
   requête. Sert le protocole 2026-07-28 et, en repli sans état, les clients
   de 2025.
-- `lib/mcp/server.ts` : les outils (cinq en lecture, trois de plus pour
-  une clé en écriture). `lib/mcp/apiKeys.ts` : création, hachage et
-  vérification des clés.
+- `lib/mcp/server.ts` et `lib/mcp/taskTools.ts` (actions) : 28 outils, dont
+  7 pour toute clé (les 5 de lecture, `ask_corpus`, `list_tasks`), 9 avec
+  l'ajout (plus `get_document_status`, aussi avec la modification), 3 avec la
+  modification, 2 avec la suppression, 6 avec la configuration. Un outil
+  n'est proposé qu'aux clés qui ont son droit. `lib/mcp/apiKeys.ts` :
+  création, hachage et vérification des clés. `lib/mcp/writeJournal.ts`,
+  `lib/mcp/restoreWrite.ts` et `components/McpWriteJournal.tsx` : journal
+  des écritures et restauration.
 - `app/api/organizations/[id]/api-keys` : liste, création, révocation.
   `components/McpAccessKeys.tsx` : la section de la page Connecteurs
   (`app/dashboard/connecteurs/page.tsx`).
@@ -219,3 +236,7 @@ l'outil la suit avec `get_document_status`.
   aux propriétaires et administrateurs. Migration `0047_mcp_write.sql` :
   `api_keys.can_write`, `documents.api_key_id`, source `mcp`. Migration
   `0049_mcp_update_delete.sql` : `api_keys.can_update`, `api_keys.can_delete`.
+  Migration `0050_import_jobs.sql` : imports de catalogue (`import_catalog`,
+  `start_import`). Migration `0051_mcp_configure.sql` :
+  `api_keys.can_configure`. Migration `0066_mcp_journal.sql` : journal des
+  écritures (`mcp_writes`) et compteur de débit partagé (`mcp_rate_hit`).

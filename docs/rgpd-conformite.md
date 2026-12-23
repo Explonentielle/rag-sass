@@ -22,10 +22,12 @@ sous-traitants ultérieurs :
 
 | Sous-traitant | Rôle | Données concernées | Localisation |
 |---|---|---|---|
-| **Supabase** | Base de données, authentification, stockage de fichiers | Comptes utilisateurs, documents uploadés, conversations (chiffrées) | À vérifier dans le dashboard Supabase (Project Settings → General → Region) — préférer une région UE si ce n'est pas déjà le cas |
+| **Supabase** | Base de données, authentification, stockage de fichiers | Comptes utilisateurs, documents uploadés, conversations (chiffrées) | UE : Paris (`eu-west-3`) |
 | **OpenAI** | Génération d'embeddings et de réponses de chat | Contenu des questions/réponses et extraits de documents, envoyés à l'API à chaque requête | Hors UE (US) — OpenAI n'entraîne pas ses modèles sur les données envoyées via l'API par défaut, mais le **transfert** des données hors UE doit être documenté et couvert par les clauses contractuelles types (CCT) d'OpenAI (disponibles dans leur Data Processing Addendum) |
-| **Elasticsearch** | Index de recherche (chunks de texte + vecteurs) | Contenu des documents indexés | Sous contrôle direct — auto-hébergé sur un VPS choisi par Corpus.ai, donc région maîtrisée directement (voir `docs/deployment.md`) |
-| **Vercel** | Hébergement de l'application | Aucune donnée persistée côté Vercel (stateless, les données vivent dans Supabase/ES) — logs d'infra possibles | À vérifier selon la région de déploiement choisie |
+| **OVH** (VPS) | Hébergement d'Elasticsearch (index de recherche : segments de texte et vecteurs), du service OCR et du travailleur d'import de catalogue, auto-hébergés par Corpus.ai (voir `docs/deployment.md`) | Contenu des documents indexés, fichiers passés à l'OCR (non conservés), fichiers de catalogue lus pendant l'import (gardés dans Supabase Storage) | Canada (hors UE). Déplacement vers la France décidé le 2026-12-14, avant le lancement (`docs/roadmap-v2.md` P0.5) |
+| **Vercel** | Hébergement de l'application | Aucune donnée persistée côté Vercel (stateless, les données vivent dans Supabase et Elasticsearch), journaux d'infrastructure possibles | Fonctions exécutées à Paris (`cdg1`, `vercel.json`) ; société américaine |
+| **Resend** | Envoi des emails : invitations et changement d'email (SMTP de Supabase), notifications au propriétaire d'un corpus, rappels de tâches, alertes de quota (`lib/email.ts`) | Adresses des destinataires ; dans les notifications, résumé et coordonnées des prospects et fichiers joints par les visiteurs | À vérifier (région du compte Resend) |
+| **Google, Microsoft, Notion, Dropbox** (connecteurs) | Seulement pour une organisation qui connecte un compte (page Connecteurs, `lib/connectors/oauthProviders.ts`) : import de fichiers, enregistrement de documents, agenda | Fichiers choisis par l'utilisateur, jetons d'accès (chiffrés), rendez-vous créés | Selon le fournisseur, à documenter avant d'ouvrir les connecteurs à des clients |
 | **Stripe** | Paiement et gestion des abonnements (item 53/55) | Identité du client payeur, moyen de paiement (jamais stocké côté Corpus.ai, géré entièrement par Stripe) | UE/US selon traitement, couvert par les clauses contractuelles types de Stripe |
 
 **Lecture des fichiers par l'IA (item 63)** : quand le propriétaire d'un chatbot
@@ -41,16 +43,18 @@ outil lui sont envoyés. Cet outil est choisi et contrôlé par le client, sous
 sa responsabilité : ce n'est pas un sous-traitant de Corpus.ai. La clé peut
 être limitée à certains corpus et révoquée à tout moment ; les journaux ne
 gardent ni question ni extrait. Une clé en écriture (item 99) peut aussi
-ajouter des documents à un corpus Assistant : ce sont des données que le
+ajouter des documents à tout corpus sauf une Analyse de documents (Documents
+internes, Site et FAQ, Catalogue produits) : ce sont des données que le
 client choisit de confier à Corpus.ai, traitées comme un envoi de fichier ;
 chaque document ajouté ainsi garde la clé qui l'a ajouté.
 
 **À faire avant le premier client pilote réel** :
-- Confirmer/choisir la région Supabase (UE si possible).
+- Région Supabase : confirmée, Paris (`eu-west-3`).
 - Télécharger le Data Processing Addendum d'OpenAI (disponible sur leur
   site, signature électronique standard) — le conserver comme preuve de
   conformité pour le registre de traitement.
-- Documenter l'IP/région du VPS Elasticsearch.
+- VPS OVH (Elasticsearch, OCR, travailleur) : aujourd'hui au Canada, à
+  déplacer en France avant le lancement (`docs/roadmap-v2.md` P0.5).
 
 ---
 
@@ -65,6 +69,10 @@ Un tableau simple à tenir à jour (ex. dans ce fichier, ou un tableur) :
 | Compte utilisateur Corpus.ai | Fournir le service aux clients pilotes | Email, mot de passe (géré par Supabase Auth) | Exécution du contrat | Durée du compte | Équipe Corpus.ai (admin technique) |
 | Conversations du chatbot | Fournir des réponses pertinentes au visiteur du client | Questions posées, réponses générées, extraits de documents cités | Intérêt légitime du client (support/vente) | 90 jours (purge automatique, voir item 20-A) | Le client (son équipe), Corpus.ai (support technique) |
 | Documents uploadés | Alimenter la base de connaissance du chatbot | Contenu des documents fournis par le client | Exécution du contrat | Durée du chatbot actif | Le client, Corpus.ai (support technique) |
+| Corbeilles (conversations et documents) | Permettre de revenir sur une suppression | Conversations et documents mis à la corbeille depuis le tableau de bord | Exécution du contrat | 30 jours, puis purge automatique (`lib/retentionPurge.ts`, `lib/documents/documentTrash.ts`) ; suppression définitive immédiate possible pour une conversation (demande RGPD) | Le client, Corpus.ai (support technique) |
+| Journal des écritures MCP | Savoir quelle clé a changé quoi, restaurer une valeur | Clé, outil, corpus, résumé (titres, noms de réglages, jamais de contenu de visiteur), ancienne valeur des réglages | Intérêt légitime du client (traçabilité) | 90 jours, puis purge automatique (`lib/mcp/writeJournal.ts`) | Propriétaires et administrateurs de l'organisation |
+| Fichiers d'import de catalogue | Créer les fiches produit | Fichier de catalogue envoyé | Exécution du contrat | Supprimé à la fin de l'import ; import annulé ou abandonné (7 jours sans fichier ni confirmation) : purge quotidienne (`lib/catalog/importFiles.ts`) | Le client, Corpus.ai (support technique) |
+| Envois de fichiers MCP abandonnés | Indexer un fichier envoyé par un outil IA | Fichier déposé avec `get_upload_url` sans `finish_upload` | Exécution du contrat | Supprimé après 2 jours (`lib/documents/abandonedUploads.ts`) | Le client |
 
 ### F.2 — Mention à afficher aux visiteurs du widget public
 
@@ -95,9 +103,11 @@ squelette, pas un contrat prêt à signer :
 4. **Catégories de données** : contenu des questions/réponses, documents
    fournis par le client, métadonnées techniques (horodatage, identifiant
    visiteur anonyme).
-5. **Sous-traitants ultérieurs** : lister Supabase, OpenAI, le VPS
-   Elasticsearch (voir tableau E ci-dessus) — obligation d'information
-   préalable en cas de changement.
+5. **Sous-traitants ultérieurs** : lister Supabase, OpenAI, OVH (VPS
+   d'Elasticsearch, de l'OCR et du travailleur d'import), Vercel, Stripe,
+   Resend, et les fournisseurs des connecteurs activés par le client
+   (Google, Microsoft, Notion, Dropbox) (voir tableau E ci-dessus), avec
+   obligation d'information préalable en cas de changement.
 6. **Sécurité** : chiffrement applicatif des messages (AES-256-GCM),
    isolation multi-tenant par organisation (RLS Postgres + filtre
    applicatif Elasticsearch), purge automatique après 90 jours.
