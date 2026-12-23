@@ -1904,6 +1904,15 @@ l'index.
 - Aide (05, 02, 08, 09), page Documentation, visite guidée, `integration.md`, `architecture.md` à jour ; pages d'aide rechargées dans le bot de support.
 - Rendu non vu à l'écran : typecheck, tests et `next build` seulement.
 
+### 2026-12-23 (nuit) : P6.23, bulles d'aide « i », lots 1 à 3
+
+- Feu vert du fondateur sur la proposition de l'état des lieux (`docs/audit-aide-ecrans-2026-12.md`), lots 1 à 3 d'abord.
+- `components/ui/InfoTip.tsx` : bouton « i » (`aria-label` « Aide : … »), bulle en position fixe calculée à l'ouverture pour n'être jamais coupée par un tableau qui défile (seul `style` en ligne, coordonnées), ouverte au survol ou au toucher, fermée par Échap ou un clic ailleurs ; le clic ne coche pas la case du `<label>` qui la contient. `DeveloperDetails` replie le technique.
+- Lot 1, Prospects et intégrations : réglages renommés (« Recevoir les demandes de rappel par email », « Repérer les visiteurs intéressés », « Ce qui fait un bon prospect pour vous », « Envoyer les prospects vers votre CRM », « Clé de vérification »), badges « Agentique » retirés, signature HMAC repliée sous « Pour votre développeur », renvois « ci-dessus » remplacés.
+- Lot 2, Connaissances : lecture approfondie, mise à jour des pages, « Tout le site » et filtre d'adresses, « Ce que le corpus a lu », relevé des actions des enregistrements.
+- Lot 3, Catalogue : critères de recherche, colonnes Critère, Type, Unité, Colonnes reconnues, « Comment vos clients le disent », « Valeurs qui ne sont pas des produits », options d'import, mise à jour automatique.
+- Aide 03, 04, 06 et page Documentation alignées sur les nouveaux libellés, pages rechargées dans le bot de support. Rendu non vu à l'écran (typecheck, tests, build).
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

@@ -40,6 +40,8 @@ Corpus.ai propose alors un type de corpus, un nom, un comportement, une visibili
 - **les sections affichées** : catalogue, pages web, documents, connecteurs, enregistrements, indexation assistée par IA ;
 - **les capacités** : par exemple la qualification des prospects pour un corpus public, ou les documents générés pour un corpus privé.
 
+Partout dans les réglages, une petite icône « i » à côté d'un réglage explique ce qu'il fait, avec un exemple : survolez-la, ou touchez-la sur téléphone.
+
 Pour un corpus Catalogue produits, Corpus.ai demande aussi le genre de catalogue : voyage, matériaux et produits techniques, ou autre catalogue. Pour une Analyse de documents, il demande le type de pièces à analyser, qui ne pourra plus être changé ensuite.
 
 ## Quels modèles de comportement Corpus.ai propose-t-il ?

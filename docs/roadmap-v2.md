@@ -173,7 +173,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.20 | Nom de l'organisation demandé deux fois à l'inscription par email | 🚀 2026-12-23 : nom gardé dans les métadonnées (`pending_org_name`), organisation créée au premier accès par `create_organization`, repli sur `CreateOrgForm` pré-rempli si la création échoue |
 | P6.21 | Page Modèles lisible : modèles de catalogue en tableau compact en tête, texte des modèles de comportement replié avec un dépliant (retour du fondateur du 2026-12-23) | ✅ 2026-12-23 (`e98c1d4`), validé par le fondateur (J42) |
 | P6.22 | Onglets d'un corpus public simplifiés pour un client non technique (retour des collègues du fondateur du 2026-12-23 : « trop tech ») : Installer en parcours de 3 étapes (bulle ou barre de recherche, un seul code affiché ; adresse du site avec « www » ajouté d'office ; code, message pour le webmaster, pas à pas WordPress, Wix, Shopify) et bouton « Mettre en ligne / hors ligne » ; nouvel onglet Personnaliser avec aperçu en direct et couleur réglable à l'écran (migration 0073) ; fiches produit, fichiers et dictée des visiteurs réglés dans Capacités ; « Visibilité » renommée « Pour qui est ce corpus ? » (ce n'est pas la mise en ligne). Point 4, identité de marque réglée une fois pour l'organisation : pas fait, attend la confirmation du fondateur | 🚀 2026-12-23 : codé, migration 0073 appliquée et vérifiée, pages d'aide rechargées ; rendu non vu à l'écran, batterie J43 à J46 |
-| P6.23 | Bulles d'aide « i » à côté des réglages, pour un client non technique (demande du fondateur du 2026-12-23) : état des lieux écran par écran dans `docs/audit-aide-ecrans-2026-12.md`, puis composant commun et écrans par lots | 💡 2026-12-23 : état des lieux fait, rien de codé ; attend le feu vert du fondateur, et sa décision sur le mot « corpus » |
+| P6.23 | Bulles d'aide « i » à côté des réglages, pour un client non technique (demande du fondateur du 2026-12-23) : état des lieux dans `docs/audit-aide-ecrans-2026-12.md`, composant commun `InfoTip` (survol, toucher, clavier) et `DeveloperDetails` (technique replié), puis les écrans par lots | 🚀 2026-12-23 : lots 1 à 3 faits (Prospects et intégrations, Connaissances, Catalogue), batterie J47 à J49 ; lots 4 à 7 (Comportement, Général et Capacités, Connecteurs, Paramètres) à faire ; décision sur le mot « corpus » en attente |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -273,7 +273,7 @@ cochée est retirée à la session suivante.
 - [ ] Supabase : modèles d'email et URL du mot de passe oublié et de
   l'invitation (P0.6) ; protection contre les mots de passe compromis (P0.7).
 
-- [ ] P6.23 bulles d'aide : lire `docs/audit-aide-ecrans-2026-12.md`, donner le feu vert pour coder (lots 1 à 3 d'abord), et dire si le mot « corpus » doit changer pour les clients.
+- [ ] P6.23 bulles d'aide : lots 1 à 3 en prod (batterie J47 à J49) ; feu vert pour les lots 4 à 7 (`docs/audit-aide-ecrans-2026-12.md`), et dire si le mot « corpus » doit changer pour les clients.
 - [ ] P6.22 point 4 : confirmer ou non l'identité de marque (logo, couleur, nom de l'assistant) réglée une fois dans les paramètres de l'organisation et reprise par chaque corpus. Utile surtout aux clients à plusieurs corpus ; une migration de plus.
 
 **Comptes à créer et actions manuelles, récapitulatif** (le détail de chaque
@@ -310,7 +310,7 @@ J36 sauvegarde à la main et restauration d'essai de l'index (après la mise en
 service des sauvegardes), J38 à J41 retours des testeurs du 2026-12-23
 (inscription, widget au quota épuisé, liens du compte rendu de qualité),
 J43 à J46 onglets Installer, Personnaliser et Capacités
-(P6.22),
+(P6.22), J47 à J49 bulles d'aide « i » (P6.23),
 puis le reste des sections B à J.
 
 **Lancement**

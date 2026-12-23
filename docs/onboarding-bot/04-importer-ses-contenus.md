@@ -88,7 +88,7 @@ Dans Corpus.ai, un catalogue qui change ne se refait pas de zéro. Réimportez s
 - les produits modifiés sont mis à jour à leur place ;
 - les produits inchangés ne sont pas retraités.
 
-Chaque produit est retrouvé par sa référence dans le fichier, à défaut par son lien, à défaut par son nom : gardez donc une colonne de référence stable. Si votre fichier représente le catalogue complet, cochez « Retirer du corpus les produits absents du fichier » : les produits qui n'y figurent plus sont retirés.
+Chaque produit est retrouvé par sa référence dans le fichier, à défaut par son lien, à défaut par son nom : gardez donc une colonne de référence stable. Si votre fichier représente le catalogue complet, cochez « Retirer les produits absents du fichier » : les produits qui n'y figurent plus sont retirés.
 
 Si le nouveau fichier contient des colonnes qui n'existaient pas, Corpus.ai les signale et propose de les ajouter aux critères de recherche.
 
@@ -140,7 +140,7 @@ Chaque point donne le numéro de ligne de quelques produits concernés dans votr
 
 ## Comment aider le corpus à comprendre les questions de vos clients sur un critère ?
 
-Sous chaque critère, le lien « Aider le bot à comprendre les questions (facultatif) » ouvre deux réglages. Ils ne modifient pas vos fiches : ils servent seulement à traduire les mots d'un client en critères de recherche. Laissez-les vides si le corpus comprend déjà bien les questions.
+Sous chaque critère, le lien « Aider l'assistant à comprendre les questions (facultatif) » ouvre deux réglages. Ils ne modifient pas vos fiches : ils servent seulement à traduire les mots d'un client en critères de recherche. Laissez-les vides si le corpus comprend déjà bien les questions.
 
 **Comment vos clients le disent** : les expressions de vos clients et ce que le corpus doit en comprendre, sous la forme « ce que dit le client » : ce qu'il faut comprendre. Séparez plusieurs règles par un point-virgule. Exemples :
 - critère État : « comme neuf », « pas d'occasion » : exclure Occasion ;

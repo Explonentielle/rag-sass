@@ -26,11 +26,11 @@ Corpus.ai ne fait pas de dimensionnement technique (charge, portée, épaisseur 
 
 ## Comment Corpus.ai qualifie-t-il les prospects ?
 
-Dans Corpus.ai, la qualification des prospects s'active dans l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations ». Le corpus pose alors quelques questions aux visiteurs intéressés, évalue leur maturité (chaud, tiède ou froid) et vous prévient par email, sans attendre que le visiteur le demande.
+Dans Corpus.ai, la qualification des prospects s'active dans l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations », section « Visiteurs intéressés » : cochez « Repérer les visiteurs intéressés ». Le corpus pose alors quelques questions aux visiteurs intéressés, évalue leur maturité (chaud, tiède ou froid) et vous prévient par email, sans attendre que le visiteur le demande.
 
 Les prospects qualifiés et les demandes de rappel des visiteurs sont aussi listés en tête de ce sous-onglet, section « Prospects », du plus récent au plus ancien, avec leurs coordonnées et un résumé. Ils sont supprimés avec leur conversation.
 
-Vous pouvez préciser vos critères de qualification, par exemple « budget minimum 5 000 €, zone Île-de-France, projet sous un mois ». Laissés vides, les critères sont génériques : besoin, budget, délai.
+Vous pouvez préciser ce qui fait un bon prospect pour vous (« Ce qui fait un bon prospect pour vous »), par exemple « budget minimum 5 000 €, zone Île-de-France, projet sous un mois ». Laissés vides, les critères sont génériques : besoin, budget, délai.
 
 Vous pouvez aussi indiquer un lien de prise de rendez-vous (une page de réservation en ligne ou une page de contact). Le corpus le propose au visiteur quand son projet est concret et qu'il semble prêt à avancer.
 
@@ -38,7 +38,7 @@ La qualification des prospects est disponible dans tous les paliers. Elle néces
 
 ## Comment être prévenu par email des demandes reçues par Corpus.ai ?
 
-Dans Corpus.ai, les notifications par email d'un corpus public se règlent dans l'onglet Réglages, sous-onglet « Prospects et intégrations », section Notifications par email. Cochez « Autoriser l'envoi d'un email sur demande » et enregistrez l'adresse qui reçoit les notifications.
+Dans Corpus.ai, les notifications par email d'un corpus public se règlent dans l'onglet Réglages, sous-onglet « Prospects et intégrations », section Notifications par email. Cochez « Recevoir les demandes de rappel par email » et enregistrez l'adresse qui reçoit ces emails.
 
 Cette adresse reçoit :
 - les demandes de rappel des visiteurs (être recontacté, recevoir des informations) ;
@@ -51,11 +51,11 @@ Pour un corpus Documents internes, le corpus peut de même vous transmettre une 
 
 ## Corpus.ai peut-il envoyer les prospects vers mon CRM ?
 
-Oui, à partir du palier PME. Dans Corpus.ai, l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations », contient la section « Envoi vers vos outils ». Indiquez l'adresse qui doit recevoir les prospects : votre CRM, Zapier ou Make.
+Oui, à partir du palier PME. Dans Corpus.ai, l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations », contient la section « Envoi vers vos outils », réglage « Envoyer les prospects vers votre CRM ». Indiquez l'adresse qui doit recevoir les prospects : votre CRM, Zapier ou Make.
 
-À chaque prospect qualifié et à chaque demande de rappel d'un visiteur, Corpus.ai envoie automatiquement les informations à cette adresse : nom du corpus, résumé du besoin, maturité du prospect et coordonnées données par le visiteur. L'envoi est signé, pour que votre outil vérifie qu'il vient bien de Corpus.ai, et l'adresse doit être sécurisée (https). Un bouton « Envoyer un test » permet de vérifier le branchement.
+À chaque prospect qualifié et à chaque demande de rappel d'un visiteur, Corpus.ai envoie automatiquement les informations à cette adresse : nom du corpus, résumé du besoin, maturité du prospect et coordonnées données par le visiteur. L'envoi porte une clé de vérification, pour que votre outil vérifie qu'il vient bien de Corpus.ai (Zapier et Make n'en ont pas besoin), et l'adresse doit être sécurisée (https). Un bouton « Envoyer un test » permet de vérifier le branchement.
 
-Les conversations de test faites depuis l'application n'envoient rien. Le détail technique, pour la personne qui branche l'outil, figure dans Aide, puis Documentation, rubrique « Prospects et rendez-vous ».
+Les conversations de test faites depuis l'application n'envoient rien. Le détail technique, pour la personne qui branche l'outil, est replié sous « Pour votre développeur » dans ce même réglage, et figure dans Aide, puis Documentation, rubrique « Prospects et rendez-vous ».
 
 Il n'existe pas encore de connexion directe à un CRM particulier : passez par Zapier, Make ou l'adresse de réception de votre CRM.
 
