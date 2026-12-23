@@ -23,7 +23,7 @@ export type VisibilityChange =
  * Décide si le passage à `target` est permis. Passer en public est refusé
  * quand le corpus contient des données internes sensibles : un analyseur
  * (pièces administratives) ou des enregistrements de réunion. Le widget
- * n'est jamais publié automatiquement : il le sera depuis l'onglet Widget.
+ * n'est jamais publié automatiquement : il le sera depuis l'onglet Installer.
  */
 export function planVisibilityChange(
   current: { useCase: ChatbotUseCase; audioDocuments: number },

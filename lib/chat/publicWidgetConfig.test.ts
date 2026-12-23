@@ -53,6 +53,12 @@ describe('loadPublicWidgetConfig', () => {
     expect((await loadPublicWidgetConfig(client({ ...row, widget_teaser_enabled: false, widget_teaser_text: 'Un projet ?' }), 'c1')).teaser).toBeUndefined();
   });
 
+  it('gives the color chosen in the Personnaliser tab, nothing while the column is missing or empty', async () => {
+    expect((await loadPublicWidgetConfig(client({ ...row, widget_color: '#0f766e' }), 'c1')).color).toBe('#0f766e');
+    expect((await loadPublicWidgetConfig(client({ ...row, widget_color: null }), 'c1')).color).toBeUndefined();
+    expect((await loadPublicWidgetConfig(client(row), 'c1')).color).toBeUndefined();
+  });
+
   it('falls back to a plain widget for an unknown corpus', async () => {
     expect(await loadPublicWidgetConfig(client(null), 'cx')).toEqual({ allowUploads: false, allowDictation: false, showLoadingSteps: false });
   });

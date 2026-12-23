@@ -42,6 +42,18 @@ describe('listCapabilities', () => {
     expect(caps.find((c) => c.id === 'source_refresh')?.status).toBe('active');
   });
 
+  it('sets the visitor options and product cards directly in the Capabilities tab', () => {
+    const caps = listCapabilities({ ...base, allow_visitor_uploads: true, show_product_cards: false }, 'pme');
+    for (const id of ['visitor_uploads', 'visitor_file_reading', 'visitor_dictation', 'product_cards']) {
+      expect(caps.find((c) => c.id === id)?.tab).toBeNull();
+    }
+    expect(caps.find((c) => c.id === 'visitor_uploads')?.status).toBe('active');
+    expect(caps.find((c) => c.id === 'product_cards')?.status).toBe('inactive');
+    expect(listCapabilities(base, 'pme').find((c) => c.id === 'product_cards')?.status).toBe('active');
+    expect(listCapabilities(base, 'solo').find((c) => c.id === 'product_cards')?.status).toBe('locked');
+    expect(ids({ ...base, use_case: 'second_cerveau' })).not.toContain('product_cards');
+  });
+
   it('locks premium capabilities below their plan, whatever the stored flag', () => {
     const caps = listCapabilities({ ...base, analyze_visitor_files: true }, 'solo');
     expect(caps.find((c) => c.id === 'visitor_file_reading')?.status).toBe('locked');

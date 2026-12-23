@@ -9,6 +9,7 @@ import {
   GENERATED_DOCS_ALLOWED_PLANS,
   LEAD_WEBHOOK_ALLOWED_PLANS,
   PLAN_ORDER,
+  PRODUCT_CARDS_ALLOWED_PLANS,
   VISITOR_FILE_ANALYSIS_ALLOWED_PLANS,
 } from '@/lib/billing/plans';
 
@@ -42,6 +43,8 @@ export interface CapabilityInput {
   /** Absent avant la migration 0059. */
   allow_visitor_dictation?: boolean;
   analyze_visitor_files: boolean;
+  /** Fiches produit sous les réponses (migration 0062), activées par défaut. */
+  show_product_cards?: boolean;
   calendar_provider: CalendarProvider | null;
   /** « request » par défaut : demande transmise au propriétaire. */
   calendar_booking?: CalendarBooking;
@@ -205,21 +208,28 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
         label: 'Fichiers des visiteurs',
         description: 'Les visiteurs peuvent joindre un document à leur message.',
         status: c.allow_visitor_uploads ? 'active' : 'inactive',
-        tab: 'widget',
+        tab: null,
       },
       {
         id: 'visitor_file_reading',
         label: 'Lecture des fichiers reçus',
         description: 'Le widget lit le document joint par le visiteur pour lui répondre.',
         ...gated(plan, VISITOR_FILE_ANALYSIS_ALLOWED_PLANS, c.analyze_visitor_files),
-        tab: 'widget',
+        tab: null,
       },
       {
         id: 'visitor_dictation',
         label: 'Dictée vocale des visiteurs',
         description: 'Les visiteurs peuvent dicter leur question au micro, décomptée sur vos crédits.',
         status: c.allow_visitor_dictation ? 'active' : 'inactive',
-        tab: 'widget',
+        tab: null,
+      },
+      {
+        id: 'product_cards',
+        label: 'Fiches produit',
+        description: 'Les produits cités par une réponse s’affichent en cartes, avec image, prix et lien.',
+        ...gated(plan, PRODUCT_CARDS_ALLOWED_PLANS, c.show_product_cards !== false),
+        tab: null,
       }
     );
   }

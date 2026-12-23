@@ -83,11 +83,11 @@ export default function SettingsTab({ chatbot }: TabProps) {
       )}
 
       <TabSection
-        title="Visibilité"
+        title="Pour qui est ce corpus ?"
         description={
           kind === 'analyse'
             ? 'Un analyseur de documents contient des pièces internes : il reste toujours privé.'
-            : 'Un corpus privé ne sert que votre équipe. Un corpus public peut être intégré à votre site.'
+            : 'Public : il répond aux visiteurs de votre site, une fois installé et mis en ligne dans l’onglet Installer. Privé : il ne sert que votre équipe. Changer change aussi les onglets du corpus.'
         }
       >
         {kind !== 'analyse' && <VisibilitySwitch chatbotId={chatbot.id} initialValue={visibilityOf(chatbot.use_case)} />}

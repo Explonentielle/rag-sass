@@ -14,6 +14,8 @@ export interface PublicWidgetConfig {
   appearance?: WidgetAppearance;
   /** Bulle d'invitation à côté du bouton du widget (migration 0064), absente si désactivée. */
   teaser?: string;
+  /** Couleur choisie dans l'onglet Personnaliser (migration 0073) ; data-primary-color du site passe avant. */
+  color?: string;
   /** Quota du mois épuisé en mode `block` (roadmap V2 P6.18) : rien n'est affiché au visiteur, sans en dire la raison. */
   unavailable?: true;
 }
@@ -45,6 +47,8 @@ export async function loadPublicWidgetConfig(admin: SupabaseClient<Database>, ch
     allowDictation: 'allow_visitor_dictation' in chatbot && chatbot.allow_visitor_dictation === true,
     showLoadingSteps: chatbot.show_loading_steps ?? false,
     teaser: widgetTeaserText(chatbot.widget_teaser_enabled, chatbot.widget_teaser_text),
+    // La colonne peut ne pas encore exister en base (select '*').
+    ...('widget_color' in chatbot && chatbot.widget_color ? { color: chatbot.widget_color } : {}),
     appearance: toWidgetAppearance(chatbot, {
       logoUrl: getLogoPublicUrl(admin, chatbot.logo_path),
       showBranding: !org || WIDGET_BRANDING_PLANS.includes(org.plan),

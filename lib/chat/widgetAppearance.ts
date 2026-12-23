@@ -37,6 +37,19 @@ export function toWidgetAppearance(
 
 type ParseResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
+// Couleur du widget choisie à l'écran (migration 0073) : même forme que la contrainte de la colonne.
+const WIDGET_COLOR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+/** null ou chaîne vide revient à la couleur par défaut ; sinon #rgb ou #rrggbb, rangée en minuscules. */
+export function parseWidgetColor(input: unknown): ParseResult<string | null> {
+  if (input === null) return { ok: true, value: null };
+  if (typeof input !== 'string') return { ok: false, error: 'La couleur doit être une chaîne (ou null).' };
+  const trimmed = input.trim();
+  if (trimmed === '') return { ok: true, value: null };
+  if (!WIDGET_COLOR_RE.test(trimmed)) return { ok: false, error: 'La couleur doit être au format #rrggbb, par exemple #0f766e.' };
+  return { ok: true, value: trimmed.toLowerCase() };
+}
+
 /** null ou chaîne vide efface la valeur ; sinon texte rogné d'au plus `maxChars` caractères. */
 export function parseOptionalText(input: unknown, label: string, maxChars: number): ParseResult<string | null> {
   if (input === null) return { ok: true, value: null };

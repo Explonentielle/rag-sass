@@ -25,6 +25,7 @@ const GROUPS: Record<CorpusKind, { id: string; label: string; tabs: CorpusTab[] 
   site: [
     { id: 'connaissances', label: 'Connaissances', tabs: ['connaissances'] },
     { id: 'tester', label: 'Tester', tabs: ['utiliser'] },
+    { id: 'personnaliser', label: 'Personnaliser', tabs: ['apparence'] },
     { id: 'installer', label: 'Installer', tabs: ['widget'] },
     { id: 'suivi', label: 'Suivi', tabs: ['statistiques', 'conversations'] },
     { id: 'reglages', label: 'Réglages', tabs: ['comportement', 'capacites', 'leads', 'reglages'] },

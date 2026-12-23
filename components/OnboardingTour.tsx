@@ -315,8 +315,8 @@ export default function OnboardingTour({
 ></script>`}
             />
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              Pensez à publier le widget et à indiquer vos sites autorisés dans l'onglet Widget. Couleur,
-              cadre intégré et autres options : Aide, Documentation.
+              Pensez à le mettre en ligne et à indiquer l'adresse de votre site dans l'onglet Installer. Couleur,
+              logo et message d'accueil : onglet Personnaliser.
             </p>
           </div>
         )}

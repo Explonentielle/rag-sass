@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-// Bloc de code avec un bouton Copier (visite guidée, Aide) ; l'onglet Widget a sa carte à lui (components/EmbedCode.tsx).
+// Bloc de code avec un bouton Copier (visite guidée, Aide, onglet Installer).
 export function CopyableCode({ code, className = '' }: { code: string; className?: string }) {
   const [copied, setCopied] = useState(false);
 

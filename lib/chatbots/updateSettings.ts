@@ -14,6 +14,7 @@ import type { CalendarProvider, ChatbotUseCase, CorpusTypeId, Database, SourceRe
 import { isCorpusVisibility, planVisibilityChange, type CorpusVisibility } from '@/lib/chat/corpusVisibility';
 import {
   parseOptionalText,
+  parseWidgetColor,
   parseSuggestedQuestions,
   MAX_BOT_NAME_CHARS,
   MAX_WELCOME_MESSAGE_CHARS,
@@ -57,6 +58,8 @@ export async function updateCorpusSettings(
   const widgetTeaserEnabled: boolean | undefined =
     typeof body?.widgetTeaserEnabled === 'boolean' ? body.widgetTeaserEnabled : undefined;
   const widgetTeaserTextInput: unknown = body?.widgetTeaserText;
+  // Couleur du widget choisie dans l'onglet Personnaliser (migration 0073).
+  const widgetColorInput: unknown = body?.widgetColor;
   const allowLeadQualification: boolean | undefined = body?.allowLeadQualification;
   const showLoadingSteps: boolean | undefined = body?.showLoadingSteps;
   const loadingMessagesInput: unknown = body?.loadingMessages;
@@ -188,6 +191,12 @@ export async function updateCorpusSettings(
     const parsed = parseOptionalText(widgetTeaserTextInput, "Le texte de l'invitation", WIDGET_TEASER_MAX_CHARS);
     if (!parsed.ok) return { ok: false, status: 400, error: parsed.error };
     widgetTeaserText = parsed.value;
+  }
+  let widgetColor: string | null | undefined;
+  if (widgetColorInput !== undefined) {
+    const parsed = parseWidgetColor(widgetColorInput);
+    if (!parsed.ok) return { ok: false, status: 400, error: parsed.error };
+    widgetColor = parsed.value;
   }
   let welcomeMessage: string | null | undefined;
   if (welcomeMessageInput !== undefined) {
@@ -463,6 +472,7 @@ export async function updateCorpusSettings(
     ...(showProductCards !== undefined ? { show_product_cards: showProductCards } : {}),
     ...(widgetTeaserEnabled !== undefined ? { widget_teaser_enabled: widgetTeaserEnabled } : {}),
     ...(widgetTeaserText !== undefined ? { widget_teaser_text: widgetTeaserText } : {}),
+    ...(widgetColor !== undefined ? { widget_color: widgetColor } : {}),
     ...(allowLeadQualification !== undefined ? { allow_lead_qualification: allowLeadQualification } : {}),
     ...(showLoadingSteps !== undefined ? { show_loading_steps: showLoadingSteps } : {}),
     ...(notificationEmail !== undefined ? { notification_email: notificationEmail } : {}),

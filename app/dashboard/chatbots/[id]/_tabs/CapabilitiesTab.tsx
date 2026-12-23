@@ -6,9 +6,13 @@ import TaskCaptureSettings from '@/components/TaskCaptureSettings';
 import GeneratedDocSettings from '@/components/GeneratedDocSettings';
 import CalendarSettings from '@/components/CalendarSettings';
 import AgentToolsSettings from '@/components/AgentToolsSettings';
+import VisitorUploadsToggle from '@/components/VisitorUploadsToggle';
+import FileAnalysisToggle from '@/components/FileAnalysisToggle';
+import VisitorDictationToggle from '@/components/VisitorDictationToggle';
+import ProductCardsToggle from '@/components/ProductCardsToggle';
 import { agentToolsForKind } from '@/lib/agent/agentTools';
 import { listConnections } from '@/lib/connectors/connections';
-import { PLAN_LABELS, SLOT_SUGGESTION_ALLOWED_PLANS } from '@/lib/billing/plans';
+import { PLAN_LABELS, PRODUCT_CARDS_ALLOWED_PLANS, SLOT_SUGGESTION_ALLOWED_PLANS, VISITOR_FILE_ANALYSIS_ALLOWED_PLANS } from '@/lib/billing/plans';
 import type { CalendarProvider } from '@/types/database';
 import { listCapabilities, type CapabilityStatus } from '@/lib/chat/corpusCapabilities';
 import { corpusKind, corpusTabs } from '@/lib/ai/corpusModels';
@@ -42,6 +46,8 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
   const lastCompactAlone = compact.length % 2 === 1 ? compact[compact.length - 1].id : null;
   const tabLabels = new Map(corpusTabs(corpusKind(chatbot.use_case)).map((t) => [t.id, t.label]));
   const activeCount = capabilities.filter((c) => c.status === 'active').length;
+  // Réglages des visiteurs venus de l'onglet Installer (roadmap V2 P6.22) : l'interrupteur porte sa propre explication.
+  const toggles = new Set(['visitor_uploads', 'visitor_file_reading', 'visitor_dictation', 'product_cards']);
 
   return (
     <TabSection
@@ -64,7 +70,41 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
                   {cap.requiredPlan ? `Dès ${PLAN_LABELS[cap.requiredPlan]}` : status.label}
                 </span>
               </div>
-              <p className="mt-1.5 text-sm text-slate-500">{cap.description}</p>
+              {!toggles.has(cap.id) && <p className="mt-1.5 text-sm text-slate-500">{cap.description}</p>}
+
+              {cap.id === 'visitor_uploads' && (
+                <div className="mt-3">
+                  <VisitorUploadsToggle
+                    chatbotId={chatbot.id}
+                    initialValue={chatbot.allow_visitor_uploads}
+                    emailNotificationsReady={chatbot.allow_email_tool && !!chatbot.notification_email}
+                  />
+                </div>
+              )}
+              {cap.id === 'visitor_file_reading' && (
+                <div className="mt-3">
+                  <FileAnalysisToggle
+                    chatbotId={chatbot.id}
+                    initialValue={chatbot.analyze_visitor_files}
+                    uploadsEnabled={chatbot.allow_visitor_uploads}
+                    allowed={!!plan && VISITOR_FILE_ANALYSIS_ALLOWED_PLANS.includes(plan)}
+                  />
+                </div>
+              )}
+              {cap.id === 'visitor_dictation' && (
+                <div className="mt-3">
+                  <VisitorDictationToggle chatbotId={chatbot.id} initialValue={chatbot.allow_visitor_dictation} />
+                </div>
+              )}
+              {cap.id === 'product_cards' && (
+                <div className="mt-3">
+                  <ProductCardsToggle
+                    chatbotId={chatbot.id}
+                    initialValue={chatbot.show_product_cards !== false}
+                    allowed={!!plan && PRODUCT_CARDS_ALLOWED_PLANS.includes(plan)}
+                  />
+                </div>
+              )}
 
               {cap.id === 'tasks' && (
                 <div className="mt-4">

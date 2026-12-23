@@ -22,6 +22,7 @@ import { corpusNavGroups } from './_tabs/navGroups';
 import KnowledgeTab from './_tabs/KnowledgeTab';
 import BehaviorTab from './_tabs/BehaviorTab';
 import WidgetTab from './_tabs/WidgetTab';
+import AppearanceTab from './_tabs/AppearanceTab';
 import LeadsTab from './_tabs/LeadsTab';
 import SettingsTab from './_tabs/SettingsTab';
 import CapabilitiesTab from './_tabs/CapabilitiesTab';
@@ -45,6 +46,8 @@ function TabContent({ tab, kind, props }: { tab: CorpusTab; kind: CorpusKind; pr
       return <CapabilitiesTab {...props} />;
     case 'widget':
       return <WidgetTab {...props} />;
+    case 'apparence':
+      return <AppearanceTab {...props} />;
     case 'leads':
       return <LeadsTab {...props} />;
     case 'statistiques':
@@ -124,7 +127,7 @@ export default async function CorpusPage({ params: paramsPromise, searchParams: 
             {kind === 'site' && (
               <Link href={tabHref('widget')} className="rounded-lg">
                 <Badge tone={chatbot.is_public ? 'green' : 'neutral'} dot>
-                  {chatbot.is_public ? 'Widget publié' : 'Widget non publié'}
+                  {chatbot.is_public ? 'En ligne' : 'Hors ligne'}
                 </Badge>
               </Link>
             )}

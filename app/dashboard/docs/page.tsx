@@ -122,7 +122,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
                 {
                   n: '3',
                   t: 'Tester puis publier',
-                  b: 'Posez vos questions dans l’onglet Tester ou Interroger. Pour un corpus public, publiez ensuite le widget depuis l’onglet Installer.',
+                  b: 'Posez vos questions dans l’onglet Tester ou Interroger. Pour un corpus public, réglez son apparence dans l’onglet Personnaliser, puis installez-le et mettez-le en ligne depuis l’onglet Installer.',
                 },
               ].map((s) => (
                 <Card key={s.n} className="p-5">
@@ -206,21 +206,20 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
                 <p>Documents internes : dans Réglages, puis Comportement, le corpus peut vous transmettre une demande de rappel ou un message important. Corpus public : l’adresse de notification se règle dans Réglages, puis Prospects et intégrations, et sert aussi aux prospects qualifiés et aux fichiers reçus.</p>
               </Item>
               <Item title="Pendant la réponse">
-                <p>Messages ou étapes affichés le temps que la réponse arrive. Documents internes : dans Réglages, puis Comportement, avec l’apparence du chat (nom, logo, accueil, questions proposées). Corpus public : dans l’onglet Installer.</p>
+                <p>Messages ou étapes affichés le temps que la réponse arrive. Documents internes : dans Réglages, puis Comportement, avec l’apparence du chat (nom, logo, accueil, questions proposées). Corpus public : dans l’onglet Personnaliser.</p>
               </Item>
             </div>
           </Section>
 
-          <Section id="widget" title="Intégrer le widget sur votre site" intro="Pour un corpus public. Le code exact de chaque corpus, prêt à copier, est dans son onglet Installer ; ci-dessous, celui de votre premier corpus public.">
+          <Section id="widget" title="Intégrer le widget sur votre site" intro="Pour un corpus public. L’onglet Installer de chaque corpus vous guide en trois étapes : bulle ou barre de recherche, adresse de votre site, puis le code prêt à copier, avec des pas à pas WordPress, Wix et Shopify et un message tout prêt pour votre webmaster. Ci-dessous, le code de votre premier corpus public.">
             <Item title="Bulle flottante (recommandé)">
               <p>
                 Une ligne à coller avant <Code>{'</body>'}</Code>. Elle affiche une bulle en bas à droite qui s’ouvre sur le
-                chat ; <Code>data-primary-color</Code> (facultatif) applique votre couleur.
+                chat. Sa couleur se règle dans l’onglet Personnaliser ; <Code>data-primary-color</Code>, si vous l’ajoutez au code, passe avant.
               </p>
               <CodeBlock>{`<script
   src="${origin}/widget.js"
   data-chatbot-id="${sampleId}"
-  data-primary-color="#0f766e"
 ></script>`}</CodeBlock>
             </Item>
             <Item title="Barre de recherche dans une page">
@@ -234,11 +233,10 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
   src="${origin}/widget.js"
   data-chatbot-id="${sampleId}"
   data-mode="search"
-  data-primary-color="#0f766e"
   data-placeholder="Rechercher un produit ou poser une question"
 ></script>`}</CodeBlock>
               <p>
-                <Code>data-primary-color</Code> et <Code>data-placeholder</Code> (texte du champ) sont facultatifs. La bulle et la barre peuvent
+                <Code>data-placeholder</Code> (texte du champ) est facultatif. La bulle et la barre peuvent
                 cohabiter sur une même page.
               </p>
             </Item>
@@ -251,17 +249,17 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
   allow="microphone"
   style="border:none;"
 ></iframe>`}</CodeBlock>
-              <p>L’attribut <code>allow=&quot;microphone&quot;</code> sert à la dictée vocale des visiteurs, si vous l’activez dans l’onglet Installer.</p>
+              <p>L’attribut <code>allow=&quot;microphone&quot;</code> sert à la dictée vocale des visiteurs, si vous l’activez dans l’onglet Réglages, puis Capacités.</p>
             </Item>
             <div className="grid gap-4 md:grid-cols-2">
               <Item title="Sites autorisés">
-                <p>Listez les domaines autorisés à afficher le widget : ailleurs, le navigateur le bloque et l’API refuse les appels.</p>
+                <p>Étape 2 de l’onglet Installer : tapez l’adresse de votre site, la version avec « www » est ajoutée d’elle-même. Ailleurs, le navigateur bloque le widget et l’API refuse les appels.</p>
               </Item>
               <Item title="Apparence">
-                <p>Nom, logo, message d’accueil et questions proposées. La mention « Propulsé par Corpus.ai » disparaît à partir du palier Pro.</p>
+                <p>Onglet Personnaliser, avec un aperçu qui change pendant que vous réglez : nom, logo, couleur, message d’accueil, questions proposées, bulle d’invitation, messages d’attente. La mention « Propulsé par Corpus.ai » disparaît à partir du palier Pro.</p>
               </Item>
               <Item title="Fichiers des visiteurs">
-                <p>Les visiteurs peuvent joindre un document ; à partir du palier PME, le corpus le lit pour leur répondre.</p>
+                <p>Onglet Réglages, puis Capacités, comme la dictée et les fiches produit : les visiteurs peuvent joindre un document ; à partir du palier PME, le corpus le lit pour leur répondre.</p>
               </Item>
               <Item title="Statistiques">
                 <p>Questions par jour, questions restées sans réponse (à compléter dans vos documents), réponses jugées pas utiles. Pour un corpus Documents internes, statistiques et conversations sont réunies dans l’onglet Historique.</p>
@@ -414,7 +412,7 @@ function isValid(secret, timestamp, rawBody, header) {
                 <p>Vérifiez qu’il contient du texte lisible (ou une image nette pour un scan). Supprimez-le et ajoutez-le à nouveau ; les PDF protégés par mot de passe ne sont pas lus.</p>
               </Item>
               <Item title="Le widget n’apparaît pas">
-                <p>Le corpus doit être public (onglet Réglages, puis Général) et le widget publié (onglet Installer), et votre domaine présent dans les sites autorisés.</p>
+                <p>Le corpus doit être public (onglet Réglages, puis Général) et l’assistant en ligne (onglet Installer, « Mettre en ligne »), et votre site indiqué à l’étape 2 de ce même onglet.</p>
               </Item>
               <Item title="Le corpus ne répond plus">
                 <p>Quota de crédits atteint : voyez la jauge dans les Paramètres, changez de palier ou activez le débit automatique.</p>

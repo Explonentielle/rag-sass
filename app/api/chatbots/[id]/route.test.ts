@@ -43,6 +43,14 @@ describe('PATCH /api/chatbots/[id]', () => {
     expect(updates).toEqual([{ sections: null }]);
   });
 
+  it('saves the widget color sent alone and refuses a malformed one', async () => {
+    expect((await patch({ widgetColor: '#0F766E' })).status).toBe(200);
+    expect((await patch({ widgetColor: '' })).status).toBe(200);
+    expect(updates).toEqual([{ widget_color: '#0f766e' }, { widget_color: null }]);
+    expect((await patch({ widgetColor: 'red' })).status).toBe(400);
+    expect(updates).toHaveLength(2);
+  });
+
   it('refuses a request that changes nothing', async () => {
     const res = await patch({});
     expect(res.status).toBe(400);

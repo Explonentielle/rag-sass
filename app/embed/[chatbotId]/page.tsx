@@ -30,7 +30,6 @@ export default async function EmbedPage({ params: paramsPromise, searchParams: s
 }) {
   const params = await paramsPromise;
   const searchParams = await searchParamsPromise;
-  const accentColor = readAccentColor(searchParams.color);
 
   // No session on this route (anonymous iframe) — admin client, same as
   // /api/public-chat. Not gated behind the full is_public/allowed_origins
@@ -41,9 +40,11 @@ export default async function EmbedPage({ params: paramsPromise, searchParams: s
   // exist.
   // Bouton fichier et micro : affichage seulement, /api/public-chat/files et
   // /api/public-chat/transcribe vérifient les réglages côté serveur.
-  const { loadingMessages, allowUploads, allowDictation, showLoadingSteps, appearance, teaser, unavailable } = await loadCachedPublicWidgetConfig(
+  const { loadingMessages, allowUploads, allowDictation, showLoadingSteps, appearance, teaser, unavailable, color } = await loadCachedPublicWidgetConfig(
     params.chatbotId
   );
+  // data-primary-color du code d'intégration d'abord (sites déjà installés), puis la couleur de l'onglet Personnaliser.
+  const accentColor = readAccentColor(searchParams.color) ?? color;
 
   const mode = resolveEmbedMode(searchParams);
 

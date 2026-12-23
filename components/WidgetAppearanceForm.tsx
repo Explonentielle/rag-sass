@@ -11,6 +11,7 @@ import {
   MAX_SUGGESTED_QUESTION_CHARS,
   MAX_WELCOME_MESSAGE_CHARS,
 } from '@/lib/chat/widgetAppearance';
+import { usePreviewUpdate } from '@/components/WidgetPreview';
 
 export default function WidgetAppearanceForm({
   chatbotId,
@@ -33,6 +34,7 @@ export default function WidgetAppearanceForm({
 }) {
   const router = useRouter();
   const team = audience === 'team';
+  const preview = usePreviewUpdate();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [botName, setBotName] = useState(initialBotName ?? '');
@@ -102,6 +104,7 @@ export default function WidgetAppearanceForm({
       return;
     }
     setLogoUrl(body.logoUrl);
+    preview({ logoUrl: body.logoUrl });
     router.refresh();
   }
 
@@ -115,6 +118,7 @@ export default function WidgetAppearanceForm({
       return;
     }
     setLogoUrl(null);
+    preview({ logoUrl: null });
     router.refresh();
   }
 
@@ -166,6 +170,7 @@ export default function WidgetAppearanceForm({
           value={botName}
           onChange={(e) => {
             setBotName(e.target.value);
+            preview({ botName: e.target.value });
             markDirty();
           }}
           maxLength={MAX_BOT_NAME_CHARS}
@@ -179,6 +184,7 @@ export default function WidgetAppearanceForm({
           value={welcomeMessage}
           onChange={(e) => {
             setWelcomeMessage(e.target.value);
+            preview({ welcomeMessage: e.target.value });
             markDirty();
           }}
           maxLength={MAX_WELCOME_MESSAGE_CHARS}
@@ -198,6 +204,13 @@ export default function WidgetAppearanceForm({
           value={questionsText}
           onChange={(e) => {
             setQuestionsText(e.target.value);
+            preview({
+              suggestedQuestions: e.target.value
+                .split('\n')
+                .map((q) => q.trim())
+                .filter(Boolean)
+                .slice(0, MAX_SUGGESTED_QUESTIONS),
+            });
             markDirty();
           }}
           rows={4}

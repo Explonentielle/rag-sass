@@ -3,6 +3,7 @@ import {
   readableTextOn,
   parseOptionalText,
   parseSuggestedQuestions,
+  parseWidgetColor,
   detectLogoExtension,
   validateLogoBytes,
   MAX_LOGO_BYTES,
@@ -90,5 +91,24 @@ describe('readableTextOn', () => {
 
   it('retombe sur le blanc pour une valeur illisible', () => {
     expect(readableTextOn('rouge')).toBe('#ffffff');
+  });
+});
+
+describe('parseWidgetColor', () => {
+  it('accepts #rgb and #rrggbb, stored in lower case', () => {
+    expect(parseWidgetColor('#0F766E')).toEqual({ ok: true, value: '#0f766e' });
+    expect(parseWidgetColor(' #abc ')).toEqual({ ok: true, value: '#abc' });
+  });
+
+  it('goes back to the default color with null or an empty string', () => {
+    expect(parseWidgetColor(null)).toEqual({ ok: true, value: null });
+    expect(parseWidgetColor('  ')).toEqual({ ok: true, value: null });
+  });
+
+  it('refuses anything that is not a plain hex color', () => {
+    expect(parseWidgetColor('red').ok).toBe(false);
+    expect(parseWidgetColor('#0f766e80').ok).toBe(false);
+    expect(parseWidgetColor('#0f766e;background:url(x)').ok).toBe(false);
+    expect(parseWidgetColor(12).ok).toBe(false);
   });
 });

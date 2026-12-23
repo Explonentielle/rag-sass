@@ -286,6 +286,7 @@ export interface Database {
           show_product_cards: boolean;
           widget_teaser_enabled: boolean;
           widget_teaser_text: string | null;
+          widget_color: string | null;
           show_loading_steps: boolean;
           loading_messages: string[] | null;
           use_case: ChatbotUseCase;
@@ -333,6 +334,7 @@ export interface Database {
           show_product_cards?: boolean;
           widget_teaser_enabled?: boolean;
           widget_teaser_text?: string | null;
+          widget_color?: string | null;
           show_loading_steps?: boolean;
           loading_messages?: string[] | null;
           use_case?: ChatbotUseCase;
@@ -379,6 +381,7 @@ export interface Database {
           show_product_cards?: boolean;
           widget_teaser_enabled?: boolean;
           widget_teaser_text?: string | null;
+          widget_color?: string | null;
           show_loading_steps?: boolean;
           loading_messages?: string[] | null;
           use_case?: ChatbotUseCase;

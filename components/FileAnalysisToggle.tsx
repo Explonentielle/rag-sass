@@ -69,7 +69,7 @@ export default function FileAnalysisToggle({
         </span>
         {!uploadsEnabled && (
           <span className="mt-1 block text-xs text-brass-700">
-            Activez d&apos;abord l&apos;envoi de fichiers ci-dessus.
+            Activez d&apos;abord « Fichiers des visiteurs ».
           </span>
         )}
         {!allowed && (

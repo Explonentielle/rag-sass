@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { DEFAULT_WIDGET_TEASER, WIDGET_TEASER_MAX_CHARS } from '@/lib/chat/widgetTeaser';
+import { usePreviewUpdate } from '@/components/WidgetPreview';
 
 // Bulle d'invitation à côté du bouton du widget (migration 0064) : activée par défaut, texte personnalisable.
 export default function WidgetTeaserForm({
@@ -20,6 +21,7 @@ export default function WidgetTeaserForm({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const livePreview = usePreviewUpdate();
 
   async function save(patch: { widgetTeaserEnabled?: boolean; widgetTeaserText?: string | null }) {
     setSaving(true);
@@ -48,10 +50,12 @@ export default function WidgetTeaserForm({
   }
 
   async function handleToggle(checked: boolean) {
-    if (await save({ widgetTeaserEnabled: checked })) setEnabled(checked);
+    if (await save({ widgetTeaserEnabled: checked })) {
+      setEnabled(checked);
+      livePreview({ teaserEnabled: checked });
+    }
   }
 
-  const preview = text.trim() || DEFAULT_WIDGET_TEASER;
 
   return (
     <div className="space-y-4">
@@ -93,16 +97,11 @@ export default function WidgetTeaserForm({
               onChange={(e) => {
                 setText(e.target.value);
                 setSaved(false);
+                livePreview({ teaserText: e.target.value });
               }}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
             <p className="mt-1 text-xs text-slate-500">Laissez vide pour le texte par défaut. {WIDGET_TEASER_MAX_CHARS} caractères au plus.</p>
-          </div>
-          <div className="flex items-end justify-end gap-2 rounded-xl bg-slate-100 p-4" aria-label="Aperçu">
-            <span className="max-w-[16.5rem] rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm leading-snug text-slate-800 shadow-float">
-              {preview}
-            </span>
-            <span aria-hidden className="h-11 w-11 flex-shrink-0 rounded-full bg-slate-900" />
           </div>
           <div className="flex items-center gap-3">
             <button

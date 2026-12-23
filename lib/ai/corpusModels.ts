@@ -245,6 +245,7 @@ export type CorpusTab =
   | 'champs'
   | 'capacites'
   | 'widget'
+  | 'apparence'
   | 'leads'
   | 'statistiques'
   | 'conversations'
@@ -285,7 +286,8 @@ export function corpusTabs(kind: CorpusKind): CorpusTabDef[] {
     { id: 'connaissances', label: 'Connaissances' },
     { id: 'comportement', label: 'Comportement' },
     { id: 'capacites', label: 'Capacités' },
-    { id: 'widget', label: 'Widget' },
+    { id: 'apparence', label: 'Personnaliser' },
+    { id: 'widget', label: 'Installer' },
     { id: 'leads', label: 'Leads et intégrations' },
     { id: 'statistiques', label: 'Statistiques' },
     { id: 'conversations', label: 'Conversations' },
