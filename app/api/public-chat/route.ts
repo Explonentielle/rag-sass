@@ -357,6 +357,8 @@ export async function POST(request: Request) {
                   logCtx: { ...logCtx, conversationId },
                 })
               : false;
+          // Lead transmis par le serveur dans ce tour : pas d'outil de rappel, qui redemanderait une confirmation et ferait un doublon (J6).
+          const callbackEmail = pendingLeadSent ? null : notifyEmail;
           // Demandes de rendez-vous (docs/roadmap.md item 80) : agenda connecté au corpus.
           const calendarEnabled = !!chatbot.calendar_provider && CONNECTORS_ALLOWED_PLANS.includes(chatbot.plan);
           const calendarSettings = {
@@ -381,10 +383,10 @@ export async function POST(request: Request) {
                 })
               : [];
           const combinedTools = [
-            ...(notifyEmail
+            ...(callbackEmail
               ? [
                   createNotifyOwnerOfLeadTool(
-                    notifyEmail,
+                    callbackEmail,
                     visitorMessages,
                     { ...logCtx, conversationId },
                     chatbot.allow_visitor_uploads
@@ -410,7 +412,7 @@ export async function POST(request: Request) {
           const tools = combinedTools.length ? combinedTools : undefined;
 
           const toolsNote = [
-            notifyEmail ? NOTIFY_OWNER_PROMPT_NOTE : null,
+            callbackEmail ? NOTIFY_OWNER_PROMPT_NOTE : null,
             leadQualificationEmail
               ? buildLeadQualificationPromptNote(chatbot.lead_qualification_criteria, chatbot.meeting_link)
               : null,
