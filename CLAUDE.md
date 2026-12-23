@@ -83,10 +83,15 @@ texte de document...), seulement des longueurs/compteurs/ids.
 ## Documentation à tenir à jour (pas automatique, à faire explicitement)
 
 `docs/roadmap-v2.md` est la mémoire centralisée du projet (items `Px.y`,
-cités « roadmap V2 Px.y » dans les nouveaux commentaires). `docs/roadmap.md`
-est figée : elle ne sert plus qu'aux références « item N » des anciens
-commentaires. Après une implémentation notable :
-- ajouter une entrée dans `docs/roadmap-v2.md` ;
+cités « roadmap V2 Px.y » dans les nouveaux commentaires) ; son détail daté
+est dans `docs/roadmap-v2-journal.md`. `docs/roadmap.md` est figée : elle ne
+sert plus qu'aux références « item N » des anciens commentaires. Après une
+implémentation notable :
+- mettre à jour la ligne de l'item dans `docs/roadmap-v2.md` (statut court)
+  et écrire le détail daté dans `docs/roadmap-v2-journal.md`, section de sa
+  phase ;
+- écrire les notes de passation dans la section « À reprendre » de
+  `docs/roadmap-v2.md` ;
 - mettre à jour `docs/deployment.md` si une étape de déploiement change ;
 - mettre à jour `docs/architecture.md` si un composant ou un flux de
   données change.

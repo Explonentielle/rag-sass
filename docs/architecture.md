@@ -2,7 +2,8 @@
 
 Vue d'ensemble des composants, des données et des flux, mise à jour le
 2026-12-23. Le guide de mise en production est dans `docs/deployment.md`,
-l'historique des décisions dans `docs/roadmap.md` et `docs/roadmap-v2.md`.
+l'historique des décisions dans `docs/roadmap.md` et `docs/roadmap-v2-journal.md`
+(statuts dans `docs/roadmap-v2.md`).
 
 **Comment lire ce document** : la partie 4 dit ce qui est générique et ce qui
 est réglage. La partie 6 suit une question de bout en bout, étape par étape,

@@ -114,7 +114,8 @@ L'API `retriever.rrf` native d'Elasticsearch exige une licence Platinum. `hybrid
 - `docs/mcp.md` : brancher ses corpus sur ses outils IA (serveur MCP, clés d'API).
 - `docs/onboarding-bot/` : base de connaissances du produit (offres, démarrage, widget, fonctionnalités, FAQ), lue par le bot d'accueil.
 - `docs/rgpd-conformite.md` : sous-traitants, registre de traitement, mentions visiteur.
-- `docs/roadmap-v2.md` : backlog, décisions prises et leurs raisons (en cours).
+- `docs/roadmap-v2.md` : backlog, statuts des items et points à reprendre (en cours).
+- `docs/roadmap-v2-journal.md` : détail daté de la roadmap V2 (décisions et leurs raisons, mesures, tests en prod, audits, passations).
 - `docs/roadmap.md` : ancienne roadmap, figée (références « item N » des anciens commentaires).
 
 ## Méthode de travail
