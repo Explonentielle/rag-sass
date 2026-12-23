@@ -136,7 +136,7 @@ Les critères se règlent dans la section Catalogue, rubrique « Critères de re
 - liens de fiche produit ou adresses d'images mal formés ;
 - quelques incohérences repérées par une relecture automatique d'un échantillon de 30 lignes (une catégorie qui contredit le nom du produit, une valeur dans la mauvaise colonne).
 
-Chaque point donne le numéro de ligne de quelques produits concernés dans votre fichier et la correction à faire. Corrigez de préférence votre fichier source, puis réimportez-le : seuls les produits modifiés sont réindexés. Cette analyse ne consomme pas de crédits.
+Chaque point donne le numéro de ligne de quelques produits concernés dans votre fichier et la correction à faire. À côté de chaque produit cité, deux boutons : « Page du produit » ouvre sa page sur votre site (quand le fichier en donne une adresse valide), « Ce que le corpus a lu » montre la fiche telle que le corpus la lit pour répondre (sauf pour une ligne ignorée à l'import). Les comptes rendus des imports faits avant cette nouveauté n'ont pas ces boutons : réimportez le fichier pour les obtenir. Corrigez de préférence votre fichier source, puis réimportez-le : seuls les produits modifiés sont réindexés. Cette analyse ne consomme pas de crédits.
 
 ## Comment aider le corpus à comprendre les questions de vos clients sur un critère ?
 

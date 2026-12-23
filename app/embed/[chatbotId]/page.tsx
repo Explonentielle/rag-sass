@@ -1,6 +1,7 @@
 import ChatWidget from '@/components/ChatWidget';
 import EmbedBubbleWidget from '@/components/EmbedBubbleWidget';
 import EmbedSearchWidget from '@/components/EmbedSearchWidget';
+import EmbedUnavailable from '@/components/EmbedUnavailable';
 import { loadCachedPublicWidgetConfig } from '@/lib/chat/cachedWidgetConfig';
 import { readSearchPlaceholder, resolveEmbedMode } from '@/lib/chat/embedSearch';
 
@@ -40,11 +41,13 @@ export default async function EmbedPage({ params: paramsPromise, searchParams: s
   // exist.
   // Bouton fichier et micro : affichage seulement, /api/public-chat/files et
   // /api/public-chat/transcribe vérifient les réglages côté serveur.
-  const { loadingMessages, allowUploads, allowDictation, showLoadingSteps, appearance, teaser } = await loadCachedPublicWidgetConfig(
+  const { loadingMessages, allowUploads, allowDictation, showLoadingSteps, appearance, teaser, unavailable } = await loadCachedPublicWidgetConfig(
     params.chatbotId
   );
 
   const mode = resolveEmbedMode(searchParams);
+
+  if (unavailable) return <EmbedUnavailable mode={mode} />;
 
   if (mode === 'search') {
     return (

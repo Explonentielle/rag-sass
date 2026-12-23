@@ -104,7 +104,9 @@ export function withFileExamples(current: CatalogField[], detected: CatalogField
   return changed ? next : null;
 }
 
-/** Écrit (création ou mise à jour) puis indexe un produit ; renvoie ce qui a été fait. */
+type SyncOutcome = 'created' | 'updated' | 'unchanged' | 'failed';
+
+/** Écrit (création ou mise à jour) puis indexe un produit ; renvoie ce qui a été fait et la fiche lisible, sauf en échec. */
 async function syncProduct(
   admin: Admin,
   job: ImportJobRow,
@@ -112,7 +114,7 @@ async function syncProduct(
   existing: Existing | undefined,
   catalogFields: CatalogField[] | null,
   pages: PageSync = { supported: false }
-): Promise<'created' | 'updated' | 'unchanged' | 'failed'> {
+): Promise<{ outcome: SyncOutcome; documentId?: string }> {
   const hash = hashText(product.markdown);
   const outcome = pageOutcome({ catalogChanged: !existing || existing.hash !== hash, storedPageHash: existing?.page_hash, section: pages.section });
   if (existing && !outcome.reindex) {
@@ -120,7 +122,7 @@ async function syncProduct(
     if (pages.supported && outcome.pageHash !== (existing.page_hash ?? null)) {
       await admin.from('documents').update({ page_hash: outcome.pageHash }).eq('id', existing.id);
     }
-    return 'unchanged';
+    return { outcome: 'unchanged', documentId: existing.id };
   }
   // Sans la migration 0070, la colonne n'est jamais écrite : l'import reste celui d'avant.
   const pageHash = pages.supported ? { page_hash: outcome.pageHash } : {};
@@ -132,7 +134,7 @@ async function syncProduct(
       .from('documents')
       .update({ filename: product.filename, content_hash: hash, status: 'pending', error_message: null, ...pageHash })
       .eq('id', documentId);
-    if (error) return 'failed';
+    if (error) return { outcome: 'failed' };
   } else {
     const { data, error } = await admin
       .from('documents')
@@ -148,7 +150,7 @@ async function syncProduct(
       })
       .select('id')
       .single();
-    if (error || !data) return 'failed';
+    if (error || !data) return { outcome: 'failed' };
     documentId = data.id;
   }
 
@@ -161,8 +163,8 @@ async function syncProduct(
     useAiIndexing: false,
     catalogFields,
   });
-  if (result.status !== 'indexed') return 'failed';
-  return existing ? 'updated' : 'created';
+  if (result.status !== 'indexed') return { outcome: 'failed' };
+  return { outcome: existing ? 'updated' : 'created', documentId };
 }
 
 /**
@@ -396,7 +398,7 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
       return;
     }
     const rows = await withColumnRules(admin, job, parsed, catalogFields === null);
-    const { products, skipped } = catalogProducts(rows);
+    const { products, skipped, rowKeys } = catalogProducts(rows);
     if (products.length === 0) {
       await finish({ status: 'error', error_message: 'Aucun produit trouvé : il faut une colonne de titre (nom, titre, name, désignation…).' });
       return;
@@ -448,6 +450,8 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
     const before = { created: job.created_count ?? 0, updated: job.updated_count ?? 0 };
     const counters: Counters = { processed: 0, created_count: 0, updated_count: 0, unchanged_count: 0, failed_count: 0, skipped_count: skipped, removed_count: 0 };
     const pageReader = readPages ? await createPageReader(admin, job, products, existing, catalogFields) : null;
+    // Fiche de chaque produit, citée par le compte rendu de qualité (roadmap V2 P3.27).
+    const documentIds = new Map<string, string>();
     await admin
       .from('import_jobs')
       .update({ total: products.length, ...counters, new_fields: newFields.length > 0 ? newFields : null, ...(pageReader && { page_stats: pageReader.stats }) })
@@ -463,17 +467,17 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
       // Pages du lot lues avant d'indexer, en série par site (2 par seconde au plus) ; une page en erreur laisse la fiche du catalogue seule.
       const sections = pageReader ? await readBatchPages(pageReader, batch, existing) : null;
       for (let j = 0; j < batch.length; j += INDEX_CONCURRENCY) {
+        const slice = batch.slice(j, j + INDEX_CONCURRENCY);
         const results = await Promise.all(
-          batch
-            .slice(j, j + INDEX_CONCURRENCY)
-            .map((p) => syncProduct(admin, job, p, existing.get(p.key), catalogFields, { supported: pagesSupported, section: sections?.get(p.key) }))
+          slice.map((p) => syncProduct(admin, job, p, existing.get(p.key), catalogFields, { supported: pagesSupported, section: sections?.get(p.key) }))
         );
-        for (const r of results) {
+        results.forEach(({ outcome: r, documentId }, k) => {
+          if (documentId) documentIds.set(slice[k].key, documentId);
           if (r === 'created') counters.created_count++;
           else if (r === 'updated') counters.updated_count++;
           else if (r === 'unchanged') counters.unchanged_count++;
           else counters.failed_count++;
-        }
+        });
       }
       counters.processed += batch.length;
       await admin
@@ -500,7 +504,7 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
     // Compte rendu de qualité du fichier (roadmap V2 P3.20) : au mieux, l'import reste terminé sans lui.
     let quality = null;
     try {
-      quality = await catalogQualityReport(rows, catalogFields ?? [], job.file_format);
+      quality = await catalogQualityReport(rows, catalogFields ?? [], job.file_format, rowKeys.map((key) => (key ? documentIds.get(key) : null)));
     } catch (err) {
       logWarn('catalog_import.quality_failed', { ...logCtx, error: err instanceof Error ? err.message : String(err) });
     }

@@ -162,7 +162,7 @@ Si le widget Corpus.ai n'apparaît pas ou ne répond pas, vérifiez dans l'ordre
 2. **Le widget est publié** : onglet Installer, case « Accessible via le widget public et l'embed » cochée et sauvegardée.
 3. **Votre site est autorisé** : si la liste des sites autorisés n'est pas vide, l'adresse exacte de votre site doit y figurer, avec et sans « www » si besoin.
 4. **Le code est complet** : collé avant `</body>`, avec le bon identifiant de corpus.
-5. **Le quota n'est pas atteint** : si le corpus ne répond plus, regardez la jauge de crédits dans les Paramètres.
+5. **Le quota n'est pas atteint** : avec le réglage « Bloquer au quota », le widget disparaît de votre site quand le quota du mois est épuisé ; regardez la jauge de crédits dans les Paramètres.
 
 Après une modification de votre site, videz le cache de votre navigateur ou testez dans une fenêtre de navigation privée.
 
@@ -172,4 +172,4 @@ Dans Corpus.ai, chaque visiteur du widget public peut poser au plus 40 questions
 
 Au palier Gratuit, le widget de l'organisation est en plus limité à 5 crédits par jour, soit environ 12 questions, tous visiteurs confondus.
 
-Chaque question d'un visiteur consomme des crédits sur le quota mensuel de votre organisation, comme une question posée depuis l'application. Au-delà du quota, le comportement dépend de votre réglage dans les Paramètres : arrêt des réponses jusqu'au mois suivant, ou débit automatique des crédits supplémentaires à 2 € par tranche de 100.
+Chaque question d'un visiteur consomme des crédits sur le quota mensuel de votre organisation, comme une question posée depuis l'application. Au-delà du quota, le comportement dépend de votre réglage dans les Paramètres : arrêt des réponses jusqu'au mois suivant (le widget n'est alors plus affiché sur votre site, sans message de quota pour vos visiteurs), ou débit automatique des crédits supplémentaires à 2 € par tranche de 100.

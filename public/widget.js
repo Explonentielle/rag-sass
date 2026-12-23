@@ -21,6 +21,9 @@
  * <div data-corpus-search></div> là où la barre doit apparaître. Le script y insère une iframe pleine largeur
  * vers /embed/[chatbotId]?mode=search, dont la hauteur suit le contenu (components/EmbedSearchWidget.tsx).
  * data-placeholder (facultatif) : texte indicatif du champ. data-primary-color fonctionne aussi.
+ *
+ * Assistant indisponible (quota du mois épuisé en mode block, roadmap V2 P6.18) : l'iframe envoie
+ * { source, unavailable: true } et le script la masque, bulle comme barre de recherche.
  */
 (function () {
   var script = document.currentScript;
@@ -90,6 +93,11 @@
     if (event.source !== iframe.contentWindow) return;
     var data = event.data;
     if (!data || data.source !== 'corpus-widget') return;
+    // Assistant indisponible (roadmap V2 P6.18) : aucune bulle sur la page, sans message au visiteur.
+    if (data.unavailable === true) {
+      iframe.style.display = 'none';
+      return;
+    }
     applySize(!!data.open, !!data.teaser);
   });
 
@@ -131,7 +139,12 @@
     window.addEventListener('message', function (event) {
       if (event.source !== searchFrame.contentWindow) return;
       var data = event.data;
-      if (!data || data.source !== 'corpus-search' || typeof data.height !== 'number') return;
+      if (!data || data.source !== 'corpus-search') return;
+      if (data.unavailable === true) {
+        searchFrame.style.display = 'none';
+        return;
+      }
+      if (typeof data.height !== 'number') return;
       searchFrame.style.height = Math.max(48, Math.min(Math.ceil(data.height), 20000)) + 'px';
     });
 

@@ -5,7 +5,8 @@ import { logWarn } from '@/lib/logger';
 
 // Réglages du widget installé chez un client (/embed), gardés en cache : la page relisait la base à chaque
 // visite (0,5 à 1 s avant l'affichage du bouton, mesuré le 2026-12-21). Vidé à chaque enregistrement.
-const WIDGET_CONFIG_TTL_SECONDS = 300;
+// Une minute et non cinq : l'état du quota en fait partie (roadmap V2 P6.18) et sa bascule (nouveau mois) n'a aucun événement à écouter.
+const WIDGET_CONFIG_TTL_SECONDS = 60;
 
 export const widgetConfigTag = (chatbotId: string) => `widget-config:${chatbotId}`;
 

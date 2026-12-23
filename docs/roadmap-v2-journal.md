@@ -813,6 +813,33 @@ adresse absente des journaux. Non testé : migration appliquée, vrai flux
 téléchargé par le travailleur, cron réel, email réel, écran dans un
 navigateur.
 
+**P3.27 : liens dans le diagnostic du catalogue** (retour d'un testeur, fait
+le 2026-12-23, aucune migration, travailleur à reconstruire). Le compte rendu
+« Qualité de votre fichier » ne citait les produits que par numéro de ligne,
+nom et valeur : impossible d'ouvrir le produit en cause. Choix retenus :
+- Données : chaque exemple de `import_jobs.quality` (jsonb, pas de
+  migration) garde `documentId`, la fiche écrite ou mise à jour pour sa ligne
+  (créée, mise à jour ou inchangée ; rien pour une ligne ignorée ni pour une
+  indexation en échec), et `url`, l'adresse de la page du produit lue dans la
+  colonne de lien, seulement en http ou https (`productPageUrl`,
+  `lib/catalog/qualityText.ts`, 2 000 caractères au plus). `catalogProducts`
+  renvoie aussi `rowKeys` (clé de la fiche de chaque ligne, suffixe des
+  doublons compris) ; `syncProduct` renvoie l'identifiant du document ; le
+  travailleur passe la liste alignée sur les lignes à `catalogQualityReport`.
+- Écran (`components/CatalogQualityReport.tsx`) : à côté de chaque exemple,
+  « Page du produit » (nouvel onglet, `noopener noreferrer`, adresse revérifiée
+  à l'affichage) et « Ce que le corpus a lu » (`ViewChunksButton` réutilisé,
+  passages lus par la route existante sous RLS). Un ancien compte rendu, sans
+  ces champs, s'affiche comme avant, texte seul. Le texte renvoyé à l'outil
+  MCP `get_import_status` ne change pas.
+- Une fiche supprimée depuis l'import (corbeille, réimport avec retrait des
+  absents) : la fenêtre affiche son message d'erreur habituel.
+Testé (Vitest) : exemples avec fiche et adresse, ligne ignorée sans fiche,
+adresses `javascript:`, `ftp:` et relatives refusées, fiche absente après une
+indexation en échec, clés par ligne, rendu de l'ancien et du nouveau compte
+rendu (`renderToStaticMarkup`). Non testé : travailleur réel, écran dans un
+navigateur (batterie J41).
+
 **P3.16 : question générale répondue par quelques fiches.** « Quel est le
 délai de livraison ? » : aucune information générale dans le corpus ; le bot
 répond « sur commande, délai de 5 jours » d'après deux fiches (rail et montant
@@ -1578,6 +1605,66 @@ aucune, et le perdre obligerait à réindexer tous les clients. Fait :
   instantané ni restauration Elasticsearch, aucun envoi S3, ni l'image
   construite (paquets `postgresql17-client` et `rclone` d'Alpine supposés
   présents) : batterie J36.
+
+**P6.18, P6.19, P6.20 : retours des testeurs du 2026-12-23** (faits le même
+jour, aucune migration).
+
+**P6.19 : confirmation du mot de passe à l'inscription par email.** Champ
+« Confirmer le mot de passe » sur `/signup`, mêmes attributs que
+`set-password` et `ChangePasswordForm` (étiquette liée, `new-password`,
+6 caractères au minimum) et même message « Les deux mots de passe ne
+correspondent pas. », vérifié avant tout appel à Supabase
+(`signupFormError`, `lib/auth/signupForm.ts`). L'inscription Google ne
+change pas.
+
+**P6.20 : nom de l'organisation demandé une seule fois.** Avec la
+confirmation d'email, `signUp` ne renvoie pas de session : le nom saisi était
+perdu et `CreateOrgForm` le redemandait. Le nom (espaces retirés, 120
+caractères au plus comme dans les Paramètres, `maxLength` sur le champ) part
+dans les métadonnées de l'utilisateur (`options.data.pending_org_name`). Au
+premier accès au tableau de bord sans organisation, `createPendingOrg`
+(`lib/auth/pendingOrg.ts`) appelle `create_organization` avec la session de
+l'utilisateur (même fonction et même limite de 5 organisations que
+`CreateOrgForm`), efface le nom des métadonnées, puis redirige vers
+`/dashboard` (la liste des organisations de la requête est en cache). Échec :
+`CreateOrgForm` s'affiche avec le nom pré-rempli et la raison
+(`describeDbError`, jamais le message brut) ; s'il réussit ensuite, il efface
+aussi le nom gardé. Sans nom enregistré (Google, anciens comptes),
+`CreateOrgForm` comme avant. Avec session immédiate (confirmation désactivée),
+la page d'inscription ne crée plus l'organisation elle-même : elle envoie au
+tableau de bord, qui suit le même chemin. Limite : pas de verrou en base, deux
+onglets ouverts au même instant au tout premier accès pourraient créer deux
+organisations.
+
+**P6.18 : widget masqué au quota épuisé.** `/api/public-chat` répondait 402
+après la question, la bulle restait affichée. `loadPublicWidgetConfig` lit
+aussi `overage_mode` et appelle `checkQuota` (même calcul que la route, pas
+de copie) : `unavailable: true` seulement en mode `block` au-delà du quota du
+palier, sans aucun chiffre ; en `auto_bill`, au palier Métier ou si la
+consommation ne se lit pas, rien ne change. `/embed` rend alors
+`EmbedUnavailable` : pour la bulle et la barre de recherche, un marqueur vide
+(fond transparent dès le premier affichage) et un message
+`{ source: 'corpus-widget' | 'corpus-search', unavailable: true }` ; `widget.js`
+masque l'iframe (`display: none`), seulement pour un message de sa propre
+iframe ; un cadre posé à la main affiche « Cet assistant n'est pas disponible
+pour le moment. ». Cache : la configuration de `/embed` était gardée
+5 minutes, vidée à chaque enregistrement ; la bascule du quota n'a pas
+d'événement à écouter au changement de mois (et un changement de palier ou de
+réglage de dépassement ne vidait pas ce cache), d'où un délai court plutôt
+qu'un vidage : 60 s, relu en arrière-plan par `unstable_cache` (pas d'attente
+pour le visiteur). La route garde ses contrôles (402). Le widget de support de
+Corpus.ai (`/api/public-chat/config`) et les démos reçoivent l'indicateur sans
+le lire.
+Testé (Vitest) : validation des deux mots de passe et du nom, lecture des
+métadonnées (rien pour un compte Google), création au premier accès puis
+effacement du nom, repli avec nom et raison si la création échoue, jamais de
+message brut ; configuration « indisponible » seulement en `block` au-delà du
+quota (pas en dessous, pas en `auto_bill`, pas au palier Métier, pas en cas
+d'échec de lecture), sans chiffre ; `widget.js` qui masque la bulle et la
+barre sur message de leur iframe et ignore les autres ; rendu
+d'`EmbedUnavailable`. Non testé : vraie inscription avec email de
+confirmation, Supabase réel (métadonnées, `updateUser` depuis un composant
+serveur), cache de Vercel, vrai site client (batterie J38 à J40).
 
 ## Écarts fonctionnels avec Genial : détail
 

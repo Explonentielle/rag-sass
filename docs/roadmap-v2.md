@@ -117,7 +117,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 2.
 | P3.24 | « moins de 3 € » exclut 3 € (borne stricte), « 3 € maximum » l'inclut | ✅ 2026-12-22, vérifié en prod |
 | P3.25 | Produits disponibles devant les épuisés dans les résultats de catalogue | ✅ 2026-12-22, vérifié en prod |
 | P3.26 | Mise à jour automatique quotidienne d'un catalogue importé par son adresse (flux relu chaque jour, réimport par différence, pause et email après 3 échecs) | 🚀 2026-12-23 : codé, migration 0071 appliquée le 2026-12-23, travailleur à reconstruire |
-| P3.27 | Diagnostic du catalogue (P3.20) : pour chaque produit cité, un bouton vers la page du produit et un bouton vers ce qui a été indexé (la fiche telle que l'assistant la lit) | 📝 noté le 2026-12-23 : les exemples de `components/CatalogQualityReport.tsx` ne sont que du texte (ligne, nom, valeur) ; le rapport ne garde que le numéro de ligne, il faudra y enregistrer l'id du document et l'adresse du produit ; pas de bouton vers la page quand l'adresse manque ou est invalide |
+| P3.27 | Diagnostic du catalogue (P3.20) : pour chaque produit cité, un bouton vers la page du produit et un bouton vers ce qui a été indexé (la fiche telle que l'assistant la lit) | 🚀 2026-12-23 : boutons « Page du produit » et « Ce que le corpus a lu » sur chaque exemple, `documentId` et `url` enregistrés dans `import_jobs.quality` (aucune migration), travailleur à reconstruire ; anciens comptes rendus affichés comme avant |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 3.
 
@@ -168,9 +168,9 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.15 | Grand ménage du 2026-12-23 : code mort, aide client, doc technique, roadmap | 🛠️ en cours le 2026-12-23 |
 | P6.16 | Surveillance de la production : route de santé `/api/health`, battement du travailleur, moniteur externe, filet quotidien par email | 🚀 2026-12-23 : route de santé et battement du travailleur codés, migration 0072 appliquée le 2026-12-23, travailleur à reconstruire, moniteur externe à créer par le fondateur |
 | P6.17 | Sauvegardes quotidiennes : instantané Elasticsearch, `pg_dump` de la base Supabase, copie incrémentale des fichiers Storage, copie hors du VPS (S3, chiffrée), contrôle `backup` dans `/api/health`, procédure de restauration et de déménagement du VPS | 🚀 2026-12-23 : codé, variables à ajouter et conteneurs à relancer par le fondateur |
-| P6.18 | Widget masqué quand le quota du mois est épuisé (mode `block`), au lieu d'un message d'erreur « a atteint son quota » affiché au visiteur après sa question | 📝 noté le 2026-12-23 : aujourd'hui `/api/public-chat` répond 402 et la bulle reste affichée ; faire remonter l'état du quota dans la config publique (`lib/chat/publicWidgetConfig.ts`) et ne plus afficher le widget ; en `auto_bill`, rien ne change |
-| P6.19 | Inscription par email : demander de confirmer le mot de passe | 📝 noté le 2026-12-23 : `app/(auth)/signup/page.tsx` n'a qu'un champ, contrairement à `set-password` et `ChangePasswordForm` |
-| P6.20 | Nom de l'organisation demandé deux fois à l'inscription par email | 📝 noté le 2026-12-23 : avec la confirmation d'email, `signUp` ne renvoie pas de session, le nom saisi dans le formulaire est perdu et `CreateOrgForm` le redemande au premier accès au tableau de bord ; conserver le nom saisi et n'afficher `CreateOrgForm` que pour une inscription Google (ou un compte sans nom enregistré) |
+| P6.18 | Widget masqué quand le quota du mois est épuisé (mode `block`), au lieu d'un message d'erreur « a atteint son quota » affiché au visiteur après sa question | 🚀 2026-12-23 : `unavailable` dans la config publique (via `checkQuota`), bulle et barre masquées par `widget.js`, cadre brut neutre, cache de `/embed` ramené à 60 s ; `/api/public-chat` refuse toujours |
+| P6.19 | Inscription par email : demander de confirmer le mot de passe | 🚀 2026-12-23 : champ « Confirmer le mot de passe », même message que `set-password` |
+| P6.20 | Nom de l'organisation demandé deux fois à l'inscription par email | 🚀 2026-12-23 : nom gardé dans les métadonnées (`pending_org_name`), organisation créée au premier accès par `create_organization`, repli sur `CreateOrgForm` pré-rempli si la création échoue |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -253,6 +253,13 @@ cochée est retirée à la session suivante.
   automatique P3.26, boutiques P3.22, battement P6.16) :
   `cd ~/rag-sass/rag-sass && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker ocr`,
   puis vérifier `"worker":"ok"` sur `/api/health`.
+- [ ] Reconstruire le worker sur le VPS pour P3.27 (liens du compte rendu
+  « Qualité de votre fichier ») : `cd ~/rag-sass/rag-sass && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker`,
+  puis `"worker":"ok"` sur `/api/health` et batterie J41. Sans
+  reconstruction, rien ne casse : les comptes rendus restent sans boutons.
+- [ ] Recharger dans le bot de support les pages d'aide 02, 03, 04, 05 et 09
+  (retours des testeurs du 2026-12-23 : P3.27, P6.18, P6.19, P6.20), après
+  le déploiement.
 - [ ] Créer le moniteur UptimeRobot (gratuit) sur
   `https://rag-sass-seven.vercel.app/api/health`, toutes les 5 minutes, alerte
   email (`docs/deployment.md`, section 13).
@@ -268,7 +275,8 @@ par toi en priorité ») : J26 barre de recherche, J27 modèles de catalogue,
 J28 pages produits, J33 mise à jour automatique, J34 vraie boutique Shopify
 puis WooCommerce, J35 alerte de surveillance (couper l'OCR quelques minutes),
 J36 sauvegarde à la main et restauration d'essai de l'index (après la mise en
-service des sauvegardes),
+service des sauvegardes), J38 à J41 retours des testeurs du 2026-12-23
+(inscription, widget au quota épuisé, liens du compte rendu de qualité),
 puis le reste des sections B à J.
 
 **Lancement**
@@ -346,8 +354,27 @@ puis le reste des sections B à J.
   S3 (batterie J36). Restauration Supabase dans un nouveau projet à essayer
   une fois pour de bon (projet d'essai gratuit) avant d'en avoir besoin.
 
+**Retours des testeurs du 2026-12-23 (P3.27, P6.18, P6.19, P6.20)**, récit au
+journal :
+- Aucune migration. P3.27 demande la reconstruction du travailleur (liste
+  ci-dessus) ; les autres partent avec le déploiement Vercel.
+- P6.18 : le cache de la configuration de `/embed` passe de 5 minutes à
+  60 s (une relecture de plus par minute et par widget actif, en arrière-plan) ;
+  un widget peut rester visible jusqu'à une minute après l'épuisement du
+  quota (la question est alors refusée comme avant), ou rester masqué jusqu'à
+  une minute après le passage au mois suivant ou au débit automatique. Le
+  widget de support de Corpus.ai et les démos reçoivent le même indicateur
+  mais ne le lisent pas (inchangés).
+- P6.20 : l'inscription par email avec session immédiate (confirmation
+  désactivée) passe aussi par la création au premier accès du tableau de bord.
+  Deux onglets ouverts au même instant au tout premier accès pourraient créer
+  deux organisations (pas de verrou en base) : risque jugé faible, à surveiller.
+
 **Vérifications en prod encore ouvertes** (statut 🚀 ou réserve dans les
 tableaux) :
+- P6.19 et P6.20 inscription (batterie J38, J39) ; P6.18 widget au quota
+  épuisé (J40) ; P3.27 liens du compte rendu, après la reconstruction du
+  travailleur (J41).
 - P0.1 mention IA du widget ; P0.6 invitation d'une adresse sans compte.
 - G2 barre de recherche dans la page (batterie J26).
 - P3.21 modèles de catalogue (batterie J27).

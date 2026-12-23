@@ -47,6 +47,20 @@ describe('public/widget.js, bubble mode', () => {
     expect(iframes[0].style.position).toBe('fixed');
     expect(iframes[0].getAttribute('allow')).toBe('microphone');
   });
+
+  // Roadmap V2 P6.18 : quota du mois épuisé en mode block, la page /embed le signale et la bulle disparaît.
+  it('hides the bubble when its own iframe says the assistant is unavailable', async () => {
+    const window = await pageWith('');
+    runWidget(window, { 'data-chatbot-id': 'abc' });
+    const frame = window.document.querySelector('iframe')!;
+
+    postFrom(window, {}, { source: 'corpus-widget', unavailable: true });
+    postFrom(window, frame.contentWindow, { source: 'corpus-search', unavailable: true });
+    expect(frame.style.display).toBe('');
+
+    postFrom(window, frame.contentWindow, { source: 'corpus-widget', unavailable: true });
+    expect(frame.style.display).toBe('none');
+  });
 });
 
 describe('public/widget.js, search mode', () => {
@@ -97,6 +111,19 @@ describe('public/widget.js, search mode', () => {
 
     postFrom(window, frame.contentWindow, { source: 'corpus-search', height: 1e9 });
     expect(frame.style.height).toBe('20000px');
+  });
+
+  it('hides the search bar when its own iframe says the assistant is unavailable (roadmap V2 P6.18)', async () => {
+    const window = await pageWith('<div data-corpus-search></div>');
+    runWidget(window, { 'data-chatbot-id': 'abc', 'data-mode': 'search' });
+    const frame = window.document.querySelector('iframe')!;
+
+    postFrom(window, {}, { source: 'corpus-search', unavailable: true });
+    postFrom(window, frame.contentWindow, { source: 'corpus-widget', unavailable: true });
+    expect(frame.style.display).toBe('block');
+
+    postFrom(window, frame.contentWindow, { source: 'corpus-search', unavailable: true });
+    expect(frame.style.display).toBe('none');
   });
 
   it('gives each search script its own container', async () => {

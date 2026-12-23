@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
 
+vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
 vi.mock('@/lib/chat/chatbotLogo', () => ({ getLogoPublicUrl: (_admin: unknown, path: string | null) => (path ? `https://cdn/${path}` : null) }));
 
 const { loadPublicWidgetConfig } = await import('./publicWidgetConfig');
@@ -20,8 +21,12 @@ const row = {
   organizations: { plan: 'pro' },
 };
 
-const client = (data: unknown) =>
-  ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data, error: null }) }) }) }) }) as unknown as SupabaseClient<Database>;
+// rpc : crédits du mois lus par checkQuota (org_usage_totals), 0 par défaut.
+const client = (data: unknown, credits = 0) =>
+  ({
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data, error: null }) }) }) }),
+    rpc: async () => ({ data: [{ credits, transcription_seconds: 0 }], error: null }),
+  }) as unknown as SupabaseClient<Database>;
 
 describe('loadPublicWidgetConfig', () => {
   it('gives the name, logo, welcome message and suggestions of the corpus', async () => {
@@ -58,5 +63,24 @@ describe('loadPublicWidgetConfig', () => {
       allowDictation: false,
       showLoadingSteps: false,
     });
+  });
+
+  // Roadmap V2 P6.18 : quota du mois épuisé en mode block, le widget n'est plus affiché ; jamais le détail du quota.
+  it('says the widget is unavailable only in block mode once the monthly quota is used up', async () => {
+    const solo = (overage_mode: string) => ({ ...row, organization_id: 'org-1', organizations: { plan: 'solo', overage_mode } });
+    const blocked = await loadPublicWidgetConfig(client(solo('block'), 400), 'c1');
+    expect(blocked.unavailable).toBe(true);
+    expect(JSON.stringify(blocked)).not.toMatch(/400|credit|quota/i);
+    expect((await loadPublicWidgetConfig(client(solo('block'), 399), 'c1')).unavailable).toBeUndefined();
+    expect((await loadPublicWidgetConfig(client(solo('auto_bill'), 10_000), 'c1')).unavailable).toBeUndefined();
+    expect((await loadPublicWidgetConfig(client({ ...solo('block'), organizations: { plan: 'metier', overage_mode: 'block' } }, 1_000_000), 'c1')).unavailable).toBeUndefined();
+  });
+
+  it('keeps the widget shown when the usage cannot be read', async () => {
+    const failing = {
+      from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { ...row, organization_id: 'org-1', organizations: { plan: 'solo', overage_mode: 'block' } }, error: null }) }) }) }),
+      rpc: async () => ({ data: null, error: { message: 'timeout' } }),
+    } as unknown as SupabaseClient<Database>;
+    expect((await loadPublicWidgetConfig(failing, 'c1')).unavailable).toBeUndefined();
   });
 });

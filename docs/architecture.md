@@ -123,6 +123,15 @@ l'autre ; `widget.js` redimensionne l'iframe. Toutes posent leurs questions à
 (`lib/chat/visitorId.ts`) et lisent le flux de réponse avec
 `lib/chat/chatStream.ts` (texte, sources, cartes produit, fin de réponse).
 
+Quota du mois épuisé en mode `block` (roadmap V2 P6.18) : la configuration
+publique (`lib/chat/publicWidgetConfig.ts`) porte `unavailable`, calculé par
+`checkQuota` (`lib/billing/usage.ts`), sans aucun chiffre. `/embed` rend alors
+`EmbedUnavailable` : la bulle et la barre envoient `{ source, unavailable:
+true }` et `widget.js` masque l'iframe ; le cadre brut affiche une phrase
+neutre. Cache de la configuration de `/embed` ramené à 60 s
+(`lib/chat/cachedWidgetConfig.ts`), faute d'événement au changement de mois.
+`/api/public-chat` refuse toujours de son côté (402).
+
 ## 2. Où sont les données
 
 | Stockage | Rôle | Contenu | Isolation |
@@ -331,7 +340,11 @@ Merchant en RSS ou Atom, migration 0063), sans passer par Vercel :
    (`lib/catalog/qualityReport.ts`, `import_jobs.quality`, migration 0067,
    roadmap V2 P3.20) : prix manquants, doublons, critères presque vides,
    liens et images mal formés, plus un échantillon relu par un petit modèle
-   (à la charge de Corpus.ai, jamais décompté des crédits). Affiché sous
+   (à la charge de Corpus.ai, jamais décompté des crédits). Chaque exemple
+   garde depuis la roadmap V2 P3.27 l'identifiant de la fiche écrite pour sa
+   ligne (`documentId`, absent pour une ligne ignorée ou en échec) et
+   l'adresse de la page du produit (`url`, http ou https seulement), pour les
+   boutons « Page du produit » et « Ce que le corpus a lu ». Affiché sous
    l'import et renvoyé par l'outil MCP `get_import_status`. Le fichier
    importé est ensuite supprimé de Storage (migration 0068).
 5. **Mise à jour automatique** d'un catalogue importé par son adresse

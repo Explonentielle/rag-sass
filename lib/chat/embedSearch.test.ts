@@ -8,6 +8,7 @@ import {
   resolveEmbedMode,
   searchEmbedSnippet,
   searchHeightMessage,
+  unavailableMessage,
 } from './embedSearch';
 
 describe('resolveEmbedMode', () => {
@@ -66,5 +67,13 @@ describe('embed snippets', () => {
     expect(code).toContain('src="https://app.example/widget.js"');
     expect(code).toContain('data-chatbot-id="abc"');
     expect(code).toContain('data-mode="search"');
+  });
+});
+
+// Roadmap V2 P6.18 : message compris par public/widget.js, sans aucun motif ni chiffre.
+describe('unavailableMessage', () => {
+  it('uses the source each mode of widget.js listens to', () => {
+    expect(unavailableMessage('bubble')).toEqual({ source: 'corpus-widget', unavailable: true });
+    expect(unavailableMessage('search')).toEqual({ source: 'corpus-search', unavailable: true });
   });
 });

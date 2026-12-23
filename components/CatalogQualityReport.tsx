@@ -1,5 +1,6 @@
 import type { CatalogQualityIssue, CatalogQualityReport as Report } from '@/types/database';
-import { exampleText, SEVERITY_LABELS } from '@/lib/catalog/qualityText';
+import ViewChunksButton from '@/components/ViewChunksButton';
+import { exampleText, productPageUrl, SEVERITY_LABELS } from '@/lib/catalog/qualityText';
 
 const SEVERITY_TONES: Record<CatalogQualityIssue['severity'], string> = {
   high: 'bg-danger-50 text-danger-700',
@@ -39,7 +40,7 @@ export default function CatalogQualityReport({ report }: { report: Report }) {
               {issue.examples.length > 0 && (
                 <ul className="mt-1 list-disc pl-5 text-xs text-slate-600">
                   {issue.examples.map((example) => (
-                    <li key={example.row}>{exampleText(example, report.rowLabel)}</li>
+                    <QualityExample key={example.row} example={example} rowLabel={report.rowLabel} />
                   ))}
                 </ul>
               )}
@@ -53,5 +54,31 @@ export default function CatalogQualityReport({ report }: { report: Report }) {
         {!report.sampled && <p className="text-xs text-slate-500">La relecture d’un échantillon par l’IA n’a pas pu être faite pour cet import.</p>}
       </div>
     </details>
+  );
+}
+
+// Produit cité (roadmap V2 P3.27) : sa page et sa fiche indexée, quand l'import les a notées (absentes des anciens comptes rendus).
+function QualityExample({ example, rowLabel }: { example: CatalogQualityIssue['examples'][number]; rowLabel: Report['rowLabel'] }) {
+  const text = exampleText(example, rowLabel);
+  const url = productPageUrl(example.url);
+  if (!url && !example.documentId) return <li>{text}</li>;
+  return (
+    <li>
+      <span className="flex flex-wrap items-center gap-x-1">
+        <span className="mr-1">{text}</span>
+        {url && (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Page du produit « ${example.name} » (nouvel onglet)`}
+            className="inline-flex min-h-9 items-center rounded-lg px-2.5 text-xs font-medium text-brand-700 transition-colors hover:bg-brand-50"
+          >
+            Page du produit
+          </a>
+        )}
+        {example.documentId && <ViewChunksButton documentId={example.documentId} />}
+      </span>
+    </li>
   );
 }

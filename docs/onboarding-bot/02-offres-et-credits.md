@@ -127,6 +127,8 @@ Dans Corpus.ai, vous choisissez à l'avance ce qui se passe au-delà du quota me
 - **Bloquer au quota** : vos corpus s'arrêtent de répondre jusqu'au mois suivant ;
 - **Débit automatique** : vos corpus continuent de répondre, et les crédits supplémentaires sont facturés 2 € par tranche de 100 crédits.
 
+Avec « Bloquer au quota », le widget disparaît de votre site jusqu'au mois suivant (la bulle, la barre de recherche, et un message neutre « Cet assistant n'est pas disponible pour le moment » dans un cadre intégré à la main) : vos visiteurs ne voient jamais de message de quota. Il réapparaît de lui-même au début du mois suivant, ou une à deux minutes après un changement de palier ou le passage au débit automatique.
+
 Le débit automatique nécessite un moyen de paiement déjà enregistré, donc un abonnement payant.
 
 Corpus.ai vous prévient avant : une jauge dans l'Accueil et les Paramètres montre la consommation, et des emails d'alerte partent à 80 % et à 100 % du quota.

@@ -121,8 +121,11 @@ export interface CatalogQualityIssue {
   severity: 'high' | 'medium' | 'low';
   title: string;
   count: number;
-  /** Ligne (numéro dans le fichier), nom du produit, valeur en cause. */
-  examples: { row: number; name: string; value?: string }[];
+  /**
+   * Ligne (numéro dans le fichier), nom du produit, valeur en cause. documentId (fiche indexée) et url (page du produit,
+   * http ou https) depuis la roadmap V2 P3.27 : absents des anciens comptes rendus et d'une ligne ignorée.
+   */
+  examples: { row: number; name: string; value?: string; documentId?: string; url?: string }[];
   fix: string;
 }
 export interface CatalogQualityReport {

@@ -37,3 +37,11 @@ export function bubbleEmbedSnippet(origin: string, chatbotId: string): string {
 export function searchEmbedSnippet(origin: string, chatbotId: string): string {
   return `<div data-corpus-search></div>\n<script\n  src="${origin}/widget.js"\n  data-chatbot-id="${chatbotId}"\n  data-mode="search"\n></script>`;
 }
+
+/** Source des messages de la bulle (components/EmbedBubbleWidget.tsx), en dur aussi dans public/widget.js. */
+export const BUBBLE_MESSAGE_SOURCE = 'corpus-widget';
+
+/** Message de l'iframe quand l'assistant est indisponible (roadmap V2 P6.18) : widget.js retire la bulle ou la barre, sans motif. */
+export function unavailableMessage(mode: 'bubble' | 'search'): { source: string; unavailable: true } {
+  return { source: mode === 'search' ? SEARCH_HEIGHT_MESSAGE_SOURCE : BUBBLE_MESSAGE_SOURCE, unavailable: true };
+}

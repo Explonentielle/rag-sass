@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg, getSessionUser } from '@/lib/org';
 import CreateOrgForm from '@/components/CreateOrgForm';
@@ -13,6 +14,7 @@ import { loadChatbotStats, type ChatbotStats } from '@/lib/chat/chatbotStats';
 import { getMonthlyUsage, startOfCurrentMonthDate } from '@/lib/billing/usage';
 import { addDays, formatDue, isTaskOverdue, normalizeTime, todayInParis } from '@/lib/tasks/taskDates';
 import { logQueryError } from '@/lib/supabaseResult';
+import { createPendingOrg } from '@/lib/auth/pendingOrg';
 
 // Fenêtre courte : l'accueil montre ce qui demande une action maintenant.
 const ATTENTION_DAYS = 7;
@@ -38,9 +40,16 @@ interface TodoItem {
 
 export default async function DashboardPage() {
   const org = await getCurrentOrg();
-  if (!org) return <CreateOrgForm />;
-
   const supabase = await createClient();
+  if (!org) {
+    // Nom saisi à l'inscription par email : l'organisation est créée sans le redemander (roadmap V2 P6.20).
+    const pending = await createPendingOrg(supabase, await getSessionUser());
+    // Nouvelle requête : la liste des organisations de celle-ci est déjà en cache (lib/org.ts).
+    if (pending.status === 'created') redirect('/dashboard');
+    if (pending.status === 'failed') return <CreateOrgForm initialName={pending.name} initialError={pending.error} />;
+    return <CreateOrgForm />;
+  }
+
   const today = todayInParis();
   const weekEnd = addDays(today, 6);
 

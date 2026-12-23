@@ -8,27 +8,39 @@ import { Button } from '@/components/ui/Button';
 import { Card, Input, Label } from '@/components/ui/Card';
 import { Logo } from '@/components/ui/Logo';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
-import { describeAuthError, describeDbError } from '@/lib/userErrors';
+import { describeAuthError } from '@/lib/userErrors';
+import { ORG_NAME_MAX_LENGTH, PENDING_ORG_NAME_KEY, signupFormError } from '@/lib/auth/signupForm';
 
 export default function SignupPage() {
   const router = useRouter();
   const [orgName, setOrgName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [pendingConfirmation, setPendingConfirmation] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
     setError(null);
 
+    const formError = signupFormError({ orgName, password, confirmPassword });
+    if (formError) {
+      setError(formError);
+      return;
+    }
+
+    setLoading(true);
     const supabase = createClient();
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        // Gardé dans le compte : avec la confirmation d'email, il n'y a pas encore de session pour créer l'organisation (roadmap V2 P6.20).
+        data: { [PENDING_ORG_NAME_KEY]: orgName.trim() },
+      },
     });
 
     if (signUpError) {
@@ -37,20 +49,8 @@ export default function SignupPage() {
       return;
     }
 
-    // If email confirmation is disabled in the Supabase project (recommended
-    // for the pilot), signUp() returns an active session immediately and we
-    // can create the organization right away. Otherwise the user must
-    // confirm their email first; org creation happens after they log in
-    // for the first time (see dashboard page's onboarding check).
+    // Session immédiate (confirmation d'email désactivée) : le tableau de bord crée l'organisation (lib/auth/pendingOrg.ts).
     if (data.session) {
-      const { error: orgError } = await supabase.rpc('create_organization', {
-        org_name: orgName,
-      });
-      setLoading(false);
-      if (orgError) {
-        setError(describeDbError(orgError));
-        return;
-      }
       router.push('/dashboard');
       router.refresh();
       return;
@@ -110,6 +110,7 @@ export default function SignupPage() {
                 autoComplete="organization"
                 type="text"
                 required
+                maxLength={ORG_NAME_MAX_LENGTH}
                 value={orgName}
                 onChange={(e) => setOrgName(e.target.value)}
               />
@@ -137,6 +138,19 @@ export default function SignupPage() {
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="signup-4">Confirmer le mot de passe</Label>
+              <Input
+                id="signup-4"
+                autoComplete="new-password"
+                type="password"
+                required
+                minLength={6}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
               />
             </div>
 

@@ -6,11 +6,13 @@ import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 import { Card, Input } from '@/components/ui/Card';
 import { Logo } from '@/components/ui/Logo';
+import { PENDING_ORG_NAME_KEY } from '@/lib/auth/signupForm';
 
-export default function CreateOrgForm() {
+// initialName / initialError : repli quand la création automatique du nom saisi à l'inscription a échoué (roadmap V2 P6.20).
+export default function CreateOrgForm({ initialName = '', initialError = null }: { initialName?: string; initialError?: string | null }) {
   const router = useRouter();
-  const [orgName, setOrgName] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [orgName, setOrgName] = useState(initialName);
+  const [error, setError] = useState<string | null>(initialError);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -21,12 +23,15 @@ export default function CreateOrgForm() {
     const supabase = createClient();
     const { error } = await supabase.rpc('create_organization', { org_name: orgName });
 
-    setLoading(false);
     if (error) {
+      setLoading(false);
       setError(error.message);
       return;
     }
 
+    // Le nom gardé à l'inscription a servi : sans ce nettoyage, il recréerait une organisation plus tard sans rien demander.
+    if (initialName) await supabase.auth.updateUser({ data: { [PENDING_ORG_NAME_KEY]: null } });
+    setLoading(false);
     router.refresh();
   }
 

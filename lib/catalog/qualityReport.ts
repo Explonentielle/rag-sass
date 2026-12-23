@@ -4,6 +4,7 @@ import { detectColumns, productImages, type CatalogRow } from '@/lib/catalog/par
 import { numericValue } from '@/lib/rag/facets';
 import { normalizeTerm } from '@/lib/rag/geo';
 import { logWarn } from '@/lib/logger';
+import { productPageUrl } from '@/lib/catalog/qualityText';
 import type { CatalogField, CatalogFileFormat, CatalogQualityIssue, CatalogQualityReport } from '@/types/database';
 
 // Compte rendu de qualité du fichier d'un catalogue (roadmap V2 P3.20), fait à
@@ -32,15 +33,34 @@ export function rowNumber(index: number, format: CatalogFileFormat): number {
   return format === 'csv' || format === 'xlsx' ? index + 2 : index + 1;
 }
 
+/** Fiche écrite ou mise à jour par l'import pour chaque ligne du fichier (même ordre), absente pour une ligne ignorée. */
+export type RowDocumentIds = readonly (string | null | undefined)[];
+
 interface Context {
   rows: CatalogRow[];
   format: CatalogFileFormat;
   titleColumn: string | null;
+  urlColumn: string | null;
+  documentIds?: RowDocumentIds;
 }
 
+function context(rows: CatalogRow[], format: CatalogFileFormat, documentIds?: RowDocumentIds): Context {
+  const columns = detectColumns(rows);
+  return { rows, format, titleColumn: columns.title, urlColumn: columns.url, documentIds };
+}
+
+// Fiche indexée et page du produit (roadmap V2 P3.27) : de quoi ouvrir le produit cité depuis le compte rendu.
 function example(ctx: Context, index: number, value?: string): Example {
   const name = ctx.titleColumn ? (ctx.rows[index][ctx.titleColumn] ?? '').trim() : '';
-  return { row: rowNumber(index, ctx.format), name: clip(name || '(sans nom)'), ...(value !== undefined && { value: clip(value) }) };
+  const documentId = ctx.documentIds?.[index];
+  const url = ctx.urlColumn ? productPageUrl(ctx.rows[index][ctx.urlColumn]) : null;
+  return {
+    row: rowNumber(index, ctx.format),
+    name: clip(name || '(sans nom)'),
+    ...(value !== undefined && { value: clip(value) }),
+    ...(documentId && { documentId }),
+    ...(url && { url }),
+  };
 }
 
 function issue(kind: string, severity: CatalogQualityIssue['severity'], title: string, indexes: number[], ctx: Context, fix: string, valueOf?: (i: number) => string): CatalogQualityIssue {
@@ -50,9 +70,9 @@ function issue(kind: string, severity: CatalogQualityIssue['severity'], title: s
 const percent = (part: number, total: number) => `${Math.round((part / total) * 100)} %`;
 
 /** Contrôles sans modèle, sur toutes les lignes du fichier. */
-export function qualityChecks(rows: CatalogRow[], fields: CatalogField[], format: CatalogFileFormat): CatalogQualityIssue[] {
+export function qualityChecks(rows: CatalogRow[], fields: CatalogField[], format: CatalogFileFormat, documentIds?: RowDocumentIds): CatalogQualityIssue[] {
   const columns = detectColumns(rows);
-  const ctx: Context = { rows, format, titleColumn: columns.title };
+  const ctx = context(rows, format, documentIds);
   const headers = [...new Set(rows.flatMap((r) => Object.keys(r)))];
   const issues: CatalogQualityIssue[] = [];
   const valueAt = (i: number, column: string) => (rows[i][column] ?? '').trim();
@@ -188,9 +208,9 @@ export function sampleIndexes(count: number, size = SAMPLE_SIZE): number[] {
 }
 
 /** Vérification d'un échantillon par un petit modèle ; null en cas d'échec (le compte rendu garde les contrôles sans modèle). */
-export async function sampleChecks(rows: CatalogRow[], format: CatalogFileFormat): Promise<CatalogQualityIssue[] | null> {
+export async function sampleChecks(rows: CatalogRow[], format: CatalogFileFormat, documentIds?: RowDocumentIds): Promise<CatalogQualityIssue[] | null> {
   const columns = detectColumns(rows);
-  const ctx: Context = { rows, format, titleColumn: columns.title };
+  const ctx = context(rows, format, documentIds);
   const indexes = sampleIndexes(rows.length);
   const lines = indexes.map((i) => {
     const cells = Object.entries(rows[i])
@@ -214,9 +234,14 @@ export async function sampleChecks(rows: CatalogRow[], format: CatalogFileFormat
 }
 
 /** Compte rendu complet : contrôles sur tout le fichier, puis échantillon relu par un modèle. */
-export async function catalogQualityReport(rows: CatalogRow[], fields: CatalogField[], format: CatalogFileFormat): Promise<CatalogQualityReport> {
-  const issues = qualityChecks(rows, fields, format);
-  const sampled = rows.length > 0 ? await sampleChecks(rows, format) : null;
+export async function catalogQualityReport(
+  rows: CatalogRow[],
+  fields: CatalogField[],
+  format: CatalogFileFormat,
+  documentIds?: RowDocumentIds
+): Promise<CatalogQualityReport> {
+  const issues = qualityChecks(rows, fields, format, documentIds);
+  const sampled = rows.length > 0 ? await sampleChecks(rows, format, documentIds) : null;
   const all = [...issues, ...(sampled ?? [])].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || b.count - a.count);
   return { rows: rows.length, rowLabel: format === 'csv' || format === 'xlsx' ? 'ligne' : 'produit n°', issues: all, sampled: sampled !== null };
 }

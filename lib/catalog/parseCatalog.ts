@@ -213,21 +213,28 @@ export function rowToProduct(row: CatalogRow, columns: CatalogColumns): CatalogP
   return { key: key.slice(0, 500), title, filename: `${title.slice(0, 190)}.md`, markdown, url: url || null };
 }
 
-/** Toutes les fiches d'un catalogue ; deux produits de même clé gardent chacun la leur (suffixe). */
-export function catalogProducts(rows: CatalogRow[]): { products: CatalogProduct[]; skipped: number } {
+/**
+ * Toutes les fiches d'un catalogue ; deux produits de même clé gardent chacun la leur (suffixe).
+ * rowKeys : clé de la fiche tirée de chaque ligne, null pour une ligne ignorée (compte rendu de qualité, roadmap V2 P3.27).
+ */
+export function catalogProducts(rows: CatalogRow[]): { products: CatalogProduct[]; skipped: number; rowKeys: (string | null)[] } {
   const columns = detectColumns(rows);
   const seen = new Map<string, number>();
   const products: CatalogProduct[] = [];
+  const rowKeys: (string | null)[] = [];
   let skipped = 0;
   for (const row of rows) {
     const product = rowToProduct(row, columns);
     if (!product) {
       skipped++;
+      rowKeys.push(null);
       continue;
     }
     const n = (seen.get(product.key) ?? 0) + 1;
     seen.set(product.key, n);
-    products.push(n === 1 ? product : { ...product, key: `${product.key}#${n}` });
+    const kept = n === 1 ? product : { ...product, key: `${product.key}#${n}` };
+    products.push(kept);
+    rowKeys.push(kept.key);
   }
-  return { products, skipped };
+  return { products, skipped, rowKeys };
 }

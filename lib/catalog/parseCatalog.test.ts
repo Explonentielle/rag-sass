@@ -73,6 +73,12 @@ describe('catalogProducts', () => {
     expect(products.map((p) => p.key)).toEqual(['https://exemple.fr/ciment', 'sable', 'sable#2']);
   });
 
+  // Roadmap V2 P3.27 : le compte rendu de qualité retrouve la fiche de chaque ligne du fichier.
+  it('gives the key of the product made from each line, null for a skipped line', () => {
+    const { rowKeys } = catalogProducts([{ name: 'Sable' }, { name: '' }, { name: 'Sable' }]);
+    expect(rowKeys).toEqual(['sable', null, 'sable#2']);
+  });
+
   it('writes the product images after the link, keeping only web addresses', () => {
     const { products } = catalogProducts([
       { Nom: 'Circuit Maroc', Lien: 'https://agence.fr/maroc', Photos: 'https://agence.fr/a.jpg, https://agence.fr/b.jpg pas-une-image.jpg', Prix: '576 €' },

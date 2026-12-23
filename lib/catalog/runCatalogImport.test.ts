@@ -135,6 +135,24 @@ describe('runCatalogImport', () => {
     expect(jobUpdates.at(-1)).toMatchObject({ status: 'done', created_count: 1, updated_count: 1, unchanged_count: 1 });
   });
 
+  // Roadmap V2 P3.27 : le compte rendu de qualité reçoit la fiche de chaque ligne, sauf celle dont l'indexation a échoué.
+  it('gives the quality report the document of each line of the file', async () => {
+    const { catalogQualityReport } = await import('@/lib/catalog/qualityReport');
+    vi.mocked(catalogQualityReport).mockClear();
+    vi.mocked(reindexDocumentFromText)
+      .mockResolvedValueOnce({ status: 'indexed' } as never)
+      .mockResolvedValueOnce({ status: 'error' } as never);
+    const { admin } = fakeAdmin({
+      existing: [
+        { id: 'd-maroc', external_id: 'M1', content_hash: hashText(products[0].markdown) },
+        { id: 'd-crete', external_id: 'C1', content_hash: 'ancienne empreinte' },
+      ],
+    });
+    await runCatalogImport(admin, job);
+
+    expect(vi.mocked(catalogQualityReport).mock.calls[0][3]).toEqual(['d-maroc', 'd-crete', undefined]);
+  });
+
   it('stops before writing anything when the new products exceed the document cap of the plan', async () => {
     vi.mocked(checkDocumentCap).mockResolvedValueOnce({ ok: false, error: 'Le palier Solo permet 200 documents au total.' });
     const { admin, inserted, jobUpdates } = fakeAdmin();

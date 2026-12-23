@@ -4,11 +4,11 @@
 
 Pour créer un compte Corpus.ai, cliquez sur « Essayer gratuitement » ou « Créer mon corpus » sur la page d'accueil. Deux possibilités :
 - se connecter avec un compte Google ;
-- renseigner le nom de votre entreprise, votre email et un mot de passe (6 caractères au minimum).
+- renseigner le nom de votre entreprise, votre email et un mot de passe (6 caractères au minimum), à saisir deux fois pour éviter une faute de frappe.
 
 Avec un email et un mot de passe, Corpus.ai envoie un email de confirmation : cliquez sur le lien reçu pour activer votre compte, puis connectez-vous.
 
-À l'inscription, Corpus.ai crée une organisation pour votre entreprise, dont vous êtes propriétaire, au palier Gratuit. Avec un compte Google, le nom de l'entreprise vous est demandé à la première arrivée dans l'application. Aucune carte bancaire n'est demandée. Une visite guidée vous accompagne à la première arrivée dans l'application.
+À l'inscription, Corpus.ai crée une organisation pour votre entreprise, dont vous êtes propriétaire, au palier Gratuit. Avec un email et un mot de passe, elle porte le nom saisi dans le formulaire et elle est créée à votre première arrivée dans l'application, sans rien vous redemander. Avec un compte Google, le nom de l'entreprise vous est demandé à la première arrivée dans l'application. Aucune carte bancaire n'est demandée. Une visite guidée vous accompagne à la première arrivée dans l'application.
 
 ## Comment créer mon premier corpus dans Corpus.ai ?
 

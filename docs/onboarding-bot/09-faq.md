@@ -80,7 +80,7 @@ Les questions sur de longs documents, ou qui relisent toute une série de docume
 ## Que se passe-t-il quand mon quota de crédits Corpus.ai est épuisé ?
 
 Quand le quota mensuel de Corpus.ai est atteint, deux comportements sont possibles, à choisir dans Paramètres, section Organisation :
-- « Bloquer au quota » : vos corpus s'arrêtent de répondre jusqu'au mois suivant ;
+- « Bloquer au quota » : vos corpus s'arrêtent de répondre jusqu'au mois suivant, et le widget n'est plus affiché sur votre site (vos visiteurs ne voient aucun message de quota) ;
 - « Débit automatique » : vos corpus continuent de répondre, et les crédits supplémentaires sont facturés 2 € par tranche de 100 crédits.
 
 Le débit automatique demande un moyen de paiement déjà enregistré. Pour éviter les surprises, Corpus.ai envoie des emails d'alerte à 80 % et à 100 % du quota, et une jauge montre la consommation en continu.
