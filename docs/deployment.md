@@ -730,8 +730,9 @@ bouton affiche simplement une erreur.
 Sans surveillance, une panne du VPS (Elasticsearch, OCR, travailleur) passe
 inaperçue : les widgets des clients répondent à vide. L'app expose une route
 publique, `https://<adresse de l'app>/api/health`, qui vérifie en quelques
-secondes Supabase, Elasticsearch, le service OCR et le travailleur d'import :
-- **200** et `{"ok":true,"checks":{"supabase":"ok","elasticsearch":"ok","ocr":"ok","worker":"ok"}}`
+secondes Supabase, Elasticsearch, le service OCR, le travailleur d'import et
+la sauvegarde quotidienne (§14, depuis le 2026-12-23) :
+- **200** et `{"ok":true,"checks":{"supabase":"ok","elasticsearch":"ok","ocr":"ok","worker":"ok","backup":"ok"}}`
   quand tout répond ;
 - **503** et `"ok":false` dès qu'un service vaut `"ko"`.
 
@@ -788,6 +789,7 @@ puis :
 | `ocr` | `docker ps --filter name=rag-saas-ocr-prod`, puis `docker logs --tail 50 rag-saas-ocr-prod`. Caddy répond 502 quand le conteneur OCR est arrêté : la route compte ce 502 comme une panne |
 | `worker` | `docker ps --filter name=rag-saas-import-worker`, puis le journal du jour : `tail -n 50 logs/$(date +%F).log` dans le dossier du projet sur le VPS (`import_worker.started`, `heartbeat.write_failed`, `import_worker.claim_failed`). Si le conteneur est arrêté ou « Created » : même commande `up -d` que ci-dessus. Le travailleur est « ko » si son dernier battement a plus de 5 minutes, ou si une tâche attend en file depuis plus de 15 minutes sans tâche en cours vivante |
 | `supabase` | Page d'état de Supabase (status.supabase.com) et tableau de bord du projet (projet en pause, quota). Rien à faire sur le VPS |
+| `backup` | La dernière sauvegarde réussie a plus de 26 heures (§14). Sur le VPS : `docker ps --filter name=rag-saas-backup`, puis `grep backup. logs/$(date +%F).log` (et la veille) pour lire `backup.step_failed` (étape et raison). Relancer à la main : `docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm backup once`. Le contrôle repasse « ok » dès qu'un passage complet réussit |
 | tous en même temps | Le VPS lui-même (redémarrage, disque plein : `df -h`) ou le réseau ; si `supabase` est aussi « ko », regarder d'abord Vercel |
 
 Un service tombé puis revenu seul (redémarrage Docker, `restart:
@@ -803,3 +805,293 @@ Vercel avec ton adresse) avec la liste des services en panne. Sans cette
 variable, le filet ne fait que journaliser (`health.daily_check_failed`). Il
 ne remplace pas le moniteur : une panne à 4 h n'est vue par lui que le
 lendemain.
+
+---
+
+## 14. Sauvegardes et restauration (roadmap V2 P6.17)
+
+**Pourquoi** : Supabase au palier gratuit ne fait **aucune** sauvegarde (les
+sauvegardes quotidiennes sont réservées aux paliers payants, et même alors
+elles ne couvrent pas les fichiers de Storage). L'index Elasticsearch du VPS
+n'en avait aucune non plus : le perdre obligerait à réindexer tous les
+clients (des heures et un coût d'embeddings). Le service `backup` de
+`docker-compose.prod.yml` (image `Dockerfile.backup`, script
+`scripts/backup.mts`) fait chaque jour, à `BACKUP_HOUR_UTC` (2 h UTC par
+défaut, 3 h à Paris l'hiver) :
+
+1. **Elasticsearch** : un instantané natif de tous les index (hors index
+   système), dans le dépôt `corpus-backups` (type `fs`), dossier
+   `backups/elasticsearch` du projet sur le VPS. Les instantanés sont
+   incrémentaux : seuls les segments nouveaux depuis le précédent sont écrits.
+2. **Base Supabase** : `pg_dump` au format custom (compressé), dans
+   `backups/postgres/<date>/` : `public.dump` (tout le schéma de
+   l'application, données, fonctions, règles RLS et droits) et `auth.dump`
+   (les comptes : données du schéma `auth`, sans son schéma qui appartient à
+   Supabase).
+3. **Fichiers Storage** : copie de tous les compartiments (`documents`,
+   `conversation-files`, `chatbot-logos` et tout nouveau compartiment) dans
+   `backups/storage/files/<compartiment>/...`, en ne téléchargeant que les
+   fichiers nouveaux ou modifiés (taille ou date). Un fichier supprimé dans
+   Supabase reste 30 jours dans la copie, puis il est effacé.
+4. **Copie hors du VPS** (si les variables `BACKUP_S3_*` sont remplies) :
+   tout le dossier `backups/` est recopié par `rclone` vers un stockage
+   compatible S3. **Sans elle, une perte du VPS emporte aussi les
+   sauvegardes** : le journal le rappelle à chaque passage
+   (`backup.offsite_disabled`) et `verify` l'affiche.
+
+Rétention : 7 quotidiennes et 4 hebdomadaires (la plus récente de chacun des
+7 derniers jours ayant une sauvegarde, et de chacune des 4 dernières
+semaines), soit au plus 11 copies de la base et 11 instantanés, environ
+4 semaines d'historique. Côté stockage S3, un fichier supprimé ou remplacé par
+la synchronisation est déplacé dans `deleted/<date>/` et gardé 14 jours :
+c'est le garde-fou si le dossier local était un jour vidé (nouveau disque)
+avant la synchronisation suivante.
+
+Surveillance : chaque passage réussi écrit un battement `backup` dans
+`service_heartbeats` ; `/api/health` vaut `"backup":"ko"` (donc 503 et email
+du moniteur) si la dernière réussite a plus de **26 heures**, et `"ok"` tant
+qu'aucune sauvegarde n'a jamais réussi (pas de fausse alerte avant la mise en
+service). Après un échec, le service refait un essai 2 heures plus tard, puis
+attend l'heure prévue du lendemain. Au démarrage, si la dernière réussite a
+plus de 25 heures (ou n'existe pas), il lance un passage 2 minutes après.
+Journaux : `logs/<date>.log` du projet (`backup.started`, `backup.step_done`
+avec tailles, durées et nombres d'objets, `backup.step_failed` avec la raison,
+`backup.finished`), jamais de chaîne de connexion, de clé ni de contenu.
+
+### Variables à ajouter dans `.env.prod` (noms seulement)
+
+| Variable | Rôle |
+|---|---|
+| `SUPABASE_DB_URL` | **Obligatoire.** Chaîne de connexion Postgres du projet, en mode **Session pooler** : tableau de bord Supabase → bouton **Connect** (en haut du projet) → onglet « Connection string » → **Session pooler** (port 5432, hôte `aws-0-<région>.pooler.supabase.com`, utilisateur `postgres.<référence du projet>`), en remplaçant `[YOUR-PASSWORD]` par le mot de passe de la base (Project Settings → Database → « Reset database password » si tu ne l'as plus ; le changer ne casse rien dans l'app, qui passe par les clés d'API). Pourquoi pas la « Direct connection » : au palier gratuit elle n'est joignable qu'en IPv6, que les conteneurs Docker n'ont pas par défaut. Pas le « Transaction pooler » (port 6543) : `pg_dump` ne fonctionne pas à travers lui. Si le mot de passe contient `@`, `#`, `/`, `:` ou `%`, les écrire encodés (`%40`, `%23`, `%2F`, `%3A`, `%25`) ou choisir un mot de passe sans ces caractères |
+| `BACKUP_S3_ENDPOINT` | Adresse S3 du stockage hors du VPS (ex. OVH Object Storage : `https://s3.<région>.io.cloud.ovh.net` ; Scaleway : `https://s3.fr-par.scw.cloud`) |
+| `BACKUP_S3_REGION` | Région du stockage (ex. `gra`, `fr-par`) ; facultative selon le fournisseur |
+| `BACKUP_S3_BUCKET` | Nom du compartiment, **à créer d'abord** dans la console du fournisseur (privé, région UE, de préférence en France) |
+| `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY` | Clé d'accès S3 limitée à ce compartiment (lecture, écriture, suppression ; pas besoin du droit de créer des compartiments) |
+| `BACKUP_S3_PREFIX` | Facultatif : dossier dans le compartiment (défaut `corpus-ai`) |
+| `BACKUP_ENCRYPTION_PASSWORD` | **Recommandé** : chiffre la copie hors du VPS (rclone crypt : contenu et noms de fichiers) avant l'envoi. Longue phrase de passe, **à garder aussi hors du VPS** (gestionnaire de mots de passe) : sans elle la copie distante est illisible, y compris pour toi. Ne jamais la changer après le premier envoi (les anciens fichiers resteraient chiffrés avec l'ancienne) |
+| `BACKUP_HOUR_UTC` | Facultatif : heure du passage quotidien en UTC (défaut `2`) |
+| `BACKUP_HOST_DIR` | Facultatif : dossier des sauvegardes sur le VPS (défaut `./backups` dans le dossier du projet) ; par exemple un disque supplémentaire monté sur `/mnt/backups`. Le changer **avant** la première mise en service, car Elasticsearch y lit aussi son dépôt |
+
+Les quatre `BACKUP_S3_*` obligatoires (endpoint, bucket, les deux clés) vont
+ensemble : en remplir une partie seulement fait échouer le passage
+(`offsite_config_incomplete`), pour ne pas croire à une copie qui n'existe pas.
+Garder aussi une copie de `.env.prod` complet hors du VPS (gestionnaire de
+mots de passe) : il n'est pas dans les sauvegardes, et
+`CONVERSATION_ENCRYPTION_KEY` (Vercel) est indispensable pour relire les
+messages et prospects d'une base restaurée (ils sont chiffrés).
+
+### Mise en service (une seule fois)
+
+```bash
+cd ~/rag-sass/rag-sass && git pull
+# 1. Elasticsearch prend la nouvelle configuration (path.repo et le dossier des instantanés) :
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d elasticsearch
+# 2. Construire l'image de sauvegarde :
+docker compose -f docker-compose.prod.yml --env-file .env.prod build backup
+# 3. Premier passage, à la main, pour voir tout de suite si la configuration est bonne :
+docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm backup once
+# 4. Ce qui a été sauvegardé :
+docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm backup verify
+# 5. Lancer le service quotidien :
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d backup
+```
+
+- Étape 1 : **Elasticsearch redémarre** (30 secondes à une minute) parce que
+  sa configuration change ; **aucune donnée n'est perdue** (l'index est dans
+  le volume `esdata_prod`, qui n'est pas touché). Pendant ce temps, les
+  recherches des widgets échouent et `/api/health` peut passer « ko » le
+  temps d'un contrôle : le faire à une heure calme, sans import en cours. Le
+  travailleur et Caddy, qui attendent Elasticsearch, reprennent seuls.
+- Étape 3 : `once` lance les quatre étapes et affiche « Sauvegarde réussie. »
+  ou « Sauvegarde en échec » ; le détail est dans
+  `tail -n 30 logs/$(date +%F).log` (`backup.step_failed` avec une raison :
+  `db_url_missing`, `pg_dump_failed` avec la dernière ligne de `pg_dump`
+  expurgée, `es_repository_chown_failed`, `offsite_sync_failed`...). Le
+  premier passage télécharge tous les fichiers de Storage : il est plus long
+  que les suivants.
+- `pg_dump_failed` avec « server version mismatch » : le Postgres du projet
+  est plus récent que le client de l'image (17 par défaut). Voir la version
+  dans Supabase → Project Settings → Infrastructure, puis reconstruire avec
+  `docker compose -f docker-compose.prod.yml --env-file .env.prod build --build-arg PG_CLIENT=postgresql18-client backup`
+  (par exemple).
+- Étape 5 : `docker ps --filter name=rag-saas-backup` doit montrer le
+  conteneur « Up » ; le journal du jour contient `backup.loop_started` avec
+  l'heure du prochain passage.
+
+Après une mise à jour du code qui touche `lib/` ou `scripts/backup.mts` :
+`docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build backup`
+(toujours avec `--env-file .env.prod`, voir l'incident de l'étape 1c).
+
+### Espace disque à prévoir
+
+- Instantanés Elasticsearch : environ la taille de l'index, plus les
+  changements de la période gardée (fusions de segments comprises) : compter
+  **1,5 à 2 fois la taille de l'index**. Taille actuelle :
+  `docker exec rag-saas-es-prod sh -c 'curl -s -u "elastic:$ELASTIC_PASSWORD" "http://localhost:9200/_cat/indices?v&h=index,docs.count,store.size"'`
+  (les guillemets simples font lire le mot de passe dans le conteneur, il
+  n'est jamais tapé).
+- Base : au plus 11 copies compressées (souvent 3 à 5 fois plus petites que
+  la base ; taille de la base dans Supabase → Database → Usage, 500 Mo au
+  plus au palier gratuit).
+- Fichiers : une fois le volume de Storage (1 Go au plus au palier gratuit),
+  plus les fichiers supprimés gardés 30 jours.
+- Suivi : `du -sh backups/*` dans le dossier du projet, et `df -h` (la ligne
+  « tous en même temps » du tableau des alertes rappelle qu'un disque plein
+  arrête aussi Elasticsearch). Le même volume est occupé chez le fournisseur
+  S3, plus 14 jours de fichiers remplacés.
+
+### Lister les sauvegardes (lecture seule)
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm backup verify
+```
+
+Affiche la dernière réussite, chaque instantané Elasticsearch (nom, état,
+âge), chaque copie de la base (date, tailles de `public.dump` et
+`auth.dump`), l'état de la copie des fichiers (nombre, fichiers supprimés
+gardés, taille) et l'état de la copie hors du VPS. Ne crée, ne déplace et ne
+supprime rien.
+
+### Restaurer Elasticsearch
+
+Un instantané se restaure d'abord **en copie**, à côté des vrais index, sous
+le préfixe `restored-` et sans alias (l'application ne le voit pas) :
+
+```bash
+# Nom de l'instantané : colonne de gauche de verify (ex. auto-2026-12-23t021500z)
+docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm backup restore-es auto-2026-12-23t021500z
+# → restored-documents_chunks-000001 : 123456 segments
+# Comparer avec l'index en service :
+docker exec rag-saas-es-prod sh -c 'curl -s -u "elastic:$ELASTIC_PASSWORD" "http://localhost:9200/_cat/indices?v&h=index,docs.count,store.size"'
+# Supprimer la copie d'essai :
+docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm backup restore-es-cleanup
+```
+
+Pour **remplacer** l'index en service (index perdu ou abîmé) : même commande
+avec `--replace`. Le script ferme les index du même nom, restaure
+l'instantané (alias `documents_chunks` compris) et les rouvre ; il affiche le
+nombre de segments de chaque index restauré.
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm backup restore-es auto-2026-12-23t021500z --replace
+```
+
+Ensuite : ouvrir `/api/health` (`"elasticsearch":"ok"`) et poser une question
+à un corpus connu. Les documents ajoutés ou modifiés **après** l'heure de
+l'instantané sont dans la base mais pas dans l'index restauré : les retrouver
+dans Supabase (SQL Editor : `select id, chatbot_id, filename, indexed_at from
+documents where indexed_at > '<heure de l'instantané>'`) et les renvoyer, ou,
+pour les documents Markdown et de catalogue, les réindexer par l'outil MCP
+`reindex_documents`. Si la restauration échoue après la fermeture, les index
+restent fermés : les rouvrir avec
+`docker exec rag-saas-es-prod sh -c 'curl -s -X POST -u "elastic:$ELASTIC_PASSWORD" "http://localhost:9200/documents_chunks-*/_open"'`.
+
+### Restaurer la base Supabase
+
+Les copies sont des fichiers `pg_dump` au format custom : `pg_restore` (dans
+l'image de sauvegarde) les relit en entier ou table par table. La chaîne de
+connexion de la base **cible** se saisit sans écho, pour qu'elle n'aille ni à
+l'écran ni dans l'historique du shell :
+
+```bash
+read -rs RESTORE_DB_URL && export RESTORE_DB_URL
+# coller la chaîne « Session pooler » du projet cible, puis Entrée
+```
+
+**Voir ce que contient une copie** (aucune connexion) :
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm --entrypoint sh backup -c 'pg_restore --list /backups/postgres/2026-12-23T021500Z/public.dump | grep "TABLE DATA"'
+```
+
+**Dans un nouveau projet Supabase** (projet perdu, ou essai de restauration) :
+
+1. Créer le projet dans la même région (Paris, `eu-west-3`), noter le mot de
+   passe de la base, récupérer sa chaîne « Session pooler » (voir
+   `SUPABASE_DB_URL` ci-dessus) et la saisir avec `read -rs` comme ci-dessus.
+2. Les comptes d'abord (les tables de l'application y font référence) :
+   ```bash
+   docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm -e RESTORE_DB_URL --entrypoint sh backup -c 'PGOPTIONS="-c session_replication_role=replica" pg_restore --dbname "$RESTORE_DB_URL" --data-only --no-owner /backups/postgres/2026-12-23T021500Z/auth.dump'
+   ```
+3. Puis l'application (schéma, données, fonctions, règles RLS, droits) :
+   ```bash
+   docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm -e RESTORE_DB_URL --entrypoint sh backup -c 'PGOPTIONS="-c session_replication_role=replica" pg_restore --dbname "$RESTORE_DB_URL" --no-owner /backups/postgres/2026-12-23T021500Z/public.dump'
+   ```
+   `session_replication_role=replica` coupe les déclencheurs pendant la
+   copie (aucun effet de bord, ordre des tables indifférent). `pg_restore`
+   termine par « errors ignored on restore: N » : des erreurs `already
+   exists` (schéma `public`, extensions déjà présentes dans tout projet) sont
+   attendues ; toute autre erreur est à lire.
+4. Dans le SQL Editor du nouveau projet, rejouer les migrations qui touchent
+   au Storage (compartiments et règles d'accès aux fichiers, qui ne sont pas
+   dans le schéma `public`) : `0002_storage.sql`,
+   `0017_visitor_file_uploads.sql`, `0028_widget_appearance.sql`,
+   `0061_access_hardening.sql` (toutes rejouables, voir §2).
+5. Remettre les fichiers (voir ci-dessous) avec l'adresse et la clé du
+   nouveau projet.
+6. Refaire les réglages qui ne sont pas dans la base : Authentication
+   (fournisseurs, « Confirm email », URL du site et de redirection, modèles
+   d'email : §3), SMTP (§3), connexion Google (§12).
+7. Basculer : sur Vercel, `NEXT_PUBLIC_SUPABASE_URL`,
+   `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` du nouveau
+   projet (garder **le même** `CONVERSATION_ENCRYPTION_KEY`), redéployer ;
+   dans `.env.prod`, les mêmes plus `SUPABASE_DB_URL`, puis
+   `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d worker backup`.
+   L'index Elasticsearch reste valable : les identifiants des organisations,
+   corpus et documents sont ceux de la copie.
+
+**Dans le projet en service** (lignes effacées par erreur) : ne pas restaurer
+toute la copie par-dessus (conflits sur chaque ligne existante). Restaurer
+plutôt la copie dans un projet d'essai (procédure ci-dessus, étapes 1 à 3),
+y retrouver les lignes perdues, puis les recopier dans le projet en service
+(SQL Editor). Pour une table entière à remettre, `pg_restore --data-only
+--table=<nom de la table>` vers le projet en service, après l'avoir vidée.
+
+### Remettre les fichiers Storage
+
+```bash
+# Même projet (fichiers effacés) : envoie seulement ce qui manque, ne supprime rien
+docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm backup restore-storage
+# Nouveau projet : adresse et clé du projet cible, la clé saisie sans écho
+read -rs NEW_SERVICE_ROLE_KEY && export NEW_SERVICE_ROLE_KEY
+docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm -e NEXT_PUBLIC_SUPABASE_URL=https://<référence>.supabase.co -e SUPABASE_SERVICE_ROLE_KEY="$NEW_SERVICE_ROLE_KEY" backup restore-storage
+```
+
+Le mode crée les compartiments manquants avec leurs réglages (public ou non,
+taille maximale, types de fichiers), puis envoie chaque fichier de la copie
+absent du projet ou de taille différente (`--overwrite` : tous ;
+`--bucket=documents` : un seul compartiment). Les fichiers marqués supprimés
+(gardés 30 jours) ne sont pas renvoyés. Il affiche le nombre de fichiers
+envoyés, déjà présents et en échec.
+
+### Déménager le VPS (P0.5, VPS en France)
+
+Les sauvegardes servent aussi au déménagement : rien à réindexer, rien à
+retélécharger depuis Supabase.
+
+1. Sur l'ancien VPS : `run --rm backup once` puis `verify` (copie hors du VPS
+   « réussi »). Prévenir les clients d'une courte coupure de la recherche si
+   besoin.
+2. Nouveau VPS : Docker, dépôt cloné au même chemin, **`.env.prod` recopié**
+   depuis le gestionnaire de mots de passe (mêmes valeurs, y compris
+   `BACKUP_ENCRYPTION_PASSWORD`), DNS de `ES_DOMAIN` repointé vers la nouvelle
+   adresse IP (§1).
+3. Récupérer les sauvegardes **avant** de démarrer le service `backup` :
+   ```bash
+   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d elasticsearch
+   docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm backup offsite-fetch
+   docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm backup verify
+   ```
+   (Sans copie hors du VPS : recopier le dossier `backups/` de l'ancien VPS
+   avec `rsync -a ubuntu@<ancienne IP>:~/rag-sass/rag-sass/backups/ backups/`.)
+4. Restaurer l'index : `run --rm backup restore-es <dernier instantané> --replace`
+   (le nouvel Elasticsearch est vide : rien n'est fermé, tout est créé).
+5. Démarrer le reste :
+   `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build`
+   (Caddy obtient son certificat dès que le DNS pointe sur le nouveau VPS).
+6. Vérifier `/api/health` (tout à « ok ») et une question sur un corpus connu.
+   Les documents ajoutés entre l'instantané et la bascule : voir « Restaurer
+   Elasticsearch ». Mettre à jour Vercel seulement si l'adresse
+   (`ELASTICSEARCH_URL`, `OCR_SERVICE_URL`) change.
+7. Éteindre l'ancien VPS quelques jours plus tard, après une sauvegarde
+   réussie du nouveau (`verify`).

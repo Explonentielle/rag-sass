@@ -5,6 +5,8 @@ import type { Database } from '@/types/database';
 
 export const HEARTBEAT_INTERVAL_MS = 60_000;
 export const WORKER_HEARTBEAT_NAME = 'import-worker';
+/** Écrit une fois par sauvegarde quotidienne réussie (scripts/backup.mts, roadmap V2 P6.17). */
+export const BACKUP_HEARTBEAT_NAME = 'backup';
 
 /**
  * Battement de cœur d'un service du VPS (roadmap V2 P6.16) : un horodatage dans service_heartbeats, lu par

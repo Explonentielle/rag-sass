@@ -57,7 +57,7 @@ describe('GET /api/health', () => {
     const res = await call();
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
-    expect(await res.json()).toEqual({ ok: true, checks: { supabase: 'ok', elasticsearch: 'ok', ocr: 'ok', worker: 'ok' } });
+    expect(await res.json()).toEqual({ ok: true, checks: { supabase: 'ok', elasticsearch: 'ok', ocr: 'ok', worker: 'ok', backup: 'ok' } });
   });
 
   it('answers 503 with only "ko" values, without any message, address or code', async () => {
@@ -67,7 +67,7 @@ describe('GET /api/health', () => {
     const res = await call();
     expect(res.status).toBe(503);
     const text = await res.text();
-    expect(JSON.parse(text)).toEqual({ ok: false, checks: { supabase: 'ko', elasticsearch: 'ko', ocr: 'ko', worker: 'ok' } });
+    expect(JSON.parse(text)).toEqual({ ok: false, checks: { supabase: 'ko', elasticsearch: 'ko', ocr: 'ko', worker: 'ok', backup: 'ok' } });
     expect(text).not.toMatch(/example\.test|PGRST|ECONNREFUSED|JWT|fetch/);
   });
 

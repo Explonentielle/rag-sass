@@ -15,8 +15,8 @@ const { runDailyHealthAlert } = await import('./dailyHealthAlert');
 
 const admin = {} as SupabaseClient<Database>;
 const NOW = new Date('2026-12-23T03:00:00Z');
-const healthy: HealthReport = { ok: true, checks: { supabase: 'ok', elasticsearch: 'ok', ocr: 'ok', worker: 'ok' } };
-const down: HealthReport = { ok: false, checks: { supabase: 'ok', elasticsearch: 'ko', ocr: 'ok', worker: 'ko' } };
+const healthy: HealthReport = { ok: true, checks: { supabase: 'ok', elasticsearch: 'ok', ocr: 'ok', worker: 'ok', backup: 'ok' } };
+const down: HealthReport = { ok: false, checks: { supabase: 'ok', elasticsearch: 'ko', ocr: 'ok', worker: 'ko', backup: 'ok' } };
 
 beforeEach(() => {
   mocks.runHealthChecks.mockReset();

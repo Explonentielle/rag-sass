@@ -28,6 +28,7 @@ sous-traitants ultérieurs :
 | **Vercel** | Hébergement de l'application | Aucune donnée persistée côté Vercel (stateless, les données vivent dans Supabase et Elasticsearch), journaux d'infrastructure possibles | Fonctions exécutées à Paris (`cdg1`, `vercel.json`) ; société américaine |
 | **Resend** | Envoi des emails : invitations et changement d'email (SMTP de Supabase), notifications au propriétaire d'un corpus, rappels de tâches, alertes de quota (`lib/email.ts`) | Adresses des destinataires ; dans les notifications, résumé et coordonnées des prospects et fichiers joints par les visiteurs | À vérifier (région du compte Resend) |
 | **Google, Microsoft, Notion, Dropbox** (connecteurs) | Seulement pour une organisation qui connecte un compte (page Connecteurs, `lib/connectors/oauthProviders.ts`) : import de fichiers, enregistrement de documents, agenda | Fichiers choisis par l'utilisateur, jetons d'accès (chiffrés), rendez-vous créés | Selon le fournisseur, à documenter avant d'ouvrir les connecteurs à des clients |
+| **Stockage S3 des sauvegardes** (au choix du fondateur : OVH Object Storage ou Scaleway recommandés) | Copie hors du VPS des sauvegardes quotidiennes (roadmap V2 P6.17) | Tout ce que contiennent la base (comptes, documents, conversations et prospects chiffrés), les fichiers de Storage et l'index de recherche ; chiffré avant l'envoi par `rclone crypt` si `BACKUP_ENCRYPTION_PASSWORD` est posée (le fournisseur ne voit alors ni contenu ni nom de fichier) | À choisir en France (région UE au minimum) ; à préciser ici une fois le compte ouvert |
 | **Stripe** | Paiement et gestion des abonnements (item 53/55) | Identité du client payeur, moyen de paiement (jamais stocké côté Corpus.ai, géré entièrement par Stripe) | UE/US selon traitement, couvert par les clauses contractuelles types de Stripe |
 
 **Lecture des fichiers par l'IA (item 63)** : quand le propriétaire d'un chatbot
@@ -36,6 +37,28 @@ fichiers (factures, devis, scans, pouvant contenir des données personnelles)
 est envoyé à OpenAI à chaque question de la conversation, et stocké chiffré
 dans Supabase avec la conversation (supprimé avec elle, rétention de 90 jours
 comprise). Le propriétaire doit en informer ses visiteurs dans sa mention.
+
+**Sauvegardes (roadmap V2 P6.17, `docs/deployment.md` section 14)** : une
+sauvegarde par nuit de la base Supabase (`pg_dump`), des fichiers de Storage
+et de l'index Elasticsearch, d'abord sur le disque du VPS (dossier
+`backups/`, accès SSH du fondateur seulement), puis recopiée chez le
+fournisseur S3 ci-dessus. Les messages et prospects y restent chiffrés comme
+dans la base (la clé `CONVERSATION_ENCRYPTION_KEY` n'est pas dans les
+sauvegardes). Durées de conservation, à reprendre dans le registre (F.1) et
+la politique de confidentialité :
+- base et index : 7 copies quotidiennes et 4 hebdomadaires, donc une donnée
+  supprimée dans l'application reste au plus **environ 4 semaines** dans les
+  copies du VPS ;
+- fichiers de Storage : un fichier supprimé dans l'application reste
+  **30 jours** dans la copie du VPS ;
+- copie S3 : même contenu que le VPS ; un fichier qui en sort (rétention
+  ci-dessus) est encore gardé **14 jours** dans un dossier `deleted/`, soit au
+  plus environ 6 semaines pour la base et l'index, 44 jours pour un fichier.
+
+Une demande d'effacement est donc appliquée tout de suite en production et
+disparaît des sauvegardes au terme de ces durées, sans action manuelle ; en
+cas de restauration d'une copie antérieure, refaire les effacements demandés
+depuis sa date.
 
 **Accès MCP (item 97)** : quand un client crée une clé d'API et branche un
 outil IA (Claude, Cursor, n8n…), les extraits et documents demandés par cet
@@ -54,7 +77,11 @@ chaque document ajouté ainsi garde la clé qui l'a ajouté.
   site, signature électronique standard) — le conserver comme preuve de
   conformité pour le registre de traitement.
 - VPS OVH (Elasticsearch, OCR, travailleur) : aujourd'hui au Canada, à
-  déplacer en France avant le lancement (`docs/roadmap-v2.md` P0.5).
+  déplacer en France avant le lancement (`docs/roadmap-v2.md` P0.5). Les
+  sauvegardes locales (dossier `backups/` du VPS) sont au même endroit que
+  lui, donc au Canada jusqu'au déménagement.
+- Fournisseur S3 des sauvegardes : en choisir un en France, chiffrement
+  activé (`BACKUP_ENCRYPTION_PASSWORD`), et l'ajouter au registre.
 
 ---
 

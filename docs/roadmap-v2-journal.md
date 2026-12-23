@@ -1501,6 +1501,84 @@ ne tournent qu'une fois par jour. Fait :
   Non testé en vrai : aucun appel réel aux services, migration non
   appliquée, moniteur externe non créé (batterie J35).
 
+**P6.17 : sauvegardes quotidiennes** (2026-12-23). Constat : rien n'était
+sauvegardé. Supabase au palier gratuit ne fait aucune sauvegarde (les
+quotidiennes sont réservées aux paliers payants et ne couvrent de toute façon
+pas les fichiers de Storage) ; l'index Elasticsearch du VPS n'en avait
+aucune, et le perdre obligerait à réindexer tous les clients. Fait :
+- Service `backup` dans `docker-compose.prod.yml` (image `Dockerfile.backup` :
+  mêmes couches npm que le travailleur, plus `pg_dump` 17 et `rclone`),
+  script `scripts/backup.mts`, logique dans `lib/backup/`. Une boucle avec
+  minuterie (pas de cron système) lance un passage par jour à
+  `BACKUP_HOUR_UTC` (2 h UTC par défaut), un seul nouvel essai 2 heures après
+  un échec, et un rattrapage 2 minutes après le démarrage si la dernière
+  réussite a plus de 25 heures. Verrou fichier (`.lock`, périmé après
+  6 heures) : un passage à la fois, même avec un `run --rm backup once`.
+  Chaque étape est tentée même si une autre a échoué.
+- Elasticsearch : dépôt d'instantanés `fs` (`path.repo` ajouté à la
+  configuration d'Elasticsearch, dossier `backups/elasticsearch` monté dans
+  les deux conteneurs). Docker crée ce dossier au nom de root : le service le
+  donne à l'utilisateur d'Elasticsearch (1000) avant de déclarer le dépôt,
+  d'où un montage en lecture et écriture côté `backup` (pas en lecture seule
+  comme proposé). Instantané de tous les index hors index système
+  (`*,-.*`), sans l'état global, attendu jusqu'à la fin ; rétention sur les
+  seuls instantanés `auto-*` (un instantané manuel n'est jamais supprimé),
+  ceux en échec ou partiels supprimés.
+- Base : `pg_dump` au format custom, deux fichiers par passage :
+  `public.dump` (schéma et données de l'application, règles RLS et droits
+  compris, `--no-owner`) et `auth.dump` (données des comptes seulement, sans
+  `auth.schema_migrations` : le schéma `auth` appartient à Supabase et existe
+  dans tout projet ; sans ces données, un nouveau projet n'aurait aucun
+  compte et les clés étrangères vers `auth.users` ne se recréeraient pas).
+  Le rôle `postgres` de la chaîne Supabase lit le schéma `auth` (le SQL
+  Editor tourne avec lui), non vérifié ici par un vrai `pg_dump`. Chaîne de
+  connexion `SUPABASE_DB_URL` en mode Session pooler (la connexion directe
+  n'est qu'en IPv6 au palier gratuit, le pooler en mode transaction ne permet
+  pas `pg_dump`), découpée en variables `PG*` pour le processus fils : jamais
+  en argument (visible dans la liste des processus) ni dans les journaux, où
+  seule la dernière ligne d'erreur de `pg_dump` est gardée, expurgée de
+  l'adresse, de l'utilisateur, du mot de passe et de toute chaîne de
+  connexion. Écriture dans un dossier `.partial` renommé seulement si les
+  deux fichiers ont réussi.
+- Storage : tous les compartiments listés par le client admin (pas une liste
+  en dur), parcours récursif paginé, téléchargement de ce qui est nouveau ou
+  modifié (taille ou date) ou absent du disque, 4 à la fois ; état dans
+  `backups/storage/index.json` (taille, date, type et réglages des
+  compartiments, pour la restauration). Objet disparu : marqué supprimé,
+  gardé 30 jours, puis effacé. Une erreur de listing arrête l'étape sans rien
+  marquer supprimé. Nom d'objet piégé (`..`) ignoré et compté. Mode
+  `restore-storage` : crée les compartiments manquants avec leurs réglages et
+  envoie les fichiers absents ou de taille différente, sans jamais rien
+  supprimer.
+- Copie hors du VPS : `rclone` plutôt que `@aws-sdk/client-s3` (aucune
+  dépendance npm ajoutée), configuré par variables d'environnement
+  (`BACKUP_S3_*`), chiffrement optionnel `rclone crypt` si
+  `BACKUP_ENCRYPTION_PASSWORD`. `rclone sync` du dossier entier vers
+  `current/`, avec `--backup-dir deleted/<date>` gardé 14 jours : garde-fou si
+  le dossier local était vidé (nouveau disque) avant une synchronisation, qui
+  sinon effacerait l'historique distant. Variables absentes : sauvegarde
+  locale et avertissement `backup.offsite_disabled` à chaque passage ;
+  variables à moitié remplies : échec du passage, pour ne pas croire à une
+  copie inexistante. Mode `offsite-fetch` pour un nouveau VPS.
+- Surveillance : battement `backup` dans `service_heartbeats` (même fonction
+  que le travailleur, jamais de plantage) après un passage entièrement
+  réussi ; contrôle `backup` ajouté à `/api/health` et au filet quotidien :
+  « ko » au-delà de 26 heures, « ok » sans table ou sans aucune sauvegarde
+  encore réussie. Aucune migration.
+- Modes `verify` (lecture seule : instantanés, copies de la base, état de la
+  copie des fichiers, copie hors du VPS, avec leur âge), `restore-es`
+  (copie `restored-*` sans alias, sinon l'alias de l'application viserait
+  deux index ; `--replace` pour remplacer) et `restore-es-cleanup`.
+  Procédures complètes dans `docs/deployment.md`, section 14, dont le
+  déménagement du VPS (P0.5).
+- Tests : `lib/backup/retention.test.ts`, `storage.test.ts`,
+  `postgres.test.ts`, `offsite.test.ts`, `run.test.ts`, `verify.test.ts`, plus
+  4 cas `backup` dans `lib/monitoring/health.test.ts` (49 cas nouveaux).
+  Non testé en vrai : aucun Docker, aucun `pg_dump` ni `pg_restore`, aucun
+  instantané ni restauration Elasticsearch, aucun envoi S3, ni l'image
+  construite (paquets `postgresql17-client` et `rclone` d'Alpine supposés
+  présents) : batterie J36.
+
 ## Écarts fonctionnels avec Genial : détail
 
 **Déjà chez nous, inutile de développer** : réponses sourcées, dictée

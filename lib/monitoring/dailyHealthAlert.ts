@@ -9,6 +9,7 @@ const CHECK_LABELS: Record<CheckName, string> = {
   elasticsearch: 'Elasticsearch (recherche, VPS)',
   ocr: 'service OCR (VPS)',
   worker: "travailleur d'import (VPS)",
+  backup: 'sauvegarde quotidienne (VPS, plus de 26 heures sans réussite)',
 };
 
 /**

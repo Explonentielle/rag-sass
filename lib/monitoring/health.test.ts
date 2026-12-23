@@ -12,7 +12,7 @@ vi.mock('@/lib/rag/elasticsearch', () => ({ getEsClient: () => ({ ping: es.ping 
 
 vi.mock('@/lib/supabase/admin', () => ({ getAdminClient: () => fakeAdmin() }));
 
-const { runHealthChecks, getHealthReport, resetHealthState, CHECK_TIMEOUT_MS, HEARTBEAT_MAX_AGE_MS, QUEUED_MAX_AGE_MS } =
+const { runHealthChecks, getHealthReport, resetHealthState, CHECK_TIMEOUT_MS, HEARTBEAT_MAX_AGE_MS, QUEUED_MAX_AGE_MS, BACKUP_MAX_AGE_MS } =
   await import('./health');
 
 type Res = { data: unknown; error: { code?: string; message?: string } | null };
@@ -22,6 +22,7 @@ const never = () => new Promise<never>(() => undefined);
 const db = {
   organizations: { data: [{ id: 'o1' }], error: null } as Res | 'hang',
   heartbeat: { data: { seen_at: new Date(NOW - 30_000).toISOString() }, error: null } as Res,
+  backup: { data: { seen_at: new Date(NOW - 3_600_000).toISOString() }, error: null } as Res,
   queued: { data: [], error: null } as Res,
   running: { data: [], error: null } as Res,
   calls: [] as { table: string; filters: Record<string, unknown> }[],
@@ -34,7 +35,7 @@ function fakeAdmin() {
       const resolve = (): Promise<Res> => {
         db.calls.push({ table, filters });
         if (table === 'organizations') return db.organizations === 'hang' ? never() : Promise.resolve(db.organizations);
-        if (table === 'service_heartbeats') return Promise.resolve(db.heartbeat);
+        if (table === 'service_heartbeats') return Promise.resolve(filters.name === 'backup' ? db.backup : db.heartbeat);
         return Promise.resolve(filters.status === 'queued' ? db.queued : db.running);
       };
       const chain = {
@@ -57,6 +58,7 @@ beforeEach(() => {
   resetHealthState();
   db.organizations = { data: [{ id: 'o1' }], error: null };
   db.heartbeat = { data: { seen_at: new Date(NOW - 30_000).toISOString() }, error: null };
+  db.backup = { data: { seen_at: new Date(NOW - 3_600_000).toISOString() }, error: null };
   db.queued = { data: [], error: null };
   db.running = { data: [], error: null };
   db.calls.length = 0;
@@ -79,7 +81,7 @@ const run = () => runHealthChecks(fakeAdmin(), NOW);
 
 describe('runHealthChecks', () => {
   it('reports ok when every service answers', async () => {
-    expect(await run()).toEqual({ ok: true, checks: { supabase: 'ok', elasticsearch: 'ok', ocr: 'ok', worker: 'ok' } });
+    expect(await run()).toEqual({ ok: true, checks: { supabase: 'ok', elasticsearch: 'ok', ocr: 'ok', worker: 'ok', backup: 'ok' } });
   });
 
   it('pings Elasticsearch with the short timeout and no retry', async () => {
@@ -140,7 +142,7 @@ describe('runHealthChecks', () => {
     const pending = run();
     await vi.advanceTimersByTimeAsync(CHECK_TIMEOUT_MS);
     const report = await pending;
-    expect(report.checks).toEqual({ supabase: 'ko', elasticsearch: 'ko', ocr: 'ko', worker: 'ok' });
+    expect(report.checks).toEqual({ supabase: 'ko', elasticsearch: 'ko', ocr: 'ko', worker: 'ok', backup: 'ok' });
     expect(logs.warn).toHaveBeenCalledWith('health.check_failed', { check: 'elasticsearch', reason: 'timeout' });
   });
 });
@@ -190,6 +192,36 @@ describe('worker check', () => {
   it('is ko on any other heartbeat query error', async () => {
     db.heartbeat = { data: null, error: { code: 'XX000' } };
     expect((await run()).checks.worker).toBe('ko');
+  });
+});
+
+describe('backup check (roadmap V2 P6.17)', () => {
+  it('is ok when the last backup succeeded less than 26 hours ago', async () => {
+    db.backup = { data: { seen_at: new Date(NOW - BACKUP_MAX_AGE_MS + 60_000).toISOString() }, error: null };
+    expect((await run()).checks.backup).toBe('ok');
+    expect(db.calls.some((c) => c.table === 'service_heartbeats' && c.filters.name === 'backup')).toBe(true);
+  });
+
+  it('is ko when the last backup is older than 26 hours, and the whole report ko', async () => {
+    db.backup = { data: { seen_at: new Date(NOW - BACKUP_MAX_AGE_MS - 3_600_000).toISOString() }, error: null };
+    const report = await run();
+    expect(report.ok).toBe(false);
+    expect(report.checks).toEqual({ supabase: 'ok', elasticsearch: 'ok', ocr: 'ok', worker: 'ok', backup: 'ko' });
+    expect(logs.warn).toHaveBeenCalledWith('health.check_failed', { check: 'backup', reason: 'backup_stale', ageHours: 27 });
+  });
+
+  it('is ok when no backup ever ran (service not deployed yet), and logs it once', async () => {
+    db.backup = { data: null, error: null };
+    expect((await run()).checks.backup).toBe('ok');
+    await run();
+    expect(logs.info.mock.calls.filter(([event]) => event === 'health.backup_never_seen')).toHaveLength(1);
+  });
+
+  it('is ok without the heartbeat table, ko on any other query error', async () => {
+    db.backup = { data: null, error: { code: 'PGRST205' } };
+    expect((await run()).checks.backup).toBe('ok');
+    db.backup = { data: null, error: { code: 'XX000' } };
+    expect((await run()).checks.backup).toBe('ko');
   });
 });
 

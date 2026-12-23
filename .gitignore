@@ -33,3 +33,6 @@ next-env.d.ts
 
 # Supabase CLI cache
 /supabase/.temp
+
+# sauvegardes locales du VPS (scripts/backup.mts, roadmap V2 P6.17) : données des clients
+/backups

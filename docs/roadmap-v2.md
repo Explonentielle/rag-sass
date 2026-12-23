@@ -166,6 +166,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.14 | Chat : accueil et suggestions affichés puis remplacés par l'ancienne conversation au chargement ; dictée écrite au fur et à mesure | ✅ 2026-12-21 : historique et dictée en direct poussés, testés en prod par le fondateur |
 | P6.15 | Grand ménage du 2026-12-23 : code mort, aide client, doc technique, roadmap | 🛠️ en cours le 2026-12-23 |
 | P6.16 | Surveillance de la production : route de santé `/api/health`, battement du travailleur, moniteur externe, filet quotidien par email | 🚀 2026-12-23 : route de santé et battement du travailleur codés, migration 0072 appliquée le 2026-12-23, travailleur à reconstruire, moniteur externe à créer par le fondateur |
+| P6.17 | Sauvegardes quotidiennes : instantané Elasticsearch, `pg_dump` de la base Supabase, copie incrémentale des fichiers Storage, copie hors du VPS (S3, chiffrée), contrôle `backup` dans `/api/health`, procédure de restauration et de déménagement du VPS | 🚀 2026-12-23 : codé, variables à ajouter et conteneurs à relancer par le fondateur |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -221,7 +222,29 @@ Tout ce qui attend une action du fondateur, par ordre d'importance. Une ligne
 cochée est retirée à la session suivante.
 
 **Infra (VPS, Vercel, Supabase)**
-- [ ] Reconstruire le worker et l'OCR sur le VPS, une seule fois pour tout le
+- [ ] Sauvegardes P6.17 (`docs/deployment.md`, section 14), dans l'ordre :
+  - [ ] Créer un compartiment privé chez un fournisseur S3 en France (OVH
+    Object Storage ou Scaleway) et une clé d'accès limitée à ce compartiment.
+  - [ ] Ajouter dans `.env.prod` du VPS : `SUPABASE_DB_URL` (chaîne
+    « Session pooler » de Supabase → Connect), `BACKUP_S3_ENDPOINT`,
+    `BACKUP_S3_REGION`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY_ID`,
+    `BACKUP_S3_SECRET_ACCESS_KEY`, `BACKUP_ENCRYPTION_PASSWORD` ; garder une
+    copie de `.env.prod` complet dans le gestionnaire de mots de passe.
+  - [ ] Sur le VPS, à une heure calme (Elasticsearch redémarre une minute,
+    sans perte) :
+    `cd ~/rag-sass/rag-sass && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d elasticsearch && docker compose -f docker-compose.prod.yml --env-file .env.prod build backup`.
+  - [ ] Premier passage :
+    `docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm backup once`
+    (doit afficher « Sauvegarde réussie. »).
+  - [ ] Vérification :
+    `docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm backup verify`
+    (un instantané, une copie de la base, les fichiers, copie hors du VPS
+    « réussi »), puis lancer le service quotidien :
+    `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d backup`,
+    et `/api/health` doit montrer `"backup":"ok"`.
+  - [ ] Batterie J36 : restauration d'essai de l'instantané dans un index
+    temporaire.
+- [x] (fait le 2026-12-23, battement du worker vérifié) Reconstruire le worker et l'OCR sur le VPS, une seule fois pour tout le
   lot du 2026-12-23 (OCR Node 24, pages produits P3.23, mise à jour
   automatique P3.26, boutiques P3.22, battement P6.16) :
   `cd ~/rag-sass/rag-sass && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker ocr`,
@@ -235,13 +258,13 @@ cochée est retirée à la session suivante.
   le dire à Claude pour aligner `deployment.md`, le README et l'aide.
 - [ ] Supabase : modèles d'email et URL du mot de passe oublié et de
   l'invitation (P0.6) ; protection contre les mots de passe compromis (P0.7).
-- [ ] Sauvegardes : vérifier ce que le palier Supabase sauvegarde (et pendant
-  combien de jours).
 
 **Tests à l'écran** (`docs/batterie-de-tests-2026-12.md`, section « À faire
 par toi en priorité ») : J26 barre de recherche, J27 modèles de catalogue,
 J28 pages produits, J33 mise à jour automatique, J34 vraie boutique Shopify
 puis WooCommerce, J35 alerte de surveillance (couper l'OCR quelques minutes),
+J36 sauvegarde à la main et restauration d'essai de l'index (après la mise en
+service des sauvegardes),
 puis le reste des sections B à J.
 
 **Lancement**
@@ -250,7 +273,8 @@ puis le reste des sections B à J.
 - [ ] P1.1 prix des paliers, P1.3 forfait de mise en route, puis P1.4 page
   tarifs (code par Claude une fois les prix décidés).
 - [ ] P0.4 Stripe en mode live.
-- [ ] P0.5 VPS déplacé en France (procédure à préparer par Claude sur demande).
+- [ ] P0.5 VPS déplacé en France (procédure à partir des sauvegardes P6.17 :
+  `docs/deployment.md`, section 14, « Déménager le VPS »).
 
 **Passation du 2026-12-22** (récit complet au journal) :
 - Pages d'aide à recharger dans le corpus du bot de support après chaque
@@ -307,6 +331,16 @@ puis le reste des sections B à J.
   5 minutes, `docs/deployment.md`, section Surveillance) ; vérifier que
   `PRODUCT_OWNER_EMAIL` est posée sur Vercel (destinataire du filet
   quotidien). Batterie J35.
+- P6.17 sauvegardes : rien n'était sauvegardé (Supabase au palier gratuit ne
+  fait aucune sauvegarde, l'index Elasticsearch non plus). Service `backup`
+  ajouté à `docker-compose.prod.yml` (instantané Elasticsearch, `pg_dump`,
+  copie incrémentale de Storage, copie hors du VPS par rclone, chiffrée si
+  `BACKUP_ENCRYPTION_PASSWORD`), contrôle `backup` dans `/api/health` (« ko »
+  au-delà de 26 heures sans réussite). Aucune migration. Variables, commandes
+  et restauration : liste du fondateur ci-dessus et `docs/deployment.md`
+  section 14. Non testé en vrai : ni Docker, ni pg_dump, ni Elasticsearch, ni
+  S3 (batterie J36). Restauration Supabase dans un nouveau projet à essayer
+  une fois pour de bon (projet d'essai gratuit) avant d'en avoir besoin.
 
 **Vérifications en prod encore ouvertes** (statut 🚀 ou réserve dans les
 tableaux) :
@@ -320,6 +354,7 @@ tableaux) :
 - P3.22 boutique Shopify ou WooCommerce par son adresse (batterie J34), après
   la reconstruction du travailleur.
 - P6.16 surveillance de la production (batterie J35), après la reconstruction du travailleur et la création du moniteur externe.
+- P6.17 sauvegardes (batterie J36), après la mise en service par le fondateur.
 - P2.4 rendu du menu des démos (batterie I10).
 - P3.6 import de site (filtre par chemin, 500 pages, vagues) ; P3.16 sur un
   corpus sans conditions de vente.

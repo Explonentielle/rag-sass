@@ -1,0 +1,14 @@
+# Sauvegardes quotidiennes (scripts/backup.mts, roadmap V2 P6.17) : mêmes couches npm que Dockerfile.worker, plus pg_dump et rclone.
+FROM node:24-alpine
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+# pg_dump doit être d'une version au moins égale au Postgres de Supabase, sinon « server version mismatch » (deployment.md section 14).
+ARG PG_CLIENT=postgresql17-client
+RUN apk add --no-cache ${PG_CLIENT} rclone ca-certificates
+COPY tsconfig.json ./
+COPY lib ./lib
+COPY types ./types
+COPY scripts ./scripts
+ENTRYPOINT ["npx", "tsx", "scripts/backup.mts"]
+CMD ["loop"]

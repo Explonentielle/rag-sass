@@ -28,9 +28,13 @@ flowchart TB
         ES[("Elasticsearch<br/>index documents_chunks")]
         OCR["Service OCR<br/>(Tesseract)"]
         Worker["Travailleur d'import<br/>(scripts/import-worker.mts)"]
+        Backup["Sauvegardes quotidiennes<br/>(scripts/backup.mts)"]
         Caddy --> ES
         Caddy --> OCR
+        Backup -->|instantanés| ES
     end
+
+    OffsiteS3[("Stockage S3 hors du VPS<br/>(copie des sauvegardes, chiffrée)")]
 
     subgraph SupabaseCloud["Supabase (Paris)"]
         PG[("Postgres<br/>organisations, corpus, documents,<br/>conversations, import_jobs...")]
@@ -57,6 +61,9 @@ flowchart TB
     Worker --> Storage
     Worker --> ES
     Worker --> Embeddings
+    Backup -->|pg_dump| PG
+    Backup -->|copie incrémentale| Storage
+    Backup -->|rclone| OffsiteS3
 ```
 
 Caddy ne fait que le TLS et le renvoi vers chaque service (`Caddyfile`) :
@@ -74,7 +81,19 @@ le travailleur, et aucune tâche bloquée en file). Réponse publique minimale,
 200 ou 503 avec « ok » ou « ko » par service, détail dans les journaux.
 Un moniteur externe gratuit l'appelle toutes les 5 minutes et envoie l'email
 d'alerte ; le cron quotidien `purge-conversations` refait les mêmes
-vérifications et écrit à `PRODUCT_OWNER_EMAIL` en cas de panne.
+vérifications et écrit à `PRODUCT_OWNER_EMAIL` en cas de panne. Le contrôle
+`backup` (roadmap V2 P6.17) vaut « ko » si la dernière sauvegarde réussie a
+plus de 26 heures.
+
+Sauvegardes (roadmap V2 P6.17, `docs/deployment.md` section 14) : le service
+`backup` du VPS (`scripts/backup.mts`, `lib/backup/`) fait chaque nuit un
+instantané Elasticsearch dans un dépôt `fs` partagé avec le conteneur
+Elasticsearch, un `pg_dump` de la base Supabase (schéma `public` complet,
+données du schéma `auth`), une copie incrémentale de tous les compartiments
+Storage, puis recopie le tout par `rclone` vers un stockage S3 hors du VPS
+(chiffré si configuré). Rétention : 7 quotidiennes et 4 hebdomadaires ;
+fichier supprimé dans Supabase gardé 30 jours dans la copie. Un passage
+réussi écrit le battement `backup` dans `service_heartbeats`.
 
 Elasticsearch est sur le VPS plutôt que dans un service géré pour rester à
 deux fournisseurs (Supabase et OpenAI). Le modèle de chat et celui des
@@ -112,6 +131,7 @@ l'autre ; `widget.js` redimensionne l'iframe. Toutes posent leurs questions à
 | **Supabase Storage** | Originaux | Fichier envoyé, HTML d'une page lue, Markdown ajouté par MCP, fichier de catalogue importé (supprimé à la fin de l'import) | RLS sur le premier segment du chemin (`{organization_id}/...`) |
 | **Elasticsearch** | Recherche | Un segment de texte par entrée : texte, vecteur (1 536 dimensions), critères du catalogue (`facet_terms`, `facet_numbers`), `organization_id`, `chatbot_id`, `document_id` | **Aucune RLS** : filtre obligatoire sur l'organisation et le corpus dans chaque requête de `lib/rag/elasticsearch.ts`. Ne jamais le contourner. |
 | **Service OCR** | Texte des PDF scannés et des images | Rien de stocké | Secret partagé |
+| **Sauvegardes (VPS, puis S3)** | Reprise après incident, déménagement du VPS (P6.17) | Instantanés de l'index, copies `pg_dump` de la base (messages et prospects toujours chiffrés), copie des fichiers Storage ; 7 quotidiennes et 4 hebdomadaires, fichiers supprimés gardés 30 jours | Dossier `backups/` du VPS (accès SSH seulement) ; copie S3 privée, chiffrée par `rclone crypt` si `BACKUP_ENCRYPTION_PASSWORD` |
 
 ## 3. Un corpus : type, visibilité, comportement
 
