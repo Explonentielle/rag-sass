@@ -117,6 +117,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 2.
 | P3.24 | « moins de 3 € » exclut 3 € (borne stricte), « 3 € maximum » l'inclut | ✅ 2026-12-22, vérifié en prod |
 | P3.25 | Produits disponibles devant les épuisés dans les résultats de catalogue | ✅ 2026-12-22, vérifié en prod |
 | P3.26 | Mise à jour automatique quotidienne d'un catalogue importé par son adresse (flux relu chaque jour, réimport par différence, pause et email après 3 échecs) | 🚀 2026-12-23 : codé, migration 0071 appliquée le 2026-12-23, travailleur à reconstruire |
+| P3.27 | Diagnostic du catalogue (P3.20) : pour chaque produit cité, un bouton vers la page du produit et un bouton vers ce qui a été indexé (la fiche telle que l'assistant la lit) | 📝 noté le 2026-12-23 : les exemples de `components/CatalogQualityReport.tsx` ne sont que du texte (ligne, nom, valeur) ; le rapport ne garde que le numéro de ligne, il faudra y enregistrer l'id du document et l'adresse du produit ; pas de bouton vers la page quand l'adresse manque ou est invalide |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 3.
 
@@ -167,6 +168,9 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.15 | Grand ménage du 2026-12-23 : code mort, aide client, doc technique, roadmap | 🛠️ en cours le 2026-12-23 |
 | P6.16 | Surveillance de la production : route de santé `/api/health`, battement du travailleur, moniteur externe, filet quotidien par email | 🚀 2026-12-23 : route de santé et battement du travailleur codés, migration 0072 appliquée le 2026-12-23, travailleur à reconstruire, moniteur externe à créer par le fondateur |
 | P6.17 | Sauvegardes quotidiennes : instantané Elasticsearch, `pg_dump` de la base Supabase, copie incrémentale des fichiers Storage, copie hors du VPS (S3, chiffrée), contrôle `backup` dans `/api/health`, procédure de restauration et de déménagement du VPS | 🚀 2026-12-23 : codé, variables à ajouter et conteneurs à relancer par le fondateur |
+| P6.18 | Widget masqué quand le quota du mois est épuisé (mode `block`), au lieu d'un message d'erreur « a atteint son quota » affiché au visiteur après sa question | 📝 noté le 2026-12-23 : aujourd'hui `/api/public-chat` répond 402 et la bulle reste affichée ; faire remonter l'état du quota dans la config publique (`lib/chat/publicWidgetConfig.ts`) et ne plus afficher le widget ; en `auto_bill`, rien ne change |
+| P6.19 | Inscription par email : demander de confirmer le mot de passe | 📝 noté le 2026-12-23 : `app/(auth)/signup/page.tsx` n'a qu'un champ, contrairement à `set-password` et `ChangePasswordForm` |
+| P6.20 | Nom de l'organisation demandé deux fois à l'inscription par email | 📝 noté le 2026-12-23 : avec la confirmation d'email, `signUp` ne renvoie pas de session, le nom saisi dans le formulaire est perdu et `CreateOrgForm` le redemande au premier accès au tableau de bord ; conserver le nom saisi et n'afficher `CreateOrgForm` que pour une inscription Google (ou un compte sans nom enregistré) |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
