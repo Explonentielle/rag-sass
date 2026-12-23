@@ -110,7 +110,7 @@ export default async function CorpusPage({ params: paramsPromise, searchParams: 
     <div className="space-y-6">
       <PageSections sections={groupNav} />
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div className="min-w-0">
           <Link href="/dashboard/chatbots" className="font-mono text-xs uppercase tracking-[0.1em] text-brand-700 hover:text-brand-800">
             ← Corpus
@@ -133,7 +133,7 @@ export default async function CorpusPage({ params: paramsPromise, searchParams: 
             )}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 self-start sm:self-auto">
           {kind === 'analyse' ? (
             <a href={`/api/chatbots/${chatbot.id}/export`} className={buttonClass('secondary')}>
               Exporter en CSV

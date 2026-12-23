@@ -69,10 +69,12 @@ export default function WidgetColorForm({ chatbotId, initialColor }: { chatbotId
           type="text"
           value={color}
           onChange={(e) => change(e.target.value)}
-          placeholder="Couleur par défaut"
+          placeholder="Ex. #0f766e"
+          aria-label="Code de la couleur"
           maxLength={7}
           className="w-36 rounded-lg border border-slate-400 px-3 py-2 font-mono text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
         />
+        {!color && <span className="text-sm text-slate-500">Couleur par défaut</span>}
         {color && (
           <button
             type="button"

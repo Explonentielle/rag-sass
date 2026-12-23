@@ -1,10 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Card';
 import { InfoTip } from '@/components/ui/InfoTip';
+import {
+  clearPendingSiteImport,
+  readPendingSiteImport,
+  savePendingSiteImport,
+  type PendingSiteImport,
+} from '@/lib/documents/pendingSiteImport';
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 5 * 60 * 1000;
@@ -43,6 +49,15 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [pathPrefix, setPathPrefix] = useState('');
   const [limitReached, setLimitReached] = useState(false);
+  // Arrêt demandé pendant l'ajout par vagues : vérifié avant chaque page, les pages déjà envoyées restent.
+  const stopRef = useRef(false);
+  const [stopping, setStopping] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  // Ajout interrompu par un rechargement ou une fermeture de la page : proposé à la reprise.
+  const [interrupted, setInterrupted] = useState<PendingSiteImport | null>(null);
+  useEffect(() => {
+    setInterrupted(readPendingSiteImport(window.localStorage, chatbotId));
+  }, [chatbotId]);
 
   async function pollUntilDone(documentId: string, deadline: number) {
     const res = await fetch(`/api/documents/${documentId}`).catch(() => null);
@@ -62,7 +77,7 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
 
   async function waitUntilRead(documentIds: string[], deadline: number) {
     let pending = documentIds;
-    while (pending.length > 0 && Date.now() < deadline) {
+    while (pending.length > 0 && Date.now() < deadline && !stopRef.current) {
       await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
       const statuses = await Promise.all(
         pending.map(async (id) => {
@@ -144,24 +159,63 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
   async function handleAddSelected() {
     const toAdd = (pages ?? []).map((p) => p.url).filter((u) => selected.has(u));
     if (toAdd.length === 0) return;
+    await runAdd(toAdd, 0, toAdd.length);
+  }
 
+  async function resumeInterrupted() {
+    if (!interrupted) return;
+    const { remaining, done, total } = interrupted;
+    setInterrupted(null);
+    setPages(remaining.map((u) => ({ url: u, alreadyAdded: false })));
+    setSelected(new Set(remaining));
+    setLimitReached(false);
+    await runAdd(remaining, done, total);
+  }
+
+  function abandonInterrupted() {
+    clearPendingSiteImport(window.localStorage, chatbotId);
+    setInterrupted(null);
+  }
+
+  async function runAdd(toAdd: string[], doneBefore: number, total: number) {
     setError(null);
-    setProgress({ done: 0, total: toAdd.length });
+    setNotice(null);
+    stopRef.current = false;
+    setStopping(false);
+    setProgress({ done: doneBefore, total });
+    savePendingSiteImport(window.localStorage, chatbotId, { remaining: toAdd, done: doneBefore, total });
     const failures: string[] = [];
+    let added = 0;
 
     // Une page à la fois dans une vague, puis attente de sa lecture avant la suivante.
     for (let start = 0; start < toAdd.length; start += WAVE_SIZE) {
       const wave = toAdd.slice(start, start + WAVE_SIZE);
       const ids: string[] = [];
       for (const [i, pageUrl] of wave.entries()) {
-        const added = await addOneUrl(pageUrl, false);
-        if (typeof added === 'string') failures.push(`${displayPath(pageUrl)} : ${added}`);
-        else if (added) ids.push(added.documentId);
-        setProgress({ done: start + i + 1, total: toAdd.length });
+        if (stopRef.current) break;
+        const result = await addOneUrl(pageUrl, false);
+        if (typeof result === 'string') failures.push(`${displayPath(pageUrl)} : ${result}`);
+        else if (result) {
+          ids.push(result.documentId);
+          added += 1;
+        }
+        const processed = start + i + 1;
+        setProgress({ done: doneBefore + processed, total });
+        savePendingSiteImport(window.localStorage, chatbotId, { remaining: toAdd.slice(processed), done: doneBefore + processed, total });
       }
+      if (stopRef.current) break;
       if (start + WAVE_SIZE < toAdd.length) await waitUntilRead(ids, Date.now() + POLL_TIMEOUT_MS);
       router.refresh();
     }
+
+    clearPendingSiteImport(window.localStorage, chatbotId);
+    if (stopRef.current) {
+      setNotice(
+        `Ajout arrêté : ${added} page${added > 1 ? 's' : ''} ajoutée${added > 1 ? 's' : ''} sur ${toAdd.length}. Celles déjà ajoutées restent dans le corpus et finissent d’être lues ; supprimez-les depuis la liste des documents si vous n’en voulez pas.`
+      );
+    }
+    stopRef.current = false;
+    setStopping(false);
 
     setProgress(null);
     setPages(null);
@@ -182,6 +236,22 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
 
   return (
     <div className="flex flex-col items-start gap-1">
+      {interrupted && !progress && (
+        <div className="mb-2 w-full max-w-md rounded-lg border border-brass-200 bg-brass-50 p-3 text-sm text-brass-800">
+          <p>
+            Un ajout de pages a été interrompu : {interrupted.done} sur {interrupted.total} traitées, {interrupted.remaining.length}{' '}
+            restante{interrupted.remaining.length > 1 ? 's' : ''}. Gardez cette page ouverte pendant l’ajout.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button type="button" size="sm" onClick={() => void resumeInterrupted()}>
+              Reprendre l’ajout
+            </Button>
+            <Button type="button" variant="secondary" size="sm" onClick={abandonInterrupted}>
+              Abandonner
+            </Button>
+          </div>
+        </div>
+      )}
       <form onSubmit={handleSubmit} className="flex w-full max-w-xl flex-wrap items-center gap-2">
         <Input
           type="url"
@@ -240,7 +310,7 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
           </p>
           <p className="mb-2 text-xs text-slate-500">
             Décochez celles à ne pas ajouter. Chaque page devient un document séparé ; au-delà de {WAVE_SIZE}, elles
-            sont ajoutées par vagues : gardez cette page ouverte jusqu’à la fin.
+            sont ajoutées par vagues : gardez cette page ouverte jusqu’à la fin. Vous pouvez arrêter l’ajout à tout moment.
           </p>
           {limitReached && (
             <p className="mb-2 text-xs text-brass-700">
@@ -282,9 +352,24 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
             ))}
           </ul>
           <div className="mt-3 flex justify-end gap-2">
-            <Button type="button" variant="secondary" size="sm" onClick={handleCancel} disabled={progress !== null}>
-              Annuler
-            </Button>
+            {progress ? (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={stopping}
+                onClick={() => {
+                  stopRef.current = true;
+                  setStopping(true);
+                }}
+              >
+                {stopping ? 'Arrêt…' : 'Arrêter l’ajout'}
+              </Button>
+            ) : (
+              <Button type="button" variant="secondary" size="sm" onClick={handleCancel}>
+                Annuler
+              </Button>
+            )}
             <Button type="button" size="sm" onClick={handleAddSelected} disabled={progress !== null || selected.size === 0}>
               {progress
                 ? `Ajout ${progress.done}/${progress.total}...`
@@ -294,6 +379,7 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
         </div>
       )}
 
+      {notice && <p className="max-w-md text-right text-sm text-slate-600">{notice}</p>}
       {error && <p className="max-w-md text-right text-sm text-danger-600">{error}</p>}
     </div>
   );

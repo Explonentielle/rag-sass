@@ -45,9 +45,10 @@ export default function CorpusTabsNav({ tabs, subTabs = [] }: { tabs: NavItem[];
     <div className="space-y-3">
       <nav
         aria-label="Onglets du corpus"
-        className="-mx-4 overflow-x-auto overflow-y-hidden border-b border-slate-200 px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+        className="border-b border-slate-200 sm:overflow-x-auto sm:overflow-y-hidden sm:[scrollbar-width:none] sm:[&::-webkit-scrollbar]:hidden"
       >
-        <ul className="flex min-w-max gap-1">
+        {/* Téléphone : les onglets passent à la ligne au lieu de défiler hors de l'écran sans le montrer. */}
+        <ul className="flex flex-wrap gap-x-1 sm:min-w-max sm:flex-nowrap">
           {tabs.map((t) => (
             <li key={t.id}>
               <Link href={t.href} aria-current={t.active ? 'page' : undefined} className="block rounded-t-lg">
@@ -58,8 +59,8 @@ export default function CorpusTabsNav({ tabs, subTabs = [] }: { tabs: NavItem[];
         </ul>
       </nav>
       {subTabs.length > 1 && (
-        <nav aria-label="Volets" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-          <ul className="flex min-w-max gap-1">
+        <nav aria-label="Volets" className="sm:overflow-x-auto sm:[scrollbar-width:none] sm:[&::-webkit-scrollbar]:hidden">
+          <ul className="flex flex-wrap gap-1 sm:min-w-max sm:flex-nowrap">
             {subTabs.map((t) => (
               <li key={t.id}>
                 <Link href={t.href} aria-current={t.active ? 'page' : undefined} className="block rounded-lg">
