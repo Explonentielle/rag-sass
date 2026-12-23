@@ -257,7 +257,7 @@ cochée est retirée à la session suivante.
   « Qualité de votre fichier ») : `cd ~/rag-sass/rag-sass && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker`,
   puis `"worker":"ok"` sur `/api/health` et batterie J41. Sans
   reconstruction, rien ne casse : les comptes rendus restent sans boutons.
-- [ ] Recharger dans le bot de support les pages d'aide 02, 03, 04, 05 et 09
+- [x] (fait par Claude le 2026-12-23) Recharger dans le bot de support les pages d'aide 02, 03, 04, 05 et 09
   (retours des testeurs du 2026-12-23 : P3.27, P6.18, P6.19, P6.20), après
   le déploiement.
 - [ ] Créer le moniteur UptimeRobot (gratuit) sur
@@ -320,8 +320,8 @@ puis le reste des sections B à J.
   ses coordonnées après la question du bot (`c7566d4`, `605839d`) ; validé
   en prod par un visiteur simulé le 2026-12-23.
 - Pages d'aide : 05 et 08 (barre de recherche) rechargées dans le bot de
-  support ; 03, 04 et 06 (modèles de catalogue, pages produits) à recharger
-  après déploiement.
+  support ; 03, 04 et 06 (modèles de catalogue, pages produits) rechargées
+  aussi le 2026-12-23. Toutes les pages d'aide sont à jour du dernier commit.
 - Seuil des blocs répétés (30 % des pages) et débit annoncé (90 produits par
   minute) de P3.23 à recaler sur un vrai catalogue (batterie J28).
 - P3.26 mise à jour automatique du catalogue : migration 0071 appliquée et
