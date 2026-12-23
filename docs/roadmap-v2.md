@@ -171,8 +171,9 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.18 | Widget masqué quand le quota du mois est épuisé (mode `block`), au lieu d'un message d'erreur « a atteint son quota » affiché au visiteur après sa question | 🚀 2026-12-23 : `unavailable` dans la config publique (via `checkQuota`), bulle et barre masquées par `widget.js`, cadre brut neutre, cache de `/embed` ramené à 60 s ; `/api/public-chat` refuse toujours |
 | P6.19 | Inscription par email : demander de confirmer le mot de passe | 🚀 2026-12-23 : champ « Confirmer le mot de passe », même message que `set-password` |
 | P6.20 | Nom de l'organisation demandé deux fois à l'inscription par email | 🚀 2026-12-23 : nom gardé dans les métadonnées (`pending_org_name`), organisation créée au premier accès par `create_organization`, repli sur `CreateOrgForm` pré-rempli si la création échoue |
-| P6.21 | Page Modèles lisible : modèles de catalogue en tableau compact en tête, texte des modèles de comportement replié avec un dépliant (retour du fondateur du 2026-12-23) | 🚀 2026-12-23 (`e98c1d4`), batterie J42 |
+| P6.21 | Page Modèles lisible : modèles de catalogue en tableau compact en tête, texte des modèles de comportement replié avec un dépliant (retour du fondateur du 2026-12-23) | ✅ 2026-12-23 (`e98c1d4`), validé par le fondateur (J42) |
 | P6.22 | Onglets d'un corpus public simplifiés pour un client non technique (retour des collègues du fondateur du 2026-12-23 : « trop tech ») : Installer en parcours de 3 étapes (bulle ou barre de recherche, un seul code affiché ; adresse du site avec « www » ajouté d'office ; code, message pour le webmaster, pas à pas WordPress, Wix, Shopify) et bouton « Mettre en ligne / hors ligne » ; nouvel onglet Personnaliser avec aperçu en direct et couleur réglable à l'écran (migration 0073) ; fiches produit, fichiers et dictée des visiteurs réglés dans Capacités ; « Visibilité » renommée « Pour qui est ce corpus ? » (ce n'est pas la mise en ligne). Point 4, identité de marque réglée une fois pour l'organisation : pas fait, attend la confirmation du fondateur | 🚀 2026-12-23 : codé, migration 0073 appliquée et vérifiée, pages d'aide rechargées ; rendu non vu à l'écran, batterie J43 à J46 |
+| P6.23 | Bulles d'aide « i » à côté des réglages, pour un client non technique (demande du fondateur du 2026-12-23) : état des lieux écran par écran dans `docs/audit-aide-ecrans-2026-12.md`, puis composant commun et écrans par lots | 💡 2026-12-23 : état des lieux fait, rien de codé ; attend le feu vert du fondateur, et sa décision sur le mot « corpus » |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -272,6 +273,7 @@ cochée est retirée à la session suivante.
 - [ ] Supabase : modèles d'email et URL du mot de passe oublié et de
   l'invitation (P0.6) ; protection contre les mots de passe compromis (P0.7).
 
+- [ ] P6.23 bulles d'aide : lire `docs/audit-aide-ecrans-2026-12.md`, donner le feu vert pour coder (lots 1 à 3 d'abord), et dire si le mot « corpus » doit changer pour les clients.
 - [ ] P6.22 point 4 : confirmer ou non l'identité de marque (logo, couleur, nom de l'assistant) réglée une fois dans les paramètres de l'organisation et reprise par chaque corpus. Utile surtout aux clients à plusieurs corpus ; une migration de plus.
 
 **Comptes à créer et actions manuelles, récapitulatif** (le détail de chaque
@@ -306,8 +308,8 @@ J28 pages produits, J33 mise à jour automatique, J34 vraie boutique Shopify
 puis WooCommerce, J35 alerte de surveillance (couper l'OCR quelques minutes),
 J36 sauvegarde à la main et restauration d'essai de l'index (après la mise en
 service des sauvegardes), J38 à J41 retours des testeurs du 2026-12-23
-(inscription, widget au quota épuisé, liens du compte rendu de qualité), J42
-page Modèles (P6.21), J43 à J46 onglets Installer, Personnaliser et Capacités
+(inscription, widget au quota épuisé, liens du compte rendu de qualité),
+J43 à J46 onglets Installer, Personnaliser et Capacités
 (P6.22),
 puis le reste des sections B à J.
 
