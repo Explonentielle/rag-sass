@@ -186,10 +186,12 @@ export async function* streamAnswer(params: {
   onToolResult?: (name: string, args: Record<string, unknown>, result: string) => void;
   /** Oblige un appel d'outil au premier tour (item 87 : demande classée « série », « comparaison » ou « calcul »). */
   requireToolFirst?: boolean;
+  /** Oblige l'appel de cet outil précis au premier tour (J6 : coordonnées données pour un prospect à qualifier). */
+  forceToolFirst?: string;
   /** Regroupe les requêtes d'un même corpus sur le même cache de prompt d'OpenAI (item 92), par exemple `chatbot:<id>`. */
   cacheKey?: string;
 }): AsyncGenerator<string, { truncated: boolean }, void> {
-  const { systemPrompt, history, question, model, tools, maxToolRounds = 1, onToolResult, requireToolFirst = false, cacheKey } = params;
+  const { systemPrompt, history, question, model, tools, maxToolRounds = 1, onToolResult, requireToolFirst = false, forceToolFirst, cacheKey } = params;
   const openai = getOpenAiClient();
 
   // Cache de prompt en mode explicite : seuls les blocs marqués sont écrits
@@ -206,7 +208,7 @@ export async function* streamAnswer(params: {
         ? { role: turn.role, content: [cachedText(turn.content)] }
         : { role: turn.role, content: turn.content }
     ),
-    { role: 'user', content: tools && requireToolFirst ? [cachedText(question)] : question },
+    { role: 'user', content: tools && (requireToolFirst || forceToolFirst) ? [cachedText(question)] : question },
   ];
 
   // strict: false : les schémas des outils (lib/agent/agenticTools.ts...) ont des
@@ -239,9 +241,11 @@ export async function* streamAnswer(params: {
       ...(toolDefs ? { tools: toolDefs } : {}),
       ...(toolDefs && lastRound
         ? { tool_choice: 'none' as const }
-        : toolDefs && round === 0 && requireToolFirst
-          ? { tool_choice: 'required' as const }
-          : {}),
+        : toolDefs && round === 0 && forceToolFirst && toolDefs.some((t) => t.name === forceToolFirst)
+          ? { tool_choice: { type: 'function' as const, name: forceToolFirst } }
+          : toolDefs && round === 0 && requireToolFirst
+            ? { tool_choice: 'required' as const }
+            : {}),
       // gpt-5.6-luna rejected tool calls combined with its default reasoning
       // effort on /v1/chat/completions ("Function tools with
       // reasoning_effort are not supported... set reasoning_effort to

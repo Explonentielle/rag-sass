@@ -17,6 +17,7 @@ import { checkPublicQuestionRate, ipFingerprint } from '@/lib/chat/sharedRateLim
 import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/chat/feedback';
 import { createLeadWebhookNotifier, resolveWebhookTarget } from '@/lib/agent/leadWebhook';
 import { completeHotLeadContact, hasQualifiedLead, recordPendingHotLead, withLeadRecording } from '@/lib/agent/leadRecords';
+import { botAskedForContact, hasContactDetails } from '@/lib/agent/toolGuards';
 import { productCards, productCardsEnabled } from '@/lib/chat/productCards';
 import { checkPublicLimits, checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { buildCalendarPromptNote, createCalendarTools } from '@/lib/calendar/calendarTools';
@@ -357,8 +358,6 @@ export async function POST(request: Request) {
                   logCtx: { ...logCtx, conversationId },
                 })
               : false;
-          // Lead transmis par le serveur dans ce tour : pas d'outil de rappel, qui redemanderait une confirmation et ferait un doublon (J6).
-          const callbackEmail = pendingLeadSent ? null : notifyEmail;
           // Demandes de rendez-vous (docs/roadmap.md item 80) : agenda connecté au corpus.
           const calendarEnabled = !!chatbot.calendar_provider && CONNECTORS_ALLOWED_PLANS.includes(chatbot.plan);
           const calendarSettings = {
@@ -368,6 +367,10 @@ export async function POST(request: Request) {
           };
           const visitorMessages = [...history.filter((t) => t.role === 'user').map((t) => t.content), question];
           const botMessages = history.filter((t) => t.role === 'assistant').map((t) => t.content);
+          // Coordonnées écrites après la question du bot, sans lead encore transmis : qualification appelée d'office (J6, le modèle l'oubliait).
+          const forceQualification = !!leadQualificationEmail && hasContactDetails(question) && botAskedForContact(botMessages);
+          // Lead transmis dans ce tour (par le serveur ou d'office) : pas d'outil de rappel, qui redemanderait une confirmation (doublon).
+          const callbackEmail = pendingLeadSent || forceQualification ? null : notifyEmail;
           const calendarTools =
             calendarEnabled && chatbot.calendar_provider
               ? createCalendarTools({
@@ -464,6 +467,7 @@ export async function POST(request: Request) {
             history,
             question: userMessage,
             tools,
+            ...(forceQualification ? { forceToolFirst: 'score_and_route_lead' } : {}),
             cacheKey: `chatbot:${chatbot.id}`,
           });
           let step = await gen.next();

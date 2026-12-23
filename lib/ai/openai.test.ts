@@ -727,6 +727,44 @@ describe('streamAnswer', () => {
     expect(createMock.mock.calls[1][0].tool_choice).toBeUndefined();
   });
 
+  // J6, 2026-12-23 : coordonnées données pour un prospect à qualifier, l'outil de qualification est imposé.
+  it('forces one named tool on the first round, then lets the model answer', async () => {
+    const execute = vi.fn().mockResolvedValueOnce('ok');
+    createMock
+      .mockResolvedValueOnce(
+        fakeStream([{ toolCall: { index: 0, id: 'c1', name: 'score_and_route_lead', args: '{}' } }, { finishReason: 'tool_calls' }])
+      )
+      .mockResolvedValueOnce(fakeStream([{ content: 'Merci.' }, { finishReason: 'stop' }]));
+
+    await drain(
+      streamAnswer({
+        ...baseParams,
+        forceToolFirst: 'score_and_route_lead',
+        tools: [
+          { name: 'notify_bot_owner', description: '...', parameters: {}, execute },
+          { name: 'score_and_route_lead', description: '...', parameters: {}, execute },
+        ],
+      })
+    );
+
+    expect(createMock.mock.calls[0][0].tool_choice).toEqual({ type: 'function', name: 'score_and_route_lead' });
+    expect(createMock.mock.calls[1][0].tool_choice).toBe('none');
+  });
+
+  it('ignores a forced tool that is not offered', async () => {
+    createMock.mockResolvedValueOnce(fakeStream([{ content: 'Bonjour.' }, { finishReason: 'stop' }]));
+
+    await drain(
+      streamAnswer({
+        ...baseParams,
+        forceToolFirst: 'score_and_route_lead',
+        tools: [{ name: 'notify_bot_owner', description: '...', parameters: {}, execute: vi.fn() }],
+      })
+    );
+
+    expect(createMock.mock.calls[0][0].tool_choice).toBeUndefined();
+  });
+
   it('calls the tool, feeds its result back, then streams the real answer (2 rounds)', async () => {
     const execute = vi.fn().mockResolvedValueOnce('Email envoyé avec succès à jean@exemple.com.');
 
