@@ -15,6 +15,23 @@ import { loadCatalogTemplates } from '@/lib/catalog/loadCatalogTemplates';
 import { CATALOG_TEMPLATES_UNAVAILABLE } from '@/lib/catalog/catalogTemplates';
 import EditCatalogTemplateButton from '@/components/EditCatalogTemplateButton';
 
+// Texte d'un modèle de comportement replié sur quelques lignes, déplié au clic.
+function TemplateText({ text }: { text: string }) {
+  return (
+    <details className="group mt-3 rounded-lg bg-slate-50">
+      <summary className="cursor-pointer list-none p-4 [&::-webkit-details-marker]:hidden">
+        <pre className="line-clamp-4 whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-slate-600 group-open:line-clamp-none">
+          {text}
+        </pre>
+        <span className="mt-2 inline-block text-xs font-medium text-brand-700">
+          <span className="group-open:hidden">Afficher tout le texte</span>
+          <span className="hidden group-open:inline">Réduire</span>
+        </span>
+      </summary>
+    </details>
+  );
+}
+
 export default async function TemplatesPage() {
   const org = await getCurrentOrg();
   if (!org) notFound();
@@ -51,13 +68,77 @@ export default async function TemplatesPage() {
         </p>
       </div>
 
+      {catalogTemplates && (
+        <section className="space-y-3">
+          <div>
+            <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-slate-900">Modèles de catalogue</h2>
+            <p className="text-sm text-slate-500">
+              Critères de recherche enregistrés avec « Enregistrer comme modèle » sous les critères d'un catalogue, proposés dans
+              « Partir d'un modèle » à l'import de vos autres catalogues.
+              {!canEditCatalogTemplates && ' Seuls les propriétaires et administrateurs de l’organisation peuvent les modifier.'}
+            </p>
+          </div>
+          {!catalogTemplates.available ? (
+            <Card className="border-dashed p-4 text-center text-sm text-slate-500">{CATALOG_TEMPLATES_UNAVAILABLE}</Card>
+          ) : catalogTemplates.templates.length === 0 ? (
+            <Card className="border-dashed p-4 text-center text-sm text-slate-500">
+              Aucun modèle de catalogue : dans un corpus Catalogue produits, ouvrez les critères de recherche du catalogue, puis
+              « Enregistrer comme modèle ».
+            </Card>
+          ) : (
+            <div className="max-h-72 overflow-auto rounded-xl border border-slate-200 bg-white">
+              <table className="w-full text-left text-sm">
+                <thead className="sticky top-0 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th className="px-4 py-2 font-semibold">Modèle</th>
+                    <th className="px-4 py-2 font-semibold">Critères</th>
+                    {canEditCatalogTemplates && <th className="px-4 py-2" aria-label="Actions" />}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {catalogTemplates.templates.map((t) => (
+                    <tr key={t.id} className="align-top">
+                      <td className="whitespace-nowrap px-4 py-2.5 font-medium text-slate-900">{t.label}</td>
+                      <td className="w-full px-4 py-2.5 text-slate-600">
+                        <details className="group">
+                          <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                            <span className="font-medium text-slate-800">{t.fields.length} critère{t.fields.length > 1 ? 's' : ''}</span>
+                            <span className="group-open:hidden"> : {t.fields.map((f) => f.label).join(' · ')}</span>
+                          </summary>
+                          <ol className="mt-1.5 space-y-0.5">
+                            {t.fields.map((f) => (
+                              <li key={f.key}>
+                                <span className="font-medium text-slate-800">{f.label}</span> · {FIELD_TYPE_LABELS[f.type]}
+                                {f.unit ? ` (${f.unit})` : ''}
+                              </li>
+                            ))}
+                          </ol>
+                        </details>
+                      </td>
+                      {canEditCatalogTemplates && (
+                        <td className="px-4 py-2">
+                          <div className="flex items-center justify-end gap-2">
+                            <EditCatalogTemplateButton template={t} orgTemplates={catalogTemplates.templates} />
+                            <DeleteTemplateButton templateId={t.id} endpoint={`/api/catalog-templates/${t.id}`} />
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-slate-900">Mes modèles de comportement</h2>
           <CreateTemplateForm organizationId={org.id} />
         </div>
         {(customTemplates ?? []).length === 0 ? (
-          <Card className="flex flex-col items-center justify-center gap-2 border-dashed p-10 text-center">
+          <Card className="flex flex-col items-center justify-center gap-1 border-dashed p-4 text-center">
             <p className="text-sm font-medium text-slate-600">Aucun modèle personnalisé</p>
             <p className="text-sm text-slate-500">
               Enregistre un prompt personnalisé depuis la page d'un chatbot, ou crée-en un ici pour
@@ -84,9 +165,7 @@ export default async function TemplatesPage() {
                     <DeleteTemplateButton templateId={t.id} />
                   </div>
                 </div>
-                <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-600">
-                  {t.template}
-                </pre>
+                <TemplateText text={t.template} />
               </Card>
             ))}
           </div>
@@ -109,63 +188,12 @@ export default async function TemplatesPage() {
                 <h3 className="font-semibold text-slate-900">{t.label}</h3>
               </div>
               <p className="mt-2 text-sm text-slate-500">{t.description}</p>
-              <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-600">
-                {t.template}
-              </pre>
+              <TemplateText text={t.template} />
             </Card>
           ))}
         </div>
       </section>
 
-      {catalogTemplates && (
-        <section className="space-y-3">
-          <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-slate-900">Modèles de catalogue</h2>
-          <p className="text-sm text-slate-500">
-            Critères de recherche d'un catalogue produits, enregistrés avec « Enregistrer comme modèle » sous les critères d'un
-            corpus. Ils sont proposés dans « Partir d'un modèle » à l'import de vos autres catalogues.
-            {!canEditCatalogTemplates && ' Seuls les propriétaires et administrateurs de l’organisation peuvent les modifier.'}
-          </p>
-          {!catalogTemplates.available ? (
-            <Card className="border-dashed p-10 text-center text-sm text-slate-500">{CATALOG_TEMPLATES_UNAVAILABLE}</Card>
-          ) : catalogTemplates.templates.length === 0 ? (
-            <Card className="flex flex-col items-center justify-center gap-2 border-dashed p-10 text-center">
-              <p className="text-sm font-medium text-slate-600">Aucun modèle de catalogue</p>
-              <p className="text-sm text-slate-500">
-                Dans un corpus Catalogue produits, ouvrez les critères de recherche du catalogue, puis « Enregistrer comme modèle ».
-              </p>
-            </Card>
-          ) : (
-            <div className="grid gap-6 lg:grid-cols-2">
-              {catalogTemplates.templates.map((t) => (
-                <Card key={t.id} className="p-6">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <IconBadge size="sm" spacing="">
-                        {ICONS.priceTag}
-                      </IconBadge>
-                      <h3 className="truncate font-semibold text-slate-900">{t.label}</h3>
-                    </div>
-                    {canEditCatalogTemplates && (
-                      <div className="flex flex-shrink-0 items-center gap-2">
-                        <EditCatalogTemplateButton template={t} orgTemplates={catalogTemplates.templates} />
-                        <DeleteTemplateButton templateId={t.id} endpoint={`/api/catalog-templates/${t.id}`} />
-                      </div>
-                    )}
-                  </div>
-                  <ol className="mt-3 space-y-1 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
-                    {t.fields.map((f) => (
-                      <li key={f.key}>
-                        <span className="font-medium text-slate-800">{f.label}</span> · {FIELD_TYPE_LABELS[f.type]}
-                        {f.unit ? ` (${f.unit})` : ''}
-                      </li>
-                    ))}
-                  </ol>
-                </Card>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
     </div>
   );
 }
