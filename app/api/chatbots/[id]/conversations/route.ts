@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import {
   listAllConversationsForChatbot,
-  deleteConversationForChatbot,
   deleteConversationsForChatbot,
   loadHistoryForChatbot,
   setConversationsTrashed,
@@ -59,34 +58,6 @@ export async function GET(request: Request, { params: paramsPromise }: { params:
     const { message } = reportError('admin_conversations.list_failed', err, {
       userId: user.id,
       chatbotId: params.id,
-    });
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
-}
-
-export async function DELETE(request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
-  const params = await paramsPromise;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
-    return NextResponse.json({ error: 'Non authentifié.' }, { status: 401 });
-  }
-
-  const conversationId = new URL(request.url).searchParams.get('conversationId');
-  if (!conversationId) {
-    return NextResponse.json({ error: 'conversationId est requis.' }, { status: 400 });
-  }
-
-  try {
-    await deleteConversationForChatbot(supabase, conversationId, params.id);
-    return NextResponse.json({ ok: true });
-  } catch (err) {
-    const { message } = reportError('admin_conversations.delete_failed', err, {
-      userId: user.id,
-      chatbotId: params.id,
-      conversationId,
     });
     return NextResponse.json({ error: message }, { status: 500 });
   }

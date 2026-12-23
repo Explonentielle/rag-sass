@@ -189,34 +189,6 @@ export async function listAllConversationsForChatbot(
   }));
 }
 
-/**
- * Deletes a conversation by id, scoped only to its chatbot — not to any
- * identity. Used by the dashboard admin tool (20-B), where a member deletes
- * a visitor's conversation on their behalf. RLS (conversations_delete)
- * still enforces that the caller belongs to the chatbot's org.
- */
-export async function deleteConversationForChatbot(
-  supabase: SupabaseClient<Database>,
-  conversationId: string,
-  chatbotId: string
-): Promise<void> {
-  // Before the delete: the conversation_files rows (and their storage paths)
-  // cascade away with the conversation. RLS scopes the lookup to the org, so
-  // a conversationId from another tenant finds nothing here.
-  await removeConversationFiles(supabase, { conversationId });
-
-  const { error } = await supabase
-    .from('conversations')
-    .delete()
-    .eq('id', conversationId)
-    .eq('chatbot_id', chatbotId);
-
-  if (error) {
-    logError('conversations.delete_failed', { conversationId, chatbotId, error: error.message });
-    throw new Error(`Impossible de supprimer la conversation: ${error.message}`);
-  }
-}
-
 /** Conversations au plus par action groupée du tableau de bord (roadmap V2 P6.8). */
 export const CONVERSATIONS_BULK_MAX = 200;
 
