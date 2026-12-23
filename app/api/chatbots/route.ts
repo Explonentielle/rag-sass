@@ -36,8 +36,8 @@ export async function POST(request: Request) {
   // custom (org-owned) template — the server doesn't need to distinguish.
   const systemPromptTemplate: string | undefined = body?.systemPromptTemplate?.trim();
   // Defaults true (current behavior: answers grounded in uploaded
-  // documents). false = "prompt-only" chatbot, no retrieval at all — see
-  // docs/roadmap.md item 23.
+  // documents). false = "prompt-only" chatbot, no retrieval at all; see
+  // docs/roadmap.md item 32.
   const useDocuments: boolean = body?.useDocuments !== false;
   // 'site_widget' (défaut, rétrocompatible) = chatbot pensé pour être
   // embarqué sur un site public ; 'second_cerveau' = usage interne, pas de

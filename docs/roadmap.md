@@ -1,5 +1,9 @@
 # Roadmap technique : optimisations & évolutions
 
+> **Figée au 2026-12-09 : statuts non tenus, la suite est dans `docs/roadmap-v2.md` ;
+> ce fichier reste pour les références « item N » des commentaires du code.**
+> L'item 106 (gros ménage du code) est repris en P6.15 de `docs/roadmap-v2.md`.
+
 Backlog des améliorations identifiées mais non implémentées. Pas de date
 fixe : sert de mémoire centralisée plutôt que de planning strict.
 

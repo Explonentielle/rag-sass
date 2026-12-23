@@ -1,5 +1,7 @@
 # Passation refonte design P6.6
 
+> Archivé le 2026-12-23 : document historique, non tenu à jour. La suite est dans `docs/roadmap-v2.md` (P6.6).
+
 Mise à jour le 2026-12-12 : l'étape 3 (fondations) et l'étape 4 (écrans) sont
 **commitées et poussées**, typecheck et 672 tests au vert. Le détail est dans
 `docs/roadmap-v2.md` (P6.6) et la section « Design system » de

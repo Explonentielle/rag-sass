@@ -1,5 +1,7 @@
 # Mission : refonte complète du design de Corpus.ai
 
+> Archivé le 2026-12-23 : cahier des charges de la refonte P6.6 (faite les 11 et 12/12), gardé pour mémoire.
+
 Tu interviens comme **designer produit senior (UX et UI)** sur une application
 existante qui fonctionne mais qui n'est pas belle et pas assez simple. Ton
 travail : proposer puis réaliser une refonte complète, de la direction

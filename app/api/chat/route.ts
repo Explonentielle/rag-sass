@@ -282,8 +282,8 @@ export async function POST(request: Request) {
             ? toChatTurns(await loadHistory(supabase, conversationId))
             : [];
 
-          // Prompt-only chatbots (docs/roadmap.md item 23) skip retrieval
-          // entirely — no documents to search, and forcing the "answer only
+          // Prompt-only chatbots (docs/roadmap.md item 32) skip retrieval
+          // entirely: no documents to search, and forcing the "answer only
           // from documents" instruction with zero chunks would make the model
           // refuse every question instead of using what's in the prompt.
           let chunks: RetrievedChunk[] = [];

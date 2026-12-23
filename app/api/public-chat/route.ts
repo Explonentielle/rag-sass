@@ -300,8 +300,8 @@ export async function POST(request: Request) {
             ? toChatTurns(await loadHistory(admin, conversationId))
             : [];
 
-          // Prompt-only chatbots (docs/roadmap.md item 23) skip retrieval
-          // entirely — see the matching comment in app/api/chat/route.ts.
+          // Prompt-only chatbots (docs/roadmap.md item 32) skip retrieval
+          // entirely; see the matching comment in app/api/chat/route.ts.
           let chunks: RetrievedChunk[] = [];
           let isSmallTalk = false;
           let note: string | null = null;

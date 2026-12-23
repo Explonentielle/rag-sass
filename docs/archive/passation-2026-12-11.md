@@ -1,5 +1,7 @@
 # Passation du 11 décembre 2026
 
+> Archivé le 2026-12-23 : document historique, non tenu à jour. La suite est dans `docs/roadmap-v2.md`.
+
 ## État
 - Tout est poussé sur main. Typecheck et tests au vert (669+).
 - Évaluation catalogue : 30/30 en prod sur les questions précises (`eval/catalog/questions.json`, 31 questions).
@@ -30,7 +32,7 @@ plafonds 20 références / 14 fiches (`lib/rag/retrieve.ts`, `referencedCards`).
    `docs/batterie-de-tests-2026-12.md`, notamment A2 (mémoire du VPS, pour
    docling, P4).
 5. Refonte visuelle : confiée à un agent designer avec
-   `docs/prompt-refonte-design.md` (à lancer par l'utilisateur).
+   `docs/archive/prompt-refonte-design.md` (à lancer par l'utilisateur).
 
 ## Décisions qui attendent l'utilisateur
 Docling (selon A2), maquette et refonte visuelle (P6.6), lancement commercial

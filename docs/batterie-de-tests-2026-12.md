@@ -1,4 +1,4 @@
-# Batterie de tests : décembre 2026 (à jour du 21 décembre)
+# Batterie de tests : décembre 2026 (à jour du 23 décembre)
 
 À dérouler à ton rythme, puis un retour groupé. Pour chaque test : ✅ OK,
 ❌ KO (avec ce que tu as vu), ou ➖ pas testé. Les numéros servent à me
@@ -10,6 +10,10 @@ voyage** (≈ 103 offres, conditions de vente, FAQ, guide des saisons) et
 Démos publiques : **Démo voyage** (Escales Lumière) et **Démo matériaux**
 (Comptoir Verdel), catalogues inventés, visibles sur `/demos`. Widget client :
 **MonAcompagnateur**.
+
+Point P garde le comportement « matériaux » à posture de conseiller-vendeur
+appliqué pour test le 22/12 (choix du fondateur) ; ancien texte : version sans
+la section « Posture de conseiller-vendeur », style « précis et sobre ».
 
 ---
 
@@ -35,7 +39,7 @@ Rien à faire.
 | B3 | Poser une vraie question (« Vous intervenez à Mérignac ? ») | ✅ 2026-12-15 |
 | B4 | Regarder sous une réponse | ✅ 2026-12-15 |
 | B5 | Regarder la fin d'une réponse | ✅ 2026-12-15 |
-| B6 | Envoyer un fichier (PDF ou image) depuis le widget, puis demander « que dit mon document ? » | ✅ 2026-12-15, le bot lit le fichier. **Mais** il a décrit une capture d'écran sans rapport avec l'activité : voir la décision 1 en bas. Si tu désactives « Lecture des fichiers reçus », refaire B6 : le fichier est reçu (transmis par email), le bot dit qu'il ne le lit pas |
+| B6 | Envoyer un fichier (PDF ou image) depuis le widget, puis demander « que dit mon document ? » | ✅ 2026-12-15, le bot lit le fichier. **Mais** il a décrit une capture d'écran sans rapport avec l'activité : décision 1 en bas (prise le 22/12), à revérifier avec J25 |
 | B7 | Après B6, reposer « capitale du Pérou ? » dans la même conversation | ✅ 2026-12-15 (testé sur la démo voyage) : refus les deux fois ; la seconde réponse cite Lima comme étape du circuit Pérou du catalogue, ce qui est une info produit et pas une réponse de culture générale |
 | B8 | Dans la même conversation que B6 (où un fichier a été envoyé), demander à être recontacté (nom + téléphone) ; adresse de notification du corpus renseignée au préalable | Email de notification reçu, avec le fichier envoyé en B6 joint à l'email ; le prospect apparaît en tête de l'onglet « Leads et intégrations » |
 | B9 | Apparence (logo, nom, message d'accueil, questions suggérées) réglée dans le dashboard | ✅ 2026-12-15 |
@@ -64,7 +68,8 @@ Corpus MonAcompagnateur > onglet des conversations.
 ## D. Catalogue : import, réimport, produits
 
 Corpus de test conseillé : un **nouveau corpus de type Catalogue** pour ne pas
-abîmer Point P. Fichiers : `test-data/catalogues/`.
+abîmer Point P. Créer un corpus Catalogue demande le palier Pro ou plus
+(depuis le 22/12). Fichiers : `test-data/catalogues/`.
 
 | # | Étapes | Attendu |
 |---|---|---|
@@ -150,7 +155,7 @@ ce que tu viens de dire.
 | H4 | Sélectionner plusieurs documents > « Supprimer la sélection », puis dans la corbeille « Supprimer définitivement » | Une seule confirmation à chaque fois ; ils disparaissent de la corbeille et ne sont plus restaurables |
 | H5 | Une page web à la corbeille puis restaurée | Revient indexée, relue en ligne (« page vérifiée le » du jour) |
 | H6 | Depuis Claude ou Cursor (MCP) : « supprime le document X » | ✅ 2026-12-15 (testé par Claude) : « mis à la corbeille du corpus Perso : restaurable 30 jours », présent dans la corbeille en base |
-| H7 | Accueil (page publique) > Tarifs, puis Paramètres > Abonnement | Page d'accueil ✅ 2026-12-15 (Claude) : prix sans HT, « TVA non applicable, art. 293 B du CGI », Métier à partir de 199 €, sur devis, environ 12 questions. Reste à voir : Paramètres > Abonnement (connexion requise) |
+| H7 | Accueil (page publique) > Tarifs, puis Paramètres > Abonnement | Page d'accueil ✅ 2026-12-15 (Claude) : prix sans HT, « TVA non applicable, art. 293 B du CGI », Métier à partir de 199 €, sur devis, environ 12 questions. Reste à voir : Paramètres > Abonnement (connexion requise), mêmes prix et mentions ; depuis le 22/12, Solo annoncé avec 200 documents et sans catalogue produits (catalogue à partir du Pro) |
 | H8 | Pages légales > CGV, section 3 | ✅ 2026-12-15 (testé par Claude) sur /legal/cgu : Métier « À partir de 199 € / mois ; sur devis pour une demande sur mesure », TVA non applicable |
 | H9 | Avec un compte Gratuit : un corpus public > Capacités | Agenda et outils du corpus marqués « Dès Solo » ; CRM et lecture des fichiers reçus « Dès PME » |
 | H10 | Connaissances > ajouter une URL, cocher « Tout le site », indiquer « /produits » (ou un chemin réel du site) | Seules les pages sous ce chemin sont listées ; « Tout cocher » marche ; plus de 30 pages possibles |
@@ -164,12 +169,12 @@ ce que tu viens de dire.
 | H18 | Un corpus public > Widget | Section « Code d'intégration » avec l'identifiant de ce corpus ; « Copier » met le code dans le presse-papiers |
 | H19 | Corpus public avec agenda connecté et fichiers des visiteurs activés > Utiliser > Tester : demander un rendez-vous, joindre un PDF | Le test propose le créneau comme le widget ; le bouton trombone envoie le fichier ; au palier PME, le corpus en lit le contenu |
 | H20 | Même test : « capitale du Pérou ? » | Refus poli, comme sur le widget |
-| H21 | Compte Gratuit : Bibliothèque > Générés ; Capacités d'un corpus privé | Message « inclus à partir du palier Solo » au lieu du formulaire ; carte « Documents générés » marquée « Dès Solo » |
+| H21 | Compte Gratuit : Bibliothèque > Générés ; Capacités d'un corpus privé | Sans objet depuis le 22/12 (documents générés retirés du menu, `05de3da`), décision en attente |
 | H22 | Corpus privé PME > Connaissances > Enregistrements : « Importer un fichier audio » (mp3 ou m4a court) | Fichier transcrit puis ajouté aux connaissances |
 | H23 | Paramètres d'un corpus public de type « Documents internes » | Avertissement sous Visibilité invitant à choisir « Site et FAQ » ou à le rendre privé |
 | H24 | Stripe (mode test) : carte refusée au renouvellement | Bandeau rouge en haut du tableau de bord ; abonnement finalement impayé → palier Gratuit |
 | H25 | Créer un corpus, ajouter un fichier, importer un catalogue, ajouter une page web, inviter un membre, changer son rôle, annuler un email programmé | Tout fonctionne comme avant (vérifie que le durcissement des accès de la migration 0061 ne bloque rien) |
-| H26 | Qualification activée (onglet « Leads et intégrations ») : dans le widget, décrire un projet concret et décidé (« on veut réserver vite, budget 6 000 € ») | Le bot demande « téléphone ou email ? » ; après réponse, un seul mail « Lead qualifié (chaud) » avec les coordonnées, jamais « (aucune) ». 2026-12-16 (Claude, démo voyage) : plus de mail chaud sans coordonnées, un seul mail une fois l'email donné ✅ ; mais le bot n'a pas demandé les coordonnées de lui-même (la consigne de démo « rien n'est réservable » peut l'en dissuader) : à refaire sur un vrai corpus client. ❌ Mail reçu avec « Coordonnées : demandées, non données » alors que l'email a été donné au 2ᵉ message : le bot a utilisé cette formule sans avoir demandé, puis « un seul prospect par conversation » a bloqué l'envoi avec l'email. Corrigé le 2026-12-21 : un lead chaud sans email ni téléphone est refusé par le serveur tant qu'aucune réponse précédente du bot n'a demandé les coordonnées. ❌ Retesté le 21/12 (toi) : le bot a demandé, tu n'as pas répondu à la question, il a envoyé « demandées, non données », puis ton email n'est jamais parti. Corrigé une seconde fois le 21/12 : plus aucun mail chaud sans email ni téléphone ; le lead attend, et le serveur envoie le mail complet dès que le visiteur écrit ses coordonnées. À refaire (J6) |
+| H26 | Qualification activée (onglet « Leads et intégrations ») : dans le widget, décrire un projet concret et décidé (« on veut réserver vite, budget 6 000 € ») | Remplacé par J6 (corrigé deux fois le 21/12 : plus aucun mail chaud sans email ni téléphone) : voir J6 |
 | H27 | Même chose avec une simple question de prix (« combien pour 2 adultes et un enfant ? ») | Pas de demande de coordonnées (voulu pour un prospect tiède ou froid) ; mail « Lead qualifié (tiède) » avec « Coordonnées : (aucune) ». ✅ 2026-12-15 (mail reçu par toi) |
 | H28 | Une réponse qui déclenche un outil (qualification, demande de rappel) | Le texte de la réponse n'apparaît qu'une fois. ✅ 2026-12-16 (Claude, après correction ; écrit deux fois le 15/12) |
 | H29 | Démo voyage, budget 6 000 € à deux donné, puis « le circuit des temples aux Alpes nous plaît » | ✅ 2026-12-21 (Claude) : circuit retrouvé, 7 380 € pour deux, « dépasse votre budget de 1 380 € », budget pas redemandé, plus de digression sur « Ski aux Arcs ». Remarque : la fin propose d'affiner « avec un budget maximal de 6 000 € », déjà donné |
@@ -192,7 +197,7 @@ réglages faits le 2026-12-15 (anciens I1 à I5).
 | I9 | /demos : « Un circuit en Asie à moins de 2 000 € en février ? » | Données ✅ 2026-12-15 (Claude) : trois cartes Thaïlande, Rajasthan, Sri Lanka avec illustration, prix, disponibilité, lien vers la fiche ; ouverture dans un nouvel onglet prévue dans le code. Reste à voir : le rendu des cartes |
 | I10 | /demos et une page produit (`/demos/escales-lumiere/EL-THA-01`), sur ordinateur et sur mobile | Le même menu que l'accueil (Métiers, Fonctionnement, Sécurité, Tarifs, Démos en blanc, Se connecter, Essayer gratuitement ; « Ouvrir mon espace » si connecté), qui reste en haut au défilement ; Métiers ou Tarifs ramène à la section de l'accueil, le logo à l'accueil ; plus de lien « Retour » séparé. En-tête fixe validé par toi le 2026-12-21 ; menu complet refait le même jour, à revoir |
 | I11 | Un corpus public d'une organisation PME > Widget > décocher « Afficher les fiches produit », reposer une question | Plus de cartes ; recocher les fait revenir |
-| I12 | Même onglet avec une organisation Solo | Interrupteur grisé, « Inclus à partir du palier PME » |
+| I12 | Même onglet avec une organisation Pro (catalogue permis, fiches produit non) | Interrupteur grisé, « Inclus à partir du palier PME » |
 
 ---
 
@@ -218,7 +223,7 @@ réglages faits le 2026-12-15 (anciens I1 à I5).
 | J16 | Catalogue > Critères de recherche : sous un critère de type liste, « Aider le bot à comprendre les questions sur … (facultatif) » | Une explication, « Comment vos clients le disent » avec un exemple tiré des vraies valeurs du critère, « Valeurs qui ne sont pas des produits » avec les valeurs du critère en pastilles cliquables (un clic coche, un second décoche), puis enregistrer : le réglage est gardé |
 | J17 | Depuis Claude ou Cursor avec une clé MCP qui a le droit d'ajout : « Crée une action : relancer le devis Dupont vendredi, rappel la veille », puis « liste mes actions », puis « termine cette action » (droit de modification) | L'action apparaît dans la page Actions avec la bonne échéance et le rappel ; la liste la montre avec son task_id ; terminée, elle passe dans « Terminées ». La veille, l'email de rappel arrive à la personne qui a créé la clé |
 | J18 | Avec une clé MCP qui a le droit de configuration : faire changer par Claude le message d'accueil d'un corpus (set_settings), puis Connecteurs > « Journal des modifications par MCP » > « Restaurer l'ancienne version » | L'écriture figure dans le journal (date, clé, « Réglages modifiés », corpus, nom du réglage) ; après restauration, l'ancien message d'accueil revient dans le widget et la ligne indique « Restaurée le … » |
-| J19 | Après la reconstruction du travailleur : importer `test-data/catalogues/materiaux-plaquiste-negoce-du-bocage.csv` dans un corpus Catalogue de test, après avoir vidé le prix d'une ligne et dupliqué une autre ; puis réimporter le catalogue Lire et Créer | Sous l'import terminé, « Qualité de votre fichier » : le produit sans prix (avec son numéro de ligne), le doublon, la correction conseillée ; sans défaut, « rien à signaler ». Lire et Créer reçoit son compte rendu au réimport. Depuis Claude, get_import_status donne le même compte rendu |
+| J19 | Importer `test-data/catalogues/materiaux-plaquiste-negoce-du-bocage.csv` dans un corpus Catalogue de test, après avoir vidé le prix d'une ligne et dupliqué une autre ; puis réimporter le catalogue Lire et Créer | Sous l'import terminé, « Qualité de votre fichier » : le produit sans prix (avec son numéro de ligne), le doublon, la correction conseillée ; sans défaut, « rien à signaler ». Lire et Créer reçoit son compte rendu au réimport. Depuis Claude, get_import_status donne le même compte rendu |
 | J20 | Paramètres > Abonnement et page Documents : espace de stockage utilisé | Même valeur qu'avant (calculée désormais en base) ; ajouter un document ou lancer un import marche comme avant |
 | J21 | Importer un petit catalogue (`test-data/catalogues/qualite/quincaillerie-propre.csv`), puis regarder l'espace utilisé | L'espace n'augmente pas du fichier d'import une fois l'import fini (le fichier est supprimé) |
 | J22 | Créer une organisation de plus (menu des organisations) quand vous en possédez déjà 5 | Message « Vous possédez déjà 5 organisations : supprimez-en une avant d'en créer une autre. » |

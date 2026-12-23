@@ -53,8 +53,9 @@ recherche sur catalogue, en libre-service et à prix affiché, pour les PME.
 
 - ✅ **Landing** (2026-12-09, commit `915170d`) : hero « Vos clients posent
   la question, votre catalogue répond », bandeau (sourcé, catalogue à jour,
-  prix affichés), section Démos prête mais masquée (`DEMOS` dans
-  `app/page.tsx`), section « Pourquoi Corpus.ai », usages site / équipe /
+  prix affichés), section Démos d'abord masquée, en ligne depuis le
+  2026-12-15 (page `/demos`, P2.4 ; la page d'accueil a été refaite le
+  2026-12-12, P6.6), section « Pourquoi Corpus.ai », usages site / équipe /
   outils IA, import de catalogue et MCP en tête des fonctionnalités, FAQ
   catalogue. Titre et description du site mis à jour (`app/layout.tsx`).
 - ✅ **Import de catalogue** (item 105 C+D) : travailleur déployé sur le VPS
@@ -69,10 +70,11 @@ recherche sur catalogue, en libre-service et à prix affiché, pour les PME.
 |---|---|---|
 | P0.1 | Mention « vous échangez avec une IA » dans le widget public | 🚀 2026-12-09 : « Vous échangez avec un assistant IA » en pied du widget, toujours affiché |
 | P0.2 | Nom de domaine | 📝 |
-| P0.3 | Domaine vérifié chez Resend | 📝 |
+| P0.3 | Domaine vérifié chez Resend | ✅ de façon provisoire le 2026-12-22 (domaine votreaccompagnateur.fr, `9196143`) ; à refaire sur le domaine du produit avec P0.2 |
 | P0.4 | Stripe en mode live | 📝 |
-| P0.5 | VPS (Elasticsearch, OCR, travailleur) déplacé du Canada vers la France | 📝 décidé le 2026-12-14, avant le lancement ; puis mettre à jour Confidentialité et `docs/onboarding-bot/07`, `09` |
+| P0.5 | VPS (Elasticsearch, OCR, travailleur) déplacé du Canada vers la France | 📝 décidé le 2026-12-14, avant le lancement ; puis mettre à jour Confidentialité et `docs/onboarding-bot/07`, `09` ; l'« option hébergement en France » du palier Métier en dépend |
 | P0.6 | Mot de passe oublié (lien sur la connexion, email, nouveau mot de passe) | ✅ 2026-12-22 (code) ; modèles d'email et URL à régler dans Supabase, `docs/deployment.md` |
+| P0.7 | Protection contre les mots de passe compromis (Supabase Auth) | 📝 réglage à activer par le fondateur (Authentication > Providers > Email), relevé par l'audit du 2026-12-22, point 7 |
 
 **P0.1** : depuis le 2026-08-02, l'article 50 du règlement européen sur l'IA
 impose d'informer l'utilisateur qu'il échange avec une IA. Aucune mention
@@ -91,18 +93,21 @@ modèle d'invitation par défaut, `type=invite` n'arrive pas forcément dans
 l'adresse de retour, et l'invité pourrait ne jamais passer par le choix du
 mot de passe (à vérifier avec une adresse sans compte).
 
-**P0.3** : sans domaine vérifié, les emails (leads, rappels) ne partent que
-vers l'adresse du compte Resend, jamais vers un vrai client.
+**P0.3** : sans domaine vérifié, les emails (leads, rappels) ne partaient que
+vers l'adresse du compte Resend. Depuis le 2026-12-22 (`9196143`), l'expéditeur
+est écrit dans `lib/email.ts` (`corpus@votreaccompagnateur.fr`, domaine déjà
+vérifié chez Resend) : les emails partent vers tout destinataire. Provisoire :
+à remplacer par une adresse du domaine du produit dès P0.2.
 
 ## Phase 1 : offre et prix
 
 | # | Item | Statut |
 |---|---|---|
 | P1.1 | Niveau de prix des paliers | ❓ |
-| P1.2 | Plafonds en nombre de produits, pas de documents | 🚀 2026-12-09 : gratuit 50, Solo 2 000, Pro 10 000 documents (un produit = un document), PME et Métier sans limite ; Solo ramené à 200 le 2026-12-21 (P1.5) |
+| P1.2 | Plafonds en nombre de produits, pas de documents | ✅ 2026-12-09 : gratuit 50, Solo 2 000, Pro 10 000 documents (un produit = un document), PME et Métier sans limite ; Solo ramené à 200 le 2026-12-22 (P1.5) |
 | P1.3 | Forfait « mise en route catalogue » | ❓ |
 | P1.4 | Page tarifs : indexation standard incluse, indexation IA en option | 📝 |
-| P1.5 | Catalogue produits à partir du Pro ; Solo réduit au site, à la FAQ et aux documents (200 documents) | ✅ 2026-12-21 |
+| P1.5 | Catalogue produits à partir du Pro ; Solo réduit au site, à la FAQ et aux documents (200 documents) | ✅ décidé le 2026-12-21, codé le 2026-12-22 (`638baa7`) |
 
 **P1.5** (décision du 2026-12-21) : le Solo annonçait « votre catalogue, votre
 site ou vos documents » avec 2 000 documents, et rien n'empêchait un client
@@ -123,13 +128,14 @@ supprimer s'il ne trouve pas preneur.
 le prix affiché est un argument face aux offres sur devis, mais il ne doit
 pas rendre une dizaine de clients insuffisante pour en vivre.
 
-**P1.2** : `PLAN_DOCUMENT_LIMITS` plafonne Solo à 200 et Pro à 1 000
-documents, alors qu'un produit = un document : un catalogue de 5 000
-références n'entre dans aucun palier payant en libre-service, contrairement
-à ce que promet la landing. Plafonds relevés déjà validés dans l'item 105
-(gratuit 50, Solo 2 000, Pro 10 000, PME sans limite), jamais appliqués.
-Variante à étudier : un plafond de produits de catalogue distinct du
-plafond de documents.
+**P1.2** (constat du 2026-12-09, historique) : `PLAN_DOCUMENT_LIMITS`
+plafonnait alors Solo à 200 et Pro à 1 000 documents, alors qu'un produit =
+un document : un catalogue de 5 000 références n'entrait dans aucun palier
+payant en libre-service. Plafonds relevés le jour même (`118f0a3` : gratuit
+50, Solo 2 000, Pro 10 000, PME et Métier sans limite), puis Solo ramené à
+200 avec P1.5. Plafonds actuels (`lib/billing/plans.ts`) : 50 / 200 /
+10 000 / sans limite. Variante à étudier : un plafond de produits de
+catalogue distinct du plafond de documents.
 
 **P1.3** : prix fixe (ordre de grandeur 300 à 800 €) pour importer et régler
 soi-même le premier assistant du client. Paie le temps d'installation et
@@ -140,10 +146,10 @@ offres grands comptes.
 
 | # | Item | Statut |
 |---|---|---|
-| P2.1 | Démo voyage : corpus Site web public | 🚀 2026-12-15 : « Escales Lumière », agence inventée, 63 fiches (55 voyages, 8 options) et 5 guides (`demo/voyage`) |
-| P2.2 | Démo matériaux : corpus Site web public | 🚀 2026-12-15 : « Comptoir Verdel », négoce inventé, 64 fiches, 3 guides de chantier et 5 fiches techniques (`demo/materiaux`) |
+| P2.1 | Démo voyage : corpus Site web public | ✅ 2026-12-15 : « Escales Lumière », agence inventée, 63 fiches (55 voyages, 8 options) et 5 guides (`demo/voyage`) ; vérifiée en prod (batterie I7, I8) |
+| P2.2 | Démo matériaux : corpus Site web public | ✅ 2026-12-15 : « Comptoir Verdel », négoce inventé, 64 fiches, 3 guides de chantier et 5 fiches techniques (`demo/materiaux`) ; vérifiée en prod (batterie I7, I8) |
 | P2.3 | Comportements « Conseiller voyage » et « Conseiller matériaux » | ✅ 2026-12-09 : comportements de départ du type Catalogue (`lib/ai/prompts.ts`), réglables ensuite avec `ask_corpus` |
-| P2.4 | Démos accessibles depuis le site | 🚀 2026-12-15 : page `/demos` (les deux vrais widgets), liens depuis le haut de la page d'accueil, le menu et la section Métiers |
+| P2.4 | Démos accessibles depuis le site | ✅ 2026-12-15 : page `/demos` (les deux vrais widgets), liens depuis le haut de la page d'accueil, le menu et la section Métiers ; menu refait le 2026-12-21, rendu à revoir (batterie I10) |
 
 **P2.1** : les fiches de test voyage (item 101, hors dépôt) viennent d'un
 site tiers : réservées au test, **jamais montrées en public**. Il faut un
@@ -180,8 +186,7 @@ posés par modèle avant l'import n'avaient pas de valeurs d'exemple, ce qui
 égarait la reformulation (« biosourcé » pris pour une catégorie) : corrigé
 le même jour, l'import complète les champs liste sans valeurs avec les
 valeurs les plus fréquentes du fichier (`withFileExamples`), sans toucher un
-champ qui en a déjà ni ses règles de lecture. **Worker du VPS à
-reconstruire** pour en profiter.
+champ qui en a déjà ni ses règles de lecture.
 
 **Fiches produit dans le widget (2026-12-15, demande du fondateur)** :
 sous une réponse qui cite des fiches de catalogue, cartes avec image, nom,
@@ -201,35 +206,36 @@ la conversation (absentes quand on la rouvre).
 **P2.3** : comportement réglé et mesuré avec `ask_corpus` (item 107).
 Questions d'accueil propres à chaque démo.
 
-**P2.4** : adresse `/embed/<id>` de chaque corpus. La section Démos, son
-lien dans le menu et le bouton « Voir les démos » du hero s'affichent alors
-d'eux-mêmes.
+**P2.4** : adresse `/embed/<id>` de chaque corpus. Fait le 2026-12-15 : page
+`/demos` en ligne, liens « Démos » du menu (`components/landing/TopNav.tsx`),
+« Essayer les démos en direct » du hero et lien de la section Métiers
+(`app/page.tsx`).
 
 ## Phase 3 : qualité du moteur de catalogue
 
 | # | Item | Statut |
 |---|---|---|
-| P3.1 | Critères structurés et filtres (item 108) : version générique 🚀, migration 0052 appliquée, import JSON avec confirmation des champs validé le 2026-12-09 |
-| P3.2 | Variété des résultats : plusieurs fiches par réponse | 🚀 |
+| P3.1 | Critères structurés et filtres (item 108) | ✅ version générique, migration 0052 appliquée, import JSON avec confirmation des champs validé le 2026-12-09 ; vérifié en prod (évaluation 31/31 du 2026-12-14, batterie E1 à E13) |
+| P3.2 | Variété des résultats : plusieurs fiches par réponse | ✅ vérifié en prod (évaluation 31/31 du 2026-12-14) |
 | P3.3 | Réimport : retirer les produits absents du fichier | ✅ 2026-12-10, migration 0055 appliquée, worker reconstruit le 2026-12-15 |
 | P3.4 | Lignes sans nom comptées « ignorées », pas « en échec » | ✅ 2026-12-10 |
 | P3.5 | Évaluation catalogue : 30 questions à réponse vérifiée (`eval/catalog/questions.json`) | ✅ 2026-12-10 : 27/30, puis 28/30, puis **30/30** en prod sur ~100 fiches par corpus |
 | P3.6 | Import de site : `robots.txt`, sitemaps, JSON-LD (item 103) | 🚀 2026-12-10 : robots.txt, sitemaps déclarés, JSON-LD ; 2026-12-14 : filtre par chemin, 500 pages, ajout par vagues ; à vérifier en prod |
-| P3.7 | Des références citées (guide de chantier) aux fiches produits : prix et stock | ✅ 2026-12-10, à vérifier en prod |
-| P3.8 | Décomposer un besoin composé en 2 à 4 recherches | ✅ 2026-12-10, à vérifier en prod |
+| P3.7 | Des références citées (guide de chantier) aux fiches produits : prix et stock | ✅ 2026-12-10, vérifié en prod (batterie E8, I7) |
+| P3.8 | Décomposer un besoin composé en 2 à 4 recherches | ✅ 2026-12-10, vérifié en prod (batterie E8, E9) |
 | P3.9 | Nouvelles colonnes d'un réimport : les proposer au lieu de les ignorer | ✅ 2026-12-10 |
 | P3.10 | Mot de la question pris à tort pour une valeur de liste (« commande ») | ✅ 2026-12-10 (consigne de reformulation) |
-| P3.11 | Dates de départ filtrables (type de champ date) | ✅ 2026-12-10, à vérifier en prod |
-| P3.12 | Critères dans la langue du catalogue | 🚀 2026-12-10, à vérifier en prod |
-| P3.13 | Options et accessoires séparés des produits principaux | ✅ 2026-12-10, à vérifier en prod |
+| P3.11 | Dates de départ filtrables (type de champ date) | ✅ 2026-12-10, vérifié en prod (batterie E1, E2) |
+| P3.12 | Critères dans la langue du catalogue | ✅ 2026-12-10, vérifié en prod le 2026-12-14 (« trips to Japan », batterie E7) |
+| P3.13 | Options et accessoires séparés des produits principaux | ✅ 2026-12-10, vérifié en prod (batterie E3, E5) |
 | P3.14 | Tri sur des prix d'unités différentes : le signaler | ✅ 2026-12-10 |
 | P3.15 | Lieu à cheval sur deux zones : le signaler | ✅ 2026-12-10 ; ex aequo après la fiche à cheval nommés le 2026-12-15 |
 | P3.16 | Question générale répondue par le détail de quelques fiches (délai de livraison) | ✅ 2026-12-10 (consigne), à vérifier sur un corpus sans conditions |
-| P3.17 | Conversation qui affine : valeurs refusées, critère relâché, souhait traduit en valeurs | ✅ 2026-12-10, à vérifier en prod |
+| P3.17 | Conversation qui affine : valeurs refusées, critère relâché, souhait traduit en valeurs | ✅ 2026-12-10, vérifié en prod (batterie E7 bis) |
 | P3.18 | Import d'un flux produits XML (Google Merchant RSS/Atom), en fichier ou par adresse | ✅ 2026-12-21, migration 0063 appliquée |
 | P3.19 | Colonne qui regroupe plusieurs caractéristiques (« Auteur X, Pages 576 ») découpée en critères, sans modèle | ✅ 2026-12-21 |
 | P3.19 bis | Autres formes (« Couleur=rouge;Taille=M », phrase rédigée) : règle proposée par un petit modèle, signal au client si rien de fiable | ✅ 2026-12-21, migration 0065 appliquée |
-| P3.20 | Diagnostic du catalogue après import : fiches mal rangées ou ambiguës signalées au client, qui corrige sa source | ✅ 2026-12-22 : compte rendu à la fin de l'import (`lib/catalog/qualityReport.ts`, migration 0067), affiché sous l'import et dans `get_import_status` ; travailleur à reconstruire |
+| P3.20 | Diagnostic du catalogue après import : fiches mal rangées ou ambiguës signalées au client, qui corrige sa source | ✅ 2026-12-22 : compte rendu à la fin de l'import (`lib/catalog/qualityReport.ts`, migration 0067), affiché sous l'import et dans `get_import_status` ; travailleur reconstruit le 2026-12-22 (`fa66863`) |
 | P3.21 | Modèles de catalogue de l'organisation : enregistrer des champs comme modèle, section dans la page Modèles | 📝 après le test du catalogue Lire et Créer |
 | P3.22 | Catalogue Shopify par `/products.json` paginé : toutes les pages, variantes aplaties en colonnes, HTML retiré | 📝 quand un prospect Shopify se présente |
 | P3.23 | Enrichissement à l'import, en option : photos produit lues par un modèle (texte visible, caractéristiques) et page de la fiche produit lue, en plus du catalogue | 📝 idée ; volet photos mis de côté le 2026-12-22 |
@@ -514,7 +520,8 @@ Vérifié en prod le 2026-12-12 :
 **P3.18 : flux produits XML** (2026-12-21, catalogue d'une association de
 livres d'occasion : 8 056 fiches exposées en `products.xml`). L'import de
 catalogue lit le flux Google Merchant (RSS `<item>`, Atom `<entry>`, ou
-`<product>`) que Shopify, WooCommerce et PrestaShop exposent déjà :
+`<product>`) que WooCommerce et PrestaShop exposent déjà (Shopify seulement
+avec une appli de flux, voir la dette connue et P3.22) :
 `lib/catalog/parseFeed.ts`, sans dépendance. Les attributs connus prennent un
 libellé français (Prix, Disponibilité « En stock »/« Épuisé », État
 « Neuf »/« Occasion »…), les images supplémentaires rejoignent l'image, la
@@ -523,8 +530,8 @@ adresse : `POST /api/imports/from-url` télécharge le flux (mêmes protections
 SSRF que les pages, 50 Mo au plus), le dépose dans Storage, puis même chemin
 qu'un fichier envoyé. Migration 0063 : `xml` ajouté aux formats de
 `import_jobs`. Sur le flux réel : 8 056 fiches en 0,6 s, champs Prix,
-Disponibilité, État et dimensions proposés. Reste : le serveur MCP n'annonce
-pas encore ce format.
+Disponibilité, État et dimensions proposés. Le serveur MCP annonce aussi ce
+format (`import_catalog`, `lib/mcp/server.ts`).
 
 **P3.19 : colonne qui regroupe plusieurs caractéristiques** (2026-12-21, même
 flux : « Paru : 2006-01-01, Edition ACTES SUD, Pages 576, Etat B, Langue FR,
@@ -629,9 +636,9 @@ faisait lire « 5 € maximum » comme « au moins 5 € » au petit modèle. Ga
 des bornes strictes égales (min 3, max 3) sont ramenées à « moins de ». Vérifié
 en prod : poche à moins de 3 € (56, comme le flux), Fred Vargas à 5 € maximum
 (11), Larsson de plus de 700 pages (4), séjour à moins de 1 000 € (44),
-conversations naïves 1 et 4 inchangées. Reste : sur 56 résultats, les 8 montrés
-au bot sont choisis par pertinence, souvent épuisés ; faire passer les produits
-en stock devant serait la suite logique.
+conversations naïves 1 et 4 inchangées. Sur 56 résultats, les 8 montrés au bot
+étaient choisis par pertinence, souvent épuisés : réglé par P3.25 (`0ea7082`),
+les produits en stock passent devant.
 
 **P3.23 : enrichissement des fiches à l'import** (idée du 2026-12-22). Les
 catalogues donnent l'adresse des photos et de la page de chaque produit, mais
@@ -788,8 +795,8 @@ ou ajouter les noms anglais aux synonymes.
 Fait le 2026-12-10 : règle « Langue » dans les consignes des critères
 (`criteriaInstructions`, `lib/ai/openai.ts`) : lieux en français, valeurs de
 liste comme dans le catalogue. Pas de noms anglais dans `lib/rag/geo.ts` :
-un catalogue rédigé en anglais reste hors périmètre. À vérifier en prod avec
-la question sur le Japon.
+un catalogue rédigé en anglais reste hors périmètre. Vérifié en prod le
+2026-12-14 avec la question sur le Japon (batterie E7).
 
 **P3.13 : produits principaux et options mêlés.** Les options et excursions
 (massage, cours de cuisine) sont des fiches comme les autres : « une
@@ -851,8 +858,9 @@ consigne après le comportement tant qu'une mention reste, dans les deux modes
 (avec ou sans documents) ; alerte « À compléter » sous l'éditeur du
 comportement et à la création assistée ; rappel dans les réponses MCP de
 `get_behavior` et `set_behavior`. Ignorés : liens Markdown, balises
-« [Source n] », crochets d'un caractère. À vérifier en prod avec la question
-sur la livraison à Rennes.
+« [Source n] », crochets d'un caractère. Vérifié en prod le 2026-12-15 avec
+la question sur la livraison à Rennes (batterie E12 : téléphone et email
+donnés).
 
 ## Phase 4 : service Python d'extraction de documents (docling)
 
@@ -900,10 +908,13 @@ générés, logo (fichier). Au passage : passer un corpus en type « catalogue �
 depuis ses réglages vérifie maintenant le palier (P1.5), ce que le PATCH ne
 faisait pas.
 
-**P5.8** (demande du 2026-12-22) : préparer un corpus sur son compte puis le
-donner au client (Lire et Créer). Pas un simple changement de
-`chatbots.organization_id` : les origsks`, `complete_task` sur la clé ou la connexion
-OAuth existante, mêmes règles que l'onglet Tâches (échéance, rappel, priorité).
+**P5.6** (2026-12-21) : le serveur MCP n'avait aucun outil de tâche ; un
+rappel demandé à un agent a dû être écrit directement dans la table `tasks`.
+Fait le 2026-12-22 (`69c5fe3`, `lib/mcp/taskTools.ts`) : `list_tasks` pour
+toute clé, `create_task` avec le droit d'ajout, `complete_task` avec le droit
+de modification, sur la clé ou la connexion OAuth existante ; mêmes règles que
+la page Actions (échéance, rappel, priorité), rappel envoyé à la personne qui
+a créé la clé. À tester : batterie J17.
 
 **P5.5** : reporté. La landing générique et les deux démos passent d'abord ;
 une édition par secteur seulement si un secteur décolle.
@@ -927,17 +938,27 @@ derrière « Afficher tous les réglages ». Plus de types pourront être ajout�
 | P6.1 | Types de corpus et affichage par type | 🚀 poussé le 2026-12-09, migration 0053 appliquée ; changement de type dans Paramètres réparé le 2026-12-14 (« Rien à mettre à jour ») |
 | P6.2 | Section Catalogue à part (import, champs, produits) | 🚀 poussé le 2026-12-09 |
 | P6.3 | Création assistée par l'IA (« Décrivez votre besoin ») et création personnalisable | 🚀 poussé le 2026-12-09, migration 0054 appliquée ; « Personnaliser » les sections d'un corpus existant réparé le 2026-12-14 (même bug que P6.1) |
-| P6.4 | Mentions à compléter jamais recopiées au visiteur, alerte dans le comportement | 🚀 2026-12-10, à vérifier en prod |
+| P6.4 | Mentions à compléter jamais recopiées au visiteur, alerte dans le comportement | ✅ 2026-12-10, vérifié en prod (batterie E12) |
 | P6.5 | Rapidité de l'application (région Vercel, requêtes, chargements) | 🚀 2026-12-10 ; « nettement mieux » selon le fondateur (2026-12-14), pas de mesure chiffrée |
 | P6.6 | Refonte visuelle du tableau de bord : plus agréable, plus simple, plus accessible | ✅ poussée les 12 et 13/12, vue et validée en prod par le fondateur le 2026-12-14 ; retouches au fil de ses retours |
-| P6.7 | Corbeille : suppression réversible des conversations et des documents pendant 30 jours | 🚀 conversations le 2026-12-10 (migration 0056) ; documents le 2026-12-14 (migration 0057), à vérifier en prod |
+| P6.7 | Corbeille : suppression réversible des conversations et des documents pendant 30 jours | conversations ✅ 2026-12-10 (migration 0056, vérifié en prod : batterie C1 à C8) ; documents 🚀 2026-12-14 (migration 0057 ; suppression par MCP vérifiée, H6 ; écrans H1 à H5 à tester) |
 | P6.8 | Listes longues : sélection multiple, suppression groupée, recherche et pagination partout | ✅ 2026-12-10 |
-| P6.9 | Bot public : question hors sujet acceptée quand l'envoi de fichiers est activé ; pouces 👍/👎 plus visibles ; source citée deux fois | ✅ 2026-12-10, à vérifier en prod |
-| P6.10 | Dictée vocale des visiteurs dans le widget, voix de lecture | 🚀 2026-12-14, migration 0059 appliquée, à vérifier en prod |
+| P6.9 | Bot public : question hors sujet acceptée quand l'envoi de fichiers est activé ; pouces 👍/👎 plus visibles ; source citée deux fois | ✅ 2026-12-10, vérifié en prod (batterie B1, B2, B4, B5, B7) |
+| P6.10 | Dictée vocale des visiteurs dans le widget, voix de lecture | 🚀 2026-12-14, migration 0059 appliquée ; dictée testée par le fondateur le 2026-12-21 (batterie J2), voix de lecture à vérifier |
 | P6.11 | Widget de support de Corpus.ai sans nom, logo, accueil ni suggestions ; mêmes réglages pour tout widget | 🚀 2026-12-14, à vérifier en prod |
 | P6.12 | Liste des prospects dans l'onglet « Leads et intégrations » | 🚀 2026-12-14, migration 0060 appliquée, à vérifier en prod |
 | P6.13 | Accueil : « Vos corpus » n'affiche que 4 corpus sur 6, sans dire qu'il en manque | 🚀 2026-12-21 : 6 corpus affichés, lien « Voir les N corpus » au-delà |
 | P6.14 | Chat : accueil et suggestions affichés puis remplacés par l'ancienne conversation au chargement ; dictée écrite au fur et à mesure | ✅ 2026-12-21 : historique et dictée en direct poussés, testés en prod par le fondateur |
+| P6.15 | Grand ménage du 2026-12-23 : code mort, aide client, doc technique, roadmap | 🛠️ en cours le 2026-12-23 |
+
+**P6.15 : grand ménage** (2026-12-23, reprend l'item 106 de `docs/roadmap.md`,
+jamais repris jusque-là). Quatre lots : aide client (`docs/onboarding-bot`,
+textes à jour des paliers et des fonctions) ; doc technique (déploiement, MCP,
+architecture, intégration, RGPD, `CLAUDE.md`, `README`) ; roadmap et passations
+(statuts vérifiés contre les commits et la batterie, dette réglée sortie,
+anciennes passations rangées dans `docs/archive/`) ; code mort sûr retiré. Le
+code « probablement mort » attend la confirmation du fondateur : route DELETE
+d'une conversation seule, `totalBytes`, `extractFromUrl`.
 
 **P6.5 : rapidité** (retour d'usage du 2026-12-10 : navigation lente). Cause
 principale mesurée : les fonctions Vercel tournaient à Washington (`iad1`, en-tête
@@ -976,7 +997,7 @@ n'est codé avant validation.
 
 Le fondateur la trouve « mieux, mais on peut faire encore mieux » : la refonte
 est confiée à un agent dédié (rôle designer UX/UI), avec le cahier des charges
-`docs/prompt-refonte-design.md` (produit, utilisateurs, défauts constatés,
+`docs/archive/prompt-refonte-design.md` (produit, utilisateurs, défauts constatés,
 direction artistique « l'atelier », contraintes du code, démarche en cinq
 étapes avec validation des maquettes avant le code).
 
@@ -1020,7 +1041,7 @@ titres et ses cartes, accueil compris (courbe des 7 jours réelle).
 Passe téléphone et clavier (2026-12-12, sur le code) : lien « Aller au
 contenu », tiroir mobile accessible (focus, Échap, `inert`), menus fermés par
 Échap, commandes visibles au clavier et au toucher, champs à 16 px sur
-téléphone. Détail dans `docs/design/passation.md`.
+téléphone. Détail dans `docs/archive/design-passation.md`.
 
 Retours du 2026-12-12 et 13 : menu de la page d'accueil collant, carte de
 conversation inclinée retirée de l'en-tête ; couleurs alignées (sélection et
@@ -1045,11 +1066,10 @@ mention « Propulsé par » du widget client (la bulle et l'en-tête du widget
 client gardent les couleurs et le logo du client). Favicon `app/icon.svg` en
 version réduite (le C et le point), mêmes tracés.
 
-Reste : vérification visuelle avec un compte (rien n'a pu être vu dans un
-navigateur, faute de compte de démonstration en local) ; fiches
-produit structurées dans le widget, **non faites** car elles demandent de
-changer la logique du chat (le flux n'envoie que des noms de fichiers) : à
-décider.
+Vérification visuelle : faite en prod par le fondateur le 2026-12-14 (rien
+n'avait pu être vu en local, faute de compte de démonstration). Fiches produit
+structurées dans le widget : faites le 2026-12-15 (`4dde682`,
+`lib/chat/productCards.ts`, voir « Fiches produit dans le widget » en phase 2).
 
 **P6.7 : corbeille** (cas vécu le 2026-12-10). En faisant le ménage des
 conversations de test du widget du seul client, des conversations réelles
@@ -1094,7 +1114,8 @@ documents et produits avaient déjà la sélection multiple ; actions :
 Bibliothèque, modèles, membres et connexions restent courtes par nature
 (quelques dizaines au plus) : pas de changement.
 
-**Documents : corbeille écartée (décision technique du 2026-12-10).** Les
+**Documents : corbeille écartée (décision technique du 2026-12-10), remplacée :
+corbeille faite le 2026-12-14 (`8d5adae`, ci-dessous).** Les
 documents sont lus à environ 80 endroits (recherche Elasticsearch, plafonds,
 synchronisation des connecteurs par `external_id`, réimport de catalogue,
 MCP) : un état « à la corbeille » devrait être respecté partout, y compris
@@ -1183,8 +1204,8 @@ L'audio n'arrive plus sur nos serveurs : la durée maximale est décomptée à
 l'ouverture (`startLiveDictation`), puis ramenée à la durée réelle à la fin
 (`settleLiveDictation`, une seule fois, dans les 15 minutes). Si OpenAI est
 injoignable, repli sur l'enregistrement puis transcription d'avant. Prix
-OpenAI : 0,017 $ la minute (whisper-1 : 0,006 $), à comparer aux 0,75
-crédit la minute facturés.
+OpenAI : 0,017 $ la minute (transcription classique gpt-transcribe : 0,0045 $),
+à comparer aux 0,75 crédit la minute facturés.
 
 **P6.9 : hors sujet et fichiers des visiteurs** (test du 2026-12-10). Sur le
 widget d'un client, « capitale du Pérou ? » a reçu « Lima », alors que
@@ -1216,7 +1237,8 @@ Route `app/api/public-chat/transcribe` :
 - l'audio n'est jamais stocké.
 
 La dictée est décomptée en crédits à l'organisation propriétaire : 0,75
-crédit par minute, calculé sur le coût de Whisper (~0,006 $ la minute) face à
+crédit par minute, calculé sur le coût de la transcription (gpt-transcribe,
+0,0045 $ la minute depuis le 2026-12-22 ; whisper-1 avant, 0,006 $) face à
 celui d'un crédit (~0,008 $). Ce décompte vaut aussi pour la dictée du tableau
 de bord, auparavant gratuite.
 
@@ -1231,7 +1253,8 @@ Voix préférées : les voix « Natural » d'Edge, la voix Google de Chrome et l
 voix améliorées d'Apple. Ça reste gratuit. La synthèse vocale d'OpenAI (voix
 identique partout, payante) n'est pas retenue tant que ce choix suffit.
 
-Non vérifié dans un navigateur.
+Dictée testée dans un navigateur par le fondateur le 2026-12-21 (batterie J2,
+dictée en direct de P6.14) ; voix de lecture non vérifiée.
 
 **Les 4 types** :
 
@@ -1326,20 +1349,20 @@ l'instant, noté pour mémoire.
 
 | # | Fonction chez Genial | Chez nous aujourd'hui | Priorité |
 |---|---|---|---|
-| G1 | **Résultats de recherche visuels** sur le site du client : fiches produits en cartes (image, prix, lien), carte géographique, partage | Réponse en texte sourcé dans le widget, aucune image produit ni carte | A |
+| G1 | **Résultats de recherche visuels** sur le site du client : fiches produits en cartes (image, prix, lien), carte géographique, partage | Cartes produit (image, nom, prix, disponibilité, lien) sous les réponses du widget depuis le 2026-12-15, à partir du palier PME (`4dde682`) ; ni carte géographique ni partage | B (pour la carte géographique et le partage) |
 | G2 | **Barre de recherche conversationnelle** qui remplace le moteur par mots-clés du site (intégrée dans la page, pas une bulle de chat) | Widget en bulle ou en page `/embed` seulement | A |
 | G3 | **Connecteurs en nombre** (194 prêts, plus de 1 500 au catalogue, via un agrégateur MCP) : Salesforce, SAP, Sage, Cegid, HubSpot, Slack… | Google Drive et Agenda, Microsoft 365, Notion, Dropbox, webhook CRM, serveur MCP ; HubSpot prévu | A pour les ERP et logiciels de gestion commerciale (Sage, Cegid, EBP) qui portent les catalogues des PME ; B pour le reste |
-| G4 | **Agents qui agissent dans les outils** du client (mettre à jour un CRM, envoyer un email depuis sa propre adresse…), le client valide | Actions, documents générés, rendez-vous et webhook ; pas d'écriture dans un CRM ni d'envoi depuis l'adresse du client (prévu, item 80) | B |
-| G5 | **Assistants métier préréglés** (« 8 Genis » : achats, commercial, marketing, RH, finance, service client, juridique, SI) | Modèles de comportement par usage (site, équipe, analyse) et capacités à activer une à une ; aucun assistant prêt par métier | B (faire d'abord « Conseiller catalogue », « Conseiller voyage », « Comptoir négoce », cf. P2.3) |
+| G4 | **Agents qui agissent dans les outils** du client (mettre à jour un CRM, envoyer un email depuis sa propre adresse…), le client valide | Actions, rendez-vous et webhook ; écriture dans Drive, OneDrive, Dropbox, Notion et l'agenda ; actions créées et terminées par MCP (P5.6) ; documents générés sortis du menu le 2026-12-22 (`05de3da`, rédaction encore possible depuis le chat) ; pas d'écriture dans un CRM ni d'envoi depuis l'adresse du client (prévu, item 80) | B |
+| G5 | **Assistants métier préréglés** (« 8 Genis » : achats, commercial, marketing, RH, finance, service client, juridique, SI) | Modèles de comportement par usage (site, équipe, analyse) et capacités à activer une à une ; comportements de départ Catalogue, Voyage et Matériaux avec posture de conseiller-vendeur (P2.3, `d76d040`) ; aucun assistant prêt par métier interne (achats, RH…) | B |
 | G6 | **Assistant de réunion complet** : brief avant (agenda et dossiers), notes pendant, mise à jour des outils après ; distinction des intervenants | Enregistrement depuis le navigateur (90 min), transcription, actions avec rappel, compte rendu ; ni brief, ni prise de notes en direct, ni intervenants distingués, ni participation automatique à une visio | B |
 | G7 | **Choix du modèle** par l'utilisateur (ChatGPT, Claude, Gemini, Mistral, DeepSeek, Grok) | Modèles OpenAI choisis par nous, pas de choix côté client | C (argument de vente faible pour un widget client ; garder un seul modèle bien réglé) |
 | G8 | **Application mobile et extension navigateur** | Application web (responsive) seulement | B pour l'usage terrain des commerciaux ; C pour l'extension |
 | G9 | **Générateur de présentations** (slides) | Documents générés en PDF et Word | C |
 | G10 | **Assistant téléphonique** (appels entrants traités par l'IA, 0,40 € la minute) | Aucun | C (gros chantier, téléphonie et voix temps réel) ; à reconsidérer si les négoces le demandent |
-| G11 | **Espaces et droits par service**, **SSO**, **journal d'activité** (offre Entreprise) | Rôles propriétaire, administrateur, membre par organisation ; ni SSO ni journal d'activité consultable | B pour le journal (rejoint la dette MCP : journal des écritures) ; C pour SSO et espaces |
+| G11 | **Espaces et droits par service**, **SSO**, **journal d'activité** (offre Entreprise) | Rôles propriétaire, administrateur, membre par organisation ; journal partiel : écritures MCP consultables et restaurables dans Connecteurs depuis le 2026-12-22 (`e5c267c`), pas de journal d'activité complet ; ni SSO ni espaces | B pour le journal complet ; C pour SSO et espaces |
 | G12 | **API publique documentée** (référence en ligne) | Serveur MCP documenté (`docs/mcp.md`) ; aucune API REST publique | B (utile aux agences web revendeuses, P5.4) |
 | G13 | **Formation et bibliothèque de prompts** (espace « Academy ») | Aucun contenu de formation | C côté produit ; une page d'aide et 3 tutoriels vidéo suffisent au départ |
-| G14 | **Hébergement européen affiché** | Supabase vérifié le 2026-12-09 : région `eu-west-3` (Paris). Fonctions Vercel à Paris (`cdg1`) depuis le 2026-12-10 (avant : Washington). VPS (Elasticsearch, travailleur, OCR) au Canada : les segments de documents y sont stockés, donc pas « tout en Europe » tant qu'il ne change pas (le Canada bénéficie d'une décision d'adéquation de l'UE, à vérifier pour l'affichage). VPS : région à confirmer (hébergeur et datacenter). `docs/rgpd-conformite.md` recommande l'UE | A (vérifier, puis l'écrire sur la landing et dans la confidentialité) |
+| G14 | **Hébergement européen affiché** | Supabase vérifié le 2026-12-09 : région `eu-west-3` (Paris). Fonctions Vercel à Paris (`cdg1`) depuis le 2026-12-10 (avant : Washington). VPS (Elasticsearch, travailleur, OCR) au Canada : les segments de documents y sont stockés, donc pas « tout en Europe » tant qu'il ne change pas. Déplacement du VPS en France décidé le 2026-12-14, avant le lancement (P0.5). `docs/rgpd-conformite.md` recommande l'UE | A (P0.5, puis l'écrire sur la landing et dans la confidentialité) |
 | G15 | **Page d'état du service** publique | Aucune | C |
 
 **Déjà chez nous, inutile de développer** : réponses sourcées, dictée
@@ -1354,9 +1377,8 @@ publics de la recherche sur le site, extraction des factures, devis et
 contrats avec calculs exacts, questions sans réponse comme information
 commerciale.
 
-**Ordre conseillé pour les A** : G14 (vérification rapide), puis G1 et G2
-avec les démos (P2), puis G3 sur un premier ERP choisi avec un client
-pilote.
+**Ordre conseillé pour les A** : G14 (VPS en France, P0.5), puis G2, puis G3
+sur un premier ERP choisi avec un client pilote.
 
 ## Terrain
 
@@ -1441,8 +1463,9 @@ Laissés tels quels (décision du fondateur) : fin de la migration 0033
   qualification à une conversation qui a déjà un prospect qualifié
   (hasQualifiedLead, table leads).
 
-**Démos et widget, 2026-12-21**
+**Démos, widget et posture vendeuse (21 et 22/12, passation du 2026-12-22)**
 
+Fait et poussé (détail dans les commits et la batterie, section J) :
 - Démos : même menu que l'accueil (`components/landing/TopNav.tsx`, partagé),
   bouton « Nouvelle conversation » dans les deux widgets, fenêtre « Voir les
   réglages et le catalogue » en lecture seule (catalogue, comportement,
@@ -1450,26 +1473,16 @@ Laissés tels quels (décision du fondateur) : fin de la migration 0033
   dans le dashboard, décision du fondateur). Comportements des deux démos
   réécrits en conseiller-vendeur (solution conseillée, panier chiffré HT et
   TTC ou total famille, alternatives, substitut en stock, question finale).
-- Cartes produit : ordre de la réponse, produits en rupture en dernier.
+- Cartes produit dans l'ordre de la réponse, produits en rupture en dernier.
 - Widget public : conversation neuve après 24 h sans message
-  (`lib/chat/conversationResume.ts`).
+  (`lib/chat/conversationResume.ts`) ; réglages de /embed en cache 5 min vidé
+  à chaque enregistrement (`lib/chat/cachedWidgetConfig.ts`).
 - Bulle d'invitation du widget (migration 0064 appliquée) : 1,5 seconde
   après l'arrivée, à côté du bouton fermé ; activée par défaut pour tous les
   widgets, y compris ceux déjà installés (décision du fondateur) ; texte
   personnalisable (120 caractères) dans l'onglet Widget ; ne revient pas
-  chez un visiteur qui a déjà ouvert le chat, ni 7 jours après fermeture.
-
-**Passation du 2026-12-22 (session démos, widget, posture vendeuse)**
-
-Fait et poussé depuis le 21/12 (détail dans les commits et la batterie, section J) :
-- Démos : menu de l'accueil partagé (`components/landing/TopNav.tsx`), bouton
-  « Nouvelle conversation », fenêtre « Voir les réglages et le catalogue »
-  en lecture seule ; comportements des deux démos en conseiller-vendeur.
-- Widget : conversation neuve après 24 h ; bulle d'invitation (migration 0064
-  appliquée, 1,5 s, aperçu `?corpus_teaser=1`, fond transparent dès le
-  chargement) ; réglages de /embed en cache 5 min vidé à chaque
-  enregistrement (`lib/chat/cachedWidgetConfig.ts`).
-- Cartes produit dans l'ordre de la réponse, rupture en dernier.
+  chez un visiteur qui a déjà ouvert le chat, ni 7 jours après fermeture ;
+  aperçu `?corpus_teaser=1`, fond transparent dès le chargement.
 - Critères du catalogue : « Lecture des demandes » renommée et expliquée
   (« Comment vos clients le disent », « Valeurs qui ne sont pas des
   produits » en pastilles), section ajoutée à
@@ -1479,19 +1492,13 @@ Fait et poussé depuis le 21/12 (détail dans les commits et la batterie, sectio
   existants gardent leur texte.
 
 À reprendre :
-- Recharger `docs/onboarding-bot/04-importer-ses-contenus.md` dans le corpus
-  du bot de support (la clé MCP de l'agent n'y a pas accès).
-- Point P (corpus de test) garde le nouveau comportement « matériaux »
-  appliqué pour test le 22/12 (choix du fondateur) ; ancien texte : version
-  sans la section « Posture de conseiller-vendeur », style « précis et
-  sobre ».
-- Tests de la batterie à faire par le fondateur : J1 à J16 (rendu de la
-  bulle et des démos, réglages des critères), plus les sections B à I
-  restantes.
-- Prochaines étapes proposées : P3.20 (compte rendu de qualité du catalogue
-  après import, à coordonner avec la session qui travaille sur l'import),
-  P5.6 (tâches par MCP) ; P1.1, P1.3, P1.4 attendent les prix ; lancement
-  (domaine, Resend, Stripe live, VPS France) attend le fondateur.
+- Pages d'aide rechargées dans le corpus du bot de support le 22/12 ; à
+  recharger après chaque modification de `docs/onboarding-bot`.
+- Tests de la batterie à faire par le fondateur : J1 à J25 (rendu de la
+  bulle et des démos, réglages des critères, MCP, audit du 22/12), plus les
+  sections B à I restantes.
+- P1.1, P1.3, P1.4 attendent les prix ; lancement (domaine, Resend sur ce
+  domaine, Stripe live, VPS France) attend le fondateur.
 
 **Suppression d'un corpus vérifiée le 2026-12-22** : en base, rien ne reste (liaisons en cascade ; consommation, actions, journal MCP et documents générés gardés mais détachés). Dans le stockage, 10 fichiers de catalogue importés restaient sous 4 corpus supprimés : la suppression d'un corpus et d'une organisation les efface désormais (`import_jobs.storage_path`), et la purge quotidienne nettoie les restes d'un corpus disparu, fichiers stockés et segments de l'index dont la suppression aurait échoué (`lib/maintenance/orphanSweep.ts`, rien n'est touché si la liste des corpus est illisible ou vide).
 
@@ -1520,7 +1527,7 @@ session :
    plus ; message de la fonction affiché à l'utilisateur (`describeDbError`,
    code P0001).
 7. Protection contre les mots de passe compromis : réglage Supabase, à
-   activer par le fondateur (Authentication > Providers > Email).
+   activer par le fondateur (Authentication > Providers > Email), suivi en P0.7.
 9. Connaissances : les 500 documents les plus récents, avec le total et un
    lien vers la page Documents (paginée, filtrée sur le corpus).
 10. Recalcul des critères au-delà de 5 000 documents confié au travailleur
@@ -1544,139 +1551,40 @@ l'index.
 ## Dette connue, à garder en vue
 
 - Flux Shopify annoncé à tort (constaté le 2026-12-22, voir P3.22) : P3.18
-  ci-dessus et la description de l'onglet Catalogue
+  (texte corrigé le 2026-12-23) et la description de l'onglet Catalogue
   (`app/dashboard/chatbots/[id]/_tabs/KnowledgeTab.tsx`, « le flux produits
   de votre boutique (Google Merchant, celui de Shopify… ») disent que Shopify
   expose un flux Google Merchant. Faux sans appli de flux installée par le
   marchand : en natif, Shopify n'expose que `/products.json` et
   `/collections/all.atom`. Le texte client promet donc un import que la
-  plupart des boutiques Shopify ne peuvent pas faire en l'état. Non corrigé,
-  à reprendre avec P3.22.
-- Connaissance métier dans le moteur (constatée et retirée le 2026-12-14,
-  `docs/architecture.md` partie 4) : les consignes de reformulation
-  contenaient des exemples des catalogues de test et des règles de voyage et
-  de négoce, `retrieve.ts` une liste de types secondaires en dur. Exemples
-  rendus neutres ; règles déplacées dans les réglages des champs (`hints`,
-  `secondary`), préremplis par les modèles. Les corpus de test doivent
-  réenregistrer leurs champs pour les recevoir ; le score de l'évaluation
-  catalogue (30/30) est à remesurer, une baisse est attendue.
-  Remesuré le 2026-12-14 en prod, après réglage par MCP des champs de
-  Carrefour voyage (Type : valeurs secondaires ; Formule : mots courants) et
-  de Point P (Stock : mots courants) : **31/31** sur `questions.json`, y
-  compris « être libre » (porté par le réglage de Formule), « trips to
-  Japan » (P3.12 vérifié) et la cloison (bande résiliente et boîtes
-  d'encastrement retrouvées). Conversation naïve n° 6, tour 2 : toutes les
-  quantités calculées (6 plaques, 225 vis, 10 chevilles, 22,5 m de bande,
-  7,5 kg d'enduit). Défauts vus pendant la mesure : les fiches des
-  références d'un guide sont toutes listées en sources même quand la réponse
-  ne s'en sert pas (21 sources pour « plako ba 13 hydrofug ») ; « confort
-  d'été » répond « aucune fiche de fibre de bois fournie ici » alors que le
-  catalogue en a (recherche, et vocabulaire interne) ; tirets cadratins dans
-  les réponses (« 3,10 € HT, en stock — fiche … »). Corrigés le même jour,
-  à vérifier en prod : sources filtrées après la réponse (`answerSources`) ;
-  une question de choix lance une sous-recherche par catégorie de produits
-  liée au besoin, et une information absente se dit « pas trouvée » ; règle
-  de ponctuation (`PUNCTUATION_RULE`, corpus avec documents seulement).
-  Vérifiés en prod le 2026-12-14 par MCP (11 questions, Point P et Carrefour
-  voyage) : confort d'été (fibre de bois et ouate), quantités de la cloison
-  au tour 2, refus de dimensionner, aucun tiret long. Trois défauts restants,
-  corrigés le même jour, à vérifier en prod : le tri des sources ne visait que
-  les fiches des références d'un guide, celles trouvées par la recherche
-  restaient toutes listées (9 sources pour « plako ba 13 hydrofug », une
-  citée) : toute fiche est désormais filtrée, par référence ou titre cité ;
-  le guide des saisons n'arrivait pas parmi les candidats de « quel temps au
-  Vietnam en février ? », pris par les fiches : recherche à part dans les
-  documents qui ne sont pas des fiches ; une question en anglais recevait une
-  réponse en français : règle de langue (`LANGUAGE_RULE`, corpus avec
-  documents seulement, le mode sans documents envoyant le comportement tel
-  quel).
-  Les trois vérifiés en prod le même jour (2 sources au lieu de 9, météo
-  du Vietnam tirée du guide, réponse en anglais). Vu au passage : « ba 13 »
-  lu comme une épaisseur de 13 mm, d'où une « alternative » à 12,5 mm ;
-  règle ajoutée à la reformulation : un nombre qui fait partie d'un nom ou
-  d'une référence n'est pas une mesure.
+  plupart des boutiques Shopify ne peuvent pas faire en l'état. Texte de
+  `KnowledgeTab.tsx` et commentaire de `lib/catalog/parseFeed.ts` repris par le
+  grand ménage du 2026-12-23 (P6.15, autre lot) ; le commentaire de la
+  migration 0063 (appliquée) garde l'ancienne phrase. Import Shopify natif :
+  P3.22.
 - Dictée en direct (P6.14) : la durée de la session n'est bornée que par le
   navigateur ; un visiteur qui réutilise le jeton hors du widget peut
   dicter plus longtemps que 60 s sans le payer (une heure coûte environ
   1 $). La dictée reste décomptée à sa durée maximale s'il ne la solde pas.
-- ✅ 2026-12-22 : **whisper-1 remplacé par gpt-transcribe** (whisper-1,
-  gpt-4o-transcribe et gpt-4o-mini-transcribe arrêtés par OpenAI le
-  2027-02-26). `transcribeAudio` (enregistrements, repli de la dictée en
-  direct) utilise gpt-transcribe par défaut, 0,0045 $ la minute au lieu de
-  0,006 $ ; aucune variable `OPENAI_TRANSCRIBE_MODEL` sur Vercel, le
-  changement s'applique tel quel. gpt-transcribe ne connaît ni `language`
-  (remplacé par `languages`) ni `verbose_json` : la durée, qui compte les
-  minutes de transcription et les crédits de dictée, est lue dans `usage`
-  de la réponse. OpenAI ne documente pas ce champ pour ce modèle : s'il
-  manque, rien n'est décompté et `transcribe.duration_missing` est
-  journalisé. **À vérifier après la première dictée en prod** :
-  `audio_seconds` non nul dans `usage_events`.
-- ✅ 2026-12-22 : **suppressions de fichiers au-delà de 1 000.** Le Storage
-  refuse tout l'appel au-delà de 1 000 chemins (rien n'est supprimé), et
-  Supabase coupe une lecture à 1 000 lignes sans le signaler. Suppression
-  d'un corpus ou d'une organisation, purge de la corbeille, fichiers des
-  visiteurs et logos passent par `removeStorageFiles` (lots de 1 000, un
-  lot en échec n'arrête pas les suivants) ; les chemins sont lus page par
-  page (`allRows`). Avant, un corpus de plus de 1 000 documents gardait ses
-  fichiers au-delà du millième (rattrapés seulement par la purge
-  quotidienne des restes, pour le bucket des documents).
-- ✅ 2026-12-22 : limite de débit MCP exacte, compteur partagé en base
-  (`mcp_rate_hit`, migration 0066), repli en mémoire si la base ne répond pas.
-- ✅ 2026-12-22 : journal des écritures MCP (migration 0066 appliquée) dans Connecteurs,
-  90 jours, ancienne valeur du comportement, des réglages et des champs
-  restaurable en un clic. Restent : historique des versions d'un document
-  modifié, plafond de suppressions.
-- Écritures MCP sans portée restreinte : historique des versions, plafond de
-  suppressions, journal des écritures (item 104) ; la corbeille est faite
-  pour les suppressions (2026-12-14), pas pour les modifications. Depuis le
-  2026-12-09, les écritures MCP sont aussi permises dans les corpus Site web
-  (publics) : un document piégé lu par l'outil du client pourrait y faire
-  publier un texte. Risque accepté ; la corbeille et le journal le réduiraient.
-- ✅ Envoi direct `get_upload_url` jamais terminé (corrigé le 2026-12-22) :
-  la purge de nuit supprime le document « en attente » et son fichier après
-  2 jours sans `finish_upload` (`lib/documents/abandonedUploads.ts`) ;
-  envoi `curl -X PUT` vérifié en prod le 2026-12-09 (item 105 A).
+- Transcription par gpt-transcribe (depuis le 2026-12-22) : OpenAI ne
+  documente pas la durée renvoyée dans `usage` ; s'il manque, rien n'est
+  décompté et `transcribe.duration_missing` est journalisé. **À vérifier
+  après la première dictée en prod** : `audio_seconds` non nul dans
+  `usage_events`.
+- Écritures MCP sans portée restreinte : restent l'historique des versions
+  d'un document modifié et un plafond de suppressions (item 104). Faits : la
+  corbeille pour les suppressions (2026-12-14) et le journal des écritures,
+  restaurable (2026-12-22, `e5c267c`). Depuis le 2026-12-09, les écritures
+  MCP sont aussi permises dans les corpus Site web (publics) : un document
+  piégé lu par l'outil du client pourrait y faire publier un texte. Risque
+  accepté ; la corbeille et le journal le réduisent.
 - Import de site : originaux HTML lourds (item 103).
-- ✅ **Bug de facturation** (vu et corrigé le 2026-12-14) : à la fin d'un
-  abonnement, le webhook Stripe repassait l'organisation en Solo au lieu de
-  Gratuit (`customer.subscription.deleted`, code d'avant le palier
-  Gratuit) : le client gardait Solo sans payer. Repasse en `'free'`, test
-  `app/api/webhooks/stripe/route.test.ts`.
-- Incohérences relevées en écrivant la base du bot d'accueil
-  (`docs/onboarding-bot/`, 2026-12-14). Réglées le même jour :
-  - ✅ grille Gratuit : « 5 crédits par jour depuis le widget (environ 12
-    questions) », comme le plafond du code ;
-  - ✅ commentaire de `WIDGET_BRANDING_PLANS` : mention retirée dès Pro ;
-  - ✅ badges de l'onglet Capacités : chaque capacité verrouillée affiche le
-    palier le plus bas qui l'inclut (« Dès Solo », « Dès PME »), calculé
-    depuis les listes de `lib/billing/plans.ts` (`requiredPlan`) ;
-  - ✅ offre Métier : « à partir de 199 € par mois, sur devis pour une demande
-    sur mesure » partout (page d'accueil, Abonnement, CGU, bot d'accueil) ;
-  - ✅ TVA : prix sans « HT », mention « TVA non applicable, art. 293 B du
-    CGI » (franchise en base : le prix affiché est le prix payé ; écrire HT
-    laissait croire à une TVA en plus). Mention centralisée dans
-    `PRICE_TAX_NOTE` : à repasser en « HT » si l'entreprise devient
-    redevable de la TVA ;
-  - ✅ `docs/guide-utilisateur.md` supprimé, remplacé par
-    `docs/onboarding-bot/` ;
-  - ✅ documents générés réservés aux paliers Solo et supérieurs (`9b95be3`) ;
-  - ✅ onglet Widget : code d'intégration affiché avec un bouton Copier
-    (`ed6db13`) ;
-  - ✅ import d'un fichier audio existant dans le sélecteur (`3d2de1b`) ;
-    dictée vocale des visiteurs dans le widget (P6.10, `b39bb4b`) ;
-  - ✅ liste des prospects dans l'onglet « Leads et intégrations »
-    (`403b4de`, migration 0060).
-  Restent :
-  - « option hébergement en France » (Métier) alors que le VPS est au
-    Canada : **VPS à déplacer en France avant le lancement** (décision du
-    fondateur, 2026-12-14), puis mettre à jour `docs/onboarding-bot/07` et
-    `09` et la page Confidentialité ;
-  - à confirmer en prod : connecteurs Google, Microsoft, Dropbox, Notion ;
-    rappels « une heure avant » (la tâche planifiée ne tourne qu'une fois
-    par jour).
-  La base du bot d'accueil décrit les emails (P0.3) et le paiement par carte
+- À confirmer en prod (relevé en écrivant la base du bot d'accueil le
+  2026-12-14) : connecteurs Google, Microsoft, Dropbox, Notion ; rappels
+  « une heure avant » (la tâche planifiée ne tourne qu'une fois par jour). La
+  base du bot d'accueil décrit les emails (P0.3) et le paiement par carte
   (P0.4) : à retirer ou à garder selon leur état au moment de la mise en
-  ligne.
+  ligne. L'« option hébergement en France » du palier Métier dépend de P0.5.
 
 ## Reporté
 
@@ -1690,3 +1598,13 @@ OpenAI la transcription (dictées, enregistrements de réunions). Le modèle
 est libre, mais sans carte graphique une dictée de 20 s prendrait plusieurs
 secondes, et le VPS est déjà en cours d'évaluation pour docling (phase 4). À
 reprendre avec le passage du VPS en France ou un serveur à GPU.
+
+## Dette réglée
+
+- Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).
+- Fin d'abonnement Stripe qui repassait en Solo au lieu de Gratuit : 2026-12-14 (`e8d904a`).
+- Incohérences de la base du bot d'accueil (grille Gratuit, Métier sur devis, TVA non applicable, badges « Dès … » des capacités) : 2026-12-14 (`ae46682`).
+- whisper-1 remplacé par gpt-transcribe (arrêt d'OpenAI le 2027-02-26), 0,0045 $ la minute : 2026-12-22 (`5fab983`).
+- Suppressions de fichiers au-delà de 1 000 (lots de 1 000, lecture page par page) : 2026-12-22 (`0378969`).
+- Limite de débit MCP exacte, partagée en base, et journal des écritures MCP restaurable : 2026-12-22 (`e5c267c`, migration 0066).
+- Envois directs MCP (`get_upload_url`) jamais terminés purgés après 2 jours : 2026-12-22 (`9d19e2c`).
