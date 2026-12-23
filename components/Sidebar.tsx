@@ -17,9 +17,7 @@ import { useDismiss } from '@/lib/useOnClickOutside';
 
 interface NavLeaf {
   label: string;
-  href?: string;
-  /** Pas encore disponible : affiché grisé avec « Bientôt ». */
-  soon?: boolean;
+  href: string;
 }
 
 interface NavItem {
@@ -31,7 +29,6 @@ interface NavItem {
   exact?: boolean;
   children?: NavLeaf[];
   badge?: number;
-  tag?: string;
 }
 
 const GROUPS_STORAGE_KEY = 'sidebar_open_groups';
@@ -146,7 +143,7 @@ export default function Sidebar({
     const children = item.children ?? [];
     const hasChildren = children.length > 0;
     const active = hasChildren
-      ? children.some((c) => c.href && leafActive(c.href))
+      ? children.some((c) => leafActive(c.href))
       : isActive(pathname, item.href, item.exact);
     const expanded = hasChildren && !rail && (groupState[item.id] ?? active);
     const hasBadge = !!item.badge && item.badge > 0;
@@ -175,11 +172,6 @@ export default function Sidebar({
               <span className="sr-only"> en retard</span>
             </span>
           ))}
-        {!rail && item.tag && (
-          <span className="ml-auto rounded-full border border-slate-300 px-1.5 py-0.5 text-xs font-medium text-slate-600">
-            {item.tag}
-          </span>
-        )}
         {!rail && hasChildren && (
           <Icon
             className={`ml-auto h-4 w-4 flex-shrink-0 text-slate-500 transition-transform ${expanded ? 'rotate-180' : ''}`}
@@ -212,16 +204,6 @@ export default function Sidebar({
         {expanded && (
           <ul className="mb-1 ml-[22px] mt-1 space-y-0.5 border-l border-slate-200 pl-3">
             {children.map((child) => {
-              if (child.soon || !child.href) {
-                return (
-                  <li key={child.label}>
-                    <span className="flex min-h-10 items-center justify-between gap-2 px-2.5 text-sm text-slate-500">
-                      {child.label}
-                      <span className="text-xs">Bientôt</span>
-                    </span>
-                  </li>
-                );
-              }
               const childActive = leafActive(child.href);
               return (
                 <li key={child.label}>

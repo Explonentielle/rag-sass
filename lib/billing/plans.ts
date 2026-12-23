@@ -2,9 +2,9 @@ import type { OrgPlan, OrgOverageMode } from '@/types/database';
 
 /**
  * Plan constants only, deliberately split out of lib/billing/usage.ts so this stays
- * importable from client components (e.g. OrgSettingsForm.tsx's plan
- * selector). lib/billing/usage.ts pulls in lib/logger.ts (writes to the filesystem,
- * Node-only) for getMonthlyMessageCount's error logging; a client component
+ * importable from client components (e.g. components/CreateCorpusDialog.tsx,
+ * components/OrgSettingsForm.tsx). lib/billing/usage.ts pulls in lib/logger.ts (writes to the filesystem,
+ * Node-only) for its error logging; a client component
  * importing anything from that module, even just these constants, drags
  * lib/logger.ts's `node:path`/`fs` imports into the browser bundle and
  * breaks the build. See docs/roadmap.md item 17.

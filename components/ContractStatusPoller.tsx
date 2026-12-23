@@ -6,8 +6,8 @@ import { useRouter } from 'next/navigation';
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 5 * 60 * 1000;
 
-// Renders nothing — mounted while a document is still 'pending'/
-// 'processing' by app/dashboard/paperasse/[id]/page.tsx (one instance per
+// Renders nothing: mounted while a document is still 'pending'/'processing'
+// by AnalysisTab in app/dashboard/chatbots/[id]/_tabs/UseTab.tsx (one instance per
 // pending document, docs/roadmap.md item 24), polls its status (same
 // pattern as components/DocumentUploader.tsx) and refreshes the server page
 // once it's done, which picks up both the new status and whatever field

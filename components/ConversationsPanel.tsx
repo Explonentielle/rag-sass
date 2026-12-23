@@ -35,9 +35,7 @@ function formatDate(iso: string): string {
   });
 }
 
-/** Inline accordion detail for one row — fetched lazily on first expand,
- * then cached in the parent's `detailsById` so collapsing/re-expanding
- * doesn't refetch. */
+/** Inline accordion detail for one row: own state, fetched on mount, so each re-expand refetches (unmounted on collapse). */
 function ConversationDetail({ chatbotId, conversationId }: { chatbotId: string; conversationId: string }) {
   const [messages, setMessages] = useState<ConversationMessage[] | null>(null);
   const [error, setError] = useState<string | null>(null);

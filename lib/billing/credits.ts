@@ -18,8 +18,6 @@ export const OUTPUT_TOKEN_WEIGHT = 6;
 export const CREDIT_WEIGHTED_TOKENS = 40_000;
 /** Coût minimal d'une question (même une salutation mobilise le modèle). */
 export const MIN_QUESTION_CREDITS = 0.1;
-/** Questions courantes couvertes par un crédit, pour l'affichage. */
-export const QUESTIONS_PER_CREDIT = 2.5;
 
 export type CreditedAction = 'question' | 'document' | 'tasks';
 
@@ -79,9 +77,4 @@ export function formatBytes(bytes: number): string {
     unit += 1;
   }
   return `${value.toLocaleString('fr-FR', { maximumFractionDigits: unit === 0 ? 0 : 1 })} ${units[unit]}`;
-}
-
-/** Nombre approximatif de questions courantes couvertes par un quota. */
-export function approxQuestions(credits: number): number {
-  return Math.round(credits * QUESTIONS_PER_CREDIT);
 }

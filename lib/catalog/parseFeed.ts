@@ -1,7 +1,7 @@
 import type { CatalogRow } from '@/lib/catalog/parseCatalog';
 
 // Flux produits XML (roadmap V2 P3.18) : Google Merchant en RSS 2.0 (<item>) ou
-// Atom (<entry>), le flux que Shopify, WooCommerce et PrestaShop exposent déjà.
+// Atom (<entry>), celui de WooCommerce et PrestaShop ; Shopify ne l'expose qu'avec une appli de flux (natif : /products.json, roadmap V2 P3.22).
 // Lecture sans dépendance : un produit = un élément <item>/<entry>/<product>,
 // ses éléments enfants deviennent des colonnes, sous un libellé français quand
 // l'attribut Google est connu (la détection des champs et le modèle le lisent).

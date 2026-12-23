@@ -1,7 +1,7 @@
 import { detectFileType, type SupportedFileType } from '@/lib/rag/extract';
 
 // Lecture de fichiers Google Drive (docs/roadmap.md item 80) par l'API REST
-// v3, avec un jeton d'accès obtenu par lib/connectors/googleOAuth.ts.
+// v3, avec un jeton d'accès fourni par l'appelant via getAccessToken (lib/connectors/connections.ts).
 
 const DRIVE_API = 'https://www.googleapis.com/drive/v3/files';
 

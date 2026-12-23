@@ -222,10 +222,6 @@ export const CORPUS_TYPE_LABELS: Record<CorpusTypeId, string> = {
   analyse: 'Analyse de documents',
 };
 
-export function isCorpusKind(value: unknown): value is CorpusKind {
-  return value === 'site' || value === 'equipe' || value === 'analyse';
-}
-
 export const DOCUMENT_FORMAT_LABELS: Record<DocumentFormat, string> = {
   facture: 'Facture',
   devis: 'Devis',

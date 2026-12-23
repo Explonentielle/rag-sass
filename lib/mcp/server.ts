@@ -30,7 +30,6 @@ import { describeImportJob, prepareCatalogImport, startCatalogImport } from '@/l
 import { answerTestQuestion, formatTrace } from '@/lib/chat/testAnswer';
 import { hashText } from '@/lib/connectors/sourceRefreshRules';
 import { checkQuota, recordUsageEvent } from '@/lib/billing/usage';
-import { checkRateLimit } from '@/lib/chat/rateLimit';
 import { logError, logInfo, logWarn } from '@/lib/logger';
 import type { McpKeyContext } from '@/lib/mcp/apiKeys';
 import { registerTaskTools } from '@/lib/mcp/taskTools';

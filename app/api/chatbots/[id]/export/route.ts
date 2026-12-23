@@ -44,9 +44,7 @@ export async function GET(_request: Request, { params: paramsPromise }: { params
   }
 
   // postgrest-js's type inference for a select-string column doesn't narrow
-  // this to ExtractedFieldsJson (pre-existing gap, same pattern as
-  // app/dashboard/paperasse/[id]/page.tsx's `documentFormat` annotation):
-  // annotate explicitly.
+  // this to ExtractedFieldsJson (pre-existing gap): annotate explicitly.
   const extractedFieldsOf = (doc: { extracted_fields: unknown }): ExtractedFieldsJson =>
     (doc.extracted_fields as ExtractedFieldsJson | null) ?? [];
 
