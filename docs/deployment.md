@@ -80,6 +80,16 @@ Garder `OCR_SERVICE_SECRET` — à recopier dans les variables Vercel à
 l'étape 5 (`OCR_SERVICE_URL=https://<ES_DOMAIN>:8443`,
 `OCR_SERVICE_SECRET=<même valeur>`).
 
+Après une mise à jour de `ocr-service/` (par exemple le passage de Node 20 à
+Node 24 du 2026-12-23), reconstruire seulement ce service : `git pull` puis la
+commande ci-dessous, **avec `--env-file .env.prod`** (voir l'incident décrit à
+l'étape 1c), et vérifier avec le même `curl` :
+
+```bash
+git pull
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build ocr
+```
+
 ### 1c. Même VPS — travailleur des imports de catalogue (item 105 du roadmap)
 
 Un troisième service, `worker` (même `docker-compose.prod.yml`, image
