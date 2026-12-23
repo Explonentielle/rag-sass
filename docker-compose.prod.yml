@@ -134,6 +134,8 @@ services:
       - ES_DOMAIN=${ES_DOMAIN}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Site statique d'un autre projet du fondateur servi par ce même Caddy (ajouté sur le VPS, repris ici pour ne plus bloquer git pull).
+      - /var/www/bonusmaths:/srv/bonusmaths:ro
       - caddy_data:/data
       - caddy_config:/config
 
