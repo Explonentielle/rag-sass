@@ -4,10 +4,20 @@ vi.mock('@/lib/email', () => ({ sendEmail: vi.fn().mockResolvedValue(undefined) 
 vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
 
 const { sendEmail } = await import('@/lib/email');
-const { createLeadQualificationTool } = await import('@/lib/agent/agenticTools');
+const { createLeadQualificationTool, buildLeadQualificationPromptNote } = await import('@/lib/agent/agenticTools');
 
 beforeEach(() => {
   vi.mocked(sendEmail).mockClear();
+});
+
+describe('buildLeadQualificationPromptNote', () => {
+  // J6, 2026-12-23 : l'email donné partait en demande de rappel (notify_bot_owner, avec confirmation) au lieu d'un lead qualifié.
+  it('routes contact details given for a qualified project through score_and_route_lead, without confirmation', () => {
+    const note = buildLeadQualificationPromptNote(null, null);
+
+    expect(note).toContain('utilise score_and_route_lead dans CE tour');
+    expect(note).toContain('prime sur la procédure en trois étapes de notify_bot_owner');
+  });
 });
 
 describe('score_and_route_lead', () => {
