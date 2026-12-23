@@ -215,6 +215,43 @@ sur un premier ERP choisi avec un client pilote.
 Points ouverts qui attendent quelqu'un (le fondateur ou la prochaine session).
 Une note de passation s'écrit ici ; son récit daté va au journal.
 
+### Liste du fondateur (tenue à jour par Claude, dernière mise à jour 2026-12-23)
+
+Tout ce qui attend une action du fondateur, par ordre d'importance. Une ligne
+cochée est retirée à la session suivante.
+
+**Infra (VPS, Vercel, Supabase)**
+- [ ] Reconstruire le worker et l'OCR sur le VPS, une seule fois pour tout le
+  lot du 2026-12-23 (OCR Node 24, pages produits P3.23, mise à jour
+  automatique P3.26, boutiques P3.22, battement P6.16) :
+  `cd ~/rag-sass/rag-sass && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker ocr`,
+  puis vérifier `"worker":"ok"` sur `/api/health`.
+- [ ] Créer le moniteur UptimeRobot (gratuit) sur
+  `https://rag-sass-seven.vercel.app/api/health`, toutes les 5 minutes, alerte
+  email (`docs/deployment.md`, section 13).
+- [ ] Vercel : vérifier que `PRODUCT_OWNER_EMAIL` (email quotidien de panne)
+  et `CRON_SECRET` (protège les tâches planifiées) sont définies.
+- [ ] Supabase : « Confirm email » activé ou non (rappel dans les Actions) ;
+  le dire à Claude pour aligner `deployment.md`, le README et l'aide.
+- [ ] Supabase : modèles d'email et URL du mot de passe oublié et de
+  l'invitation (P0.6) ; protection contre les mots de passe compromis (P0.7).
+- [ ] Sauvegardes : vérifier ce que le palier Supabase sauvegarde (et pendant
+  combien de jours).
+
+**Tests à l'écran** (`docs/batterie-de-tests-2026-12.md`, section « À faire
+par toi en priorité ») : J26 barre de recherche, J27 modèles de catalogue,
+J28 pages produits, J33 mise à jour automatique, J34 vraie boutique Shopify
+puis WooCommerce, J35 alerte de surveillance (couper l'OCR quelques minutes),
+puis le reste des sections B à J.
+
+**Lancement**
+- [ ] P0.2 nom de domaine, puis P0.3 domaine vérifié chez Resend sur ce
+  domaine.
+- [ ] P1.1 prix des paliers, P1.3 forfait de mise en route, puis P1.4 page
+  tarifs (code par Claude une fois les prix décidés).
+- [ ] P0.4 Stripe en mode live.
+- [ ] P0.5 VPS déplacé en France (procédure à préparer par Claude sur demande).
+
 **Passation du 2026-12-22** (récit complet au journal) :
 - Pages d'aide à recharger dans le corpus du bot de support après chaque
   modification de `docs/onboarding-bot` : les neuf pages modifiées le
