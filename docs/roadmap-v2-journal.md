@@ -1913,6 +1913,14 @@ l'index.
 - Lot 3, Catalogue : critères de recherche, colonnes Critère, Type, Unité, Colonnes reconnues, « Comment vos clients le disent », « Valeurs qui ne sont pas des produits », options d'import, mise à jour automatique.
 - Aide 03, 04, 06 et page Documentation alignées sur les nouveaux libellés, pages rechargées dans le bot de support. Rendu non vu à l'écran (typecheck, tests, build).
 
+### 2026-12-23 (nuit, suite) : retours du fondateur à l'écran
+
+- Couleur du widget : le texte « Couleur par défaut » était coupé dans un champ trop étroit (« Couleur par d ») ; le champ montre « Ex. #0f766e » et « Couleur par défaut » s'affiche en clair à côté.
+- En-tête d'un corpus sur téléphone : bouton « Ouvrir le chat » collé au titre, onglets et volets coupés dans une bande qui défilait sans barre visible. Le bouton passe sous le titre, onglets et volets passent à la ligne sous 640 px (`components/CorpusTabsNav.tsx`). Batterie J50.
+- Ajout de pages « Tout le site » : 500 pages lancées par erreur sans moyen d'arrêter (le bouton Annuler était désactivé pendant l'ajout). Bouton « Arrêter l'ajout » pendant les vagues (`components/UrlUploader.tsx`) : vérifié avant chaque page, les pages déjà envoyées restent et finissent d'être lues, message du nombre ajouté. Aide 04 et 08 à jour, batterie J51.
+- Puis : recharger la page coupait l'ajout sans trace (la boucle tourne dans le navigateur). Les pages restantes sont gardées sur l'appareil (`lib/documents/pendingSiteImport.ts`, `localStorage`) et un encadré propose « Reprendre l'ajout » ou « Abandonner » (batterie J52). Limite : la reprise ne vaut que sur le même navigateur ; un ajout tenu côté serveur (par le travailleur, comme les catalogues) le rendrait indépendant de la page, avec une migration : à décider si les imports de site deviennent fréquents.
+- Revue du reste du tableau de bord dans le code (tableaux, largeurs fixes, rangées sans retour à la ligne) : rien d'autre d'évident. Un contrôle à l'écran, page par page à 375 px, demande un compte de test (proposé au fondateur).
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

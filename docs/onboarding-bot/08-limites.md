@@ -74,7 +74,7 @@ Corpus.ai ne propose pas non plus de journal d'activité consultable (qui a fait
 Corpus.ai lit les pages web publiques, telles que le serveur du site les envoie. Quelques limites :
 - une page réservée à des utilisateurs connectés n'est pas lue ;
 - une page dont le texte n'apparaît qu'après exécution de scripts dans le navigateur peut être mal lue ;
-- l'option « Tout le site » trouve au plus 500 pages à la fois (indiquez un chemin pour cibler une partie du site), en respectant les règles d'accès publiées par le site pour les robots ; l'ajout se fait par vagues de 10 depuis votre navigateur, qui doit rester ouvert ;
+- l'option « Tout le site » trouve au plus 500 pages à la fois (indiquez un chemin pour cibler une partie du site), en respectant les règles d'accès publiées par le site pour les robots ; l'ajout se fait par vagues de 10 depuis votre navigateur, qui doit rester ouvert, et s'arrête à tout moment avec « Arrêter l'ajout » ;
 - la mise à jour automatique se fait au mieux une fois par jour.
 
 Pour un site de plusieurs centaines de pages, ajoutez d'abord les pages qui répondent aux questions les plus fréquentes (tarifs, livraison, contact, conditions), puis complétez par lots.
