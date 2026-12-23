@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database, ImportJobRow, ImportPageStats } from '@/types/database';
-import { CATALOG_MAX_BYTES, catalogProducts, detectColumns, parseCatalog, type CatalogProduct, type CatalogRow } from '@/lib/catalog/parseCatalog';
+import type { Database, ImportJobRow, ImportPageStats, OrgPlan } from '@/types/database';
+import { CATALOG_MAX_BYTES, CATALOG_MAX_ROWS, catalogProducts, detectColumns, parseCatalog, type CatalogProduct, type CatalogRow } from '@/lib/catalog/parseCatalog';
 import { analyzeCatalogColumns, applyColumnRules } from '@/lib/catalog/columnAnalysis';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 import { recordUsageEvent } from '@/lib/billing/usage';
@@ -19,6 +19,9 @@ import { catalogAllowedFor } from '@/lib/catalog/catalogAccess';
 import { checkStorageCap } from '@/lib/billing/storage';
 import { fetchCatalogFeed, recordSyncOutcome } from '@/lib/catalog/catalogSync';
 import { pageOutcome, ProductPageReader, shouldReadPage, systemClock, withPageSection } from '@/lib/catalog/productPages';
+import { readShopCatalog, readShopPointer, SHOP_LABELS, shopFilename, shopSourceFromUrl, type ShopSource } from '@/lib/catalog/shopImport';
+import { CATALOG_ALLOWED_PLANS, PLAN_DOCUMENT_LIMITS, PLAN_LABELS } from '@/lib/billing/plans';
+import { CATALOG_PLAN_ERROR } from '@/lib/catalog/catalogAccess';
 
 // Traitement d'une tâche d'import de catalogue par le travailleur du VPS
 // (scripts/import-worker.mts, docs/roadmap.md item 105). Synchronisation par
@@ -238,6 +241,51 @@ async function readBatchPages(reader: ProductPageReader, batch: CatalogProduct[]
   return items.length > 0 ? reader.readBatch(items) : new Map();
 }
 
+/**
+ * Lit tout le catalogue d'une boutique (roadmap V2 P3.22) et le rend sous la
+ * forme d'un fichier JSON de produits, lu ensuite comme un fichier envoyé.
+ * Palier revérifié ici ; lecture bornée au plafond de documents du palier.
+ */
+async function readShopForJob(
+  admin: Admin,
+  job: ImportJobRow,
+  source: ShopSource
+): Promise<{ ok: true; buffer: Buffer } | { ok: false; error: string; cancelled?: boolean; notShop?: boolean }> {
+  const logCtx = { jobId: job.id, organizationId: job.organization_id, chatbotId: job.chatbot_id, platform: source.platform };
+  const { data: org } = await admin.from('organizations').select('plan').eq('id', job.organization_id).maybeSingle();
+  const plan = org?.plan as OrgPlan | undefined;
+  if (!plan || !CATALOG_ALLOWED_PLANS.includes(plan)) {
+    logWarn('catalog_import.shop_plan_refused', logCtx);
+    return { ok: false, error: CATALOG_PLAN_ERROR };
+  }
+  const planLimit = PLAN_DOCUMENT_LIMITS[plan];
+  const tooManyError =
+    planLimit !== null && planLimit < CATALOG_MAX_ROWS
+      ? `La boutique compte plus de ${planLimit} produits : le palier ${PLAN_LABELS[plan]} permet ${planLimit} documents au total. Passez au palier supérieur, ou importez un export d'une partie du catalogue.`
+      : undefined;
+  const { fetchShopJson, readRobotsRules } = await import('@/lib/rag/extract');
+  const startedAt = Date.now();
+  const result = await readShopCatalog(
+    source,
+    { fetchJson: (url) => fetchShopJson(url), readRobots: readRobotsRules, clock: systemClock },
+    {
+      maxProducts: planLimit === null ? CATALOG_MAX_ROWS : Math.min(planLimit, CATALOG_MAX_ROWS),
+      tooManyError,
+      // Signe de vie à chaque page : une lecture de plusieurs minutes n'est pas prise pour une tâche abandonnée.
+      onPage: async (read) => {
+        await admin.from('import_jobs').update({ processed: read, heartbeat_at: new Date().toISOString() }).eq('id', job.id);
+        return !(await isCancelled(admin, job.id));
+      },
+    }
+  );
+  if (!result.ok) {
+    logWarn('catalog_import.shop_read_failed', { ...logCtx, cancelled: result.cancelled === true, notShop: result.notShop === true });
+    return result;
+  }
+  logInfo('catalog_import.shop_read', { ...logCtx, products: result.rows.length, pages: result.pages, ms: Date.now() - startedAt });
+  return { ok: true, buffer: Buffer.from(JSON.stringify({ products: result.rows })) };
+}
+
 function pageCounts(stats: ImportPageStats) {
   return { pagesToRead: stats.toRead, pagesDone: stats.done, pagesEnriched: stats.enriched, pagesFailed: stats.failed };
 }
@@ -271,7 +319,22 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
     }
 
     let content: Buffer;
-    if (job.auto_sync) {
+    // Mise à jour automatique d'une boutique (roadmap V2 P3.22) : son catalogue est relu page par page.
+    const syncShop = job.auto_sync && job.source_url ? shopSourceFromUrl(job.source_url) : null;
+    const syncShopRead = syncShop ? await readShopForJob(admin, job, syncShop) : null;
+    // Adresse en /products.json qui n'est pas une boutique Shopify : lue comme un simple flux, comme avant.
+    const notShop = syncShopRead?.ok === false && syncShopRead.notShop === true;
+    if (syncShop && syncShopRead && !notShop) {
+      if (!syncShopRead.ok) {
+        if (!syncShopRead.cancelled) await finish({ status: 'error', error_message: syncShopRead.error });
+        return;
+      }
+      content = syncShopRead.buffer;
+      if (job.file_format !== 'json') {
+        job = { ...job, filename: shopFilename(syncShop), file_format: 'json' };
+        await admin.from('import_jobs').update({ filename: job.filename, file_format: 'json' }).eq('id', job.id);
+      }
+    } else if (job.auto_sync) {
       // Mise à jour automatique (roadmap V2 P3.26) : le flux est relu à son adresse ici, rien n'est déposé dans Storage.
       const feed = job.source_url ? await fetchCatalogFeed(job.source_url) : ({ ok: false, error: 'Adresse du catalogue absente.' } as const);
       if (!feed.ok) {
@@ -298,6 +361,17 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
         return;
       }
       content = Buffer.from(await file.arrayBuffer());
+      // Boutique Shopify ou WooCommerce (roadmap V2 P3.22) : le fichier déposé la désigne, son catalogue est lu ici, à chaque passage.
+      const pointer = readShopPointer(content);
+      if (pointer) {
+        const shop = await readShopForJob(admin, job, pointer);
+        if (!shop.ok) {
+          if (!shop.cancelled) await finish({ status: 'error', error_message: shop.notShop ? `Ce site ne répond plus comme une boutique ${SHOP_LABELS[pointer.platform]}.` : shop.error });
+          return;
+        }
+        content = shop.buffer;
+        job = { ...job, file_format: 'json' };
+      }
     }
 
     const parsed = parseCatalog(content, job.file_format);

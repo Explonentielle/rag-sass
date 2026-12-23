@@ -550,6 +550,94 @@ demander, et une resynchro sans export manuel. Ni stock chiffré, ni
 métachamps, ni commandes : ceux-là demandent l'API Admin, donc une appli
 Shopify (Phase 5 si la demande vient).
 
+**Codé le 2026-12-23, avec WooCommerce** (aucune migration, travailleur à
+reconstruire). La plupart des petits e-commerçants sont sur Shopify ou
+WooCommerce, et aucun des deux n'expose de flux Google Merchant sans module :
+le client colle l'adresse de sa boutique (https://maboutique.fr) dans le
+champ d'import par adresse, sans application ni clé. Choix retenus :
+- Détection (`lib/catalog/catalogAddress.ts`, route `from-url`) : un
+  fichier (XML, JSON, CSV) reste un fichier ; une page web, un format
+  inconnu ou une erreur du site font sonder, à l'adresse atteinte après
+  redirections (une boutique `.myshopify.com` renvoie vers son domaine),
+  `/products.json?limit=1` puis `/wp-json/wc/store/v1/products?per_page=1`
+  (WooCommerce d'abord si la page d'accueil le trahit), en vérifiant la
+  forme de la réponse. Une adresse collée en `/products.json` ou Store API
+  devient un import de toute la boutique ; une adresse en `/products.json`
+  qui n'est pas Shopify reste lue comme un fichier, comme avant. Une page
+  web ordinaire est refusée avec un message, au lieu d'être importée comme
+  flux XML vide. L'écran affiche « Boutique Shopify détectée (domaine) » ou
+  « Boutique WooCommerce détectée » sous l'import, pendant toute sa durée :
+  la lecture et la proposition des champs se font avant toute indexation,
+  le client confirme les champs comme pour un fichier.
+- Messages : Store API coupée (404, 401, réponse non JSON) sur une boutique
+  reconnue WooCommerce, catalogue Shopify fermé (mot de passe), PrestaShop
+  (webservice à clé, non lu : flux XML ou export CSV conseillés),
+  `robots.txt` qui interdit, redirection vers un autre site, 429.
+- Aucune colonne nouvelle : la route dépose dans Storage un petit fichier JSON
+  qui désigne la boutique (`shopPointer`), le travailleur le reconnaît et lit
+  la boutique ; l'adresse gardée (`import_jobs.source_url`,
+  `catalog_sources.url`) est celle du catalogue (`/products.json` ou Store
+  API), dont le chemin dit la plateforme. Une migration 0072 pour le type de
+  source n'était pas nécessaire. Le travailleur relit la boutique à chaque
+  passage (y compris à la reprise après confirmation des champs) plutôt que
+  de déposer le catalogue complet dans Storage (plafond de taille des
+  fichiers, écriture inutile).
+- Lecture (`lib/catalog/shopImport.ts`, travailleur seulement) : 250 produits
+  par page chez Shopify jusqu'à une page vide (ou une page sans produit
+  nouveau, si la boutique ignore le numéro de page), 100 chez WooCommerce
+  selon `X-WP-TotalPages` ; 2 requêtes par seconde (`HostThrottle` de
+  P3.23) ; 429 : pause Retry-After (30 s au plus), 5 essais ; 5xx, délai ou
+  réseau : 3 essais ; `robots.txt` lu une fois ; même site seulement
+  (`fetchShopJson`, garde SSRF à chaque saut, 30 s et 20 Mo au plus par
+  page). Une page en échec arrête tout : un catalogue incomplet ferait
+  retirer des produits encore en vente. Signe de vie et annulation vérifiés
+  à chaque page, « lecture du catalogue en cours, N produits lus » à l'écran.
+  Palier catalogue revérifié ; lecture arrêtée au-delà de 100 000 produits
+  ou du plafond de documents du palier (10 000 en Pro), avec un message.
+- Conversion : une ligne par produit (une variante n'est pas une fiche) :
+  id (clé stable), Titre, Lien (`/products/<handle>` ou `permalink`),
+  Image (4 au plus), Description sans HTML (courte puis longue chez Woo),
+  Marque (vendor, brands), Catégorie (product_type, catégories), Étiquettes,
+  Prix (le plus bas des variantes), Prix maximum si les variantes diffèrent,
+  Prix barré (compare_at_price, regular_price en solde), Disponibilité
+  (« En stock » si une variante l'est, « Épuisé », « En réapprovisionnement »,
+  libellés du flux XML), une colonne par option Shopify (Couleur, Taille…,
+  sans l'option par défaut « Title ») ou attribut Woo, Variantes (« Rouge / M :
+  19,90, en stock ; … », 50 au plus), Référence (SKU). Prix à virgule
+  décimale : `parsePrice` lit « 19.90 » comme 19. Prix Woo convertis depuis
+  les unités mineures (`currency_minor_unit`), avec « € » ou le code devise ;
+  Shopify ne donne pas sa devise dans `/products.json`, ses prix restent sans
+  unité. Le reste du parcours est inchangé : champs à confirmer, différence,
+  retrait des absents, pages produits P3.23 (le lien est celui de la fiche).
+- Mise à jour automatique (P3.26) : une tâche `auto_sync` dont l'adresse est
+  un catalogue Shopify ou WooCommerce relit la boutique au lieu de
+  télécharger un flux, sans règle d'espace (rien n'est stocké) ; une adresse
+  en `/products.json` qui ne répond pas comme Shopify retombe sur la lecture
+  d'un flux.
+- MCP : `import_catalog` n'accepte qu'un fichier, pas d'adresse ; la
+  détection n'y est donc pas (`docs/mcp.md` inchangé).
+- Journaux : plateforme, nombre de produits et de pages, durée ; jamais
+  l'adresse ni le contenu.
+Testé (Vitest, réponses simulées) : conversion Shopify (variantes, options,
+prix barré, HTML, étiquettes en texte) et WooCommerce (unités mineures,
+fourchette de prix, autre devise, réapprovisionnement, entités HTML),
+lignes reconnues par l'import (clé, titre, lien, image, champs Prix,
+Disponibilité, options), pagination et bornes (page vide, page répétée,
+`X-WP-TotalPages`, plafond du palier, annulation), 429 avec Retry-After puis
+abandon, robots.txt, Store API coupée, redirection vers un autre site,
+adresse interne refusée avant toute requête, détection (racine, ordre
+WooCommerce, PrestaShop, page ordinaire, page d'accueil en erreur, adresse
+`/products.json` qui n'est pas Shopify), travailleur (fichier qui désigne la
+boutique, champs proposés, palier refusé, plafond, fichier ordinaire
+inchangé, mise à jour automatique avec retrait des absents, échec compté,
+retour au flux), adresse absente des journaux. Non testé : aucune vraie
+boutique lue (réseau simulé) ; comportement réel de `limit=250&page=N` sur
+`/products.json` (point d'entrée public mais peu documenté par Shopify, pas
+vérifié ici faute d'accès réseau : une boutique qui ignorerait `page` est
+arrêtée par le garde-fou des pages répétées, une qui plafonnerait `limit`
+reste lue jusqu'à la page vide) ; robots.txt réels de Shopify et WordPress ;
+débit réel ; rendu à l'écran (batterie J34).
+
 **P3.25 : disponibles d'abord** (2026-12-22). Sur 56 livres de poche à
 moins de 3 €, les 8 fiches montrées au bot étaient choisies par pertinence, 6
 épuisées. `lib/catalog/stock.ts` : quand le corpus a un champ de

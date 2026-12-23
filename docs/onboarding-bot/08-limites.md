@@ -20,8 +20,8 @@ Corpus.ai n'écrit pas dans votre CRM au-delà de cet envoi : il ne met pas à j
 
 Pas en temps réel. Corpus.ai ne se branche pas aujourd'hui en continu sur une solution de boutique en ligne, un ERP ou un logiciel de gestion commerciale. Il ne consulte pas non plus vos prix et vos stocks en temps réel.
 
-Votre catalogue entre dans Corpus.ai par un fichier (CSV, Excel, JSON ou flux produits XML) exporté depuis votre outil, par l'adresse du flux produits de votre boutique (format Google Merchant), ou par les pages de votre site. Un flux importé par son adresse peut être relu automatiquement une fois par jour ; un fichier envoyé depuis votre ordinateur n'est lu qu'une fois. Pour tenir le catalogue à jour :
-- importez le catalogue par l'adresse de son flux et activez « Mettre à jour le catalogue automatiquement » (Tous les jours) dans la section Catalogue : seuls les produits modifiés sont mis à jour ;
+Votre catalogue entre dans Corpus.ai par un fichier (CSV, Excel, JSON ou flux produits XML) exporté depuis votre outil, par l'adresse du flux produits de votre boutique (format Google Merchant), par l'adresse de votre boutique Shopify ou WooCommerce, ou par les pages de votre site. Un catalogue importé par son adresse peut être relu automatiquement une fois par jour ; un fichier envoyé depuis votre ordinateur n'est lu qu'une fois. Une boutique PrestaShop ne se lit pas par son adresse (son webservice demande une clé) : passez par son flux produits ou un export. Pour tenir le catalogue à jour :
+- importez le catalogue par l'adresse de son flux ou de votre boutique Shopify ou WooCommerce, et activez « Mettre à jour le catalogue automatiquement » (Tous les jours) dans la section Catalogue : seuls les produits modifiés sont mis à jour ;
 - ou réimportez le fichier ou le flux à jour : seuls les produits modifiés sont mis à jour ;
 - ou activez la mise à jour automatique des pages web, quotidienne ou hebdomadaire.
 
@@ -88,8 +88,9 @@ Quelques limites à connaître sur les fichiers dans Corpus.ai :
 - un fichier envoyé par un visiteur ne doit pas dépasser 4 Mo, avec 5 fichiers au plus par conversation ;
 - un enregistrement vocal dure 90 minutes au plus, et la transcription est réservée aux paliers PME et Métier ;
 - un import de catalogue accepte 100 000 produits et 200 Mo au plus, et 50 Mo pour un flux importé par son adresse ;
+- une boutique Shopify ou WooCommerce se lit au plus 2 pages par seconde (250 produits par page chez Shopify, 100 chez WooCommerce) : comptez environ une minute pour 10 000 produits Shopify, avant l'indexation. Ses prix Shopify sont importés sans devise, et une boutique WooCommerce dont l'API publique des produits est désactivée ne peut pas être lue par son adresse ;
 - un fichier envoyé depuis votre ordinateur n'est pas mis à jour automatiquement : remplacez-le à la main ;
-- un catalogue importé par l'adresse de son flux est relu au plus une fois par jour, tôt le matin : un prix changé dans la journée apparaît le lendemain. Après 3 échecs de lecture de suite, la mise à jour automatique se met en pause et un email prévient les propriétaires et administrateurs de l'organisation.
+- un catalogue importé par l'adresse de son flux ou de sa boutique est relu au plus une fois par jour, tôt le matin : un prix changé dans la journée apparaît le lendemain. Après 3 échecs de lecture de suite, la mise à jour automatique se met en pause et un email prévient les propriétaires et administrateurs de l'organisation.
 
 ## Quelles limites pour les rendez-vous pris par Corpus.ai ?
 

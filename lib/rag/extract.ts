@@ -427,6 +427,57 @@ export async function fetchProductPage(rawUrl: string): Promise<ProductPageFetch
   }
 }
 
+// Une page de 250 produits Shopify avec leurs descriptions HTML pèse rarement plus de quelques Mo.
+const SHOP_PAGE_TIMEOUT_MS = 30_000;
+const SHOP_PAGE_MAX_BYTES = 20 * 1024 * 1024;
+
+/** Page JSON du catalogue d'une boutique : jamais d'exception, la cause d'un échec est rendue. */
+export type ShopJsonFetch =
+  | { ok: true; json: unknown; url: URL; totalPages: number | null }
+  | { ok: false; reason: PageFailureReason | 'not_json' | 'blocked'; retryAfterSeconds: number | null };
+
+/** Page du catalogue public d'une boutique (roadmap V2 P3.22) : garde SSRF à chaque saut, même site seulement, taille et délai bornés. */
+export async function fetchShopJson(rawUrl: string, { timeoutMs = SHOP_PAGE_TIMEOUT_MS }: { timeoutMs?: number } = {}): Promise<ShopJsonFetch> {
+  // Adresse invalide ou interne : refusée pour de bon, jamais réessayée (un saut de redirection reste contrôlé ensuite).
+  try {
+    const target = new URL(rawUrl);
+    assertAllowedUrl(target);
+    await assertPublicHostname(target.hostname);
+  } catch {
+    return { ok: false, reason: 'blocked', retryAfterSeconds: null };
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new PageFetchError('Délai dépassé.', 'unavailable')), timeoutMs);
+  });
+  try {
+    const read = async () => {
+      const { response, url } = await fetchPublicUrl(rawUrl, { sameSiteOnly: true });
+      if (Number(response.headers.get('content-length')) > SHOP_PAGE_MAX_BYTES) return null;
+      const text = await response.text();
+      if (Buffer.byteLength(text, 'utf-8') > SHOP_PAGE_MAX_BYTES) return null;
+      // En-tête de WooCommerce (Store API) ; absent chez Shopify, qui se lit jusqu'à une page vide.
+      const header = response.headers.get('x-wp-totalpages');
+      const totalPages = header === null ? NaN : Number(header);
+      return { text, url, totalPages: Number.isInteger(totalPages) && totalPages >= 0 ? totalPages : null };
+    };
+    const page = await Promise.race([read(), timeout]);
+    if (!page) return { ok: false, reason: 'not_json', retryAfterSeconds: null };
+    const { text, url, totalPages } = page;
+    try {
+      return { ok: true, json: JSON.parse(text.replace(/^\uFEFF/, '')), url, totalPages };
+    } catch {
+      return { ok: false, reason: 'not_json', retryAfterSeconds: null };
+    }
+  } catch (err) {
+    if (err instanceof PageFetchError) return { ok: false, reason: err.reason, retryAfterSeconds: err.retryAfterSeconds };
+    // Réseau, délai, redirection refusée : échec passager, réessayé un nombre borné de fois par l'appelant.
+    return { ok: false, reason: 'unavailable', retryAfterSeconds: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** robots.txt d'un site ; aucune règle s'il est absent ou illisible. */
 export async function readRobotsRules(origin: string): Promise<RobotsRules> {
   return readRobots(origin).catch(() => parseRobots(''));

@@ -94,7 +94,7 @@ const NAMED_ENTITIES: Record<string, string> = {
   mdash: '—',
 };
 
-function decodeEntities(text: string): string {
+export function decodeEntities(text: string): string {
   return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, code: string) => {
     if (code[0] === '#') {
       const n = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
@@ -114,7 +114,8 @@ function elementText(inner: string): string {
   return htmlToText(text);
 }
 
-function htmlToText(value: string): string {
+/** Texte d'un descriptif HTML : balises retirées, paragraphes et listes gardés en lignes, entités décodées. */
+export function htmlToText(value: string): string {
   if (!/<[a-z!/]/i.test(value)) return value.trim();
   return decodeEntities(
     value

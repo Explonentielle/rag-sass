@@ -31,6 +31,8 @@ interface JobView {
   quality?: CatalogQualityReportData | null;
   processed?: number;
   total?: number;
+  /** Boutique Shopify ou WooCommerce reconnue à l'adresse (roadmap V2 P3.22). */
+  detected?: string | null;
 }
 
 // Bandeau d'un import, teinté selon son état : l'avancement doit se voir sans chercher.
@@ -118,6 +120,7 @@ export default function CatalogImport({
                 quality: next.job.quality ?? null,
                 processed: next.job.processed,
                 total: next.job.total,
+                detected: job.detected,
               }
             : job;
         })
@@ -160,7 +163,7 @@ export default function CatalogImport({
     }
   }
 
-  // Flux produits par adresse (roadmap V2 P3.18) : le serveur le récupère, puis même suite qu'un fichier.
+  // Flux produits ou boutique par adresse (roadmap V2 P3.18, P3.22) : le serveur la reconnaît, puis même suite qu'un fichier.
   async function handleFeedUrl(e: React.FormEvent) {
     e.preventDefault();
     const url = feedUrl.trim();
@@ -175,7 +178,7 @@ export default function CatalogImport({
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'Le flux n’a pas pu être importé.');
-      setJobs((prev) => [{ id: body.job.id, status: 'queued', summary: body.summary }, ...prev]);
+      setJobs((prev) => [{ id: body.job.id, status: 'queued', summary: body.summary, detected: body.detected ?? null }, ...prev]);
       setFeedUrl('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Le flux n’a pas pu être importé.');
@@ -239,12 +242,12 @@ export default function CatalogImport({
           type="url"
           value={feedUrl}
           onChange={(e) => setFeedUrl(e.target.value)}
-          placeholder="ou l’adresse de votre flux produits : https://boutique.fr/products.xml"
+          placeholder="ou l’adresse de votre flux produits, ou de votre boutique Shopify ou WooCommerce : https://boutique.fr"
           disabled={busy}
           className="min-w-[12rem] flex-1"
         />
         <Button type="submit" variant="secondary" size="sm" disabled={busy || !feedUrl.trim()} className="flex-shrink-0 whitespace-nowrap">
-          Importer le flux
+          Importer depuis l’adresse
         </Button>
       </form>
       <label className="mt-1 flex items-center gap-2 text-xs text-slate-600">
@@ -278,6 +281,7 @@ export default function CatalogImport({
         <ul className="mt-2 w-full max-w-3xl space-y-2 text-sm text-slate-600">
           {jobs.map((job) => (
             <li key={job.id} className="flex flex-wrap items-center gap-2">
+              {job.detected && <p className="w-full text-xs font-medium text-brand-700">{job.detected}</p>}
               <StatusBanner job={job} />
               {job.notes && job.notes.length > 0 && (
                 <ul className="w-full space-y-1 rounded-lg border border-brass-200 bg-brass-50 p-3 text-sm text-brass-800">

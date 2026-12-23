@@ -239,11 +239,36 @@ Merchant en RSS ou Atom, migration 0063), sans passer par Vercel :
    dans Storage ; `POST /api/imports/[id]/start` le met en file. Un flux
    donné par son adresse passe par `POST /api/imports/from-url`, qui le
    télécharge (protections SSRF des pages web) et le dépose dans Storage.
+   **Boutique Shopify ou WooCommerce** (roadmap V2 P3.22,
+   `lib/catalog/catalogAddress.ts`, `lib/catalog/shopImport.ts`) : si
+   l'adresse donne une page web, un format inconnu ou une erreur du site, la
+   route sonde `/products.json?limit=1` puis
+   `/wp-json/wc/store/v1/products?per_page=1` (`fetchShopJson` de
+   `lib/rag/extract.ts` : garde SSRF à chaque saut, même site seulement,
+   `robots.txt` respecté). Une boutique reconnue n'est pas téléchargée : la
+   route dépose dans Storage un petit fichier JSON qui la désigne, et
+   `import_jobs.source_url` comme `catalog_sources.url` gardent l'adresse
+   de son catalogue (`/products.json` ou Store API), aucune colonne
+   nouvelle. Sinon, Store API coupée ou PrestaShop (webservice à clé)
+   reconnus au code de la page donnent un message clair (flux XML ou export
+   CSV).
 2. Le travailleur du VPS (`scripts/import-worker.mts`) prend la tâche,
    lit le fichier (`lib/catalog/parseCatalog.ts`) et propose les champs
    d'après les colonnes (`detectFields.ts`). Depuis l'application, il attend
    la confirmation des champs (`awaiting_confirmation`) ; par MCP, il les
    applique directement. Les colonnes nouvelles d'un réimport sont proposées.
+   Pour une boutique, le travailleur lit d'abord tout son catalogue
+   (`readShopCatalog` : 250 produits par page chez Shopify jusqu'à une page
+   vide, 100 chez WooCommerce selon `X-WP-TotalPages`, 2 requêtes par
+   seconde, pause et nouvel essai bornés sur 429 et 5xx, signe de vie et
+   annulation vérifiés à chaque page, palier catalogue revérifié, lecture
+   arrêtée au-delà de 100 000 produits ou du plafond de documents du palier,
+   une page en échec arrête tout) et en fait un JSON de produits, une ligne
+   par produit (id, Titre, Lien, Image, Description sans HTML, Prix et Prix
+   maximum à virgule décimale, Prix barré, Disponibilité, options ou
+   attributs en colonnes, Variantes, Référence), lu comme un fichier. Rien
+   n'est réécrit dans Storage : la boutique est relue à la reprise après la
+   confirmation des champs.
 3. Chaque ligne devient une fiche Markdown (« Clé : valeur » puis
    description), `external_id` = clé du produit. Réimport par différence
    (`runCatalogImport.ts`) : produit inchangé (même empreinte) ignoré,
@@ -285,7 +310,10 @@ Merchant en RSS ou Atom, migration 0063), sans passer par Vercel :
    `refresh-sources` met en file une tâche `import_jobs.auto_sync` par source
    active (palier catalogue, pas d'import en cours, dernier import venu d'une
    adresse) ; le travailleur télécharge lui-même le flux (`fetchCatalogFeed`,
-   mêmes protections que `from-url`), rien ne passe par Storage, puis
+   mêmes protections que `from-url`), ou relit la boutique quand l'adresse
+   est celle d'un catalogue Shopify ou WooCommerce (P3.22 ; une adresse en
+   `/products.json` qui ne répond pas comme Shopify est lue comme un flux),
+   rien ne passe par Storage, puis
    réimporte par différence avec les champs déjà confirmés et compte les
    échecs. Au 3e échec consécutif, la source se met en pause ; le cron
    suivant envoie l'email aux propriétaires et administrateurs.

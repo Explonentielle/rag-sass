@@ -2,16 +2,23 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { acceptsCatalog, describeImportJob, prepareCatalogImport, startCatalogImport } from '@/lib/catalog/importJobs';
-import { catalogFilenameFromUrl } from '@/lib/catalog/parseCatalog';
-import { fetchPublicFile, UnsupportedDocumentError } from '@/lib/rag/extract';
+import { fetchPublicFile, fetchShopJson, PageFetchError, readRobotsRules, UnsupportedDocumentError } from '@/lib/rag/extract';
 import { logInfo, logWarn } from '@/lib/logger';
 import { CATALOG_FEED_MAX_BYTES, saveCatalogSource } from '@/lib/catalog/catalogSync';
+import { resolveCatalogAddress } from '@/lib/catalog/catalogAddress';
+import { SHOP_LABELS, shopFilename, shopPointer } from '@/lib/catalog/shopImport';
+import { systemClock } from '@/lib/catalog/productPages';
 
 export const maxDuration = 60;
 
 // Flux produits récupéré depuis son adresse (roadmap V2 P3.18) : la route le
 // télécharge (protections SSRF des pages web), le dépose dans Storage, puis
 // l'import suit le même chemin qu'un fichier envoyé (travailleur du VPS).
+// Une boutique Shopify ou WooCommerce (roadmap V2 P3.22) est seulement sondée
+// ici : le travailleur lit tout son catalogue, page par page.
+
+// Sonde d'une boutique : la route a 60 s pour la page d'accueil, robots.txt et deux sondes.
+const SHOP_PROBE_TIMEOUT_MS = 10_000;
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -34,19 +41,27 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Un corpus d’analyse de documents n’accepte pas de catalogue.' }, { status: 400 });
   }
 
-  let file: Awaited<ReturnType<typeof fetchPublicFile>>;
-  try {
-    file = await fetchPublicFile(rawUrl, CATALOG_FEED_MAX_BYTES);
-  } catch (err) {
-    if (err instanceof UnsupportedDocumentError) return NextResponse.json({ error: err.message }, { status: 400 });
-    logWarn('catalog_import.feed_fetch_failed', { chatbotId: chatbot.id });
-    return NextResponse.json({ error: 'Le flux n’a pas pu être récupéré.' }, { status: 502 });
+  const resolved = await resolveCatalogAddress(rawUrl, {
+    fetchFile: (url) => fetchPublicFile(url, CATALOG_FEED_MAX_BYTES),
+    // Erreur HTTP du site : peut-être une boutique dont la page d'accueil est protégée, sondée ensuite.
+    userMessage: (err) => (err instanceof UnsupportedDocumentError && !(err instanceof PageFetchError) ? err.message : null),
+    fetchJson: (url) => fetchShopJson(url, { timeoutMs: SHOP_PROBE_TIMEOUT_MS }),
+    readRobots: readRobotsRules,
+    clock: systemClock,
+  });
+  if (resolved.kind === 'error') {
+    if (resolved.status === 502) logWarn('catalog_import.feed_fetch_failed', { chatbotId: chatbot.id });
+    return NextResponse.json({ error: resolved.error }, { status: resolved.status });
   }
-
-  const filename = catalogFilenameFromUrl(file.url, file.contentType, file.buffer.subarray(0, 512).toString('utf-8'));
-  if (!filename) {
-    return NextResponse.json({ error: 'Format non reconnu : il faut un flux XML (Google Merchant, RSS), un JSON ou un CSV.' }, { status: 400 });
-  }
+  const shop = resolved.kind === 'shop' ? resolved.source : null;
+  // Boutique : un petit fichier qui la désigne tient lieu de catalogue, le travailleur y lit quelle boutique parcourir.
+  const upload =
+    resolved.kind === 'shop'
+      ? { filename: shopFilename(resolved.source), content: shopPointer(resolved.source), contentType: 'application/json' }
+      : { filename: resolved.filename, content: resolved.buffer, contentType: resolved.contentType || 'application/octet-stream' };
+  const { filename } = upload;
+  // Boutique : l'adresse gardée est celle de son catalogue, que le travailleur relit (import, reprise, mise à jour automatique).
+  const sourceUrl = shop ? shop.url : rawUrl;
 
   // Client serveur pour le dépôt (migration 0061 : pas de dépôt direct), corpus vérifié ci-dessus.
   const admin = getAdminClient();
@@ -58,13 +73,13 @@ export async function POST(request: Request) {
     confirmFields: true,
     removeMissing,
     readProductPages,
-    sourceUrl: rawUrl,
+    sourceUrl,
   });
   if (!prepared.ok) return NextResponse.json({ error: prepared.error }, { status: 400 });
 
   const { error: uploadError } = await admin.storage
     .from('documents')
-    .upload(prepared.job.storage_path, file.buffer, { contentType: file.contentType || 'application/octet-stream' });
+    .upload(prepared.job.storage_path, upload.content, { contentType: upload.contentType });
   if (uploadError) {
     await admin.from('import_jobs').update({ status: 'error', error_message: 'Le flux n’a pas pu être enregistré.' }).eq('id', prepared.job.id);
     return NextResponse.json({ error: 'Le flux n’a pas pu être enregistré.' }, { status: 500 });
@@ -77,13 +92,17 @@ export async function POST(request: Request) {
   await saveCatalogSource(admin, {
     organizationId: chatbot.organization_id,
     chatbotId: chatbot.id,
-    url: rawUrl,
+    url: sourceUrl,
     filename,
     removeMissing,
     readProductPages: prepared.job.read_product_pages === true,
   });
 
-  logInfo('catalog_import.feed_queued', { jobId: prepared.job.id, chatbotId: chatbot.id, format: prepared.job.file_format, bytes: file.buffer.byteLength });
+  logInfo('catalog_import.feed_queued', { jobId: prepared.job.id, chatbotId: chatbot.id, format: prepared.job.file_format, bytes: upload.content.byteLength, shop: shop?.platform ?? null });
   const job = { ...prepared.job, status: 'queued' as const };
-  return NextResponse.json({ job, summary: describeImportJob(job) });
+  // Montré sous l'import pendant toute sa durée : le client voit ce qui a été reconnu avant la confirmation des champs.
+  const detected = shop
+    ? `Boutique ${SHOP_LABELS[shop.platform]} détectée (${new URL(shop.url).hostname}) : Corpus.ai lit tout son catalogue, page par page, sans application ni clé.`
+    : null;
+  return NextResponse.json({ job, summary: describeImportJob(job), shop: shop?.platform ?? null, detected });
 }

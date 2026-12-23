@@ -153,6 +153,15 @@ le travailleur avec la commande ci-dessus. Aucune variable nouvelle : l'email
 de pause part de Vercel (cron), pas du travailleur. Avant la migration, le
 réglage n'est pas affiché et le cron saute l'étape.
 
+**Import direct d'une boutique Shopify ou WooCommerce (2026-12-23, roadmap V2
+P3.22)** : aucune migration, aucune variable. Reconstruire le travailleur avec
+la commande ci-dessus : c'est lui qui lit le catalogue de la boutique page
+par page (`/products.json` de Shopify, Store API de WooCommerce), au plus 2
+requêtes par seconde, `robots.txt` respecté. La route Vercel ne fait que
+sonder l'adresse (au plus 4 requêtes). Tant que le travailleur n'est pas
+reconstruit, un import de boutique se termine en échec (« Aucun produit
+trouvé ») ; les autres imports ne changent pas.
+
 ---
 
 ## 2. Supabase — appliquer les migrations

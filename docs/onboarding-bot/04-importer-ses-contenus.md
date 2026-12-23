@@ -20,7 +20,7 @@ Corpus.ai accepte les formats de fichiers suivants dans la section Documents :
 - texte (.txt) et Markdown (.md) ;
 - images PNG, JPG et WebP.
 
-Pour un catalogue produits, l'import dédié accepte les fichiers CSV, TSV, JSON, JSON Lines et Excel, ainsi que les flux produits XML au format Google Merchant (fichiers .xml, .rss ou .atom).
+Pour un catalogue produits, l'import dédié accepte les fichiers CSV, TSV, JSON, JSON Lines et Excel, les flux produits XML au format Google Merchant (fichiers .xml, .rss ou .atom), et l'adresse d'une boutique Shopify ou WooCommerce.
 
 Les enregistrements vocaux se font directement depuis le navigateur, dans la section Enregistrements, pour les corpus privés et à partir du palier PME.
 
@@ -58,7 +58,22 @@ Les fichiers envoyés depuis votre ordinateur ne sont pas concernés : pour mett
 
 Dans Corpus.ai, un catalogue s'importe depuis la section Catalogue de l'onglet Connaissances, avec le bouton « Importer un catalogue produits ». Le fichier doit contenir un produit par ligne, au format CSV, TSV, JSON, JSON Lines ou Excel. Le catalogue est disponible à partir du palier Pro.
 
-Corpus.ai lit aussi le flux produits XML au format Google Merchant (RSS ou Atom), proposé par WooCommerce ou PrestaShop, et par Shopify avec une application de flux. Envoyez le fichier du flux (.xml, .rss ou .atom), ou collez son adresse, par exemple https://boutique.fr/products.xml, dans le champ prévu sous le bouton, puis cliquez sur « Importer le flux ». Un flux importé par son adresse peut ensuite être relu automatiquement chaque jour, si vous activez la mise à jour automatique du catalogue (voir plus bas).
+Corpus.ai lit aussi le flux produits XML au format Google Merchant (RSS ou Atom), que proposent les modules de flux de WooCommerce, PrestaShop ou Shopify. Envoyez le fichier du flux (.xml, .rss ou .atom), ou collez son adresse, par exemple https://boutique.fr/products.xml, dans le champ prévu sous le bouton, puis cliquez sur « Importer depuis l’adresse ». Un catalogue importé par son adresse peut ensuite être relu automatiquement chaque jour, si vous activez la mise à jour automatique du catalogue (voir plus bas).
+
+## Comment importer le catalogue de ma boutique Shopify ou WooCommerce dans Corpus.ai ?
+
+Collez simplement l'adresse de votre boutique, par exemple https://maboutique.fr, dans le champ sous le bouton « Importer un catalogue produits », puis cliquez sur « Importer depuis l’adresse ». Il n'y a ni application à installer, ni clé à fournir : Corpus.ai lit le catalogue public de la boutique (celui que Shopify publie pour toute boutique, et l'API publique des produits de WooCommerce).
+
+Corpus.ai affiche « Boutique Shopify détectée » ou « Boutique WooCommerce détectée », lit tout le catalogue page par page, puis propose les critères de recherche à confirmer, comme pour un fichier. Chaque produit devient une fiche : nom, lien vers la fiche de la boutique, photos, description, marque, catégorie, prix (le plus bas des variantes, et le prix barré en cas de promotion), disponibilité, et les options des variantes (couleur, taille...) en critères. Les variantes d'un produit restent dans sa fiche, elles ne deviennent pas des produits à part.
+
+La lecture se fait en arrière-plan, au plus 2 requêtes par seconde pour ne pas surcharger votre boutique, en respectant son fichier robots.txt. La mise à jour automatique quotidienne fonctionne aussi avec une boutique (voir plus bas).
+
+Si Corpus.ai ne peut pas lire la boutique, il en donne la raison :
+- boutique WooCommerce dont l'API publique des produits (Store API) est désactivée ou bloquée par une extension de sécurité : importez plutôt le flux produits XML de la boutique ou un export CSV (Produits, puis Exporter) ;
+- boutique Shopify protégée par un mot de passe : importez un export CSV des produits (Produits, puis Exporter) ;
+- boutique PrestaShop : son webservice demande une clé, que Corpus.ai n'utilise pas ; importez le flux produits XML (module Google Merchant Center) ou un export CSV du catalogue.
+
+Les prix d'une boutique Shopify sont importés sans devise : Shopify ne l'indique pas dans son catalogue public.
 
 Corpus.ai repère les colonnes utiles d'après leur nom : nom, titre ou désignation du produit, lien ou adresse, image ou photo (une ou plusieurs adresses d'images), référence ou code article, description. Les autres colonnes (prix, dimensions, destination, stock...) deviennent les caractéristiques de chaque fiche.
 
@@ -81,9 +96,9 @@ Exemple : un négoce qui change ses prix chaque trimestre exporte son fichier de
 
 ## Mon catalogue peut-il se mettre à jour tout seul dans Corpus.ai ?
 
-Oui, s'il est importé par l'adresse de son flux produits. Dans Corpus.ai, après un import par adresse, la section Catalogue de l'onglet Connaissances affiche le réglage « Mettre à jour le catalogue automatiquement » : Désactivée (par défaut) ou Tous les jours. Il est disponible partout où le catalogue l'est, à partir du palier Pro.
+Oui, s'il est importé par l'adresse de son flux produits ou de sa boutique Shopify ou WooCommerce. Dans Corpus.ai, après un import par adresse, la section Catalogue de l'onglet Connaissances affiche le réglage « Mettre à jour le catalogue automatiquement » : Désactivée (par défaut) ou Tous les jours. Il est disponible partout où le catalogue l'est, à partir du palier Pro.
 
-Chaque jour, tôt le matin, Corpus.ai relit le flux à son adresse et réimporte le catalogue de la même façon qu'un réimport à la main : produits nouveaux ajoutés, produits modifiés mis à jour, produits inchangés non retraités. Les options de votre dernier import par adresse sont reprises : retrait des produits absents du flux, lecture des pages produits. Les critères de recherche ne changent pas : une colonne nouvelle dans le flux est seulement signalée, à vous de l'ajouter aux critères.
+Chaque jour, tôt le matin, Corpus.ai relit le flux à son adresse (ou tout le catalogue de la boutique) et réimporte le catalogue de la même façon qu'un réimport à la main : produits nouveaux ajoutés, produits modifiés mis à jour, produits inchangés non retraités. Les options de votre dernier import par adresse sont reprises : retrait des produits absents du flux, lecture des pages produits. Les critères de recherche ne changent pas : une colonne nouvelle dans le flux est seulement signalée, à vous de l'ajouter aux critères.
 
 Sous le réglage, Corpus.ai affiche la dernière mise à jour automatique : sa date et son résultat (produits ajoutés, modifiés, retirés), ou l'échec et sa raison. Si la lecture du flux échoue 3 jours de suite (adresse qui ne répond plus, format changé...), la mise à jour se met en pause, les propriétaires et administrateurs de l'organisation reçoivent un email, et le réglage affiche « En pause après 3 échecs consécutifs ». Corrigez l'adresse ou le flux, puis cliquez sur « Relancer ». Le catalogue garde entre-temps les produits de la dernière mise à jour réussie.
 
@@ -151,7 +166,7 @@ Les modèles de catalogue se renomment, se modifient et se suppriment dans Param
 
 ## Combien de produits peut-on importer dans Corpus.ai ?
 
-Un import de catalogue dans Corpus.ai accepte jusqu'à 100 000 produits et un fichier de 200 Mo au plus. Un flux produits importé par son adresse fait 50 Mo au plus.
+Un import de catalogue dans Corpus.ai accepte jusqu'à 100 000 produits et un fichier de 200 Mo au plus. Un flux produits importé par son adresse fait 50 Mo au plus. Une boutique Shopify ou WooCommerce importée par son adresse n'a pas de limite de taille, seulement celle du nombre de produits.
 
 L'import de catalogue est disponible à partir du palier Pro. Le nombre de produits est aussi limité par le plafond de documents de votre palier, car chaque produit compte pour un document :
 - Pro : 10 000 documents ;

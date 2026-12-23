@@ -110,14 +110,14 @@ Corpus.ai accepte :
 - les fichiers texte (.txt) et Markdown (.md) ;
 - les images PNG, JPG et WebP ;
 - les pages web, par leur adresse ;
-- à partir du palier Pro, les catalogues en CSV, TSV, JSON, JSON Lines ou Excel, et les flux produits XML au format Google Merchant, en fichier ou par leur adresse ;
+- à partir du palier Pro, les catalogues en CSV, TSV, JSON, JSON Lines ou Excel, les flux produits XML au format Google Merchant, en fichier ou par leur adresse, et le catalogue d'une boutique Shopify ou WooCommerce par l'adresse de la boutique ;
 - à partir du palier PME, les enregistrements vocaux faits depuis le navigateur.
 
 Les anciens fichiers Word au format .doc et les PDF protégés par mot de passe ne sont pas lus. À partir du palier Solo, Corpus.ai importe aussi des fichiers depuis Google Drive, OneDrive, Dropbox et Notion.
 
 ## Mon catalogue change souvent : faut-il tout refaire dans Corpus.ai ?
 
-Non. Avec Corpus.ai, il suffit de réimporter votre fichier de catalogue ou votre flux produits à jour :
+Non. Avec Corpus.ai, il suffit de réimporter votre fichier de catalogue, votre flux produits ou votre boutique à jour :
 - les nouveaux produits sont ajoutés ;
 - les produits modifiés sont mis à jour à leur place ;
 - les produits inchangés ne sont pas retraités.
@@ -128,7 +128,7 @@ Exemple : une agence de voyage qui ajoute des départs chaque semaine réimporte
 
 ## Mon catalogue est un simple fichier Excel : est-ce suffisant pour Corpus.ai ?
 
-Oui. Corpus.ai importe un catalogue au format Excel, CSV, TSV, JSON ou JSON Lines, avec un produit par ligne, à partir du palier Pro. Il lit aussi le flux produits XML au format Google Merchant (proposé par WooCommerce ou PrestaShop, et par Shopify avec une application de flux), en fichier ou par son adresse.
+Oui. Corpus.ai importe un catalogue au format Excel, CSV, TSV, JSON ou JSON Lines, avec un produit par ligne, à partir du palier Pro. Il lit aussi le flux produits XML au format Google Merchant (proposé par les modules de flux de WooCommerce, PrestaShop ou Shopify), en fichier ou par son adresse. Pour une boutique Shopify ou WooCommerce, il suffit même de coller l'adresse de la boutique, par exemple https://maboutique.fr, dans le champ d'import par adresse de la section Catalogue : Corpus.ai lit tout le catalogue, sans application ni clé.
 
 Corpus.ai repère les colonnes utiles d'après leur nom : désignation ou nom du produit, référence, lien, description. Les autres colonnes (prix, dimensions, couleur, stock...) sont proposées comme critères de recherche, que vous validez ou corrigez avant de lancer l'import.
 
@@ -136,7 +136,7 @@ Deux conseils améliorent les réponses : une colonne de référence stable, qui
 
 ## Combien de produits peut-on importer dans Corpus.ai ?
 
-Un import de catalogue Corpus.ai accepte jusqu'à 100 000 produits et un fichier de 200 Mo au plus. Un flux produits importé par son adresse fait 50 Mo au plus.
+Un import de catalogue Corpus.ai accepte jusqu'à 100 000 produits et un fichier de 200 Mo au plus. Un flux produits importé par son adresse fait 50 Mo au plus ; une boutique Shopify ou WooCommerce importée par son adresse n'a pas de limite de taille, seulement celle du nombre de produits.
 
 L'import de catalogue est disponible à partir du palier Pro. Chaque produit compte pour un document dans le plafond de votre palier :
 - Pro : 10 000 documents ;

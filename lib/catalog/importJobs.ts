@@ -70,7 +70,9 @@ export function describeImportJob(job: DescribedJob): string {
     case 'running':
       return job.total > 0
         ? `« ${job.filename} » : ${job.processed} produits traités sur ${job.total} (${counts}).${describePageReading(job)}`
-        : `« ${job.filename} » : lecture du fichier en cours.`;
+        : job.processed > 0
+          ? `« ${job.filename} » : lecture du catalogue en cours, ${job.processed} produits lus.`
+          : `« ${job.filename} » : lecture du fichier en cours.`;
     case 'done':
       return `« ${job.filename} » : terminé, ${job.total} produits (${counts}).${describePageReading(job)}${newFields}`;
     case 'error':
