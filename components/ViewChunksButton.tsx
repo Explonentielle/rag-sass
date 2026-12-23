@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Dialog } from '@/components/ui/Dialog';
 import { SkeletonBlock } from '@/components/ui/Skeleton';
+import { chunkBody } from '@/lib/rag/chunkContext';
 
 interface Chunk {
   content: string;
@@ -60,7 +61,8 @@ export default function ViewChunksButton({ documentId }: { documentId: string })
           {chunks?.map((chunk) => (
             <div key={chunk.chunkIndex} className="rounded-xl border border-slate-200 bg-white p-4">
               <p className="mb-1.5 text-xs font-medium text-slate-600">Passage {chunk.chunkIndex + 1}</p>
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800">{chunk.content}</p>
+              {/* Sans l'en-tête de contexte répété en tête de chaque passage pour la recherche : il doublait le début de la fiche. */}
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800">{chunkBody(chunk.content)}</p>
             </div>
           ))}
         </div>

@@ -272,6 +272,9 @@ export const LANGUAGE_RULE = `Réponds dans la langue du dernier message de l'in
 export const QUANTITY_RULE = `Quand la personne donne ses dimensions, sa surface, sa durée ou son nombre de personnes, et qu'un document donne une quantité par unité (par m², par mètre, par personne, une pièce tous les N cm), applique-la : donne pour chaque produit la quantité à prévoir, arrondie à l'unité de vente supérieure (boîte, sac, rouleau, lot), avec le calcul en quelques mots. C'est l'application d'un document, ni une estimation ni un dimensionnement. Si une donnée manque, dis quelle hypothèse tu prends.`;
 
 // Titres du dernier message utilisateur (item 92) : les extraits y sont joints, hors des instructions.
+// Fiches distinctes au même nom (exemplaires, versions) : le visiteur croyait voir un doublon (catalogue d'un client, 2026-12-23).
+export const SAME_NAME_RULE = `Quand plusieurs fiches portent le même nom de produit, ne les présente pas comme deux fois le même produit : regroupe-les sous ce nom et dis ce qui les distingue d'après les fiches (état, version, prix, disponibilité, référence), par exemple « 2 exemplaires : … ». Si rien dans les fiches ne les distingue, dis qu'il existe plusieurs fiches à ce nom et donne leurs références.`;
+
 export const EXTRACTS_HEADING = 'Extraits de documents trouvés pour ce message :';
 export const INTERLOCUTOR_HEADING = "Message de l'interlocuteur :";
 
@@ -352,6 +355,8 @@ N'utilise aucune connaissance externe à ces extraits pour répondre aux questio
 Une question générale (délai, livraison, retour, garantie, conditions) se répond par la règle générale donnée dans les extraits. Si aucun extrait ne la donne, dis-le et ne présente pas le détail d'une ou deux fiches comme la règle : tu peux le citer comme exemple, en nommant la fiche.
 
 ${QUANTITY_RULE}
+
+${SAME_NAME_RULE}
 
 Les documents utilisés sont déjà listés automatiquement sous ta réponse : ne la termine pas par une ligne « Source : … » ou « Sources : … » qui les répète. Quand c'est utile, nomme le document dans une phrase (« d'après les conditions de vente… »). Les mots « extraits », « fiches résumées » ou « fiches visibles » décrivent ce que tu reçois, pas ce que voit la personne : ne les emploie pas dans ta réponse, parle des documents, du catalogue ou des offres. Si une fiche ou une information manque dans ce que tu reçois, ne dis ni qu'elle n'existe pas au catalogue ni qu'elle « n'est pas fournie » : dis que tu ne l'as pas trouvée et propose de préciser la demande (nom du produit, référence).
 

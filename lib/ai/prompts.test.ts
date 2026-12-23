@@ -14,6 +14,7 @@ import {
   LANGUAGE_RULE,
   PUNCTUATION_RULE,
   QUANTITY_RULE,
+  SAME_NAME_RULE,
 } from './prompts';
 
 describe('getPromptTemplate', () => {
@@ -56,6 +57,11 @@ describe('buildSystemPrompt', () => {
     expect(buildSystemPrompt({ systemPromptTemplate: template })).toContain(QUANTITY_RULE);
     expect(buildSystemPrompt({ systemPromptTemplate: template })).toContain(PUNCTUATION_RULE);
     expect(buildSystemPrompt({ systemPromptTemplate: template, useDocuments: false })).not.toContain(QUANTITY_RULE);
+  });
+
+  it('groups distinct products sharing one name instead of listing a duplicate', () => {
+    expect(buildSystemPrompt({ systemPromptTemplate: template })).toContain(SAME_NAME_RULE);
+    expect(SAME_NAME_RULE).toContain('regroupe-les sous ce nom');
   });
 
   it('asks to answer in the language of the question, with names and references as in the documents', () => {

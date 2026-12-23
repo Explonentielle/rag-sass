@@ -40,6 +40,20 @@ type Counters = Pick<
   'processed' | 'created_count' | 'updated_count' | 'unchanged_count' | 'failed_count' | 'skipped_count' | 'removed_count'
 >;
 type Existing = { id: string; hash: string | null; storage_path: string | null; page_hash?: string | null };
+
+/** Import repris après un redémarrage : les produits écrits au premier passage reviennent « inchangés », on garde leurs créations et mises à jour. */
+export function mergeResumedCounters<T extends Pick<Counters, 'created_count' | 'updated_count' | 'unchanged_count'>>(
+  before: { created: number; updated: number },
+  counters: T
+): T {
+  const carried = before.created + before.updated;
+  return {
+    ...counters,
+    created_count: before.created + counters.created_count,
+    updated_count: before.updated + counters.updated_count,
+    unchanged_count: Math.max(0, counters.unchanged_count - carried),
+  };
+}
 /** Lecture des pages produits pour un produit : section undefined si sa page n'est pas lue (roadmap V2 P3.23). */
 type PageSync = { supported: boolean; section?: string | null };
 
@@ -430,7 +444,8 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
       return;
     }
 
-    // Une reprise après un redémarrage repart du début : les produits déjà écrits sont reconnus inchangés.
+    // Une reprise après un redémarrage repart du début : les produits déjà écrits sont reconnus inchangés, d'où la fusion des compteurs.
+    const before = { created: job.created_count ?? 0, updated: job.updated_count ?? 0 };
     const counters: Counters = { processed: 0, created_count: 0, updated_count: 0, unchanged_count: 0, failed_count: 0, skipped_count: skipped, removed_count: 0 };
     const pageReader = readPages ? await createPageReader(admin, job, products, existing, catalogFields) : null;
     await admin
@@ -463,7 +478,7 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
       counters.processed += batch.length;
       await admin
         .from('import_jobs')
-        .update({ ...counters, ...(pageReader && { page_stats: pageReader.stats }), heartbeat_at: new Date().toISOString() })
+        .update({ ...mergeResumedCounters(before, counters), ...(pageReader && { page_stats: pageReader.stats }), heartbeat_at: new Date().toISOString() })
         .eq('id', job.id);
     }
 
@@ -489,8 +504,8 @@ export async function runCatalogImport(admin: Admin, job: ImportJobRow): Promise
     } catch (err) {
       logWarn('catalog_import.quality_failed', { ...logCtx, error: err instanceof Error ? err.message : String(err) });
     }
-    await finish({ status: 'done', ...counters, quality, ...(pageReader && { page_stats: pageReader.summary() }) });
-    logInfo('catalog_import.done', { ...logCtx, ...counters, issues: quality?.issues.length ?? null, ...(pageReader && pageCounts(pageReader.stats)) });
+    await finish({ status: 'done', ...mergeResumedCounters(before, counters), quality, ...(pageReader && { page_stats: pageReader.summary() }) });
+    logInfo('catalog_import.done', { ...logCtx, ...mergeResumedCounters(before, counters), issues: quality?.issues.length ?? null, ...(pageReader && pageCounts(pageReader.stats)) });
   } catch (err) {
     const { message } = reportError('catalog_import.failed', err, logCtx);
     await finish({ status: 'error', error_message: message });
