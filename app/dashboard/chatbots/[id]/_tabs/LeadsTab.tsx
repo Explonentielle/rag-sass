@@ -56,14 +56,14 @@ export default async function LeadsTab({ chatbot, plan }: TabProps) {
     <div className="space-y-10">
       <TabSection
         title={`Prospects${leads ? ` (${leads.length.toLocaleString('fr-FR')})` : ''}`}
-        description="Les visiteurs qui ont demandé à être recontactés et les prospects qualifiés par le widget, du plus récent au plus ancien. Ils sont supprimés avec leur conversation."
+        description="Les visiteurs qui ont demandé à être recontactés et ceux que l’assistant a repérés comme intéressés, du plus récent au plus ancien. Ils sont supprimés avec leur conversation."
       >
         <LeadList leads={leads} />
       </TabSection>
 
       <TabSection
         title="Notifications par email"
-        description="L'adresse qui reçoit les demandes de rappel des visiteurs, les prospects qualifiés et les fichiers reçus."
+        description="Où vous recevez les demandes de rappel, les prospects repérés et les fichiers envoyés par vos visiteurs."
       >
         <EmailToolToggle
           chatbotId={chatbot.id}
@@ -73,8 +73,8 @@ export default async function LeadsTab({ chatbot, plan }: TabProps) {
       </TabSection>
 
       <TabSection
-        title="Qualification des prospects"
-        description="Le widget pose quelques questions aux visiteurs intéressés, évalue leur maturité, vous prévient par email et les ajoute à la liste ci-dessus."
+        title="Visiteurs intéressés"
+        description="Pour savoir qui rappeler en premier."
       >
         <LeadQualificationToggle
           chatbotId={chatbot.id}
@@ -87,7 +87,7 @@ export default async function LeadsTab({ chatbot, plan }: TabProps) {
 
       <TabSection
         title="Envoi vers vos outils"
-        description="Transmet chaque nouveau prospect à votre CRM, à Zapier ou à Make via un webhook signé."
+        description="Pour retrouver vos prospects dans vos outils habituels."
       >
         <LeadWebhookForm
           chatbotId={chatbot.id}

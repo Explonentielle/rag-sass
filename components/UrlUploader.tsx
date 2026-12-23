@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Card';
+import { InfoTip } from '@/components/ui/InfoTip';
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 5 * 60 * 1000;
@@ -199,6 +200,10 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
             className="h-3.5 w-3.5 rounded border-slate-300 text-brand-700 focus:ring-brand-500"
           />
           Tout le site
+          <InfoTip label="Tout le site">
+            Corpus.ai cherche toutes les pages du site à partir de cette adresse, puis vous les montre pour que vous
+            choisissiez celles à garder, avant d’ajouter quoi que ce soit.
+          </InfoTip>
         </label>
         <Button
           type="submit"
@@ -214,6 +219,10 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
       {wholeSite && pages === null && (
         <label className="flex w-full max-w-xl flex-wrap items-center gap-2 text-xs text-slate-600">
           Seulement les adresses qui commencent par
+          <InfoTip label="Seulement les adresses qui commencent par">
+            Pour ne prendre qu’une partie du site. Exemple : /blog pour ne garder que les articles du blog, /produits pour
+            les fiches produits. Laissez vide pour tout le site.
+          </InfoTip>
           <Input
             value={pathPrefix}
             onChange={(e) => setPathPrefix(e.target.value)}

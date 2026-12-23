@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Badge, Input } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Card';
+import { InfoTip } from '@/components/ui/InfoTip';
 import { Button } from '@/components/ui/Button';
 
 export default function LeadQualificationToggle({
@@ -76,25 +77,31 @@ export default function LeadQualificationToggle({
           className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500 disabled:opacity-50"
         />
         <span className="flex-1">
-          <span className="flex items-center gap-2">
-            <span className="block text-sm font-medium text-slate-900">
-              Qualifier les leads
-            </span>
-            <Badge tone="blue">Agentique</Badge>
+          <span className="flex items-center text-sm font-medium text-slate-900">
+            Repérer les visiteurs intéressés
+            <InfoTip label="Repérer les visiteurs intéressés">
+              Quand un visiteur parle d’un projet, l’assistant lui pose 2 ou 3 questions (son besoin, son budget, son délai)
+              puis le classe : chaud (prêt à avancer, vous êtes prévenu tout de suite), tiède ou froid. Vous recevez un email
+              et il s’ajoute à la liste des prospects.
+            </InfoTip>
           </span>
           <span className="block text-xs text-slate-500">
-            Le widget pose activement quelques questions de qualification, puis note le lead
-            (chaud/tiède/froid) et notifie le propriétaire par email, sans attendre que
-            l&apos;interlocuteur le demande.
+            L’assistant pose quelques questions aux visiteurs qui ont un projet et vous prévient des plus prometteurs.
           </span>
         </span>
       </div>
 
       <div className="space-y-3 pl-7">
         <div>
-          <label htmlFor={`lead-criteria-${chatbotId}`} className="text-xs font-medium text-slate-700">
-            Critères de qualification (optionnel)
-          </label>
+          <span className="flex items-center">
+            <label htmlFor={`lead-criteria-${chatbotId}`} className="text-xs font-medium text-slate-700">
+              Ce qui fait un bon prospect pour vous (facultatif)
+            </label>
+            <InfoTip label="Ce qui fait un bon prospect pour vous">
+              Écrivez-le comme à un nouveau commercial. Exemple : « Projet de rénovation de plus de 5 000 €, en Île-de-France,
+              à démarrer sous 3 mois ». Laissé vide, l’assistant regarde le besoin, le budget et le délai.
+            </InfoTip>
+          </span>
           <textarea
             id={`lead-criteria-${chatbotId}`}
             value={criteria}
@@ -105,9 +112,7 @@ export default function LeadQualificationToggle({
             className="mt-1 w-full rounded-lg border border-slate-400 px-3 py-2 text-xs text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-50"
           />
           <div className="mt-1 flex items-center justify-between">
-            <p className="text-xs text-slate-500">
-              Laissé vide, le widget qualifie sur des critères génériques (besoin, budget, délai).
-            </p>
+            <p className="text-xs text-slate-500">Laissé vide : besoin, budget et délai.</p>
             <Button type="button" onClick={handleSaveCriteria} disabled={saving || !criteriaDirty}>
               Enregistrer
             </Button>
@@ -115,13 +120,15 @@ export default function LeadQualificationToggle({
         </div>
 
         <div>
-          <label htmlFor={`meeting-link-${chatbotId}`} className="text-xs font-medium text-slate-700">
-            Lien de prise de rendez-vous (optionnel)
-          </label>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Le widget le propose au visiteur quand son projet est concret et qu&apos;il semble prêt à avancer
-            (lead « chaud »). Calendly, Cal.com, une page de contact : toute adresse web convient.
-          </p>
+          <span className="flex items-center">
+            <label htmlFor={`meeting-link-${chatbotId}`} className="text-xs font-medium text-slate-700">
+              Lien pour prendre rendez-vous (facultatif)
+            </label>
+            <InfoTip label="Lien pour prendre rendez-vous">
+              L’assistant le propose au visiteur dont le projet est concret et qui semble prêt à avancer. Votre page Calendly,
+              Cal.com ou votre page Contact : toute adresse web convient.
+            </InfoTip>
+          </span>
           <div className="mt-1 flex gap-2">
             <Input
               id={`meeting-link-${chatbotId}`}
@@ -139,8 +146,7 @@ export default function LeadQualificationToggle({
 
         {value && !notificationEmailSet && (
           <p className="text-xs text-brass-700">
-            Sans adresse de notification enregistrée ci-dessus (section email), le widget ne
-            pourra notifier aucun lead qualifié.
+            Sans adresse enregistrée dans « Notifications par email », vous ne serez prévenu d’aucun prospect.
           </p>
         )}
         {error && <p className="text-xs text-danger-600">{error}</p>}

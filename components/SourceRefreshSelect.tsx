@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SOURCE_REFRESH_LABELS, isSourceRefreshFrequency } from '@/lib/connectors/sourceRefreshRules';
 import type { SourceRefreshFrequency } from '@/types/database';
+import { InfoTip } from '@/components/ui/InfoTip';
 
 export default function SourceRefreshSelect({
   chatbotId,
@@ -41,12 +42,15 @@ export default function SourceRefreshSelect({
   return (
     <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
       <span className="flex-1">
-        <span className="block text-sm font-medium text-slate-900">Mise à jour automatique des pages web</span>
-        <span className="block text-xs text-slate-500">
-          Corpus.ai relit régulièrement les pages ajoutées par adresse. Une page n&apos;est ré-indexée que si
-          son contenu a changé ; en cas d&apos;échec de lecture (site indisponible), l&apos;ancien contenu est
-          conservé. Les fichiers envoyés ne sont pas concernés.
+        <span className="flex items-center text-sm font-medium text-slate-900">
+          Mise à jour automatique des pages web
+          <InfoTip label="Mise à jour automatique des pages web">
+            Exemple : vous changez vos horaires sur votre site. Avec une mise à jour chaque semaine, l’assistant les connaît
+            au plus tard 7 jours après, sans rien refaire. Si votre site ne répond pas ce jour-là, l’ancienne version est
+            gardée. Les fichiers envoyés (PDF, Word…) ne sont pas concernés.
+          </InfoTip>
         </span>
+        <span className="block text-xs text-slate-500">L’assistant relit vos pages et prend en compte ce qui a changé.</span>
         {error && <span className="mt-1 block text-xs text-danger-600">{error}</span>}
       </span>
       <select

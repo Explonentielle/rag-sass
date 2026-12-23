@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Badge, Input } from '@/components/ui/Card';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
+import { DeveloperDetails, InfoTip } from '@/components/ui/InfoTip';
 
 export default function LeadWebhookForm({
   chatbotId,
@@ -102,14 +103,17 @@ export default function LeadWebhookForm({
     <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
       <div>
         <p className="flex items-center gap-2 text-sm font-medium text-slate-900">
-          Webhook « nouveau lead »
+          <span className="flex items-center">
+            Envoyer les prospects vers votre CRM
+            <InfoTip label="Envoyer les prospects vers votre CRM">
+              Chaque nouveau prospect est envoyé automatiquement à l’outil de votre choix, par exemple pour créer une fiche
+              dans votre CRM ou une ligne dans un tableur. Collez ici l’adresse fournie par Zapier, Make ou votre
+              prestataire. Vous recevez toujours l’email en plus.
+            </InfoTip>
+          </span>
           <Badge tone="blue">PME</Badge>
         </p>
-        <p className="text-xs text-slate-500">
-          À chaque lead qualifié ou demande de rappel d&apos;un visiteur, Corpus.ai envoie un message JSON signé à
-          cette adresse : de quoi alimenter un CRM, Zapier ou Make. S&apos;ajoute à l&apos;email de notification, qui
-          doit rester renseigné. Les tests faits depuis le dashboard n&apos;envoient rien.
-        </p>
+        <p className="text-xs text-slate-500">Pour Zapier, Make ou un CRM. Vos essais depuis le tableau de bord n’envoient rien.</p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -136,7 +140,13 @@ export default function LeadWebhookForm({
 
       {savedUrl && secret && (
         <div className="space-y-2 border-t border-slate-200 pt-3">
-          <p className="text-xs font-medium text-slate-700">Secret de signature</p>
+          <p className="flex items-center text-xs font-medium text-slate-700">
+            Clé de vérification
+            <InfoTip label="Clé de vérification">
+              Elle permet à votre outil de vérifier que l’envoi vient bien de Corpus.ai. Zapier et Make n’en ont pas besoin ;
+              votre développeur s’en sert s’il branche son propre outil.
+            </InfoTip>
+          </p>
           <div className="flex flex-wrap items-center gap-2">
             <code className="min-w-0 flex-1 break-all rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800">
               {secret}
@@ -148,11 +158,13 @@ export default function LeadWebhookForm({
               Régénérer
             </Button>
           </div>
-          <p className="text-xs text-slate-500">
-            Chaque envoi porte l&apos;en-tête <code>X-Corpus-Signature</code> : <code>sha256=</code> suivi du HMAC-SHA256
-            de <code>timestamp.corps</code> (le timestamp est dans <code>X-Corpus-Timestamp</code>) calculé avec ce
-            secret. Détail et exemple dans docs/integration.md.
-          </p>
+          <DeveloperDetails>
+            <p>
+              Chaque envoi est un message JSON (POST) qui porte l&apos;en-tête <code>X-Corpus-Signature</code> : <code>sha256=</code>{' '}
+              suivi du HMAC-SHA256 de <code>timestamp.corps</code> (le timestamp est dans <code>X-Corpus-Timestamp</code>),
+              calculé avec cette clé.
+            </p>
+          </DeveloperDetails>
           <div className="flex items-center gap-2">
             <Button variant="secondary" size="sm" onClick={handleTest} disabled={busy}>
               Envoyer un test

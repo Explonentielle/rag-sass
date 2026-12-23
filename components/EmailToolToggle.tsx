@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Badge, Input } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Card';
+import { InfoTip } from '@/components/ui/InfoTip';
 import { Button } from '@/components/ui/Button';
 
 export default function EmailToolToggle({
@@ -62,24 +63,23 @@ export default function EmailToolToggle({
           className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500 disabled:opacity-50"
         />
         <span className="flex-1">
-          <span className="flex items-center gap-2">
-            <span className="block text-sm font-medium text-slate-900">
-              Autoriser l'envoi d'un email sur demande
-            </span>
-            <Badge tone="blue">Agentique</Badge>
+          <span className="flex items-center text-sm font-medium text-slate-900">
+            Recevoir les demandes de rappel par email
+            <InfoTip label="Recevoir les demandes de rappel par email">
+              Exemple : quelqu’un écrit « Pouvez-vous me rappeler demain matin ? ». L’assistant lui demande son accord et
+              ses coordonnées, puis vous recevez un email avec sa demande. Sur un site, la demande s’ajoute aussi à la
+              liste des prospects.
+            </InfoTip>
           </span>
           <span className="block text-xs text-slate-500">
-            Permet au corpus d'envoyer un email quand l'interlocuteur le demande explicitement,
-            ou fait une demande qui peut nécessiter un suivi par email (être recontacté, recevoir
-            des infos...) dans le widget public comme dans le chat du dashboard. Le corpus
-            demande toujours confirmation avant d'envoyer.
+            Quand quelqu’un demande à être recontacté ou à recevoir une information, vous êtes prévenu par email.
           </span>
         </span>
       </div>
 
       <div className="pl-7">
         <label htmlFor={`notification-email-${chatbotId}`} className="text-xs font-medium text-slate-700">
-          Adresse qui reçoit les notifications
+          Adresse qui reçoit ces emails
         </label>
         <div className="mt-1 flex gap-2">
           <Input
@@ -96,7 +96,7 @@ export default function EmailToolToggle({
         </div>
         {value && !savedEmail && (
           <p className="mt-1 text-xs text-brass-700">
-            Sans adresse enregistrée, le corpus n&apos;enverra aucune notification.
+            Sans adresse enregistrée, vous ne recevrez aucun email.
           </p>
         )}
         {error && <p className="mt-1 text-xs text-danger-600">{error}</p>}

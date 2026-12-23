@@ -11,6 +11,7 @@ import CatalogFieldsEditor from '@/components/CatalogFieldsEditor';
 import type { CatalogField, ImportJobStatus } from '@/types/database';
 import type { CatalogTemplateSummary } from '@/lib/catalog/catalogTemplates';
 import { pageReadEstimate } from '@/lib/catalog/pageReadEstimate';
+import { InfoTip } from '@/components/ui/InfoTip';
 
 // Import d'un catalogue (docs/roadmap.md item 105) : le fichier part directement
 // dans Storage (adresse signée), puis le travailleur du VPS crée une fiche par
@@ -257,7 +258,11 @@ export default function CatalogImport({
           onChange={(e) => setRemoveMissing(e.target.checked)}
           className="h-3.5 w-3.5 rounded border-slate-300"
         />
-        Retirer du corpus les produits absents du fichier (le fichier est le catalogue complet)
+        Retirer les produits absents du fichier
+        <InfoTip label="Retirer les produits absents du fichier">
+          À cocher si votre fichier contient tout votre catalogue : un produit qui n’y est plus (arrêté, épuisé pour de bon)
+          disparaît des réponses. À laisser décoché si le fichier n’est qu’une partie de vos produits.
+        </InfoTip>
       </label>
       <label className="flex items-center gap-2 text-xs text-slate-600">
         <input
@@ -267,6 +272,10 @@ export default function CatalogImport({
           className="h-3.5 w-3.5 rounded border-slate-300"
         />
         Lire aussi la page de chaque produit sur votre site
+        <InfoTip label="Lire aussi la page de chaque produit sur votre site">
+          Quand votre fichier est pauvre (un nom, un prix), l’assistant lit en plus la page du produit sur votre site : sa
+          description, ses détails. Gratuit, mais l’import est plus long. Il faut une colonne avec le lien de chaque produit.
+        </InfoTip>
       </label>
       {readProductPages && (
         <p className="max-w-xl rounded-lg border border-brass-200 bg-brass-50 px-3 py-2 text-xs text-brass-800">
@@ -310,8 +319,8 @@ export default function CatalogImport({
               {job.status === 'awaiting_confirmation' && (
                 <div className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3">
                   <p className="mb-2 text-sm text-slate-700">
-                    Champs proposés d’après les colonnes du fichier : ce sont les caractéristiques sur lesquelles le corpus pourra
-                    filtrer et trier. Corrigez-les si besoin, puis lancez l’import.
+                    Critères proposés d’après les colonnes de votre fichier : ce sont les caractéristiques sur lesquelles vos clients
+                    pourront chercher et trier. Corrigez-les si besoin, puis lancez l’import.
                   </p>
                   <CatalogFieldsEditor
                     initialFields={job.detectedFields ?? []}

@@ -32,6 +32,7 @@ import type { DocumentSourceProvider } from '@/types/database';
 import { getOriginalSizes } from '@/lib/billing/storage';
 import { formatBytes } from '@/lib/billing/credits';
 import { TabSection, type TabProps } from './shared';
+import { InfoTip } from '@/components/ui/InfoTip';
 
 const SOURCE_LABELS: Record<DocumentSourceProvider, string> = {
   google_drive: 'Google Drive',
@@ -155,7 +156,7 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
       <TabSection
         key="catalogue"
         title="Catalogue"
-        description="Votre catalogue produits : un fichier .csv, .xlsx ou .json avec un produit par ligne, le flux produits de votre boutique au format Google Merchant, ou simplement l’adresse de votre boutique Shopify ou WooCommerce. Chaque produit devient une fiche ; réimporter le catalogue à jour ne met à jour que les produits modifiés."
+        description="Vos produits, depuis un fichier (Excel, CSV), le flux de votre boutique ou simplement l’adresse de votre boutique Shopify ou WooCommerce. Réimporter un catalogue à jour ne change que les produits modifiés."
       >
         <Card className="space-y-6 p-5">
           <CatalogImport chatbotId={chatbot.id} initialJobs={recentImports} orgTemplates={orgTemplates} templateOrganizationId={templateOrganizationId} />
@@ -175,6 +176,10 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
                 <path d="m9 6 6 6-6 6" />
               </svg>
               Critères de recherche du catalogue
+              <InfoTip label="Critères de recherche du catalogue">
+                Exemple pour une agence de voyage : destination, prix, durée, mois de départ. Un client qui écrit « un circuit en
+                Asie à moins de 2 000 € » ne voit que les séjours qui correspondent, et « le moins cher » trie par prix.
+              </InfoTip>
             </summary>
             <div className="space-y-2 pt-2">
               <p className="max-w-3xl text-sm text-slate-600">
@@ -197,7 +202,7 @@ export default async function KnowledgeTab({ chatbot, plan, products: productVie
       <TabSection
         key="pages"
         title="Pages web"
-        description="L’adresse d’une page, ou de tout le site : son contenu sert de base aux réponses."
+        description="L’adresse d’une page ou de tout votre site : l’assistant s’en sert pour répondre."
       >
         <Card className="space-y-4 p-5">
           <UrlUploader chatbotId={chatbot.id} />

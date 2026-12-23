@@ -7,6 +7,7 @@ import { catalogTemplateChoices, type CatalogTemplateSummary } from '@/lib/catal
 import SaveCatalogTemplateButton from '@/components/SaveCatalogTemplateButton';
 import type { CatalogField, CatalogFieldType } from '@/types/database';
 import { hintsExample, isSecondaryValue, toggleSecondaryValue } from '@/lib/catalog/fieldHelp';
+import { InfoTip } from '@/components/ui/InfoTip';
 
 // Champs du catalogue d'un corpus (roadmap V2 P3.1 bis) : partir d'un preset
 // ou des champs proposés à l'import, puis corriger. L'ordre est l'ordre
@@ -146,10 +147,33 @@ export default function CatalogFieldsEditor({
           <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="text-left text-xs text-slate-500">
-                <th className="pb-1 pr-2 font-medium">Champ</th>
-                <th className="pb-1 pr-2 font-medium">Type</th>
-                <th className="pb-1 pr-2 font-medium">Unité</th>
-                <th className="pb-1 pr-2 font-medium">Colonnes reconnues</th>
+                <th className="pb-1 pr-2 font-medium">
+                  Critère
+                  <InfoTip label="Critère">
+                    Une caractéristique de vos produits sur laquelle vos clients cherchent : prix, destination, épaisseur,
+                    couleur… Le premier de la liste est le plus important : quand rien ne correspond à toute la demande,
+                    l’assistant lâche d’abord le dernier.
+                  </InfoTip>
+                </th>
+                <th className="pb-1 pr-2 font-medium">
+                  Type
+                  <InfoTip label="Type">
+                    Liste de valeurs : un choix parmi quelques valeurs (couleur, marque). Nombre : une mesure, pour « plus de » ou
+                    « moins de » (épaisseur, poids). Prix et Durée : pour les budgets, « le moins cher », « une semaine ». Lieu :
+                    une ville, un pays, une région. Dates : des départs ou des disponibilités. Texte court : le reste.
+                  </InfoTip>
+                </th>
+                <th className="pb-1 pr-2 font-medium">
+                  Unité
+                  <InfoTip label="Unité">Pour un nombre seulement : mm, kg, m², places… Elle s’affiche dans les réponses.</InfoTip>
+                </th>
+                <th className="pb-1 pr-2 font-medium">
+                  Colonnes reconnues
+                  <InfoTip label="Colonnes reconnues">
+                    Le nom de la colonne de votre fichier où se trouve ce critère, par exemple « Prix TTC » ou « tarif ». Plusieurs
+                    noms possibles, séparés par des virgules, si vos fichiers changent d’un import à l’autre.
+                  </InfoTip>
+                </th>
                 <th className="pb-1" />
               </tr>
             </thead>
@@ -209,18 +233,20 @@ export default function CatalogFieldsEditor({
                   <td colSpan={5} className="pb-3 pr-2">
                     <details className="text-xs text-slate-500" open={!!(row.hints || row.secondary)}>
                       <summary className="cursor-pointer">
-                        Aider le bot à comprendre les questions{row.label ? ` sur « ${row.label} »` : ''} (facultatif)
+                        Aider l’assistant à comprendre les questions{row.label ? ` sur « ${row.label} »` : ''} (facultatif)
                       </summary>
                       <div className="mt-2 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
-                        <p className="text-slate-600">
-                          Ces réglages ne changent pas vos fiches : ils aident seulement le bot à traduire les mots d’un client en critères de
-                          recherche. Laissez vide si ce n’est pas utile.
-                        </p>
+                        <p className="text-slate-600">Facultatif : ces réglages ne changent pas vos fiches, ils aident seulement l’assistant à comprendre vos clients.</p>
                         <label className="block">
-                          <span className="font-medium text-slate-800">Comment vos clients le disent</span>
-                          <span className="mt-0.5 block text-slate-500">
-                            Ce qu’un client écrit, deux-points, ce que le bot doit en comprendre. Séparez plusieurs règles par un point-virgule.
+                          <span className="flex items-center font-medium text-slate-800">
+                            Comment vos clients le disent
+                            <InfoTip label="Comment vos clients le disent">
+                              Les mots de vos clients qui ne sont pas dans vos fiches. Écrivez ce que dit le client, deux-points, ce que
+                              l’assistant doit comprendre ; séparez les règles par un point-virgule. Exemple : « pas cher : moins de
+                              500 € ; en famille : 4 personnes ou plus ».
+                            </InfoTip>
                           </span>
+                          <span className="mt-0.5 block text-slate-500">Ce que dit le client : ce que l’assistant doit comprendre.</span>
                           <input
                             className={`${inputClass} mt-1`}
                             value={row.hints}
@@ -231,12 +257,15 @@ export default function CatalogFieldsEditor({
                         </label>
                         {row.type === 'liste' && (
                           <div>
-                            <span className="font-medium text-slate-800">Valeurs qui ne sont pas des produits</span>
-                            <span className="mt-0.5 block text-slate-500">
-                              Les options, accessoires ou services vendus en plus d’un produit. Le bot ne les propose pas à la place d’un produit et
-                              ne les compte pas dans « le moins cher », un budget ou un nombre de produits, sauf si le client les demande. Laissez
-                              vide si toutes les valeurs sont de vrais produits.
+                            <span className="flex items-center font-medium text-slate-800">
+                              Valeurs qui ne sont pas des produits
+                              <InfoTip label="Valeurs qui ne sont pas des produits">
+                                Les options, accessoires ou services vendus en plus : livraison, pose, garantie, assurance. L’assistant ne
+                                les propose pas à la place d’un produit et ne les compte pas dans « le moins cher » ou un budget, sauf si le
+                                client les demande.
+                              </InfoTip>
                             </span>
+                            <span className="mt-0.5 block text-slate-500">Options, accessoires ou services. Laissez vide si tout est un vrai produit.</span>
                             {row.examples.length > 0 && (
                               <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Valeurs connues de ce champ">
                                 {row.examples.map((value) => {

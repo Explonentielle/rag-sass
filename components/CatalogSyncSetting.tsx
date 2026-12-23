@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { SYNC_FAILURES_BEFORE_PAUSE, describeLastSync, type LastSyncJob } from '@/lib/catalog/catalogSyncText';
 import type { CatalogSyncFrequency } from '@/types/database';
+import { InfoTip } from '@/components/ui/InfoTip';
 
 const LABELS: Record<CatalogSyncFrequency, string> = { off: 'Désactivée', daily: 'Tous les jours' };
 
@@ -59,12 +60,15 @@ export default function CatalogSyncSetting({
   return (
     <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
       <span className="flex-1 space-y-1">
-        <span className="block text-sm font-medium text-slate-900">Mettre à jour le catalogue automatiquement</span>
-        <span className="block text-xs text-slate-500">
-          Chaque jour, Corpus.ai relit le flux à son adresse ({source.host}) et ne met à jour que les produits nouveaux ou
-          modifiés, avec les options de votre dernier import. Les critères de recherche ne changent pas : une colonne
-          nouvelle est seulement signalée.
+        <span className="flex items-center text-sm font-medium text-slate-900">
+          Mettre à jour le catalogue automatiquement
+          <InfoTip label="Mettre à jour le catalogue automatiquement">
+            Chaque jour, Corpus.ai relit votre catalogue à son adresse et ne change que les produits nouveaux ou modifiés : un
+            prix qui baisse, un produit épuisé. Vos critères de recherche ne bougent pas. Après 3 échecs de suite (site
+            indisponible), la mise à jour se met en pause et vous êtes prévenu par email.
+          </InfoTip>
         </span>
+        <span className="block text-xs text-slate-500">Chaque jour, depuis {source.host}, avec les options de votre dernier import.</span>
         {value === 'daily' && (
           <span className="block text-xs text-slate-700">Dernière mise à jour automatique : {describeLastSync(lastSync)}</span>
         )}

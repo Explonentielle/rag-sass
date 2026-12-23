@@ -70,7 +70,7 @@ export default function TaskCaptureSettings({
       <Toggle
         id={`task-capture-${chatbotId}`}
         label="Relever les actions des enregistrements vocaux"
-        description="Les engagements explicites (qui fait quoi, pour quand) sont ajoutés à la page Actions. Les enregistrements existants ne sont pas relus."
+        description="Après une réunion enregistrée, les « je m’en occupe pour vendredi » deviennent des actions avec un rappel, dans la page Actions. Les enregistrements déjà faits ne sont pas relus."
         checked={enabled}
         disabled={saving}
         onChange={(next) => void toggle(next)}

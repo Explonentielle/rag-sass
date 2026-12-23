@@ -48,7 +48,7 @@ export default function ViewChunksButton({ documentId }: { documentId: string })
         Ce que le corpus a lu
       </button>
 
-      <Dialog open={open} onClose={() => setOpen(false)} size="md" title="Ce que le corpus a lu" description="Les passages tirés de ce document, dans l’ordre.">
+      <Dialog open={open} onClose={() => setOpen(false)} size="md" title="Ce que le corpus a lu" description="Le texte que l’assistant utilise pour répondre, découpé en passages, dans l’ordre. S’il manque quelque chose d’important, remplacez le document par une version plus lisible.">
         <div className="max-h-[60vh] space-y-3 overflow-y-auto">
           {loading && (
             <div className="space-y-3" role="status" aria-label="Chargement">
