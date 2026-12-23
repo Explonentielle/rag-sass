@@ -26,9 +26,9 @@ Corpus.ai ne fait pas de dimensionnement technique (charge, portée, épaisseur 
 
 ## Comment Corpus.ai qualifie-t-il les prospects ?
 
-Dans Corpus.ai, la qualification des prospects s'active dans l'onglet « Leads et intégrations » d'un corpus public. Le corpus pose alors quelques questions aux visiteurs intéressés, évalue leur maturité (chaud, tiède ou froid) et vous prévient par email, sans attendre que le visiteur le demande.
+Dans Corpus.ai, la qualification des prospects s'active dans l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations ». Le corpus pose alors quelques questions aux visiteurs intéressés, évalue leur maturité (chaud, tiède ou froid) et vous prévient par email, sans attendre que le visiteur le demande.
 
-Les prospects qualifiés et les demandes de rappel des visiteurs sont aussi listés en tête de cet onglet, section « Prospects », du plus récent au plus ancien, avec leurs coordonnées et un résumé. Ils sont supprimés avec leur conversation.
+Les prospects qualifiés et les demandes de rappel des visiteurs sont aussi listés en tête de ce sous-onglet, section « Prospects », du plus récent au plus ancien, avec leurs coordonnées et un résumé. Ils sont supprimés avec leur conversation.
 
 Vous pouvez préciser vos critères de qualification, par exemple « budget minimum 5 000 €, zone Île-de-France, projet sous un mois ». Laissés vides, les critères sont génériques : besoin, budget, délai.
 
@@ -38,7 +38,7 @@ La qualification des prospects est disponible dans tous les paliers. Elle néces
 
 ## Comment être prévenu par email des demandes reçues par Corpus.ai ?
 
-Dans Corpus.ai, les notifications par email d'un corpus public se règlent dans l'onglet « Leads et intégrations », section Notifications par email. Cochez « Autoriser l'envoi d'un email sur demande » et enregistrez l'adresse qui reçoit les notifications.
+Dans Corpus.ai, les notifications par email d'un corpus public se règlent dans l'onglet Réglages, sous-onglet « Prospects et intégrations », section Notifications par email. Cochez « Autoriser l'envoi d'un email sur demande » et enregistrez l'adresse qui reçoit les notifications.
 
 Cette adresse reçoit :
 - les demandes de rappel des visiteurs (être recontacté, recevoir des informations) ;
@@ -47,11 +47,11 @@ Cette adresse reçoit :
 
 Le corpus demande toujours confirmation au visiteur avant d'envoyer une demande. Exemple : sur le site d'une agence immobilière, un visiteur demande à être rappelé pour une estimation, confirme ses coordonnées, et l'agence reçoit l'email.
 
-Pour un corpus Documents internes, le corpus peut de même vous transmettre une demande de rappel ou un message important : le réglage se trouve dans l'onglet Comportement.
+Pour un corpus Documents internes, le corpus peut de même vous transmettre une demande de rappel ou un message important : le réglage se trouve dans l'onglet Réglages, sous-onglet Comportement, section « Envoi d'emails ».
 
 ## Corpus.ai peut-il envoyer les prospects vers mon CRM ?
 
-Oui, à partir du palier PME. Dans Corpus.ai, l'onglet « Leads et intégrations » d'un corpus public contient la section « Envoi vers vos outils ». Indiquez l'adresse qui doit recevoir les prospects : votre CRM, Zapier ou Make.
+Oui, à partir du palier PME. Dans Corpus.ai, l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations », contient la section « Envoi vers vos outils ». Indiquez l'adresse qui doit recevoir les prospects : votre CRM, Zapier ou Make.
 
 À chaque prospect qualifié et à chaque demande de rappel d'un visiteur, Corpus.ai envoie automatiquement les informations à cette adresse : nom du corpus, résumé du besoin, maturité du prospect et coordonnées données par le visiteur. L'envoi est signé, pour que votre outil vérifie qu'il vient bien de Corpus.ai, et l'adresse doit être sécurisée (https). Un bouton « Envoyer un test » permet de vérifier le branchement.
 
@@ -61,7 +61,7 @@ Il n'existe pas encore de connexion directe à un CRM particulier : passez par Z
 
 ## Corpus.ai peut-il prendre des rendez-vous avec mon agenda ?
 
-Oui, à partir du palier Solo. Dans Corpus.ai, connectez d'abord votre agenda Google ou Outlook dans le menu Connecteurs, puis réglez la capacité Agenda dans l'onglet Capacités du corpus.
+Oui, à partir du palier Solo. Dans Corpus.ai, connectez d'abord votre agenda Google ou Outlook dans le menu Connecteurs, puis réglez la capacité Agenda dans l'onglet Réglages du corpus, sous-onglet Capacités.
 
 Pour un corpus public, deux modes existent :
 - **demande de rendez-vous** : le widget vérifie que le créneau demandé est libre, puis vous transmet la demande par email et dans vos Actions, et vous confirmez ;
@@ -73,7 +73,7 @@ Les rendez-vous se prennent en semaine, de 9 h à 18 h, heure de Paris. La consu
 
 ## Que montrent les statistiques d'un corpus Corpus.ai ?
 
-Dans Corpus.ai, l'onglet Statistiques d'un corpus public montre l'activité des visiteurs sur les 30 derniers jours :
+Dans Corpus.ai, l'onglet Suivi d'un corpus public, sous-onglet Statistiques, montre l'activité des visiteurs sur les 30 derniers jours :
 - le nombre de questions par jour ;
 - les questions restées sans réponse ;
 - les réponses jugées pas utiles par les visiteurs.
@@ -86,7 +86,7 @@ Pour un corpus Documents internes, les statistiques et les conversations sont r�
 
 ## Peut-on lire les conversations des visiteurs dans Corpus.ai ?
 
-Oui. Dans Corpus.ai, l'onglet Conversations d'un corpus public réunit toutes les conversations, côté équipe et côté visiteurs. Les fichiers envoyés par les visiteurs y sont téléchargeables.
+Oui. Dans Corpus.ai, l'onglet Suivi d'un corpus public, sous-onglet Conversations, réunit toutes les conversations, côté équipe et côté visiteurs. Les fichiers envoyés par les visiteurs y sont téléchargeables.
 
 Une conversation supprimée part dans la corbeille, où elle reste restaurable pendant 30 jours, puis elle est effacée définitivement. Pour une demande d'effacement d'un visiteur au titre du RGPD, utilisez « Supprimer définitivement ».
 
@@ -98,7 +98,7 @@ Pour un corpus Documents internes, les conversations se trouvent dans l'onglet H
 
 Le type de corpus « Analyse de documents » de Corpus.ai est disponible à partir du palier Pro. Il relève automatiquement les informations clés de chaque pièce ajoutée.
 
-À la création, vous choisissez le type de pièces : facture, devis, bon de commande, bon de livraison, note de frais, fiche de paie, contrat, planning, ou libre (champs identifiés automatiquement). Ce choix ne peut plus être changé ensuite. Les champs relevés se règlent dans l'onglet « Champs à relever ».
+À la création, vous choisissez le type de pièces : facture, devis, bon de commande, bon de livraison, note de frais, fiche de paie, contrat, planning, ou libre (champs identifiés automatiquement). Ce choix ne peut plus être changé ensuite. Les champs relevés se règlent dans l'onglet Réglages, sous-onglet « Champs à relever ».
 
 Les informations extraites s'exportent en CSV, pour votre tableur ou votre comptabilité. Vous pouvez aussi poser des questions sur l'ensemble des pièces : comparer, totaliser, retrouver une information. Exemple : un restaurant totalise ses factures fournisseurs du trimestre par fournisseur.
 
@@ -108,7 +108,7 @@ Un corpus Analyse de documents reste toujours privé. Pour un contrat, une analy
 
 Oui, pour les corpus Documents internes et Analyse de documents, à partir du palier Solo. Pour un total, un décompte ou une comparaison sur toute une série de documents, Corpus.ai lit chaque document concerné, puis calcule. La réponse donne le détail par document.
 
-Ces outils se règlent dans l'onglet Capacités, un interrupteur par outil : lecture de tous les documents, champs relevés, calculs par période, dates et jours ouvrés, comparaison de deux documents, tableaux enregistrés dans la Bibliothèque, actions créées en lot après confirmation.
+Ces outils se règlent dans l'onglet Réglages, sous-onglet Capacités, un interrupteur par outil : lecture de tous les documents, champs relevés, calculs par période, dates et jours ouvrés, comparaison de deux documents, tableaux enregistrés dans la Bibliothèque, actions créées en lot après confirmation.
 
 Sous la réponse, « Détail des lectures et calculs » montre ce qui a été lu dans chaque document. Exemple : une PME de nettoyage compte les heures facturées à un client sur l'année, à partir de ses relevés mensuels.
 
@@ -132,7 +132,7 @@ Dans Corpus.ai, la page Actions sert à suivre ce qu'il y a à faire : rendez-vo
 
 Les rappels partent par email à l'échéance, une heure avant ou la veille. Un résumé des actions en retard part chaque matin.
 
-Pour un corpus Documents internes, l'option « Relever les actions des enregistrements vocaux », dans l'onglet Capacités, ajoute à la page Actions les actions mentionnées dans vos réunions enregistrées. Exemple : un consultant enregistre son point client et retrouve les trois relances à faire dans ses Actions.
+Pour un corpus Documents internes, l'option « Relever les actions des enregistrements vocaux », dans l'onglet Réglages, sous-onglet Capacités, ajoute à la page Actions les actions mentionnées dans vos réunions enregistrées. Exemple : un consultant enregistre son point client et retrouve les trois relances à faire dans ses Actions.
 
 La liste des actions peut aussi être exportée en document.
 
@@ -154,7 +154,7 @@ ChatGPT et la version web de Claude ne sont pas encore pris en charge.
 
 ## Peut-on régler le ton et les règles de réponse dans Corpus.ai ?
 
-Oui. Dans Corpus.ai, l'onglet Comportement d'un corpus contient le texte qui décide du ton, du rôle et des règles de toutes les réponses. Vous partez d'un modèle proposé, puis vous l'adaptez librement.
+Oui. Dans Corpus.ai, le sous-onglet Comportement de l'onglet Réglages d'un corpus contient le texte qui décide du ton, du rôle et des règles de toutes les réponses. Vous partez d'un modèle proposé, puis vous l'adaptez librement.
 
 Exemples de règles qu'un client ajoute :
 - un cabinet médical : « Ne donne jamais d'avis médical, oriente vers le secrétariat » ;
@@ -169,7 +169,7 @@ Les changements de comportement s'appliquent aux réponses suivantes, widget en 
 
 Un corpus Corpus.ai qui répond à partir de documents répond dans la langue du dernier message de la personne : en anglais à une question en anglais, en espagnol à une question en espagnol. Les noms de produits, les références et les prix restent écrits comme dans vos documents.
 
-Vous pouvez imposer une langue dans l'onglet Comportement, par exemple « Réponds toujours en français ».
+Vous pouvez imposer une langue dans l'onglet Réglages, sous-onglet Comportement, par exemple « Réponds toujours en français ».
 
 L'application Corpus.ai, les boutons du widget et les mentions affichées aux visiteurs sont en français. Corpus.ai est conçu d'abord pour des contenus en français.
 

@@ -2,7 +2,7 @@
 
 ## Combien coûte Corpus.ai ?
 
-Corpus.ai propose cinq paliers, avec des prix publics, hors taxes et par mois :
+Corpus.ai propose cinq paliers, avec des prix publics et par mois. TVA non applicable (art. 293 B du CGI) : le prix affiché est le prix payé.
 - Gratuit : 0 €, 30 crédits par mois ;
 - Solo : 9 € par mois, 400 crédits par mois ;
 - Pro : 19 € par mois, 1 000 crédits par mois ;
@@ -110,25 +110,25 @@ Corpus.ai accepte :
 - les fichiers texte (.txt) et Markdown (.md) ;
 - les images PNG, JPG et WebP ;
 - les pages web, par leur adresse ;
-- les catalogues en CSV, TSV, JSON, JSON Lines ou Excel ;
+- à partir du palier Pro, les catalogues en CSV, TSV, JSON, JSON Lines ou Excel, et les flux produits XML au format Google Merchant, en fichier ou par leur adresse ;
 - à partir du palier PME, les enregistrements vocaux faits depuis le navigateur.
 
 Les anciens fichiers Word au format .doc et les PDF protégés par mot de passe ne sont pas lus. À partir du palier Solo, Corpus.ai importe aussi des fichiers depuis Google Drive, OneDrive, Dropbox et Notion.
 
 ## Mon catalogue change souvent : faut-il tout refaire dans Corpus.ai ?
 
-Non. Avec Corpus.ai, il suffit de réimporter votre fichier de catalogue à jour :
+Non. Avec Corpus.ai, il suffit de réimporter votre fichier de catalogue ou votre flux produits à jour :
 - les nouveaux produits sont ajoutés ;
 - les produits modifiés sont mis à jour à leur place ;
 - les produits inchangés ne sont pas retraités.
 
-Si votre fichier représente le catalogue complet, une option retire du corpus les produits qui n'y figurent plus. Les pages de votre site ajoutées par adresse peuvent aussi être relues automatiquement, tous les jours ou toutes les semaines.
+Si votre fichier représente le catalogue complet, une option retire du corpus les produits qui n'y figurent plus. Un flux importé par son adresse n'est pas relu automatiquement : réimportez-le pour le mettre à jour. Les pages de votre site ajoutées par adresse peuvent aussi être relues automatiquement, tous les jours ou toutes les semaines.
 
 Exemple : une agence de voyage qui ajoute des départs chaque semaine réimporte son export de catalogue, et seules les offres nouvelles ou modifiées sont traitées.
 
 ## Mon catalogue est un simple fichier Excel : est-ce suffisant pour Corpus.ai ?
 
-Oui. Corpus.ai importe un catalogue au format Excel, CSV, TSV, JSON ou JSON Lines, avec un produit par ligne.
+Oui. Corpus.ai importe un catalogue au format Excel, CSV, TSV, JSON ou JSON Lines, avec un produit par ligne, à partir du palier Pro. Il lit aussi le flux produits XML au format Google Merchant (proposé par WooCommerce ou PrestaShop, et par Shopify avec une application de flux), en fichier ou par son adresse.
 
 Corpus.ai repère les colonnes utiles d'après leur nom : désignation ou nom du produit, référence, lien, description. Les autres colonnes (prix, dimensions, couleur, stock...) sont proposées comme critères de recherche, que vous validez ou corrigez avant de lancer l'import.
 
@@ -136,7 +136,7 @@ Deux conseils améliorent les réponses : une colonne de référence stable, qui
 
 ## Combien de produits peut-on importer dans Corpus.ai ?
 
-Un import de catalogue Corpus.ai accepte jusqu'à 100 000 produits et un fichier de 200 Mo au plus.
+Un import de catalogue Corpus.ai accepte jusqu'à 100 000 produits et un fichier de 200 Mo au plus. Un flux produits importé par son adresse fait 50 Mo au plus.
 
 L'import de catalogue est disponible à partir du palier Pro. Chaque produit compte pour un document dans le plafond de votre palier :
 - Pro : 10 000 documents ;
@@ -148,7 +148,7 @@ Un catalogue de 5 000 références tient donc dans le palier Pro, et un catalogu
 
 Un corpus Corpus.ai répond uniquement à partir de vos contenus. Si l'information n'y figure pas, il le dit clairement au lieu d'inventer. Selon le comportement que vous avez réglé, il peut aussi indiquer comment vous joindre, ou proposer au visiteur d'être recontacté.
 
-Les questions restées sans réponse apparaissent dans l'onglet Statistiques du corpus. Vous savez ainsi quoi ajouter à vos documents ou à votre catalogue.
+Les questions restées sans réponse apparaissent dans l'onglet Suivi du corpus, sous-onglet Statistiques. Vous savez ainsi quoi ajouter à vos documents ou à votre catalogue.
 
 Exemple : un cabinet de santé voit revenir « Acceptez-vous les nouveaux patients ? » et ajoute la réponse à sa page d'informations pratiques.
 
@@ -162,7 +162,7 @@ Comme tout système d'intelligence artificielle, Corpus.ai peut toutefois se tro
 
 Un corpus Corpus.ai qui répond à partir de documents répond dans la langue du dernier message de la personne : en anglais à une question en anglais, en espagnol à une question en espagnol. Les noms de produits, les références et les prix restent écrits comme dans vos documents.
 
-Vous pouvez imposer une langue dans l'onglet Comportement, par exemple « Réponds toujours en français ».
+Vous pouvez imposer une langue dans l'onglet Réglages, sous-onglet Comportement, par exemple « Réponds toujours en français ».
 
 L'application Corpus.ai, les boutons du widget et les mentions affichées aux visiteurs sont en français. Corpus.ai est conçu d'abord pour des contenus en français.
 
@@ -208,7 +208,7 @@ Pour produire une réponse, les extraits utiles de vos documents et la question 
 
 ## Peut-on mettre le chat Corpus.ai aux couleurs de son entreprise ?
 
-Oui. Dans Corpus.ai, l'onglet Widget d'un corpus permet de régler :
+Oui. Dans Corpus.ai, l'onglet Installer d'un corpus permet de régler :
 - le nom de l'assistant ;
 - son logo, en PNG, JPEG ou WebP ;
 - le message d'accueil ;
@@ -249,26 +249,26 @@ Au palier PME, le widget peut aussi proposer lui-même des créneaux libres. Les
 
 ## Le chatbot Corpus.ai peut-il récupérer les coordonnées des prospects ?
 
-Oui. La qualification des prospects de Corpus.ai, disponible dans tous les paliers, s'active dans l'onglet « Leads et intégrations » d'un corpus public. Le corpus pose alors quelques questions aux visiteurs intéressés, évalue leur maturité (chaud, tiède ou froid) et vous prévient par email.
+Oui. La qualification des prospects de Corpus.ai, disponible dans tous les paliers, s'active dans l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations ». Le corpus pose alors quelques questions aux visiteurs intéressés, évalue leur maturité (chaud, tiède ou froid) et vous prévient par email.
 
 Vous pouvez préciser vos critères, par exemple un budget minimum, une zone d'intervention ou un délai. Vous pouvez aussi ajouter un lien de prise de rendez-vous, proposé aux visiteurs dont le projet est concret.
 
-Une adresse de notification doit être enregistrée dans le même onglet pour recevoir les prospects.
+Une adresse de notification doit être enregistrée dans le même sous-onglet pour recevoir les prospects.
 
 ## Corpus.ai se connecte-t-il à mon CRM ?
 
-À partir du palier PME, Corpus.ai envoie automatiquement chaque prospect qualifié et chaque demande de rappel à une adresse de réception de votre choix : celle de votre CRM s'il en propose une, ou un outil d'automatisation comme Zapier ou Make qui fait le lien avec votre CRM. Le réglage se trouve dans l'onglet « Leads et intégrations », section « Envoi vers vos outils », avec un bouton pour envoyer un test.
+À partir du palier PME, Corpus.ai envoie automatiquement chaque prospect qualifié et chaque demande de rappel à une adresse de réception de votre choix : celle de votre CRM s'il en propose une, ou un outil d'automatisation comme Zapier ou Make qui fait le lien avec votre CRM. Le réglage se trouve dans l'onglet Réglages, sous-onglet « Prospects et intégrations », section « Envoi vers vos outils », avec un bouton pour envoyer un test.
 
 Il n'existe pas encore de connexion directe à un CRM particulier. La connexion à HubSpot figure parmi les connecteurs prévus, sans date annoncée.
 
 ## Comment installer le chat Corpus.ai sur mon site ?
 
 Pour installer le chat Corpus.ai sur votre site :
-1. ouvrez votre corpus public, onglet Widget, et cochez « Accessible via le widget public et l'embed » ;
-2. copiez le code d'intégration depuis l'onglet Widget du corpus, section « Code d'intégration » ;
+1. ouvrez votre corpus public, onglet Installer, et cochez « Accessible via le widget public et l'embed » ;
+2. copiez le code d'intégration depuis l'onglet Installer du corpus, section « Code d'intégration » ;
 3. collez ce code une fois dans votre site, juste avant la balise `</body>`.
 
-Une bulle apparaît en bas à droite de vos pages et s'ouvre sur le chat au clic. Vos visiteurs n'ont besoin ni de compte ni de connexion. Pour réserver le widget à votre site, indiquez votre adresse dans la liste des sites autorisés de l'onglet Widget.
+Une bulle apparaît en bas à droite de vos pages et s'ouvre sur le chat au clic. Vos visiteurs n'ont besoin ni de compte ni de connexion. Pour réserver le widget à votre site, indiquez votre adresse dans la liste des sites autorisés de l'onglet Installer.
 
 ## Le chat Corpus.ai fonctionne-t-il avec mon outil de création de site ?
 
@@ -280,7 +280,7 @@ Corpus.ai propose aussi un cadre intégré (iframe), pour placer le chat à un e
 
 Oui. Chaque corpus Corpus.ai a un onglet « Tester » (ou « Interroger » pour un corpus Documents internes) où vous posez les questions de vos clients avant toute publication.
 
-Vérifiez que les réponses sont justes et que les sources citées sont les bonnes. Si une réponse ne convient pas, complétez vos documents dans l'onglet Connaissances ou ajustez les règles dans l'onglet Comportement, puis testez à nouveau.
+Vérifiez que les réponses sont justes et que les sources citées sont les bonnes. Si une réponse ne convient pas, complétez vos documents dans l'onglet Connaissances ou ajustez les règles dans l'onglet Réglages, sous-onglet Comportement, puis testez à nouveau.
 
 Les échanges de test ne comptent pas dans les statistiques du corpus, mais ils consomment des crédits comme toute question. Le widget n'est visible sur votre site qu'une fois publié et le code collé.
 
@@ -294,7 +294,7 @@ Pour vérifier le rendu sur votre site, ouvrez-le sur votre téléphone après a
 
 ## Peut-on lire les conversations des visiteurs dans Corpus.ai ?
 
-Oui. Dans Corpus.ai, l'onglet Conversations d'un corpus public réunit toutes les conversations, côté équipe et côté visiteurs, avec les fichiers envoyés par les visiteurs, téléchargeables.
+Oui. Dans Corpus.ai, l'onglet Suivi d'un corpus public, sous-onglet Conversations, réunit toutes les conversations, côté équipe et côté visiteurs, avec les fichiers envoyés par les visiteurs, téléchargeables.
 
 Une conversation supprimée part dans la corbeille, où elle reste restaurable pendant 30 jours. « Supprimer définitivement » l'efface tout de suite : c'est l'option à utiliser pour une demande d'effacement d'un visiteur au titre du RGPD.
 
@@ -302,7 +302,7 @@ Les conversations sans activité depuis 90 jours sont supprimées automatiquemen
 
 ## Peut-on savoir quelles questions restent sans réponse dans Corpus.ai ?
 
-Oui. L'onglet Statistiques d'un corpus public Corpus.ai montre l'activité des visiteurs sur les 30 derniers jours :
+Oui. Dans Corpus.ai, l'onglet Suivi d'un corpus public, sous-onglet Statistiques, montre l'activité des visiteurs sur les 30 derniers jours :
 - le nombre de questions par jour ;
 - les questions restées sans réponse ;
 - les réponses jugées pas utiles par les visiteurs.
@@ -311,7 +311,7 @@ Vos propres tests depuis l'application ne sont pas comptés. Les questions sans 
 
 ## Le chatbot Corpus.ai peut-il lire les fichiers envoyés par mes clients ?
 
-Dans Corpus.ai, les visiteurs peuvent joindre un fichier dans le widget si vous activez l'option, dans l'onglet Widget, section Fichiers des visiteurs. Formats acceptés : PDF, PNG, JPG, JPEG, WebP, DOCX, XLSX, CSV, TXT, avec 4 Mo au plus par fichier et 5 fichiers par conversation.
+Dans Corpus.ai, les visiteurs peuvent joindre un fichier dans le widget si vous activez l'option, dans l'onglet Installer, section Fichiers des visiteurs. Formats acceptés : PDF, PNG, JPG, JPEG, WebP, DOCX, XLSX, CSV, TXT, avec 4 Mo au plus par fichier et 5 fichiers par conversation.
 
 Par défaut, les fichiers sont seulement enregistrés avec la conversation et joints à l'email de notification quand le visiteur demande à être recontacté. À partir du palier PME, une option permet au chatbot de lire ces fichiers pour répondre, par exemple sur un devis ou la photo d'une étiquette.
 
@@ -336,7 +336,7 @@ Les informations extraites s'exportent en CSV, pour votre tableur ou votre compt
 
 Oui. Avec le modèle « Fiche express, sans documents », un corpus Corpus.ai répond uniquement à partir d'informations écrites directement dans son comportement. Le modèle propose une trame à compléter : activité, horaires, adresse ou zone d'intervention, contact, services et tarifs, questions fréquentes.
 
-Pour l'utiliser, choisissez ce modèle à la création ou dans l'onglet Comportement, décochez « Répondre à partir de documents » et remplissez la trame. C'est pratique pour une petite activité qui veut démarrer vite, comme un artisan, un praticien ou un indépendant. Tant que ce mode est actif, les documents ajoutés ne sont pas utilisés.
+Pour l'utiliser, choisissez ce modèle à la création ou dans l'onglet Réglages, sous-onglet Comportement, décochez « Répondre à partir de documents » et remplissez la trame. C'est pratique pour une petite activité qui veut démarrer vite, comme un artisan, un praticien ou un indépendant. Tant que ce mode est actif, les documents ajoutés ne sont pas utilisés.
 
 ## Le chatbot Corpus.ai peut-il être piégé par un visiteur ?
 
@@ -352,10 +352,10 @@ Le chatbot public de Corpus.ai s'en tient à votre activité :
 
 Oui. Dans Corpus.ai, tout se règle à tout moment depuis la page du corpus, sans repartir de zéro :
 - les contenus, dans l'onglet Connaissances ;
-- le ton et les règles, dans l'onglet Comportement ;
-- les capacités activées, dans l'onglet Capacités ;
-- l'apparence et la publication du widget, dans l'onglet Widget ;
-- le nom, la visibilité et les sections affichées, dans l'onglet Réglages.
+- le ton et les règles, dans l'onglet Réglages, sous-onglet Comportement ;
+- les capacités activées, dans l'onglet Réglages, sous-onglet Capacités ;
+- l'apparence et la publication du widget, dans l'onglet Installer ;
+- le nom, la visibilité et les sections affichées, dans l'onglet Réglages, sous-onglet Général.
 
 Seul le type de pièces d'un corpus Analyse de documents ne peut plus être changé après la création : pour un autre type de pièces, créez un nouveau corpus.
 

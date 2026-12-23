@@ -55,11 +55,11 @@ Corpus.ai propose des modèles de comportement adaptés au type de corpus :
 - **Assistant personnel**, **Référent interne de l'équipe**, **Appui commercial** : pour les corpus internes ;
 - **Analyse de pièces** : factures, devis, contrats ou plannings.
 
-Chaque modèle se modifie librement dans l'onglet Comportement. Vous pouvez aussi enregistrer vos propres modèles dans Paramètres, Modèles de comportement.
+Chaque modèle se modifie librement dans l'onglet Réglages du corpus, sous-onglet Comportement. Vous pouvez aussi enregistrer vos propres modèles dans Paramètres, Modèles de comportement.
 
 ## À quoi servent les mentions entre crochets dans un comportement Corpus.ai ?
 
-Les modèles de comportement de Corpus.ai contiennent des mentions entre crochets à compléter, par exemple le nom de votre entreprise ou votre téléphone. Remplacez-les par vos vraies informations dans l'onglet Comportement.
+Les modèles de comportement de Corpus.ai contiennent des mentions entre crochets à compléter, par exemple le nom de votre entreprise ou votre téléphone. Remplacez-les par vos vraies informations dans l'onglet Réglages du corpus, sous-onglet Comportement.
 
 Tant qu'une mention entre crochets reste dans le texte, Corpus.ai vous la signale à l'écran. Le corpus ne la recopie jamais dans une réponse et n'invente pas ce qu'elle devait contenir : il formule sans elle, par exemple « notre entreprise » ou « contactez-nous ».
 
@@ -73,7 +73,7 @@ Posez les questions que poseraient vos clients ou votre équipe, par exemple « 
 
 Les échanges de test d'un corpus public ne comptent pas dans ses statistiques. Ils consomment des crédits comme toute question.
 
-Si une réponse ne convient pas, complétez vos documents dans l'onglet Connaissances ou ajustez les règles dans l'onglet Comportement, puis testez à nouveau.
+Si une réponse ne convient pas, complétez vos documents dans l'onglet Connaissances ou ajustez les règles dans l'onglet Réglages, sous-onglet Comportement, puis testez à nouveau.
 
 ## Combien de temps faut-il pour mettre en place Corpus.ai ?
 
@@ -104,7 +104,7 @@ Dans Corpus.ai, un corpus **public** peut être intégré à votre site : ses r�
 
 Un corpus **privé** n'est accessible qu'aux membres de votre organisation. Il convient aux procédures internes, aux contrats, aux notes ou aux enregistrements de réunions.
 
-La visibilité se choisit à la création et se change dans l'onglet Réglages du corpus. Pour protéger vos données internes, Corpus.ai refuse de rendre public un corpus qui contient des enregistrements vocaux, et un corpus Analyse de documents reste toujours privé.
+La visibilité se choisit à la création et se change dans l'onglet Réglages du corpus, sous-onglet Général. Pour protéger vos données internes, Corpus.ai refuse de rendre public un corpus qui contient des enregistrements vocaux, et un corpus Analyse de documents reste toujours privé.
 
 Conseil : ne mettez dans un corpus public que des contenus que vous accepteriez de voir cités à un client.
 

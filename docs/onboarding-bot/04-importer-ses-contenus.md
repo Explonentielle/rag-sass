@@ -5,7 +5,7 @@
 Dans Corpus.ai, les contenus s'ajoutent depuis l'onglet Connaissances de chaque corpus. Cinq sources sont possibles :
 - **des fichiers** : PDF, Word, tableurs, textes ou images ;
 - **des pages web** : une page précise ou plusieurs pages d'un site ;
-- **un catalogue produits** : un fichier avec un produit par ligne ;
+- **un catalogue produits** : un fichier avec un produit par ligne, ou le flux produits de votre boutique, à partir du palier Pro ;
 - **des connecteurs** : fichiers de Google Drive, OneDrive, Dropbox ou pages Notion, à partir du palier Solo ;
 - **des enregistrements** : réunions et notes vocales, transcrits, pour les corpus privés, à partir du palier PME.
 
@@ -20,7 +20,7 @@ Corpus.ai accepte les formats de fichiers suivants dans la section Documents :
 - texte (.txt) et Markdown (.md) ;
 - images PNG, JPG et WebP.
 
-Pour un catalogue produits, l'import dédié accepte les fichiers CSV, TSV, JSON, JSON Lines et Excel.
+Pour un catalogue produits, l'import dédié accepte les fichiers CSV, TSV, JSON, JSON Lines et Excel, ainsi que les flux produits XML au format Google Merchant (fichiers .xml, .rss ou .atom).
 
 Les enregistrements vocaux se font directement depuis le navigateur, dans la section Enregistrements, pour les corpus privés et à partir du palier PME.
 
@@ -56,7 +56,9 @@ Les fichiers envoyés depuis votre ordinateur ne sont pas concernés : pour mett
 
 ## Comment importer un catalogue produits dans Corpus.ai ?
 
-Dans Corpus.ai, un catalogue s'importe depuis la section Catalogue de l'onglet Connaissances, avec le bouton « Importer un catalogue produits ». Le fichier doit contenir un produit par ligne, au format CSV, TSV, JSON, JSON Lines ou Excel.
+Dans Corpus.ai, un catalogue s'importe depuis la section Catalogue de l'onglet Connaissances, avec le bouton « Importer un catalogue produits ». Le fichier doit contenir un produit par ligne, au format CSV, TSV, JSON, JSON Lines ou Excel. Le catalogue est disponible à partir du palier Pro.
+
+Corpus.ai lit aussi le flux produits XML au format Google Merchant (RSS ou Atom), proposé par WooCommerce ou PrestaShop, et par Shopify avec une application de flux. Envoyez le fichier du flux (.xml, .rss ou .atom), ou collez son adresse, par exemple https://boutique.fr/products.xml, dans le champ prévu sous le bouton, puis cliquez sur « Importer le flux ». Un flux importé par son adresse est lu au moment de l'import, pas ensuite : réimportez-le pour le mettre à jour.
 
 Corpus.ai repère les colonnes utiles d'après leur nom : nom, titre ou désignation du produit, lien ou adresse, image ou photo (une ou plusieurs adresses d'images), référence ou code article, description. Les autres colonnes (prix, dimensions, destination, stock...) deviennent les caractéristiques de chaque fiche.
 
@@ -117,7 +119,7 @@ Laissez ce réglage vide quand toutes les valeurs sont de vrais produits, par ex
 
 ## Combien de produits peut-on importer dans Corpus.ai ?
 
-Un import de catalogue dans Corpus.ai accepte jusqu'à 100 000 produits et un fichier de 200 Mo au plus.
+Un import de catalogue dans Corpus.ai accepte jusqu'à 100 000 produits et un fichier de 200 Mo au plus. Un flux produits importé par son adresse fait 50 Mo au plus.
 
 L'import de catalogue est disponible à partir du palier Pro. Le nombre de produits est aussi limité par le plafond de documents de votre palier, car chaque produit compte pour un document :
 - Pro : 10 000 documents ;
@@ -184,6 +186,6 @@ Ensuite, supprimez le document en erreur et ajoutez la version corrigée. Si le 
 
 Oui. Dans Corpus.ai, un corpus peut répondre uniquement à partir d'informations écrites directement dans son comportement, sans aucun fichier. C'est le modèle « Fiche express, sans documents ».
 
-Le modèle propose une trame à compléter : activité, horaires, adresse ou zone d'intervention, contact, services et tarifs, questions fréquentes. Pour l'activer, décochez « Répondre à partir de documents » dans l'onglet Comportement et remplissez le texte.
+Le modèle propose une trame à compléter : activité, horaires, adresse ou zone d'intervention, contact, services et tarifs, questions fréquentes. Pour l'activer, décochez « Répondre à partir de documents » dans l'onglet Réglages, sous-onglet Comportement, et remplissez le texte.
 
 Ce mode convient à une petite activité qui a peu d'informations à donner, par exemple un artisan, un praticien ou un indépendant qui veut répondre sur ses horaires et ses prestations. Tant que ce mode est actif, les documents ajoutés au corpus ne sont pas utilisés.

@@ -18,17 +18,19 @@ Corpus.ai n'écrit pas dans votre CRM au-delà de cet envoi : il ne met pas à j
 
 ## Corpus.ai se synchronise-t-il avec ma boutique en ligne ou mon logiciel de gestion ?
 
-Non. Corpus.ai ne se branche pas aujourd'hui directement sur une solution de boutique en ligne, un ERP ou un logiciel de gestion commerciale. Il ne consulte pas non plus vos prix et vos stocks en temps réel.
+Pas automatiquement. Corpus.ai ne se branche pas aujourd'hui en continu sur une solution de boutique en ligne, un ERP ou un logiciel de gestion commerciale. Il ne consulte pas non plus vos prix et vos stocks en temps réel.
 
-Votre catalogue entre dans Corpus.ai par un fichier (CSV, Excel, JSON) exporté depuis votre outil, ou par les pages de votre site. Pour le tenir à jour :
-- réimportez le fichier à jour : seuls les produits modifiés sont mis à jour ;
+Votre catalogue entre dans Corpus.ai par un fichier (CSV, Excel, JSON ou flux produits XML) exporté depuis votre outil, par l'adresse du flux produits de votre boutique (format Google Merchant), ou par les pages de votre site. Un flux importé par son adresse est lu une fois, au moment de l'import : il n'est pas relu automatiquement ensuite. Pour tenir le catalogue à jour :
+- réimportez le fichier ou le flux à jour : seuls les produits modifiés sont mis à jour ;
 - ou activez la mise à jour automatique des pages web, quotidienne ou hebdomadaire.
 
 Un outil d'intelligence artificielle ou d'automatisation branché par clé d'accès (à partir du palier Solo) peut aussi ajouter ou mettre à jour des documents.
 
 ## Le widget Corpus.ai affiche-t-il des fiches produits avec photos ?
 
-Non. Le widget Corpus.ai répond en texte : nom du produit, prix, caractéristiques utiles et lien vers la fiche de votre site. Il n'affiche pas de cartes produits avec photos, ni de carte géographique.
+Oui, à partir du palier PME. Quand une réponse cite des produits du catalogue, le widget Corpus.ai les montre sous la réponse en cartes : image, nom, prix, disponibilité et lien vers la fiche de votre site. L'option « Afficher les fiches produit sous les réponses » se règle dans l'onglet Installer du corpus, section Fiches produit. Il faut des colonnes « Lien » et « Image » dans le catalogue importé.
+
+Au palier Pro, le widget répond en texte seulement : nom du produit, prix, caractéristiques utiles et lien vers la fiche de votre site. Quel que soit le palier, le widget n'affiche pas de carte géographique.
 
 Corpus.ai ne propose pas non plus de barre de recherche intégrée qui remplacerait le moteur de recherche de votre site : le chat s'affiche dans une bulle flottante ou dans un cadre intégré à une page.
 
@@ -40,13 +42,13 @@ Non. Corpus.ai est une application web, utilisable depuis le navigateur d'un ord
 
 Le widget installé sur votre site s'adapte aux téléphones : il s'ouvre en plein écran sur un petit écran.
 
-La dictée vocale d'une question est disponible dans l'application, pour vous et votre équipe. Elle n'est pas proposée aux visiteurs dans le widget public. Les visiteurs peuvent en revanche écouter les réponses à voix haute.
+La dictée vocale d'une question est disponible dans l'application, pour vous et votre équipe. Les visiteurs du widget public peuvent aussi dicter leur question si vous activez l'option « Dictée vocale » dans l'onglet Installer du corpus : le texte s'écrit au fil de la parole, le visiteur le relit avant d'envoyer, avec 60 secondes au plus par dictée et 20 dictées par visiteur et par jour. Les visiteurs peuvent également écouter les réponses à voix haute.
 
 ## Peut-on choisir le modèle d'intelligence artificielle utilisé par Corpus.ai ?
 
 Non. Corpus.ai choisit et règle lui-même le modèle qui produit les réponses, pour garder une qualité constante et une consommation de crédits stable. Le client ne choisit pas le modèle.
 
-Ce que vous réglez, c'est le comportement de chaque corpus : son ton, son rôle et ses règles de réponse, dans l'onglet Comportement.
+Ce que vous réglez, c'est le comportement de chaque corpus : son ton, son rôle et ses règles de réponse, dans l'onglet Réglages, sous-onglet Comportement.
 
 Si vous souhaitez utiliser vos corpus avec un autre outil d'intelligence artificielle, par exemple Claude ou Cursor, Corpus.ai permet de les y brancher par clé d'accès, à partir du palier Solo. ChatGPT et la version web de Claude ne sont pas encore pris en charge pour ce branchement.
 
@@ -86,7 +88,7 @@ Quelques limites à connaître sur les fichiers dans Corpus.ai :
 - un fichier importé par un connecteur (Drive, OneDrive, Dropbox) ne doit pas dépasser 25 Mo ;
 - un fichier envoyé par un visiteur ne doit pas dépasser 4 Mo, avec 5 fichiers au plus par conversation ;
 - un enregistrement vocal dure 90 minutes au plus, et la transcription est réservée aux paliers PME et Métier ;
-- un import de catalogue accepte 100 000 produits et 200 Mo au plus ;
+- un import de catalogue accepte 100 000 produits et 200 Mo au plus, et 50 Mo pour un flux importé par son adresse ;
 - un fichier envoyé depuis votre ordinateur n'est pas mis à jour automatiquement : remplacez-le à la main.
 
 ## Quelles limites pour les rendez-vous pris par Corpus.ai ?

@@ -36,7 +36,7 @@ Chaque corpus Corpus.ai est soit public, pour répondre aux visiteurs de votre s
 ## Quels types de corpus peut-on créer dans Corpus.ai ?
 
 À la création d'un corpus, Corpus.ai propose quatre types :
-- **Catalogue produits** : répond à vos clients à partir de votre catalogue (CSV, Excel, JSON) : prix, caractéristiques, disponibilité, recherche par critères comme le budget ou les dimensions. Public, avec un widget pour votre site.
+- **Catalogue produits** : répond à vos clients à partir de votre catalogue (CSV, Excel, JSON, ou flux produits XML au format Google Merchant, en fichier ou par son adresse) : prix, caractéristiques, disponibilité, recherche par critères comme le budget ou les dimensions. Public, avec un widget pour votre site. Disponible à partir du palier Pro.
 - **Site et FAQ** : répond à vos visiteurs à partir des pages de votre site et de vos documents, et qualifie les prospects. Public.
 - **Documents internes** : retrouve vos procédures, contrats et notes, pour vous ou votre équipe. Privé, jamais accessible depuis l'extérieur.
 - **Analyse de documents** : extrait les informations clés de vos factures, devis, contrats ou plannings, avec export CSV. Toujours privé, disponible à partir du palier Pro.

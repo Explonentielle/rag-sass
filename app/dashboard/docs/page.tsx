@@ -11,7 +11,7 @@ import { PLAN_DAILY_PUBLIC_LIMITS, PLAN_DOCUMENT_LIMITS, PLAN_LABELS, PLAN_LIMIT
 import { Eyebrow, SectionHeading } from '@/components/ui/Page';
 
 // Guide d'utilisation du produit (Aide > Documentation). Les sections sont
-// reprises dans le sous-menu de la barre latérale et dans le sommaire.
+// reprises dans le sous-menu de la barre latérale, qui tient lieu de sommaire.
 const SECTIONS = [
   { id: 'demarrer', label: 'Démarrer' },
   { id: 'corpus', label: 'Corpus et modèles' },
@@ -98,18 +98,8 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
         )}
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
-        <nav aria-label="Sommaire" className="hidden lg:block">
-          <div className="sticky top-6 space-y-1 border-l border-slate-200 pl-4 text-sm">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Sommaire</p>
-            {SECTIONS.map((s) => (
-              <a key={s.id} href={`#${s.id}`} className="block py-1 text-slate-600 hover:text-brand-700">
-                {s.label}
-              </a>
-            ))}
-          </div>
-        </nav>
-
+      {/* Pas de sommaire dans la page : il doublait le sous-menu de la barre latérale. */}
+      <div>
         <div className="min-w-0 space-y-14">
           <Section id="demarrer" title="Démarrer en trois étapes">
             <div className="grid gap-4 md:grid-cols-3">
@@ -132,7 +122,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
                 {
                   n: '3',
                   t: 'Tester puis publier',
-                  b: 'Posez vos questions dans l’onglet Tester ou Interroger. Pour un corpus public, publiez ensuite le widget depuis l’onglet Widget.',
+                  b: 'Posez vos questions dans l’onglet Tester ou Interroger. Pour un corpus public, publiez ensuite le widget depuis l’onglet Installer.',
                 },
               ].map((s) => (
                 <Card key={s.n} className="p-5">
@@ -153,7 +143,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
           >
             <div className="grid gap-4 md:grid-cols-2">
               <Item title="Catalogue produits">
-                <p>Répond à vos clients à partir de votre catalogue (CSV, Excel, JSON) : prix, caractéristiques, disponibilité, recherche par critères. Public, avec son widget pour votre site.</p>
+                <p>Répond à vos clients à partir de votre catalogue (CSV, Excel, JSON, ou flux produits XML au format Google Merchant, en fichier ou par son adresse) : prix, caractéristiques, disponibilité, recherche par critères. À partir du palier Pro. Public, avec son widget pour votre site.</p>
               </Item>
               <Item title="Site et FAQ">
                 <p>Répond aux visiteurs de votre site à partir de ses pages et de vos documents, qualifie les prospects, peut consulter votre agenda pour les demandes de rendez-vous. Public : ses documents sont consultables par vos visiteurs.</p>
@@ -170,7 +160,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
             </div>
             <Item title="Public ou privé">
               <p>
-                Onglet Réglages. Un corpus privé n’est accessible qu’aux membres de votre organisation. Le passer en public
+                Onglet Réglages, puis Général. Un corpus privé n’est accessible qu’aux membres de votre organisation. Le passer en public
                 permet de publier son widget ; c’est refusé s’il contient des enregistrements vocaux ou s’il s’agit d’un
                 analyseur, pour protéger vos données internes.
               </p>
@@ -195,33 +185,33 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
                 <p>Corpus Documents internes et Analyse de documents, à partir du palier Solo : pour un total ou un décompte sur toute une série (« combien de jours de maladie depuis mon embauche »), le chat lit chaque document concerné puis calcule. La réponse donne le détail par document. Une question de ce type consomme plusieurs crédits.</p>
               </Item>
               <Item title="Outils du corpus">
-                <p>Onglet Capacités, un interrupteur par outil : lecture de tous les documents, champs relevés (analyseur), calculs par période, dates et jours ouvrés, comparaison de deux documents, tableaux enregistrés dans la Bibliothèque, actions créées en lot après confirmation. Sous la réponse, « Détail des lectures et calculs » montre ce qui a été lu dans chaque document ; les questions suivantes s’en servent sans tout relire.</p>
+                <p>Onglet Réglages, puis Capacités, un interrupteur par outil : lecture de tous les documents, champs relevés (analyseur), calculs par période, dates et jours ouvrés, comparaison de deux documents, tableaux enregistrés dans la Bibliothèque, actions créées en lot après confirmation. Sous la réponse, « Détail des lectures et calculs » montre ce qui a été lu dans chaque document ; les questions suivantes s’en servent sans tout relire.</p>
               </Item>
             </div>
           </Section>
 
-          <Section id="comportement" title="Comportement" intro="Onglet Comportement (Champs à relever pour un analyseur) : le ton, le rôle et les règles que suivent toutes les réponses.">
+          <Section id="comportement" title="Comportement" intro="Onglet Réglages, puis Comportement (Champs à relever pour un analyseur) : le ton, le rôle et les règles que suivent toutes les réponses.">
             <div className="grid gap-4 md:grid-cols-2">
               <Item title="Modèles de comportement">
                 <p>
-                  Chaque modèle propose des templates adaptés (accueil, conseil et vente, support, assistant personnel,
-                  analyse de pièces...). Complétez les passages entre crochets et ajustez le texte. Vos propres templates
-                  se gèrent dans Paramètres, Templates de comportement.
+                  Chaque type de corpus propose des modèles adaptés (accueil, conseil et vente, support, assistant personnel,
+                  analyse de pièces...). Complétez les passages entre crochets et ajustez le texte. Vos propres modèles
+                  se gèrent dans Paramètres, Modèles de comportement.
                 </p>
               </Item>
               <Item title="Sans documents">
                 <p>Décochez « Répondre à partir de documents » et écrivez vos informations directement dans le texte (modèle « Fiche express »).</p>
               </Item>
               <Item title="Envoi d’emails">
-                <p>Documents internes : dans Comportement, le corpus peut vous transmettre une demande de rappel ou un message important. Corpus public : l’adresse de notification se règle dans Leads et intégrations et sert aussi aux prospects qualifiés et aux fichiers reçus.</p>
+                <p>Documents internes : dans Réglages, puis Comportement, le corpus peut vous transmettre une demande de rappel ou un message important. Corpus public : l’adresse de notification se règle dans Réglages, puis Prospects et intégrations, et sert aussi aux prospects qualifiés et aux fichiers reçus.</p>
               </Item>
               <Item title="Pendant la réponse">
-                <p>Messages ou étapes affichés le temps que la réponse arrive. Documents internes : dans Comportement, avec l’apparence du chat (nom, logo, accueil, questions proposées). Corpus public : dans Widget.</p>
+                <p>Messages ou étapes affichés le temps que la réponse arrive. Documents internes : dans Réglages, puis Comportement, avec l’apparence du chat (nom, logo, accueil, questions proposées). Corpus public : dans l’onglet Installer.</p>
               </Item>
             </div>
           </Section>
 
-          <Section id="widget" title="Intégrer le widget sur votre site" intro="Pour un corpus public. Le code exact de chaque corpus, prêt à copier, est dans son onglet Widget ; ci-dessous, celui de votre premier corpus public.">
+          <Section id="widget" title="Intégrer le widget sur votre site" intro="Pour un corpus public. Le code exact de chaque corpus, prêt à copier, est dans son onglet Installer ; ci-dessous, celui de votre premier corpus public.">
             <Item title="Bulle flottante (recommandé)">
               <p>
                 Une ligne à coller avant <Code>{'</body>'}</Code>. Elle affiche une bulle en bas à droite qui s’ouvre sur le
@@ -242,7 +232,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
   allow="microphone"
   style="border:none;"
 ></iframe>`}</CodeBlock>
-              <p>L’attribut <code>allow=&quot;microphone&quot;</code> sert à la dictée vocale des visiteurs, si vous l’activez dans l’onglet Widget.</p>
+              <p>L’attribut <code>allow=&quot;microphone&quot;</code> sert à la dictée vocale des visiteurs, si vous l’activez dans l’onglet Installer.</p>
             </Item>
             <div className="grid gap-4 md:grid-cols-2">
               <Item title="Sites autorisés">
@@ -263,10 +253,10 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
           <Section id="prospects" title="Prospects et rendez-vous">
             <div className="grid gap-4 md:grid-cols-2">
               <Item title="Qualification">
-                <p>Onglet Leads et intégrations : le widget pose quelques questions aux visiteurs intéressés, note le prospect (chaud, tiède, froid) et vous prévient par email. Lien de prise de rendez-vous facultatif.</p>
+                <p>Onglet Réglages, puis Prospects et intégrations : le widget pose quelques questions aux visiteurs intéressés, note le prospect (chaud, tiède, froid) et vous prévient par email. Lien de prise de rendez-vous facultatif.</p>
               </Item>
               <Item title="Rendez-vous avec votre agenda">
-                <p>Onglet Capacités, une fois Google Agenda ou Outlook connecté : le widget vérifie qu’un créneau est libre, puis vous transmet la demande (par email et dans vos actions) ou, si vous l’avez choisi et que le compte l’autorise, réserve directement dans votre agenda et invite le visiteur. Il propose lui-même des créneaux seulement si l’option est activée (palier PME). En semaine, de 9h à 18h.</p>
+                <p>Onglet Réglages, puis Capacités, une fois Google Agenda ou Outlook connecté : le widget vérifie qu’un créneau est libre, puis vous transmet la demande (par email et dans vos actions) ou, si vous l’avez choisi et que le compte l’autorise, réserve directement dans votre agenda et invite le visiteur. Il propose lui-même des créneaux seulement si l’option est activée (palier PME). En semaine, de 9h à 18h.</p>
               </Item>
             </div>
             <Item title="Webhook vers votre CRM (palier PME)">
@@ -301,7 +291,7 @@ function isValid(secret, timestamp, rawBody, header) {
                 <p>À l’échéance, une heure avant ou la veille, envoyés à la personne qui a créé l’action (ou à l’adresse réglée sur le corpus d’origine). Un résumé des retards part chaque matin.</p>
               </Item>
               <Item title="Depuis vos enregistrements">
-                <p>Activez « Relever les actions des enregistrements vocaux » dans l’onglet Capacités d’un corpus Documents internes : les actions mentionnées rejoignent la page Actions.</p>
+                <p>Activez « Relever les actions des enregistrements vocaux » dans l’onglet Réglages, puis Capacités, d’un corpus Documents internes : les actions mentionnées rejoignent la page Actions.</p>
               </Item>
               <Item title="En document">
                 <p>« Exporter la liste en document » crée un document à télécharger ou à envoyer.</p>
@@ -391,7 +381,7 @@ function isValid(secret, timestamp, rawBody, header) {
                 <p>Les messages, les fichiers reçus et les jetons des comptes connectés sont chiffrés.</p>
               </Item>
               <Item title="Conversations">
-                <p>Retrouvez et supprimez la conversation d’un visiteur à sa demande depuis l’onglet Conversations (RGPD).</p>
+                <p>Retrouvez et supprimez la conversation d’un visiteur à sa demande depuis l’onglet Suivi, puis Conversations (RGPD).</p>
               </Item>
               <Item title="Abus">
                 <p>Limites par visiteur et par jour, blocage temporaire des adresses abusives, sites autorisés pour le widget.</p>
@@ -405,13 +395,13 @@ function isValid(secret, timestamp, rawBody, header) {
                 <p>Vérifiez qu’il contient du texte lisible (ou une image nette pour un scan). Supprimez-le et ajoutez-le à nouveau ; les PDF protégés par mot de passe ne sont pas lus.</p>
               </Item>
               <Item title="Le widget n’apparaît pas">
-                <p>Le corpus doit être public et le widget publié (onglet Widget), et votre domaine présent dans les sites autorisés.</p>
+                <p>Le corpus doit être public (onglet Réglages, puis Général) et le widget publié (onglet Installer), et votre domaine présent dans les sites autorisés.</p>
               </Item>
               <Item title="Le corpus ne répond plus">
                 <p>Quota de crédits atteint : voyez la jauge dans les Paramètres, changez de palier ou activez le débit automatique.</p>
               </Item>
               <Item title="Les emails n’arrivent pas">
-                <p>Regardez dans les indésirables, et vérifiez les adresses de notification et de rappel dans l’onglet Capacités du corpus.</p>
+                <p>Regardez dans les indésirables, et vérifiez les adresses du corpus : notification dans l’onglet Réglages, puis Prospects et intégrations (corpus public) ou Comportement (Documents internes) ; rappel des actions dans Réglages, puis Capacités.</p>
               </Item>
             </div>
           </Section>

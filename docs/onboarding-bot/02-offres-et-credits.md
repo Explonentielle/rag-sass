@@ -38,7 +38,7 @@ Le palier Gratuit de Corpus.ai coûte 0 €. Il est inclus par défaut, sans car
 
 Le widget public d'une organisation au palier Gratuit est limité à 5 crédits par jour, soit environ 12 questions, pour qu'un seul visiteur ne consomme pas le quota du mois en une journée.
 
-Un catalogue produits peut être importé au palier Gratuit, dans la limite de 50 documents : dans Corpus.ai, chaque produit importé compte pour un document.
+Le palier Gratuit accueille vos pages web, votre FAQ et vos documents, dans la limite de 50 documents. Le catalogue produits n'y est pas disponible : il commence au palier Pro.
 
 Le palier Gratuit sert à découvrir Corpus.ai sur vos propres contenus avant de choisir un palier payant.
 
@@ -83,6 +83,7 @@ Le palier PME de Corpus.ai coûte 49 € par mois. Il est pensé pour « une éq
 - la lecture des fichiers envoyés par les visiteurs du widget ;
 - l'envoi des prospects vers votre CRM, Zapier ou Make ;
 - les créneaux de rendez-vous proposés directement aux visiteurs ;
+- les fiches produit avec image, prix et lien sous les réponses du widget ;
 - le widget sans la mention « Propulsé par Corpus.ai » ;
 - toutes les fonctionnalités des paliers Solo et Pro.
 
@@ -174,13 +175,13 @@ Pour une question sur l'évolution des tarifs ou sur votre abonnement, contactez
 
 ## Quelles fonctionnalités de Corpus.ai dépendent du palier ?
 
-Disponibles dans tous les paliers de Corpus.ai, y compris Gratuit : widget pour votre site, pages web, documents, import de catalogue, qualification des prospects, notifications par email, statistiques.
+Disponibles dans tous les paliers de Corpus.ai, y compris Gratuit : widget pour votre site, pages web, documents, qualification des prospects, notifications par email, statistiques.
 
 À partir du palier Solo : connecteurs Google Drive, OneDrive, Dropbox et Notion, agendas Google et Outlook pour les demandes de rendez-vous, questions sur l'ensemble de vos documents, accès depuis vos outils d'intelligence artificielle.
 
-À partir du palier Pro : analyse de documents (factures, devis, contrats, plannings) avec export CSV, widget sans la mention « Propulsé par Corpus.ai ».
+À partir du palier Pro : catalogue produits (import d'un fichier ou du flux produits de votre boutique, recherche par critères), analyse de documents (factures, devis, contrats, plannings) avec export CSV, widget sans la mention « Propulsé par Corpus.ai ».
 
-À partir du palier PME : indexation assistée par IA, transcription audio (300 minutes par mois), lecture des fichiers envoyés par les visiteurs, envoi des prospects vers votre CRM, créneaux de rendez-vous proposés aux visiteurs.
+À partir du palier PME : indexation assistée par IA, transcription audio (300 minutes par mois), lecture des fichiers envoyés par les visiteurs, envoi des prospects vers votre CRM, créneaux de rendez-vous proposés aux visiteurs, fiches produit avec image et lien dans le widget.
 
 ## Quelles limites protègent le widget public de Corpus.ai contre les abus ?
 
@@ -190,4 +191,4 @@ Corpus.ai applique deux limites au widget public, pour qu'un visiteur ne consomm
 
 Aux paliers Solo, Pro, PME et Métier, il n'y a pas de plafond quotidien propre au widget : seul le quota mensuel de crédits compte.
 
-Vous pouvez aussi limiter les sites autorisés à afficher votre widget, dans l'onglet Widget du corpus.
+Vous pouvez aussi limiter les sites autorisés à afficher votre widget, dans l'onglet Installer du corpus.

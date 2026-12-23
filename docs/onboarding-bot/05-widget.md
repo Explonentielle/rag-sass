@@ -3,8 +3,8 @@
 ## Comment installer le chat Corpus.ai sur mon site ?
 
 Le chat Corpus.ai s'installe sur votre site avec le widget d'un corpus public (type Catalogue produits ou Site et FAQ). Les étapes :
-1. Ouvrez la page du corpus, onglet Widget, et cochez « Accessible via le widget public et l'embed » dans la section Publication.
-2. Récupérez le code d'intégration de ce corpus, prêt à copier avec le bouton « Copier », dans son onglet Widget, section « Code d'intégration ». L'aide (rubrique « Intégrer le widget ») et la visite guidée le montrent aussi.
+1. Ouvrez la page du corpus, onglet Installer, et cochez « Accessible via le widget public et l'embed » dans la section Publication.
+2. Récupérez le code d'intégration de ce corpus, prêt à copier avec le bouton « Copier », dans son onglet Installer, section « Code d'intégration ». L'aide (rubrique « Intégrer le widget ») et la visite guidée le montrent aussi.
 3. Collez ce code une seule fois dans votre site, juste avant la balise de fin de page `</body>`.
 
 Une bulle apparaît alors en bas à droite de votre site. Au clic, elle s'ouvre sur le chat. Les visiteurs n'ont besoin ni de compte ni de connexion.
@@ -43,7 +43,7 @@ Le code du cadre intégré est disponible dans Aide, puis Documentation, rubriqu
 ></iframe>
 ```
 
-L'attribut `allow="microphone"` sert à la dictée vocale des visiteurs : un bouton micro apparaît dans le widget si vous activez l'option « Dictée vocale » dans l'onglet Widget de l'assistant. La dictée est décomptée sur vos crédits, environ 0,75 crédit par minute, 60 secondes au plus par dictée et 20 dictées par visiteur et par jour. L'enregistrement n'est pas conservé.
+L'attribut `allow="microphone"` sert à la dictée vocale des visiteurs : un bouton micro apparaît dans le widget si vous activez l'option « Dictée vocale » dans l'onglet Installer du corpus. Le texte s'écrit au fil de la parole, et le visiteur le relit avant d'envoyer. La dictée est décomptée sur vos crédits, environ 0,75 crédit par minute, 60 secondes au plus par dictée et 20 dictées par visiteur et par jour. L'enregistrement n'est pas conservé.
 
 Avec le cadre intégré, le chat remplit exactement la zone prévue. La taille, la position et l'affichage sur mobile sont à gérer dans votre site. Pour appliquer votre couleur, ajoutez `?color=` suivi du code couleur à la fin de l'adresse.
 
@@ -53,11 +53,11 @@ Le widget Corpus.ai s'installe sur tout site qui permet d'ajouter un morceau de 
 
 Le même corpus peut être affiché sur plusieurs sites. Par exemple, une agence de voyage peut l'installer sur son site principal et sur le mini-site d'une offre saisonnière.
 
-Pour réserver le widget à vos propres sites, indiquez-les dans la liste des sites autorisés, dans l'onglet Widget du corpus.
+Pour réserver le widget à vos propres sites, indiquez-les dans la liste des sites autorisés, dans l'onglet Installer du corpus.
 
 ## Comment réserver le widget Corpus.ai à mon site ?
 
-Dans Corpus.ai, l'onglet Widget d'un corpus contient la liste « Sites autorisés à afficher ce widget ». Indiquez un domaine par ligne, avec son adresse complète, par exemple :
+Dans Corpus.ai, l'onglet Installer d'un corpus contient la liste « Sites autorisés à afficher ce widget ». Indiquez un domaine par ligne, avec son adresse complète, par exemple :
 - https://www.mon-entreprise.fr
 - https://mon-entreprise.fr
 
@@ -67,7 +67,7 @@ Pensez à lister chaque variante de votre adresse (avec et sans « www ») et à
 
 ## Comment désactiver temporairement le widget Corpus.ai ?
 
-Dans Corpus.ai, onglet Widget du corpus, section Publication, décochez « Accessible via le widget public et l'embed », puis sauvegardez. Le widget cesse immédiatement de répondre, sur tous les sites, sans que vous ayez à retirer le code de votre site.
+Dans Corpus.ai, onglet Installer du corpus, section Publication, décochez « Accessible via le widget public et l'embed », puis sauvegardez. Le widget cesse immédiatement de répondre, sur tous les sites, sans que vous ayez à retirer le code de votre site.
 
 Recochez la case pour le remettre en service. Les documents, le comportement et les réglages du corpus ne sont pas modifiés.
 
@@ -75,11 +75,13 @@ Exemple : un cabinet qui change ses tarifs peut couper le widget le temps de met
 
 ## Comment personnaliser l'apparence du widget Corpus.ai ?
 
-Dans Corpus.ai, l'apparence du widget se règle dans l'onglet Widget du corpus, section Apparence :
+Dans Corpus.ai, l'apparence du widget se règle dans l'onglet Installer du corpus, section Apparence :
 - **le nom** affiché de l'assistant, 40 caractères au plus ;
 - **le logo**, en PNG, JPEG ou WebP, 512 Ko au plus, affiché en rond ;
 - **le message d'accueil**, 400 caractères au plus ;
 - **les questions proposées** au visiteur à l'ouverture, 4 au plus, de 100 caractères chacune.
+
+La section « Invitation à écrire » affiche, avec la bulle flottante, une petite bulle de texte à côté du bouton du widget, par défaut « Une question ? Je vous réponds tout de suite. ». Elle est activée par défaut, son texte se modifie (120 caractères au plus) et elle peut être désactivée. Elle apparaît un peu plus d'une seconde après le bouton, et ne revient pas chez un visiteur qui a déjà ouvert le chat, ni pendant 7 jours après qu'il l'a fermée.
 
 La section « Pendant la réponse » règle ce que voit le visiteur le temps que la réponse arrive : messages d'attente ou étapes.
 
@@ -108,13 +110,13 @@ Un corpus qui répond à partir de documents répond dans la langue de la questi
 
 ## Le widget Corpus.ai peut-il montrer les produits avec leur photo ?
 
-Oui, à partir du palier PME. Quand une réponse cite des produits de votre catalogue, le widget les affiche sous la réponse en cartes : image, nom, prix, disponibilité et bouton « Voir la fiche » vers la page du produit sur votre site. Il faut pour cela des colonnes de lien (« Lien », « url ») et d'image (« Image », « Photo ») dans le catalogue importé. Les cartes sont activées par défaut ; l'interrupteur « Afficher les fiches produit sous les réponses » de l'onglet Widget permet de les couper.
+Oui, à partir du palier PME. Quand une réponse cite des produits de votre catalogue, le widget les affiche sous la réponse en cartes : image, nom, prix, disponibilité et bouton « Voir la fiche » vers la page du produit sur votre site. Il faut pour cela des colonnes de lien (« Lien », « url ») et d'image (« Image », « Photo ») dans le catalogue importé. Les cartes sont activées par défaut ; l'interrupteur « Afficher les fiches produit sous les réponses » de l'onglet Installer permet de les couper.
 
 Les démos de la page d'accueil de Corpus.ai (/demos) les montrent en situation.
 
 ## Les visiteurs peuvent-ils envoyer des fichiers dans le widget Corpus.ai ?
 
-Oui, si vous l'activez. Dans Corpus.ai, onglet Widget, section Fichiers des visiteurs, cochez « Autoriser les visiteurs à envoyer des fichiers dans le chat ». Un bouton d'envoi apparaît alors dans le widget.
+Oui, si vous l'activez. Dans Corpus.ai, onglet Installer, section Fichiers des visiteurs, cochez « Autoriser les visiteurs à envoyer des fichiers dans le chat ». Un bouton d'envoi apparaît alors dans le widget.
 
 Formats acceptés : PDF, PNG, JPG, JPEG, WebP, DOCX, XLSX, CSV, TXT. Chaque fichier fait 4 Mo au plus, et une conversation en compte 5 au plus. Les fichiers sont enregistrés avec la conversation et téléchargeables depuis la liste des conversations. Ils sont joints à l'email de notification quand le visiteur demande à être recontacté.
 
@@ -133,8 +135,8 @@ Pour vérifier le rendu, ouvrez votre site sur votre téléphone après avoir co
 ## Pourquoi le widget Corpus.ai n'apparaît-il pas sur mon site ?
 
 Si le widget Corpus.ai n'apparaît pas ou ne répond pas, vérifiez dans l'ordre :
-1. **Le corpus est public** : onglet Réglages du corpus.
-2. **Le widget est publié** : onglet Widget, case « Accessible via le widget public et l'embed » cochée et sauvegardée.
+1. **Le corpus est public** : onglet Réglages du corpus, sous-onglet Général.
+2. **Le widget est publié** : onglet Installer, case « Accessible via le widget public et l'embed » cochée et sauvegardée.
 3. **Votre site est autorisé** : si la liste des sites autorisés n'est pas vide, l'adresse exacte de votre site doit y figurer, avec et sans « www » si besoin.
 4. **Le code est complet** : collé avant `</body>`, avec le bon identifiant de corpus.
 5. **Le quota n'est pas atteint** : si le corpus ne répond plus, regardez la jauge de crédits dans les Paramètres.
