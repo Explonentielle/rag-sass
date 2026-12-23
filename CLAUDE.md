@@ -72,6 +72,19 @@ par un filtre applicatif seul. Toute nouvelle requête Supabase doit
 s'appuyer sur ce RLS plutôt que ré-implémenter un contrôle d'accès à la
 main.
 
+## Actions et rappels dans l'espace du fondateur
+
+Un agent ne crée une action ou un rappel dans la rubrique « Actions » du
+fondateur que s'il l'a demandé dans la conversation, ou si l'agent l'a
+proposé et qu'il a répondu oui (une proposition sans réponse ne vaut pas
+accord). Toujours par l'outil MCP `create_task`, jamais directement en base,
+pour que la création figure dans le journal des écritures MCP et puisse être
+annulée. L'agent l'annonce en clair dans sa réponse : titre, date et heure du
+rappel, comment le supprimer. Sans demande, ce qui attend le fondateur va
+seulement dans la « Liste du fondateur » de `docs/roadmap-v2.md`. _(2026-12-23 :
+un rappel créé en base sans trace dans le journal MCP, sans que le fondateur
+se souvienne l'avoir demandé.)_
+
 ## Debug temporaire
 
 Pas de `console.log` ni de logger ad hoc : utiliser `lib/logger.ts`
