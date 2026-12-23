@@ -33,7 +33,7 @@ modèles de catalogue : 0069 appliquée par Claude le 2026-12-23 et vérifiée).
 | A3 | Service OCR passé en Node 24 (2026-12-23) : sur le VPS, `git pull` puis `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build ocr` ; ensuite ajouter un PDF scanné ou une photo d'étiquette dans un corpus | ➖ à faire par toi : le document passe « indexé » et « Ce que le corpus a lu » montre le texte de l'image |
 | A4 | Worker à reconstruire après la lecture des pages produit (P3.23, J28) | ➖ à faire par toi, même commande que A1 |
 | A5 | Worker à reconstruire pour l'import direct des boutiques Shopify et WooCommerce (P3.22, J34, aucune migration) ; une seule reconstruction suffit pour A4 et A5 si elle est faite après le push | ➖ à faire par toi, même commande que A1 |
-| A6 | Surveillance (P6.16, J35) : appliquer la migration `0072_service_heartbeats.sql` **avant** de reconstruire le worker (la même reconstruction que A4 et A5 suffit si elle est faite après), puis créer le moniteur externe sur `/api/health` (`docs/deployment.md`, section 13) et vérifier que `PRODUCT_OWNER_EMAIL` est posée sur Vercel | ➖ à faire par toi (ou migration par Claude sur ton feu vert) |
+| A6 | Surveillance (P6.16, J35) : migration `0072_service_heartbeats.sql` appliquée par Claude le 2026-12-23 ; reconstruire le worker (la même reconstruction que A4 et A5), puis créer le moniteur externe sur `/api/health` (`docs/deployment.md`, section 13) et vérifier que `PRODUCT_OWNER_EMAIL` est posée sur Vercel | ➖ à faire par toi (ou migration par Claude sur ton feu vert) |
 
 **Légende des tests faits par Claude le 2026-12-23** : « (Claude) » = vérifié
 sans navigateur, par un visiteur simulé sur l'API publique de la prod, par

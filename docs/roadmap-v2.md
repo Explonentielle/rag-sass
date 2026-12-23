@@ -165,7 +165,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.13 | Accueil : « Vos corpus » n'affiche que 4 corpus sur 6, sans dire qu'il en manque | 🚀 2026-12-21 : 6 corpus affichés, lien « Voir les N corpus » au-delà |
 | P6.14 | Chat : accueil et suggestions affichés puis remplacés par l'ancienne conversation au chargement ; dictée écrite au fur et à mesure | ✅ 2026-12-21 : historique et dictée en direct poussés, testés en prod par le fondateur |
 | P6.15 | Grand ménage du 2026-12-23 : code mort, aide client, doc technique, roadmap | 🛠️ en cours le 2026-12-23 |
-| P6.16 | Surveillance de la production : route de santé `/api/health`, battement du travailleur, moniteur externe, filet quotidien par email | 🚀 2026-12-23 : route de santé et battement du travailleur codés, migration 0072 à appliquer, travailleur à reconstruire, moniteur externe à créer par le fondateur |
+| P6.16 | Surveillance de la production : route de santé `/api/health`, battement du travailleur, moniteur externe, filet quotidien par email | 🚀 2026-12-23 : route de santé et battement du travailleur codés, migration 0072 appliquée le 2026-12-23, travailleur à reconstruire, moniteur externe à créer par le fondateur |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -264,8 +264,8 @@ Une note de passation s'écrit ici ; son récit daté va au journal.
   (migration 0071). Pages d'aide 04, 08 et 09 rechargées dans le bot
   de support le 2026-12-23. Batterie J34. L'outil MCP `import_catalog` ne prend pas
   d'adresse : la détection n'y est pas (à ajouter si un client MCP le demande).
-- P6.16 surveillance de la production : appliquer la migration 0072, puis
-  reconstruire le travailleur (il écrit son battement de cœur) ; créer le
+- P6.16 surveillance de la production : migration 0072 appliquée le
+  2026-12-23 ; reconstruire le travailleur (il écrit son battement de cœur) ; créer le
   moniteur externe sur `/api/health` (UptimeRobot ou Better Stack, toutes les
   5 minutes, `docs/deployment.md`, section Surveillance) ; vérifier que
   `PRODUCT_OWNER_EMAIL` est posée sur Vercel (destinataire du filet
@@ -282,8 +282,7 @@ tableaux) :
   reconstruction du travailleur.
 - P3.22 boutique Shopify ou WooCommerce par son adresse (batterie J34), après
   la reconstruction du travailleur.
-- P6.16 surveillance de la production (batterie J35), après la migration 0072,
-  la reconstruction du travailleur et la création du moniteur externe.
+- P6.16 surveillance de la production (batterie J35), après la reconstruction du travailleur et la création du moniteur externe.
 - P2.4 rendu du menu des démos (batterie I10).
 - P3.6 import de site (filtre par chemin, 500 pages, vagues) ; P3.16 sur un
   corpus sans conditions de vente.
