@@ -1946,7 +1946,7 @@ l'index.
 
 ### 2026-12-24 : contrôle du tableau de bord sur téléphone
 
-- Compte de test temporaire (membre de l'organisation AlexMedia, adresse en .invalid, créé en base avec l'accord du fondateur, à supprimer après le contrôle) ; Edge sans interface à 390 x 844, connexion par le vrai formulaire, 27 écrans du tableau de bord et 11 pages publiques : aucune largeur qui dépasse au sens strict, mais les captures montrent trois défauts.
+- Compte de test temporaire (membre de l'organisation AlexMedia, adresse en .invalid, créé en base avec l'accord du fondateur, supprimé le jour même après le contrôle, adhésion comprise) ; Edge sans interface à 390 x 844, connexion par le vrai formulaire, 27 écrans du tableau de bord et 11 pages publiques : aucune largeur qui dépasse au sens strict, mais les captures montrent trois défauts.
 - Paramètres, « Mon compte » : cartes plus larges que l'écran (email long dans une grille sans colonne déclarée, coupé par un parent qui masque le débordement). Correction générale dans `app/globals.css` : toute grille sans `grid-cols-*` a une colonne `minmax(0, 1fr)` ; même cause pour le champ de la bulle d'invitation dans Personnaliser.
 - Connaissances : la liste « Mise à jour automatique des pages web » sortait de sa carte ; ce réglage et la mise à jour automatique du catalogue s'empilent sous 640 px.
 - Recherche des listes : texte du champ coupé ; remplacé par « Nom du produit », « Nom du document ».
