@@ -68,10 +68,13 @@ export async function POST(request: Request) {
         }
 
         let plan: ReturnType<typeof planForPriceId> = null;
+        let status: Stripe.Subscription.Status | null = null;
         if (subscriptionId) {
           const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+          status = subscription.status;
           const priceId = subscription.items.data[0]?.price.id;
-          if (priceId) plan = planForPriceId(priceId);
+          if (ENDED_STATUSES.includes(status)) plan = 'free';
+          else if (priceId) plan = planForPriceId(priceId);
         }
 
         const { error } = await admin
@@ -79,13 +82,14 @@ export async function POST(request: Request) {
           .update({
             stripe_customer_id: customerId,
             stripe_subscription_id: subscriptionId ?? null,
-            stripe_subscription_status: subscriptionId ? 'active' : null,
+            stripe_subscription_status: status,
             ...(plan ? { plan } : {}),
           })
           .eq('id', organizationId);
 
         if (error) {
           logError('stripe_webhook.checkout_update_failed', { organizationId, error: error.message });
+          throw new Error(error.message);
         } else {
           logInfo('stripe_webhook.checkout_completed', { organizationId, plan });
         }
@@ -94,7 +98,8 @@ export async function POST(request: Request) {
 
       // Renewal, upgrade/downgrade, or a failed-payment status change.
       case 'customer.subscription.updated': {
-        const subscription = event.data.object as Stripe.Subscription;
+        // État actuel plutôt que celui de l'événement : renvoyé en retard, il rouvrirait un abonnement terminé depuis.
+        const subscription = await stripe.subscriptions.retrieve((event.data.object as Stripe.Subscription).id);
         const customerId =
           typeof subscription.customer === 'string' ? subscription.customer : subscription.customer.id;
         const priceId = subscription.items.data[0]?.price.id;
@@ -114,6 +119,7 @@ export async function POST(request: Request) {
 
         if (error) {
           logError('stripe_webhook.subscription_update_failed', { customerId, error: error.message });
+          throw new Error(error.message);
         } else {
           logInfo('stripe_webhook.subscription_updated', { customerId, status: subscription.status, plan });
         }
@@ -138,6 +144,7 @@ export async function POST(request: Request) {
 
         if (error) {
           logError('stripe_webhook.subscription_delete_failed', { customerId, error: error.message });
+          throw new Error(error.message);
         } else {
           logInfo('stripe_webhook.subscription_deleted', { customerId });
         }
@@ -154,8 +161,9 @@ export async function POST(request: Request) {
       eventType: event.type,
       error: err instanceof Error ? err.message : String(err),
     });
-    // Still 200: Stripe retries on non-2xx, which would just repeat the
-    // same failure. Logged above for investigation instead.
+    // 500 : Stripe renvoie l'événement plus tard (jusqu'à 3 jours). Sans cela, une panne passagère de la base
+    // laisserait un client payant sur l'ancien palier. Chaque cas réécrit les mêmes valeurs : le rejouer est sans effet.
+    return NextResponse.json({ error: 'Traitement échoué, à renvoyer.' }, { status: 500 });
   }
 
   return NextResponse.json({ received: true });

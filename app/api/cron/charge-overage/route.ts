@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { getStripeClient, chargeOverage } from '@/lib/billing/stripe';
+import { getStripeClient } from '@/lib/billing/stripe';
+import { chargeOverageBlocks } from '@/lib/billing/overage';
 import { getMonthlyUsage, startOfCurrentMonthDate } from '@/lib/billing/usage';
 import { PLAN_LIMITS, OVERAGE_BLOCK_SIZE, OVERAGE_CHARGE_CENTS } from '@/lib/billing/plans';
-import { logInfo, logWarn, logError } from '@/lib/logger';
+import { logError } from '@/lib/logger';
 import type { OrgPlan } from '@/types/database';
 
 interface OverageOrgRow {
@@ -79,38 +80,15 @@ export async function GET(request: Request) {
         continue;
       }
 
-      const amountCents = blocksToCharge * OVERAGE_CHARGE_CENTS;
-      try {
-        const stripe = getStripeClient();
-        const paymentIntent = await chargeOverage(stripe, {
-          customerId: org.stripe_customer_id,
-          subscriptionId: org.stripe_subscription_id,
-          amountCents,
-        });
-        await admin.from('overage_charges').insert({
-          organization_id: org.id,
-          period_start: periodStart,
-          blocks_charged: blocksToCharge,
-          amount_cents: amountCents,
-          stripe_payment_intent_id: paymentIntent.id,
-          status: 'succeeded',
-        });
-        results.charged += 1;
-        logInfo('cron.charge_overage_succeeded', { organizationId: org.id, blocksToCharge, amountCents });
-      } catch (err) {
-        await admin.from('overage_charges').insert({
-          organization_id: org.id,
-          period_start: periodStart,
-          blocks_charged: blocksToCharge,
-          amount_cents: amountCents,
-          status: 'failed',
-        });
-        results.failed += 1;
-        logWarn('cron.charge_overage_failed', {
-          organizationId: org.id,
-          error: err instanceof Error ? err.message : String(err),
-        });
-      }
+      const outcome = await chargeOverageBlocks(admin, getStripeClient(), {
+        organizationId: org.id,
+        customerId: org.stripe_customer_id,
+        subscriptionId: org.stripe_subscription_id,
+        periodStart,
+        blocks: blocksToCharge,
+        amountCents: blocksToCharge * OVERAGE_CHARGE_CENTS,
+      });
+      results[outcome] += 1;
     }
 
     return NextResponse.json(results);

@@ -1,3 +1,4 @@
+import { cancelSubscription, getStripeClient } from '@/lib/billing/stripe';
 import { NextResponse } from 'next/server';
 import { reportDbError } from '@/lib/reportError';
 import { createClient } from '@/lib/supabase/server';
@@ -47,7 +48,7 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
 
   const { data: org } = await supabase
     .from('organizations')
-    .select('id, name')
+    .select('id, name, stripe_subscription_id')
     .eq('id', params.id)
     .single();
 
@@ -55,8 +56,25 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
     return NextResponse.json({ error: 'Organisation introuvable.' }, { status: 404 });
   }
 
+  // Avant tout effacement : une organisation supprimée ne doit plus jamais être prélevée.
+  if (org.stripe_subscription_id) {
+    try {
+      await cancelSubscription(getStripeClient(), org.stripe_subscription_id);
+      logInfo('organization.subscription_cancelled', { organizationId: org.id });
+    } catch (err) {
+      logError('organization.subscription_cancel_failed', {
+        organizationId: org.id,
+        error: err instanceof Error ? err.message : String(err),
+      });
+      return NextResponse.json(
+        { error: 'L’abonnement n’a pas pu être résilié, rien n’a été supprimé. Réessayez dans un instant, ou contactez le support.' },
+        { status: 502 }
+      );
+    }
+  }
+
   // Fichiers de catalogue importés compris (oubli constaté le 2026-12-22).
-  const [documents, trashed, imports] = await Promise.all([
+  const [documents, trashed, imports, versions] = await Promise.all([
     allRows((from, to) =>
       supabase.from('documents').select('storage_path, chatbots!inner(organization_id)').eq('chatbots.organization_id', params.id).order('id').range(from, to)
     ),
@@ -64,12 +82,17 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
       supabase.from('document_trash').select('document, chatbots!inner(organization_id)').eq('chatbots.organization_id', params.id).order('id').range(from, to)
     ),
     allRows((from, to) => supabase.from('import_jobs').select('storage_path').eq('organization_id', params.id).order('id').range(from, to)),
+    // Anciennes versions gardées par le journal MCP : il part avec l'organisation, pas leurs fichiers.
+    allRows((from, to) =>
+      getAdminClient().from('mcp_writes').select('previous').eq('organization_id', params.id).eq('tool', 'update_document').order('id').range(from, to)
+    ),
   ]);
 
   const storagePaths = [
     ...documents.rows.map((d) => d.storage_path),
     ...trashed.rows.map((t) => t.document.storage_path),
     ...imports.rows.map((j) => j.storage_path),
+    ...versions.rows.map((v) => (v.previous?.kind === 'document' ? v.previous.path : null)),
   ].filter((p): p is string => !!p);
 
   try {

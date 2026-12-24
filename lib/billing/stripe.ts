@@ -61,7 +61,7 @@ export function planForPriceId(priceId: string): OrgPlan | null {
  */
 export async function chargeOverage(
   stripe: Stripe,
-  params: { customerId: string; subscriptionId: string | null; amountCents: number }
+  params: { customerId: string; subscriptionId: string | null; amountCents: number; idempotencyKey?: string }
 ): Promise<Stripe.PaymentIntent> {
   const { customerId, subscriptionId, amountCents } = params;
 
@@ -81,14 +81,27 @@ export async function chargeOverage(
     throw new Error(`Aucun moyen de paiement enregistré pour le client Stripe ${customerId}.`);
   }
 
-  return stripe.paymentIntents.create({
+  const intent: Stripe.PaymentIntentCreateParams = {
     customer: customerId,
     amount: amountCents,
     currency: 'eur',
     payment_method: paymentMethodId,
     off_session: true,
     confirm: true,
-  });
+  };
+  return params.idempotencyKey
+    ? stripe.paymentIntents.create(intent, { idempotencyKey: params.idempotencyKey })
+    : stripe.paymentIntents.create(intent);
+}
+
+/** Résilie tout de suite ; un abonnement déjà terminé ou inconnu de Stripe n'est pas une erreur. */
+export async function cancelSubscription(stripe: Stripe, subscriptionId: string): Promise<void> {
+  try {
+    await stripe.subscriptions.cancel(subscriptionId);
+  } catch (err) {
+    if ((err as { code?: string } | null)?.code === 'resource_missing') return;
+    throw err;
+  }
 }
 
 /**
