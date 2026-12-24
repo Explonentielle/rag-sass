@@ -174,6 +174,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.21 | Page Modèles lisible : modèles de catalogue en tableau compact en tête, texte des modèles de comportement replié avec un dépliant (retour du fondateur du 2026-12-23) | ✅ 2026-12-23 (`e98c1d4`), validé par le fondateur (J42) |
 | P6.22 | Onglets d'un corpus public simplifiés pour un client non technique (retour des collègues du fondateur du 2026-12-23 : « trop tech ») : Installer en parcours de 3 étapes (bulle ou barre de recherche, un seul code affiché ; adresse du site avec « www » ajouté d'office ; code, message pour le webmaster, pas à pas WordPress, Wix, Shopify) et bouton « Mettre en ligne / hors ligne » ; nouvel onglet Personnaliser avec aperçu en direct et couleur réglable à l'écran (migration 0073) ; fiches produit, fichiers et dictée des visiteurs réglés dans Capacités ; « Visibilité » renommée « Pour qui est ce corpus ? » (ce n'est pas la mise en ligne). Point 4, identité de marque réglée une fois pour l'organisation : pas fait, attend la confirmation du fondateur | 🚀 2026-12-23 : codé, migration 0073 appliquée et vérifiée, pages d'aide rechargées ; rendu non vu à l'écran, batterie J43 à J46 |
 | P6.23 | Bulles d'aide « i » à côté des réglages, pour un client non technique (demande du fondateur du 2026-12-23) : état des lieux dans `docs/audit-aide-ecrans-2026-12.md`, composant commun `InfoTip` (survol, toucher, clavier) et `DeveloperDetails` (technique replié), puis les écrans par lots | 🚀 2026-12-23 : lots 1 à 3 faits (Prospects et intégrations, Connaissances, Catalogue), batterie J47 à J49 ; lots 4 à 7 (Comportement, Général et Capacités, Connecteurs, Paramètres) à faire ; décision sur le mot « corpus » en attente |
+| P6.24 | Réduire le CPU Vercel (alerte du 2026-12-24 : 75 % des 4 h gratuites de « Fluid Active CPU », 2 h 57 sur 30 jours) : mesuré, ce n'est ni les fichiers ni la lecture des documents, c'est l'usage du tableau de bord (préchargement des liens, suivi de lecture document par document toutes les 2 s, actualisations de l'onglet). Suivi groupé à intervalle croissant, préchargement coupé sur les liens lourds ; contrôle de session des requêtes publiques écarté (mesuré : aucun appel réseau sans connexion) | 🚀 2026-12-24 : codé ; mesure après (batterie J54, J55) à faire, à annuler si rien ne bouge ; pages lourdes (point 4) après lecture d'Observability |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -288,7 +289,11 @@ cochée est retirée à la session suivante.
 - [ ] VPS : reconstruire le worker pour P3.27 (commande plus haut).
 - [ ] Vercel : vérifier `PRODUCT_OWNER_EMAIL` et `CRON_SECRET` ; régler la
   conservation des déploiements ; passer à Vercel Pro dès les premiers
-  clients payants (l'offre Hobby exclut l'usage commercial).
+  clients payants (l'offre Hobby exclut l'usage commercial). CPU à 75 % du
+  gratuit le 2026-12-24 (P6.24) ; à trancher : Pro ou hébergement de l'app
+  sur un second VPS (avis donné le 2026-12-24).
+- [ ] P6.24 : faire les mesures J54 et J55 après le déploiement, et envoyer une
+  capture de Vercel, Observability, puis Functions triées par CPU (point 4).
 - [ ] Supabase : « Confirm email », protection contre les mots de passe
   compromis (P0.7), test d'une invitation vers une adresse sans compte
   (P0.6).
