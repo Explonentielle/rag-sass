@@ -1940,6 +1940,14 @@ l'index.
 - Crédits OpenAI : pas d'API du solde prépayé ; dépense du mois par l'API « organization/costs » avec une clé Admin (`lib/admin/openaiCosts.ts`).
 - Pas encore : double authentification du compte administrateur (Supabase la permet, l'app ne la propose pas encore), entrée dans le menu latéral (lien dans Paramètres pour les administrateurs seulement).
 
+### 2026-12-24 : contrôle du tableau de bord sur téléphone
+
+- Compte de test temporaire (membre de l'organisation AlexMedia, adresse en .invalid, créé en base avec l'accord du fondateur, à supprimer après le contrôle) ; Edge sans interface à 390 x 844, connexion par le vrai formulaire, 27 écrans du tableau de bord et 11 pages publiques : aucune largeur qui dépasse au sens strict, mais les captures montrent trois défauts.
+- Paramètres, « Mon compte » : cartes plus larges que l'écran (email long dans une grille sans colonne déclarée, coupé par un parent qui masque le débordement). Correction générale dans `app/globals.css` : toute grille sans `grid-cols-*` a une colonne `minmax(0, 1fr)` ; même cause pour le champ de la bulle d'invitation dans Personnaliser.
+- Connaissances : la liste « Mise à jour automatique des pages web » sortait de sa carte ; ce réglage et la mise à jour automatique du catalogue s'empilent sous 640 px.
+- Recherche des listes : texte du champ coupé ; remplacé par « Nom du produit », « Nom du document ».
+- Non corrigé : la bulle du bot de support, fixe en bas à droite, recouvre un peu de contenu au défilement (comportement habituel d'un widget).
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

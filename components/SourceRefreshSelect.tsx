@@ -40,7 +40,7 @@ export default function SourceRefreshSelect({
   }
 
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+    <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 sm:flex-row sm:items-start">
       <span className="flex-1">
         <span className="flex items-center text-sm font-medium text-slate-900">
           Mise à jour automatique des pages web
@@ -58,7 +58,7 @@ export default function SourceRefreshSelect({
         disabled={saving}
         onChange={(e) => handleChange(e.target.value)}
         aria-label="Fréquence de mise à jour des pages web"
-        className="flex-shrink-0 rounded-lg border border-slate-400 bg-white px-2 py-1.5 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-50"
+        className="w-full flex-shrink-0 rounded-lg border border-slate-400 bg-white px-2 py-1.5 sm:w-auto text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-50"
       >
         {(Object.keys(SOURCE_REFRESH_LABELS) as SourceRefreshFrequency[]).map((frequency) => (
           <option key={frequency} value={frequency}>

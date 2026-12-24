@@ -26,6 +26,12 @@ h1, h2, h3 {
 
 /* Focus clavier toujours visible (design system P6.6) ; les champs ont leur propre anneau. */
 @layer base {
+  /* Une grille sans colonnes déclarées a une colonne qui ne s'élargit jamais au-delà de l'écran (un email long élargissait
+     les cartes de Paramètres sur téléphone, contrôle du 2026-12-24). Les classes grid-cols-* passent avant. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   :focus-visible {
     outline: 2px solid theme('colors.brand.500');
     outline-offset: 2px;

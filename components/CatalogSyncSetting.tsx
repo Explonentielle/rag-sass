@@ -58,7 +58,7 @@ export default function CatalogSyncSetting({
 
   const paused = value === 'daily' && source.paused;
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+    <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 sm:flex-row sm:items-start">
       <span className="flex-1 space-y-1">
         <span className="flex items-center text-sm font-medium text-slate-900">
           Mettre à jour le catalogue automatiquement
@@ -89,7 +89,7 @@ export default function CatalogSyncSetting({
         disabled={saving}
         onChange={(e) => save(e.target.value as CatalogSyncFrequency)}
         aria-label="Mise à jour automatique du catalogue"
-        className="flex-shrink-0 rounded-lg border border-slate-400 bg-white px-2 py-1.5 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-50"
+        className="w-full flex-shrink-0 rounded-lg border border-slate-400 bg-white px-2 py-1.5 sm:w-auto text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-50"
       >
         {(Object.keys(LABELS) as CatalogSyncFrequency[]).map((frequency) => (
           <option key={frequency} value={frequency}>

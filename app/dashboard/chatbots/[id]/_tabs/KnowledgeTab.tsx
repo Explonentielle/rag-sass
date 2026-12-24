@@ -336,7 +336,7 @@ export default async function KnowledgeTab({ chatbot, plan, lists }: TabProps) {
             total={productsTotal}
             shown={products.length}
             keep={listParams(othersView, { query: 'docs', page: 'dpage', size: 'dpar' })}
-            placeholder="Chercher un produit par son nom..."
+            placeholder="Nom du produit"
             noun="produits"
           />
         )}
@@ -357,7 +357,7 @@ export default async function KnowledgeTab({ chatbot, plan, lists }: TabProps) {
           total={othersCount}
           shown={others.length}
           keep={splitProducts ? listParams(productView, { query: 'produits', page: 'page', size: 'par' }) : {}}
-          placeholder="Chercher un document par son nom..."
+          placeholder="Nom du document"
           noun="documents"
         />
       )}
