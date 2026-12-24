@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { reportDbError } from '@/lib/reportError';
 import { createClient } from '@/lib/supabase/server';
 import { describeImportJob } from '@/lib/catalog/importJobs';
 
@@ -30,6 +31,13 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
     return NextResponse.json({ error: 'Cet import est déjà terminé.' }, { status: 400 });
   }
   // Le travailleur vérifie le statut à chaque lot : les produits déjà traités restent dans le corpus.
-  await supabase.from('import_jobs').update({ status: 'cancelled', finished_at: new Date().toISOString() }).eq('id', id);
+  const { data: cancelled, error } = await supabase
+    .from('import_jobs')
+    .update({ status: 'cancelled', finished_at: new Date().toISOString() })
+    .eq('id', id)
+    .eq('status', job.status)
+    .select('id');
+  if (error) return NextResponse.json({ error: reportDbError('import_job.cancel_failed', error, { jobId: id }).message }, { status: 500 });
+  if (!cancelled?.length) return NextResponse.json({ error: 'L’import vient de changer d’étape : réessayez.' }, { status: 409 });
   return NextResponse.json({ ok: true });
 }

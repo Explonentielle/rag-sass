@@ -48,11 +48,15 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
 
   // RLS (custom_templates_delete: is_org_admin) enforces tenant scoping and
   // role requirement.
-  const { error } = await supabase.from('custom_templates').delete().eq('id', params.id);
+  const { data: deleted, error } = await supabase.from('custom_templates').delete().eq('id', params.id).select('id');
 
   if (error) {
     const { message } = reportDbError('template.delete_failed', error, { templateId: params.id });
     return NextResponse.json({ error: message }, { status: 400 });
+  }
+  // Le RLS ne renvoie pas d'erreur : aucune ligne touchée veut dire inconnu, ou droits insuffisants.
+  if (!deleted?.length) {
+    return NextResponse.json({ error: 'Modèle introuvable, ou réservé aux propriétaires et administrateurs.' }, { status: 404 });
   }
 
   return NextResponse.json({ ok: true });

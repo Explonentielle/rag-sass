@@ -100,7 +100,7 @@ export async function createGeneratedDocument(
       );
     }
     if (chatbot?.generated_auto_email) {
-      await queueDocumentEmail(supabase, {
+      await queueDocumentEmail({
         documentId: data.id,
         organizationId: params.organizationId,
         createdBy: params.createdBy,
@@ -189,7 +189,8 @@ export async function removeFromMemory(supabase: Client, documentId: string): Pr
     .single();
   if (!doc?.memory_document_id) return;
   await deleteDocumentChunks(doc.memory_document_id);
-  await supabase.from('documents').delete().eq('id', doc.memory_document_id);
+  const { error } = await supabase.from('documents').delete().eq('id', doc.memory_document_id);
+  if (error) throw new Error(error.message);
   await supabase.from('generated_documents').update({ memory_document_id: null }).eq('id', documentId);
 }
 
@@ -199,7 +200,6 @@ export async function removeFromMemory(supabase: Client, documentId: string): Pr
  * réglage du corpus, jamais choisis par le modèle.
  */
 export async function queueDocumentEmail(
-  supabase: Client,
   params: {
     documentId: string;
     organizationId: string;

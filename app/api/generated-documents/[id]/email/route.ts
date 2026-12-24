@@ -47,7 +47,7 @@ export async function POST(request: Request, { params: paramsPromise }: { params
   if (!doc) return NextResponse.json({ error: 'Document introuvable.' }, { status: 404 });
 
   try {
-    const result = await queueDocumentEmail(supabase, {
+    const result = await queueDocumentEmail({
       documentId: doc.id,
       organizationId: doc.organization_id,
       createdBy: user.id,

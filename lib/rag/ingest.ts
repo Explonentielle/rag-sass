@@ -140,7 +140,7 @@ async function runIngestionUnmetered(
 
     await es.indices.refresh({ index: CHUNKS_INDEX });
 
-    await supabase
+    const { error: statusError } = await supabase
       .from('documents')
       .update({
         status: 'indexed',
@@ -149,6 +149,8 @@ async function runIngestionUnmetered(
         error_message: null,
       })
       .eq('id', documentId);
+    // Sans cela le document resterait « en cours » à l'écran, sans aucune trace.
+    if (statusError) throw new Error(`Statut du document non enregistré : ${statusError.message}`);
 
     logInfo('ingest.success', { ...logCtx, chunkCount: indexedCount, facetFields: Object.keys(facets).length });
     return { status: 'indexed', chunkCount: indexedCount };

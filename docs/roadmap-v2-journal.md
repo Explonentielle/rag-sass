@@ -1997,6 +1997,23 @@ l'index.
 - Six modèles de comportement pour les corpus « Documents internes » : achats, RH, marketing, finance, juridique, informatique (`lib/ai/prompts.ts`). Ils reviennent sur le choix du 2026-11-29 (pas de modèle par métier) ; à retirer sans effet sur les corpus existants si la liste paraît trop longue.
 - Garde-fous propres à chaque métier : pas de donnée personnelle (RH), pas d'avis juridique ou fiscal, jamais de mot de passe. Réponses non évaluées avec un vrai modèle (batterie J76).
 
+### 2026-12-24 (nuit) : P6.28, audit du code
+
+Corrigé :
+- **Suppression d'un corpus** : l'index, les fichiers et le logo étaient effacés avant le contrôle des droits, et le refus du RLS ne renvoie pas d'erreur : un simple membre pouvait vider un corpus et lire « supprimé ». Rôle vérifié d'abord.
+- **Adresses internes** (`lib/ssrfGuard.ts`) : une adresse IPv4 écrite en IPv6 (`::ffff:127.0.0.1`), `fe90::` à `febf::` et plusieurs plages réservées passaient. Listes complètes et testées.
+- **Fichiers Word** : la table de styles fournie par le fichier n'est plus lue (faille connue de `mammoth`).
+- **Organisation supprimée** : son abonnement Stripe continuait d'être prélevé. Il est résilié d'abord ; en cas d'échec, rien n'est supprimé. Les anciennes versions de documents (P5.8) sont effacées aussi.
+- **Dépassement** : prélèvement enregistré après coup, sans contrôle ; un échec d'écriture aurait fait prélever deux fois. La ligne est écrite avant (`lib/billing/overage.ts`). Réponse de Stripe perdue : on garde la ligne, `cron.charge_overage_uncertain` est journalisé et le paiement se vérifie à la main.
+- **Webhook Stripe** : une panne de base répondait 200, l'événement était perdu et le client payant restait sur son ancien palier. Il répond 500, Stripe renvoie ; l'état de l'abonnement est relu chez Stripe, un événement en retard ne rouvre donc rien.
+- **Erreurs passées sous silence** : annulation d'un import, statut final d'un document (restait « en cours »), retrait d'un document généré de la mémoire, suppression d'un modèle par un membre.
+
+Vu, pas corrigé :
+- `cross-spawn` (critique, mais sous Windows seulement et par des outils), `mammoth` (contourné), `parse5` par `jsdom` 24 (une page piégée peut bloquer l'analyse) : mises à jour à accepter.
+- Réponse DNS qui change entre le contrôle et la connexion (limite déjà connue) : demande une bibliothèque de plus.
+- `purge-conversations` accepte un appel sans secret si `CRON_SECRET` manque sur Vercel : à vérifier (liste du fondateur).
+- Pas de code mort, pas de `console.log`, pas de couleur en dur, pas de test ignoré.
+
 ### 2026-12-25 : migration 0077 appliquée
 
 - Migration `0077_site_imports.sql` appliquée en production avec l'accord du fondateur (version `20261225100136`) : table `site_imports`, ses index, sa règle de lecture, `claim_site_import` et `mcp_rate_add`. Le compteur de suppressions par clé MCP est donc exact à partir de maintenant.
