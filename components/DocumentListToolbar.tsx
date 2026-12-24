@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { LIST_PAGE_SIZES, pageCount, type ListView } from '@/lib/documents/listView';
+import { DEFAULT_LIST_PAGE_SIZE, pageCount, type ListView } from '@/lib/documents/listView';
+import PageSizeLinks from '@/components/PageSizeLinks';
 
 // Recherche par nom, nombre de lignes par page et pages d'une liste de l'onglet Connaissances, sans JavaScript :
 // un formulaire GET et des liens. Les réglages de l'autre liste de la page sont gardés dans l'adresse.
@@ -43,7 +44,7 @@ export default function DocumentListToolbar({
       ...keep,
       ...(v.query && { [names.query]: v.query }),
       ...(v.page > 1 && { [names.page]: String(v.page) }),
-      ...(v.size !== LIST_PAGE_SIZES[0] && { [names.size]: String(v.size) }),
+      ...(v.size !== DEFAULT_LIST_PAGE_SIZE && { [names.size]: String(v.size) }),
     });
     return `${baseHref}?${params.toString()}#${anchor}`;
   };
@@ -55,7 +56,7 @@ export default function DocumentListToolbar({
         {Object.entries(keep).map(([k, v]) => (
           <input key={k} type="hidden" name={k} value={v} />
         ))}
-        {view.size !== LIST_PAGE_SIZES[0] && <input type="hidden" name={names.size} value={view.size} />}
+        {view.size !== DEFAULT_LIST_PAGE_SIZE && <input type="hidden" name={names.size} value={view.size} />}
         <input
           type="search"
           name={names.query}
@@ -75,21 +76,7 @@ export default function DocumentListToolbar({
       </form>
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-slate-600">
-        <div className="flex flex-wrap items-center gap-1" role="group" aria-label={`Nombre de ${noun} par page`}>
-          <span className="mr-1">Afficher</span>
-          {LIST_PAGE_SIZES.map((size) =>
-            size === view.size ? (
-              <span key={size} aria-current="true" className="rounded-md bg-slate-900 px-2 py-0.5 font-medium text-white">
-                {size}
-              </span>
-            ) : (
-              <Link prefetch={false} key={size} href={href({ size, page: 1 })} className="rounded-md px-2 py-0.5 hover:bg-slate-100">
-                {size}
-              </Link>
-            )
-          )}
-          <span className="ml-1">par page</span>
-        </div>
+        <PageSizeLinks current={view.size} hrefFor={(size) => href({ size, page: 1 })} noun={noun} />
         {pages > 1 && (
           <nav className="flex flex-wrap items-center gap-2" aria-label={`Pages des ${noun}`}>
             {view.page > 1 && (

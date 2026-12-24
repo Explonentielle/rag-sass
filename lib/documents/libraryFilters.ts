@@ -1,9 +1,9 @@
 import type { DocumentStatus } from '@/types/database';
+import { DEFAULT_LIST_PAGE_SIZE, parsePageSize } from '@/lib/documents/listView';
 
 // Recherche, filtres et pages de la Bibliothèque (roadmap V2 P6.6), lus dans
 // l'adresse : la page reste un composant serveur, sans JavaScript.
 
-export const LIBRARY_PAGE_SIZE = 50;
 export const LIBRARY_QUERY_MAX = 100;
 
 export const LIBRARY_STATES = {
@@ -19,6 +19,8 @@ export interface LibraryFilters {
   corpusId: string | null;
   state: LibraryState | null;
   page: number;
+  /** Lignes par page (paramètre « par »), 25 par défaut. */
+  size?: number;
 }
 
 function first(value: string | string[] | undefined): string {
@@ -42,6 +44,7 @@ export function parseLibraryFilters(
     corpusId: corpusIds.includes(corpus) ? corpus : null,
     state: isLibraryState(state) ? state : null,
     page: Number.isFinite(page) && page > 1 ? page : 1,
+    size: parsePageSize(first(params.par)),
   };
 }
 
@@ -51,16 +54,22 @@ export function containsPattern(query: string): string {
 }
 
 /** Adresse de la Bibliothèque avec ces filtres (la page 1 et les filtres vides sont omis). */
-export function libraryHref(basePath: string, filters: LibraryFilters, page = filters.page): string {
+export function libraryHref(basePath: string, filters: LibraryFilters, page = filters.page, size = filters.size ?? DEFAULT_LIST_PAGE_SIZE): string {
   const params = new URLSearchParams();
   if (filters.query) params.set('q', filters.query);
   if (filters.corpusId) params.set('corpus', filters.corpusId);
   if (filters.state) params.set('etat', filters.state);
   if (page > 1) params.set('page', String(page));
+  if (size !== DEFAULT_LIST_PAGE_SIZE) params.set('par', String(size));
   const qs = params.toString();
   return qs ? `${basePath}?${qs}` : basePath;
 }
 
 export function hasActiveFilters(filters: LibraryFilters): boolean {
   return Boolean(filters.query || filters.corpusId || filters.state);
+}
+
+/** Lignes par page de la Bibliothèque. */
+export function librarySize(filters: LibraryFilters): number {
+  return filters.size ?? DEFAULT_LIST_PAGE_SIZE;
 }

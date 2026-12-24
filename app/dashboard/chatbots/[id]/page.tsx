@@ -62,7 +62,7 @@ function TabContent({ tab, kind, props }: { tab: CorpusTab; kind: CorpusKind; pr
 
 export default async function CorpusPage({ params: paramsPromise, searchParams: searchParamsPromise }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string; produits?: string; page?: string; par?: string; docs?: string; dpage?: string; dpar?: string }>;
+  searchParams: Promise<{ tab?: string; produits?: string; page?: string; par?: string; docs?: string; dpage?: string; dpar?: string; corbeille?: string; cpage?: string; cpar?: string }>;
 }) {
   const params = await paramsPromise;
   const searchParams = await searchParamsPromise;
@@ -165,6 +165,7 @@ export default async function CorpusPage({ params: paramsPromise, searchParams: 
                 tab,
                 products: parseListView({ query: searchParams.produits, page: searchParams.page, size: searchParams.par }),
                 others: parseListView({ query: searchParams.docs, page: searchParams.dpage, size: searchParams.dpar }),
+                trash: parseListView({ query: searchParams.corbeille, page: searchParams.cpage, size: searchParams.cpar }),
               },
             }}
           />

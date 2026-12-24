@@ -64,6 +64,11 @@ export default async function KnowledgeTab({ chatbot, plan, lists }: TabProps) {
   const listTab = lists?.tab ?? '';
   const productView = lists?.products ?? parseListView({});
   const othersView = lists?.others ?? parseListView({});
+  const trashView = lists?.trash ?? parseListView({});
+  // Paramètres d'adresse des trois listes : chacune garde ceux des deux autres quand on y navigue.
+  const PRODUCT_PARAMS = { query: 'produits', page: 'page', size: 'par' };
+  const OTHER_PARAMS = { query: 'docs', page: 'dpage', size: 'dpar' };
+  const TRASH_PARAMS = { query: 'corbeille', page: 'cpage', size: 'cpar' };
   // Caractères spéciaux de LIKE neutralisés : « 50% » cherche « 50% », pas tout.
   const connectorsAllowed = !!plan && CONNECTORS_ALLOWED_PLANS.includes(plan);
   // Modèles de catalogue (roadmap V2 P3.21) : lus seulement si l'organisation a droit au catalogue.
@@ -95,7 +100,12 @@ export default async function KnowledgeTab({ chatbot, plan, lists }: TabProps) {
     // Derniers imports de catalogue (item 105), pour suivre ceux en cours.
     supabase.from('import_jobs').select('*').eq('chatbot_id', chatbot.id).order('created_at', { ascending: false }).limit(3),
     // Corbeille (roadmap V2 P6.7, migration 0057).
-    supabase.from('document_trash').select('id, document, deleted_at').eq('chatbot_id', chatbot.id).order('deleted_at', { ascending: false }).limit(500),
+    (() => {
+      const query = supabase.from('document_trash').select('id, document, deleted_at', { count: 'exact' }).eq('chatbot_id', chatbot.id);
+      return (trashView.query ? query.ilike('document->>filename', containsPattern(trashView.query)) : query)
+        .order('deleted_at', { ascending: false })
+        .range(...pageRange(trashView));
+    })(),
     catalogTemplatesShown ? loadCatalogTemplates(supabase, chatbot.organization_id) : Promise.resolve(null),
     catalogTemplatesShown ? getUserOrgs() : Promise.resolve([]),
     // Mise à jour automatique du catalogue importé par adresse (roadmap V2 P3.26).
@@ -130,6 +140,7 @@ export default async function KnowledgeTab({ chatbot, plan, lists }: TabProps) {
     })
   );
   const connected = new Set(connections.map((c) => c.provider));
+  const trashTotal = trashResult.count ?? 0;
   const trashed = (logQueryError('corpus_knowledge.trash_failed', { chatbotId: chatbot.id }, trashResult.data, trashResult.error) ?? []).map((t) => ({
     id: t.id,
     filename: t.document.filename,
@@ -335,7 +346,7 @@ export default async function KnowledgeTab({ chatbot, plan, lists }: TabProps) {
             view={productView}
             total={productsTotal}
             shown={products.length}
-            keep={listParams(othersView, { query: 'docs', page: 'dpage', size: 'dpar' })}
+            keep={{ ...listParams(othersView, OTHER_PARAMS), ...listParams(trashView, TRASH_PARAMS) }}
             placeholder="Nom du produit"
             noun="produits"
           />
@@ -356,17 +367,31 @@ export default async function KnowledgeTab({ chatbot, plan, lists }: TabProps) {
           view={othersView}
           total={othersCount}
           shown={others.length}
-          keep={splitProducts ? listParams(productView, { query: 'produits', page: 'page', size: 'par' }) : {}}
+          keep={{ ...(splitProducts ? listParams(productView, PRODUCT_PARAMS) : {}), ...listParams(trashView, TRASH_PARAMS) }}
           placeholder="Nom du document"
           noun="documents"
         />
       )}
 
-      {trashed.length > 0 && (
+      {(trashTotal > 0 || trashView.query) && (
         <TabSection
-          title={`Corbeille (${trashed.length.toLocaleString('fr-FR')})`}
+          id="liste-corbeille"
+          title={`Corbeille (${trashTotal.toLocaleString('fr-FR')})`}
           description={`Documents mis à la corbeille : le corpus ne s’en sert plus. Restaurez-les dans les ${TRASH_DAYS} jours ; au-delà, ils sont supprimés définitivement avec leur original.`}
         >
+          <DocumentListToolbar
+            baseHref={`/dashboard/chatbots/${chatbot.id}`}
+            tab={listTab}
+            anchor="liste-corbeille"
+            names={TRASH_PARAMS}
+            view={trashView}
+            total={trashTotal}
+            shown={trashed.length}
+            keep={{ ...(splitProducts ? listParams(productView, PRODUCT_PARAMS) : {}), ...listParams(othersView, OTHER_PARAMS) }}
+            placeholder="Nom du document"
+            noun="documents"
+          />
+          {trashed.length === 0 && <p className="text-sm text-slate-500">Aucun document de la corbeille ne contient « {trashView.query} ».</p>}
           <DocumentTrashList documents={trashed} />
         </TabSection>
       )}

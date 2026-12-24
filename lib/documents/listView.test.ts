@@ -4,12 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_LIST_PAGE_SIZE, containsPattern, pageCount, pageRange, parseListView } from './listView';
 
 describe('parseListView', () => {
-  it('shows 50 lines by default, and only the proposed sizes', () => {
+  it('shows 25 lines by default, and only the proposed sizes', () => {
     expect(parseListView({})).toEqual({ query: '', page: 1, size: DEFAULT_LIST_PAGE_SIZE });
     expect(parseListView({ size: '1000' }).size).toBe(1000);
     expect(parseListView({ size: '100' }).size).toBe(100);
-    expect(parseListView({ size: '5000' }).size).toBe(50);
-    expect(parseListView({ size: 'abc' }).size).toBe(50);
+    expect(parseListView({ size: '50' }).size).toBe(50);
+    expect(parseListView({ size: '5000' }).size).toBe(25);
+    expect(parseListView({ size: 'abc' }).size).toBe(25);
   });
 
   it('keeps a page number of at least 1 and a short trimmed search', () => {

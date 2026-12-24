@@ -8,10 +8,12 @@ import { CONNECTORS_ALLOWED_PLANS, GENERATED_DOCS_ALLOWED_PLANS } from '@/lib/bi
 import { logQueryError } from '@/lib/supabaseResult';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Pagination } from '@/components/ui/Pagination';
+import PageSizeLinks from '@/components/PageSizeLinks';
+import { DEFAULT_LIST_PAGE_SIZE } from '@/lib/documents/listView';
 import { Badge, Input, Label, Select } from '@/components/ui/Card';
 import {
   containsPattern,
-  LIBRARY_PAGE_SIZE,
+  librarySize,
   LIBRARY_QUERY_MAX,
   libraryHref,
   parseLibraryFilters,
@@ -45,7 +47,7 @@ export default async function GeneratedDocumentsPage({
   // Seuls la recherche, le corpus et la page servent ici (pas d'état de lecture).
   const filters = { ...parseLibraryFilters(await searchParamsPromise, allCorpora.map((c) => c.id)), state: null };
   const filtered = Boolean(filters.query || filters.corpusId);
-  const from = (filters.page - 1) * LIBRARY_PAGE_SIZE;
+  const from = (filters.page - 1) * librarySize(filters);
 
   let listQuery = supabase
     .from('generated_documents')
@@ -53,12 +55,12 @@ export default async function GeneratedDocumentsPage({
     .eq('organization_id', org.id);
   if (filters.query) listQuery = listQuery.ilike('title', containsPattern(filters.query));
   if (filters.corpusId) listQuery = listQuery.eq('chatbot_id', filters.corpusId);
-  const docsResult = await listQuery.order('created_at', { ascending: false }).range(from, from + LIBRARY_PAGE_SIZE - 1);
+  const docsResult = await listQuery.order('created_at', { ascending: false }).range(from, from + librarySize(filters) - 1);
   const docs = logQueryError('generated_docs_page.list_failed', { orgId: org.id }, docsResult.data, docsResult.error) ?? [];
   // Page au-delà de la dernière (documents supprimés entre-temps, lien ancien) : retour à la première.
   if (filters.page > 1 && docs.length === 0) redirect(libraryHref(BASE_PATH, filters, 1));
   const matching = docsResult.count ?? docs.length;
-  const pages = Math.max(1, Math.ceil(matching / LIBRARY_PAGE_SIZE));
+  const pages = Math.max(1, Math.ceil(matching / librarySize(filters)));
   const corpora = allCorpora.filter((c) => c.allow_document_generation).map(({ id, name }) => ({ id, name }));
   const notionModels =
     CONNECTORS_ALLOWED_PLANS.includes(org.plan) &&
@@ -89,6 +91,7 @@ export default async function GeneratedDocumentsPage({
 
       {(filtered || docs.length > 0) && (
         <form action={BASE_PATH} method="get" role="search" className="flex flex-wrap items-end gap-3">
+          {librarySize(filters) !== DEFAULT_LIST_PAGE_SIZE && <input type="hidden" name="par" value={librarySize(filters)} />}
           <div className="min-w-[14rem] flex-[2] space-y-1.5">
             <Label htmlFor="generated-q">Rechercher</Label>
             <Input id="generated-q" type="search" name="q" defaultValue={filters.query} maxLength={LIBRARY_QUERY_MAX} placeholder="Titre du document" />
@@ -165,6 +168,9 @@ export default async function GeneratedDocumentsPage({
         </ul>
       )}
 
+      {matching > 25 && (
+        <PageSizeLinks current={librarySize(filters)} hrefFor={(size) => libraryHref(BASE_PATH, filters, 1, size)} noun="documents" />
+      )}
       <Pagination
         label="Pages des documents générés"
         from={from}

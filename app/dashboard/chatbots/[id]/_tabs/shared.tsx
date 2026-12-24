@@ -8,7 +8,7 @@ export interface TabProps {
   chatbot: ChatbotRow;
   plan: OrgPlan | null;
   /** Recherche, taille et page des listes de l'onglet Connaissances (roadmap V2 P6.8), lues dans l'adresse. */
-  lists?: { tab: string; products: ListView; others: ListView };
+  lists?: { tab: string; products: ListView; others: ListView; trash: ListView };
 }
 
 /** En-tête commun d'un bloc de réglages à l'intérieur d'un onglet. */

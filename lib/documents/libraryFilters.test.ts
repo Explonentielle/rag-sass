@@ -10,7 +10,14 @@ describe('parseLibraryFilters', () => {
       corpusId: 'c2',
       state: 'illisibles',
       page: 3,
+      size: 25,
     });
+  });
+
+  it('lit le nombre de lignes par page, 25 par défaut', () => {
+    expect(parseLibraryFilters({ par: '100' }, CORPUS).size).toBe(100);
+    expect(parseLibraryFilters({ par: '7' }, CORPUS).size).toBe(25);
+    expect(libraryHref('/dashboard/documents', { query: '', corpusId: null, state: null, page: 2, size: 100 })).toBe('/dashboard/documents?page=2&par=100');
   });
 
   it('ignore un corpus d’une autre organisation et un état inconnu', () => {

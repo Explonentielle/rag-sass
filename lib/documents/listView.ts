@@ -1,8 +1,9 @@
 // Listes de l'onglet Connaissances (produits du catalogue, autres documents) : recherche par nom, taille de page et
 // numéro de page lus dans l'adresse, sans JavaScript. 1 000 au plus : c'est le maximum d'une lecture en base.
 
-export const LIST_PAGE_SIZES = [50, 100, 200, 1000] as const;
-export const DEFAULT_LIST_PAGE_SIZE = 50;
+// 25 par défaut, partout (demande du fondateur du 2026-12-24) : des pages courtes qui s'affichent vite.
+export const LIST_PAGE_SIZES = [25, 50, 100, 200, 1000] as const;
+export const DEFAULT_LIST_PAGE_SIZE = 25;
 
 export interface ListView {
   query: string;
@@ -10,13 +11,18 @@ export interface ListView {
   size: number;
 }
 
+/** Taille de page proposée, sinon celle par défaut. */
+export function parsePageSize(raw: unknown): number {
+  const size = Number(raw);
+  return (LIST_PAGE_SIZES as readonly number[]).includes(size) ? size : DEFAULT_LIST_PAGE_SIZE;
+}
+
 /** Valeurs de l'adresse ramenées à des valeurs sûres : recherche de 100 caractères, page ≥ 1, taille proposée. */
 export function parseListView(raw: { query?: string; page?: string; size?: string }): ListView {
-  const size = Number(raw.size);
   return {
     query: (raw.query ?? '').trim().slice(0, 100),
     page: Math.max(1, Math.floor(Number(raw.page)) || 1),
-    size: (LIST_PAGE_SIZES as readonly number[]).includes(size) ? size : DEFAULT_LIST_PAGE_SIZE,
+    size: parsePageSize(raw.size),
   };
 }
 

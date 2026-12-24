@@ -8,6 +8,8 @@ import { DocumentCheckbox, DocumentSelectionProvider } from '@/components/Docume
 import OpenOriginalButton from '@/components/OpenOriginalButton';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Pagination } from '@/components/ui/Pagination';
+import PageSizeLinks from '@/components/PageSizeLinks';
+import { DEFAULT_LIST_PAGE_SIZE } from '@/lib/documents/listView';
 import { Card, Input, Label, Select } from '@/components/ui/Card';
 import { logQueryError } from '@/lib/supabaseResult';
 import type { DocumentStatus } from '@/types/database';
@@ -19,7 +21,7 @@ import { CorpusTypeBadge } from '@/components/icons';
 import {
   containsPattern,
   hasActiveFilters,
-  LIBRARY_PAGE_SIZE,
+  librarySize,
   LIBRARY_QUERY_MAX,
   LIBRARY_STATES,
   libraryHref,
@@ -64,7 +66,7 @@ export default async function DocumentsPage({
   if (filters.query) listQuery = listQuery.ilike('filename', containsPattern(filters.query));
   if (filters.corpusId) listQuery = listQuery.eq('chatbot_id', filters.corpusId);
   if (filters.state) listQuery = listQuery.in('status', [...LIBRARY_STATES[filters.state].statuses]);
-  const from = (filters.page - 1) * LIBRARY_PAGE_SIZE;
+  const from = (filters.page - 1) * librarySize(filters);
 
   const catalogScope = filters.corpusId ? corpora.filter((c) => c.id === filters.corpusId) : corpora;
   const catalogCount = (chatbotId: string) => {
@@ -75,7 +77,7 @@ export default async function DocumentsPage({
   };
 
   const [listResult, totalResult, productsResult, storageUsed, catalogCounts] = await Promise.all([
-    listQuery.order('uploaded_at', { ascending: false }).range(from, from + LIBRARY_PAGE_SIZE - 1),
+    listQuery.order('uploaded_at', { ascending: false }).range(from, from + librarySize(filters) - 1),
     supabase
       .from('documents')
       .select('id, chatbots!inner(organization_id)', { count: 'exact', head: true })
@@ -105,7 +107,7 @@ export default async function DocumentsPage({
   const matching = listResult.count ?? documents.length;
   const total = totalResult.count ?? matching;
   const productCount = productsResult.count ?? 0;
-  const pages = Math.max(1, Math.ceil(matching / LIBRARY_PAGE_SIZE));
+  const pages = Math.max(1, Math.ceil(matching / librarySize(filters)));
   const filtered = hasActiveFilters(filters);
 
   return (
@@ -124,6 +126,7 @@ export default async function DocumentsPage({
 
       {total + productCount > 0 && (
         <form action={BASE_PATH} method="get" role="search" className="flex flex-wrap items-end gap-3">
+          {librarySize(filters) !== DEFAULT_LIST_PAGE_SIZE && <input type="hidden" name="par" value={librarySize(filters)} />}
           <div className="min-w-[14rem] flex-[2] space-y-1.5">
             <Label htmlFor="library-q">Rechercher</Label>
             <Input
@@ -258,6 +261,9 @@ export default async function DocumentsPage({
         </DocumentSelectionProvider>
       )}
 
+      {matching > 25 && (
+        <PageSizeLinks current={librarySize(filters)} hrefFor={(size) => libraryHref(BASE_PATH, filters, 1, size)} noun="documents" />
+      )}
       <Pagination
         label="Pages des documents"
         from={from}

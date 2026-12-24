@@ -6,6 +6,7 @@ import { Card, Input, Select } from '@/components/ui/Card';
 import { SkeletonBlock } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
+import { DEFAULT_LIST_PAGE_SIZE, LIST_PAGE_SIZES } from '@/lib/documents/listView';
 
 interface AdminConversationSummary {
   id: string;
@@ -109,7 +110,6 @@ function ConversationDetail({ chatbotId, conversationId }: { chatbotId: string; 
 // réversible 30 jours (roadmap V2 P6.7), sélection multiple, filtres et
 // affichage par pages (P6.8). La suppression définitive reste possible pour
 // une demande d'effacement RGPD.
-const PAGE_SIZE = 50;
 const BULK_MAX = 200;
 type View = 'active' | 'trash';
 type Who = 'all' | 'visitor' | 'user';
@@ -133,7 +133,9 @@ export default function ConversationsPanel({
   const [query, setQuery] = useState('');
   const [who, setWho] = useState<Who>('all');
   const [period, setPeriod] = useState<Period>('all');
-  const [shown, setShown] = useState(PAGE_SIZE);
+  // Taille des tranches affichées : 25 par défaut, comme toutes les listes (2026-12-24).
+  const [pageSize, setPageSize] = useState<number>(DEFAULT_LIST_PAGE_SIZE);
+  const [shown, setShown] = useState<number>(DEFAULT_LIST_PAGE_SIZE);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
@@ -172,7 +174,7 @@ export default function ConversationsPanel({
   function switchView(next: View) {
     setView(next);
     setSelected(new Set());
-    setShown(PAGE_SIZE);
+    setShown(pageSize);
     setMessage(null);
     setExpandedId(null);
   }
@@ -270,7 +272,7 @@ export default function ConversationsPanel({
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
-              setShown(PAGE_SIZE);
+              setShown(pageSize);
             }}
             placeholder="Rechercher par titre ou identifiant…"
             aria-label="Rechercher une conversation"
@@ -413,11 +415,31 @@ export default function ConversationsPanel({
           {filtered.length === 0 && (
             <div className="px-5 py-10 text-center text-sm text-slate-500">Aucune conversation ne correspond à ces filtres.</div>
           )}
-          {filtered.length > shown && (
-            <div className="px-5 py-3 text-center">
-              <Button size="sm" variant="secondary" onClick={() => setShown((n) => n + PAGE_SIZE)}>
-                Afficher {Math.min(PAGE_SIZE, filtered.length - shown)} de plus ({filtered.length - shown} restantes)
-              </Button>
+          {filtered.length > DEFAULT_LIST_PAGE_SIZE && (
+            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+              <div className="flex flex-wrap items-center gap-1 text-sm text-slate-600" role="group" aria-label="Nombre de conversations par page">
+                <span className="mr-1">Afficher</span>
+                {LIST_PAGE_SIZES.map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    aria-pressed={size === pageSize}
+                    onClick={() => {
+                      setPageSize(size);
+                      setShown(size);
+                    }}
+                    className={`rounded-md px-2 py-0.5 ${size === pageSize ? 'bg-slate-900 font-medium text-white' : 'hover:bg-slate-100'}`}
+                  >
+                    {size}
+                  </button>
+                ))}
+                <span className="ml-1">à la fois</span>
+              </div>
+              {filtered.length > shown && (
+                <Button size="sm" variant="secondary" onClick={() => setShown((n) => n + pageSize)}>
+                  Afficher {Math.min(pageSize, filtered.length - shown)} de plus ({filtered.length - shown} restantes)
+                </Button>
+              )}
             </div>
           )}
         </Card>
