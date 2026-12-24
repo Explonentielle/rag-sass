@@ -55,6 +55,7 @@ Corpus.ai propose des modèles de comportement adaptés au type de corpus :
 - **Support client** : réponses à partir de vos FAQ, guides et procédures ;
 - **Fiche express, sans documents** : vos informations écrites directement dans le comportement ;
 - **Assistant personnel**, **Référent interne de l'équipe**, **Appui commercial** : pour les corpus internes ;
+- **Appui achats**, **Référent RH**, **Appui marketing**, **Appui finance et gestion**, **Appui juridique**, **Support informatique interne** : pour les corpus internes d'un service ;
 - **Analyse de pièces** : factures, devis, contrats ou plannings.
 
 Chaque modèle se modifie librement dans l'onglet Réglages du corpus, sous-onglet Comportement. Vous pouvez aussi enregistrer vos propres modèles dans Paramètres, Modèles.

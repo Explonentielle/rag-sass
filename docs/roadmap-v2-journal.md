@@ -1992,6 +1992,11 @@ l'index.
 - P6.15 : statuts relus ; « travailleur à reconstruire » retiré là où il l'a été le 2026-12-23, dette à jour.
 - Typecheck, 1 209 tests et compilation au vert ; rien vu à l'écran, rien essayé sur un vrai site ni avec la vraie table.
 
+### 2026-12-24 (nuit) : G5, modèles par métier interne
+
+- Six modèles de comportement pour les corpus « Documents internes » : achats, RH, marketing, finance, juridique, informatique (`lib/ai/prompts.ts`). Ils reviennent sur le choix du 2026-11-29 (pas de modèle par métier) ; à retirer sans effet sur les corpus existants si la liste paraît trop longue.
+- Garde-fous propres à chaque métier : pas de donnée personnelle (RH), pas d'avis juridique ou fiscal, jamais de mot de passe. Réponses non évaluées avec un vrai modèle (batterie J76).
+
 ### 2026-12-25 : migration 0077 appliquée
 
 - Migration `0077_site_imports.sql` appliquée en production avec l'accord du fondateur (version `20261225100136`) : table `site_imports`, ses index, sa règle de lecture, `claim_site_import` et `mcp_rate_add`. Le compteur de suppressions par clé MCP est donc exact à partir de maintenant.

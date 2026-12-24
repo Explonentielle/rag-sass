@@ -10,6 +10,7 @@ import {
   getPromptTemplate,
   INTERLOCUTOR_HEADING,
   PROMPT_TEMPLATES,
+  defaultTemplateForModel,
   PUBLIC_SCOPE_RULE,
   LANGUAGE_RULE,
   PUNCTUATION_RULE,
@@ -39,6 +40,24 @@ describe('getPromptTemplate', () => {
       expect(t.id.length).toBeGreaterThan(0);
       expect(t.label.length).toBeGreaterThan(0);
       expect(t.template.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('internal job templates (roadmap V2, G5)', () => {
+  const jobs = PROMPT_TEMPLATES.filter((t) => t.id.startsWith('metier-'));
+
+  it('are offered to internal corpora only, without changing the default', () => {
+    expect(jobs).toHaveLength(6);
+    expect(jobs.every((t) => t.models.length === 1 && t.models[0] === 'equipe')).toBe(true);
+    expect(defaultTemplateForModel('equipe').id).toBe('assistant-personnel');
+    expect(new Set(PROMPT_TEMPLATES.map((t) => t.id)).size).toBe(PROMPT_TEMPLATES.length);
+  });
+
+  it('stay grounded in the documents and flag what the client must fill in', () => {
+    for (const t of jobs) {
+      expect(t.template).toContain('uniquement sur les documents fournis');
+      expect(findPlaceholders(t.template)).toContain("[nom de l'entreprise]");
     }
   });
 });
