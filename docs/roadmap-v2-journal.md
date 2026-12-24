@@ -1940,6 +1940,10 @@ l'index.
 - Crédits OpenAI : pas d'API du solde prépayé ; dépense du mois par l'API « organization/costs » avec une clé Admin (`lib/admin/openaiCosts.ts`).
 - Pas encore : double authentification du compte administrateur (Supabase la permet, l'app ne la propose pas encore), entrée dans le menu latéral (lien dans Paramètres pour les administrateurs seulement).
 
+### 2026-12-24 : P6.25, capacités dans l'administration
+
+- Demande du fondateur : voir les plafonds (espace du VPS, index, Vercel) parce qu'il y en aura même en payant. Section « Capacités » (`lib/admin/platformCapacity.ts`) : base et fichiers Supabase par la fonction `platform_capacity()` (migration 0075, service role seulement, vérifié : ni anon ni membre), plafonds du palier gratuit en constantes (500 Mo, 1 Go) ; disque du VPS par les statistiques de nœud d'Elasticsearch (ses données sont sur ce disque) et taille de l'index ; jauges ambre à 75 %, rouge à 90 % (`components/ui/ProgressBar.tsx`, partagé avec l'import de catalogue). Vercel : pas d'API publique de consommation, lien vers son tableau de bord.
+
 ### 2026-12-24 : contrôle du tableau de bord sur téléphone
 
 - Compte de test temporaire (membre de l'organisation AlexMedia, adresse en .invalid, créé en base avec l'accord du fondateur, à supprimer après le contrôle) ; Edge sans interface à 390 x 844, connexion par le vrai formulaire, 27 écrans du tableau de bord et 11 pages publiques : aucune largeur qui dépasse au sens strict, mais les captures montrent trois défauts.

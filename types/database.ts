@@ -1059,6 +1059,10 @@ export interface Database {
       };
     };
     Functions: {
+      platform_capacity: {
+        Args: Record<string, never>;
+        Returns: { database_bytes: number; storage_bytes: number; storage_files: number }[];
+      };
       org_storage_bytes: {
         Args: { p_organization_id: string };
         Returns: number;

@@ -12,6 +12,7 @@ import type { CatalogField, ImportJobStatus } from '@/types/database';
 import type { CatalogTemplateSummary } from '@/lib/catalog/catalogTemplates';
 import { pageReadEstimate } from '@/lib/catalog/pageReadEstimate';
 import { InfoTip } from '@/components/ui/InfoTip';
+import { progressWidthClass } from '@/components/ui/ProgressBar';
 
 // Import d'un catalogue (docs/roadmap.md item 105) : le fichier part directement
 // dans Storage (adresse signée), puis le travailleur du VPS crée une fiche par
@@ -59,18 +60,12 @@ function StatusBanner({ job }: { job: JobView }) {
       </div>
       {percent !== null && (
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-brand-100" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-          <div className={`h-full rounded-full bg-brand-500 transition-all ${PROGRESS_WIDTHS[Math.round(percent / 5)]}`} />
+          <div className={`h-full rounded-full bg-brand-500 transition-all ${progressWidthClass(percent)}`} />
         </div>
       )}
     </div>
   );
 }
-
-// Largeurs par pas de 5 % : classes écrites en entier pour que Tailwind les génère (pas de style en ligne).
-const PROGRESS_WIDTHS = [
-  'w-0', 'w-[5%]', 'w-[10%]', 'w-[15%]', 'w-[20%]', 'w-[25%]', 'w-[30%]', 'w-[35%]', 'w-[40%]', 'w-[45%]', 'w-[50%]',
-  'w-[55%]', 'w-[60%]', 'w-[65%]', 'w-[70%]', 'w-[75%]', 'w-[80%]', 'w-[85%]', 'w-[90%]', 'w-[95%]', 'w-full',
-];
 
 export default function CatalogImport({
   chatbotId,

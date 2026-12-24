@@ -9,6 +9,9 @@ import { getHealthReport } from '@/lib/monitoring/health';
 import { PLAN_LABELS } from '@/lib/billing/plans';
 import { Badge, Card } from '@/components/ui/Card';
 import { PageHeader, SectionHeading, Stat } from '@/components/ui/Page';
+import { ProgressBar } from '@/components/ui/ProgressBar';
+import { loadPlatformCapacity, type Gauge } from '@/lib/admin/platformCapacity';
+import { formatBytes } from '@/lib/billing/credits';
 
 // Administration de la plateforme (roadmap V2 P6.25) : réservée aux comptes listés dans ADMIN_USER_IDS. Tout autre
 // compte reçoit une page introuvable, sans indice qu'elle existe.
@@ -16,6 +19,25 @@ export const metadata: Metadata = { title: 'Administration', robots: { index: fa
 export const dynamic = 'force-dynamic';
 
 const CHECK_LABELS = { supabase: 'Base Supabase', elasticsearch: 'Index Elasticsearch', ocr: 'Lecture OCR', worker: 'Travailleur du VPS', backup: 'Sauvegardes' } as const;
+
+function CapacityRow({ label, gauge, detail, note }: { label: string; gauge: Gauge | null; detail?: string; note: string }) {
+  const percent = gauge ? (gauge.used / gauge.limit) * 100 : 0;
+  return (
+    <div className="space-y-1.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+        <span className="font-medium text-slate-900">{label}</span>
+        <span className="tabular-nums text-slate-600">
+          {gauge ? `${formatBytes(gauge.used)} sur ${formatBytes(gauge.limit)} (${Math.round(percent)} %)` : 'indisponible'}
+        </span>
+      </div>
+      {gauge && <ProgressBar percent={percent} label={label} />}
+      <p className="text-xs text-slate-500">
+        {detail ? `${detail} ` : ''}
+        {note}
+      </p>
+    </div>
+  );
+}
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Paris' });
@@ -26,7 +48,12 @@ export default async function AdminPage() {
   if (!user || !isPlatformAdmin(user.id)) notFound();
 
   const admin = getAdminClient();
-  const [overview, costs, health] = await Promise.all([loadAdminOverview(admin, user.id), loadOpenAiMonthCosts(), getHealthReport()]);
+  const [overview, costs, health, capacity] = await Promise.all([
+    loadAdminOverview(admin, user.id),
+    loadOpenAiMonthCosts(),
+    getHealthReport(),
+    loadPlatformCapacity(admin),
+  ]);
   const { totals } = overview;
   const unansweredRate = totals.questions > 0 ? Math.round((totals.unanswered / totals.questions) * 100) : 0;
 
@@ -47,6 +74,38 @@ export default async function AdminPage() {
             </Badge>
           ))}
         </div>
+      </section>
+
+      <section className="space-y-4">
+        <SectionHeading title="Capacités" description="Ce qui a un plafond. Une jauge passe à l’ambre à 75 %, au rouge à 90 %." />
+        <Card className="space-y-5 p-5">
+          <CapacityRow
+            label="Base de données Supabase"
+            gauge={capacity.database}
+            note="Plafond du palier gratuit de Supabase (500 Mo) ; 8 Go au palier Pro."
+          />
+          <CapacityRow
+            label="Fichiers Supabase"
+            gauge={capacity.storage}
+            detail={capacity.storage ? `${capacity.storage.files.toLocaleString('fr-FR')} fichiers.` : undefined}
+            note="Originaux des documents, logos, fichiers des visiteurs ; 1 Go au palier gratuit, 100 Go au palier Pro."
+          />
+          <CapacityRow
+            label="Disque du VPS"
+            gauge={capacity.vpsDisk}
+            detail={capacity.index ? `Index de recherche : ${formatBytes(capacity.index.bytes)}, ${capacity.index.passages.toLocaleString('fr-FR')} passages.` : undefined}
+            note="Vu par Elasticsearch : l’index, les sauvegardes locales et le reste du VPS partagent ce disque."
+          />
+          <div className="space-y-1 text-sm">
+            <p className="font-medium text-slate-900">Vercel (CPU des fonctions, plafond de 4 h par mois au palier gratuit)</p>
+            <p className="text-xs text-slate-500">
+              Vercel ne publie pas sa consommation par API : elle se lit dans son tableau de bord, rubrique Usage.{' '}
+              <a href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer" className="font-medium text-brand-700 hover:text-brand-800">
+                Ouvrir Vercel →
+              </a>
+            </p>
+          </div>
+        </Card>
       </section>
 
       <section className="space-y-4">
