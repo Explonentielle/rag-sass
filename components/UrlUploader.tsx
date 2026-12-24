@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Card';
 import { InfoTip } from '@/components/ui/InfoTip';
+import SiteImportProgress from '@/components/SiteImportProgress';
+import type { SiteImportSummary } from '@/lib/documents/siteImports';
 import { waitForDocuments } from '@/lib/documents/statusPolling';
 import { pollDocumentUntilDone } from '@/lib/documents/clientDocumentUpload';
 import {
@@ -39,7 +41,13 @@ function displayPath(url: string): string {
 // multipart) differ enough to not share much code. "Tout le site" (item 50)
 // first lists the site's pages, then adds each selected page as its own
 // document through the same single-URL endpoint.
-export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
+export default function UrlUploader({
+  chatbotId,
+  initialSiteImport = null,
+}: {
+  chatbotId: string;
+  initialSiteImport?: SiteImportSummary | null;
+}) {
   const router = useRouter();
   const [url, setUrl] = useState('');
   const [wholeSite, setWholeSite] = useState(false);
@@ -53,6 +61,7 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
   // Arrêt demandé pendant l'ajout par vagues : vérifié avant chaque page, les pages déjà envoyées restent.
   const stopRef = useRef(false);
   const [stopping, setStopping] = useState(false);
+  const [siteImport, setSiteImport] = useState(initialSiteImport);
   const [notice, setNotice] = useState<string | null>(null);
   // Ajout interrompu par un rechargement ou une fermeture de la page : proposé à la reprise.
   const [interrupted, setInterrupted] = useState<PendingSiteImport | null>(null);
@@ -129,7 +138,28 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
   async function handleAddSelected() {
     const toAdd = (pages ?? []).map((p) => p.url).filter((u) => selected.has(u));
     if (toAdd.length === 0) return;
-    await runAdd(toAdd, 0, toAdd.length);
+    setSubmitting(true);
+    setError(null);
+    const res = await fetch('/api/site-imports', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chatbotId, urls: toAdd }),
+    }).catch(() => null);
+    const body = await res?.json().catch(() => null);
+    setSubmitting(false);
+    if (res?.ok && body?.siteImport) {
+      setSiteImport(body.siteImport);
+      setPages(null);
+      setSelected(new Set());
+      setUrl('');
+      return;
+    }
+    // Le serveur ne peut pas s'en charger (migration 0077 ou travailleur absent) : ajout depuis cette page, comme avant.
+    if (body?.reason === 'unavailable') {
+      await runAdd(toAdd, 0, toAdd.length);
+      return;
+    }
+    setError(body?.error || "Échec de l'ajout.");
   }
 
   async function resumeInterrupted() {
@@ -206,6 +236,7 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
 
   return (
     <div className="flex flex-col items-start gap-1">
+      {siteImport && <SiteImportProgress key={siteImport.id} initial={siteImport} onClose={() => setSiteImport(null)} />}
       {interrupted && !progress && (
         <div className="mb-2 w-full max-w-md rounded-lg border border-brass-200 bg-brass-50 p-3 text-sm text-brass-800">
           <p>
@@ -279,8 +310,8 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
             {pages.length} page{pages.length > 1 ? 's' : ''} trouvée{pages.length > 1 ? 's' : ''}
           </p>
           <p className="mb-2 text-xs text-slate-500">
-            Décochez celles à ne pas ajouter. Chaque page devient un document séparé ; au-delà de {WAVE_SIZE}, elles
-            sont ajoutées par vagues : gardez cette page ouverte jusqu’à la fin. Vous pouvez arrêter l’ajout à tout moment.
+            Décochez celles à ne pas ajouter. Chaque page devient un document séparé. Gardez cette page ouverte pendant
+            l’ajout, sauf si un message indique qu’il continue sans vous. Vous pouvez l’arrêter à tout moment.
           </p>
           {limitReached && (
             <p className="mb-2 text-xs text-brass-700">
@@ -340,7 +371,7 @@ export default function UrlUploader({ chatbotId }: { chatbotId: string }) {
                 Annuler
               </Button>
             )}
-            <Button type="button" size="sm" onClick={handleAddSelected} disabled={progress !== null || selected.size === 0}>
+            <Button type="button" size="sm" onClick={handleAddSelected} disabled={busy || selected.size === 0}>
               {progress
                 ? `Ajout ${progress.done}/${progress.total}...`
                 : `Ajouter ${selected.size} page${selected.size > 1 ? 's' : ''}`}

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
-const { hitMcpRate, recordMcpWrite } = await import('./writeJournal');
+const { hitMcpRate, recordMcpWrite, takeMcpDeletions } = await import('./writeJournal');
 
 const rpcClient = (result: { data: unknown; error: { message: string } | null } | Error) =>
   ({
@@ -58,5 +58,32 @@ describe('recordMcpWrite', () => {
       }),
     } as never;
     await expect(recordMcpWrite(admin, { organizationId: 'org1', keyId: 'k1' }, { tool: 'add_document', summary: 'x' })).resolves.toBeUndefined();
+  });
+});
+
+describe('takeMcpDeletions', () => {
+  // Avant la migration 0077 : la fonction manque, le compte vient du journal.
+  const journalClient = (rows: { tool: string; summary: string }[]) => {
+    const b = { select: () => b, eq: () => b, in: () => b, gte: async () => ({ data: rows, error: null }) };
+    return { rpc: async () => ({ data: null, error: { code: 'PGRST202', message: 'missing' } }), from: () => b } as never;
+  };
+
+  it('follows the shared counter when the database has it', async () => {
+    expect(await takeMcpDeletions(rpcClient({ data: [{ allowed: false, retry_after: 60 }], error: null }), 'k1', 3)).toBe(false);
+    expect(await takeMcpDeletions(rpcClient({ data: [{ allowed: true, retry_after: 60 }], error: null }), 'k1', 3)).toBe(true);
+  });
+
+  it('counts the deletions of the day in the journal otherwise', async () => {
+    const rows = [
+      { tool: 'delete_documents', summary: '200 document(s) : a.md, 2026.md' },
+      { tool: 'delete_documents', summary: '199 document(s) : b.md' },
+      { tool: 'delete_document', summary: '« 12 mois.md » de « Site »' },
+    ];
+    expect(await takeMcpDeletions(journalClient(rows), 'k1', 100)).toBe(true);
+    expect(await takeMcpDeletions(journalClient(rows), 'k1', 101)).toBe(false);
+  });
+
+  it('lets the deletion go when the database does not answer: the trash keeps everything', async () => {
+    expect(await takeMcpDeletions(rpcClient(new Error('network')), 'k1', 1)).toBe(true);
   });
 });

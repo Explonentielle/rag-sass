@@ -13,7 +13,10 @@ import { checkDocumentCap } from '@/lib/rag/documentCaps';
 import { checkStorageCap, getOriginalSizes } from '@/lib/billing/storage';
 import { formatBytes } from '@/lib/billing/credits';
 import { processDocument, processUrlDocument, reindexDocumentFromText } from '@/lib/rag/ingest';
-import { detectFileType } from '@/lib/rag/extract';
+import { detectFileType, discoverSiteUrls, UnsupportedDocumentError } from '@/lib/rag/extract';
+import { MAX_SITE_PAGES, normalizePathPrefix } from '@/lib/connectors/siteLinks';
+import { findKnownUrls, loadLastSiteImport, parseSiteUrls, startSiteImport } from '@/lib/documents/siteImports';
+import { describeSiteImport } from '@/lib/documents/siteImportText';
 import { sanitizeFilenameForPath } from '@/lib/chat/visitorFileRules';
 import { v4 as uuidv4 } from 'uuid';
 import { pageSnapshotName, storeOriginal } from '@/lib/rag/originals';
@@ -36,7 +39,7 @@ import type { McpKeyContext } from '@/lib/mcp/apiKeys';
 import { registerTaskTools } from '@/lib/mcp/taskTools';
 import { keepDocumentVersion } from '@/lib/mcp/documentVersions';
 import { importCatalogFromAddress } from '@/lib/catalog/importFromAddress';
-import { hitMcpRate, recordMcpWrite, type McpWriteEntry } from '@/lib/mcp/writeJournal';
+import { hitMcpRate, MCP_DELETIONS_PER_DAY, recordMcpWrite, takeMcpDeletions, type McpWriteEntry } from '@/lib/mcp/writeJournal';
 import { invalidateWidgetConfig } from '@/lib/chat/cachedWidgetConfig';
 import { MCP_SETTINGS } from '@/lib/mcp/mcpSettings';
 import { describeQualityReport } from '@/lib/catalog/qualityText';
@@ -68,6 +71,8 @@ export const ADD_DOCUMENT_MAX_CHARS = 200_000;
 /** add_documents : documents par appel, et taille cumulée (un appel tient dans une requête HTTP). */
 export const ADD_DOCUMENTS_MAX = 50;
 export const ADD_DOCUMENTS_MAX_TOTAL_CHARS = 2_000_000;
+/** add_urls : au-delà, les pages sont confiées au travailleur (une requête ne dure que 5 minutes). */
+export const ADD_URLS_DIRECT_MAX = 20;
 /** Indexations menées en parallèle après un add_documents (débit des embeddings OpenAI). */
 const BATCH_INDEX_CONCURRENCY = 3;
 // Débit par clé et par minute : un lot compte pour une écriture. Le quota de
@@ -229,6 +234,12 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
   async function checkWriteRate(): Promise<string | null> {
     const limit = await hitMcpRate(admin, key.keyId, 'write', MCP_WRITES_PER_MINUTE);
     return limit.allowed ? null : `Trop d’écritures, réessaie dans ${limit.retryAfterSeconds ?? 60} secondes.`;
+  }
+
+  // Plafond quotidien de suppressions de la clé (roadmap V2 P5.8) ; compté avant de supprimer.
+  async function checkDeletions(amount: number): Promise<string | null> {
+    if (amount === 0 || (await takeMcpDeletions(admin, key.keyId, amount))) return null;
+    return `Plafond atteint : ${MCP_DELETIONS_PER_DAY} suppressions par jour et par clé. Rien n’a été supprimé par cet appel. Pour aller plus loin aujourd’hui, l’utilisateur peut supprimer depuis l’onglet Connaissances du tableau de bord.`;
   }
 
   // Contrôles communs aux ajouts : débit, corpus ouvert à l’écriture (pas un analyseur), quota de crédits, plafond de documents.
@@ -1026,6 +1037,8 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         if (!found) return failure('Document introuvable dans les corpus ouverts à cette clé.');
         const { doc, corpus } = found;
 
+        const capError = await checkDeletions(1);
+        if (capError) return failure(capError);
         const deleted = await trashDocument(admin, doc.id, null);
         if (!deleted.ok) {
           logWarn('mcp.delete_document_failed', { ...logCtx, documentId: doc.id, error: deleted.dbError?.message ?? deleted.error });
@@ -1057,6 +1070,8 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
         if (error) return failure('Liste des documents indisponible.');
         const docs = (data ?? []).filter((d) => writable.has(d.chatbot_id));
 
+        const capError = await checkDeletions(docs.length);
+        if (capError) return failure(capError);
         const { trashed: deleted, failed } = await trashDocuments(admin, docs.map((d) => d.id), null);
         const notFound = ids.length - docs.length;
         logInfo('mcp.delete_documents', { ...logCtx, requested: ids.length, deleted: deleted.length, failed: failed.length });
@@ -1263,6 +1278,135 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       logInfo('mcp.add_url', { ...logCtx, chatbotId: corpus.id, documentId: doc.id });
       await journal({ tool: 'add_url', chatbotId: corpus.id, targetId: doc.id, summary: `${parsed} dans « ${corpus.name} »` });
       return text(`Page ${parsed} ajoutée au corpus « ${corpus.name} » (document_id ${doc.id}). Téléchargement et indexation en cours.`);
+    }
+  );
+
+  server.registerTool(
+    'find_site_pages',
+    {
+      title: 'Lister les pages d’un site',
+      description: `Cherche les pages d’un site web public (${MAX_SITE_PAGES} au plus, plan du site et liens, robots.txt respecté) sans rien ajouter. Montre la liste à l’utilisateur, puis ajoute celles qu’il choisit avec add_urls.`,
+      inputSchema: z.object({
+        url: z.string().min(1).max(2000).describe('Adresse du site, par exemple https://exemple.fr.'),
+        path_prefix: z.string().max(300).optional().describe('Seulement les adresses qui commencent par ce chemin, par exemple /produits.'),
+        corpus_id: z.string().optional().describe('Corpus où les pages seraient ajoutées, pour signaler celles qui y sont déjà. Facultatif si un seul corpus est ouvert à l’écriture.'),
+      }),
+      annotations: { ...READ_ONLY, openWorldHint: true },
+    },
+    async ({ url, path_prefix, corpus_id }) => {
+      const parsed = parseHttpUrl(url);
+      if (!parsed) return failure('Adresse invalide : seules les adresses http et https sont acceptées.');
+      // Chaque recherche lit des dizaines de pages : comptée comme une écriture.
+      const rateError = await checkWriteRate();
+      if (rateError) return failure(rateError);
+      const picked = pickCorpus((await loadCorpora()).filter(isWritableCorpus), corpus_id);
+      if ('error' in picked) return failure(picked.error);
+
+      let pages: string[];
+      try {
+        pages = await discoverSiteUrls(parsed, { pathPrefix: normalizePathPrefix(path_prefix) });
+      } catch (err) {
+        if (err instanceof UnsupportedDocumentError) return failure(err.message);
+        logWarn('mcp.find_site_pages_failed', { ...logCtx, error: err instanceof Error ? err.message : String(err) });
+        return failure('Impossible de parcourir ce site.');
+      }
+      if (pages.length === 0) return text('Aucune page trouvée à cette adresse.');
+
+      const known = await findKnownUrls(admin, picked.corpus.id, pages).catch(() => new Set<string>());
+      const lines = pages.map((page) => `- ${page}${known.has(page) ? ' (déjà dans le corpus)' : ''}`);
+      const limited = pages.length >= MAX_SITE_PAGES ? `\nListe limitée à ${MAX_SITE_PAGES} pages : précise path_prefix pour cibler une partie du site.` : '';
+      return text(`${pages.length} page${pages.length > 1 ? 's' : ''} trouvée${pages.length > 1 ? 's' : ''}. ${UNTRUSTED_NOTICE}${limited}\n\n${lines.join('\n')}`);
+    }
+  );
+
+  server.registerTool(
+    'add_urls',
+    {
+      title: 'Ajouter plusieurs pages web',
+      description: `Importe plusieurs pages web publiques dans un corpus, un document par page. Jusqu’à ${ADD_URLS_DIRECT_MAX} pages, l’indexation démarre tout de suite ; au-delà (${MAX_SITE_PAGES} au plus), elle est confiée au serveur et se suit avec get_site_import. Les pages déjà présentes dans le corpus sont ignorées. N’ajoute que les pages que l’utilisateur t’a explicitement demandé d’ajouter.`,
+      inputSchema: z.object({
+        urls: z.array(z.string().min(1).max(2000)).min(1).max(MAX_SITE_PAGES).describe('Adresses complètes des pages (find_site_pages pour les trouver).'),
+        corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus est ouvert à l’écriture.'),
+      }),
+      annotations: { ...ADDS_CONTENT, openWorldHint: true },
+    },
+    async ({ urls, corpus_id }) => {
+      const parsed = parseSiteUrls(urls);
+      if (!parsed.ok) return failure(parsed.error);
+      const ready = await prepareWrite(corpus_id);
+      if ('error' in ready) return failure(ready.error);
+      const { corpus } = ready;
+
+      const known = await findKnownUrls(admin, corpus.id, parsed.urls).catch(() => null);
+      if (!known) return failure('Liste des pages du corpus indisponible.');
+      const toAdd = parsed.urls.filter((u) => !known.has(u));
+      const skipped = parsed.urls.length - toAdd.length;
+      const skippedNote = skipped > 0 ? ` ${skipped} déjà présente${skipped > 1 ? 's' : ''}, ignorée${skipped > 1 ? 's' : ''}.` : '';
+      if (toAdd.length === 0) return text(`Rien à ajouter au corpus « ${corpus.name} ».${skippedNote}`);
+
+      if (toAdd.length > ADD_URLS_DIRECT_MAX) {
+        const started = await startSiteImport(admin, {
+          organizationId: key.organizationId,
+          chatbotId: corpus.id,
+          siteUrl: new URL(toAdd[0]).origin,
+          urls: toAdd,
+          apiKeyId: key.keyId,
+        });
+        if (!started.ok) {
+          return failure(started.reason === 'unavailable' ? `${ADD_URLS_DIRECT_MAX} pages au plus par appel pour le moment : découpe la liste en plusieurs appels.` : started.error);
+        }
+        await journal({ tool: 'add_urls', chatbotId: corpus.id, targetId: started.siteImport.id, summary: `${toAdd.length} page(s) dans « ${corpus.name} » : ${new URL(toAdd[0]).origin}` });
+        return text(`Import de ${toAdd.length} pages lancé dans le corpus « ${corpus.name} ».${skippedNote} Suis-le avec get_site_import.`);
+      }
+
+      const cap = await checkDocumentCap(admin, key.organizationId, toAdd.length);
+      if (!cap.ok) return failure(cap.error);
+      const created: { id: string; url: string }[] = [];
+      const failed: string[] = [];
+      for (const url of toAdd) {
+        const { data: doc, error } = await admin
+          .from('documents')
+          .insert({ chatbot_id: corpus.id, filename: url, file_type: 'url', source_url: url, status: 'pending', source_provider: 'mcp', api_key_id: key.keyId })
+          .select('id')
+          .single();
+        if (error || !doc) {
+          logWarn('mcp.add_urls_failed', { ...logCtx, chatbotId: corpus.id, error: error?.message });
+          failed.push(url);
+        } else created.push({ id: doc.id, url });
+      }
+      if (created.length === 0) return failure('Les pages n’ont pas pu être enregistrées.');
+      indexInBackground(created[0].id, async () => {
+        for (let i = 0; i < created.length; i += BATCH_INDEX_CONCURRENCY) {
+          await Promise.allSettled(
+            created.slice(i, i + BATCH_INDEX_CONCURRENCY).map((d) =>
+              processUrlDocument(admin, { documentId: d.id, chatbotId: corpus.id, organizationId: key.organizationId, url: d.url, useAiIndexing: false })
+            )
+          );
+        }
+      });
+      logInfo('mcp.add_urls', { ...logCtx, chatbotId: corpus.id, added: created.length, skipped, failed: failed.length });
+      await journal({ tool: 'add_urls', chatbotId: corpus.id, summary: `${created.length} page(s) dans « ${corpus.name} » : ${created.map((d) => d.url).slice(0, 5).join(', ')}` });
+      return text(
+        `${created.length} page${created.length > 1 ? 's' : ''} ajoutée${created.length > 1 ? 's' : ''} au corpus « ${corpus.name} », indexation en cours (get_document_status).${skippedNote}${failed.length > 0 ? ` Échec : ${failed.join(', ')}.` : ''}\n\n${created.map((d) => `- ${d.url} (document_id ${d.id})`).join('\n')}`
+      );
+    }
+  );
+
+  server.registerTool(
+    'get_site_import',
+    {
+      title: 'Suivre un import de pages web',
+      description: 'Indique où en est le dernier import de pages web d’un corpus lancé par add_urls ou depuis le tableau de bord.',
+      inputSchema: z.object({
+        corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus est ouvert à cette clé.'),
+      }),
+      annotations: READ_ONLY,
+    },
+    async ({ corpus_id }) => {
+      const picked = pickCorpus(await loadCorpora(), corpus_id);
+      if ('error' in picked) return failure(picked.error);
+      const last = await loadLastSiteImport(admin, picked.corpus.id);
+      return text(last ? `Corpus « ${picked.corpus.name} » : ${describeSiteImport(last)}` : `Aucun import de pages en cours ou récent dans le corpus « ${picked.corpus.name} ».`);
     }
   );
 

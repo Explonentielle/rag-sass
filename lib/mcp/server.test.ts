@@ -3,7 +3,7 @@
 // avec une base simulée : une clé ne doit jamais voir une autre organisation
 // ni un corpus qu'elle n'ouvre pas.
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 
 vi.mock('@/lib/ai/openai', () => ({
@@ -51,6 +51,10 @@ vi.mock('@/lib/chat/testAnswer', () => ({
     trace: { semanticQuery: 'circuit Maroc', keywordQuery: 'circuit Maroc', isSmallTalk: false, agentIntent: 'aucun', candidates: [], kept: [], credits: 0.4 },
   })),
   formatTrace: () => 'Reformulation : circuit Maroc',
+}));
+vi.mock('@/lib/rag/extract', async (original) => ({
+  ...(await original<typeof import('@/lib/rag/extract')>()),
+  discoverSiteUrls: vi.fn(async () => ['https://exemple.fr/', 'https://exemple.fr/tarifs']),
 }));
 vi.mock('@/lib/catalog/importFromAddress', () => ({
   importCatalogFromAddress: vi.fn(async () => ({ ok: true, job: { id: 'i9', filename: 'boutique.fr.json' }, shop: 'shopify', detected: 'Boutique Shopify détectée (boutique.fr).' })),
@@ -728,6 +732,49 @@ describe('add_documents (bulk add)', () => {
     const res = await callTool(null, 'add_documents', { documents: heavy, corpus_id: 'c1' }, { canWrite: true, keyId: 'k3' });
     expect(res.isError).toBe(true);
     expect(res.text).toContain('Lot trop lourd');
+    expect(inserted).toHaveLength(0);
+  });
+});
+
+describe('web pages tools (roadmap V2 P5.8)', () => {
+  const rights = { canWrite: true, keyId: 'k-pages' };
+  beforeEach(() => {
+    inserted.length = 0;
+    vi.mocked(processUrlDocument).mockClear();
+    vi.mocked(waitUntil).mockClear();
+    TABLES.documents.push({ id: 'p1', filename: 'https://exemple.fr/tarifs', source_url: 'https://exemple.fr/tarifs', chatbot_id: 'c2', status: 'indexed' });
+  });
+  afterEach(() => void TABLES.documents.pop());
+
+  it('are exposed only with the add right', async () => {
+    expect(await toolNames(true)).toEqual(expect.arrayContaining(['find_site_pages', 'add_urls', 'get_site_import']));
+    expect(await toolNames({ canUpdate: true, canDelete: true })).not.toContain('add_urls');
+  });
+
+  it('lists the pages of a site without adding any, and marks the known ones', async () => {
+    const res = await callTool(null, 'find_site_pages', { url: 'https://exemple.fr', corpus_id: 'c2' }, rights);
+    expect(res.text).toContain('2 pages trouvées');
+    expect(res.text).toContain('https://exemple.fr/tarifs (déjà dans le corpus)');
+    expect(inserted).toHaveLength(0);
+  });
+
+  it('adds the new pages only, one document each, with standard indexing', async () => {
+    const urls = ['https://exemple.fr/tarifs', 'https://exemple.fr/a', 'https://exemple.fr/b'];
+    const res = await callTool(null, 'add_urls', { urls, corpus_id: 'c2' }, rights);
+    expect(res.isError).toBe(false);
+    expect(res.text).toContain('1 déjà présente');
+    expect(inserted.map((i) => i.row.source_url)).toEqual(['https://exemple.fr/a', 'https://exemple.fr/b']);
+    await vi.mocked(waitUntil).mock.calls[0][0];
+    expect(processUrlDocument).toHaveBeenCalledTimes(2);
+    expect(processUrlDocument).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ useAiIndexing: false }));
+  });
+
+  it('adds nothing for a bad address, a corpus of another organization, or a long list the worker cannot take', async () => {
+    expect((await callTool(null, 'add_urls', { urls: ['file:///etc/passwd'], corpus_id: 'c2' }, rights)).isError).toBe(true);
+    expect((await callTool(null, 'add_urls', { urls: ['https://exemple.fr/a'], corpus_id: 'x1' }, rights)).isError).toBe(true);
+    const long = await callTool(null, 'add_urls', { urls: Array.from({ length: 21 }, (_, i) => `https://exemple.fr/${i}`), corpus_id: 'c2' }, rights);
+    expect(long.isError).toBe(true);
+    expect(long.text).toContain('20 pages au plus');
     expect(inserted).toHaveLength(0);
   });
 });

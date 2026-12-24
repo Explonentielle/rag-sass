@@ -115,6 +115,9 @@ Avec le droit **ajout** :
 | `add_document` | Ajoute un texte (titre et contenu en Markdown, 200 000 caractères au plus) à un corpus ouvert à l'écriture, puis l'indexe ; le Markdown est gardé comme original, à rouvrir depuis le dashboard | Comme un document envoyé depuis l'application |
 | `add_documents` | Ajoute jusqu'à 50 textes en un appel (2 millions de caractères au plus en tout), indexés en arrière-plan ; à préférer pour un import | Idem, par document |
 | `add_url` | Importe une page web publique (http ou https) dans un corpus ouvert à l'écriture, puis l'indexe | Idem |
+| `find_site_pages` | Liste les pages d'un site (500 au plus, `robots.txt` respecté, `path_prefix` facultatif) sans rien ajouter ; signale celles déjà dans le corpus | Non |
+| `add_urls` | Ajoute plusieurs pages web, un document par page ; celles déjà présentes sont ignorées. 20 pages au plus par appel ; jusqu'à 500 quand le travailleur prend les imports de site (migration 0077) | Idem, par page |
+| `get_site_import` | Où en est le dernier import de site confié au travailleur | Non |
 | `get_upload_url` | Prépare l'envoi direct d'un fichier local (PDF, Word, texte, Markdown, tableur, image) : renvoie une adresse signée valable 2 heures et la commande `curl` ; le contenu ne passe pas par la conversation (aucun token) | Non |
 | `finish_upload` | Lance l'indexation d'un fichier envoyé avec `get_upload_url` (vérifie qu'il est bien arrivé et qu'il tient dans l'espace du palier) | Comme un document envoyé depuis l'application |
 | `get_document_status` | Où en est l'indexation d'un document : en attente, en cours, indexé, en erreur (aussi avec le seul droit modification) | Non |
@@ -131,6 +134,7 @@ clé, sauf une Analyse de documents :
 | `update_document` | Remplace le contenu d'un document Markdown (contenu complet sans le titre, titre facultatif), puis le réindexe en écrasant l'ancien index ; sans changement de contenu, rien n'est réindexé | Comme un ajout, sauf contenu identique (aucun) |
 | `delete_document` | Met un document à la corbeille : il n'est plus cherché, reste restaurable 30 jours depuis le tableau de bord (original gardé), puis est effacé | Non |
 | `delete_documents` | Met plusieurs documents à la corbeille en une fois (200 au plus) ; indique ceux traités, en échec et introuvables | Non |
+| | Plafond : 500 suppressions par jour (UTC) et par clé, `delete_document` et `delete_documents` confondus ; au-delà, l'appel est refusé sans rien supprimer | |
 | `reindex_documents` (droit modification) | Réindexe à l'identique les documents Markdown d'un corpus (ajoutés via MCP, import de catalogue, envoi .md) depuis leur original, par lots de 25 dans l'ordre ; renvoie `after` pour le lot suivant. Sert à faire profiter un document ancien d'une évolution de l'indexation (critères structurés, roadmap V2 P3.1). PDF, pages web et connecteurs ignorés | Non (indexation standard) |
 
 Régler un bot depuis l'outil IA (item 107) :

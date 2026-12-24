@@ -61,6 +61,46 @@ export async function hitMcpRate(
   return checkRateLimit(`mcp-${bucket}:${keyId}`, limit);
 }
 
+/** Documents qu'une clé peut mettre à la corbeille par jour (UTC) : arrête un outil qui s'emballe (roadmap V2 P5.8). */
+export const MCP_DELETIONS_PER_DAY = 500;
+
+/** Suppressions du jour d'après le journal : un document par delete_document, le nombre en tête du résumé pour un lot. */
+export function countJournaledDeletions(rows: { tool: string; summary: string }[]): number {
+  return rows.reduce((sum, r) => sum + (r.tool === 'delete_documents' ? Number.parseInt(r.summary, 10) || 0 : 1), 0);
+}
+
+/**
+ * Compte `amount` suppressions sur le plafond quotidien d'une clé, ou refuse sans rien compter. Avant la migration
+ * 0077 (fonction mcp_rate_add absente), le compte vient du journal. Base injoignable : on laisse passer, la corbeille
+ * garde tout 30 jours.
+ */
+export async function takeMcpDeletions(admin: SupabaseClient<Database>, keyId: string, amount: number, now: Date = new Date()): Promise<boolean> {
+  try {
+    const { data, error } = await admin.rpc('mcp_rate_add', {
+      p_key_id: keyId,
+      p_bucket: 'delete',
+      p_amount: amount,
+      p_limit: MCP_DELETIONS_PER_DAY,
+      p_window_seconds: 24 * 60 * 60,
+    });
+    const row = Array.isArray(data) ? data[0] : null;
+    if (!error && row) return row.allowed;
+
+    const dayStart = `${now.toISOString().slice(0, 10)}T00:00:00.000Z`;
+    const journal = await admin
+      .from('mcp_writes')
+      .select('tool, summary')
+      .eq('api_key_id', keyId)
+      .in('tool', ['delete_document', 'delete_documents'])
+      .gte('created_at', dayStart);
+    if (journal.error) throw new Error(journal.error.message);
+    return countJournaledDeletions(journal.data ?? []) + amount <= MCP_DELETIONS_PER_DAY;
+  } catch (err) {
+    logWarn('mcp.delete_cap_failed', { keyId, error: err instanceof Error ? err.message : String(err) });
+    return true;
+  }
+}
+
 /** Durée de conservation du journal des écritures MCP. */
 export const MCP_JOURNAL_RETENTION_DAYS = 90;
 

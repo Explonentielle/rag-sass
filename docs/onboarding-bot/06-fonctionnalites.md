@@ -150,7 +150,7 @@ L'outil peut aussi gérer vos actions (la page Actions) : les lister avec toutes
 
 Avec le droit d'ajout, l'outil peut importer un catalogue, depuis un fichier ou depuis l'adresse d'un flux ou d'une boutique Shopify ou WooCommerce. Par exemple : « Importe le catalogue de https://ma-boutique.fr dans mon corpus Boutique ».
 
-Toutes les modifications faites par un outil IA avec une clé sont notées dans le « Journal des modifications par MCP », sous les clés d'accès du menu Connecteurs, pendant 90 jours : la date, la clé utilisée et ce qui a changé. Un comportement, des réglages, des critères du catalogue ou un document modifiés par l'outil se remettent comme avant avec « Restaurer l'ancienne version ». Un document supprimé par l'outil se restaure depuis la corbeille du corpus.
+Toutes les modifications faites par un outil IA avec une clé sont notées dans le « Journal des modifications par MCP », sous les clés d'accès du menu Connecteurs, pendant 90 jours : la date, la clé utilisée et ce qui a changé. Un comportement, des réglages, des critères du catalogue ou un document modifiés par l'outil se remettent comme avant avec « Restaurer l'ancienne version ». Un document supprimé par l'outil se restaure depuis la corbeille du corpus. Par sécurité, une clé ne peut pas supprimer plus de 500 documents par jour.
 
 ChatGPT et la version web de Claude ne sont pas encore pris en charge.
 

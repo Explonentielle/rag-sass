@@ -1982,6 +1982,16 @@ l'index.
 - Migration 0077 (plafond de suppressions, import de site par le travailleur) : écrite, pas appliquée (appel interrompu, vérifié : rien en base), en attente du fondateur.
 - Typecheck et 1 193 tests au vert ; rien vu à l'écran ni essayé sur un vrai site.
 
+### 2026-12-24 (nuit) : P5.8 (fin), P6.15 (fin)
+
+- Demande du fondateur : reprendre la roadmap en autonomie, sans migration ni outil MCP à confirmer. La session précédente attendait sa confirmation pour appliquer la migration 0077 ; tout le code ci-dessous marche sans elle.
+- Plafond de suppressions : 500 documents par jour (UTC) et par clé (`takeMcpDeletions`, `lib/mcp/writeJournal.ts`), compté avant de supprimer ; au-delà, rien n'est supprimé et l'outil renvoie vers le tableau de bord. Avec la migration, compteur exact (`mcp_rate_add`) ; avant, compte d'après le journal, donc deux appels au même instant peuvent dépasser un peu.
+- Outils MCP `find_site_pages` (liste les pages, n'ajoute rien), `add_urls` (pages déjà présentes ignorées ; 20 par appel, indexées tout de suite ; au-delà, confiées au travailleur s'il est prêt, sinon refus qui demande de découper) et `get_site_import` (suivi).
+- Import de site par le travailleur : file `site_imports`, traitée à côté des catalogues (`scripts/import-worker.mts`), 3 pages à la fois, arrêt à tout moment, reprise sans doublon après une interruption. Le travailleur écrit un battement `site-imports` seulement si la migration est là ; l'app ne lui confie un import que si ce battement a moins de 5 minutes. Sinon l'écran ajoute les pages lui-même, comme avant.
+- Différence à l'écran une fois actif : un import plus grand que la place restante dans le palier est refusé d'emblée, au lieu de s'arrêter en route.
+- P6.15 : statuts relus ; « travailleur à reconstruire » retiré là où il l'a été le 2026-12-23, dette à jour.
+- Typecheck, 1 209 tests et compilation au vert ; rien vu à l'écran, rien essayé sur un vrai site ni avec la vraie table.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

@@ -619,9 +619,15 @@ limité à l'organisation de la clé et aux corpus qu'elle ouvre.
 |---|---|
 | Lecture | `list_corpora`, `list_documents`, `get_document`, `get_original`, `search_corpus`, `ask_corpus`, `list_tasks` |
 | Configuration | `get_behavior`, `set_behavior`, `get_catalog_fields`, `set_catalog_fields`, `get_settings`, `set_settings` (même fonction que le PATCH du tableau de bord, `lib/chatbots/updateSettings.ts`) |
-| Ajout | `add_document`, `add_documents`, `add_url`, `get_upload_url`, `finish_upload`, `import_catalog`, `start_import`, `get_import_status`, `create_task` |
+| Ajout | `add_document`, `add_documents`, `add_url`, `find_site_pages`, `add_urls`, `get_site_import`, `get_upload_url`, `finish_upload`, `import_catalog`, `start_import`, `get_import_status`, `create_task` |
 | Modification | `update_document`, `reindex_documents`, `complete_task` (`get_document_status` avec l'ajout ou la modification) |
-| Suppression | `delete_document`, `delete_documents` |
+| Suppression | `delete_document`, `delete_documents` (500 documents par jour et par clé, `takeMcpDeletions`) |
+
+Import de site (roadmap V2 P5.8) : `/api/site-imports` et `add_urls` déposent
+la liste des pages dans `site_imports` (migration 0077) ; le travailleur du VPS
+les ajoute trois par trois (`lib/documents/runSiteImport.ts`), dans une boucle à
+part des catalogues. L'app ne s'en sert que si le battement `site-imports` du
+travailleur est récent ; sinon le navigateur ajoute les pages une à une.
 
 Les écritures sont permises dans tout corpus sauf un corpus d'analyse, y
 compris un corpus public (risque accepté le 2026-12-09 : un document piégé lu

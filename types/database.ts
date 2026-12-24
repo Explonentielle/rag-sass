@@ -24,6 +24,27 @@ export type DocumentSourceProvider = 'google_drive' | 'onedrive' | 'dropbox' | '
 /** Import de catalogue en masse (migration 0050, docs/roadmap.md item 105). */
 export type ImportJobStatus = 'awaiting_upload' | 'awaiting_confirmation' | 'queued' | 'running' | 'done' | 'error' | 'cancelled';
 export type CatalogFileFormat = 'csv' | 'json' | 'xlsx' | 'xml';
+/** Import de pages web tenu par le travailleur (migration 0077, roadmap V2 P5.8). */
+export interface SiteImportRow {
+  id: string;
+  organization_id: string;
+  chatbot_id: string;
+  status: 'queued' | 'running' | 'done' | 'error' | 'cancelled';
+  site_url: string;
+  urls: string[];
+  total: number;
+  processed: number;
+  added_count: number;
+  failed_count: number;
+  error_message: string | null;
+  created_by: string | null;
+  api_key_id: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  heartbeat_at: string | null;
+}
+
 export interface ImportJobRow {
   id: string;
   organization_id: string;
@@ -1027,6 +1048,12 @@ export interface Database {
         };
         Update: Partial<Omit<ImportJobRow, 'id' | 'organization_id' | 'chatbot_id'>>;
       };
+      site_imports: {
+        Row: SiteImportRow;
+        Insert: Pick<SiteImportRow, 'organization_id' | 'chatbot_id' | 'site_url' | 'urls' | 'total'> &
+          Partial<Pick<SiteImportRow, 'created_by' | 'api_key_id'>>;
+        Update: Partial<Omit<SiteImportRow, 'id' | 'organization_id' | 'chatbot_id'>>;
+      };
       catalog_sources: {
         Row: CatalogSourceRow;
         Insert: {
@@ -1079,6 +1106,15 @@ export interface Database {
       mcp_rate_hit: {
         Args: { p_key_id: string; p_bucket: string; p_limit: number; p_window_seconds: number };
         Returns: { allowed: boolean; retry_after: number }[];
+      };
+      /** Migration 0077 : compte plusieurs unités d'un coup, ou refuse sans rien compter. */
+      mcp_rate_add: {
+        Args: { p_key_id: string; p_bucket: string; p_amount: number; p_limit: number; p_window_seconds: number };
+        Returns: { allowed: boolean; retry_after: number }[];
+      };
+      claim_site_import: {
+        Args: Record<string, never>;
+        Returns: SiteImportRow[];
       };
       claim_import_job: {
         Args: Record<string, never>;

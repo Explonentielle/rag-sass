@@ -21,6 +21,7 @@ import RefreshDocumentButton from '@/components/RefreshDocumentButton';
 import { logQueryError } from '@/lib/supabaseResult';
 import { AI_INDEXING_ALLOWED_PLANS, AUDIO_TRANSCRIPTION_ALLOWED_PLANS, CATALOG_ALLOWED_PLANS, CONNECTORS_ALLOWED_PLANS } from '@/lib/billing/plans';
 import { loadCatalogTemplates } from '@/lib/catalog/loadCatalogTemplates';
+import { loadLastSiteImport } from '@/lib/documents/siteImports';
 import { loadCatalogSync } from '@/lib/catalog/loadCatalogSync';
 import CatalogSyncSetting from '@/components/CatalogSyncSetting';
 import { getUserOrgs } from '@/lib/org';
@@ -75,7 +76,7 @@ export default async function KnowledgeTab({ chatbot, plan, lists }: TabProps) {
   const catalogTemplatesShown = !!plan && CATALOG_ALLOWED_PLANS.includes(plan) && acceptsCatalog(chatbot.use_case);
   // Produits du catalogue à part, et seulement les plus récents : un catalogue de
   // plusieurs milliers de fiches ne se charge ni ne s'affiche en entier.
-  const [{ data, error, count: othersTotal }, productsResult, connections, importsResult, trashResult, catalogTemplates, orgs, catalogSync] = await Promise.all([
+  const [{ data, error, count: othersTotal }, productsResult, connections, importsResult, trashResult, catalogTemplates, orgs, catalogSync, siteImport] = await Promise.all([
     (() => {
       const query = supabase
         .from('documents')
@@ -110,6 +111,7 @@ export default async function KnowledgeTab({ chatbot, plan, lists }: TabProps) {
     catalogTemplatesShown ? getUserOrgs() : Promise.resolve([]),
     // Mise à jour automatique du catalogue importé par adresse (roadmap V2 P3.26).
     catalogTemplatesShown ? loadCatalogSync(supabase, chatbot.id) : Promise.resolve(null),
+    loadLastSiteImport(supabase, chatbot.id),
   ]);
   const role = orgs.find((o) => o.id === chatbot.organization_id)?.role;
   // Bouton « Enregistrer comme modèle » : administrateurs seulement (RLS de la migration 0069), table déjà créée.
@@ -218,7 +220,7 @@ export default async function KnowledgeTab({ chatbot, plan, lists }: TabProps) {
         description="L’adresse d’une page ou de tout votre site : l’assistant s’en sert pour répondre."
       >
         <Card className="space-y-4 p-5">
-          <UrlUploader chatbotId={chatbot.id} />
+          <UrlUploader chatbotId={chatbot.id} initialSiteImport={siteImport} />
           <div className="border-t border-slate-200 pt-4">
             <SourceRefreshSelect chatbotId={chatbot.id} initialValue={chatbot.source_refresh} />
           </div>

@@ -18,10 +18,14 @@ if (!process.env.SUPABASE_SERVICE_ROLE_KEY && existsSync('.env')) {
 const { runCatalogImport } = await import('../lib/catalog/runCatalogImport');
 const { runFacetsJob } = await import('../lib/catalog/facetsJob');
 const { logError, logInfo } = await import('../lib/logger');
+const { runSiteImport } = await import('../lib/documents/runSiteImport');
+const { SITE_IMPORTS_HEARTBEAT } = await import('../lib/documents/siteImports');
 const { startHeartbeat, WORKER_HEARTBEAT_NAME } = await import('../lib/monitoring/heartbeat');
 
 const IDLE_MS = 5_000;
 const ERROR_BACKOFF_MS = 30_000;
+// Fonction claim_site_import absente avant la migration 0077 : on redemande de temps en temps, sans redémarrage.
+const SITE_MIGRATION_RETRY_MS = 5 * 60_000;
 
 const admin = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -41,6 +45,36 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 logInfo('import_worker.started', {});
 // Signe de vie lu par /api/health (roadmap V2 P6.16), écrit à part de la boucle : une longue tâche ne l'interrompt pas.
 const stopHeartbeat = startHeartbeat(admin, WORKER_HEARTBEAT_NAME);
+
+// Imports de pages web, à côté des catalogues : un site de 500 pages ne bloque pas un catalogue, ni l'inverse (roadmap V2 P5.8).
+async function siteImportsLoop() {
+  let stopSiteHeartbeat: (() => void) | null = null;
+  let warned = false;
+  const pause = async (ms: number) => {
+    for (let waited = 0; waited < ms && !stopping; waited += IDLE_MS) await sleep(IDLE_MS);
+  };
+  while (!stopping) {
+    const { data, error } = await admin.rpc('claim_site_import');
+    if (error) {
+      const missing = error.code === 'PGRST202';
+      if (!warned) logInfo('site_imports.unavailable', { missingFunction: missing, error: error.message });
+      warned = true;
+      await pause(missing ? SITE_MIGRATION_RETRY_MS : ERROR_BACKOFF_MS);
+      continue;
+    }
+    warned = false;
+    // Battement propre à cette file : l'app ne lui confie un import que s'il est récent.
+    stopSiteHeartbeat ??= startHeartbeat(admin, SITE_IMPORTS_HEARTBEAT);
+    const siteImport = data?.[0];
+    if (siteImport) await runSiteImport(admin, siteImport);
+    else await sleep(IDLE_MS);
+  }
+  stopSiteHeartbeat?.();
+}
+const siteImports = siteImportsLoop().catch((err) =>
+  logError('site_imports.loop_failed', { error: err instanceof Error ? err.message : String(err) })
+);
+
 while (!stopping) {
   const { data, error } = await admin.rpc('claim_import_job');
   if (error) {
@@ -58,5 +92,6 @@ while (!stopping) {
   if (job.kind === 'facets') await runFacetsJob(admin, job);
   else await runCatalogImport(admin, job);
 }
+await siteImports;
 stopHeartbeat();
 logInfo('import_worker.stopped', {});
