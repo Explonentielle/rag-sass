@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Container, Card } from '@/components/ui/Card';
 import { Logo } from '@/components/ui/Logo';
 
-const LAST_UPDATED = '23 décembre 2026';
+const LAST_UPDATED = '24 décembre 2026';
 const CONTACT_EMAIL = 'adv.dev.france@gmail.com';
 const CONTACT_PHONE = '07 44 84 79 92';
 const APP_URL = 'https://rag-sass-seven.vercel.app';
@@ -217,6 +217,13 @@ function CGU() {
           artificielle). L'éditeur reste propriétaire du code, de la plateforme et de la marque
           Corpus.ai.
         </p>
+        <p>
+          L'éditeur suit des statistiques de fonctionnement sans contenu (nombre de questions, part
+          des questions restées sans réponse, consommation, erreurs). Il ne lit le texte des
+          questions restées sans réponse d'un corpus que si le Client l'y autorise, dans les
+          paramètres de son organisation, pour l'aider à compléter ses contenus ; chaque
+          consultation est enregistrée et l'autorisation peut être retirée à tout moment.
+        </p>
       </Section>
 
       <Section title="9. Données personnelles">
@@ -266,7 +273,14 @@ function Confidentialite() {
         <ul className="list-disc space-y-1 pl-5">
           <li>Fourniture du Service et gestion du compte : exécution du contrat.</li>
           <li>Facturation des offres payantes : exécution du contrat et obligations légales comptables.</li>
-          <li>Support et amélioration du Service : intérêt légitime de l'éditeur.</li>
+          <li>Support et amélioration du Service : intérêt légitime de l'éditeur. Ce suivi porte sur des chiffres sans contenu (nombre de questions, part restée sans réponse, consommation, erreurs).</li>
+          <li>
+            Aide à la complétion des corpus : le support de l&apos;éditeur lit le texte des questions restées sans réponse
+            d&apos;un corpus seulement si le Client l&apos;y a autorisé dans les paramètres de son organisation (instruction du
+            Client, responsable de ce traitement pour ses visiteurs). Ni les réponses, ni les conversations entières, ni les
+            fichiers ne sont consultés ; chaque consultation est enregistrée, et l&apos;autorisation peut être retirée à tout
+            moment.
+          </li>
         </ul>
       </Section>
 
@@ -329,6 +343,7 @@ function Confidentialite() {
           <li>Documents déposés : pendant toute la durée de vie du corpus auquel ils sont rattachés ; un document supprimé reste 30 jours dans la corbeille, sauf suppression définitive immédiate.</li>
           <li>Fichiers de catalogue importés : supprimés à la fin de l&apos;import (au plus tard 7 jours après un import abandonné).</li>
           <li>Journal des modifications faites par les outils d&apos;intelligence artificielle branchés par clé d&apos;accès : 90 jours.</li>
+          <li>Journal des consultations des questions sans réponse par le support : pendant toute la durée de vie de l&apos;organisation.</li>
         </ul>
       </Section>
 

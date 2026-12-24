@@ -226,6 +226,9 @@ export interface Database {
           stripe_subscription_id: string | null;
           stripe_subscription_status: string | null;
           created_at: string;
+          /** Migration 0074 : le support peut lire les questions sans réponse. */
+          support_access: boolean;
+          support_access_changed_at: string | null;
         };
         Insert: {
           id?: string;
@@ -236,6 +239,8 @@ export interface Database {
           stripe_subscription_id?: string | null;
           stripe_subscription_status?: string | null;
           created_at?: string;
+          support_access?: boolean;
+          support_access_changed_at?: string | null;
         };
         Update: {
           id?: string;
@@ -246,6 +251,8 @@ export interface Database {
           stripe_subscription_id?: string | null;
           stripe_subscription_status?: string | null;
           created_at?: string;
+          support_access?: boolean;
+          support_access_changed_at?: string | null;
         };
       };
       users_organizations: {
@@ -1044,6 +1051,11 @@ export interface Database {
         Row: { name: string; seen_at: string };
         Insert: { name: string; seen_at?: string };
         Update: { seen_at?: string };
+      };
+      admin_access_log: {
+        Row: { id: string; admin_user_id: string; organization_id: string; action: string; created_at: string };
+        Insert: { id?: string; admin_user_id: string; organization_id: string; action: string; created_at?: string };
+        Update: { action?: string };
       };
     };
     Functions: {

@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg, getSessionUser } from '@/lib/org';
 import OrgSettingsForm from '@/components/OrgSettingsForm';
+import SupportAccessToggle from '@/components/SupportAccessToggle';
+import { isPlatformAdmin } from '@/lib/admin/platformAdmin';
 import ChangePasswordForm from '@/components/ChangePasswordForm';
 import ChangeEmailForm from '@/components/ChangeEmailForm';
 import TeamMembers from '@/components/TeamMembers';
@@ -43,7 +45,8 @@ export default async function SettingsPage() {
     getSessionUser().then((user) => ({ data: { user } })),
     // Not part of CurrentOrg (lib/org.ts) on purpose: these billing fields
     // are only needed on this page.
-    supabase.from('organizations').select('overage_mode, stripe_customer_id').eq('id', org.id).single(),
+    // Toutes les colonnes : support_access peut ne pas encore exister (migration 0074).
+    supabase.from('organizations').select('*').eq('id', org.id).single(),
     getMonthlyUsage(supabase, org.id),
     // Espace occupé par les originaux des documents (item 100), calculé en base.
     getStorageUsedBytes(supabase, org.id),
@@ -121,6 +124,14 @@ export default async function SettingsPage() {
               </div>
               <p className="px-6 py-3 text-xs text-slate-500">Modifiable par les propriétaires et administrateurs.</p>
             </Card>
+          )}
+          <SupportAccessToggle orgId={org.id} initialValue={billing?.support_access === true} canManage={canManage} />
+          {isPlatformAdmin(user?.id) && (
+            <p className="text-sm">
+              <Link href="/dashboard/admin" prefetch={false} className="font-medium text-brand-700 hover:text-brand-800">
+                Administration de la plateforme →
+              </Link>
+            </p>
           )}
           {!canManage && planCard}
         </div>
