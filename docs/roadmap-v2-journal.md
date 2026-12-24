@@ -1940,6 +1940,11 @@ l'index.
 - Crédits OpenAI : pas d'API du solde prépayé ; dépense du mois par l'API « organization/costs » avec une clé Admin (`lib/admin/openaiCosts.ts`).
 - Pas encore : double authentification du compte administrateur (Supabase la permet, l'app ne la propose pas encore), entrée dans le menu latéral (lien dans Paramètres pour les administrateurs seulement).
 
+### 2026-12-24 : 25 lignes par défaut, partout
+
+- Demande du fondateur (capture de la corbeille : 500 lignes d'un coup, titre « Corbeille (500) » faux car la lecture s'arrêtait à 500). Toutes les listes : 25 lignes par défaut, 50, 100, 200 ou 1000 au choix (`lib/documents/listView.ts`, sélecteur `components/PageSizeLinks.tsx`) : produits, autres documents et corbeille de Connaissances (la corbeille a désormais recherche, pages et vrai total, adresse `corbeille`, `cpage`, `cpar`) ; Bibliothèque, documents importés et générés (paramètre `par`, gardé quand on filtre) ; conversations (tranches dans le navigateur, « Afficher N à la fois »).
+- Tests mis à jour pour ce changement voulu (défaut 50 devenu 25, `size` ajouté aux filtres de la Bibliothèque) : signalé au fondateur. Aide 04, batterie J62.
+
 ### 2026-12-24 : P6.25, capacités dans l'administration
 
 - Demande du fondateur : voir les plafonds (espace du VPS, index, Vercel) parce qu'il y en aura même en payant. Section « Capacités » (`lib/admin/platformCapacity.ts`) : base et fichiers Supabase par la fonction `platform_capacity()` (migration 0075, service role seulement, vérifié : ni anon ni membre), plafonds du palier gratuit en constantes (500 Mo, 1 Go) ; disque du VPS par les statistiques de nœud d'Elasticsearch (ses données sont sur ce disque) et taille de l'index ; jauges ambre à 75 %, rouge à 90 % (`components/ui/ProgressBar.tsx`, partagé avec l'import de catalogue). Vercel : pas d'API publique de consommation, lien vers son tableau de bord.

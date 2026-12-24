@@ -219,7 +219,7 @@ Pour un catalogue, la liste des produits a sa propre recherche par nom.
 
 ## Comment retrouver ou supprimer plusieurs documents d'un corpus Corpus.ai ?
 
-Dans l'onglet Connaissances d'un corpus, les listes « Produits du catalogue » et « Autres documents » (ou « Documents ») ont chacune une recherche par nom : tapez une partie du nom, puis « Chercher » ; « Effacer » revient à la liste complète. Elles affichent 50 lignes par page par défaut ; « Afficher 50, 100, 200 ou 1000 par page » change ce nombre, et « Suivants » passe à la page d'après.
+Dans l'onglet Connaissances d'un corpus, les listes « Produits du catalogue », « Autres documents » (ou « Documents ») et « Corbeille » ont chacune une recherche par nom : tapez une partie du nom, puis « Chercher » ; « Effacer » revient à la liste complète. Elles affichent 25 lignes par page par défaut ; « Afficher 25, 50, 100, 200 ou 1000 par page » change ce nombre, et « Suivants » passe à la page d'après. La Bibliothèque (documents importés et documents générés) et la liste des conversations ont le même choix.
 
 Pour supprimer plusieurs documents d'un coup, cherchez-les d'abord, puis « Tout sélectionner » : seuls les documents affichés sont sélectionnés. Par exemple, cherchez « categories » pour retrouver les pages de catégories ajoutées par erreur avec « Tout le site », affichez-en 1000 par page, sélectionnez tout et supprimez. Les documents supprimés vont à la corbeille, restaurables 30 jours.
 
