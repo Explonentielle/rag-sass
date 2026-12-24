@@ -2014,6 +2014,14 @@ Vu, pas corrigé :
 - `purge-conversations` accepte un appel sans secret si `CRON_SECRET` manque sur Vercel : à vérifier (liste du fondateur).
 - Pas de code mort, pas de `console.log`, pas de couleur en dur, pas de test ignoré.
 
+### 2026-12-24 (nuit) : API publique (G12), partage (G1), page d'état (G15)
+
+- **API `/api/v1`** (`lib/api/publicApi.ts`, `docs/api.md`) : `GET /corpora`, `POST /search`, `POST /answer`. Mêmes clés, corpus ouverts, débit et crédits que le serveur MCP ; même code pour chercher et répondre. Lecture seule, sans CORS : la clé ne doit pas se trouver dans une page web.
+- **Partage** (`lib/chat/shareProducts.ts`) : menu de partage de l'appareil, sinon copie. Barre de recherche seulement : `widget.js` délègue ce droit à son iframe, la bulle garde le micro seul (vérifié par un test existant).
+- **Page `/etat`** (`lib/monitoring/publicStatus.ts`) : même vérification que `/api/health`, en mots de client. La sauvegarde n'y figure pas : son retard ne coupe rien. Hébergée avec l'app : si Vercel tombe, elle tombe aussi.
+
+Laissés de côté : carte géographique (service de cartes à choisir), brief de réunion (G6), HubSpot, WhatsApp, prix en temps réel (comptes ou API d'un tiers), journal d'activité complet (migration).
+
 ### 2026-12-25 : migration 0077 appliquée
 
 - Migration `0077_site_imports.sql` appliquée en production avec l'accord du fondateur (version `20261225100136`) : table `site_imports`, ses index, sa règle de lecture, `claim_site_import` et `mcp_rate_add`. Le compteur de suppressions par clé MCP est donc exact à partir de maintenant.

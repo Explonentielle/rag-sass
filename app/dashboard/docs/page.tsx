@@ -348,6 +348,15 @@ function isValid(secret, timestamp, rawBody, header) {
                 <p>Avec « Créer des rendez-vous » : le widget peut réserver directement, une action datée s’ajoute à l’agenda d’un clic, et un corpus Documents internes crée un événement à votre demande, après confirmation.</p>
               </Item>
             </div>
+            <Item title="API pour votre propre programme">
+              <p>
+                Avec une clé créée dans la page Connecteurs (lecture seule suffisante), envoyée dans l’en-tête <Code>Authorization: Bearer corpus_…</Code> :{' '}
+                <Code>GET /api/v1/corpora</Code> liste vos corpus, <Code>POST /api/v1/search</Code> renvoie des extraits (<Code>query</Code>,{' '}
+                <Code>corpus_id</Code>), <Code>POST /api/v1/answer</Code> une réponse rédigée (<Code>question</Code>, <Code>corpus_id</Code>).
+              </p>
+              <CodeBlock>{`curl ${origin}/api/v1/search \\\n  -H "Authorization: Bearer corpus_…" \\\n  -H "Content-Type: application/json" \\\n  -d '{"corpus_id":"…","query":"votre question"}'`}</CodeBlock>
+              <p>Gardez la clé sur votre serveur, jamais dans une page web. Une recherche ou une réponse consomme des crédits comme une question.</p>
+            </Item>
             <p className="text-sm text-slate-600">
               Retirer un droit s’applique tout de suite ; en ajouter un vous renvoie vers l’écran du fournisseur pour le confirmer.
             </p>
@@ -416,6 +425,15 @@ function isValid(secret, timestamp, rawBody, header) {
               </Item>
               <Item title="Le corpus ne répond plus">
                 <p>Quota de crédits atteint : voyez la jauge dans les Paramètres, changez de palier ou activez le débit automatique.</p>
+              </Item>
+              <Item title="Une panne ?">
+                <p>
+                  La page{' '}
+                  <Link href="/etat" className="font-medium text-brand-700 hover:text-brand-800">
+                    État du service
+                  </Link>{' '}
+                  dit si l’application, les réponses et les imports fonctionnent.
+                </p>
               </Item>
               <Item title="Les emails n’arrivent pas">
                 <p>Regardez dans les indésirables, et vérifiez les adresses du corpus : notification dans l’onglet Réglages, puis Prospects et intégrations (corpus public) ou Comportement (Documents internes) ; rappel des actions dans Réglages, puis Capacités.</p>

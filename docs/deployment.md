@@ -748,6 +748,9 @@ travailleur reconstruit (étape 1c) pour qu'il écrive son battement de cœur.
 Avant ça, la route ne signale pas le travailleur en panne, sauf si une tâche
 d'import reste bloquée en file plus de 15 minutes.
 
+La page publique `/etat` montre le même résultat aux clients, sans la
+sauvegarde.
+
 ### Créer le moniteur externe (gratuit, une seule fois)
 
 Vercel ne lance un cron qu'une fois par jour : c'est un service externe qui

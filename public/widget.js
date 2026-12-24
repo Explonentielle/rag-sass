@@ -128,6 +128,8 @@
       (color ? '&color=' + encodeURIComponent(color) : '') +
       (placeholder ? '&placeholder=' + encodeURIComponent(placeholder) : '');
     searchFrame.title = 'Recherche Corpus.ai';
+    // Partage des produits (roadmap V2 G1).
+    searchFrame.setAttribute('allow', 'web-share; clipboard-write');
     searchFrame.setAttribute('scrolling', 'no');
     searchFrame.style.display = 'block';
     searchFrame.style.width = '100%';
