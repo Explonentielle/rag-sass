@@ -117,6 +117,13 @@ export function describeAuthError(
   ) {
     return 'Trop de tentatives. Réessayez dans quelques minutes.';
   }
+  if (code === 'mfa_verification_failed' || text.includes('invalid totp code')) {
+    return 'Code incorrect ou expiré. Saisissez le code affiché en ce moment dans votre application.';
+  }
+  if (code === 'mfa_totp_enroll_not_enabled' || code === 'mfa_totp_verify_not_enabled') {
+    return 'La double authentification n’est pas disponible pour le moment.';
+  }
+  if (code === 'insufficient_aal') return 'Saisissez d’abord votre code de double authentification.';
   if (code === 'signup_disabled') return 'Les inscriptions sont momentanément fermées.';
   if (
     code === 'session_not_found' ||

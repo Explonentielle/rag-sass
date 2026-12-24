@@ -7,6 +7,8 @@ import SupportAccessToggle from '@/components/SupportAccessToggle';
 import { isPlatformAdmin } from '@/lib/admin/platformAdmin';
 import ChangePasswordForm from '@/components/ChangePasswordForm';
 import ChangeEmailForm from '@/components/ChangeEmailForm';
+import TwoFactorSettings from '@/components/TwoFactorSettings';
+import { hasSecondFactor } from '@/lib/auth/secondFactor';
 import TeamMembers from '@/components/TeamMembers';
 import DeleteOrgSection from '@/components/DeleteOrgSection';
 import UsageGauge from '@/components/UsageGauge';
@@ -181,6 +183,9 @@ export default async function SettingsPage() {
           <Card className="p-5">
             <p className="mb-3 text-sm font-medium text-slate-900">Changer de mot de passe</p>
             <ChangePasswordForm />
+          </Card>
+          <Card className="p-5 lg:col-span-3">
+            <TwoFactorSettings initialEnabled={hasSecondFactor(user)} />
           </Card>
         </div>
       </section>

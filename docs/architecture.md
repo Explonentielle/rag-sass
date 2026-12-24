@@ -641,6 +641,7 @@ clé est un compteur partagé en base (`mcp_rate_hit`).
 ## 9. Isolation entre clients
 
 - **Postgres** : RLS sur chaque table, par `organization_id`.
+- **Double authentification** (facultative, par compte) : code demandé par `proxy.ts` après la connexion, et exigé par les fonctions `is_org_*` sur lesquelles reposent toutes les règles RLS (`lib/auth/secondFactor.ts`, migration 0076).
 - **Storage** : RLS sur le chemin (`{organization_id}/...`).
 - **Elasticsearch** : aucune RLS, filtre applicatif obligatoire
   (`organization_id` et `chatbot_id`) dans chaque recherche et chaque

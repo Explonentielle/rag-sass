@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { hasSecondFactor, needsSecondFactor, secondFactorGate } from '@/lib/auth/secondFactor';
 
 /**
  * Checks whether /embed/[chatbotId] may load at all (`is_public`), and
@@ -97,6 +98,22 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     return NextResponse.redirect(url);
+  }
+
+  // Double authentification (roadmap V2 P6.27) : le jeton vient d'être validé par getUser, seul son niveau est lu.
+  const gate = secondFactorGate(request.nextUrl.pathname);
+  if (gate !== 'pass' && hasSecondFactor(user)) {
+    const { data } = await supabase.auth.getSession();
+    if (needsSecondFactor(user, data.session?.access_token)) {
+      if (gate === 'refuse') {
+        return NextResponse.json({ error: 'Saisissez votre code de double authentification pour continuer.' }, { status: 403 });
+      }
+      const url = request.nextUrl.clone();
+      url.pathname = '/verification';
+      url.search = '';
+      url.searchParams.set('next', request.nextUrl.pathname + request.nextUrl.search);
+      return NextResponse.redirect(url);
+    }
   }
 
   if (user && isAuthRoute) {

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import { getSessionUser } from '@/lib/org';
+import { hasSecondFactor } from '@/lib/auth/secondFactor';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { isPlatformAdmin } from '@/lib/admin/platformAdmin';
 import { loadAdminOverview } from '@/lib/admin/adminOverview';
@@ -64,6 +66,15 @@ export default async function AdminPage() {
         title="Administration"
         description="Toutes les organisations, sur les 30 derniers jours. Le texte des questions sans réponse n’apparaît que pour les organisations qui ont autorisé le support ; chaque consultation est enregistrée."
       />
+
+      {!hasSecondFactor(user) && (
+        <p className="rounded-lg border border-brass-200 bg-brass-50 px-4 py-3 text-sm text-brass-800">
+          Ce compte voit toutes les organisations : protégez-le par la double authentification.{' '}
+          <Link href="/dashboard/settings#compte" className="font-medium underline">
+            L’activer dans Paramètres
+          </Link>
+        </p>
+      )}
 
       <section className="space-y-4">
         <SectionHeading title="État des services" />

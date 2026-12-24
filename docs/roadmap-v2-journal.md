@@ -1966,6 +1966,13 @@ l'index.
 - P6.26 : `lib/catalog/hintRules.ts` lit et réécrit le texte `hints` existant (`a : b ; c : d`), donc ni migration ni changement du moteur. Le bloc d'aide ne se replie plus quand on vide une règle.
 - Rendu non vu à l'écran (typecheck et tests seulement).
 
+### 2026-12-24 : P6.27, double authentification
+
+- Supabase Auth (codes TOTP), `components/TwoFactorSettings.tsx` et page `/verification`. `proxy.ts` y envoie tout compte dont le code n'a pas été saisi, et refuse les routes d'API des membres (403) ; les routes des visiteurs, de Stripe et des tâches planifiées ne sont pas concernées (`lib/auth/secondFactor.ts`).
+- Migration 0076 : `session_second_factor_ok()` ajoutée à `is_org_member`, `is_org_admin` et `is_org_owner`, par lesquelles passent toutes les policies : un mot de passe volé ne suffit pas non plus en appelant l'API Supabase directement. Vérifié en prod dans une transaction annulée : accès sans facteur, refus avec facteur et sans code, accès avec le code.
+- Pas de codes de secours chez Supabase : la clé affichée à l'activation en tient lieu. Téléphone et clé perdus : supprimer le facteur dans Supabase (Authentication, Users), après avoir vérifié l'identité de la personne.
+- `next build` compile sur le VPS mais s'arrête au rendu de `/demos`, faute de variables Supabase sur cette machine : sans rapport avec le code.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).
