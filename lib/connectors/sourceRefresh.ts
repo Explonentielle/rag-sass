@@ -3,6 +3,7 @@ import type { Database, DocumentStatus } from '@/types/database';
 import { extractPageFromUrl } from '@/lib/rag/extract';
 import { reindexDocumentFromText } from '@/lib/rag/ingest';
 import { pageSnapshotName, storeOriginal } from '@/lib/rag/originals';
+import { lightenPageHtml } from '@/lib/rag/pageSnapshot';
 import { hashText } from '@/lib/connectors/sourceRefreshRules';
 import { logInfo, logWarn } from '@/lib/logger';
 
@@ -58,7 +59,7 @@ export async function refreshUrlDocument(
       chatbotId: chatbot.id,
       documentId: doc.id,
       filename: pageSnapshotName(url),
-      body: html,
+      body: lightenPageHtml(html),
       contentType: 'text/html; charset=utf-8',
       previousPath: doc.storage_path,
     });

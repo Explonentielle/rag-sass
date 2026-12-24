@@ -1973,6 +1973,15 @@ l'index.
 - Pas de codes de secours chez Supabase : la clé affichée à l'activation en tient lieu. Téléphone et clé perdus : supprimer le facteur dans Supabase (Authentication, Users), après avoir vérifié l'identité de la personne.
 - `next build` compile sur le VPS mais s'arrête au rendu de `/demos`, faute de variables Supabase sur cette machine : sans rapport avec le code.
 
+### 2026-12-24 : P3.28, P5.8 (première partie), P6.15 (suite)
+
+- P3.28 : `lightenPageHtml` retire scripts, styles, dessins SVG, commentaires, images intégrées et attributs de mise en page avant d'enregistrer l'original d'une page. Le texte est extrait du HTML complet, donc l'indexation ne change pas ; les données produit JSON-LD restent dans l'original.
+- P5.8, catalogue par adresse : la logique de `/api/imports/from-url` est passée dans `lib/catalog/importFromAddress.ts`, partagée avec l'outil MCP `import_catalog` (`filename` ou `url`, pas les deux). Mêmes protections contre les adresses internes. Par MCP, pas de confirmation des champs à l'écran.
+- P5.8, anciennes versions : `update_document` copie l'original dans `versions/` du corpus avant de l'écraser, le journal garde le chemin (`previous.kind = 'document'`), « Restaurer l'ancienne version » le remet et relance l'indexation. Aucune migration. Copie en échec : la modification se fait quand même, sans retour possible. Purge quotidienne à 90 jours, ou dès que le document est effacé pour de bon. Ces copies comptent dans l'espace de stockage de l'organisation.
+- P6.15 : `totalBytes` et `extractFromUrl` retirés (utilisés seulement par des tests). Test de `totalBytes` supprimé avec la fonction ; les tests d'`extractFromUrl` visent maintenant `extractPageFromUrl`, assertions inchangées. Les trois suppressions dans l'index passent en `conflicts: 'proceed'`, avec trois passages au plus, puis une erreur s'il reste des segments.
+- Migration 0077 (plafond de suppressions, import de site par le travailleur) : écrite, pas appliquée (appel interrompu, vérifié : rien en base), en attente du fondateur.
+- Typecheck et 1 193 tests au vert ; rien vu à l'écran ni essayé sur un vrai site.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

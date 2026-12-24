@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/logger', () => ({ logWarn: vi.fn() }));
 
-const { storageCapError, totalBytes, checkStorageCap } = await import('./storage');
+const { storageCapError, checkStorageCap } = await import('./storage');
 const { formatBytes } = await import('./credits');
 
 const MB = 1024 * 1024;
@@ -28,13 +28,6 @@ describe('storageCapError', () => {
 
   it('never blocks a plan without a storage cap', () => {
     expect(storageCapError('metier', 500 * 1024 * MB, 1024 * MB)).toBeNull();
-  });
-});
-
-describe('totalBytes', () => {
-  it('adds up every original', () => {
-    expect(totalBytes(new Map([['a', 10], ['b', 32]]))).toBe(42);
-    expect(totalBytes(new Map())).toBe(0);
   });
 });
 

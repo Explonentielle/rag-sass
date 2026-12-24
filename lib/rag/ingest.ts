@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, DocumentFormat } from '@/types/database';
 import { extractText, extractPageFromUrl, UnsupportedDocumentError, type SupportedFileType } from '@/lib/rag/extract';
 import { pageSnapshotName, storeOriginal } from '@/lib/rag/originals';
+import { lightenPageHtml } from '@/lib/rag/pageSnapshot';
 import { chunkText } from '@/lib/rag/chunking';
 import { contextHeader, withContext } from '@/lib/rag/chunkContext';
 import { extractFacets } from '@/lib/rag/facets';
@@ -407,7 +408,7 @@ export async function processUrlDocument(
       chatbotId,
       documentId,
       filename: pageSnapshotName(url),
-      body: captured.html,
+      body: lightenPageHtml(captured.html),
       contentType: 'text/html; charset=utf-8',
     });
   }

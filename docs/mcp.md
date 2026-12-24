@@ -118,7 +118,7 @@ Avec le droit **ajout** :
 | `get_upload_url` | Prépare l'envoi direct d'un fichier local (PDF, Word, texte, Markdown, tableur, image) : renvoie une adresse signée valable 2 heures et la commande `curl` ; le contenu ne passe pas par la conversation (aucun token) | Non |
 | `finish_upload` | Lance l'indexation d'un fichier envoyé avec `get_upload_url` (vérifie qu'il est bien arrivé et qu'il tient dans l'espace du palier) | Comme un document envoyé depuis l'application |
 | `get_document_status` | Où en est l'indexation d'un document : en attente, en cours, indexé, en erreur (aussi avec le seul droit modification) | Non |
-| `import_catalog` | Prépare l'import d'un catalogue (CSV, JSON ou Excel, une ligne par produit, ou flux produits XML Google Merchant) : adresse d'envoi signée et commande `curl`, le contenu ne passe pas par la conversation. `read_product_pages` (facultatif) : lit aussi la page de chaque produit (roadmap V2 P3.23) | Non |
+| `import_catalog` | Importe un catalogue (CSV, JSON ou Excel, une ligne par produit, ou flux produits XML Google Merchant). Avec `filename` : adresse d'envoi signée et commande `curl`, le contenu ne passe pas par la conversation, puis `start_import`. Avec `url` (flux, fichier en ligne, boutique Shopify ou WooCommerce) : l'import part tout de suite (roadmap V2 P5.8). `read_product_pages` (facultatif) : lit aussi la page de chaque produit (roadmap V2 P3.23) | Non |
 | `start_import` | Lance le traitement du catalogue envoyé ; une fiche par produit, traitée par le travailleur du VPS ; un réimport ne réindexe que les produits modifiés | Non (indexation standard) |
 | `get_import_status` | Avancement d'un import : produits traités sur le total, ajoutés, mis à jour, inchangés, en échec ; une fois terminé, compte rendu de qualité du fichier (roadmap V2 P3.20 : prix manquants, doublons, critères presque vides, liens mal formés, échantillon relu par un modèle), avec des lignes du fichier en exemple et la correction à faire | Non |
 
@@ -177,6 +177,8 @@ visiteur), lisible par les administrateurs dans Connecteurs, purgé après 90
 jours. Le comportement, les réglages et les champs du catalogue gardent leur
 ancienne valeur, restaurable en un clic (« Restaurer l'ancienne version »,
 `lib/mcp/restoreWrite.ts`, avec les droits de l'utilisateur connecté). Un
+document modifié par `update_document` aussi : son ancien original est copié
+dans `versions/` du corpus (`lib/mcp/documentVersions.ts`). Un
 document supprimé se restaure depuis la corbeille. Enregistrement au mieux :
 un échec du journal ne bloque pas l'écriture.
 Recherches et ajouts s'arrêtent au quota mensuel de l'organisation (sauf

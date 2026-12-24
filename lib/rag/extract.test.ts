@@ -8,7 +8,9 @@
 // docs/roadmap.md item 15 sur ce qui reste à couvrir.
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { detectFileType, extractText, extractFromUrl, UnsupportedDocumentError } from './extract';
+import { detectFileType, extractText, extractPageFromUrl, UnsupportedDocumentError } from './extract';
+
+const extractFromUrl = async (url: string) => (await extractPageFromUrl(url)).text;
 
 // `dns.lookup` est mocké pour contrôler quelle IP un hostname "résout" à,
 // sans dépendre d'une vraie résolution DNS (lente, non déterministe en

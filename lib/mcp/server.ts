@@ -34,6 +34,8 @@ import { checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { logError, logInfo, logWarn } from '@/lib/logger';
 import type { McpKeyContext } from '@/lib/mcp/apiKeys';
 import { registerTaskTools } from '@/lib/mcp/taskTools';
+import { keepDocumentVersion } from '@/lib/mcp/documentVersions';
+import { importCatalogFromAddress } from '@/lib/catalog/importFromAddress';
 import { hitMcpRate, recordMcpWrite, type McpWriteEntry } from '@/lib/mcp/writeJournal';
 import { invalidateWidgetConfig } from '@/lib/chat/cachedWidgetConfig';
 import { MCP_SETTINGS } from '@/lib/mcp/mcpSettings';
@@ -843,7 +845,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
       {
         title: 'Modifier un document',
         description:
-          'Remplace le contenu d’un document Markdown d’un corpus (ajouté via add_document ou envoyé en .md), puis le réindexe : l’ancien texte et ses segments sont écrasés. Donne le contenu complet, sans le titre (comme add_document). Ne modifie que ce que l’utilisateur t’a explicitement demandé de modifier. Sans changement de contenu, rien n’est réindexé. Suivi avec get_document_status.',
+          'Remplace le contenu d’un document Markdown d’un corpus (ajouté via add_document ou envoyé en .md), puis le réindexe : l’ancienne version reste restaurable 90 jours depuis Connecteurs dans le tableau de bord. Donne le contenu complet, sans le titre (comme add_document). Ne modifie que ce que l’utilisateur t’a explicitement demandé de modifier. Sans changement de contenu, rien n’est réindexé. Suivi avec get_document_status.',
         inputSchema: z.object({
           document_id: z.string().describe('Identifiant du document (list_documents ou search_corpus).'),
           content: z.string().min(1).max(ADD_DOCUMENT_MAX_CHARS).describe('Nouveau contenu complet du document, en Markdown, sans le titre.'),
@@ -898,6 +900,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
           return failure('Le document n’a pas pu être modifié.');
         }
 
+        const previous = await keepDocumentVersion(admin, doc, { organizationId: key.organizationId, chatbotId: corpus.id });
         await storeOriginal(admin, {
           organizationId: key.organizationId,
           chatbotId: corpus.id,
@@ -919,7 +922,7 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
           })
         );
         logInfo('mcp.update_document', { ...logCtx, chatbotId: corpus.id, documentId: doc.id, length: content.length });
-        await journal({ tool: 'update_document', chatbotId: corpus.id, targetId: doc.id, summary: `« ${filename} » dans « ${corpus.name} »` });
+        await journal({ tool: 'update_document', chatbotId: corpus.id, targetId: doc.id, summary: `« ${filename} » dans « ${corpus.name} »`, previous });
         return text(`Document « ${filename} » modifié dans le corpus « ${corpus.name} » (document_id ${doc.id}). Réindexation en cours.`);
       }
     );
@@ -1398,9 +1401,10 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
     {
       title: 'Importer un catalogue',
       description:
-        'Prépare l’import d’un catalogue (fichier CSV, JSON ou Excel, une ligne par produit, ou flux produits XML Google Merchant) dans un corpus : chaque produit devient une fiche, avec son titre, son lien et ses autres colonnes en champs « Clé : valeur ». Renvoie la commande curl pour envoyer le fichier directement (son contenu ne passe pas par la conversation), puis appelle start_import. Un réimport du même catalogue ne réindexe que les produits modifiés. À préférer à add_documents pour plus de quelques dizaines de produits.',
+        'Importe un catalogue dans un corpus, depuis un fichier local (filename) ou une adresse (url) : fichier CSV, JSON ou Excel (une ligne par produit), flux produits XML Google Merchant, ou boutique Shopify ou WooCommerce par sa seule adresse. Dans le corpus, chaque produit devient une fiche, avec son titre, son lien et ses autres colonnes en champs « Clé : valeur ». Avec filename : renvoie la commande curl pour envoyer le fichier directement (son contenu ne passe pas par la conversation), puis appelle start_import. Avec url : l’import part tout de suite, sans start_import ; n’utilise qu’une adresse que l’utilisateur t’a donnée. Un réimport du même catalogue ne réindexe que les produits modifiés. À préférer à add_documents pour plus de quelques dizaines de produits.',
       inputSchema: z.object({
-        filename: z.string().min(1).max(200).describe('Nom du fichier avec son extension, par exemple « catalogue.csv ».'),
+        filename: z.string().min(1).max(200).optional().describe('Fichier local : son nom avec l’extension, par exemple « catalogue.csv ». Ou url, pas les deux.'),
+        url: z.string().min(1).max(2000).optional().describe('Adresse d’un flux, d’un fichier en ligne ou d’une boutique Shopify ou WooCommerce, par exemple https://boutique.fr. Ou filename, pas les deux.'),
         corpus_id: z.string().optional().describe('Identifiant du corpus (list_corpora). Facultatif si un seul corpus est ouvert à l’écriture.'),
         remove_missing: z
           .boolean()
@@ -1413,18 +1417,43 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
             'Lit aussi la page de chaque produit sur le site (colonne de lien) et ajoute son texte à la fiche, après les données du catalogue, sans créer de critère. Import plus long (environ 90 produits par minute), sans crédits. Seulement si l’utilisateur le demande.'
           ),
       }),
-      annotations: ADDS_CONTENT,
+      annotations: { ...ADDS_CONTENT, openWorldHint: true },
     },
-    async ({ filename, corpus_id, remove_missing, read_product_pages }) => {
+    async ({ filename, url, corpus_id, remove_missing, read_product_pages }) => {
+      if (!filename === !url) return failure('Donne soit filename (fichier local), soit url (flux ou boutique en ligne).');
       const rateError = await checkWriteRate();
       if (rateError) return failure(rateError);
       const picked = pickCorpus((await loadCorpora()).filter(isWritableCorpus), corpus_id);
       if ('error' in picked) return failure(`${picked.error} Un analyseur de documents n’accepte pas d’import de catalogue.`);
 
+      if (url) {
+        const address = parseHttpUrl(url);
+        if (!address) return failure('Adresse invalide : seules les adresses http et https sont acceptées.');
+        const result = await importCatalogFromAddress(admin, {
+          organizationId: key.organizationId,
+          chatbotId: picked.corpus.id,
+          url: address,
+          apiKeyId: key.keyId,
+          removeMissing: remove_missing === true,
+          readProductPages: read_product_pages === true,
+        });
+        if (!result.ok) return failure(result.error);
+        logInfo('mcp.import_catalog', { ...logCtx, chatbotId: picked.corpus.id, importId: result.job.id, fromAddress: true });
+        await journal({ tool: 'start_import', chatbotId: picked.corpus.id, targetId: result.job.id, summary: `« ${result.job.filename} » dans « ${picked.corpus.name} »` });
+        return text(
+          [
+            result.detected,
+            `Import « ${result.job.filename} » lancé dans le corpus « ${picked.corpus.name} » (import_id ${result.job.id}). Suis-le avec get_import_status.`,
+          ]
+            .filter(Boolean)
+            .join('\n')
+        );
+      }
+
       const prepared = await prepareCatalogImport(admin, {
         organizationId: key.organizationId,
         chatbotId: picked.corpus.id,
-        filename,
+        filename: filename!,
         apiKeyId: key.keyId,
         removeMissing: remove_missing === true,
         readProductPages: read_product_pages === true,

@@ -118,6 +118,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 2.
 | P3.25 | Produits disponibles devant les épuisés dans les résultats de catalogue | ✅ 2026-12-22, vérifié en prod |
 | P3.26 | Mise à jour automatique quotidienne d'un catalogue importé par son adresse (flux relu chaque jour, réimport par différence, pause et email après 3 échecs) | 🚀 2026-12-23 : codé, migration 0071 appliquée le 2026-12-23, travailleur à reconstruire |
 | P3.27 | Diagnostic du catalogue (P3.20) : pour chaque produit cité, un bouton vers la page du produit et un bouton vers ce qui a été indexé (la fiche telle que l'assistant la lit) | 🚀 2026-12-23 : boutons « Page du produit » et « Ce que le corpus a lu » sur chaque exemple, `documentId` et `url` enregistrés dans `import_jobs.quality` (aucune migration), travailleur à reconstruire ; anciens comptes rendus affichés comme avant |
+| P3.28 | Originaux des pages web allégés : scripts, styles, dessins et images intégrées retirés avant l'enregistrement | 🚀 2026-12-24 : `lib/rag/pageSnapshot.ts`, à l'import et à chaque mise à jour d'une page ; les pages déjà importées s'allègent quand leur contenu change ; batterie J69 |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 3.
 
@@ -144,6 +145,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 4.
 | P5.5 | Éditions par secteur : champ « édition » sur l'organisation, onboarding et modèle d'assistant par secteur (item 101) | ⏸️ |
 | P5.6 | Tâches par le serveur MCP : créer, lister, terminer une tâche (avec échéance et rappel) | ✅ 2026-12-22 : `list_tasks`, `create_task` (droit ajout), `complete_task` (droit modification), `lib/mcp/taskTools.ts` |
 | P5.7 | Réglages d'un corpus par le serveur MCP (`get_settings`, `set_settings`) | ✅ 2026-12-22 |
+| P5.8 | Outils MCP, suite : catalogue importé par son adresse, ancienne version d'un document restaurable, plafond de suppressions, import de plusieurs pages web | 🛠️ 2026-12-24 : `import_catalog` accepte `url`, versions gardées 90 jours (`lib/mcp/documentVersions.ts`), batterie J70, J71 ; plafond de suppressions et import de plusieurs pages attendent la migration 0077 |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 
@@ -165,7 +167,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.12 | Liste des prospects dans l'onglet « Leads et intégrations » | 🚀 2026-12-14, migration 0060 appliquée, à vérifier en prod |
 | P6.13 | Accueil : « Vos corpus » n'affiche que 4 corpus sur 6, sans dire qu'il en manque | 🚀 2026-12-21 : 6 corpus affichés, lien « Voir les N corpus » au-delà |
 | P6.14 | Chat : accueil et suggestions affichés puis remplacés par l'ancienne conversation au chargement ; dictée écrite au fur et à mesure | ✅ 2026-12-21 : historique et dictée en direct poussés, testés en prod par le fondateur |
-| P6.15 | Grand ménage du 2026-12-23 : code mort, aide client, doc technique, roadmap | 🛠️ en cours le 2026-12-23 |
+| P6.15 | Grand ménage du 2026-12-23 : code mort, aide client, doc technique, roadmap | 🛠️ 2026-12-24 : code utilisé seulement par des tests retiré, suppressions dans l'index tolérantes aux réindexations simultanées (batterie J72) ; reste la relecture des statuts de cette roadmap |
 | P6.16 | Surveillance de la production : route de santé `/api/health`, battement du travailleur, moniteur externe, filet quotidien par email | 🚀 2026-12-23 : route de santé et battement du travailleur codés, migration 0072 appliquée le 2026-12-23, travailleur à reconstruire, moniteur externe à créer par le fondateur |
 | P6.17 | Sauvegardes quotidiennes : instantané Elasticsearch, `pg_dump` de la base Supabase, copie incrémentale des fichiers Storage, copie hors du VPS (S3, chiffrée), contrôle `backup` dans `/api/health`, procédure de restauration et de déménagement du VPS | 🚀 2026-12-23 : codé, variables à ajouter et conteneurs à relancer par le fondateur |
 | P6.18 | Widget masqué quand le quota du mois est épuisé (mode `block`), au lieu d'un message d'erreur « a atteint son quota » affiché au visiteur après sa question | 🚀 2026-12-23 : `unavailable` dans la config publique (via `checkQuota`), bulle et barre masquées par `widget.js`, cadre brut neutre, cache de `/embed` ramené à 60 s ; `/api/public-chat` refuse toujours |
@@ -278,6 +280,7 @@ cochée est retirée à la session suivante.
   l'invitation (P0.6) ; protection contre les mots de passe compromis (P0.7).
 
 - [ ] P6.27 double authentification : l'activer sur votre compte administrateur (Paramètres, Mon compte), garder la clé affichée dans le gestionnaire de mots de passe.
+- [ ] Bot de support : recharger les pages d'aide 02, 03, 04, 06, 07 et 09 de `docs/onboarding-bot/` (modifiées le 2026-12-24 ; le serveur MCP Corpus.ai n'était pas disponible dans la session).
 - [ ] P6.23 bulles d'aide : dire si le mot « corpus » doit changer pour les clients.
 - [ ] P6.22 point 4 : confirmer ou non l'identité de marque (logo, couleur, nom de l'assistant) réglée une fois dans les paramètres de l'organisation et reprise par chaque corpus. Utile surtout aux clients à plusieurs corpus ; une migration de plus.
 

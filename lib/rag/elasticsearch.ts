@@ -165,38 +165,38 @@ export async function getDocumentChunks(
   });
 }
 
+const DELETE_ATTEMPTS = 3;
+
+// Un segment réécrit pendant la suppression (réindexation simultanée) ne fait plus échouer tout l'appel : les autres
+// partent, puis on repasse sur les restants.
+async function deleteChunksWhere(term: Record<string, string>): Promise<void> {
+  const es = getEsClient();
+  let conflicts = 0;
+  for (let attempt = 0; attempt < DELETE_ATTEMPTS; attempt++) {
+    const result = await es.deleteByQuery({ index: CHUNKS_INDEX, query: { term }, refresh: true, conflicts: 'proceed' });
+    conflicts = result?.version_conflicts ?? 0;
+    if (conflicts === 0) return;
+  }
+  throw new Error(`Suppression incomplète dans l'index : ${conflicts} segments en conflit.`);
+}
+
 /** Deletes all chunks belonging to a document (used on re-upload or delete). */
 export async function deleteDocumentChunks(documentId: string): Promise<void> {
-  const es = getEsClient();
-  await es.deleteByQuery({
-    index: CHUNKS_INDEX,
-    query: { term: { document_id: documentId } },
-    refresh: true,
-  });
+  await deleteChunksWhere({ document_id: documentId });
 }
 
 /** Deletes every chunk belonging to one chatbot in one query — used when
  * deleting a chatbot, instead of looping `deleteDocumentChunks` per
  * document. */
 export async function deleteChatbotChunks(chatbotId: string): Promise<void> {
-  const es = getEsClient();
-  await es.deleteByQuery({
-    index: CHUNKS_INDEX,
-    query: { term: { chatbot_id: chatbotId } },
-    refresh: true,
-  });
+  await deleteChunksWhere({ chatbot_id: chatbotId });
 }
 
 /** Deletes every chunk belonging to an organization in one query — used
  * when deleting an org, instead of looping `deleteDocumentChunks` per
  * document. */
 export async function deleteOrganizationChunks(organizationId: string): Promise<void> {
-  const es = getEsClient();
-  await es.deleteByQuery({
-    index: CHUNKS_INDEX,
-    query: { term: { organization_id: organizationId } },
-    refresh: true,
-  });
+  await deleteChunksWhere({ organization_id: organizationId });
 }
 
 /** Corpus qui ont des segments dans l'index (nettoyage des segments orphelins, lib/maintenance/orphanSweep.ts). */

@@ -528,13 +528,9 @@ export function productPageContent(html: string, pageUrl: string): { lines: stri
  * Fetches a URL and extracts its main textual content, stripping
  * navigation/ads/footers via Readability — the same extraction engine
  * behind Firefox's Reader View. Returns plain text, ready for the same
- * chunk/embed/index pipeline as an uploaded file's extracted text.
+ * chunk/embed/index pipeline as an uploaded file's extracted text, and the
+ * HTML read, kept as the page's original (item 100).
  */
-export async function extractFromUrl(rawUrl: string): Promise<string> {
-  return (await extractPageFromUrl(rawUrl)).text;
-}
-
-/** Comme extractFromUrl, avec en plus le HTML lu, gardé comme original de la page (item 100). */
 export async function extractPageFromUrl(rawUrl: string): Promise<{ text: string; html: string }> {
   const { html, url } = await fetchPublicHtml(rawUrl);
 

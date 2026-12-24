@@ -52,8 +52,8 @@ export default function McpWriteJournal({ rows }: { rows: McpJournalRow[] }) {
       <div>
         <h3 className="font-display text-base font-bold text-slate-900">Journal des modifications par MCP</h3>
         <p className="text-sm text-slate-600">
-          Ce que vos outils IA ont ajouté, modifié ou supprimé avec une clé, sur les 90 derniers jours. Un comportement, des réglages ou
-          des critères du catalogue modifiés se restaurent en un clic ; un document supprimé se restaure depuis la corbeille du corpus.
+          Ce que vos outils IA ont ajouté, modifié ou supprimé avec une clé, sur les 90 derniers jours. Un comportement, des réglages,
+          des critères du catalogue ou un document modifiés se restaurent en un clic ; un document supprimé se restaure depuis la corbeille du corpus.
         </p>
       </div>
       {notice && <p className={`text-sm ${notice.tone === 'ok' ? 'text-success-600' : 'text-danger-600'}`}>{notice.text}</p>}

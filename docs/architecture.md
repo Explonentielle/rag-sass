@@ -384,7 +384,8 @@ menu « Partir d'un modèle » les liste sous ceux du code
 **Originaux** : chaque document garde dans Storage ce qui a été lu
 (`documents.storage_path`, `lib/rag/originals.ts`), rouvert par
 `GET /api/documents/[id]/original` (lien signé d'une minute) ou l'outil MCP
-`get_original`.
+`get_original`. Une page web est gardée sans scripts ni styles
+(`lib/rag/pageSnapshot.ts`).
 
 **Corbeille** (roadmap V2 P6.7, `lib/documents/documentTrash.ts`, migration
 0057) : une suppression depuis le tableau de bord copie la ligne dans

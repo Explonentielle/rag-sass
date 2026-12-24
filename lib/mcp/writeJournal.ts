@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, McpWritePrevious } from '@/types/database';
 import { checkRateLimit } from '@/lib/chat/rateLimit';
+import { purgeDocumentVersions } from '@/lib/mcp/documentVersions';
 import { logWarn } from '@/lib/logger';
 import type { MCP_TOOL_LABELS } from '@/lib/mcp/toolLabels';
 
@@ -67,6 +68,8 @@ export const MCP_JOURNAL_RETENTION_DAYS = 90;
 export async function purgeMcpJournal(admin: SupabaseClient<Database>, now: Date = new Date()): Promise<void> {
   const journalLimit = new Date(now.getTime() - MCP_JOURNAL_RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
   const counterLimit = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
+  // Fichiers des anciennes versions d'abord : leur chemin disparaît avec l'entrée du journal.
+  await purgeDocumentVersions(admin, journalLimit);
   const [journal, counters] = await Promise.all([
     admin.from('mcp_writes').delete().lt('created_at', journalLimit),
     admin.from('mcp_rate_counters').delete().lt('window_start', counterLimit),

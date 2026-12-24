@@ -52,6 +52,9 @@ vi.mock('@/lib/chat/testAnswer', () => ({
   })),
   formatTrace: () => 'Reformulation : circuit Maroc',
 }));
+vi.mock('@/lib/catalog/importFromAddress', () => ({
+  importCatalogFromAddress: vi.fn(async () => ({ ok: true, job: { id: 'i9', filename: 'boutique.fr.json' }, shop: 'shopify', detected: 'Boutique Shopify détectée (boutique.fr).' })),
+}));
 vi.mock('@/lib/billing/storage', () => ({
   checkStorageCap: vi.fn(async () => ({ ok: true })),
   getOriginalSizes: vi.fn(async () => new Map([['org1/c1/contrat.pdf', 2048]])),
@@ -76,6 +79,7 @@ const { storeOriginal } = await import('@/lib/rag/originals');
 const { checkStorageCap, getOriginalSizes } = await import('@/lib/billing/storage');
 const { deleteDocument } = await import('@/lib/documents/deleteDocument');
 const { trashDocument, trashDocuments } = await import('@/lib/documents/documentTrash');
+const { importCatalogFromAddress } = await import('@/lib/catalog/importFromAddress');
 const { hashText } = await import('@/lib/connectors/sourceRefreshRules');
 const { answerTestQuestion } = await import('@/lib/chat/testAnswer');
 
@@ -811,6 +815,25 @@ describe('catalog import tools (item 105)', () => {
   it('is exposed only with the add right', async () => {
     expect(await toolNames(true)).toEqual(expect.arrayContaining(['import_catalog', 'start_import', 'get_import_status']));
     expect(await toolNames({ canDelete: true })).not.toContain('import_catalog');
+  });
+
+  it('imports a catalog from its address in one call, only in a corpus open to the key', async () => {
+    const rights = { canWrite: true, keyId: 'k30' };
+    const ok = await callTool(null, 'import_catalog', { url: 'https://boutique.fr', corpus_id: 'c2' }, rights);
+    expect(ok.isError).toBe(false);
+    expect(ok.text).toContain('Boutique Shopify détectée');
+    expect(ok.text).toContain('import_id i9');
+    expect(importCatalogFromAddress).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ organizationId: 'org1', chatbotId: 'c2', url: 'https://boutique.fr/', apiKeyId: 'k30', removeMissing: false })
+    );
+
+    vi.mocked(importCatalogFromAddress).mockClear();
+    expect((await callTool(null, 'import_catalog', { url: 'https://boutique.fr', corpus_id: 'x1' }, rights)).isError).toBe(true);
+    expect((await callTool(null, 'import_catalog', { url: 'file:///etc/passwd', corpus_id: 'c2' }, rights)).isError).toBe(true);
+    expect((await callTool(null, 'import_catalog', { url: 'https://boutique.fr', filename: 'a.csv', corpus_id: 'c2' }, rights)).isError).toBe(true);
+    expect((await callTool(null, 'import_catalog', { corpus_id: 'c2' }, rights)).isError).toBe(true);
+    expect(importCatalogFromAddress).not.toHaveBeenCalled();
   });
 
   it('gives the progress of an import of the key organization, never of another one', async () => {

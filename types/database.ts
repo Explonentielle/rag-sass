@@ -211,7 +211,8 @@ export interface CatalogTemplateRow {
 export type McpWritePrevious =
   | { kind: 'behavior'; systemPrompt: string }
   | { kind: 'settings'; values: Record<string, unknown> }
-  | { kind: 'catalog_fields'; fields: CatalogField[] | null };
+  | { kind: 'catalog_fields'; fields: CatalogField[] | null }
+  | { kind: 'document'; documentId: string; filename: string; path: string };
 
 export interface Database {
   public: {
@@ -551,7 +552,7 @@ export interface Database {
           restored_at?: string | null;
           created_at?: string;
         };
-        Update: { restored_at?: string | null };
+        Update: { restored_at?: string | null; previous?: McpWritePrevious | null };
       };
       leads: {
         Row: {

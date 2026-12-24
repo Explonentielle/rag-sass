@@ -34,12 +34,6 @@ export async function getStorageUsedBytes(supabase: SupabaseClient<Database>, or
   return Number(data) || 0;
 }
 
-export function totalBytes(sizes: Map<string, number>): number {
-  let total = 0;
-  for (const size of sizes.values()) total += size;
-  return total;
-}
-
 /** Message de refus si `adding` octets de plus dépassent l'espace du palier, sinon null. */
 export function storageCapError(plan: OrgPlan, usedBytes: number, adding: number): string | null {
   const limit = PLAN_STORAGE_LIMITS[plan];

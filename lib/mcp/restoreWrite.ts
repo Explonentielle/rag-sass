@@ -6,7 +6,9 @@ import { saveCatalogFields } from '@/lib/catalog/catalogFields';
 import { refreshOrQueueFacets } from '@/lib/catalog/facetsJob';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { invalidateWidgetConfig } from '@/lib/chat/cachedWidgetConfig';
-import { logInfo, logWarn } from '@/lib/logger';
+import { restoreDocumentVersion } from '@/lib/mcp/documentVersions';
+import { waitUntil } from '@vercel/functions';
+import { logError, logInfo, logWarn } from '@/lib/logger';
 
 // Restauration d'une écriture MCP depuis le journal (migration 0066) : remet
 // l'ancien comportement, les anciens réglages ou les anciens champs du
@@ -55,6 +57,16 @@ export async function restoreMcpWrite(supabase: SupabaseClient<Database>, entryI
     if (!result.ok) return { ok: false, status: 400, error: result.error };
     invalidateWidgetConfig(corpus.id);
     message = 'Anciens réglages restaurés.';
+  } else if (previous.kind === 'document') {
+    // Accès vérifié plus haut (RLS) : client serveur, l'ancienne version se lit et s'écrit dans Storage.
+    const result = await restoreDocumentVersion(getAdminClient(), previous, { organizationId: corpus.organization_id, chatbotId: corpus.id });
+    if (!result.ok) return result;
+    waitUntil(
+      result.reindex().catch((err) =>
+        logError('mcp.version_reindex_failed', { documentId: previous.documentId, error: err instanceof Error ? err.message : String(err) })
+      )
+    );
+    message = `Ancienne version de « ${result.filename} » restaurée, relecture en cours.`;
   } else {
     const fields = previous.fields ?? [];
     if (!(await saveCatalogFields(supabase, corpus.id, fields))) {
