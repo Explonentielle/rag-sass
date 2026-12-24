@@ -293,7 +293,7 @@ cochée est retirée à la session suivante.
   clients payants (l'offre Hobby exclut l'usage commercial). CPU à 75 % du
   gratuit le 2026-12-24 (P6.24) ; à trancher : Pro ou hébergement de l'app
   sur un second VPS (avis donné le 2026-12-24).
-- [ ] P6.25 administration : sur Vercel, ajouter `ADMIN_USER_IDS` (identifiant de votre compte, Supabase, Authentication, Users, colonne UID) et, pour la dépense du mois, `OPENAI_ADMIN_KEY` (OpenAI, Settings, Organization, Admin keys : clé Admin en lecture), puis redéployer ; activer la double authentification sur votre compte quand l'app la proposera (pas encore faite).
+- [x] (fait le 2026-12-24) P6.25 administration : sur Vercel, ajouter `ADMIN_USER_IDS` (identifiant de votre compte, Supabase, Authentication, Users, colonne UID) et, pour la dépense du mois, `OPENAI_ADMIN_KEY` (OpenAI, Settings, Organization, Admin keys : clé Admin en lecture), puis redéployer ; activer la double authentification sur votre compte quand l'app la proposera (pas encore faite).
 - [ ] P6.24 : faire les mesures J54 et J55 après le déploiement, et envoyer une
   capture de Vercel, Observability, puis Functions triées par CPU (point 4).
 - [ ] Supabase : « Confirm email », protection contre les mots de passe
@@ -302,7 +302,7 @@ cochée est retirée à la session suivante.
 - [ ] Registrar : acheter le nom de domaine (P0.2), puis Resend sur ce
   domaine (P0.3) et expéditeur SMTP de Supabase à changer.
 - [ ] Stripe : activer le mode réel (P0.4).
-- [ ] OpenAI : créer une clé Admin en lecture pour la page d'administration (P6.25), dans `OPENAI_ADMIN_KEY` sur Vercel.
+- [x] (fait le 2026-12-24) OpenAI : créer une clé Admin en lecture pour la page d'administration (P6.25), dans `OPENAI_ADMIN_KEY` sur Vercel.
 - [ ] Hébergeur en France pour le VPS (P0.5), à partir des sauvegardes.
 - [ ] Connecteurs (reporté, « on verra plus tard ») : comptes Google Cloud,
   Microsoft, Notion, Dropbox et leurs variables (`docs/deployment.md`,
