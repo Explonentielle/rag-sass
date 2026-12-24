@@ -1943,6 +1943,7 @@ l'index.
 ### 2026-12-24 : 25 lignes par défaut, partout
 
 - Demande du fondateur (capture de la corbeille : 500 lignes d'un coup, titre « Corbeille (500) » faux car la lecture s'arrêtait à 500). Toutes les listes : 25 lignes par défaut, 50, 100, 200 ou 1000 au choix (`lib/documents/listView.ts`, sélecteur `components/PageSizeLinks.tsx`) : produits, autres documents et corbeille de Connaissances (la corbeille a désormais recherche, pages et vrai total, adresse `corbeille`, `cpage`, `cpar`) ; Bibliothèque, documents importés et générés (paramètre `par`, gardé quand on filtre) ; conversations (tranches dans le navigateur, « Afficher N à la fois »).
+- Corbeille vérifiée sur téléphone (390 px, compte de test recréé puis supprimé) : vrai total, recherche (« conte », 5 résultats), 100 par page et page 2, rien ne dépasse.
 - Tests mis à jour pour ce changement voulu (défaut 50 devenu 25, `size` ajouté aux filtres de la Bibliothèque) : signalé au fondateur. Aide 04, batterie J62.
 
 ### 2026-12-24 : P6.25, capacités dans l'administration
