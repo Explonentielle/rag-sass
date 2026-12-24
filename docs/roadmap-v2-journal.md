@@ -1932,6 +1932,14 @@ l'index.
 - **Mesure « après »** : refaire le même ajout d'une dizaine de pages (batterie J54) et une navigation de 10 onglets (J55), noter l'heure ; compter dans les journaux Supabase les `/auth/v1/user` et les appels venant d'Amazon (Vercel) sur la fenêtre, rapportés à une page ajoutée ou à un clic. Si la baisse est nulle, annuler les commits de P6.24. Puis comparer le CPU Vercel d'une journée de tests comparable.
 - Point 4 (pages lourdes, onglet Connaissances) : pas mesurable d'ici sans le détail par route de Vercel Observability ; la liste des produits à 50 par page au lieu de 200 (2026-12-23) allège déjà le rendu.
 
+### 2026-12-24 : P6.25, administration de la plateforme
+
+- Demande du fondateur : un panneau pour voir le nombre de questions et les questions sans réponse de tous les clients, d'abord pensé avec une connexion écrite en dur. Écarté : identifiant dans le code (resterait dans l'historique git) ; retenu : session normale et liste `ADMIN_USER_IDS` sur Vercel (`lib/admin/platformAdmin.ts`), vérifiée côté serveur, page introuvable sinon, non indexée.
+- RGPD : pour les conversations de leurs visiteurs, les clients sont responsables de traitement et Corpus.ai sous-traitant. Chiffres sans contenu pour toutes les organisations ; texte des questions sans réponse seulement sur autorisation du client (`organizations.support_access`, migration 0074), consultations journalisées (`admin_access_log`, client admin seulement). Politique de confidentialité (finalités, durée du journal) et CGU (propriété des contenus) complétées, date au 24 décembre 2026 ; aide 07.
+- La page lit avec le client admin, hors RLS par nature (vue de toutes les organisations) : contrôle d'accès côté serveur dans la page même. Statistiques sans réponse calculées par `loadChatbotStats` (même règle que l'onglet Suivi du client, petites phrases écartées), seulement pour les corpus qui ont eu des questions sur 30 jours.
+- Crédits OpenAI : pas d'API du solde prépayé ; dépense du mois par l'API « organization/costs » avec une clé Admin (`lib/admin/openaiCosts.ts`).
+- Pas encore : double authentification du compte administrateur (Supabase la permet, l'app ne la propose pas encore), entrée dans le menu latéral (lien dans Paramètres pour les administrateurs seulement).
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

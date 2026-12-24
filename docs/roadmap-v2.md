@@ -175,6 +175,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.22 | Onglets d'un corpus public simplifiés pour un client non technique (retour des collègues du fondateur du 2026-12-23 : « trop tech ») : Installer en parcours de 3 étapes (bulle ou barre de recherche, un seul code affiché ; adresse du site avec « www » ajouté d'office ; code, message pour le webmaster, pas à pas WordPress, Wix, Shopify) et bouton « Mettre en ligne / hors ligne » ; nouvel onglet Personnaliser avec aperçu en direct et couleur réglable à l'écran (migration 0073) ; fiches produit, fichiers et dictée des visiteurs réglés dans Capacités ; « Visibilité » renommée « Pour qui est ce corpus ? » (ce n'est pas la mise en ligne). Point 4, identité de marque réglée une fois pour l'organisation : pas fait, attend la confirmation du fondateur | 🚀 2026-12-23 : codé, migration 0073 appliquée et vérifiée, pages d'aide rechargées ; rendu non vu à l'écran, batterie J43 à J46 |
 | P6.23 | Bulles d'aide « i » à côté des réglages, pour un client non technique (demande du fondateur du 2026-12-23) : état des lieux dans `docs/audit-aide-ecrans-2026-12.md`, composant commun `InfoTip` (survol, toucher, clavier) et `DeveloperDetails` (technique replié), puis les écrans par lots | 🚀 2026-12-23 : lots 1 à 3 faits (Prospects et intégrations, Connaissances, Catalogue), batterie J47 à J49 ; lots 4 à 7 (Comportement, Général et Capacités, Connecteurs, Paramètres) à faire ; décision sur le mot « corpus » en attente |
 | P6.24 | Réduire le CPU Vercel (alerte du 2026-12-24 : 75 % des 4 h gratuites de « Fluid Active CPU », 2 h 57 sur 30 jours) : mesuré, ce n'est ni les fichiers ni la lecture des documents, c'est l'usage du tableau de bord (préchargement des liens, suivi de lecture document par document toutes les 2 s, actualisations de l'onglet). Suivi groupé à intervalle croissant, préchargement coupé sur les liens lourds ; contrôle de session des requêtes publiques écarté (mesuré : aucun appel réseau sans connexion) | 🚀 2026-12-24 : codé ; mesure après (batterie J54, J55) à faire, à annuler si rien ne bouge ; pages lourdes (point 4) après lecture d'Observability |
+| P6.25 | Administration de la plateforme (`/dashboard/admin`) : comptes listés dans `ADMIN_USER_IDS` (variable Vercel, jamais dans le code), page introuvable pour tout autre compte. Chiffres de toutes les organisations sur 30 jours (questions, sans réponse, crédits, nouvelles organisations, imports et documents en erreur, état des services), dépense OpenAI du mois (API des coûts, clé `OPENAI_ADMIN_KEY` ; le solde de crédits n'existe pas par API). Texte des questions sans réponse seulement pour les organisations qui cochent « Autoriser le support Corpus.ai » dans leurs Paramètres, chaque consultation journalisée ; politique de confidentialité et CGU à jour | 🚀 2026-12-24 : codé, migration 0074 à appliquer ; variables à poser par le fondateur ; batterie J56 à J58 |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -292,6 +293,7 @@ cochée est retirée à la session suivante.
   clients payants (l'offre Hobby exclut l'usage commercial). CPU à 75 % du
   gratuit le 2026-12-24 (P6.24) ; à trancher : Pro ou hébergement de l'app
   sur un second VPS (avis donné le 2026-12-24).
+- [ ] P6.25 administration : sur Vercel, ajouter `ADMIN_USER_IDS` (identifiant de votre compte, Supabase, Authentication, Users, colonne UID) et, pour la dépense du mois, `OPENAI_ADMIN_KEY` (OpenAI, Settings, Organization, Admin keys : clé Admin en lecture), puis redéployer ; activer la double authentification sur votre compte quand l'app la proposera (pas encore faite).
 - [ ] P6.24 : faire les mesures J54 et J55 après le déploiement, et envoyer une
   capture de Vercel, Observability, puis Functions triées par CPU (point 4).
 - [ ] Supabase : « Confirm email », protection contre les mots de passe
@@ -300,6 +302,7 @@ cochée est retirée à la session suivante.
 - [ ] Registrar : acheter le nom de domaine (P0.2), puis Resend sur ce
   domaine (P0.3) et expéditeur SMTP de Supabase à changer.
 - [ ] Stripe : activer le mode réel (P0.4).
+- [ ] OpenAI : créer une clé Admin en lecture pour la page d'administration (P6.25), dans `OPENAI_ADMIN_KEY` sur Vercel.
 - [ ] Hébergeur en France pour le VPS (P0.5), à partir des sauvegardes.
 - [ ] Connecteurs (reporté, « on verra plus tard ») : comptes Google Cloud,
   Microsoft, Notion, Dropbox et leurs variables (`docs/deployment.md`,

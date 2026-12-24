@@ -106,6 +106,8 @@ Dans Corpus.ai, l'accès se règle à trois niveaux.
 
 Pour les comptes connectés (Google, Microsoft, Dropbox, Notion), un administrateur choisit les droits accordés. Retirer un droit s'applique tout de suite.
 
+**Le support Corpus.ai.** Il suit des chiffres sans contenu : nombre de questions, part restée sans réponse, consommation, erreurs. Il ne lit le texte des questions restées sans réponse de vos corpus que si vous l'y autorisez : Paramètres, section Organisation, case « Autoriser le support Corpus.ai à lire les questions sans réponse », réservée aux propriétaires et administrateurs. Cela lui permet de vous conseiller les documents à ajouter. Il ne voit ni les réponses, ni les conversations entières, ni les fichiers ; chaque consultation est enregistrée, et décocher la case retire l'accès tout de suite.
+
 ## Comment supprimer mon compte ou mes données Corpus.ai ?
 
 Dans Corpus.ai, plusieurs niveaux de suppression existent :
