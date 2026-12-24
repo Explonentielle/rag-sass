@@ -33,9 +33,9 @@ export async function PATCH(request: Request, { params: paramsPromise }: { param
  * 0001/0004). Two things that cascade does *not* reach, cleaned up
  * explicitly first: the Elasticsearch chunks and the Storage files, both
  * keyed separately from Postgres. `custom_templates` are org-level, not
- * chatbot-level — untouched. RLS (`chatbots_delete`: `is_org_admin`) is the
- * only authorization check — unlike organization deletion, this isn't
- * destructive enough to warrant a stricter owner-only bar on top of it.
+ * chatbot-level — untouched. The role is checked up front, not only by RLS
+ * (`chatbots_delete`: `is_org_admin`): the index and the files are gone
+ * before the row is, and RLS alone would let any member get that far.
  */
 export async function DELETE(_request: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = await paramsPromise;
@@ -57,6 +57,16 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
 
   if (!chatbot) {
     return NextResponse.json({ error: 'Corpus introuvable.' }, { status: 404 });
+  }
+
+  const { data: membership } = await supabase
+    .from('users_organizations')
+    .select('role')
+    .eq('organization_id', chatbot.organization_id)
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (membership?.role !== 'owner' && membership?.role !== 'admin') {
+    return NextResponse.json({ error: 'Seuls les propriétaires et administrateurs peuvent supprimer un corpus.' }, { status: 403 });
   }
 
   // Fichiers de catalogue importés : leurs lignes partent avec le corpus, pas les fichiers (oubli constaté le 2026-12-22).
@@ -101,8 +111,6 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
   await removeConversationFiles(supabase, { chatbotIds: [chatbot.id] });
   await removeChatbotLogos(getAdminClient(), [chatbot.logo_path]);
 
-  // RLS (chatbots_delete: is_org_admin) enforces that only an org
-  // admin/owner can reach this — a plain member's request fails here.
   const { error: deleteError } = await supabase.from('chatbots').delete().eq('id', chatbot.id);
   if (deleteError) {
     const { message } = reportDbError('chatbot.delete_failed', deleteError, { chatbotId: chatbot.id });

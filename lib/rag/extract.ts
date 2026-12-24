@@ -145,10 +145,14 @@ export async function extractText(
     // runtime but isn't in mammoth's shipped .d.ts, hence the cast.
     const convertToMarkdown = (
       mammoth as unknown as {
-        convertToMarkdown: (input: { buffer: Buffer }) => Promise<{ value: string }>;
+        convertToMarkdown: (input: { buffer: Buffer }, options: { includeEmbeddedStyleMap: boolean }) => Promise<{ value: string }>;
       }
     ).convertToMarkdown;
-    const { value } = await convertToMarkdown({ buffer });
+    const { value } = await convertToMarkdown(
+      { buffer },
+      // Table de styles fournie par le fichier : inutile ici, et capable de bloquer l'analyse (GHSA-fp33-4hh4-xjj5).
+      { includeEmbeddedStyleMap: false }
+    );
     if (!value.trim()) {
       throw new UnsupportedDocumentError('Ce fichier .docx ne contient aucun texte extractible.');
     }

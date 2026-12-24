@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const removed: string[][] = [];
 const deleted: string[] = [];
+let role = 'owner';
 const ROWS: Record<string, Record<string, unknown>[]> = {
   documents: [{ storage_path: 'o1/c1/a.pdf' }, { storage_path: null }],
   document_trash: [{ document: { storage_path: 'o1/c1/b.docx' } }],
@@ -28,6 +29,7 @@ vi.mock('@/lib/supabase/server', () => ({
           table === 'chatbots'
             ? { single: async () => ({ data: { id: 'c1', organization_id: 'o1', name: 'Test', logo_path: null } }) }
             : {
+                eq: () => ({ maybeSingle: async () => ({ data: { role } }) }),
                 order: () => ({
                   range: async (from: number, to: number) => ({ data: (ROWS[table] ?? []).slice(from, to + 1), error: null }),
                 }),
@@ -56,6 +58,17 @@ describe('DELETE /api/chatbots/[id]', () => {
   beforeEach(() => {
     removed.length = 0;
     deleted.length = 0;
+    role = 'owner';
+  });
+
+  it('erases nothing for a plain member, whose request used to empty the index before being refused', async () => {
+    role = 'member';
+    vi.mocked(deleteChatbotChunks).mockClear();
+    const res = await DELETE(new Request('http://localhost/api/chatbots/c1', { method: 'DELETE' }), { params: Promise.resolve({ id: 'c1' }) });
+    expect(res.status).toBe(403);
+    expect(deleteChatbotChunks).not.toHaveBeenCalled();
+    expect(removed).toEqual([]);
+    expect(deleted).toEqual([]);
   });
 
   it('removes the index chunks, every stored file (originals, trash, catalogue imports), visitor files, then the corpus', async () => {
