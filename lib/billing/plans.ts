@@ -132,7 +132,7 @@ export const PLAN_FEATURES: Record<OrgPlan, string[]> = {
   pme: [
     'Corpus et membres illimités',
     '300 minutes de transcription audio',
-    'Indexation assistée par IA',
+    'Lecture approfondie par l’IA',
     'Lecture des fichiers envoyés par les visiteurs',
     'Envoi des prospects vers votre CRM',
     'Créneaux de rendez-vous proposés aux visiteurs',

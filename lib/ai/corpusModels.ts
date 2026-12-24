@@ -150,7 +150,7 @@ export const SECTION_LABELS: Record<KnowledgeSection, string> = {
   documents: 'Documents (PDF, Word, tableurs…)',
   connecteurs: 'Connecteurs (Google Drive, OneDrive, Notion, Dropbox)',
   vocal: 'Enregistrements de réunions et notes vocales',
-  indexation_ia: 'Indexation assistée par IA',
+  indexation_ia: 'Lecture approfondie par l’IA',
 };
 
 /** Sections reçues d'un écran ou de la création assistée : seulement les connues, sans doublon ; null si absentes. */

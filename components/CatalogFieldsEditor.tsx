@@ -6,6 +6,7 @@ import { CATALOG_FIELDS_MAX, FIELD_TYPE_LABELS, FIELD_TYPES, HINTS_MAX_CHARS } f
 import { catalogTemplateChoices, type CatalogTemplateSummary } from '@/lib/catalog/catalogTemplates';
 import SaveCatalogTemplateButton from '@/components/SaveCatalogTemplateButton';
 import type { CatalogField, CatalogFieldType } from '@/types/database';
+import HintRulesEditor from '@/components/HintRulesEditor';
 import { hintsExample, isSecondaryValue, toggleSecondaryValue } from '@/lib/catalog/fieldHelp';
 import { InfoTip } from '@/components/ui/InfoTip';
 
@@ -22,6 +23,8 @@ interface Row {
   examples: string[];
   secondary: string;
   hints: string;
+  /** Bloc d'aide déplié à l'ouverture ; figé, sinon il se replierait en vidant une règle. */
+  helpOpen: boolean;
 }
 
 let nextRowId = 1;
@@ -34,6 +37,7 @@ const toRow = (f: CatalogField): Row => ({
   examples: f.examples,
   secondary: (f.secondary ?? []).join(', '),
   hints: f.hints ?? '',
+  helpOpen: !!(f.hints || f.secondary?.length),
 });
 
 const DETECTED = 'detected';
@@ -231,30 +235,29 @@ export default function CatalogFieldsEditor({
                 </tr>,
                 <tr key={`${row.id}-lecture`}>
                   <td colSpan={5} className="pb-3 pr-2">
-                    <details className="text-xs text-slate-500" open={!!(row.hints || row.secondary)}>
+                    <details className="text-xs text-slate-500" open={row.helpOpen}>
                       <summary className="cursor-pointer">
                         Aider l’assistant à comprendre les questions{row.label ? ` sur « ${row.label} »` : ''} (facultatif)
                       </summary>
                       <div className="mt-2 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
                         <p className="text-slate-600">Facultatif : ces réglages ne changent pas vos fiches, ils aident seulement l’assistant à comprendre vos clients.</p>
-                        <label className="block">
+                        <div>
                           <span className="flex items-center font-medium text-slate-800">
                             Comment vos clients le disent
                             <InfoTip label="Comment vos clients le disent">
-                              Les mots de vos clients qui ne sont pas dans vos fiches. Écrivez ce que dit le client, deux-points, ce que
-                              l’assistant doit comprendre ; séparez les règles par un point-virgule. Exemple : « pas cher : moins de
-                              500 € ; en famille : 4 personnes ou plus ».
+                              Les mots de vos clients qui ne sont pas dans vos fiches. À gauche ce qu’ils disent, à droite ce que
+                              l’assistant doit comprendre. Exemples : « pas cher » veut dire « moins de 500 € » ; « en famille » veut
+                              dire « 4 personnes ou plus ».
                             </InfoTip>
                           </span>
-                          <span className="mt-0.5 block text-slate-500">Ce que dit le client : ce que l’assistant doit comprendre.</span>
-                          <input
-                            className={`${inputClass} mt-1`}
+                          <HintRulesEditor
                             value={row.hints}
-                            maxLength={HINTS_MAX_CHARS}
-                            placeholder={`Ex. : ${hintsExample(row.type, row.examples, row.unit)}`}
-                            onChange={(e) => update(row.id, { hints: e.target.value })}
+                            example={hintsExample(row.type, row.examples, row.unit)}
+                            maxChars={HINTS_MAX_CHARS}
+                            inputClass={inputClass}
+                            onChange={(hints) => update(row.id, { hints })}
                           />
-                        </label>
+                        </div>
                         {row.type === 'liste' && (
                           <div>
                             <span className="flex items-center font-medium text-slate-800">
@@ -313,7 +316,7 @@ export default function CatalogFieldsEditor({
           variant="ghost"
           size="sm"
           disabled={rows.length >= CATALOG_FIELDS_MAX}
-          onClick={() => setRows((prev) => [...prev, { id: nextRowId++, label: '', type: 'liste', unit: '', columns: '', examples: [], secondary: '', hints: '' }])}
+          onClick={() => setRows((prev) => [...prev, { id: nextRowId++, label: '', type: 'liste', unit: '', columns: '', examples: [], secondary: '', hints: '', helpOpen: false }])}
         >
           + Ajouter un champ
         </Button>

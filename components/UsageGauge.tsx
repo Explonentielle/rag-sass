@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
+import { InfoTip } from '@/components/ui/InfoTip';
 import { PLAN_LABELS, PLAN_LIMITS, PLAN_STORAGE_LIMITS, PLAN_TRANSCRIPTION_MINUTES } from '@/lib/billing/plans';
 import { formatBytes, formatCredits, usagePercent } from '@/lib/billing/credits';
 import type { OrgOverageMode, OrgPlan } from '@/types/database';
@@ -53,9 +54,16 @@ export default function UsageGauge({
     <span className="flex-shrink-0 font-mono text-xs uppercase tracking-[0.08em] text-slate-500">Palier {PLAN_LABELS[plan]}</span>
   );
 
+  const creditHelp = (
+    <InfoTip label="Crédits">
+      Chaque réponse de vos assistants consomme des crédits : 1 crédit pour 2 à 3 questions courantes. Les questions sur de longs
+      documents, l’analyse et la lecture approfondie en consomment davantage. Le compteur repart à zéro chaque mois.
+    </InfoTip>
+  );
+
   const header = compact ? (
     <div className="flex items-baseline justify-between gap-3">
-      <h2 className="font-display text-lg font-bold text-slate-900">Crédits ce mois-ci</h2>
+      <h2 className="font-display text-lg font-bold text-slate-900">Crédits ce mois-ci{creditHelp}</h2>
       <Link href="/dashboard/plan" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
         Changer de palier
       </Link>
@@ -63,7 +71,7 @@ export default function UsageGauge({
   ) : (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-2">
-        <span className="text-xs font-medium uppercase tracking-wide text-slate-500">Crédits ce mois-ci</span>
+        <span className="text-xs font-medium uppercase tracking-wide text-slate-500">Crédits ce mois-ci{creditHelp}</span>
         {planBadge}
       </div>
       <Link href="/dashboard/plan" className="text-xs font-medium text-brand-700 hover:text-brand-800">
@@ -89,12 +97,7 @@ export default function UsageGauge({
         </div>
         {percent !== null ? <Bar percent={percent} over={over} /> : null}
 
-        {!compact && (
-          <p className="mt-2 text-xs text-slate-500">
-            1 crédit couvre environ 2,5 questions courantes. Les questions sur de longs documents, l&apos;analyse et
-            l&apos;indexation assistée de documents en consomment davantage.
-          </p>
-        )}
+        {!compact && <p className="mt-2 text-xs text-slate-500">1 crédit couvre environ 2 à 3 questions courantes.</p>}
 
         {over && (
           <p className="mt-2 text-xs font-medium text-danger-700">

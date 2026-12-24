@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Card';
+import { InfoTip } from '@/components/ui/InfoTip';
 import { OVERAGE_MODE_LABELS } from '@/lib/billing/plans';
 import { describeDbError } from '@/lib/userErrors';
 import type { OrgOverageMode } from '@/types/database';
@@ -73,7 +74,13 @@ export default function OrgSettingsForm({
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-slate-900">Quand le quota mensuel est atteint</legend>
+        <legend className="text-sm font-medium text-slate-900">
+          Quand les crédits du mois sont épuisés
+          <InfoTip label="Quand les crédits du mois sont épuisés">
+            Soit vos assistants s’arrêtent jusqu’au mois suivant et vous ne payez rien de plus ; soit ils continuent et les crédits en
+            plus sont facturés 2 € les 100, environ 250 questions courantes.
+          </InfoTip>
+        </legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {OVERAGE_MODE_OPTIONS.map(({ value, description }) => {
             const disabled = value === 'auto_bill' && !hasStripeCustomer;

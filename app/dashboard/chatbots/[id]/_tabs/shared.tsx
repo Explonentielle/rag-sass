@@ -1,5 +1,6 @@
 import type { Database, OrgPlan } from '@/types/database';
 import { SectionHeading } from '@/components/ui/Page';
+import { InfoTip } from '@/components/ui/InfoTip';
 import type { ListView } from '@/lib/documents/listView';
 
 export type ChatbotRow = Database['public']['Tables']['chatbots']['Row'];
@@ -17,15 +18,18 @@ export function TabSection({
   description,
   children,
   id,
+  help,
 }: {
   title: string;
   description?: React.ReactNode;
   children: React.ReactNode;
   id?: string;
+  /** Texte de la bulle « i » à côté du titre. */
+  help?: React.ReactNode;
 }) {
   return (
     <section id={id} className="space-y-4">
-      <SectionHeading title={title} description={description} />
+      <SectionHeading title={help ? <>{title}<InfoTip label={title}>{help}</InfoTip></> : title} description={description} />
       {children}
     </section>
   );

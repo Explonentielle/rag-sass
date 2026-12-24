@@ -26,7 +26,8 @@ export default async function BehaviorTab({ chatbot }: TabProps) {
     <div className="space-y-10">
       <TabSection
         title="Consignes"
-        description="Le ton, le rôle et les règles que suivent toutes les réponses. Partez d'un modèle puis adaptez le texte à votre activité."
+        description="Le ton, le rôle et les règles que suivent toutes les réponses."
+        help="Écrivez comme pour un nouveau vendeur : qui il est, ce qu’il doit dire, ce qu’il doit éviter. Exemple : « Tu conseilles les clients de notre magasin de vélos. Tu vouvoies. Tu ne promets jamais un délai de livraison. »"
       >
         <SystemPromptEditor
           chatbotId={chatbot.id}

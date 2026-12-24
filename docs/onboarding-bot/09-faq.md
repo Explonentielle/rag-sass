@@ -62,7 +62,7 @@ Certaines actions consomment davantage de crédits :
 - une question sur de longs documents ou avec un long historique de conversation ;
 - une question qui relit toute une série de documents ;
 - l'analyse d'un document ;
-- l'indexation assistée par IA ;
+- la lecture approfondie par l'IA ;
 - la rédaction d'un document.
 
 Le quota se compte par organisation, tous corpus confondus, et repart au début de chaque mois. Une jauge dans l'Accueil et les Paramètres montre la consommation.

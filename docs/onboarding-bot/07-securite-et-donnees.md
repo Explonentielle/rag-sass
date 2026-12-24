@@ -112,7 +112,7 @@ Pour les comptes connectés (Google, Microsoft, Dropbox, Notion), un administrat
 
 Dans Corpus.ai, plusieurs niveaux de suppression existent :
 - **un document** : bouton de suppression dans l'onglet Connaissances du corpus ;
-- **un corpus** : section « Zone de danger » de la page du corpus ; tous ses documents et conversations sont supprimés définitivement, après confirmation par saisie du nom du corpus ;
+- **un corpus** : onglet Réglages du corpus, section « Supprimer ce corpus » en bas de page ; tous ses documents et conversations sont supprimés définitivement, après confirmation par saisie du nom du corpus ;
 - **une organisation** : dans Paramètres, réservé au propriétaire ; corpus, documents, conversations et membres sont supprimés définitivement.
 
 Ces suppressions sont irréversibles.

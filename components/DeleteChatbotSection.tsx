@@ -46,13 +46,12 @@ export default function DeleteChatbotSection({
   if (!open) {
     return (
       <Card className="border-danger-200 p-6">
-        <p className="text-sm font-medium text-slate-900">Supprimer ce corpus</p>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="text-sm text-slate-500">
           Supprime définitivement {chatbotName}, ses documents et toutes ses conversations.
           Aucune récupération possible.
         </p>
         <Button type="button" variant="danger" size="sm" className="mt-4" onClick={() => setOpen(true)}>
-          Supprimer le chatbot
+          Supprimer ce corpus
         </Button>
       </Card>
     );

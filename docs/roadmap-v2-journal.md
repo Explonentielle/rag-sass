@@ -1958,6 +1958,14 @@ l'index.
 - Recherche des listes : texte du champ coupé ; remplacé par « Nom du produit », « Nom du document ».
 - Non corrigé : la bulle du bot de support, fixe en bas à droite, recouvre un peu de contenu au défilement (comportement habituel d'un widget).
 
+### 2026-12-24 : P6.23 lots 4 à 7, P6.26
+
+- Feu vert du fondateur pour tous les travaux de la roadmap faisables sans lui, migrations comprises ; il fera tous les tests d'un coup ensuite.
+- P6.23, lots 4 à 7 : bulles sur Comportement, Général, Capacités, Connecteurs, Paramètres et la jauge de crédits. `TabSection` accepte `help`. Textes gris raccourcis, renvois « ci-dessus » et « plus bas » remplacés par le nom de la carte, « Zone de danger » devenue « Supprimer ce corpus » ou « Supprimer l'organisation », « Indexation assistée par IA » renommée partout « Lecture approfondie par l'IA » (nom déjà affiché dans Connaissances).
+- Corrigé au passage : la page Connecteurs disait qu'un outil IA ne peut « jamais modifier ni supprimer » et n'écrit que dans les corpus privés, faux depuis les droits par clé.
+- P6.26 : `lib/catalog/hintRules.ts` lit et réécrit le texte `hints` existant (`a : b ; c : d`), donc ni migration ni changement du moteur. Le bloc d'aide ne se replie plus quand on vide une règle.
+- Rendu non vu à l'écran (typecheck et tests seulement).
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

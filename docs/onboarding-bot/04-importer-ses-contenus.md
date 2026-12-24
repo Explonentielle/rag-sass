@@ -142,7 +142,7 @@ Chaque point donne le numéro de ligne de quelques produits concernés dans votr
 
 Sous chaque critère, le lien « Aider l'assistant à comprendre les questions (facultatif) » ouvre deux réglages. Ils ne modifient pas vos fiches : ils servent seulement à traduire les mots d'un client en critères de recherche. Laissez-les vides si le corpus comprend déjà bien les questions.
 
-**Comment vos clients le disent** : les expressions de vos clients et ce que le corpus doit en comprendre, sous la forme « ce que dit le client » : ce qu'il faut comprendre. Séparez plusieurs règles par un point-virgule. Exemples :
+**Comment vos clients le disent** : les expressions de vos clients et ce que le corpus doit en comprendre. Remplissez une ligne par expression : à gauche ce que dit le client, à droite ce qu'il faut comprendre, puis « Ajouter une expression » pour la suivante. Exemples :
 - critère État : « comme neuf », « pas d'occasion » : exclure Occasion ;
 - critère Formule d'un voyage : « être libre », « sans repas imposés » : exclure Pension complète et Demi-pension ;
 - critère Épaisseur : « épais », « costaud » : au moins 100 mm ;
@@ -197,9 +197,9 @@ L'audio est transcrit, puis le texte devient interrogeable comme un document. Ex
 
 Les actions à mener mentionnées dans un enregistrement peuvent rejoindre la page Actions, avec rappel par email, si la capacité est activée. Un corpus qui contient des enregistrements ne peut pas être rendu public.
 
-## Qu'est-ce que l'indexation assistée par IA dans Corpus.ai ?
+## Qu'est-ce que la lecture approfondie par l'IA dans Corpus.ai ?
 
-L'indexation assistée par IA est une option de Corpus.ai, réservée aux paliers PME et Métier. Dans l'application, elle apparaît sous le nom « Lecture approfondie par l'IA », dans la section Lecture des documents de l'onglet Connaissances.
+La lecture approfondie par l'IA (ou indexation assistée) est une option de Corpus.ai, réservée aux paliers PME et Métier. Dans l'application, elle apparaît sous le nom « Lecture approfondie par l'IA », dans la section Lecture des documents de l'onglet Connaissances.
 
 Avec cette option, chaque document est nettoyé (en-têtes répétés, menus de navigation) et découpé selon son sens plutôt que par taille. Elle est utile pour des documents mal mis en forme, par exemple un règlement intérieur converti depuis un vieux logiciel. En cas d'échec, la lecture standard prend le relais.
 

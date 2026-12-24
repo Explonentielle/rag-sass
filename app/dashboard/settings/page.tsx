@@ -59,7 +59,7 @@ export default async function SettingsPage() {
     { id: 'organisation', label: 'Organisation' },
     { id: 'membres', label: 'Membres' },
     { id: 'compte', label: 'Mon compte' },
-    ...(org.role === 'owner' ? [{ id: 'danger', label: 'Zone de danger' }] : []),
+    ...(org.role === 'owner' ? [{ id: 'danger', label: 'Supprimer l’organisation' }] : []),
   ];
 
   // Sans droits de gestion, la carte Organisation est courte : la carte du
@@ -102,7 +102,7 @@ export default async function SettingsPage() {
 
       <section id="organisation" className="scroll-mt-6 grid gap-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
-          <SectionTitle title="Organisation" description="Nom affiché et comportement au-delà du quota mensuel." />
+          <SectionTitle title="Organisation" description="Nom affiché, et ce qui se passe quand les crédits sont épuisés." />
           {canManage ? (
             <Card className="p-6">
               <OrgSettingsForm
@@ -119,7 +119,7 @@ export default async function SettingsPage() {
                 <span className="min-w-0 truncate font-medium text-slate-900">{org.name}</span>
               </div>
               <div className="flex items-center justify-between gap-3 px-6 py-4">
-                <span className="text-slate-500">Au-delà du quota</span>
+                <span className="text-slate-500">Crédits épuisés</span>
                 <span className="font-medium text-slate-900">{OVERAGE_MODE_LABELS[billing?.overage_mode === 'auto_bill' ? 'auto_bill' : 'block']}</span>
               </div>
               <p className="px-6 py-3 text-xs text-slate-500">Modifiable par les propriétaires et administrateurs.</p>
@@ -187,7 +187,7 @@ export default async function SettingsPage() {
 
       {org.role === 'owner' && (
         <section id="danger" className="scroll-mt-6 space-y-4">
-          <SectionTitle title="Zone de danger" />
+          <SectionTitle title="Supprimer l’organisation" />
           <DeleteOrgSection orgId={org.id} orgName={org.name} />
         </section>
       )}

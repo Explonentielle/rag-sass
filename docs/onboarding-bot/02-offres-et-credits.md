@@ -21,7 +21,7 @@ Certaines actions consomment davantage de crédits :
 - une question qui s'appuie sur de longs documents ou sur un long historique de conversation ;
 - une question qui demande de relire toute une série de documents ;
 - l'analyse d'un document ;
-- l'indexation assistée par IA ;
+- la lecture approfondie par l'IA ;
 - la rédaction d'un document.
 
 Ordres de grandeur, pour des questions courantes uniquement : les 400 crédits du palier Solo couvrent environ 1 000 questions par mois, les 1 000 crédits du palier Pro environ 2 500, les 3 000 crédits du palier PME environ 7 500.
@@ -79,7 +79,7 @@ Le palier PME de Corpus.ai coûte 49 € par mois. Il est pensé pour « une éq
 - des corpus et des membres en nombre illimité ;
 - des documents sans limite de nombre et 20 Go d'espace pour les fichiers ;
 - 300 minutes de transcription audio par mois (réunions, notes vocales) ;
-- l'indexation assistée par IA, pour les documents mal mis en forme ;
+- la lecture approfondie par l'IA, pour les documents mal mis en forme ;
 - la lecture des fichiers envoyés par les visiteurs du widget ;
 - l'envoi des prospects vers votre CRM, Zapier ou Make ;
 - les créneaux de rendez-vous proposés directement aux visiteurs ;
@@ -163,7 +163,7 @@ L'offre Métier ne se souscrit pas en ligne : contactez l'équipe Corpus.ai pour
 
 Dans Corpus.ai, les plafonds de corpus et de membres s'appliquent au moment de la création. Passer à un palier inférieur ne supprime ni les corpus ni les membres déjà existants. En revanche, vous ne pourrez pas en créer de nouveaux tant que vous dépassez le plafond du nouveau palier.
 
-Les fonctionnalités réservées à un palier supérieur (par exemple l'indexation assistée par IA ou la lecture des fichiers des visiteurs, réservées au palier PME) ne peuvent plus être activées une fois le palier quitté.
+Les fonctionnalités réservées à un palier supérieur (par exemple la lecture approfondie par l'IA ou la lecture des fichiers des visiteurs, réservées au palier PME) ne peuvent plus être activées une fois le palier quitté.
 
 Le nouveau quota mensuel de crédits s'applique à votre consommation.
 
@@ -183,7 +183,7 @@ Disponibles dans tous les paliers de Corpus.ai, y compris Gratuit : widget pour 
 
 À partir du palier Pro : catalogue produits (import d'un fichier ou du flux produits de votre boutique, recherche par critères), analyse de documents (factures, devis, contrats, plannings) avec export CSV, widget sans la mention « Propulsé par Corpus.ai ».
 
-À partir du palier PME : indexation assistée par IA, transcription audio (300 minutes par mois), lecture des fichiers envoyés par les visiteurs, envoi des prospects vers votre CRM, créneaux de rendez-vous proposés aux visiteurs, fiches produit avec image et lien dans le widget.
+À partir du palier PME : lecture approfondie par l'IA, transcription audio (300 minutes par mois), lecture des fichiers envoyés par les visiteurs, envoi des prospects vers votre CRM, créneaux de rendez-vous proposés aux visiteurs, fiches produit avec image et lien dans le widget.
 
 ## Quelles limites protègent le widget public de Corpus.ai contre les abus ?
 

@@ -7,6 +7,7 @@ import CorpusSectionsForm from '@/components/CorpusSectionsForm';
 import CorpusTypeSelect from '@/components/CorpusTypeSelect';
 import VisibilitySwitch from '@/components/VisibilitySwitch';
 import { visibilityOf } from '@/lib/chat/corpusVisibility';
+import { InfoTip } from '@/components/ui/InfoTip';
 import { TabSection, type TabProps } from './shared';
 
 export default function SettingsTab({ chatbot }: TabProps) {
@@ -20,8 +21,14 @@ export default function SettingsTab({ chatbot }: TabProps) {
         <Card className="divide-y divide-slate-100 text-sm">
           <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
             <span className="text-slate-500">
-              Type de corpus
-              <span className="block text-xs text-slate-500">Décide de ce que la page affiche ; ne touche ni aux documents ni à la visibilité.</span>
+              <span className="flex items-center">
+                Type de corpus
+                <InfoTip label="Type de corpus">
+                  À quoi il sert : catalogue produits, site et FAQ, documents internes… Le type choisit les rubriques montrées dans
+                  l’onglet Connaissances. En changer ne supprime aucun document et ne change pas qui peut l’interroger.
+                </InfoTip>
+              </span>
+              <span className="block text-xs text-slate-500">Choisit les rubriques affichées, rien d’autre.</span>
             </span>
             {type === 'analyse' ? (
               <span className="font-medium text-slate-900">{CORPUS_TYPE_LABELS[type]}</span>
@@ -48,12 +55,12 @@ export default function SettingsTab({ chatbot }: TabProps) {
             {kind === 'site' && type === 'equipe' && (
               <p className="basis-full text-xs text-brass-700">
                 Ce corpus est public, ses visiteurs peuvent l’interroger, alors que son type est « Documents internes ».
-                Choisissez « Site et FAQ » ou « Catalogue produits » ci-dessus, ou rendez-le privé plus bas.
+                Choisissez « Site et FAQ » ou « Catalogue produits » dans « Type de corpus », ou rendez-le privé dans « Pour qui est ce corpus ? ».
               </p>
             )}
             {kind === 'equipe' && (type === 'site' || type === 'catalogue') && (
               <p className="basis-full text-xs text-brass-700">
-                Ce corpus est privé : son widget ne pourra être publié qu’une fois le corpus rendu public, plus bas.
+                Ce corpus est privé : son widget ne pourra être publié qu’une fois le corpus rendu public, dans « Pour qui est ce corpus ? ».
               </p>
             )}
           </div>
@@ -69,7 +76,8 @@ export default function SettingsTab({ chatbot }: TabProps) {
       {type !== 'analyse' && (
         <TabSection
           title="Ce que la page affiche"
-          description="Les sections de l’onglet Connaissances. Les autres restent accessibles par « Afficher tous les réglages » ; décocher ne supprime rien."
+          description="Les rubriques visibles dans l’onglet Connaissances."
+          help="Masquez ce qui ne vous sert pas, par exemple les enregistrements vocaux. Décocher ne supprime rien : les rubriques masquées restent accessibles par « Afficher tous les réglages » dans l’onglet Connaissances."
         >
           <Card className="p-5">
             <CorpusSectionsForm
@@ -87,7 +95,12 @@ export default function SettingsTab({ chatbot }: TabProps) {
         description={
           kind === 'analyse'
             ? 'Un analyseur de documents contient des pièces internes : il reste toujours privé.'
-            : 'Public : il répond aux visiteurs de votre site, une fois installé et mis en ligne dans l’onglet Installer. Privé : il ne sert que votre équipe. Changer change aussi les onglets du corpus.'
+            : 'Les visiteurs de votre site, ou seulement votre équipe.'
+        }
+        help={
+          kind === 'analyse'
+            ? undefined
+            : 'Public : il répond aux visiteurs, une fois installé et mis en ligne dans l’onglet Installer ; n’y mettez que des documents que tout le monde peut lire. Privé : seuls les membres de votre organisation l’interrogent. Le choix change aussi les onglets du corpus.'
         }
       >
         {kind !== 'analyse' && <VisibilitySwitch chatbotId={chatbot.id} initialValue={visibilityOf(chatbot.use_case)} />}
@@ -95,7 +108,8 @@ export default function SettingsTab({ chatbot }: TabProps) {
 
       <TabSection
         title="Dans vos assistants IA"
-        description="Claude, Cursor ou n8n peuvent chercher dans ce corpus et lire ses documents, avec une clé créée dans Connecteurs. Une clé en écriture peut aussi y ajouter des documents, si c'est un corpus Assistant."
+        description="Avancé, facultatif : interroger ce corpus depuis Claude, Cursor ou n8n."
+        help="Si vous utilisez déjà un assistant comme Claude, il peut chercher dans ce corpus et lire ses documents. Une clé créée dans la page Connecteurs lui donne accès, avec les droits que vous choisissez. Votre widget n’en a pas besoin."
       >
         <p className="text-sm">
           <Link href="/dashboard/connecteurs#assistants-ia" className="font-medium text-brand-700 hover:text-brand-800">
@@ -104,7 +118,7 @@ export default function SettingsTab({ chatbot }: TabProps) {
         </p>
       </TabSection>
 
-      <TabSection title="Zone de danger">
+      <TabSection title="Supprimer ce corpus">
         <DeleteChatbotSection chatbotId={chatbot.id} chatbotName={chatbot.name} />
       </TabSection>
     </div>

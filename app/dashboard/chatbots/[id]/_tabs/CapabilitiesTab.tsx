@@ -16,12 +16,27 @@ import { PLAN_LABELS, PRODUCT_CARDS_ALLOWED_PLANS, SLOT_SUGGESTION_ALLOWED_PLANS
 import type { CalendarProvider } from '@/types/database';
 import { listCapabilities, type CapabilityStatus } from '@/lib/chat/corpusCapabilities';
 import { corpusKind, corpusTabs } from '@/lib/ai/corpusModels';
+import { InfoTip } from '@/components/ui/InfoTip';
 import { TabSection, type TabProps } from './shared';
 
 const STATUS: Record<CapabilityStatus, { label: string; className: string }> = {
   active: { label: 'Activée', className: 'border-success-200 bg-success-50 text-success-700' },
   inactive: { label: 'Désactivée', className: 'border-slate-200 bg-white text-slate-500' },
   locked: { label: 'Palier supérieur', className: 'border-brass-200 bg-brass-50 text-brass-700' },
+};
+
+// Bulles « i » des capacités dont le nom ne suffit pas (roadmap V2 P6.23).
+const HELP: Record<string, React.ReactNode> = {
+  agent_tools:
+    'Ce que l’assistant sait faire en plus de chercher : relire tous vos documents pour un total, calculer, comparer, dresser un tableau. Exemple : « combien d’heures facturées à ce client cette année ? ». Coupez ce que vous ne voulez pas qu’il fasse.',
+  generated_docs:
+    'Demandez dans le chat « rédige un compte rendu de cette réunion » : le document est enregistré dans la Bibliothèque, en PDF ou en Word.',
+  ai_indexing:
+    'Pour des scans ou des PDF mal mis en page : vos documents sont remis au propre avant d’être lus. Plus précis, mais coûte des crédits ; inutile pour un catalogue.',
+  calendar:
+    'L’assistant regarde vos créneaux libres dans votre agenda Google ou Outlook. Il faut d’abord connecter le compte dans la page Connecteurs.',
+  lead_qualification:
+    'L’assistant pose 2 ou 3 questions à un visiteur intéressé (son projet, son budget, son délai) et vous signale les plus prometteurs.',
 };
 
 export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
@@ -63,7 +78,10 @@ export default async function CapabilitiesTab({ chatbot, plan }: TabProps) {
               className={`flex flex-col p-5 ${inlineSettings.has(cap.id) || cap.id === lastCompactAlone ? 'md:col-span-2' : ''}`}
             >
               <div className="flex items-start justify-between gap-3">
-                <p className="font-medium text-slate-900">{cap.label}</p>
+                <p className="font-medium text-slate-900">
+                  {cap.label}
+                  {HELP[cap.id] && <InfoTip label={cap.label}>{HELP[cap.id]}</InfoTip>}
+                </p>
                 <span
                   className={`flex-shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${status.className}`}
                 >

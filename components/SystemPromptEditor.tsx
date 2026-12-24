@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { PROMPT_TEMPLATES, findPlaceholders } from '@/lib/ai/prompts';
 import { Button } from '@/components/ui/Button';
 import { Badge, Card, Input } from '@/components/ui/Card';
+import { InfoTip } from '@/components/ui/InfoTip';
 
 interface CustomTemplate {
   id: string;
@@ -96,7 +97,13 @@ export default function SystemPromptEditor({
     <Card className="space-y-3 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-slate-500">Partir d'un modèle :</span>
+          <span className="flex items-center text-xs font-medium text-slate-500">
+            Partir d'un modèle
+            <InfoTip label="Partir d'un modèle">
+              Remplace le texte actuel par un texte prêt à l’emploi, que vous adaptez ensuite. Rien n’est enregistré tant que vous
+              n’avez pas cliqué sur « Sauvegarder ». Si le modèle change plus tard, votre texte ne change pas.
+            </InfoTip>
+          </span>
           {PROMPT_TEMPLATES.map((t) => (
             <button
               key={t.id}
@@ -124,12 +131,9 @@ export default function SystemPromptEditor({
           <Badge tone="neutral">Personnalisé</Badge>
         )}
       </div>
-      <p className="-mt-1 text-xs text-slate-500">
-        Appliquer un modèle copie son contenu ici, modifier le modèle plus tard ne mettra pas
-        à jour ce chatbot.
-      </p>
 
       <textarea
+        aria-label="Consignes de l’assistant"
         value={value}
         onChange={(e) => {
           setValue(e.target.value);
@@ -159,13 +163,15 @@ export default function SystemPromptEditor({
           className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500"
         />
         <span>
-          <span className="block text-sm font-medium text-slate-900">
-            Ce corpus répond à partir de ses documents
+          <span className="flex items-center text-sm font-medium text-slate-900">
+            Répondre à partir de documents
+            <InfoTip label="Répondre à partir de documents">
+              Coché : l’assistant cherche ses réponses dans vos fichiers, vos pages et votre catalogue. Décoché : il ne connaît que
+              le texte des consignes, ce qui suffit à une petite activité (horaires, adresse, tarifs, contact). Le modèle « Fiche
+              express » est prévu pour cela.
+            </InfoTip>
           </span>
-          <span className="block text-xs text-slate-500">
-            Décoché, il répond uniquement à partir du comportement ci-dessus (aucune recherche dans des
-            documents), utile pour un corpus simple dont toutes les infos tiennent dans ce texte.
-          </span>
+          <span className="block text-xs text-slate-500">Décoché, il répond seulement avec le texte des consignes.</span>
         </span>
       </label>
       )}

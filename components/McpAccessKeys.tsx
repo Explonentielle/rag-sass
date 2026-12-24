@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Badge, Card, Input, Label } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { DeveloperDetails, InfoTip } from '@/components/ui/InfoTip';
 import { Icon, ICONS } from '@/components/icons';
 import { useOnClickOutside } from '@/lib/useOnClickOutside';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
@@ -38,17 +39,17 @@ type Rights = Record<Right, boolean>;
 const NO_RIGHTS: Rights = { canWrite: false, canUpdate: false, canDelete: false, canConfigure: false };
 
 const RIGHTS: { id: Right; label: string; hint: string }[] = [
-  { id: 'canWrite', label: 'Ajout', hint: 'ajouter un texte ou une page web (marqué « Ajouté via MCP » dans le corpus) et créer une action dans la page Actions.' },
+  { id: 'canWrite', label: 'Ajout', hint: 'ajouter un document ou une page web (marqué « Ajouté via MCP ») et créer une action.' },
   {
     id: 'canUpdate',
     label: 'Modification',
-    hint: 'remplacer le contenu d’un document Markdown (réindexé aussitôt, l’ancien texte est écrasé) et terminer ou rouvrir une action.',
+    hint: 'remplacer le texte d’un document et terminer ou rouvrir une action.',
   },
-  { id: 'canDelete', label: 'Suppression', hint: 'mettre un document à la corbeille : il n’est plus utilisé, et reste restaurable 30 jours depuis le tableau de bord.' },
+  { id: 'canDelete', label: 'Suppression', hint: 'mettre un document à la corbeille, d’où vous pouvez le restaurer pendant 30 jours.' },
   {
     id: 'canConfigure',
     label: 'Configuration',
-    hint: 'lire et modifier le comportement et les champs du catalogue des corpus ouverts, y compris un corpus public, pour les régler depuis l’outil IA.',
+    hint: 'régler les consignes et les critères du catalogue, corpus publics compris.',
   },
 ];
 
@@ -318,11 +319,13 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
             </div>
             <p>{snippet.hint}</p>
             <pre className="overflow-x-auto rounded-lg bg-white px-3 py-2 font-mono text-slate-900">{snippet.code}</pre>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p>
-                Autre outil (n8n…) : adresse <code className="font-mono text-slate-900">{endpoint}</code>, en-tête{' '}
-                <code className="font-mono text-slate-900">Authorization: Bearer &lt;clé&gt;</code>.
-              </p>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <DeveloperDetails>
+                <p>
+                  Autre outil (n8n…) : adresse <code className="font-mono text-slate-900">{endpoint}</code>, en-tête{' '}
+                  <code className="font-mono text-slate-900">Authorization: Bearer &lt;clé&gt;</code>.
+                </p>
+              </DeveloperDetails>
               <Button type="button" size="sm" variant="secondary" onClick={() => copy(snippet.code, 'snippet')}>
                 {copied === 'snippet' ? 'Copié' : 'Copier'}
               </Button>
@@ -380,7 +383,13 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
           </div>
         </div>
         <fieldset className="space-y-2 text-sm text-slate-700">
-          <legend className="mb-1 font-medium">Droits</legend>
+          <legend className="mb-1 font-medium">
+            Ce que l’outil a le droit de faire
+            <InfoTip label="Ce que l’outil a le droit de faire">
+              Dans le doute, laissez seulement la lecture : l’outil pourra chercher et lire, sans rien changer. Vous pourrez créer une
+              autre clé plus tard avec plus de droits.
+            </InfoTip>
+          </legend>
           <label className="flex items-start gap-2">
             <input type="checkbox" className="mt-0.5" checked disabled />
             <span>

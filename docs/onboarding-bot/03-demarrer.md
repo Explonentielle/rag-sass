@@ -37,7 +37,7 @@ Corpus.ai propose alors un type de corpus, un nom, un comportement, une visibili
 - **le nom** du corpus ;
 - **le comportement de départ** : le ton et les règles de réponse, choisis parmi des modèles adaptés au type ;
 - **la visibilité** : public (répond aux visiteurs de votre site par un widget) ou privé (réservé à votre équipe) ;
-- **les sections affichées** : catalogue, pages web, documents, connecteurs, enregistrements, indexation assistée par IA ;
+- **les sections affichées** : catalogue, pages web, documents, connecteurs, enregistrements, lecture approfondie par l'IA ;
 - **les capacités** : par exemple la qualification des prospects pour un corpus public, ou les documents générés pour un corpus privé.
 
 Partout dans les réglages, une petite icône « i » à côté d'un réglage explique ce qu'il fait, avec un exemple : survolez-la, ou touchez-la sur téléphone.

@@ -13,6 +13,7 @@ import { getProviderConfig, isConnectionProvider, providerLabel } from '@/lib/co
 import { listConnections } from '@/lib/connectors/connections';
 import { logQueryError } from '@/lib/supabaseResult';
 import { Eyebrow } from '@/components/ui/Page';
+import { InfoTip } from '@/components/ui/InfoTip';
 
 const STATUS_STYLES: Record<ConnectorStatus, string> = {
   available: 'border-success-200 bg-success-50 text-success-700',
@@ -152,12 +153,19 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
       <section id="assistants-ia" className="scroll-mt-6 space-y-3">
         <div className="max-w-3xl">
           <h2 className="flex items-center gap-2 font-display text-lg font-bold tracking-[-0.02em] text-slate-900">
-            Vos corpus dans vos assistants IA <Badge tone="blue">MCP</Badge>
+            <span>
+              Vos corpus dans vos assistants IA
+              <InfoTip label="Vos corpus dans vos assistants IA">
+                Pour ceux qui travaillent déjà avec Claude, Cursor ou n8n. Vous créez une clé, vous la collez dans l’outil, et il
+                peut chercher dans vos documents. Le branchement s’appelle « MCP » dans ces outils. Rien à faire ici pour votre
+                site ou votre widget.
+              </InfoTip>
+            </span>
+            <Badge tone="neutral">Avancé</Badge>
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            Claude, Cursor ou n8n peuvent chercher dans vos corpus et lire vos documents. Si vous le permettez, ils peuvent
-            aussi ajouter des documents à vos corpus privés, jamais modifier ni supprimer. Chaque outil a sa propre clé,
-            révocable à tout moment. Une recherche coûte des crédits comme une question ; lister ou lire un document est
+            Interrogez vos documents depuis Claude, Cursor ou n8n. Chaque outil a sa propre clé, avec les droits que vous
+            choisissez, à couper quand vous voulez. Une recherche coûte des crédits comme une question ; lire un document est
             gratuit.
           </p>
         </div>

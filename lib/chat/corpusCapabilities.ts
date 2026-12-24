@@ -135,8 +135,8 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
       },
       {
         id: 'ai_indexing',
-        label: 'Indexation assistée par IA',
-        description: 'Les documents mal mis en forme sont nettoyés et structurés avant d’être indexés.',
+        label: 'Lecture approfondie par l’IA',
+        description: 'Les documents mal mis en forme sont remis au propre avant d’être lus.',
         ...gated(plan, AI_INDEXING_ALLOWED_PLANS, c.use_ai_indexing),
         tab: 'connaissances',
       },

@@ -178,7 +178,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
               <Item title="Enregistrements vocaux">
                 <p>Enregistrez une note vocale, un appel ou une réunion depuis le navigateur (corpus privés). L’audio est transcrit et devient interrogeable ; les actions mentionnées peuvent rejoindre votre suivi.</p>
               </Item>
-              <Item title="Indexation assistée par IA">
+              <Item title="Lecture approfondie par l’IA">
                 <p>Pour les documents mal mis en forme (palier PME) : le contenu est nettoyé et structuré avant d’être indexé. Elle consomme des crédits selon la taille du document.</p>
               </Item>
               <Item title="Questions sur l’ensemble des documents">
