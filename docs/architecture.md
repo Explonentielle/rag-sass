@@ -645,6 +645,10 @@ Comportement, réglages et champs du catalogue gardent l'ancienne valeur,
 restaurable en un clic (`lib/mcp/restoreWrite.ts`). La limite de débit par
 clé est un compteur partagé en base (`mcp_rate_hit`).
 
+**API publique** (`/api/v1/corpora`, `search`, `answer` ; guide :
+`docs/api.md`) : lecture seule pour les programmes du client, avec les clés,
+les corpus ouverts et le débit du serveur MCP (`lib/api/publicApi.ts`).
+
 ## 9. Isolation entre clients
 
 - **Postgres** : RLS sur chaque table, par `organization_id`.

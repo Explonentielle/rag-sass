@@ -38,9 +38,9 @@ async function checkEmbedAccess(
 export async function proxy(request: NextRequest) {
   // Serveur MCP (item 97) : authentifié par clé d'API, sans session ni cookie à
   // rafraîchir. Évite un appel à Supabase Auth à chaque requête d'outil.
-  if (request.nextUrl.pathname === '/api/mcp') return NextResponse.next();
+  if (request.nextUrl.pathname === '/api/mcp' || request.nextUrl.pathname.startsWith('/api/v1/')) return NextResponse.next();
   // Route de santé (roadmap V2 P6.16) : publique, sans session ; Supabase Auth lent ne doit pas fausser sa réponse.
-  if (request.nextUrl.pathname === '/api/health') return NextResponse.next();
+  if (request.nextUrl.pathname === '/api/health' || request.nextUrl.pathname === '/etat') return NextResponse.next();
 
   // /embed/[chatbotId]: gate on is_public, and set the CSP frame-ancestors
   // header that's the actual browser-enforced restriction on which sites

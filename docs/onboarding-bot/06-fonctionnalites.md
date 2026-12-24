@@ -154,6 +154,12 @@ Toutes les modifications faites par un outil IA avec une clé sont notées dans 
 
 ChatGPT et la version web de Claude ne sont pas encore pris en charge.
 
+## Corpus.ai a-t-il une API ?
+
+Oui, à partir du palier Solo. L'API de Corpus.ai permet à votre propre programme de lister vos corpus, d'y chercher des extraits et d'obtenir une réponse rédigée. Elle utilise les mêmes clés d'accès que les assistants IA, créées dans le menu Connecteurs, section « Vos corpus dans vos assistants IA ». Une clé en lecture seule suffit. Chaque recherche ou réponse consomme des crédits comme une question.
+
+La clé doit rester sur votre serveur, jamais dans une page web. L'API ne permet pas d'ajouter ou de modifier des documents. Les adresses à appeler sont données dans la documentation de l'application, section Connecteurs.
+
 ## Peut-on régler le ton et les règles de réponse dans Corpus.ai ?
 
 Oui. Dans Corpus.ai, le sous-onglet Comportement de l'onglet Réglages d'un corpus contient le texte qui décide du ton, du rôle et des règles de toutes les réponses. Vous partez d'un modèle proposé, puis vous l'adaptez librement.
