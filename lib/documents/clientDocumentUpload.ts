@@ -4,7 +4,8 @@
 // route /api/documents/upload puis attendent que l'ingestion en arrière-plan
 // passe à 'indexed'/'error' de la même façon.
 
-export const DOCUMENT_POLL_INTERVAL_MS = 2000;
+import { waitForDocuments } from '@/lib/documents/statusPolling';
+
 export const DOCUMENT_POLL_TIMEOUT_MS = 5 * 60 * 1000; // matches the upload route's maxDuration
 
 export type UploadDocumentResult =
@@ -35,15 +36,5 @@ export async function uploadDocumentFile(chatbotId: string, file: File): Promise
  * permet au dashboard de refléter le résultat sans action de l'utilisateur.
  */
 export function pollDocumentUntilDone(documentId: string, deadline: number, onDone: () => void): void {
-  fetch(`/api/documents/${documentId}`)
-    .then((res) => res.json())
-    .catch(() => null)
-    .then((body) => {
-      const status = body?.document?.status;
-      if (status === 'indexed' || status === 'error' || Date.now() > deadline) {
-        onDone();
-        return;
-      }
-      setTimeout(() => pollDocumentUntilDone(documentId, deadline, onDone), DOCUMENT_POLL_INTERVAL_MS);
-    });
+  void waitForDocuments([documentId], deadline).then(onDone);
 }

@@ -46,6 +46,8 @@ interface ButtonLinkProps extends React.ComponentProps<typeof Link> {
   className?: string;
 }
 
-export function ButtonLink({ variant = 'primary', size = 'md', className = '', ...props }: ButtonLinkProps) {
-  return <Link className={buttonClass(variant, size, className)} {...props} />;
+// Pas de préchargement par défaut : chaque lien préchargé recalcule la page côté serveur (mesure du CPU Vercel du
+// 2026-12-24). prefetch peut être réactivé lien par lien.
+export function ButtonLink({ variant = 'primary', size = 'md', className = '', prefetch = false, ...props }: ButtonLinkProps) {
+  return <Link className={buttonClass(variant, size, className)} prefetch={prefetch} {...props} />;
 }

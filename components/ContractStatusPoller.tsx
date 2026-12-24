@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { pollDocumentUntilDone } from '@/lib/documents/clientDocumentUpload';
 
-const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 5 * 60 * 1000;
 
 // Renders nothing: mounted while a document is still 'pending'/'processing'
@@ -21,21 +21,8 @@ export default function ContractStatusPoller({ documentId }: { documentId: strin
   useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
-    const deadline = Date.now() + POLL_TIMEOUT_MS;
-
-    async function poll() {
-      const res = await fetch(`/api/documents/${documentId}`).catch(() => null);
-      const body = await res?.json().catch(() => null);
-      const status = body?.document?.status;
-
-      if (status === 'indexed' || status === 'error' || Date.now() > deadline) {
-        router.refresh();
-        return;
-      }
-      setTimeout(poll, POLL_INTERVAL_MS);
-    }
-
-    poll();
+    // Intervalle croissant, une requête par tour (lib/documents/statusPolling.ts).
+    pollDocumentUntilDone(documentId, Date.now() + POLL_TIMEOUT_MS, () => router.refresh());
   }, [documentId, router]);
 
   return null;

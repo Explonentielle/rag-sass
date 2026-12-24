@@ -51,7 +51,7 @@ export default function CorpusTabsNav({ tabs, subTabs = [] }: { tabs: NavItem[];
         <ul className="flex flex-wrap gap-x-1 sm:min-w-max sm:flex-nowrap">
           {tabs.map((t) => (
             <li key={t.id}>
-              <Link href={t.href} aria-current={t.active ? 'page' : undefined} className="block rounded-t-lg">
+              <Link prefetch={false} href={t.href} aria-current={t.active ? 'page' : undefined} className="block rounded-t-lg">
                 <TabLabel label={t.label} active={t.active} />
               </Link>
             </li>
@@ -63,7 +63,7 @@ export default function CorpusTabsNav({ tabs, subTabs = [] }: { tabs: NavItem[];
           <ul className="flex flex-wrap gap-1 sm:min-w-max sm:flex-nowrap">
             {subTabs.map((t) => (
               <li key={t.id}>
-                <Link href={t.href} aria-current={t.active ? 'page' : undefined} className="block rounded-lg">
+                <Link prefetch={false} href={t.href} aria-current={t.active ? 'page' : undefined} className="block rounded-lg">
                   <SubLabel label={t.label} active={t.active} />
                 </Link>
               </li>

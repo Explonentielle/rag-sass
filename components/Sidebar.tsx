@@ -189,7 +189,7 @@ export default function Sidebar({
             {content}
           </button>
         ) : (
-          <Link
+          <Link prefetch={false}
             href={item.href}
             onClick={onClose}
             title={rail ? railLabel : undefined}
@@ -207,7 +207,7 @@ export default function Sidebar({
               const childActive = leafActive(child.href);
               return (
                 <li key={child.label}>
-                  <Link
+                  <Link prefetch={false}
                     href={child.href}
                     onClick={onClose}
                     aria-current={childActive ? 'page' : undefined}
@@ -237,7 +237,7 @@ export default function Sidebar({
           <ul aria-label="Corpus récents" className="mb-1 ml-[22px] mt-1 space-y-0.5 border-l border-slate-200 pl-3">
             {recentCorpus.map((c) => (
               <li key={c.id}>
-                <Link
+                <Link prefetch={false}
                   href={`/dashboard/chatbots/${c.id}`}
                   onClick={onClose}
                   className="flex min-h-10 items-center truncate rounded-lg px-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
@@ -265,7 +265,7 @@ export default function Sidebar({
         }`}
       >
         {!rail && (
-          <Link href="/" className="ml-2 min-w-0">
+          <Link prefetch={false} href="/" className="ml-2 min-w-0">
             <Logo className="text-slate-900" />
           </Link>
         )}

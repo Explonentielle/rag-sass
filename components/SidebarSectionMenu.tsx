@@ -62,7 +62,7 @@ export default function SidebarSectionMenu({
       <ul aria-label="Onglets de la page" className="mb-2 ml-[22px] mt-1 space-y-0.5 border-l border-slate-200 pl-3">
         {sections.map((section) => (
           <li key={section.id}>
-            <Link
+            <Link prefetch={false}
               href={section.href ?? `#${section.id}`}
               onClick={onNavigate}
               aria-current={section.active ? 'page' : undefined}

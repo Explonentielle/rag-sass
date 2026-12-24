@@ -68,7 +68,7 @@ export default function DocumentListToolbar({
           Chercher
         </button>
         {view.query && (
-          <Link href={href({ query: '', page: 1 })} className="self-center px-1 text-sm text-slate-600 hover:text-slate-900">
+          <Link prefetch={false} href={href({ query: '', page: 1 })} className="self-center px-1 text-sm text-slate-600 hover:text-slate-900">
             Effacer
           </Link>
         )}
@@ -83,7 +83,7 @@ export default function DocumentListToolbar({
                 {size}
               </span>
             ) : (
-              <Link key={size} href={href({ size, page: 1 })} className="rounded-md px-2 py-0.5 hover:bg-slate-100">
+              <Link prefetch={false} key={size} href={href({ size, page: 1 })} className="rounded-md px-2 py-0.5 hover:bg-slate-100">
                 {size}
               </Link>
             )
@@ -93,7 +93,7 @@ export default function DocumentListToolbar({
         {pages > 1 && (
           <nav className="flex flex-wrap items-center gap-2" aria-label={`Pages des ${noun}`}>
             {view.page > 1 && (
-              <Link href={href({ page: view.page - 1 })} className="rounded px-2 py-1 hover:bg-slate-100">
+              <Link prefetch={false} href={href({ page: view.page - 1 })} className="rounded px-2 py-1 hover:bg-slate-100">
                 ← Précédents
               </Link>
             )}
@@ -101,7 +101,7 @@ export default function DocumentListToolbar({
               Page {view.page} sur {pages} ({shown.toLocaleString('fr-FR')} affichés)
             </span>
             {view.page < pages && (
-              <Link href={href({ page: view.page + 1 })} className="rounded px-2 py-1 hover:bg-slate-100">
+              <Link prefetch={false} href={href({ page: view.page + 1 })} className="rounded px-2 py-1 hover:bg-slate-100">
                 Suivants →
               </Link>
             )}

@@ -3,8 +3,8 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
+import { waitForDocuments } from '@/lib/documents/statusPolling';
 
-const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 5 * 60 * 1000; // matches the upload route's maxDuration
 
 interface UploadError {
@@ -37,27 +37,7 @@ export default function DocumentUploader({
   const [pendingCount, setPendingCount] = useState(0);
   const [errors, setErrors] = useState<UploadError[]>([]);
 
-  // Ingestion runs in the background (see app/api/documents/upload/route.ts)
-  // — poll the document's status instead of waiting on one long request.
-  async function pollUntilDone(documentId: string, deadline: number) {
-    const res = await fetch(`/api/documents/${documentId}`).catch(() => null);
-    const body = await res?.json().catch(() => null);
-    const status = body?.document?.status;
-
-    if (status === 'indexed' || status === 'error') {
-      // The document table's status badge already reflects the outcome
-      // (including the error message, for 'error') — just refresh it.
-      router.refresh();
-      return;
-    }
-    if (Date.now() > deadline) {
-      router.refresh();
-      return;
-    }
-    setTimeout(() => pollUntilDone(documentId, deadline), POLL_INTERVAL_MS);
-  }
-
-  async function uploadOne(file: File) {
+  async function uploadOne(file: File): Promise<string | null> {
     const formData = new FormData();
     formData.append('chatbotId', chatbotId);
     formData.append('file', file);
@@ -72,17 +52,11 @@ export default function DocumentUploader({
         ...prev,
         { filename: file.name, message: body?.error || "Échec de l'upload." },
       ]);
-      return;
+      return null;
     }
 
     const body = await res.json();
-    // Refresh as soon as this one file is saved (status: pending appears
-    // in the table) rather than waiting for the whole batch to finish.
-    router.refresh();
-
-    if (body.document?.id) {
-      pollUntilDone(body.document.id, Date.now() + POLL_TIMEOUT_MS);
-    }
+    return body.document?.id ?? null;
   }
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -98,9 +72,16 @@ export default function DocumentUploader({
     // at once instead of waiting for one to finish before starting the
     // next (docs/roadmap.md item 40). Per-file progress is visible in the
     // document table below as each one's status updates.
-    await Promise.allSettled(
+    const results = await Promise.allSettled(
       files.map((file) => uploadOne(file).finally(() => setPendingCount((n) => n - 1)))
     );
+    // Une seule actualisation après l'envoi, puis une à chaque document lu : un suivi groupé pour tout le lot
+    // (mesure du 2026-12-24, lib/documents/statusPolling.ts) au lieu d'une requête par fichier toutes les 2 s.
+    router.refresh();
+    const ids = results.flatMap((r) => (r.status === 'fulfilled' && r.value ? [r.value] : []));
+    if (ids.length === 0) return;
+    await waitForDocuments(ids, Date.now() + POLL_TIMEOUT_MS, { onProgress: () => router.refresh() });
+    router.refresh();
   }
 
   const uploading = pendingCount > 0;

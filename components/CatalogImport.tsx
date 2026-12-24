@@ -18,7 +18,8 @@ import { InfoTip } from '@/components/ui/InfoTip';
 // produit, en indexation standard. Ce composant affiche l'avancement, et les
 // champs proposés à confirmer pour un corpus sans champs (roadmap V2 P3.1 bis).
 
-const POLL_MS = 3000;
+// 5 s : moins de requêtes au serveur pendant un import (mesure du 2026-12-24), la barre de progression reste fluide.
+const POLL_MS = 5000;
 const ACTIVE: ImportJobStatus[] = ['awaiting_upload', 'queued', 'running'];
 
 interface JobView {
