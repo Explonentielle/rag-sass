@@ -180,7 +180,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.25 | Administration de la plateforme (`/dashboard/admin`) : comptes listés dans `ADMIN_USER_IDS` (variable Vercel, jamais dans le code), page introuvable pour tout autre compte. Chiffres de toutes les organisations sur 30 jours (questions, sans réponse, crédits, nouvelles organisations, imports et documents en erreur, état des services), dépense OpenAI du mois (API des coûts, clé `OPENAI_ADMIN_KEY` ; le solde de crédits n'existe pas par API). Texte des questions sans réponse seulement pour les organisations qui cochent « Autoriser le support Corpus.ai » dans leurs Paramètres, chaque consultation journalisée ; politique de confidentialité et CGU à jour | 🚀 2026-12-24 : codé, migrations 0074 et 0075 appliquées et vérifiées ; capacités ajoutées (base et fichiers Supabase, disque du VPS et index Elasticsearch, lien Vercel) ; batterie J56 à J58 et J61 |
 | P6.26 | « Comment vos clients le disent » : formulaire ligne par ligne (« le client dit » / « veut dire ») au lieu d'une syntaxe avec deux-points et points-virgules | 🚀 2026-12-24 : `components/HintRulesEditor.tsx`, même texte enregistré qu'avant, aucune migration ; batterie J66 |
 | P6.27 | Double authentification par application de codes : activation dans Paramètres, code demandé à chaque connexion, rappel dans l'administration | 🚀 2026-12-24 : codé, migration 0076 appliquée et vérifiée (sans le code, la base elle-même refuse l'accès) ; batterie J67, J68 |
-| P6.28 | Audit du code du 2026-12-24 : droits, adresses internes, facturation Stripe, erreurs passées sous silence | 🛠️ 2026-12-24 : corrigé, en production le 2026-12-25 avec l'accord du fondateur ; batterie J77 à J79, J86 et J87 ; `mammoth` et `jsdom` à jour ; reste `cross-spawn` (Windows seulement) et les points listés au journal |
+| P6.28 | Audit du code du 2026-12-24 : droits, adresses internes, facturation Stripe, erreurs passées sous silence | 🛠️ 2026-12-24 : corrigé, en production le 2026-12-25 avec l'accord du fondateur ; batterie J77 à J79 ; restent les mises à jour de bibliothèques et les points listés au journal |
 | P6.29 | Optimisations de la base : index manquants, trois règles d'accès plus rapides, relevé de consommation gardé 13 mois | 🚀 2026-12-25 : migration 0078 appliquée et vérifiée en base ; batterie J83 |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
@@ -286,7 +286,7 @@ cochée est retirée à la session suivante.
   l'invitation (P0.6) ; protection contre les mots de passe compromis (P0.7).
 
 - [ ] P6.27 double authentification : l'activer sur votre compte administrateur (Paramètres, Mon compte), garder la clé affichée dans le gestionnaire de mots de passe.
-- [ ] P6.28 audit : `mammoth` à jour le 2026-12-25 (1.13.1). `cross-spawn` bloqué en 7.0.6 par `promptfoo` (outil de test), faille sous Windows seulement : dire si on le force dans `package.json`. `jsdom` à jour le 2026-12-25 (31.3.0).
+- [ ] P6.28 audit : `mammoth` à jour le 2026-12-25 (1.13.1). `cross-spawn` bloqué en 7.0.6 par `promptfoo` (outil de test), faille sous Windows seulement : dire si on le force dans `package.json`. Décider aussi de `jsdom` (24 vers 31, à tester sur l'import de pages).
 - [ ] Bot de support : recharger les pages d'aide 02 à 09 de `docs/onboarding-bot/` (modifiées les 2026-12-24 et 25 ; le serveur MCP Corpus.ai n'était pas disponible dans la session).
 - [ ] P6.23 bulles d'aide : dire si le mot « corpus » doit changer pour les clients.
 
