@@ -67,7 +67,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 0.
 
 | # | Item | Statut |
 |---|---|---|
-| P1.1 | Niveau de prix des paliers | 🛠️ décidé le 2026-12-25 : Solo 19 €, Pro 79 €, PME 199 €, Métier dès 499 € ; codé, publié quand les prix Stripe seront créés |
+| P1.1 | Niveau de prix des paliers | 🛠️ décidé le 2026-12-25 : Solo 19 €, Pro 79 €, PME 199 €, Métier dès 499 €, crédits supplémentaires 3 € les 100 ; codé, publié quand les prix Stripe seront créés |
 | P1.2 | Plafonds en nombre de produits, pas de documents | ✅ 2026-12-09 : gratuit 50, Solo 2 000, Pro 10 000 documents (un produit = un document), PME et Métier sans limite ; Solo ramené à 200 le 2026-12-22 (P1.5) |
 | P1.3 | Forfait « mise en route catalogue » | 🛠️ décidé le 2026-12-25 : 490 €, une seule fois, commandé par contact ; codé, publié avec P1.1 |
 | P1.4 | Page tarifs : indexation standard incluse, indexation IA en option | 🛠️ codé le 2026-12-25, publié avec P1.1 |
@@ -334,9 +334,7 @@ puis le reste des sections B à J.
   identifiants `price_...` et le mode (test ou réel) : Claude les met dans Vercel
   (`STRIPE_PRICE_SOLO`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_PME`), publie la branche
   locale `tarifs-a-publier` (VPS, compte `review`, dossier `~/rag-sass-tarifs`)
-  et recharge les pages d'aide 02 et 09. Ensuite, batterie J89.
-- [ ] Prix des crédits supplémentaires (2 € les 100) à revoir avec les nouveaux
-  prix : 3 000 crédits reviennent à 119 € au Pro, contre 199 € au PME. Proposition 💡 : 5 € les 100 (attend le feu vert).
+  et recharge les pages d'aide 02, 05 et 09. Ensuite, batterie J89.
 - [ ] P0.4 Stripe en mode live.
 - [ ] P0.5 VPS déplacé en France (procédure à partir des sauvegardes P6.17 :
   `docs/deployment.md`, section 14, « Déménager le VPS »).

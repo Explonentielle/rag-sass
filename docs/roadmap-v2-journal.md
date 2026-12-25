@@ -2072,6 +2072,7 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - Décision du fondateur : Solo 19 €, Pro 79 € (mis en avant, premier palier avec catalogue), PME 199 €, Métier dès 499 €, mise en route facultative à 490 € payée une fois. Raison : 10 clients au Pro à 19 € ne rapportaient que 190 € par mois. Avis de départ, sans étude de marché ; à confronter aux démos.
 - Codé sur la branche locale `tarifs-a-publier` (exception à la branche unique : tout envoi sur `main` est mis en ligne, et l'affichage doit suivre Stripe). Accueil, page Abonnement, conditions d'utilisation (prix lus dans `lib/billing/plans.ts`), aide 02 et 09. Rendu vu en image à 1 280 et 390 px pour l'accueil seulement.
 - Un abonnement existant garde son ancien prix, et son organisation garde son palier (le webhook ignore un prix inconnu). Un changement de palier par le portail vers un ancien prix ne serait plus reconnu : retirer les anciens prix du portail.
+- Crédits supplémentaires : 3 € les 100 au lieu de 2 € (décision du fondateur, 5 € jugé trop cher). Coût OpenAI mesuré sur `usage_events` depuis le 2026-11-29 : 524 questions, 188,6 crédits, environ 0,77 $ les 100 crédits au tarif noté dans `lib/billing/credits.ts` (0,20 $ et 1,20 $ par million de tokens, non revérifié), hors frais Stripe et coûts fixes. Même branche en attente.
 
 ## Dette réglée
 
