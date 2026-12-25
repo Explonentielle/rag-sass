@@ -120,7 +120,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 2.
 | P3.26 | Mise à jour automatique quotidienne d'un catalogue importé par son adresse (flux relu chaque jour, réimport par différence, pause et email après 3 échecs) | 🚀 2026-12-23 : codé, migration 0071 appliquée et travailleur reconstruit le 2026-12-23 |
 | P3.27 | Diagnostic du catalogue (P3.20) : pour chaque produit cité, un bouton vers la page du produit et un bouton vers ce qui a été indexé (la fiche telle que l'assistant la lit) | 🚀 2026-12-23 : boutons « Page du produit » et « Ce que le corpus a lu » sur chaque exemple, `documentId` et `url` enregistrés dans `import_jobs.quality` (aucune migration), travailleur à reconstruire ; anciens comptes rendus affichés comme avant |
 | P3.28 | Originaux des pages web allégés : scripts, styles, dessins et images intégrées retirés avant l'enregistrement | 🚀 2026-12-24 : `lib/rag/pageSnapshot.ts`, à l'import et à chaque mise à jour d'une page ; les pages déjà importées s'allègent quand leur contenu change ; batterie J69 |
-| P3.29 | « Le voyage le moins cher » : la démo voyage cite Islande à 2 450 € au lieu de Disneyland à 210 € | 📝 trouvé le 2026-12-25, 3 fois sur 3 en production ; « séjour », « week-end » et « le moins cher que vous avez » répondent juste. Cause probable : règle de tri ambiguë dans la reformulation (`lib/ai/openai.ts`) ; à corriger puis rejouer les conversations naïves |
+| P3.29 | « Le voyage le moins cher » : la démo voyage citait Islande à 2 450 € au lieu de Disneyland à 210 € | ✅ corrigé le 2026-12-25 : règle de tri réécrite dans la reformulation, tri par prix imposé par le code quand elle l'oublie (première question d'une conversation). Test J90 |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 3.
 

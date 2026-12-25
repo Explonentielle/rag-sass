@@ -189,6 +189,15 @@ export function parseCriteria(raw: unknown, fields: CatalogField[]): QueryCriter
   return { filters, sort };
 }
 
+/** « Le moins cher », « la plus chère » : tri par prix imposé quand la reformulation l'oublie (une fois sur deux, roadmap V2 P3.29). */
+export function withSuperlativeSort(c: QueryCriteria, question: string, fields: CatalogField[]): QueryCriteria {
+  if (c.sort) return c;
+  const asked = normalizeTerm(question).match(/\b(?:le|la|les) (moins|plus) cher(?:e|s|es)?\b/);
+  const price = fields.find((f) => f.type === 'prix');
+  if (!asked || !price) return c;
+  return { ...c, sort: { field: price.key, order: asked[1] === 'moins' ? 'asc' : 'desc' } };
+}
+
 export function hasCriteria(c: QueryCriteria): boolean {
   return c.filters.length > 0 || c.sort !== null;
 }

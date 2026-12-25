@@ -2074,6 +2074,13 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - Un abonnement existant garde son ancien prix, et son organisation garde son palier (le webhook ignore un prix inconnu). Un changement de palier par le portail vers un ancien prix ne serait plus reconnu : retirer les anciens prix du portail.
 - Crédits supplémentaires : 3 € les 100 au lieu de 2 € (décision du fondateur, 5 € jugé trop cher). Coût OpenAI mesuré sur `usage_events` depuis le 2026-11-29 : 524 questions, 188,6 crédits, environ 0,77 $ les 100 crédits au tarif noté dans `lib/billing/credits.ts` (0,20 $ et 1,20 $ par million de tokens, non revérifié), hors frais Stripe et coûts fixes. Même branche en attente.
 
+### 2026-12-25 : P3.29, « le voyage le moins cher »
+
+- Constat en production : la même question donnait tantôt Disneyland Paris à 210 € (55 offres triées), tantôt Islande à 2 450 € (aucun tri, quelques extraits pris par ressemblance). Mesure : 4 bonnes réponses sur 8.
+- Cause : dans la consigne de tri (`lib/ai/openai.ts`), « seulement si la demande a aussi un filtre » visait « pas cher », mais la phrase pouvait se lire aussi pour « le moins cher ».
+- Correctif : trois règles séparées (superlatif : toujours trié ; « pas cher » : seulement avec un filtre ; sinon aucun tri), et `withSuperlativeSort` (`lib/rag/facets.ts`) qui impose le tri par prix sur « le/la/les moins (plus) cher » quand le modèle l'oublie. Limité à la première question : dans une suite, le sujet vient de la conversation.
+- Contrôle de non-régression : 24 questions variées sur les deux démos (tris, filtres, suites, décompte, conditions, saisons, référence, calcul, faute de frappe, anglais, produit absent), 24 justes sur 24 à deux passages avant la mise en ligne.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

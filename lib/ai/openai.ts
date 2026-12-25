@@ -5,7 +5,7 @@ import { logWarn } from '@/lib/logger';
 import { recordAudioSeconds, recordTokenUsage } from '@/lib/ai/usageMeter';
 import type { DocumentFormat } from '@/types/database';
 import { normalizeTaskInputs, TASK_TEXT_MAX, type TaskInput } from '@/lib/tasks/taskInput';
-import { EMPTY_CRITERIA, hasCriteria, parseCriteria, type QueryCriteria } from '@/lib/rag/facets';
+import { EMPTY_CRITERIA, hasCriteria, parseCriteria, withSuperlativeSort, type QueryCriteria } from '@/lib/rag/facets';
 import type { CatalogField } from '@/types/database';
 
 let client: OpenAI | null = null;
@@ -425,7 +425,9 @@ ${fields.map(fieldLine).join('\n')}
   - Un nombre qui fait partie d'un nom, d'un modèle ou d'une référence (« iPhone 15 », « Clio 5 », « Windows 11 », « A320 ») n'est pas une mesure : il reste dans keywordQuery et ne donne ni min ni max à un champ numérique. De même, un lieu qui fait partie du nom d'un produit (« le circuit des temples aux Alpes », « la cuvée Côte de Nuits ») n'est pas un critère de lieu : le nom reste dans keywordQuery.
   - Une valeur de liste n'est retenue que si la demande la vise explicitement : un mot qui dit une intention (acheter, réserver, demander un devis) n'est pas une valeur de liste, même s'il partage un mot avec elle.
   - Langue (roadmap V2 P3.12) : les values s'écrivent dans la langue du catalogue, même si la question est dans une autre langue. Un lieu en français (« Japan » : Japon, « Spain » : Espagne, « Caribbean » : Caraïbes) ; une valeur de liste comme dans les valeurs du catalogue (« all inclusive » : Tout compris).
-  - sort : le champ numérique et le sens pour « le moins cher » (prix, asc), « le plus cher » (prix, desc), « pas trop cher », « pas cher », « petit budget » sans montant (prix, asc) seulement si la demande a aussi un filtre (catégorie, type, lieu…) ; sinon le tri ignorerait son sujet et il n'y a aucun tri, « le plus épais », « le plus court »… ; sinon field "aucun".${dates}`;
+  - sort, superlatif : « le moins cher » (prix, asc), « le plus cher » (prix, desc), « le plus épais », « le plus court »… trient toujours par le champ numérique concerné, même sans aucun filtre (« le voyage le moins cher », « votre produit le plus cher »).
+  - sort, petit prix sans superlatif ni montant : « pas trop cher », « pas cher », « petit budget » trient (prix, asc) seulement si la demande a aussi un filtre (catégorie, type, lieu…) ; sans filtre, aucun tri.
+  - sort, dans tous les autres cas : field "aucun".${dates}`;
 }
 
 function criteriaSchema(fields: CatalogField[]) {
@@ -534,7 +536,9 @@ export async function rewriteQuery(
     if (!parsed.semanticQuery || !parsed.keywordQuery) {
       throw new Error('Champs manquants dans la sortie structurée');
     }
-    const criteria = fields ? parseCriteria(parsed.criteria, fields) : EMPTY_CRITERIA;
+    const read = fields ? parseCriteria(parsed.criteria, fields) : EMPTY_CRITERIA;
+    // Première question seulement : dans une suite (« lequel des deux est le moins cher ? »), le modèle seul connaît le sujet.
+    const criteria = fields && history.length === 0 && parsed.isSmallTalk !== true ? withSuperlativeSort(read, question, fields) : read;
     const subQueries = parseSubQueries(parsed.subQueries);
 
     return {

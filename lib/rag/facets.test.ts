@@ -10,6 +10,7 @@ import {
   parseCriteria,
   parseNumber,
   relaxations,
+  withSuperlativeSort,
   type QueryCriteria,
 } from '@/lib/rag/facets';
 import type { CatalogField } from '@/types/database';
@@ -279,5 +280,29 @@ describe('strict bounds read as an empty range', () => {
   it('turns « moins de 3 € » read as min 3, max 3 into a strict upper bound', () => {
     const c = parseCriteria({ filters: [{ field: 'prix', values: [], exclude: [], min: 3, max: 3, strict: true }] }, VOYAGE);
     expect(c.filters).toEqual([{ field: 'prix', values: [], min: null, max: 3, strict: true }]);
+  });
+});
+
+describe('withSuperlativeSort (roadmap V2 P3.29)', () => {
+  const fields: CatalogField[] = [
+    { key: 'type', label: 'Type', type: 'liste', unit: null, columns: [], examples: [] },
+    { key: 'prix', label: 'Prix', type: 'prix', unit: null, columns: [], examples: [] },
+    { key: 'prix_barre', label: 'Prix barré', type: 'prix', unit: null, columns: [], examples: [] },
+  ];
+  const none = { filters: [], sort: null };
+
+  it('sorts the whole catalogue by price when the model forgot to', () => {
+    expect(withSuperlativeSort(none, "C'est quoi le voyage le moins cher ?", fields).sort).toEqual({ field: 'prix', order: 'asc' });
+    expect(withSuperlativeSort(none, 'La plus chère de vos offres', fields).sort).toEqual({ field: 'prix', order: 'desc' });
+  });
+
+  it('keeps the sort chosen by the model', () => {
+    const chosen = { filters: [], sort: { field: 'prix_barre', order: 'desc' as const } };
+    expect(withSuperlativeSort(chosen, 'le moins cher', fields)).toBe(chosen);
+  });
+
+  it('leaves other questions and catalogues without a price alone', () => {
+    for (const q of ['un voyage pas trop cher', 'est-ce plus cher en été ?', 'quel est le délai ?']) expect(withSuperlativeSort(none, q, fields)).toBe(none);
+    expect(withSuperlativeSort(none, 'le moins cher', [fields[0]])).toBe(none);
   });
 });
