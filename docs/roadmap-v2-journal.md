@@ -2089,6 +2089,13 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - Effacement : étape « demos » du cron de nuit, démos de plus de 24 heures, donc 48 heures au plus. La description n'est ni enregistrée ni journalisée.
 - Pas encore fait : garder la démo en créant son compte ; partir de l'adresse d'un site. Durée et coût réels d'une création non mesurés avant l'application de la migration.
 
+### 2026-12-25 : vitesse des réponses, essai écarté, et avis extérieur
+
+- Temps mesurés sur les démos : premier mot 5,4 s en médiane (12,7 s au pire), réponse complète 6,7 s (19,4 s au pire, une cloison à chiffrer). VPS au Canada : environ 0,09 s par aller-retour avec Paris, soit 0,2 à 0,5 s par question (calcul).
+- Essai sur une préversion : effort de réflexion « low » pour la reformulation et le tri. Sur 38 demandes, gain médian de 0,4 s au premier mot et de 0,5 s au total. « La mer cet été, moins de 2 000 € à 4 » : 3 bonnes réponses sur 5, contre 7 sur 7 avec le réglage actuel. Écarté, branche supprimée, production inchangée.
+- Cause trouvée du camping oublié : `lib/rag/geo.ts` ne rattache pas la Vendée, la Bretagne, l'Ardèche, les Pyrénées ni les Alpes à la France.
+- Avis d'un agent sans contexte : 6 sur 10. Bloquants selon lui : totaux de groupe, essai gratuit trompeur, témoignages. Sur les totaux familiaux, ses questions rejouées deux fois donnent des calculs justes ; l'oubli du camping, lui, se reproduit.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

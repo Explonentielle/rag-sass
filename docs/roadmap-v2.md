@@ -121,6 +121,8 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 2.
 | P3.27 | Diagnostic du catalogue (P3.20) : pour chaque produit cité, un bouton vers la page du produit et un bouton vers ce qui a été indexé (la fiche telle que l'assistant la lit) | 🚀 2026-12-23 : boutons « Page du produit » et « Ce que le corpus a lu » sur chaque exemple, `documentId` et `url` enregistrés dans `import_jobs.quality` (aucune migration), travailleur à reconstruire ; anciens comptes rendus affichés comme avant |
 | P3.28 | Originaux des pages web allégés : scripts, styles, dessins et images intégrées retirés avant l'enregistrement | 🚀 2026-12-24 : `lib/rag/pageSnapshot.ts`, à l'import et à chaque mise à jour d'une page ; les pages déjà importées s'allègent quand leur contenu change ; batterie J69 |
 | P3.29 | « Le voyage le moins cher » : la démo voyage citait Islande à 2 450 € au lieu de Disneyland à 210 € | ✅ corrigé le 2026-12-25 : règle de tri réécrite dans la reformulation, tri par prix imposé par le code quand elle l'oublie (première question d'une conversation). Test J90 |
+| P3.30 | Régions et départements français non reconnus comme étant en France (Vendée, Bretagne, Ardèche, Pyrénées, Alpes) : « la mer en France à moins de 2 000 € » ignore le camping à 490 € | 💡 trouvé le 2026-12-25, 4 fois sur 4 avec cette phrase, attend le feu vert ; compléter `lib/rag/geo.ts` puis recalculer les critères des corpus concernés |
+| P3.31 | Premier mot plus rapide (médiane 5,4 s, jusqu'à 12,7 s) : sauter le tri par l'IA quand les critères du catalogue suffisent, afficher les fiches trouvées avant la réponse | 💡 attend le feu vert. Baisser l'effort de réflexion essayé et écarté le 2026-12-25 (gain 0,5 s, plus d'erreurs) |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 3.
 
@@ -186,6 +188,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.29 | Optimisations de la base : index manquants, trois règles d'accès plus rapides, relevé de consommation gardé 13 mois | 🚀 2026-12-25 : migration 0078 appliquée et vérifiée en base ; batterie J83 |
 | P6.30 | Une seule organisation créée quand deux onglets s'ouvrent à la première connexion | 🚀 2026-12-25 : migration 0080 essayée sur une base temporaire puis appliquée en production avec l'accord du fondateur ; batterie J87 |
 | P6.31 | Durée des dictées en direct imposée par le serveur (session ouverte et raccrochée par nous) | 🚀 2026-12-25 : poussé, échange réel avec OpenAI à vérifier ; batterie J88 |
+| P6.32 | Avis extérieur du 2026-12-25 : essai gratuit annoncé « importez votre fichier » alors que le catalogue commence au palier Pro ; témoignages reformulés, celui de Willy pas encore validé ; longueur d'une question publique non limitée | 💡 décisions du fondateur attendues |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
