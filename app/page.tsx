@@ -287,8 +287,7 @@ interface Quote {
 }
 
 function Testimonials() {
-  // Personnes réelles, retours oraux reformulés par le fondateur ; la citation
-  // de Willy reste à valider avec lui. Les avis à recueillir ne s'affichent pas en production.
+  // Personnes réelles, avis validés par le fondateur (2026-12-25). Les avis à recueillir ne s'affichent pas en production.
   const quotes: Quote[] = [
     {
       quote:

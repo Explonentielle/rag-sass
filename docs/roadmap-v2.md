@@ -188,7 +188,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.29 | Optimisations de la base : index manquants, trois règles d'accès plus rapides, relevé de consommation gardé 13 mois | 🚀 2026-12-25 : migration 0078 appliquée et vérifiée en base ; batterie J83 |
 | P6.30 | Une seule organisation créée quand deux onglets s'ouvrent à la première connexion | 🚀 2026-12-25 : migration 0080 essayée sur une base temporaire puis appliquée en production avec l'accord du fondateur ; batterie J87 |
 | P6.31 | Durée des dictées en direct imposée par le serveur (session ouverte et raccrochée par nous) | 🚀 2026-12-25 : poussé, échange réel avec OpenAI à vérifier ; batterie J88 |
-| P6.32 | Avis extérieur du 2026-12-25 : essai gratuit annoncé « importez votre fichier » alors que le catalogue commence au palier Pro ; témoignages reformulés, celui de Willy pas encore validé ; longueur d'une question publique non limitée | 💡 décisions du fondateur attendues |
+| P6.32 | Avis extérieur du 2026-12-25 : essai gratuit annoncé « importez votre fichier » alors que le catalogue commence au palier Pro ; témoignages : validés par le fondateur le 2026-12-25, ne plus y revenir ; longueur d'une question publique non limitée | 💡 décisions du fondateur attendues |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
