@@ -83,6 +83,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 1.
 | P2.2 | Démo matériaux : corpus Site web public | ✅ 2026-12-15 : « Comptoir Verdel », négoce inventé, 64 fiches, 3 guides de chantier et 5 fiches techniques (`demo/materiaux`) ; vérifiée en prod (batterie I7, I8) |
 | P2.3 | Comportements « Conseiller voyage » et « Conseiller matériaux » | ✅ 2026-12-09 : comportements de départ du type Catalogue (`lib/ai/prompts.ts`), réglables ensuite avec `ask_corpus` |
 | P2.4 | Démos accessibles depuis le site | ✅ 2026-12-15 : page `/demos` (les deux vrais widgets), liens depuis le haut de la page d'accueil, le menu et la section Métiers ; menu refait le 2026-12-21, rendu à revoir (batterie I10) |
+| P2.5 | Démo « Décrivez votre métier » : à l'écrit ou à la voix, catalogue fictif, corpus et réglages créés pour essayer tout de suite | 💡 idée du fondateur du 2026-12-25, attend le feu vert ; corpus temporaire, limites par visiteur et par jour, données signalées comme fictives |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 2.
 
@@ -119,6 +120,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 2.
 | P3.26 | Mise à jour automatique quotidienne d'un catalogue importé par son adresse (flux relu chaque jour, réimport par différence, pause et email après 3 échecs) | 🚀 2026-12-23 : codé, migration 0071 appliquée et travailleur reconstruit le 2026-12-23 |
 | P3.27 | Diagnostic du catalogue (P3.20) : pour chaque produit cité, un bouton vers la page du produit et un bouton vers ce qui a été indexé (la fiche telle que l'assistant la lit) | 🚀 2026-12-23 : boutons « Page du produit » et « Ce que le corpus a lu » sur chaque exemple, `documentId` et `url` enregistrés dans `import_jobs.quality` (aucune migration), travailleur à reconstruire ; anciens comptes rendus affichés comme avant |
 | P3.28 | Originaux des pages web allégés : scripts, styles, dessins et images intégrées retirés avant l'enregistrement | 🚀 2026-12-24 : `lib/rag/pageSnapshot.ts`, à l'import et à chaque mise à jour d'une page ; les pages déjà importées s'allègent quand leur contenu change ; batterie J69 |
+| P3.29 | « Le voyage le moins cher » : la démo voyage cite Islande à 2 450 € au lieu de Disneyland à 210 € | 📝 trouvé le 2026-12-25, 3 fois sur 3 en production ; « séjour », « week-end » et « le moins cher que vous avez » répondent juste. Cause probable : règle de tri ambiguë dans la reformulation (`lib/ai/openai.ts`) ; à corriger puis rejouer les conversations naïves |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 3.
 
