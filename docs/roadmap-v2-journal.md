@@ -2067,6 +2067,12 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - Coût : la fonction Vercel attend la fin (70 s par dictée de visiteur, 190 s pour un membre), presque sans calcul.
 - Vérifié par 8 tests avec un faux OpenAI ; l'échange réel ne l'est pas encore (événements `dictation.limit_enforced` ou `dictation.hangup_failed` dans les journaux Vercel, gardés une heure). Aucun assistant n'avait la dictée des visiteurs activée ce jour-là.
 
+### 2026-12-25 : nouveaux prix décidés (P1.1, P1.3, P1.4), pas encore publiés
+
+- Décision du fondateur : Solo 19 €, Pro 79 € (mis en avant, premier palier avec catalogue), PME 199 €, Métier dès 499 €, mise en route facultative à 490 € payée une fois. Raison : 10 clients au Pro à 19 € ne rapportaient que 190 € par mois. Avis de départ, sans étude de marché ; à confronter aux démos.
+- Codé sur la branche locale `tarifs-a-publier` (exception à la branche unique : tout envoi sur `main` est mis en ligne, et l'affichage doit suivre Stripe). Accueil, page Abonnement, conditions d'utilisation (prix lus dans `lib/billing/plans.ts`), aide 02 et 09. Rendu vu en image à 1 280 et 390 px pour l'accueil seulement.
+- Un abonnement existant garde son ancien prix, et son organisation garde son palier (le webhook ignore un prix inconnu). Un changement de palier par le portail vers un ancien prix ne serait plus reconnu : retirer les anciens prix du portail.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

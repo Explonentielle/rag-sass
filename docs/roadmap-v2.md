@@ -67,10 +67,10 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 0.
 
 | # | Item | Statut |
 |---|---|---|
-| P1.1 | Niveau de prix des paliers | ❓ |
+| P1.1 | Niveau de prix des paliers | 🛠️ décidé le 2026-12-25 : Solo 19 €, Pro 79 €, PME 199 €, Métier dès 499 € ; codé, publié quand les prix Stripe seront créés |
 | P1.2 | Plafonds en nombre de produits, pas de documents | ✅ 2026-12-09 : gratuit 50, Solo 2 000, Pro 10 000 documents (un produit = un document), PME et Métier sans limite ; Solo ramené à 200 le 2026-12-22 (P1.5) |
-| P1.3 | Forfait « mise en route catalogue » | ❓ |
-| P1.4 | Page tarifs : indexation standard incluse, indexation IA en option | 📝 |
+| P1.3 | Forfait « mise en route catalogue » | 🛠️ décidé le 2026-12-25 : 490 €, une seule fois, commandé par contact ; codé, publié avec P1.1 |
+| P1.4 | Page tarifs : indexation standard incluse, indexation IA en option | 🛠️ codé le 2026-12-25, publié avec P1.1 |
 | P1.5 | Catalogue produits à partir du Pro ; Solo réduit au site, à la FAQ et aux documents (200 documents) | ✅ décidé le 2026-12-21, codé le 2026-12-22 (`638baa7`) |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 1.
@@ -327,8 +327,15 @@ puis le reste des sections B à J.
 **Lancement**
 - [ ] P0.2 nom de domaine, puis P0.3 domaine vérifié chez Resend sur ce
   domaine.
-- [ ] P1.1 prix des paliers, P1.3 forfait de mise en route, puis P1.4 page
-  tarifs (code par Claude une fois les prix décidés).
+- [ ] P1.1 nouveaux prix : dans Stripe, ajouter un prix mensuel à Solo (19 €),
+  Pro (79 €) et PME (199 €), et un prix Métier (499 €) si besoin ; copier les
+  identifiants `price_...` dans Vercel (`STRIPE_PRICE_SOLO`, `STRIPE_PRICE_PRO`,
+  `STRIPE_PRICE_PME`, `STRIPE_PRICE_METIER`) ; dans le portail client Stripe,
+  remplacer les anciens prix par les nouveaux. Puis le dire à Claude, qui publie
+  la branche locale `tarifs-a-publier` (VPS, compte `review`) : le déploiement
+  prend en même temps les nouvelles variables. Recharger ensuite les pages d'aide 02 et 09.
+- [ ] Prix des crédits supplémentaires (2 € les 100) à revoir avec les nouveaux
+  prix : 3 000 crédits reviennent à 119 € au Pro, contre 199 € au PME. Proposition 💡 : 5 € les 100 (attend le feu vert).
 - [ ] P0.4 Stripe en mode live.
 - [ ] P0.5 VPS déplacé en France (procédure à partir des sauvegardes P6.17 :
   `docs/deployment.md`, section 14, « Déménager le VPS »).
