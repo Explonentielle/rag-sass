@@ -6,13 +6,13 @@ import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Card';
 import { InfoTip } from '@/components/ui/InfoTip';
-import { OVERAGE_MODE_LABELS } from '@/lib/billing/plans';
+import { OVERAGE_PRICE, OVERAGE_MODE_LABELS } from '@/lib/billing/plans';
 import { describeDbError } from '@/lib/userErrors';
 import type { OrgOverageMode } from '@/types/database';
 
 const OVERAGE_MODE_OPTIONS: { value: OrgOverageMode; description: string }[] = [
   { value: 'block', description: "Vos corpus cessent de répondre jusqu'au mois suivant." },
-  { value: 'auto_bill', description: 'Vos corpus continuent ; les crédits supplémentaires sont facturés 2 € les 100.' },
+  { value: 'auto_bill', description: `Vos corpus continuent ; les crédits supplémentaires sont facturés ${OVERAGE_PRICE} les 100.` },
 ];
 
 export default function OrgSettingsForm({
@@ -78,7 +78,7 @@ export default function OrgSettingsForm({
           Quand les crédits du mois sont épuisés
           <InfoTip label="Quand les crédits du mois sont épuisés">
             Soit vos assistants s’arrêtent jusqu’au mois suivant et vous ne payez rien de plus ; soit ils continuent et les crédits en
-            plus sont facturés 2 € les 100, environ 250 questions courantes.
+            plus sont facturés {OVERAGE_PRICE} les 100, environ 250 questions courantes.
           </InfoTip>
         </legend>
         <div className="grid gap-3 sm:grid-cols-2">

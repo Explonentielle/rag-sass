@@ -16,10 +16,17 @@ import {
   PRICE_TAX_NOTE,
   CUSTOM_QUOTE_LABEL,
   PLAN_TAGLINES,
+  OVERAGE_PRICE,
+  SETUP_FEE,
+  SETUP_FEE_BODY,
+  SETUP_FEE_TITLE,
+  INDEXING_NOTE,
 } from '@/lib/billing/plans';
 import { logQueryError } from '@/lib/supabaseResult';
 import type { OrgPlan } from '@/types/database';
 import { Eyebrow } from '@/components/ui/Page';
+
+const CONTACT_URL = 'https://wa.me/33744847992';
 
 function PlanAction({
   plan,
@@ -37,7 +44,7 @@ function PlanAction({
   if (plan === 'metier') {
     return (
       <a
-        href="https://wa.me/33744847992"
+        href={CONTACT_URL}
         target="_blank"
         rel="noopener noreferrer"
         className="text-sm font-medium text-brand-700 hover:text-brand-800"
@@ -114,7 +121,7 @@ export default async function PlanPage({ searchParams: searchParamsPromise }: { 
               <div>
                 <p className="font-display text-3xl font-extrabold tracking-[-0.03em]">
                   {PLAN_PRICE_FROM.includes(p) && (
-                    <span className={`text-xs font-semibold tracking-normal ${isCurrent ? 'text-night-300' : 'text-slate-500'}`}>À partir de </span>
+                    <span className={`text-xs font-semibold tracking-normal ${isCurrent ? 'text-night-300' : 'text-slate-500'}`}>Dès </span>
                   )}
                   {PLAN_PRICES[p]}
                   {paid && (
@@ -153,12 +160,25 @@ export default async function PlanPage({ searchParams: searchParamsPromise }: { 
         })}
       </div>
 
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="max-w-2xl">
+          <h2 className="font-display text-lg font-extrabold tracking-[-0.02em] text-slate-900">
+            {SETUP_FEE_TITLE} · {SETUP_FEE}
+          </h2>
+          <p className="mt-0.5 text-sm text-slate-600">{SETUP_FEE_BODY}</p>
+        </div>
+        <a href={CONTACT_URL} target="_blank" rel="noopener noreferrer" className="flex-shrink-0 text-sm font-medium text-brand-700 hover:text-brand-800">
+          Nous contacter →
+        </a>
+      </div>
+
+      <p className="text-xs text-slate-500">{INDEXING_NOTE}</p>
       <p className="text-xs text-slate-500">
         Au-delà du quota, choisissez dans les{' '}
         <Link href="/dashboard/settings" className="font-medium text-brand-700 hover:text-brand-800">
           paramètres de l&apos;organisation
         </Link>{' '}
-        entre le blocage des réponses et le débit automatique des crédits supplémentaires (2 € les 100).
+        entre le blocage des réponses et le débit automatique des crédits supplémentaires ({OVERAGE_PRICE} les 100).
       </p>
 
       {hasStripeSubscription && (

@@ -174,4 +174,4 @@ Dans Corpus.ai, chaque visiteur du widget public peut poser au plus 40 questions
 
 Au palier Gratuit, le widget de l'organisation est en plus limité à 5 crédits par jour, soit environ 12 questions, tous visiteurs confondus.
 
-Chaque question d'un visiteur consomme des crédits sur le quota mensuel de votre organisation, comme une question posée depuis l'application. Au-delà du quota, le comportement dépend de votre réglage dans les Paramètres : arrêt des réponses jusqu'au mois suivant (le widget n'est alors plus affiché sur votre site, sans message de quota pour vos visiteurs), ou débit automatique des crédits supplémentaires à 2 € par tranche de 100.
+Chaque question d'un visiteur consomme des crédits sur le quota mensuel de votre organisation, comme une question posée depuis l'application. Au-delà du quota, le comportement dépend de votre réglage dans les Paramètres : arrêt des réponses jusqu'au mois suivant (le widget n'est alors plus affiché sur votre site, sans message de quota pour vos visiteurs), ou débit automatique des crédits supplémentaires à 3 € par tranche de 100.

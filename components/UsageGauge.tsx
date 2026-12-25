@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { InfoTip } from '@/components/ui/InfoTip';
-import { PLAN_LABELS, PLAN_LIMITS, PLAN_STORAGE_LIMITS, PLAN_TRANSCRIPTION_MINUTES } from '@/lib/billing/plans';
+import { OVERAGE_PRICE, PLAN_LABELS, PLAN_LIMITS, PLAN_STORAGE_LIMITS, PLAN_TRANSCRIPTION_MINUTES } from '@/lib/billing/plans';
 import { formatBytes, formatCredits, usagePercent } from '@/lib/billing/credits';
 import type { OrgOverageMode, OrgPlan } from '@/types/database';
 
@@ -103,7 +103,7 @@ export default function UsageGauge({
           <p className="mt-2 text-xs font-medium text-danger-700">
             {overageMode === 'block'
               ? "Quota atteint : vos corpus ne répondent plus jusqu'au mois prochain. Changez de palier ou activez le débit automatique."
-              : 'Quota dépassé : vos corpus continuent, les crédits supplémentaires sont facturés 2 € les 100.'}
+              : `Quota dépassé : vos corpus continuent, les crédits supplémentaires sont facturés ${OVERAGE_PRICE} les 100.`}
           </p>
         )}
         {!over && percent !== null && percent >= 80 && (

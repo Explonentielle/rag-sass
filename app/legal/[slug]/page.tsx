@@ -1,9 +1,10 @@
+import { OVERAGE_PRICE, PLAN_PRICES, PLAN_PRICE_LABELS, SETUP_FEE } from '@/lib/billing/plans';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Container, Card } from '@/components/ui/Card';
 import { Logo } from '@/components/ui/Logo';
 
-const LAST_UPDATED = '24 décembre 2026';
+const LAST_UPDATED = '25 décembre 2026';
 const CONTACT_EMAIL = 'adv.dev.france@gmail.com';
 const CONTACT_PHONE = '07 44 84 79 92';
 const APP_URL = 'https://rag-sass-seven.vercel.app';
@@ -123,33 +124,38 @@ function CGU() {
             </tr>
             <tr className="border-b border-slate-100">
               <td className="py-1.5 pr-3">Solo</td>
-              <td className="py-1.5 pr-3">9 € / mois</td>
+              <td className="py-1.5 pr-3">{PLAN_PRICE_LABELS.solo}</td>
               <td className="py-1.5">400 crédits / mois</td>
             </tr>
             <tr className="border-b border-slate-100">
               <td className="py-1.5 pr-3">Pro</td>
-              <td className="py-1.5 pr-3">19 € / mois</td>
+              <td className="py-1.5 pr-3">{PLAN_PRICE_LABELS.pro}</td>
               <td className="py-1.5">1 000 crédits / mois</td>
             </tr>
             <tr className="border-b border-slate-100">
               <td className="py-1.5 pr-3">PME</td>
-              <td className="py-1.5 pr-3">49 € / mois</td>
+              <td className="py-1.5 pr-3">{PLAN_PRICE_LABELS.pme}</td>
               <td className="py-1.5">3 000 crédits / mois, 300 minutes de transcription</td>
             </tr>
             <tr>
               <td className="py-1.5 pr-3">Métier</td>
-              <td className="py-1.5 pr-3">À partir de 199 € / mois ; sur devis pour une demande sur mesure</td>
+              <td className="py-1.5 pr-3">À partir de {PLAN_PRICES.metier} / mois ; sur devis pour une demande sur mesure</td>
               <td className="py-1.5">Volume et intégrations à définir</td>
             </tr>
           </tbody>
         </table>
+        <p>
+          Une prestation facultative de mise en route est proposée au prix de {SETUP_FEE}, payable une seule
+          fois : import du catalogue du Client, réglage de l'assistant et installation sur son site. Elle est
+          commandée et facturée séparément de l'abonnement.
+        </p>
         <p>
           Un crédit couvre environ deux à trois questions courantes posées à un assistant. Une question
           s'appuyant sur de longs documents, l'analyse ou l'indexation assistée d'un document
           consomment un nombre de crédits proportionnel au volume de texte traité. La
           consommation est visible à tout moment dans l'espace du Client. Au-delà du quota
           mensuel, le Client choisit entre la suspension des réponses jusqu'au mois suivant et
-          la facturation des crédits supplémentaires, 2 € par tranche de 100.
+          la facturation des crédits supplémentaires, {OVERAGE_PRICE} par tranche de 100.
         </p>
         <p>
           Ces tarifs sont indicatifs pour la phase pilote et susceptibles d'évoluer. Toute

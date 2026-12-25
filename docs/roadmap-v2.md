@@ -67,10 +67,10 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 0.
 
 | # | Item | Statut |
 |---|---|---|
-| P1.1 | Niveau de prix des paliers | 🛠️ décidé le 2026-12-25 : Solo 19 €, Pro 79 €, PME 199 €, Métier dès 499 €, crédits supplémentaires 3 € les 100 ; codé, publié quand les prix Stripe seront créés |
+| P1.1 | Niveau de prix des paliers | 🛠️ décidé le 2026-12-25 : Solo 19 €, Pro 79 €, PME 199 €, Métier dès 499 €, crédits supplémentaires 3 € les 100 ; **publié le 2026-12-25** à la demande du fondateur, avant Stripe : tant que les prix `price_...` ne sont pas remplacés, le paiement affiche et débite les anciens (9, 19 et 49 €). Test J89 |
 | P1.2 | Plafonds en nombre de produits, pas de documents | ✅ 2026-12-09 : gratuit 50, Solo 2 000, Pro 10 000 documents (un produit = un document), PME et Métier sans limite ; Solo ramené à 200 le 2026-12-22 (P1.5) |
-| P1.3 | Forfait « mise en route catalogue » | 🛠️ décidé le 2026-12-25 : 490 €, une seule fois, commandé par contact ; codé, publié avec P1.1 |
-| P1.4 | Page tarifs : indexation standard incluse, indexation IA en option | 🛠️ codé le 2026-12-25, publié avec P1.1 |
+| P1.3 | Forfait « mise en route catalogue » | 🛠️ décidé le 2026-12-25 : 490 €, une seule fois, commandé par contact ; publié le 2026-12-25 |
+| P1.4 | Page tarifs : indexation standard incluse, indexation IA en option | ✅ publié le 2026-12-25 |
 | P1.5 | Catalogue produits à partir du Pro ; Solo réduit au site, à la FAQ et aux documents (200 documents) | ✅ décidé le 2026-12-21, codé le 2026-12-22 (`638baa7`) |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 1.
@@ -240,111 +240,95 @@ sur un premier ERP choisi avec un client pilote.
 Points ouverts qui attendent quelqu'un (le fondateur ou la prochaine session).
 Une note de passation s'écrit ici ; son récit daté va au journal.
 
-### Liste du fondateur (tenue à jour par Claude, dernière mise à jour 2026-12-24)
+### Liste du fondateur (tenue à jour par Claude, dernière mise à jour 2026-12-25)
 
-Tout ce qui attend une action du fondateur, par ordre d'importance. Une ligne
+Tout ce qui attend une action du fondateur, dans l'ordre conseillé. Une ligne
 cochée est retirée à la session suivante.
 
-**Infra (VPS, Vercel, Supabase)**
-- [ ] Sauvegardes P6.17, répétées de bout en bout le 2026-12-25 (journal) ; à mettre en service :
-  - [ ] Sur le VPS, compte `ubuntu`, à une heure calme (recherche coupée une
-    minute au plus) : `cd ~/rag-sass/rag-sass && git pull && bash scripts/setup-backup.sh`.
-    À avoir sous la main : la chaîne « Session pooler » (Supabase, Connect) et
-    le mot de passe de la base.
-  - [ ] Créer un compartiment privé chez un fournisseur S3 en France (OVH
-    Object Storage ou Scaleway) et une clé limitée à ce compartiment, puis
-    relancer le même script. Sans cela, perdre le VPS fait perdre l'index et les sauvegardes.
-  - [ ] Garder une copie de `.env.prod` complet dans le gestionnaire de mots de passe.
-  - [ ] Batterie J36 : restauration d'essai de l'instantané dans un index
-    temporaire.
-- [x] (fait le 2026-12-23, battement du worker vérifié) Reconstruire le worker et l'OCR sur le VPS, une seule fois pour tout le
-  lot du 2026-12-23 (OCR Node 24, pages produits P3.23, mise à jour
-  automatique P3.26, boutiques P3.22, battement P6.16) :
-  `cd ~/rag-sass/rag-sass && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker ocr`,
-  puis vérifier `"worker":"ok"` sur `/api/health`.
-- [ ] Import de site qui continue page fermée (P5.8) : migration
-  `0077_site_imports.sql` appliquée le 2026-12-25 (accord du fondateur) ; reste à
-  reconstruire le worker (commande juste en dessous, une seule fois pour les deux).
-  Tant que ce n'est pas fait, l'ajout de pages marche comme avant.
-- [ ] Reconstruire le worker sur le VPS pour P3.27 (liens du compte rendu
-  « Qualité de votre fichier ») et l'import de site : `cd ~/rag-sass/rag-sass && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker`,
-  puis `"worker":"ok"` sur `/api/health` et batterie J41. Sans
-  reconstruction, rien ne casse : les comptes rendus restent sans boutons.
-- [x] (fait par Claude le 2026-12-23) Recharger dans le bot de support les pages d'aide 02, 03, 04, 05 et 09
-  (retours des testeurs du 2026-12-23 : P3.27, P6.18, P6.19, P6.20), après
-  le déploiement.
-- [ ] Créer le moniteur UptimeRobot (gratuit) sur
+**1. Tout de suite**
+- [ ] Stripe, nouveaux prix (P1.1) : le site les affiche déjà, le paiement débite
+  encore les anciens (9, 19 et 49 €). Sur chaque offre existante, ajouter un prix
+  mensuel (Solo 19 €, Pro 79 €, PME 199 €), le mettre par défaut, remplacer les
+  anciens dans le portail client. Envoyer à Claude les trois identifiants
+  `price_...` et le mode (test ou réel) : Claude les met dans Vercel
+  (`STRIPE_PRICE_SOLO`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_PME`). Archiver les
+  anciens prix seulement après. Puis batterie J89.
+- [ ] Sauvegardes (P6.17), rien n'est sauvegardé aujourd'hui : sur le VPS, compte
+  `ubuntu`, à une heure calme (recherche coupée une minute au plus) :
+  `cd ~/rag-sass/rag-sass && git pull && bash scripts/setup-backup.sh`. À avoir
+  sous la main : la chaîne « Session pooler » (Supabase, Connect) et le mot de
+  passe de la base.
+- [ ] Reconstruire le worker sur le VPS (import de site page fermée P5.8, liens du
+  compte rendu P3.27, régions françaises P3.30) :
+  `cd ~/rag-sass/rag-sass && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker`,
+  puis `"worker":"ok"` sur `/api/health`, batterie J41 et J75.
+- [ ] Dire oui ou non à la migration `0082_product_stats.sql` (P6.34, suivi des
+  clics) : Claude l'applique.
+- [ ] « Démo matériaux » et « Association » repèrent les prospects sans adresse
+  enregistrée, personne n'est prévenu : la renseigner dans Réglages, Prospects et
+  intégrations, « Notifications par email ».
+
+**2. Avant le lancement**
+- [ ] P0.2 acheter le nom de domaine, puis P0.3 le vérifier chez Resend et changer
+  l'expéditeur SMTP de Supabase.
+- [ ] P0.4 Stripe en mode réel (après J78 et J79 en mode test).
+- [ ] Vercel Pro dès les premiers clients payants (l'offre Hobby exclut l'usage
+  commercial), ou l'app sur un second VPS (avis donné le 2026-12-24).
+- [ ] P0.5 VPS déplacé en France, à partir des sauvegardes (`docs/deployment.md`,
+  section 14, « Déménager le VPS »).
+- [ ] Sauvegardes hors du VPS : compartiment privé chez un fournisseur S3 en France
+  (OVH Object Storage ou Scaleway) et clé limitée à ce compartiment, puis relancer
+  `setup-backup.sh`. Sans cela, perdre le VPS fait perdre l'index et les sauvegardes.
+- [ ] Garder une copie complète de `.env.prod` du VPS dans le gestionnaire de mots
+  de passe (sans elle, une restauration est impossible).
+- [ ] UptimeRobot (gratuit) : moniteur sur
   `https://rag-sass-seven.vercel.app/api/health`, toutes les 5 minutes, alerte
   email (`docs/deployment.md`, section 13).
-- [ ] Vercel : vérifier que `PRODUCT_OWNER_EMAIL` (email quotidien de panne)
-  est définie. `CRON_SECRET` l'est : les rappels partent, et leur route refuse tout appel sans elle.
-- [ ] Supabase : « Confirm email » activé ou non (rappel dans les Actions) ;
-  le dire à Claude pour aligner `deployment.md`, le README et l'aide.
-- [ ] Supabase : modèles d'email et URL du mot de passe oublié et de
-  l'invitation (P0.6) ; protection contre les mots de passe compromis (P0.7).
+- [ ] P6.27 double authentification : l'activer sur votre compte administrateur
+  (Paramètres, Mon compte) et garder la clé affichée.
+- [ ] Supabase : « Confirm email » activé ou non (le dire à Claude) ; modèles
+  d'email et URL du mot de passe oublié et de l'invitation, essai d'une invitation
+  vers une adresse sans compte (P0.6) ; protection contre les mots de passe
+  compromis (P0.7).
+- [ ] Vercel : vérifier que `PRODUCT_OWNER_EMAIL` (email quotidien de panne) est
+  définie ; régler la conservation des déploiements.
+- [ ] Bot de support : recharger les pages d'aide 02 à 09 de `docs/onboarding-bot/`
+  (nouveaux prix et prospects compris ; Claude peut le faire dès que le serveur MCP
+  Corpus.ai est branché à la session).
 
-- [ ] P6.27 double authentification : l'activer sur votre compte administrateur (Paramètres, Mon compte), garder la clé affichée dans le gestionnaire de mots de passe.
-- [ ] P6.28 audit : `mammoth` à jour le 2026-12-25 (1.13.1). `cross-spawn` bloqué en 7.0.6 par `promptfoo` (outil de test), faille sous Windows seulement : dire si on le force dans `package.json`. `jsdom` 31 essayé et annulé le même jour (panne en production, voir le journal) : rester en 24 tant que Vercel refuse les modules qu'il charge.
-- [ ] Bot de support : recharger les pages d'aide 02 à 09 de `docs/onboarding-bot/` (modifiées les 2026-12-24 et 25 ; le serveur MCP Corpus.ai n'était pas disponible dans la session).
+**3. À décider**
+- [ ] P3.31 essai sur une version à part : sauter le tri par l'IA quand les critères
+  ont déjà trouvé les produits (réponses plus rapides).
+- [ ] P6.34 suites : ajouts au panier et achats, résumé hebdomadaire des demandes
+  sans coordonnées.
+- [ ] P6.32 essai gratuit annoncé « Importez votre fichier » alors que le catalogue
+  commence au palier Pro ; longueur maximale d'une question publique.
+- [ ] P2.5 suites de la démo : garder sa démo en créant son compte, partir de
+  l'adresse de son site.
+- [ ] Masquer les tâches aux nouveaux clients, ou les laisser.
 - [ ] P6.23 bulles d'aide : dire si le mot « corpus » doit changer pour les clients.
+- [ ] P6.28 audit : `cross-spawn` bloqué en 7.0.6 par `promptfoo` (outil de test),
+  faille sous Windows seulement : le forcer ou non dans `package.json`. `jsdom` reste
+  en 24 (la version 31 a cassé la production, voir le journal).
 
-**Comptes à créer et actions manuelles, récapitulatif** (le détail de chaque
-étape est dans les listes au-dessus et en dessous ; à faire d'une traite) :
-- [ ] Fournisseur de stockage S3 en France (OVH Object Storage ou Scaleway) :
-  compartiment privé et clé limitée à ce compartiment, pour les sauvegardes
-  P6.17 ; puis variables dans `.env.prod` du VPS et commandes de mise en
-  service.
-- [ ] Gestionnaire de mots de passe : y ranger une copie complète de
-  `.env.prod` du VPS (sans elle, une restauration est impossible).
-- [ ] UptimeRobot (gratuit) : moniteur sur `/api/health`, P6.16.
-- [ ] VPS : reconstruire le worker pour P3.27 (commande plus haut).
-- [ ] Vercel : vérifier `PRODUCT_OWNER_EMAIL` et `CRON_SECRET` ; régler la
-  conservation des déploiements ; passer à Vercel Pro dès les premiers
-  clients payants (l'offre Hobby exclut l'usage commercial). CPU à 75 % du
-  gratuit le 2026-12-24 (P6.24) ; à trancher : Pro ou hébergement de l'app
-  sur un second VPS (avis donné le 2026-12-24).
-- [x] (fait le 2026-12-24) P6.25 administration : sur Vercel, ajouter `ADMIN_USER_IDS` (identifiant de votre compte, Supabase, Authentication, Users, colonne UID) et, pour la dépense du mois, `OPENAI_ADMIN_KEY` (OpenAI, Settings, Organization, Admin keys : clé Admin en lecture), puis redéployer ; activer la double authentification sur votre compte quand l'app la proposera (pas encore faite).
-- [ ] P6.24 : faire les mesures J54 et J55 après le déploiement, et envoyer une
-  capture de Vercel, Observability, puis Functions triées par CPU (point 4).
-- [ ] Supabase : « Confirm email », protection contre les mots de passe
-  compromis (P0.7), test d'une invitation vers une adresse sans compte
-  (P0.6).
-- [ ] Registrar : acheter le nom de domaine (P0.2), puis Resend sur ce
-  domaine (P0.3) et expéditeur SMTP de Supabase à changer.
-- [ ] Stripe : activer le mode réel (P0.4).
-- [x] (fait le 2026-12-24) OpenAI : créer une clé Admin en lecture pour la page d'administration (P6.25), dans `OPENAI_ADMIN_KEY` sur Vercel.
-- [ ] Hébergeur en France pour le VPS (P0.5), à partir des sauvegardes.
-- [ ] Connecteurs (reporté, « on verra plus tard ») : comptes Google Cloud,
-  Microsoft, Notion, Dropbox et leurs variables (`docs/deployment.md`,
-  sections 8 à 11).
-- [ ] Lire et Créer : quand votre ami aura créé son compte, l'organisation
-  passe en Métier, puis transfert du corpus ; le mail d'invitation est prêt.
+**4. Tests à l'écran** (`docs/batterie-de-tests-2026-12.md`, section « À faire par
+toi en priorité »), dans cet ordre :
+- [ ] Livrés le 2026-12-25 : J89 nouveaux prix, J90 le moins cher, J91 démo « Décrivez
+  votre métier », J92 régions françaises, J93 produits avant le texte, J94 prospects,
+  J95 clics (après la migration 0082).
+- [ ] Avant le lancement : J77 suppression d'un corpus par un membre, J78 et J79
+  Stripe en mode test, J87 inscription dans deux onglets, J88 dictée.
+- [ ] Après les actions du VPS : J36 sauvegarde et restauration d'essai, J41 et J75.
+- [ ] P6.24 : mesures J54 et J55, et une capture de Vercel, Observability, Functions
+  triées par CPU.
+- [ ] Ensuite : J26 à J28, J33 à J35, J38 à J40, J43 à J49, puis le reste des
+  sections B à J.
 
-**Tests à l'écran** (`docs/batterie-de-tests-2026-12.md`, section « À faire
-par toi en priorité ») : J26 barre de recherche, J27 modèles de catalogue,
-J28 pages produits, J33 mise à jour automatique, J34 vraie boutique Shopify
-puis WooCommerce, J35 alerte de surveillance (couper l'OCR quelques minutes),
-J36 sauvegarde à la main et restauration d'essai de l'index (après la mise en
-service des sauvegardes), J38 à J41 retours des testeurs du 2026-12-23
-(inscription, widget au quota épuisé, liens du compte rendu de qualité),
-J43 à J46 onglets Installer, Personnaliser et Capacités
-(P6.22), J47 à J49 bulles d'aide « i » (P6.23),
-puis le reste des sections B à J.
-
-**Lancement**
-- [ ] P0.2 nom de domaine, puis P0.3 domaine vérifié chez Resend sur ce
-  domaine.
-- [ ] P1.1 nouveaux prix (reporté par le fondateur le 2026-12-25, « pas de suite ») :
-  dans Stripe, sur chaque offre existante, ajouter un prix mensuel (Solo 19 €,
-  Pro 79 €, PME 199 €), le mettre par défaut, archiver l'ancien, et remplacer les
-  anciens prix dans le portail client. Puis envoyer à Claude les trois
-  identifiants `price_...` et le mode (test ou réel) : Claude les met dans Vercel
-  (`STRIPE_PRICE_SOLO`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_PME`), publie la branche
-  locale `tarifs-a-publier` (VPS, compte `review`, dossier `~/rag-sass-tarifs`)
-  et recharge les pages d'aide 02, 05 et 09. Ensuite, batterie J89.
-- [ ] P0.4 Stripe en mode live.
-- [ ] P0.5 VPS déplacé en France (procédure à partir des sauvegardes P6.17 :
-  `docs/deployment.md`, section 14, « Déménager le VPS »).
+**5. Plus tard**
+- [ ] Connecteurs (« on verra plus tard ») : comptes Google Cloud, Microsoft, Notion,
+  Dropbox et leurs variables (`docs/deployment.md`, sections 8 à 11).
+- [ ] Lire et Créer : quand votre ami aura créé son compte, l'organisation passe en
+  Métier, puis transfert du corpus ; le mail d'invitation est prêt.
 
 **Passation du 2026-12-22** (récit complet au journal) :
 - Pages d'aide à recharger dans le corpus du bot de support après chaque
@@ -354,7 +338,7 @@ puis le reste des sections B à J.
 - Tests de la batterie à faire par le fondateur : J1 à J25 (rendu de la bulle
   et des démos, réglages des critères, MCP, audit du 22/12), plus les sections
   B à I restantes (`docs/batterie-de-tests-2026-12.md`).
-- P1.1, P1.3, P1.4 attendent les prix ; lancement (P0.2 domaine, P0.3 Resend
+- P1.1 attend les prix dans Stripe ; lancement (P0.2 domaine, P0.3 Resend
   sur ce domaine, P0.4 Stripe live, P0.5 VPS France) attend le fondateur.
 - Réglages Supabase à faire par le fondateur : modèles d'email et URL du mot
   de passe oublié et de l'invitation (P0.6, `docs/deployment.md`),

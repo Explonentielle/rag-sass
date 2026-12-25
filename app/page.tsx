@@ -11,6 +11,11 @@ import {
   PLAN_ORDER,
   PLAN_PRICES,
   PLAN_PRICE_FROM,
+  OVERAGE_PRICE,
+  SETUP_FEE,
+  SETUP_FEE_BODY,
+  SETUP_FEE_TITLE,
+  INDEXING_NOTE,
   PRICE_TAX_NOTE,
   CUSTOM_QUOTE_LABEL,
   PLAN_TAGLINES,
@@ -400,13 +405,13 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
               >
                 {featured && (
                   <span className="absolute -top-3 left-5 rounded-full bg-signal-400 px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.06em] text-night-950">
-                    LE PLUS ÉQUILIBRÉ
+                    AVEC VOTRE CATALOGUE
                   </span>
                 )}
                 <h3 className="font-display text-lg font-extrabold">{PLAN_LABELS[plan]}</h3>
                 <p className={`min-h-10 text-sm leading-5 ${featured ? 'text-night-300' : 'text-slate-500'}`}>{PLAN_TAGLINES[plan]}</p>
                 <p className="mt-2.5 font-display text-[34px] font-extrabold leading-[38px] tracking-[-0.03em]">
-                  {PLAN_PRICE_FROM.includes(plan) && <span className={`text-[13px] font-semibold tracking-normal ${featured ? 'text-night-300' : 'text-slate-500'}`}>À partir de </span>}
+                  {PLAN_PRICE_FROM.includes(plan) && <span className={`text-[13px] font-semibold tracking-normal ${featured ? 'text-night-300' : 'text-slate-500'}`}>Dès </span>}
                   {PLAN_PRICES[plan]}
                   {paid && <span className={`text-[13px] font-semibold tracking-normal ${featured ? 'text-night-300' : 'text-slate-500'}`}> / mois</span>}
                 </p>
@@ -431,16 +436,37 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
                   </a>
                 ) : (
                   <Link href={isLoggedIn ? '/dashboard/plan' : '/signup'} className={cta}>
-                    {plan === 'free' ? 'Commencer gratuitement' : `Choisir ${PLAN_LABELS[plan]}`}
+                    {plan === 'free' ? 'Commencer' : `Choisir ${PLAN_LABELS[plan]}`}
                   </Link>
                 )}
               </div>
             );
           })}
         </div>
-        <p className="mt-5 max-w-3xl text-[15px] text-slate-600">
+        <div className="mt-3 flex flex-col gap-5 rounded-[18px] border border-slate-200 bg-white px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="max-w-2xl">
+            <h3 className="font-display text-lg font-extrabold text-slate-900">{SETUP_FEE_TITLE}</h3>
+            <p className="mt-1 text-[15px] leading-6 text-slate-600">{SETUP_FEE_BODY}</p>
+          </div>
+          <div className="flex flex-shrink-0 items-center gap-5">
+            <p className="font-display text-[34px] font-extrabold leading-[38px] tracking-[-0.03em] text-slate-900">
+              {SETUP_FEE}
+              <span className="block text-[13px] font-semibold leading-5 tracking-normal text-slate-500">une seule fois</span>
+            </p>
+            <a
+              href={WHATSAPP}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${btn} h-11 bg-slate-100 px-5 text-[15px] text-slate-900 hover:bg-slate-200 focus-visible:outline-brand-500`}
+            >
+              Nous contacter
+            </a>
+          </div>
+        </div>
+        <p className="mt-5 max-w-3xl text-[15px] text-slate-600">{INDEXING_NOTE}</p>
+        <p className="mt-3 max-w-3xl text-[15px] text-slate-600">
           Au-delà de votre quota, choisissez : vos corpus s’arrêtent jusqu’au mois suivant, ou continuent et les crédits
-          supplémentaires sont facturés 2 € les 100. Une jauge et des alertes à 80 % et 100 % vous préviennent avant.
+          supplémentaires sont facturés {OVERAGE_PRICE} les 100. Une jauge et des alertes à 80 % et 100 % vous préviennent avant.
         </p>
       </div>
     </section>

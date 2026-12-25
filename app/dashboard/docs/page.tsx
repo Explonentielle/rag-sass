@@ -7,7 +7,7 @@ import { CopyableCode } from '@/components/ui/CopyableCode';
 import { Card } from '@/components/ui/Card';
 import PageSections from '@/components/PageSections';
 import ReplayOnboardingButton from '@/components/ReplayOnboardingButton';
-import { PLAN_DAILY_PUBLIC_LIMITS, PLAN_DOCUMENT_LIMITS, PLAN_LABELS, PLAN_LIMITS, PLAN_ORDER, VISITOR_DAILY_QUESTION_LIMIT } from '@/lib/billing/plans';
+import { OVERAGE_PRICE, PLAN_DAILY_PUBLIC_LIMITS, PLAN_DOCUMENT_LIMITS, PLAN_LABELS, PLAN_LIMITS, PLAN_ORDER, VISITOR_DAILY_QUESTION_LIMIT } from '@/lib/billing/plans';
 import { Eyebrow, SectionHeading } from '@/components/ui/Page';
 
 // Guide d'utilisation du produit (Aide > Documentation). Les sections sont
@@ -392,7 +392,7 @@ function isValid(secret, timestamp, rawBody, header) {
             </Card>
             <p className="text-sm leading-relaxed text-slate-600">
               Une jauge (Accueil, Paramètres) et des emails à 80 % et 100 % vous préviennent. Au-delà, choisissez dans les
-              Paramètres entre l’arrêt des réponses jusqu’au mois suivant et le débit automatique (2 € les 100 crédits).
+              Paramètres entre l’arrêt des réponses jusqu’au mois suivant et le débit automatique ({OVERAGE_PRICE} les 100 crédits).
               Chaque visiteur du widget est limité à {VISITOR_DAILY_QUESTION_LIMIT} questions par jour. La transcription
               audio a son propre quota en minutes (300 en PME).
             </p>

@@ -2117,6 +2117,11 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - Tests changés, règle changée : `agenticTools.test.ts` attendait un email pour un prospect tiède sans coordonnées ; `pendingHotLead.test.ts` suit la nouvelle signature.
 - Migration 0082 `product_stats` (essayée sur un Postgres 16 jetable : totaux, cloisonnement entre clients, écriture refusée à un membre). `/api/product-click` n'accepte qu'un produit existant d'un corpus public. Purge à 13 mois.
 
+### 2026-12-25 : P1.1, P1.3, P1.4, nouveaux prix publiés
+
+- Branche `tarifs-a-publier` fusionnée à la demande du fondateur, avant la création des prix dans Stripe. D'ici là, le paiement montre et débite les anciens montants (plus bas) ; les crédits supplémentaires, eux, passent tout de suite à 3 € les 100 (montant dans le code).
+- Liste du fondateur réécrite en cinq blocs (tout de suite, avant le lancement, à décider, tests, plus tard), doublons et lignes faites retirés.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

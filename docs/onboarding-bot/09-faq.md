@@ -4,12 +4,12 @@
 
 Corpus.ai propose cinq paliers, avec des prix publics et par mois. TVA non applicable (art. 293 B du CGI) : le prix affiché est le prix payé.
 - Gratuit : 0 €, 30 crédits par mois ;
-- Solo : 9 € par mois, 400 crédits par mois ;
-- Pro : 19 € par mois, 1 000 crédits par mois ;
-- PME : 49 € par mois, 3 000 crédits par mois ;
-- Métier : à partir de 199 € par mois, sur devis pour une demande sur mesure.
+- Solo : 19 € par mois, 400 crédits par mois ;
+- Pro : 79 € par mois, 1 000 crédits par mois ;
+- PME : 199 € par mois, 3 000 crédits par mois ;
+- Métier : à partir de 499 € par mois, sur devis pour une demande sur mesure.
 
-Les abonnements Corpus.ai sont sans engagement de durée. Le palier Gratuit est inclus par défaut, sans carte bancaire. Au-delà du quota mensuel, vous pouvez choisir de faire facturer les crédits supplémentaires à 2 € par tranche de 100 crédits.
+Les abonnements Corpus.ai sont sans engagement de durée. Le palier Gratuit est inclus par défaut, sans carte bancaire. Au-delà du quota mensuel, vous pouvez choisir de faire facturer les crédits supplémentaires à 3 € par tranche de 100 crédits.
 
 ## Corpus.ai propose-t-il un essai gratuit ?
 
@@ -45,12 +45,12 @@ Pour supprimer en plus vos données, le propriétaire de l'organisation peut sup
 ## Les prix de Corpus.ai sont-ils HT ou TTC ?
 
 Corpus.ai bénéficie de la franchise en base de TVA : TVA non applicable (art. 293 B du CGI). Le prix affiché est donc le prix payé, sans TVA en plus :
-- Solo : 9 € par mois ;
-- Pro : 19 € par mois ;
-- PME : 49 € par mois ;
-- crédits supplémentaires au-delà du quota : 2 € par tranche de 100 crédits.
+- Solo : 19 € par mois ;
+- Pro : 79 € par mois ;
+- PME : 199 € par mois ;
+- crédits supplémentaires au-delà du quota : 3 € par tranche de 100 crédits.
 
-Le palier Gratuit est à 0 €. L'offre Métier coûte à partir de 199 € par mois ; une demande sur mesure fait l'objet d'un devis.
+Le palier Gratuit est à 0 €. L'offre Métier coûte à partir de 499 € par mois ; une demande sur mesure fait l'objet d'un devis.
 
 Pour toute question sur la facturation, la TVA ou une facture, contactez l'équipe Corpus.ai par email à adv.dev.france@gmail.com.
 
@@ -81,7 +81,7 @@ Les questions sur de longs documents, ou qui relisent toute une série de docume
 
 Quand le quota mensuel de Corpus.ai est atteint, deux comportements sont possibles, à choisir dans Paramètres, section Organisation :
 - « Bloquer au quota » : vos corpus s'arrêtent de répondre jusqu'au mois suivant, et le widget n'est plus affiché sur votre site (vos visiteurs ne voient aucun message de quota) ;
-- « Débit automatique » : vos corpus continuent de répondre, et les crédits supplémentaires sont facturés 2 € par tranche de 100 crédits.
+- « Débit automatique » : vos corpus continuent de répondre, et les crédits supplémentaires sont facturés 3 € par tranche de 100 crédits.
 
 Le débit automatique demande un moyen de paiement déjà enregistré. Pour éviter les surprises, Corpus.ai envoie des emails d'alerte à 80 % et à 100 % du quota, et une jauge montre la consommation en continu.
 

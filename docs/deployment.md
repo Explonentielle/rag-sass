@@ -393,7 +393,7 @@ l'annulation/moyen de paiement, pas le changement de palier.
 choisit elle-même, dans Paramètres > Organisation, d'être bloquée au
 quota de son plan ou débitée automatiquement par tranche de dépassement
 (`lib/billing/plans.ts` : `OVERAGE_BLOCK_SIZE`/`OVERAGE_CHARGE_CENTS`,
-2 € les 100 crédits, aligné sur la landing depuis le 2026-11-29).
+3 € les 100 crédits, décidé le 2026-12-25 ; l'affichage est tiré de ce montant).
 Le débit automatique réutilise le moyen de paiement déjà enregistré lors
 du paiement via Payment Link (`lib/billing/stripe.ts` `chargeOverage`), facturé
 une fois par jour par le cron `app/api/cron/charge-overage/route.ts`

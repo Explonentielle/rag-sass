@@ -84,21 +84,31 @@ export const PRICE_TAX_NOTE = 'TVA non applicable, art. 293 B du CGI';
 // Affichage uniquement. Le montant réellement débité est celui configuré dans
 // Stripe (STRIPE_PRICE_SOLO/PRO/PME).
 export const PLAN_PRICE_LABELS: Record<'solo' | 'pro' | 'pme', string> = {
-  solo: '9 € / mois',
-  pro: '19 € / mois',
-  pme: '49 € / mois',
+  solo: '19 € / mois',
+  pro: '79 € / mois',
+  pme: '199 € / mois',
 };
 
 export const PLAN_PRICES: Record<OrgPlan, string> = {
   free: '0 €',
-  solo: '9 €',
-  pro: '19 €',
-  pme: '49 €',
-  metier: '199 €',
+  solo: '19 €',
+  pro: '79 €',
+  pme: '199 €',
+  metier: '499 €',
 };
 
-/** Paliers dont le prix affiché est un minimum (« À partir de »). */
+/** Paliers dont le prix affiché est un minimum (« Dès »). */
 export const PLAN_PRICE_FROM: OrgPlan[] = ['metier'];
+
+/** Mise en route (roadmap V2 P1.3) : prestation payée une seule fois, commandée par contact direct, hors Stripe Checkout. */
+export const SETUP_FEE = '490 €';
+export const SETUP_FEE_TITLE = 'Mise en route : on installe tout pour vous';
+export const SETUP_FEE_BODY =
+  'Import de votre catalogue, réglage des critères de recherche et du ton de l’assistant, installation sur votre site. Facultative, payée une seule fois.';
+
+/** Ce qui est compris dans l'indexation, selon le palier (roadmap V2 P1.4). */
+export const INDEXING_NOTE =
+  'L’indexation de vos documents et de votre catalogue est incluse dans tous les paliers qui y donnent accès. La lecture approfondie par l’IA est une option des paliers PME et Métier, décomptée en crédits.';
 
 /** Ce que couvre un palier sans quota fixe. */
 export const CUSTOM_QUOTE_LABEL = 'Sur devis pour une demande sur mesure';
@@ -225,11 +235,13 @@ export const MCP_ALLOWED_PLANS: OrgPlan[] = ['solo', 'pro', 'pme', 'metier'];
 /**
  * Dépassement (docs/roadmap.md items 17/36/81) : crédits par tranche et prix
  * par tranche une fois le quota inclus dépassé, en overage_mode 'auto_bill'
- * (lib/billing/usage.ts checkQuota, lib/billing/stripe.ts chargeOverage). 2 € les 100
+ * (lib/billing/usage.ts checkQuota, lib/billing/stripe.ts chargeOverage). 3 € les 100
  * crédits, aligné sur la landing (décision du 2026-11-29).
  */
 export const OVERAGE_BLOCK_SIZE = 100;
-export const OVERAGE_CHARGE_CENTS = 200;
+export const OVERAGE_CHARGE_CENTS = 300;
+/** Prix affiché d'une tranche, tiré du montant débité pour que les deux ne divergent jamais. */
+export const OVERAGE_PRICE = `${(OVERAGE_CHARGE_CENTS / 100).toLocaleString('fr-FR')} €`;
 
 export const OVERAGE_MODE_LABELS: Record<OrgOverageMode, string> = {
   block: 'Bloquer au quota',
