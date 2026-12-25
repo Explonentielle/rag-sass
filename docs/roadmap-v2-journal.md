@@ -2045,6 +2045,12 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - `mammoth` 1.12.1 vers 1.13.1 (`package-lock.json` seul), essayé sur un vrai .docx avec tableau. `cross-spawn` reste en 7.0.6 : `@opencode-ai/sdk`, dépendance de `promptfoo`, exige cette version exacte.
 - Rien vu à l'écran.
 
+### 2026-12-25 : P6.28, jsdom 24 vers 31
+
+- `jsdom` 24.1.3 vers 31.3.0 (`package.json`, accord du fondateur) : la faille de `parse5` disparaît de `npm audit`. Texte et titre extraits identiques avant et après sur six vraies pages (Wikipédia, service-public.fr, MDN, notre accueil, nodejs.org, Gutenberg), un peu plus vite.
+- Vérifié aussi : application compilée puis démarrée (les routes d'import chargent bien la bibliothèque), lecture par `tsx` comme le travailleur, un PDF. Le travailleur prend la nouvelle version à sa prochaine reconstruction.
+- `jsdom` 31 demande Node 24.15 ou plus récent.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).
