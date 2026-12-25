@@ -1992,6 +1992,14 @@ l'index.
 - P6.15 : statuts relus ; « travailleur à reconstruire » retiré là où il l'a été le 2026-12-23, dette à jour.
 - Typecheck, 1 209 tests et compilation au vert ; rien vu à l'écran, rien essayé sur un vrai site ni avec la vraie table.
 
+### 2026-12-25 : migration 0077 appliquée
+
+- Migration `0077_site_imports.sql` appliquée en production avec l'accord du fondateur (version `20261225100136`) : table `site_imports`, ses index, sa règle de lecture, `claim_site_import` et `mcp_rate_add`. Le compteur de suppressions par clé MCP est donc exact à partir de maintenant.
+- L'alerte « opérations destructives » de l'outil Supabase était un faux positif : `drop policy if exists` sur une règle recréée trois lignes plus bas, et un `update ... where` à l'intérieur du corps de `claim_site_import`. Aucun `drop table`, `delete` ni `truncate` ; la seule table visée est créée par la migration elle-même.
+- Reste à faire par le fondateur : reconstruire le `worker` sur le VPS, sans quoi l'ajout de pages continue de passer par le navigateur comme avant. Le journal ne doit plus contenir `site_imports.unavailable`.
+- Cause du blocage de la veille : la session Claude du VPS tournait hors `tmux` (le `tmux new -s claude` avait échoué sur `duplicate session`), donc le process est mort avec la connexion, en laissant sans réponse la demande de confirmation de la migration. Rien n'était perdu pour autant : tout le code avait été poussé. Séquence à utiliser sur le VPS : `tmux new -A -s claude`, puis `Ctrl+b d` pour détacher.
+- Typecheck et 1 209 tests au vert après rapatriement des quatre commits de la nuit.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

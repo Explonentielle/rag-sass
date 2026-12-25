@@ -262,9 +262,10 @@ cochée est retirée à la session suivante.
   automatique P3.26, boutiques P3.22, battement P6.16) :
   `cd ~/rag-sass/rag-sass && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker ocr`,
   puis vérifier `"worker":"ok"` sur `/api/health`.
-- [ ] Import de site qui continue page fermée (P5.8) : donner son accord pour appliquer la
-  migration `0077_site_imports.sql`, puis reconstruire le worker (commande juste en dessous, une
-  seule fois pour les deux). Tant que ce n'est pas fait, l'ajout de pages marche comme avant.
+- [ ] Import de site qui continue page fermée (P5.8) : migration
+  `0077_site_imports.sql` appliquée le 2026-12-25 (accord du fondateur) ; reste à
+  reconstruire le worker (commande juste en dessous, une seule fois pour les deux).
+  Tant que ce n'est pas fait, l'ajout de pages marche comme avant.
 - [ ] Reconstruire le worker sur le VPS pour P3.27 (liens du compte rendu
   « Qualité de votre fichier ») et l'import de site : `cd ~/rag-sass/rag-sass && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker`,
   puis `"worker":"ok"` sur `/api/health` et batterie J41. Sans
