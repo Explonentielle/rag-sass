@@ -100,11 +100,12 @@ deux fournisseurs (Supabase et OpenAI). Le modèle de chat et celui des
 embeddings se règlent par variables d'environnement (`OPENAI_CHAT_MODEL`,
 `OPENAI_EMBEDDING_MODEL`).
 
-Dictée en direct (roadmap V2 P6.14) : seul flux où le navigateur parle
-directement à OpenAI. L'application délivre un jeton temporaire
-(`/api/transcribe/live`, `/api/public-chat/transcribe/live`), le
-navigateur envoie le micro en WebRTC et reçoit le texte par morceaux
-(`lib/chat/liveDictation.ts`) ; la clé d'API ne quitte jamais le serveur.
+Dictée en direct (roadmap V2 P6.14 et P6.31) : seul flux où le navigateur parle
+directement à OpenAI (audio en WebRTC). La session est ouverte par nos routes
+`/api/transcribe/live` et `/api/public-chat/transcribe/live` (`lib/chat/liveCall.ts`) :
+le navigateur (`lib/chat/liveDictation.ts`) envoie son offre WebRTC et reçoit la
+réponse, jamais de jeton ni de clé. Le serveur raccroche 10 s après la durée
+maximale (`after`, 60 s pour un visiteur, 180 s pour un membre).
 La durée maximale est décomptée en crédits à l'ouverture, puis soldée à la
 durée réelle. Si OpenAI est injoignable, le widget enregistre puis envoie
 l'audio à `/api/transcribe` ou `/api/public-chat/transcribe` comme avant.

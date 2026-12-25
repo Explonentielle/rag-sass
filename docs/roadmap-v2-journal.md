@@ -2060,6 +2060,13 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - `scripts/setup-backup.sh` : mise en service guidée, essayée avec un faux Docker (mauvais port, sans S3, relance avec S3, échec de la première sauvegarde).
 - P6.30 : deux créations simultanées donnaient deux organisations (reproduit), une seule avec la migration 0080 (verrou par utilisateur, même nom redemandé dans la minute). Limite de cinq organisations et refus sans connexion inchangés. Migration appliquée en production le même jour, avec l'accord du fondateur.
 
+### 2026-12-25 : P6.31, durée des dictées imposée par le serveur
+
+- Avant, le navigateur recevait un jeton OpenAI : réutilisé hors du widget, il permettait de dicter bien au-delà de 60 s à nos frais. Maintenant nos routes ouvrent la session (`POST /v1/realtime/calls`), gardent le jeton et raccrochent (`/hangup`) 10 s après la durée maximale, même si le navigateur ne coopère pas.
+- Raccrochage avec la clé du projet, puis avec le jeton de la session si OpenAI ne reconnaît pas l'appel. Session sans identifiant : refusée, le navigateur passe à la dictée enregistrée, déjà bornée. Même repli pour une page ouverte avant la mise à jour.
+- Coût : la fonction Vercel attend la fin (70 s par dictée de visiteur, 190 s pour un membre), presque sans calcul.
+- Vérifié par 8 tests avec un faux OpenAI ; l'échange réel ne l'est pas encore (événements `dictation.limit_enforced` ou `dictation.hangup_failed` dans les journaux Vercel, gardés une heure). Aucun assistant n'avait la dictée des visiteurs activée ce jour-là.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

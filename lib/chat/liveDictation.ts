@@ -1,8 +1,7 @@
 import { describeFailedResponse } from '@/lib/userErrors';
 
-// Dictée en direct (roadmap V2 P6.14) : le micro part en WebRTC vers OpenAI avec un jeton de nos routes, le texte revient par morceaux.
+// Dictée en direct (roadmap V2 P6.14) : le micro part en WebRTC vers OpenAI, la session est ouverte par nos routes (P6.31), le texte revient par morceaux.
 
-const OPENAI_REALTIME_CALLS_URL = 'https://api.openai.com/v1/realtime/calls';
 const CONNECT_TIMEOUT_MS = 8000;
 // Attente du texte final après validation ; au-delà, le texte déjà reçu est gardé.
 const FINAL_TRANSCRIPT_TIMEOUT_MS = 4000;
@@ -59,18 +58,32 @@ export async function startLiveDictation(params: {
   const { stream, url, payload, onText, onAutoStop } = params;
   if (typeof RTCPeerConnection === 'undefined') return null;
 
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  }).catch(() => null);
-  if (!res) return null;
-  if (!res.ok) {
-    if (res.status >= 500) return null;
-    throw new LiveDictationRefused(describeFailedResponse(res.status, await res.text().catch(() => '')));
+  const track = stream.getAudioTracks()[0];
+  if (!track) return null;
+  const pc = new RTCPeerConnection();
+  const channel = pc.createDataChannel('oai-events');
+  let session;
+  try {
+    pc.addTrack(track, stream);
+    await pc.setLocalDescription(await pc.createOffer());
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...payload, sdp: pc.localDescription?.sdp }),
+    });
+    if (!res.ok && res.status < 500) {
+      throw new LiveDictationRefused(describeFailedResponse(res.status, await res.text().catch(() => '')));
+    }
+    session = res.ok ? await res.json() : null;
+  } catch (err) {
+    pc.close();
+    if (err instanceof LiveDictationRefused) throw err;
+    return null;
   }
-  const session = await res.json().catch(() => null);
-  if (typeof session?.clientSecret !== 'string' || typeof session?.sessionId !== 'string') return null;
+  if (typeof session?.answer !== 'string' || typeof session?.sessionId !== 'string') {
+    pc.close();
+    return null;
+  }
   const maxSeconds = typeof session.maxSeconds === 'number' ? session.maxSeconds : 60;
 
   const settle = (seconds: number) =>
@@ -81,15 +94,10 @@ export async function startLiveDictation(params: {
       keepalive: true,
     }).catch(() => undefined);
 
-  const track = stream.getAudioTracks()[0];
-  const pc = new RTCPeerConnection();
   let state = EMPTY_TRANSCRIPT;
   let finalReceived: (() => void) | null = null;
 
   try {
-    if (!track) throw new Error('micro sans piste audio');
-    pc.addTrack(track, stream);
-    const channel = pc.createDataChannel('oai-events');
     channel.onmessage = (e) => {
       let event: unknown;
       try {
@@ -121,15 +129,7 @@ export async function startLiveDictation(params: {
       };
     });
 
-    const offer = await pc.createOffer();
-    await pc.setLocalDescription(offer);
-    const answer = await fetch(OPENAI_REALTIME_CALLS_URL, {
-      method: 'POST',
-      body: offer.sdp,
-      headers: { Authorization: `Bearer ${session.clientSecret}`, 'Content-Type': 'application/sdp' },
-    });
-    if (!answer.ok) throw new Error(`connexion refusée (${answer.status})`);
-    await pc.setRemoteDescription({ type: 'answer', sdp: await answer.text() });
+    await pc.setRemoteDescription({ type: 'answer', sdp: session.answer });
     await opened;
 
     const startedAt = Date.now();

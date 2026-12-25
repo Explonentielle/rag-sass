@@ -183,6 +183,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.28 | Audit du code du 2026-12-24 : droits, adresses internes, facturation Stripe, erreurs passées sous silence | 🛠️ 2026-12-24 : corrigé, en production le 2026-12-25 avec l'accord du fondateur ; batterie J77 à J79 ; restent les mises à jour de bibliothèques et les points listés au journal |
 | P6.29 | Optimisations de la base : index manquants, trois règles d'accès plus rapides, relevé de consommation gardé 13 mois | 🚀 2026-12-25 : migration 0078 appliquée et vérifiée en base ; batterie J83 |
 | P6.30 | Une seule organisation créée quand deux onglets s'ouvrent à la première connexion | 🚀 2026-12-25 : migration 0080 essayée sur une base temporaire puis appliquée en production avec l'accord du fondateur ; batterie J87 |
+| P6.31 | Durée des dictées en direct imposée par le serveur (session ouverte et raccrochée par nous) | 🚀 2026-12-25 : poussé, échange réel avec OpenAI à vérifier ; batterie J88 |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -439,10 +440,9 @@ tableaux) :
 
 ## Dette connue, à garder en vue
 
-- Dictée en direct (P6.14) : la durée de la session n'est bornée que par le
-  navigateur ; un visiteur qui réutilise le jeton hors du widget peut
-  dicter plus longtemps que 60 s sans le payer (une heure coûte environ
-  1 $). La dictée reste décomptée à sa durée maximale s'il ne la solde pas.
+- Dictée en direct (P6.31) : durée bornée par le serveur depuis le 2026-12-25
+  (70 s pour un visiteur). Reste : un visiteur malhonnête peut déclarer une durée
+  plus courte que la vraie ; écart limité à une dictée de 70 s à chaque fois.
 - Transcription par gpt-transcribe (depuis le 2026-12-22) : OpenAI ne
   documente pas la durée renvoyée dans `usage` ; s'il manque, rien n'est
   décompté et `transcribe.duration_missing` est journalisé. **À vérifier

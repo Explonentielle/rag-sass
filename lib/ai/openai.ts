@@ -786,7 +786,7 @@ export interface LiveTranscriptionSecret {
 }
 
 /** Jeton temporaire d'une session de transcription en continu ; `safetyId` identifie l'utilisateur ou le visiteur auprès d'OpenAI, haché. */
-export async function createLiveTranscriptionSecret(safetyId: string): Promise<LiveTranscriptionSecret> {
+export async function createLiveTranscriptionSecret(safetyId: string, ttlSeconds = LIVE_SECRET_TTL_SECONDS): Promise<LiveTranscriptionSecret> {
   const res = await fetch('https://api.openai.com/v1/realtime/client_secrets', {
     method: 'POST',
     headers: {
@@ -795,7 +795,7 @@ export async function createLiveTranscriptionSecret(safetyId: string): Promise<L
       'OpenAI-Safety-Identifier': createHash('sha256').update(safetyId).digest('hex'),
     },
     body: JSON.stringify({
-      expires_after: { anchor: 'created_at', seconds: LIVE_SECRET_TTL_SECONDS },
+      expires_after: { anchor: 'created_at', seconds: ttlSeconds },
       session: {
         type: 'transcription',
         audio: {
