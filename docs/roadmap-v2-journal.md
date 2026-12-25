@@ -2030,6 +2030,13 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - Cause du blocage de la veille : la session Claude du VPS tournait hors `tmux` (le `tmux new -s claude` avait échoué sur `duplicate session`), donc le process est mort avec la connexion, en laissant sans réponse la demande de confirmation de la migration. Rien n'était perdu pour autant : tout le code avait été poussé. Séquence à utiliser sur le VPS : `tmux new -A -s claude`, puis `Ctrl+b d` pour détacher.
 - Typecheck et 1 209 tests au vert après rapatriement des quatre commits de la nuit.
 
+### 2026-12-25 : P6.29, optimisations de la base
+
+- Mesuré en prod : 26 clés étrangères sans index, 3 règles d'accès qui appellent `auth.uid()` à chaque ligne. Tables encore petites (8 123 documents, 50 conversations, 938 lignes de consommation) : aucun gain visible attendu aujourd'hui, c'est pour la montée en charge.
+- Migration 0078 : index et `alter policy` seulement, pour ne rien supprimer ni laisser une table sans règle. Pas encore appliquée.
+- Relevé de consommation (`usage_events`) : 13 mois entiers gardés, purge dans la tâche quotidienne. Le plus ancien date du 2026-11-29 : rien ne sera effacé avant janvier 2028.
+- P6.28 et le travail de la nuit (G1, G5, G12, G15) poussés en production avec l'accord du fondateur.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

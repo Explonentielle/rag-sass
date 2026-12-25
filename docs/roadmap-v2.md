@@ -180,7 +180,8 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.25 | Administration de la plateforme (`/dashboard/admin`) : comptes listés dans `ADMIN_USER_IDS` (variable Vercel, jamais dans le code), page introuvable pour tout autre compte. Chiffres de toutes les organisations sur 30 jours (questions, sans réponse, crédits, nouvelles organisations, imports et documents en erreur, état des services), dépense OpenAI du mois (API des coûts, clé `OPENAI_ADMIN_KEY` ; le solde de crédits n'existe pas par API). Texte des questions sans réponse seulement pour les organisations qui cochent « Autoriser le support Corpus.ai » dans leurs Paramètres, chaque consultation journalisée ; politique de confidentialité et CGU à jour | 🚀 2026-12-24 : codé, migrations 0074 et 0075 appliquées et vérifiées ; capacités ajoutées (base et fichiers Supabase, disque du VPS et index Elasticsearch, lien Vercel) ; batterie J56 à J58 et J61 |
 | P6.26 | « Comment vos clients le disent » : formulaire ligne par ligne (« le client dit » / « veut dire ») au lieu d'une syntaxe avec deux-points et points-virgules | 🚀 2026-12-24 : `components/HintRulesEditor.tsx`, même texte enregistré qu'avant, aucune migration ; batterie J66 |
 | P6.27 | Double authentification par application de codes : activation dans Paramètres, code demandé à chaque connexion, rappel dans l'administration | 🚀 2026-12-24 : codé, migration 0076 appliquée et vérifiée (sans le code, la base elle-même refuse l'accès) ; batterie J67, J68 |
-| P6.28 | Audit du code du 2026-12-24 : droits, adresses internes, facturation Stripe, erreurs passées sous silence | 🛠️ 2026-12-24 : corrigé dans le code, **commits locaux à relire et à pousser par le fondateur** ; batterie J77 à J79 ; restent les mises à jour de bibliothèques et les points listés au journal |
+| P6.28 | Audit du code du 2026-12-24 : droits, adresses internes, facturation Stripe, erreurs passées sous silence | 🛠️ 2026-12-24 : corrigé, en production le 2026-12-25 avec l'accord du fondateur ; batterie J77 à J79 ; restent les mises à jour de bibliothèques et les points listés au journal |
+| P6.29 | Optimisations de la base : index manquants, trois règles d'accès plus rapides, relevé de consommation gardé 13 mois | 🛠️ 2026-12-25 : codé ; migration 0078 écrite, à appliquer avec le fondateur devant l'écran (confirmation Supabase valable 10 minutes) ; batterie J83 |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -473,9 +474,6 @@ tableaux) :
   base du bot d'accueil décrit les emails (P0.3) et le paiement par carte
   (P0.4) : à retirer ou à garder selon leur état au moment de la mise en
   ligne. L'« option hébergement en France » du palier Métier dépend de P0.5.
-- Optimisations de la base sans effet aujourd'hui, à faire quand le trafic
-  montera (index, règles d'accès en `(select auth.uid())`, purge de
-  `usage_events`) : liste dans le journal, audit du 2026-12-22.
 - Restes en base laissés tels quels par décision du fondateur (fin de la
   migration 0033, colonne `extra_sections`) : journal, audit du 2026-12-14.
 

@@ -65,3 +65,15 @@ export async function purgeExpiredConversations(
   logInfo('retention_purge.done', { purged });
   return { purged };
 }
+
+/** Relevé de consommation : 13 mois, pour comparer un mois à celui de l'année d'avant (roadmap V2 P6.29). */
+export const USAGE_RETENTION_MONTHS = 13;
+
+export async function purgeOldUsage(admin: SupabaseClient<Database>, now: Date = new Date()): Promise<{ purged: number }> {
+  // Depuis le début du mois : un mois affiché est toujours entier.
+  const cutoff = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - USAGE_RETENTION_MONTHS, 1)).toISOString();
+  const { count, error } = await admin.from('usage_events').delete({ count: 'exact' }).lt('created_at', cutoff);
+  if (error) throw new Error(`Échec de la purge de la consommation : ${error.message}`);
+  logInfo('usage.purged', { purged: count ?? 0 });
+  return { purged: count ?? 0 };
+}

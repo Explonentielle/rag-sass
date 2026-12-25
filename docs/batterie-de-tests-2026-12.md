@@ -301,6 +301,7 @@ réglages faits le 2026-12-15 (anciens I1 à I5).
 | J80 | Partage des produits (G1), barre de recherche sur un vrai site. 1) Sur ordinateur, chercher un produit, « Partager ces produits », coller dans un courriel. 2) Même chose sur téléphone. 3) Ouvrir la bulle | 1) « Liste copiée », une ligne par produit avec prix et lien (ou le menu de partage du navigateur). 2) Le menu de partage du téléphone s'ouvre. 3) Pas de bouton de partage dans la bulle. ➖ à faire par toi |
 | J81 | API publique (G12) : les trois appels de `docs/api.md` avec une clé en lecture seule limitée à un corpus, puis l'identifiant d'un autre corpus, puis la clé révoquée | Corpus, extraits et réponse reçus ; 404 `corpus_not_found` ; 401 `unauthorized`. ➖ à faire par toi |
 | J82 | Page d'état (G15) : ouvrir `/etat` sans être connecté | « Tous les services fonctionnent », quatre lignes « En service ». ➖ à faire par toi |
+| J83 | Optimisations de la base (P6.29), après la migration 0078. 1) Ouvrir les conversations d'un corpus. 2) Créer une action. 3) Avec un compte de test, quitter une organisation | Tout marche comme avant : aucun changement visible attendu. ➖ à faire par toi |
 
 ---
 

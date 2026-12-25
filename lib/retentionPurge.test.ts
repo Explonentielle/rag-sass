@@ -10,7 +10,7 @@ vi.mock('@/lib/chat/conversationFiles', () => ({
   removeConversationFiles: (...args: unknown[]) => removeConversationFilesMock(...args),
 }));
 
-const { purgeExpiredConversations } = await import('./retentionPurge');
+const { purgeExpiredConversations, purgeOldUsage } = await import('./retentionPurge');
 
 // Fausse chaîne Supabase : `.from('conversations').select('id').lt(...)`
 // pour trouver les conversations expirées, puis `.delete().in('id', ...)`
@@ -94,5 +94,20 @@ describe('trash purge (roadmap V2 P6.7)', () => {
     };
     await purgeExpiredConversations(client as never);
     expect(filter).toMatch(/^updated_at\.lt\..+,deleted_at\.lt\..+$/);
+  });
+});
+
+describe('purgeOldUsage', () => {
+  const client = (result: unknown, calls: unknown[][]) =>
+    ({ from: (table: string) => ({ delete: () => ({ lt: async (col: string, v: string) => (calls.push([table, col, v]), result) }) }) }) as any;
+
+  it('keeps 13 full months of usage', async () => {
+    const calls: unknown[][] = [];
+    expect(await purgeOldUsage(client({ count: 4, error: null }, calls), new Date('2028-01-31T10:00:00Z'))).toEqual({ purged: 4 });
+    expect(calls).toEqual([['usage_events', 'created_at', '2026-12-01T00:00:00.000Z']]);
+  });
+
+  it('reports a failure to the daily job', async () => {
+    await expect(purgeOldUsage(client({ count: null, error: { message: 'down' } }, []))).rejects.toThrow('down');
   });
 });
