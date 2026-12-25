@@ -889,6 +889,13 @@ messages et prospects d'une base restaurée (ils sont chiffrés).
 
 ### Mise en service (une seule fois)
 
+**Le plus simple** : `cd ~/rag-sass/rag-sass && git pull && bash scripts/setup-backup.sh`.
+Le script demande la chaîne « Session pooler » et le mot de passe de la base,
+puis le stockage S3 (Entrée pour le remettre à plus tard), complète `.env.prod`
+sans toucher au reste, et enchaîne les cinq étapes ci-dessous. Il se relance
+sans risque ; `--ressaisir` redemande les valeurs. Le mot de passe y est saisi
+tel quel, le script encode les caractères spéciaux. À la main, sinon :
+
 ```bash
 cd ~/rag-sass/rag-sass && git pull
 # 1. Elasticsearch prend la nouvelle configuration (path.repo et le dossier des instantanés) :

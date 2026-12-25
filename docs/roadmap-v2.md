@@ -182,6 +182,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.27 | Double authentification par application de codes : activation dans Paramètres, code demandé à chaque connexion, rappel dans l'administration | 🚀 2026-12-24 : codé, migration 0076 appliquée et vérifiée (sans le code, la base elle-même refuse l'accès) ; batterie J67, J68 |
 | P6.28 | Audit du code du 2026-12-24 : droits, adresses internes, facturation Stripe, erreurs passées sous silence | 🛠️ 2026-12-24 : corrigé, en production le 2026-12-25 avec l'accord du fondateur ; batterie J77 à J79 ; restent les mises à jour de bibliothèques et les points listés au journal |
 | P6.29 | Optimisations de la base : index manquants, trois règles d'accès plus rapides, relevé de consommation gardé 13 mois | 🚀 2026-12-25 : migration 0078 appliquée et vérifiée en base ; batterie J83 |
+| P6.30 | Une seule organisation créée quand deux onglets s'ouvrent à la première connexion | 🛠️ 2026-12-25 : migration 0080 écrite et essayée sur une base temporaire, à appliquer en production avec l'accord du fondateur ; batterie J87 |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -237,26 +238,15 @@ Tout ce qui attend une action du fondateur, par ordre d'importance. Une ligne
 cochée est retirée à la session suivante.
 
 **Infra (VPS, Vercel, Supabase)**
-- [ ] Sauvegardes P6.17 (`docs/deployment.md`, section 14), dans l'ordre :
+- [ ] Sauvegardes P6.17, répétées de bout en bout le 2026-12-25 (journal) ; à mettre en service :
+  - [ ] Sur le VPS, compte `ubuntu`, à une heure calme (recherche coupée une
+    minute au plus) : `cd ~/rag-sass/rag-sass && git pull && bash scripts/setup-backup.sh`.
+    À avoir sous la main : la chaîne « Session pooler » (Supabase, Connect) et
+    le mot de passe de la base.
   - [ ] Créer un compartiment privé chez un fournisseur S3 en France (OVH
-    Object Storage ou Scaleway) et une clé d'accès limitée à ce compartiment.
-  - [ ] Ajouter dans `.env.prod` du VPS : `SUPABASE_DB_URL` (chaîne
-    « Session pooler » de Supabase → Connect), `BACKUP_S3_ENDPOINT`,
-    `BACKUP_S3_REGION`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY_ID`,
-    `BACKUP_S3_SECRET_ACCESS_KEY`, `BACKUP_ENCRYPTION_PASSWORD` ; garder une
-    copie de `.env.prod` complet dans le gestionnaire de mots de passe.
-  - [ ] Sur le VPS, à une heure calme (Elasticsearch redémarre une minute,
-    sans perte) :
-    `cd ~/rag-sass/rag-sass && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d elasticsearch && docker compose -f docker-compose.prod.yml --env-file .env.prod build backup`.
-  - [ ] Premier passage :
-    `docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm backup once`
-    (doit afficher « Sauvegarde réussie. »).
-  - [ ] Vérification :
-    `docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm backup verify`
-    (un instantané, une copie de la base, les fichiers, copie hors du VPS
-    « réussi »), puis lancer le service quotidien :
-    `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d backup`,
-    et `/api/health` doit montrer `"backup":"ok"`.
+    Object Storage ou Scaleway) et une clé limitée à ce compartiment, puis
+    relancer le même script. Sans cela, perdre le VPS fait perdre l'index et les sauvegardes.
+  - [ ] Garder une copie de `.env.prod` complet dans le gestionnaire de mots de passe.
   - [ ] Batterie J36 : restauration d'essai de l'instantané dans un index
     temporaire.
 - [x] (fait le 2026-12-23, battement du worker vérifié) Reconstruire le worker et l'OCR sur le VPS, une seule fois pour tout le
@@ -421,8 +411,8 @@ journal :
   mais ne le lisent pas (inchangés).
 - P6.20 : l'inscription par email avec session immédiate (confirmation
   désactivée) passe aussi par la création au premier accès du tableau de bord.
-  Deux onglets ouverts au même instant au tout premier accès pourraient créer
-  deux organisations (pas de verrou en base) : risque jugé faible, à surveiller.
+  Deux onglets ouverts au même instant au tout premier accès pouvaient créer
+  deux organisations : corrigé par la migration 0080 (P6.30).
 
 **Vérifications en prod encore ouvertes** (statut 🚀 ou réserve dans les
 tableaux) :
