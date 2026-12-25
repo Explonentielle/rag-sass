@@ -503,6 +503,13 @@ export default function ChatWidget({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages.length]);
 
+  // Cartes arrivées avant le texte (roadmap V2 P3.31) : sans ce défilement, elles resteraient sous le bord de la fenêtre.
+  const lastMessage = messages[messages.length - 1];
+  const cardsBeforeText = loading && lastMessage?.role === 'assistant' && !lastMessage.content && !!lastMessage.products?.length;
+  useEffect(() => {
+    if (cardsBeforeText) bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [cardsBeforeText]);
+
   function handleReset() {
     if (loading) return;
     // No delete — the previous conversation stays in `conversations` and

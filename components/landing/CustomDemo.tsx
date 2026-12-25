@@ -137,7 +137,7 @@ export default function CustomDemo() {
       )}
 
       {demo && (
-        <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+        <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <div>
             <p className="font-display text-xl font-bold">{demo.companyName}</p>
             <p className="mt-1 text-sm text-slate-600">

@@ -2103,6 +2103,11 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - Test périmé mis à jour : `facets.test.ts` attendait exactement `['etats unis']` pour « USA » ; la recherche demande maintenant aussi les lieux contenus.
 - Migration 0081 appliquée en production avec l'accord du fondateur : la démo « Décrivez votre métier » est visible sur `/demos`.
 
+### 2026-12-25 : P3.31, produits affichés avant le texte
+
+- L'événement `products` part juste après `sources`, avec les mêmes fiches qu'avant ; il est renvoyé à la fin seulement si la réponse change leur ordre ou leur liste. Recherche, tri et consignes de l'IA inchangés.
+- `components/ChatWidget.tsx` défile une fois à l'arrivée des cartes, sinon elles restaient sous le bord de la fenêtre.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

@@ -26,7 +26,7 @@ import {
 } from '@/lib/calendar/calendarTools';
 import { loadConversationAttachments, loadConversationFileContents, visitorFilesNote } from '@/lib/chat/conversationFiles';
 import { buildFileContextBlock } from '@/lib/rag/fileContext';
-import { productCards, productCardsEnabled } from '@/lib/chat/productCards';
+import { createProductCardsSender, productCards, productCardsEnabled } from '@/lib/chat/productCards';
 import { listConnections } from '@/lib/connectors/connections';
 import {
   CONNECTORS_ALLOWED_PLANS,
@@ -315,6 +315,13 @@ export async function POST(request: Request) {
           const agentSources = new Set<string>();
           controller.enqueue(encoder.encode(sseEvent('sources', { sources })));
 
+          // Cartes affichées avant le texte (roadmap V2 P3.31), remises dans l'ordre de la réponse à la fin.
+          const sendProducts = createProductCardsSender(
+            () => productCardsEnabled(supabase, chatbot.id),
+            (products) => controller.enqueue(encoder.encode(sseEvent('products', { products })))
+          );
+          if (PRODUCT_CARDS_ALLOWED_PLANS.includes(org.plan)) await sendProducts(productCards(chunks, sources));
+
           const notifyEmail = chatbot.allow_email_tool ? chatbot.notification_email : null;
           const leadQualificationEmail = chatbot.allow_lead_qualification ? chatbot.notification_email : null;
           const canGenerateDocuments =
@@ -546,10 +553,7 @@ export async function POST(request: Request) {
           }
           // Cartes produit, comme dans le widget (migration 0062).
           if (PRODUCT_CARDS_ALLOWED_PLANS.includes(org.plan)) {
-            const products = productCards(chunks, sources, answer);
-            if (products.length > 0 && (await productCardsEnabled(supabase, chatbot.id))) {
-              controller.enqueue(encoder.encode(sseEvent('products', { products })));
-            }
+            await sendProducts(productCards(chunks, sources, answer));
           }
 
           const { assistantMessageId } = await appendTurn(supabase, conversationId, {

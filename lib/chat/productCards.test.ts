@@ -1,8 +1,8 @@
 // Tests pour lib/chat/productCards.ts : vignettes produit des fiches citées par une réponse.
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { RetrievedChunk } from '@/lib/rag/elasticsearch';
-import { productCards } from './productCards';
+import { createProductCardsSender, productCards, type ProductCard } from './productCards';
 
 const chunk = (filename: string, lines: string[], card = true): RetrievedChunk => ({
   content: `Document : ${filename.replace('.md', '')}\n# ${filename.replace('.md', '')}\n\n${lines.join('\n')}`,
@@ -50,5 +50,41 @@ describe('productCards', () => {
     const bare = chunk('Séjour Crète.md', ['- Prix : 990 €']);
     const unsafe = chunk('Piège.md', ['- Lien : javascript:alert(1)', '- Image : data:image/png;base64,AAA']);
     expect(productCards([guide, bare, unsafe, maroc], ['Conditions de vente.md', 'Séjour Crète.md', 'Piège.md'])).toEqual([]);
+  });
+});
+
+describe('createProductCardsSender (roadmap V2 P3.31)', () => {
+  const card = (title: string): ProductCard => ({ title, url: null, images: [], price: null, availability: null });
+  const [a, b] = [card('a'), card('b')];
+
+  it('sends the cards early, then again only when the answer changes their order', async () => {
+    const enabled = vi.fn(async () => true);
+    const send = vi.fn();
+    const sender = createProductCardsSender(enabled, send);
+    await sender([a, b]);
+    await sender([a, b]);
+    expect(send).toHaveBeenCalledTimes(1);
+    await sender([b, a]);
+    expect(send).toHaveBeenLastCalledWith([b, a]);
+    expect(enabled).toHaveBeenCalledTimes(1);
+  });
+
+  it('removes cards shown early when none is left at the end', async () => {
+    const send = vi.fn();
+    const sender = createProductCardsSender(async () => true, send);
+    await sender([a]);
+    await sender([]);
+    expect(send.mock.calls).toEqual([[[a]], [[]]]);
+  });
+
+  it('sends nothing, and reads no setting, without cards; nothing either when the corpus hides them', async () => {
+    const enabled = vi.fn(async () => false);
+    const send = vi.fn();
+    const sender = createProductCardsSender(enabled, send);
+    await sender([]);
+    expect(enabled).not.toHaveBeenCalled();
+    await sender([a]);
+    await sender([b, a]);
+    expect(send).not.toHaveBeenCalled();
   });
 });
