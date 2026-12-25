@@ -17,7 +17,7 @@ import { checkPublicQuestionRate, ipFingerprint } from '@/lib/chat/sharedRateLim
 import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/chat/feedback';
 import { createLeadWebhookNotifier, resolveWebhookTarget } from '@/lib/agent/leadWebhook';
 import { completePendingLeadContact, hasQualifiedLead, recordPendingLead, withLeadRecording } from '@/lib/agent/leadRecords';
-import { botAskedForContact, hasContactDetails } from '@/lib/agent/toolGuards';
+import { botAskedForContact, hasContactDetails, volunteersContact } from '@/lib/agent/toolGuards';
 import { recordProductStats } from '@/lib/chat/productStats';
 import { createProductCardsSender, productCards, productCardsEnabled } from '@/lib/chat/productCards';
 import { checkPublicLimits, checkQuota, recordUsageEvent } from '@/lib/billing/usage';
@@ -378,7 +378,8 @@ export async function POST(request: Request) {
           const visitorMessages = [...history.filter((t) => t.role === 'user').map((t) => t.content), question];
           const botMessages = history.filter((t) => t.role === 'assistant').map((t) => t.content);
           // Coordonnées écrites après la question du bot, sans lead encore transmis : qualification appelée d'office (J6, le modèle l'oubliait).
-          const forceQualification = !!leadQualificationEmail && hasContactDetails(question) && botAskedForContact(botMessages);
+          const forceQualification =
+            !!leadQualificationEmail && (volunteersContact(question) || (hasContactDetails(question) && botAskedForContact(botMessages)));
           // Lead transmis dans ce tour (par le serveur ou d'office) : pas d'outil de rappel, qui redemanderait une confirmation (doublon).
           const callbackEmail = pendingLeadSent || forceQualification ? null : notifyEmail;
           const calendarTools =
@@ -427,7 +428,7 @@ export async function POST(request: Request) {
           const toolsNote = [
             callbackEmail ? NOTIFY_OWNER_PROMPT_NOTE : null,
             leadQualificationEmail
-              ? buildLeadQualificationPromptNote(chatbot.lead_qualification_criteria, chatbot.meeting_link)
+              ? buildLeadQualificationPromptNote(chatbot.lead_qualification_criteria, chatbot.meeting_link, botAskedForContact(botMessages))
               : null,
             calendarTools.length ? buildCalendarPromptNote(calendarSettings, new Date()) : null,
             pendingLeadSent ? HOT_LEAD_SENT_NOTE : null,

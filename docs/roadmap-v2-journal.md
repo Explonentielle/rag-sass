@@ -2113,6 +2113,7 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 
 - Constat du fondateur : des emails « Coordonnées données : (aucune) », dont on ne peut rien faire. `score_and_route_lead` garde maintenant tout prospect sans email ni téléphone (`recordPendingLead`), quel que soit son score, et `completePendingLeadContact` l'envoie si le visiteur les écrit ensuite. Le webhook suit la même règle.
 - Un email annonçait 2 208 € au lieu de 2 484 € : le résumé est écrit par l'appel d'outil, avant la réponse et sans réflexion (`effort: none` avec outils). Les 13 réponses gardées de nos essais donnaient le bon total. Le résumé ne doit plus contenir de calcul.
+- Trou vu au premier essai réel : un email donné sans avoir été demandé recevait « voulez-vous que je le transmette ? », perdu si le visiteur partait. `volunteersContact` impose maintenant l'envoi dans ce tour ; la proposition d'être recontacté est retirée des consignes dès qu'elle a été faite.
 - Tests changés, règle changée : `agenticTools.test.ts` attendait un email pour un prospect tiède sans coordonnées ; `pendingHotLead.test.ts` suit la nouvelle signature.
 - Migration 0082 `product_stats` (essayée sur un Postgres 16 jetable : totaux, cloisonnement entre clients, écriture refusée à un membre). `/api/product-click` n'accepte qu'un produit existant d'un corpus public. Purge à 13 mois.
 

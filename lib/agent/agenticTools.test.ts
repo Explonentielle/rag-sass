@@ -12,6 +12,11 @@ beforeEach(() => {
 
 describe('buildLeadQualificationPromptNote', () => {
   // J6, 2026-12-23 : l'email donné partait en demande de rappel (notify_bot_owner, avec confirmation) au lieu d'un lead qualifié.
+  it('offers to be contacted once, never again after having asked (P6.33)', () => {
+    expect(buildLeadQualificationPromptNote(null, null)).toContain('recontacte avec ce récapitulatif');
+    expect(buildLeadQualificationPromptNote(null, null, true)).not.toContain('recontacte avec ce récapitulatif');
+  });
+
   it('routes contact details given for a qualified project through score_and_route_lead, without confirmation', () => {
     const note = buildLeadQualificationPromptNote(null, null);
 

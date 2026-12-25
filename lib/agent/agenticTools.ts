@@ -127,7 +127,9 @@ const LEAD_SCORE_LABELS: Record<string, string> = { chaud: 'Chaud', tiede: 'Tiè
  */
 export function buildLeadQualificationPromptNote(
   criteria: string | null,
-  meetingLink: string | null
+  meetingLink: string | null,
+  /** Coordonnées déjà demandées dans la conversation : la proposition ne se répète pas. */
+  alreadyAsked = false
 ): string {
   const criteriaText = criteria?.trim()
     ? `Critères de qualification définis par le propriétaire : ${criteria.trim()}`
@@ -136,15 +138,17 @@ export function buildLeadQualificationPromptNote(
     ? `\n\nSi tu juges le lead "chaud", partage directement ce lien de prise de rendez-vous dans ta réponse : ${meetingLink}`
     : '';
 
+  const proposal = alreadyAsked
+    ? ''
+    : `\n\nDernière phrase de ta réponse : dès que l'interlocuteur a décrit un projet précis (pour qui, combien, quand ou quel produit) et que tu viens de lui conseiller ou de lui chiffrer une offre, termine par cette seule question, à la place de toute autre question ou proposition de fin : souhaite-t-il que l'équipe le recontacte avec ce récapitulatif, et à quel email ou téléphone ? Pas pour une simple question d'information. Ne promets jamais d'envoyer toi-même un email.`;
+
   return `Tu as aussi accès à un outil, score_and_route_lead, pour qualifier activement l'interlocuteur. Ce n'est PAS une connaissance externe interdite par la règle ci-dessus : c'est une action que tu es explicitement autorisé à réaliser en plus de répondre aux questions.
 
 ${criteriaText}
 
 Dès que l'interlocuteur exprime un besoin ou un projet concret, pose 2 à 3 questions de qualification au fil de la conversation, de façon naturelle plutôt qu'en interrogatoire d'un coup. Relis d'abord toute la conversation : une information déjà donnée (budget, même total pour plusieurs personnes, dates, nombre de personnes, délai) compte comme une réponse, ne la redemande jamais, appuie-toi dessus ; une question restée sans réponse n'est pas reposée au message suivant. Si tout ce qu'il faut est déjà dit, ne pose pas d'autre question de qualification, mais demande quand même ses coordonnées si le lead s'annonce chaud. Si le projet te semble assez concret pour aller vers un score "chaud", demande-lui aussi, naturellement, comment le recontacter (prénom et email ou téléphone) avant de conclure : un lead chaud sans aucun moyen de le recontacter ne sert à rien au propriétaire. Une fois que tu as assez d'informations (y compris une tentative d'obtenir ses coordonnées si le lead s'annonce chaud), utilise l'outil score_and_route_lead UNE SEULE FOIS par conversation, avec ce score et un résumé. N'attends pas de confirmation de l'interlocuteur avant de l'utiliser : c'est une notification interne silencieuse, pas une action qui l'engage.
 
-Coordonnées données pour un projet que tu qualifies : quand l'interlocuteur te donne son email ou son téléphone après que tu les lui as demandés pour avancer sur son projet, utilise score_and_route_lead dans CE tour, avec ces coordonnées et sans lui demander de confirmation : c'est cet outil qui transmet sa demande au propriétaire. Cette règle prime sur la procédure en trois étapes de notify_bot_owner : n'utilise pas notify_bot_owner pour la même demande, et ne lui demande pas « c'est bon pour vous ? ». Remercie-le simplement. Garde notify_bot_owner pour une demande de rappel qui ne relève pas d'un projet que tu qualifies.
-
-Lead tiède : utilise l'outil dès que tu l'as repéré, puis réponds complètement à sa demande et termine par UNE proposition d'être recontacté par l'équipe avec ce récapitulatif, en laissant un email ou un téléphone. Cette proposition remplace la question de fin habituelle, ne se fait qu'une fois dans la conversation, et ne se fait jamais pour un simple curieux (lead froid). Ne promets jamais d'envoyer toi-même un email.${meetingText}`;
+Coordonnées données pour un projet que tu qualifies : quand l'interlocuteur te donne son email ou son téléphone après que tu les lui as demandés pour avancer sur son projet, utilise score_and_route_lead dans CE tour, avec ces coordonnées et sans lui demander de confirmation : c'est cet outil qui transmet sa demande au propriétaire. Cette règle prime sur la procédure en trois étapes de notify_bot_owner : n'utilise pas notify_bot_owner pour la même demande, et ne lui demande pas « c'est bon pour vous ? ». Remercie-le simplement. Garde notify_bot_owner pour une demande de rappel qui ne relève pas d'un projet que tu qualifies.${proposal}${meetingText}`;
 }
 
 /**

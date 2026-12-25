@@ -47,6 +47,15 @@ export function hasContactDetails(text: string): boolean {
   return emailsIn(text).length > 0 || phonesIn(text).length > 0;
 }
 
+/**
+ * Coordonnées écrites sans qu'on les demande (P6.33) : un email, ou un numéro qui commence par 0 ou +.
+ * Plus strict que hasContactDetails : une référence de commande n'est pas un téléphone.
+ */
+export function volunteersContact(text: string): boolean {
+  if (emailsIn(text).length > 0) return true;
+  return (text.match(PHONE_PATTERN) ?? []).some((p) => /^(?:\+|0)/.test(p) && /^\d{10,15}$/.test(p.replace(/\D/g, '')));
+}
+
 /** Vrai si une réponse précédente du bot contient une question qui demande les coordonnées. */
 export function botAskedForContact(botMessages: string[]): boolean {
   return botMessages.some((message) =>
