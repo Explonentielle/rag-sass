@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/chat/feedback';
 import { streamAnswer, type AgentIntent } from '@/lib/ai/openai';
-import { answerSources, retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
+import { answerSources, earlyCardSources, retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
 import {
   createNotifyOwnerOfLeadTool,
   NOTIFY_OWNER_PROMPT_NOTE,
@@ -291,6 +291,7 @@ export async function POST(request: Request) {
           let agentIntent: AgentIntent = 'aucun';
           let note: string | null = null;
           let referencedIds: string[] = [];
+          let earlyCards: string[] = [];
           if (useDocuments) {
             const retrieval = await retrieveForQuestion({
               client: supabase,
@@ -308,6 +309,7 @@ export async function POST(request: Request) {
             agentIntent = retrieval.rewritten.agentIntent ?? 'aucun';
             note = retrievalNote(retrieval);
             referencedIds = retrieval.referencedIds;
+            earlyCards = earlyCardSources(retrieval);
           }
 
           let sources = answerSources(chunks, referencedIds, null);
@@ -320,7 +322,7 @@ export async function POST(request: Request) {
             () => productCardsEnabled(supabase, chatbot.id),
             (products) => controller.enqueue(encoder.encode(sseEvent('products', { products })))
           );
-          if (PRODUCT_CARDS_ALLOWED_PLANS.includes(org.plan)) await sendProducts(productCards(chunks, sources));
+          if (PRODUCT_CARDS_ALLOWED_PLANS.includes(org.plan)) await sendProducts(productCards(chunks, earlyCards));
 
           const notifyEmail = chatbot.allow_email_tool ? chatbot.notification_email : null;
           const leadQualificationEmail = chatbot.allow_lead_qualification ? chatbot.notification_email : null;

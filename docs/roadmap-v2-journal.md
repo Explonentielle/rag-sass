@@ -2105,7 +2105,8 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 
 ### 2026-12-25 : P3.31, produits affichés avant le texte
 
-- L'événement `products` part juste après `sources`, avec les mêmes fiches qu'avant ; il est renvoyé à la fin seulement si la réponse change leur ordre ou leur liste. Recherche, tri et consignes de l'IA inchangés.
+- L'événement `products` part juste après `sources` ; il est renvoyé à la fin seulement si la réponse change leur ordre ou leur liste (seules les fiches citées restent, comme avant).
+- Première version en ligne corrigée aussitôt : « délai de livraison » montrait des produits sans rapport, retirés ensuite. `earlyCardSources` ne montre d'avance que les fiches qui remplissent les critères demandés ; les autres demandes attendent la réponse. Recherche, tri et consignes de l'IA inchangés.
 - `components/ChatWidget.tsx` défile une fois à l'arrivée des cartes, sinon elles restaient sous le bord de la fenêtre.
 
 ## Dette réglée

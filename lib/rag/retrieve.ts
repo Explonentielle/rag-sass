@@ -325,6 +325,16 @@ function citesTitle(answerWords: string[], filename: string): boolean {
 }
 
 /**
+ * Fiches montrables avant la réponse (roadmap V2 P3.31) : seulement celles qui remplissent les critères demandés.
+ * Une question d'information (« délai de livraison ? »), une demande composée ou des critères relâchés attendent la réponse.
+ */
+export function earlyCardSources({ catalog, rewritten }: Pick<Retrieval, 'catalog' | 'rewritten'>): string[] {
+  if (!catalog || catalog.relaxed.length > 0 || !hasCriteria(catalog.applied)) return [];
+  if (rewritten.subQueries?.length || rewritten.agentIntent === 'serie') return [];
+  return [...(catalog.named ?? []), ...catalog.cards].map((c) => c.document_filename);
+}
+
+/**
  * Documents à lister sous une réponse. Les guides et pages libres donnés au
  * modèle le sont toujours ; une fiche de catalogue seulement si la réponse
  * cite sa référence ou son titre. Avant la réponse (answer null), seules les

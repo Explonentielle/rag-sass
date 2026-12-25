@@ -24,7 +24,7 @@ vi.mock('@/lib/logger', () => ({ logWarn: vi.fn() }));
 const { rewriteQuery, rerankChunks } = await import('@/lib/ai/openai');
 const { hybridSearch, facetSearch, referenceSearch } = await import('@/lib/rag/elasticsearch');
 const { loadCatalogFields } = await import('@/lib/catalog/catalogFields');
-const { retrieveForQuestion, catalogNote, interleave, citedReferences, unitText, retrievalNote, byProximity, rankedCriteria, answerSources, namesCard } = await import('@/lib/rag/retrieve');
+const { retrieveForQuestion, catalogNote, interleave, citedReferences, unitText, retrievalNote, byProximity, rankedCriteria, answerSources, earlyCardSources, namesCard } = await import('@/lib/rag/retrieve');
 
 const VOYAGE = CATALOG_PRESETS.find((p) => p.id === 'voyage')!.fields;
 const client = {} as never;
@@ -440,6 +440,24 @@ describe('rankedCriteria (roadmap V2 P3.17)', () => {
 });
 
 // Mesure du 2026-12-14 : 21 puis 9 sources sous « plako ba 13 hydrofug », pour une seule fiche citée.
+describe('earlyCardSources (P3.31)', () => {
+  const query = { semanticQuery: 'sens', keywordQuery: 'mots', isSmallTalk: false };
+  const match = { fields: VOYAGE, requested: ask({ filters: [maroc] }), applied: ask({ filters: [maroc] }), relaxed: [], total: 2, cards: [chunk('b', 0), chunk('c', 0)] };
+
+  it('shows the sheets matching the criteria, the one named by the visitor first', () => {
+    expect(earlyCardSources({ rewritten: query, catalog: match })).toEqual(['b.md', 'c.md']);
+    expect(earlyCardSources({ rewritten: query, catalog: { ...match, named: [chunk('n', 0)] } })).toEqual(['n.md', 'b.md', 'c.md']);
+  });
+
+  it('waits for the answer otherwise', () => {
+    expect(earlyCardSources({ rewritten: query, catalog: null })).toEqual([]);
+    expect(earlyCardSources({ rewritten: query, catalog: { ...match, relaxed: ['Formule'] } })).toEqual([]);
+    expect(earlyCardSources({ rewritten: query, catalog: { ...match, applied: ask({}) } })).toEqual([]);
+    expect(earlyCardSources({ rewritten: { ...query, subQueries: ['rails', 'vis'] }, catalog: match })).toEqual([]);
+    expect(earlyCardSources({ rewritten: { ...query, agentIntent: 'serie' }, catalog: match })).toEqual([]);
+  });
+});
+
 describe('answerSources (P3.7)', () => {
   const sheet = (id: string, title: string, content: string) => ({ ...chunk(id, 0, content), document_filename: `${title}.md`, card: true });
   const guide = { ...chunk('guide', 0, 'Rails NB-OSS-R48, vis NB-VIS-TTPC25.'), document_filename: 'Guide cloison.md' };

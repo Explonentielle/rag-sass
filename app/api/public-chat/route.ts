@@ -1,6 +1,6 @@
 import { getAdminClient } from '@/lib/supabase/admin';
 import { streamAnswer } from '@/lib/ai/openai';
-import { answerSources, retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
+import { answerSources, earlyCardSources, retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
 import {
   createNotifyOwnerOfLeadTool,
   NOTIFY_OWNER_PROMPT_NOTE,
@@ -307,6 +307,7 @@ export async function POST(request: Request) {
           let isSmallTalk = false;
           let note: string | null = null;
           let referencedIds: string[] = [];
+          let earlyCards: string[] = [];
           if (chatbot.use_documents) {
             const retrieval = await retrieveForQuestion({
               client: admin,
@@ -323,6 +324,7 @@ export async function POST(request: Request) {
             isSmallTalk = retrieval.rewritten.isSmallTalk;
             note = retrievalNote(retrieval);
             referencedIds = retrieval.referencedIds;
+            earlyCards = earlyCardSources(retrieval);
           }
 
           let sources = answerSources(chunks, referencedIds, null);
@@ -333,7 +335,7 @@ export async function POST(request: Request) {
             () => productCardsEnabled(admin, chatbot.id),
             (products) => controller.enqueue(encoder.encode(sseEvent('products', { products })))
           );
-          if (PRODUCT_CARDS_ALLOWED_PLANS.includes(chatbot.plan)) await sendProducts(productCards(chunks, sources));
+          if (PRODUCT_CARDS_ALLOWED_PLANS.includes(chatbot.plan)) await sendProducts(productCards(chunks, earlyCards));
 
           const notifyEmail = chatbot.allow_email_tool ? chatbot.notification_email : null;
           const leadQualificationEmail =
