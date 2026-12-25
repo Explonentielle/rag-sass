@@ -189,6 +189,8 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.30 | Une seule organisation créée quand deux onglets s'ouvrent à la première connexion | 🚀 2026-12-25 : migration 0080 essayée sur une base temporaire puis appliquée en production avec l'accord du fondateur ; batterie J87 |
 | P6.31 | Durée des dictées en direct imposée par le serveur (session ouverte et raccrochée par nous) | 🚀 2026-12-25 : poussé, échange réel avec OpenAI à vérifier ; batterie J88 |
 | P6.32 | Avis extérieur du 2026-12-25 : essai gratuit annoncé « importez votre fichier » alors que le catalogue commence au palier Pro ; témoignages : validés par le fondateur le 2026-12-25, ne plus y revenir ; longueur d'une question publique non limitée | 💡 décisions du fondateur attendues |
+| P6.33 | Prospects : un email seulement quand le visiteur a laissé un email ou un téléphone, ou demandé un rappel | ✅ 2026-12-25 : les autres restent dans la liste, repliés, sans email ni webhook ; envoyés par le serveur si les coordonnées arrivent ensuite. Le bot propose une fois à un prospect tiède d'être recontacté. Le résumé ne fait plus de calcul (un total faux vu dans un email, jamais dans une réponse). Test J94 |
+| P6.34 | Résultats du widget : conversations, produits proposés, clics vers les fiches, coordonnées laissées | 🚧 2026-12-25 : code en ligne, **attend la migration 0082** (accord du fondateur). Compteurs par jour et par produit, sans donnée de visiteur. Palier PME, comme les cartes produit. Test J95. Suites 💡, attendent le feu vert : ajouts au panier et achats (ligne de code chez le client), résumé hebdomadaire des demandes sans coordonnées |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 

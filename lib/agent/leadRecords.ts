@@ -86,29 +86,29 @@ export async function hasQualifiedLead(admin: SupabaseClient<Database>, chatbotI
   return (count ?? 0) > 0;
 }
 
-/** Lead chaud dont les coordonnées ont été demandées sans être données : enregistré sans mail ni webhook (H26). */
-export async function recordPendingHotLead(
+/** Prospect sans email ni téléphone : enregistré sans mail ni webhook (H26, étendu à tous les scores par P6.33). */
+export async function recordPendingLead(
   admin: SupabaseClient<Database>,
   base: { chatbotId: string; conversationId: string },
-  summary: string,
+  lead: { summary: string; score: string },
   logCtx: Record<string, unknown>
 ): Promise<void> {
   const { error } = await admin.from('leads').insert({
     chatbot_id: base.chatbotId,
     conversation_id: base.conversationId,
     kind: 'qualified',
-    score: 'chaud',
-    summary: encryptText(summary),
+    score: SCORES.find((s) => s === lead.score) ?? null,
+    summary: encryptText(lead.summary),
     contact: encryptText(''),
   });
   if (error) logWarn('leads.pending_record_failed', { ...logCtx, error: error.message });
 }
 
 /**
- * Coordonnées écrites par le visiteur pour un lead chaud en attente : le serveur complète la fiche et envoie le mail
+ * Coordonnées écrites par le visiteur pour un prospect en attente : le serveur complète la fiche et envoie le mail
  * du lead (et son webhook), sans dépendre du modèle. Vrai si le lead a été transmis.
  */
-export async function completeHotLeadContact(
+export async function completePendingLeadContact(
   admin: SupabaseClient<Database>,
   params: {
     chatbotId: string;
@@ -124,11 +124,10 @@ export async function completeHotLeadContact(
 
   const { data: lead, error } = await admin
     .from('leads')
-    .select('id, summary, contact')
+    .select('id, score, summary, contact')
     .eq('chatbot_id', params.chatbotId)
     .eq('conversation_id', params.conversationId)
     .eq('kind', 'qualified')
-    .eq('score', 'chaud')
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -140,12 +139,13 @@ export async function completeHotLeadContact(
 
   const contact = given.join(', ');
   const summary = decryptText(lead.summary);
+  const score = lead.score ?? 'tiede';
   const { error: updateError } = await admin.from('leads').update({ contact: encryptText(contact) }).eq('id', lead.id);
   if (updateError) logWarn('leads.pending_update_failed', { ...params.logCtx, error: updateError.message });
 
-  await params.notifyWebhook?.('lead.qualified', { score: 'chaud', summary, contact });
+  await params.notifyWebhook?.('lead.qualified', { score, summary, contact });
   try {
-    await sendEmail({ to: params.ownerEmail, ...leadEmail('chaud', summary, contact) });
+    await sendEmail({ to: params.ownerEmail, ...leadEmail(score, summary, contact) });
     logInfo('leads.pending_sent', params.logCtx);
     return true;
   } catch (err) {

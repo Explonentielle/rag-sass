@@ -585,6 +585,13 @@ export interface Database {
         };
         Update: { restored_at?: string | null; previous?: McpWritePrevious | null };
       };
+      /** Migration 0082 : compteurs par produit et par jour, écrits par product_stats_hit. */
+      product_stats: {
+        Row: { chatbot_id: string; day: string; product: string; shown: number; clicks: number };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       leads: {
         Row: {
           id: string;
@@ -1108,6 +1115,10 @@ export interface Database {
       storage_object_sizes: {
         Args: { p_paths: string[] };
         Returns: { path: string; size_bytes: number }[];
+      };
+      product_stats_hit: {
+        Args: { p_chatbot_id: string; p_products: string[]; p_kind: 'shown' | 'click' };
+        Returns: undefined;
       };
       rate_hit: {
         Args: { p_key: string; p_limit: number; p_window_seconds: number };

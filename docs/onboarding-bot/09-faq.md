@@ -250,7 +250,7 @@ Au palier PME, le widget peut aussi proposer lui-même des créneaux libres. Les
 
 ## Le chatbot Corpus.ai peut-il récupérer les coordonnées des prospects ?
 
-Oui. La qualification des prospects de Corpus.ai, disponible dans tous les paliers, s'active dans l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations ». Le corpus pose alors quelques questions aux visiteurs intéressés, évalue leur maturité (chaud, tiède ou froid) et vous prévient par email.
+Oui. La qualification des prospects de Corpus.ai, disponible dans tous les paliers, s'active dans l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations ». Le corpus pose alors quelques questions aux visiteurs intéressés, évalue leur maturité (chaud, tiède ou froid) et vous prévient par email dès qu'ils laissent un email ou un téléphone.
 
 Vous pouvez préciser vos critères, par exemple un budget minimum, une zone d'intervention ou un délai. Vous pouvez aussi ajouter un lien de prise de rendez-vous, proposé aux visiteurs dont le projet est concret.
 

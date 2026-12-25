@@ -16,8 +16,9 @@ import { checkPublicChatRateLimit, checkRateLimit, getClientIp } from '@/lib/cha
 import { checkPublicQuestionRate, ipFingerprint } from '@/lib/chat/sharedRateLimit';
 import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/chat/feedback';
 import { createLeadWebhookNotifier, resolveWebhookTarget } from '@/lib/agent/leadWebhook';
-import { completeHotLeadContact, hasQualifiedLead, recordPendingHotLead, withLeadRecording } from '@/lib/agent/leadRecords';
+import { completePendingLeadContact, hasQualifiedLead, recordPendingLead, withLeadRecording } from '@/lib/agent/leadRecords';
 import { botAskedForContact, hasContactDetails } from '@/lib/agent/toolGuards';
+import { recordProductStats } from '@/lib/chat/productStats';
 import { createProductCardsSender, productCards, productCardsEnabled } from '@/lib/chat/productCards';
 import { checkPublicLimits, checkQuota, recordUsageEvent } from '@/lib/billing/usage';
 import { buildCalendarPromptNote, createCalendarTools } from '@/lib/calendar/calendarTools';
@@ -358,7 +359,7 @@ export async function POST(request: Request) {
           // Lead chaud en attente de coordonnées : transmis par le serveur dès que le visiteur les écrit (H26).
           const pendingLeadSent =
             chatbot.allow_lead_qualification && chatbot.notification_email && requestedConversationId
-              ? await completeHotLeadContact(admin, {
+              ? await completePendingLeadContact(admin, {
                   chatbotId: chatbot.id,
                   conversationId,
                   visitorMessage: question,
@@ -415,7 +416,7 @@ export async function POST(request: Request) {
                   botMessages,
                   { ...logCtx, conversationId },
                   notifyWebhook,
-                  (summary) => recordPendingHotLead(admin, { chatbotId: chatbot.id, conversationId }, summary, { ...logCtx, conversationId })
+                  (summary, score) => recordPendingLead(admin, { chatbotId: chatbot.id, conversationId }, { summary, score }, { ...logCtx, conversationId })
                 ),
               ]
               : []),
@@ -493,8 +494,9 @@ export async function POST(request: Request) {
             controller.enqueue(encoder.encode(sseEvent('sources', { sources })));
           }
           // Cartes produit sous la réponse (migration 0062), palier vérifié ici.
+          let shownProducts: string[] = [];
           if (PRODUCT_CARDS_ALLOWED_PLANS.includes(chatbot.plan)) {
-            await sendProducts(productCards(chunks, sources, answer));
+            shownProducts = (await sendProducts(productCards(chunks, sources, answer))).map((p) => p.title);
           }
 
           const { assistantMessageId } = await appendTurn(admin, conversationId, {
@@ -513,6 +515,7 @@ export async function POST(request: Request) {
             logWarn('public-chat.answer_truncated', logCtx);
           }
           controller.enqueue(encoder.encode(sseEvent('done', { messageId: assistantMessageId })));
+          await recordProductStats(admin, chatbot.id, shownProducts, 'shown');
           await recordUsageEvent({
             organizationId: chatbot.organization_id,
             chatbotId: chatbot.id,

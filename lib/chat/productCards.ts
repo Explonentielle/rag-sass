@@ -84,16 +84,17 @@ export function productCards(chunks: RetrievedChunk[], citedFilenames: string[],
 
 /**
  * Envoi des cartes au fil de la réponse (roadmap V2 P3.31) : dès que les fiches sont trouvées,
- * puis à la fin seulement si l'ordre ou la liste change (liste vide comprise, pour les retirer).
+ * puis à la fin seulement si l'ordre ou la liste change (liste vide comprise, pour les retirer). Renvoie les cartes affichées.
  */
 export function createProductCardsSender(isEnabled: () => Promise<boolean>, send: (products: ProductCard[]) => void) {
   let shown: ProductCard[] = [];
   let enabled: boolean | null = null;
-  return async (products: ProductCard[]): Promise<void> => {
-    if (JSON.stringify(products) === JSON.stringify(shown)) return;
+  return async (products: ProductCard[]): Promise<ProductCard[]> => {
+    if (JSON.stringify(products) === JSON.stringify(shown)) return shown;
     enabled ??= await isEnabled();
-    if (!enabled) return;
+    if (!enabled) return shown;
     shown = products;
     send(products);
+    return shown;
   };
 }

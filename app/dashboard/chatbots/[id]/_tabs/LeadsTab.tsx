@@ -3,6 +3,7 @@ import LeadQualificationToggle from '@/components/LeadQualificationToggle';
 import LeadWebhookForm from '@/components/LeadWebhookForm';
 import { resolveWebhookTarget } from '@/lib/agent/leadWebhook';
 import { LEAD_WEBHOOK_ALLOWED_PLANS } from '@/lib/billing/plans';
+import { hasContactDetails } from '@/lib/agent/toolGuards';
 import { listLeads, type Lead } from '@/lib/agent/leadRecords';
 import { createClient } from '@/lib/supabase/server';
 import { Card } from '@/components/ui/Card';
@@ -31,6 +32,35 @@ function LeadList({ leads }: { leads: Lead[] | null }) {
       </Card>
     );
   }
+  const reachable = leads.filter(isReachable);
+  const anonymous = leads.filter((lead) => !isReachable(lead));
+  return (
+    <div className="space-y-4">
+      {reachable.length > 0 ? (
+        <LeadCards leads={reachable} />
+      ) : (
+        <Card className="px-5 py-6 text-center text-sm text-slate-500">Personne à recontacter pour l’instant.</Card>
+      )}
+      {anonymous.length > 0 && (
+        <details>
+          <summary className="cursor-pointer text-sm font-medium text-slate-700">
+            Sans coordonnées ({anonymous.length.toLocaleString('fr-FR')}) : ce que cherchaient ces visiteurs
+          </summary>
+          <div className="mt-3">
+            <LeadCards leads={anonymous} />
+          </div>
+        </details>
+      )}
+    </div>
+  );
+}
+
+/** Quelqu'un à rappeler : coordonnées laissées, ou rappel demandé (roadmap V2 P6.33). */
+function isReachable(lead: Lead): boolean {
+  return lead.kind === 'callback' || hasContactDetails(lead.contact);
+}
+
+function LeadCards({ leads }: { leads: Lead[] }) {
   return (
     <Card className="divide-y divide-slate-100">
       {leads.map((lead) => {
@@ -55,8 +85,8 @@ export default async function LeadsTab({ chatbot, plan }: TabProps) {
   return (
     <div className="space-y-10">
       <TabSection
-        title={`Prospects${leads ? ` (${leads.length.toLocaleString('fr-FR')})` : ''}`}
-        description="Les visiteurs qui ont demandé à être recontactés et ceux que l’assistant a repérés comme intéressés, du plus récent au plus ancien. Ils sont supprimés avec leur conversation."
+        title={`Prospects à recontacter${leads ? ` (${leads.filter(isReachable).length.toLocaleString('fr-FR')})` : ''}`}
+        description="Les visiteurs qui ont demandé à être recontactés ou laissé leurs coordonnées, du plus récent au plus ancien. Vous recevez un email pour chacun. Ils sont supprimés avec leur conversation."
       >
         <LeadList leads={leads} />
       </TabSection>

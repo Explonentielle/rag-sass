@@ -9,7 +9,7 @@ vi.mock('@/lib/email', () => ({ sendEmail: vi.fn().mockResolvedValue(undefined) 
 vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
 
 const { sendEmail } = await import('@/lib/email');
-const { completeHotLeadContact, recordPendingHotLead } = await import('@/lib/agent/leadRecords');
+const { completePendingLeadContact, recordPendingLead } = await import('@/lib/agent/leadRecords');
 const { decryptText } = await import('@/lib/crypto');
 
 // Clé de test générée ici : ne lit jamais la vraie CONVERSATION_ENCRYPTION_KEY.
@@ -60,13 +60,13 @@ describe('leads chauds en attente de coordonnées', () => {
   it("envoie le mail et le webhook du lead dès que le visiteur écrit son email, une seule fois", async () => {
     const { client, rows } = fakeClient();
     const webhook = vi.fn(async () => {});
-    await recordPendingHotLead(client, base, 'Japon à deux en avril', {});
+    await recordPendingLead(client, base, { summary: 'Japon à deux en avril', score: 'chaud' }, {});
     expect(sendEmail).not.toHaveBeenCalled();
 
     const params = { ...base, ownerEmail: 'owner@example.com', notifyWebhook: webhook, logCtx: {} };
-    expect(await completeHotLeadContact(client, { ...params, visitorMessage: 'Très bien, merci' })).toBe(false);
-    expect(await completeHotLeadContact(client, { ...params, visitorMessage: 'marie@exemple.fr' })).toBe(true);
-    expect(await completeHotLeadContact(client, { ...params, visitorMessage: 'ou marie2@exemple.fr' })).toBe(false);
+    expect(await completePendingLeadContact(client, { ...params, visitorMessage: 'Très bien, merci' })).toBe(false);
+    expect(await completePendingLeadContact(client, { ...params, visitorMessage: 'marie@exemple.fr' })).toBe(true);
+    expect(await completePendingLeadContact(client, { ...params, visitorMessage: 'ou marie2@exemple.fr' })).toBe(false);
 
     expect(sendEmail).toHaveBeenCalledTimes(1);
     expect(sendEmail).toHaveBeenCalledWith(
@@ -79,10 +79,17 @@ describe('leads chauds en attente de coordonnées', () => {
     expect(decryptText(rows[0].contact as string)).toBe('marie@exemple.fr');
   });
 
+  it('transmet aussi un prospect tiède, avec son score, quand il laisse ses coordonnées ensuite (P6.33)', async () => {
+    const { client } = fakeClient();
+    await recordPendingLead(client, base, { summary: 'Bretagne en famille', score: 'tiede' }, {});
+    expect(await completePendingLeadContact(client, { ...base, visitorMessage: '06 12 34 56 78', ownerEmail: 'owner@example.com', logCtx: {} })).toBe(true);
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ subject: 'Lead qualifié (Tiède) sur votre widget Corpus.ai' }));
+  });
+
   it("n'envoie rien sans lead chaud en attente dans la conversation", async () => {
     const { client } = fakeClient();
 
-    const sent = await completeHotLeadContact(client, { ...base, visitorMessage: 'marie@exemple.fr', ownerEmail: 'owner@example.com', logCtx: {} });
+    const sent = await completePendingLeadContact(client, { ...base, visitorMessage: 'marie@exemple.fr', ownerEmail: 'owner@example.com', logCtx: {} });
 
     expect(sent).toBe(false);
     expect(sendEmail).not.toHaveBeenCalled();

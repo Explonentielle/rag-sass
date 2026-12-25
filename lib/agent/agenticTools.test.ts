@@ -57,7 +57,7 @@ describe('score_and_route_lead', () => {
     const result = await tool.execute({ lead_score: 'chaud', summary: 'Japon à deux', contact: 'demandées, non données' });
 
     expect(result).toContain('en attente');
-    expect(pending).toHaveBeenCalledWith('Japon à deux');
+    expect(pending).toHaveBeenCalledWith('Japon à deux', 'chaud');
     expect(sendEmail).not.toHaveBeenCalled();
     expect(notify).not.toHaveBeenCalled();
   });
@@ -77,11 +77,23 @@ describe('score_and_route_lead', () => {
     expect(sendEmail).not.toHaveBeenCalled();
   });
 
-  it('still sends a lukewarm lead without contact details', async () => {
-    const tool = createLeadQualificationTool('owner@example.com', ['Combien pour Majorque ?'], [], {});
+  // P6.33, décision du fondateur du 2026-12-25 : un mail sans coordonnées ne sert à rien.
+  it('keeps a lukewarm or cold lead without contact details in the list, without any email or webhook', async () => {
+    const notify = vi.fn();
+    const pending = vi.fn(async () => {});
+    const tool = createLeadQualificationTool('owner@example.com', ['Combien pour Majorque ?'], [], {}, notify, pending);
 
-    await tool.execute({ lead_score: 'tiede', summary: 'Majorque', contact: '' });
+    expect(await tool.execute({ lead_score: 'tiede', summary: 'Majorque', contact: '' })).toContain('recontacté');
+    expect(await tool.execute({ lead_score: 'froid', summary: 'Curieux', contact: '' })).toContain('sans demander de coordonnées');
 
+    expect(pending.mock.calls).toEqual([['Majorque', 'tiede'], ['Curieux', 'froid']]);
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it('sends a lukewarm lead that left contact details', async () => {
+    const tool = createLeadQualificationTool('owner@example.com', ['marie@example.com'], [], {});
+    await tool.execute({ lead_score: 'tiede', summary: 'Majorque', contact: 'marie@example.com' });
     expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ subject: 'Lead qualifié (Tiède) sur votre widget Corpus.ai' }));
   });
 });

@@ -7,6 +7,7 @@ import ProductCards from '@/components/ProductCards';
 import AssistantMarkdown from '@/components/chat/AssistantMarkdown';
 import AiDisclosure from '@/components/chat/AiDisclosure';
 import { applyAnswerEvent, readSseStream, updateLastMessage, type StreamedAnswer } from '@/lib/chat/chatStream';
+import { reportProductClick } from '@/lib/chat/productClick';
 import { searchHeightMessage } from '@/lib/chat/embedSearch';
 import { LOADING_MESSAGE_INTERVAL_MS, describeLoadingStep, resolveLoadingMessages } from '@/lib/chat/loadingMessages';
 import { getOrCreateVisitorId } from '@/lib/chat/visitorId';
@@ -19,9 +20,9 @@ interface SearchTurn extends StreamedAnswer {
   question: string;
 }
 
-function TurnResult({ turn, loadingText }: { turn: SearchTurn; loadingText: string | null }) {
+function TurnResult({ chatbotId, turn, loadingText }: { chatbotId: string; turn: SearchTurn; loadingText: string | null }) {
   return (
-    <>
+    <div onClick={(e) => reportProductClick(chatbotId, turn.products, e.target)}>
       <div className="text-base leading-relaxed text-slate-900">
         {turn.content ? (
           <AssistantMarkdown content={turn.content} />
@@ -37,7 +38,7 @@ function TurnResult({ turn, loadingText }: { turn: SearchTurn; loadingText: stri
       )}
       {turn.products && turn.products.length > 0 && <ProductCards products={turn.products} layout="grid" />}
       {turn.sources && turn.sources.length > 0 && <p className="mt-3 text-xs text-slate-500">Sources : {turn.sources.join(', ')}</p>}
-    </>
+    </div>
   );
 }
 
@@ -220,7 +221,7 @@ export default function EmbedSearchWidget({
                     {i === 0 ? 'Recherche' : 'Précision'} : <span className="font-medium text-slate-900">{turn.question}</span>
                   </summary>
                   <div className="mt-2">
-                    <TurnResult turn={turn} loadingText={null} />
+                    <TurnResult chatbotId={chatbotId} turn={turn} loadingText={null} />
                   </div>
                 </details>
               ))}
@@ -233,7 +234,7 @@ export default function EmbedSearchWidget({
                 {previous.length > 0 ? 'Précision' : 'Votre recherche'} :{' '}
                 <span className="font-semibold text-slate-900">{current.question}</span>
               </p>
-              <TurnResult turn={current} loadingText={loadingText} />
+              <TurnResult chatbotId={chatbotId} turn={current} loadingText={loadingText} />
             </section>
           )}
         </div>

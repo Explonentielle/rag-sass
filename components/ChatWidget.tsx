@@ -83,6 +83,7 @@ function ThumbIcon({ className, down }: { className?: string; down?: boolean }) 
 import { LOADING_MESSAGE_INTERVAL_MS, describeLoadingStep, resolveLoadingMessages } from '@/lib/chat/loadingMessages';
 import { splitChatTables } from '@/lib/documents/markdownBlocks';
 import ProductCards from '@/components/ProductCards';
+import { reportProductClick } from '@/lib/chat/productClick';
 import AssistantMarkdown, { MARKDOWN_COMPONENTS } from '@/components/chat/AssistantMarkdown';
 import AiDisclosure from '@/components/chat/AiDisclosure';
 import { applyAnswerEvent, readSseStream, updateLastMessage, type StreamedAnswer } from '@/lib/chat/chatStream';
@@ -914,6 +915,7 @@ export default function ChatWidget({
         {messages.map((m, i) => (
           <div key={i} className={`motion-safe:animate-fade ${m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}`}>
             <div
+              onClick={isPublic ? (e) => reportProductClick(chatbotId, m.products, e.target) : undefined}
               style={m.role === 'user' && accentColor ? { backgroundColor: accentColor, color: accentText } : undefined}
               className={`max-w-[85%] break-words px-4 py-2.5 text-base leading-relaxed ${
                 m.role === 'user'

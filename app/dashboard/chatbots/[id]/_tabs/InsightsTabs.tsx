@@ -1,5 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import ChatbotStatsPanel from '@/components/ChatbotStatsPanel';
+import SalesResultsPanel from '@/components/SalesResultsPanel';
+import { loadSalesResults } from '@/lib/chat/productStats';
 import ConversationsPanel from '@/components/ConversationsPanel';
 import { Card } from '@/components/ui/Card';
 import { listAllConversationsForChatbot } from '@/lib/chat/conversations';
@@ -11,23 +13,33 @@ export async function StatsTab({ chatbot }: TabProps) {
   // Secondaires : un échec (déjà journalisé par le chargeur) ne doit pas
   // faire tomber la page. Un corpus public ne compte que les visiteurs, pour
   // que les tests de l'équipe ne faussent pas les chiffres.
-  const stats = await loadChatbotStats(supabase, chatbot.id, { visitorsOnly: chatbot.is_public }).catch(() => null);
+  const [stats, results] = await Promise.all([
+    loadChatbotStats(supabase, chatbot.id, { visitorsOnly: chatbot.is_public }).catch(() => null),
+    chatbot.is_public ? loadSalesResults(supabase, chatbot.id) : null,
+  ]);
 
   return (
-    <TabSection
-      title="Statistiques"
-      description={
-        chatbot.is_public
-          ? 'Activité des visiteurs sur les 30 derniers jours (vos propres tests ne sont pas comptés).'
-          : 'Activité sur les 30 derniers jours.'
-      }
-    >
-      {stats ? (
-        <ChatbotStatsPanel stats={stats} useDocuments={chatbot.use_documents} />
-      ) : (
-        <Card className="px-5 py-6 text-center text-sm text-slate-500">Statistiques indisponibles pour le moment.</Card>
+    <div className="space-y-10">
+      {results && (
+        <TabSection title="Résultats" description="Ce que votre assistant apporte à vos ventes, sur les 30 derniers jours.">
+          <SalesResultsPanel results={results} conversations={stats?.conversations ?? null} />
+        </TabSection>
       )}
-    </TabSection>
+      <TabSection
+        title="Statistiques"
+        description={
+          chatbot.is_public
+            ? 'Activité des visiteurs sur les 30 derniers jours (vos propres tests ne sont pas comptés).'
+            : 'Activité sur les 30 derniers jours.'
+        }
+      >
+        {stats ? (
+          <ChatbotStatsPanel stats={stats} useDocuments={chatbot.use_documents} />
+        ) : (
+          <Card className="px-5 py-6 text-center text-sm text-slate-500">Statistiques indisponibles pour le moment.</Card>
+        )}
+      </TabSection>
+    </div>
   );
 }
 

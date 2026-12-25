@@ -2109,6 +2109,13 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - Première version en ligne corrigée aussitôt : « délai de livraison » montrait des produits sans rapport, retirés ensuite. `earlyCardSources` ne montre d'avance que les fiches qui remplissent les critères demandés ; les autres demandes attendent la réponse. Recherche, tri et consignes de l'IA inchangés.
 - `components/ChatWidget.tsx` défile une fois à l'arrivée des cartes, sinon elles restaient sous le bord de la fenêtre.
 
+### 2026-12-25 : P6.33 et P6.34, prospects utiles et résultats du widget
+
+- Constat du fondateur : des emails « Coordonnées données : (aucune) », dont on ne peut rien faire. `score_and_route_lead` garde maintenant tout prospect sans email ni téléphone (`recordPendingLead`), quel que soit son score, et `completePendingLeadContact` l'envoie si le visiteur les écrit ensuite. Le webhook suit la même règle.
+- Un email annonçait 2 208 € au lieu de 2 484 € : le résumé est écrit par l'appel d'outil, avant la réponse et sans réflexion (`effort: none` avec outils). Les 13 réponses gardées de nos essais donnaient le bon total. Le résumé ne doit plus contenir de calcul.
+- Tests changés, règle changée : `agenticTools.test.ts` attendait un email pour un prospect tiède sans coordonnées ; `pendingHotLead.test.ts` suit la nouvelle signature.
+- Migration 0082 `product_stats` (essayée sur un Postgres 16 jetable : totaux, cloisonnement entre clients, écriture refusée à un membre). `/api/product-click` n'accepte qu'un produit existant d'un corpus public. Purge à 13 mois.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

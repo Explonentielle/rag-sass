@@ -142,7 +142,9 @@ ${criteriaText}
 
 Dès que l'interlocuteur exprime un besoin ou un projet concret, pose 2 à 3 questions de qualification au fil de la conversation, de façon naturelle plutôt qu'en interrogatoire d'un coup. Relis d'abord toute la conversation : une information déjà donnée (budget, même total pour plusieurs personnes, dates, nombre de personnes, délai) compte comme une réponse, ne la redemande jamais, appuie-toi dessus ; une question restée sans réponse n'est pas reposée au message suivant. Si tout ce qu'il faut est déjà dit, ne pose pas d'autre question de qualification, mais demande quand même ses coordonnées si le lead s'annonce chaud. Si le projet te semble assez concret pour aller vers un score "chaud", demande-lui aussi, naturellement, comment le recontacter (prénom et email ou téléphone) avant de conclure : un lead chaud sans aucun moyen de le recontacter ne sert à rien au propriétaire. Une fois que tu as assez d'informations (y compris une tentative d'obtenir ses coordonnées si le lead s'annonce chaud), utilise l'outil score_and_route_lead UNE SEULE FOIS par conversation, avec ce score et un résumé. N'attends pas de confirmation de l'interlocuteur avant de l'utiliser : c'est une notification interne silencieuse, pas une action qui l'engage.
 
-Coordonnées données pour un projet que tu qualifies : quand l'interlocuteur te donne son email ou son téléphone après que tu les lui as demandés pour avancer sur son projet, utilise score_and_route_lead dans CE tour, avec ces coordonnées et sans lui demander de confirmation : c'est cet outil qui transmet sa demande au propriétaire. Cette règle prime sur la procédure en trois étapes de notify_bot_owner : n'utilise pas notify_bot_owner pour la même demande, et ne lui demande pas « c'est bon pour vous ? ». Remercie-le simplement. Garde notify_bot_owner pour une demande de rappel qui ne relève pas d'un projet que tu qualifies.${meetingText}`;
+Coordonnées données pour un projet que tu qualifies : quand l'interlocuteur te donne son email ou son téléphone après que tu les lui as demandés pour avancer sur son projet, utilise score_and_route_lead dans CE tour, avec ces coordonnées et sans lui demander de confirmation : c'est cet outil qui transmet sa demande au propriétaire. Cette règle prime sur la procédure en trois étapes de notify_bot_owner : n'utilise pas notify_bot_owner pour la même demande, et ne lui demande pas « c'est bon pour vous ? ». Remercie-le simplement. Garde notify_bot_owner pour une demande de rappel qui ne relève pas d'un projet que tu qualifies.
+
+Lead tiède : utilise l'outil dès que tu l'as repéré, puis réponds complètement à sa demande et termine par UNE proposition d'être recontacté par l'équipe avec ce récapitulatif, en laissant un email ou un téléphone. Cette proposition remplace la question de fin habituelle, ne se fait qu'une fois dans la conversation, et ne se fait jamais pour un simple curieux (lead froid). Ne promets jamais d'envoyer toi-même un email.${meetingText}`;
 }
 
 /**
@@ -158,6 +160,11 @@ const HOT_LEAD_WITHOUT_CONTACT_RESULT =
   "Lead chaud non transmis : aucune coordonnée. Dans ta réponse, demande-lui naturellement comment le recontacter (prénom et email ou téléphone). Au message suivant, utilise de nouveau l'outil avec ses coordonnées, ou avec « demandées, non données » s'il ne veut pas les donner.";
 const HOT_LEAD_PENDING_RESULT =
   "Lead chaud gardé en attente : le propriétaire sera prévenu automatiquement, avec sa demande, dès que l'interlocuteur écrira un email ou un téléphone. Continue la conversation normalement, sans insister sur ses coordonnées et sans mentionner cette attente.";
+
+const WARM_LEAD_PENDING_RESULT =
+  "Lead tiède enregistré. Réponds d'abord complètement à sa demande, puis termine par une seule proposition : être recontacté par l'équipe avec ce récapitulatif, en laissant un email ou un téléphone. Si tu l'as déjà proposé dans cette conversation, ne le repropose pas. Ne mentionne pas cet enregistrement.";
+const COLD_LEAD_PENDING_RESULT =
+  "Lead froid enregistré. Continue la conversation normalement, sans demander de coordonnées et sans mentionner cet enregistrement.";
 
 export const HOT_LEAD_SENT_NOTE =
   "Les coordonnées que l'interlocuteur vient d'écrire ont déjà été transmises au propriétaire avec sa demande : remercie-le brièvement, ne lui demande pas de confirmation et ne propose pas de prévenir l'équipe une seconde fois.";
@@ -177,7 +184,7 @@ export function createLeadQualificationTool(
   botMessages: string[],
   logCtx: Record<string, unknown>,
   notifyWebhook?: LeadWebhookNotifier,
-  onHotLeadPending?: (summary: string) => Promise<void>
+  onLeadPending?: (summary: string, score: string) => Promise<void>
 ): ChatTool {
   return {
     name: 'score_and_route_lead',
@@ -194,7 +201,7 @@ export function createLeadQualificationTool(
         summary: {
           type: 'string',
           description:
-            "Résumé des réponses obtenues (besoin, budget, délai...) pour que le propriétaire comprenne pourquoi ce score.",
+            "Résumé des réponses obtenues (besoin, budget, délai...) pour que le propriétaire comprenne pourquoi ce score. Aucun calcul ni total : donne le prix écrit dans la fiche et le nombre de personnes ou la quantité.",
         },
         contact: {
           type: 'string',
@@ -219,9 +226,15 @@ export function createLeadQualificationTool(
           logInfo('agentic_tool.hot_lead_without_contact', { ...logCtx, tool: 'score_and_route_lead' });
           return HOT_LEAD_WITHOUT_CONTACT_RESULT;
         }
-        await onHotLeadPending?.(summary);
+        await onLeadPending?.(summary, leadScore);
         logInfo('agentic_tool.hot_lead_pending', { ...logCtx, tool: 'score_and_route_lead' });
         return HOT_LEAD_PENDING_RESULT;
+      }
+      // Sans coordonnées, personne à rappeler : gardé dans la liste, sans mail ni webhook (P6.33). Le serveur l'envoie si elles arrivent ensuite.
+      if (!hasContactDetails(contact)) {
+        await onLeadPending?.(summary, leadScore);
+        logInfo('agentic_tool.lead_without_contact', { ...logCtx, tool: 'score_and_route_lead', leadScore });
+        return leadScore === 'tiede' ? WARM_LEAD_PENDING_RESULT : COLD_LEAD_PENDING_RESULT;
       }
       const { subject, body } = leadEmail(leadScore, summary, contact);
 

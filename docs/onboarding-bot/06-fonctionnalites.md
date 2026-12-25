@@ -26,9 +26,9 @@ Corpus.ai ne fait pas de dimensionnement technique (charge, portée, épaisseur 
 
 ## Comment Corpus.ai qualifie-t-il les prospects ?
 
-Dans Corpus.ai, la qualification des prospects s'active dans l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations », section « Visiteurs intéressés » : cochez « Repérer les visiteurs intéressés ». Le corpus pose alors quelques questions aux visiteurs intéressés, évalue leur maturité (chaud, tiède ou froid) et vous prévient par email, sans attendre que le visiteur le demande.
+Dans Corpus.ai, la qualification des prospects s'active dans l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations », section « Visiteurs intéressés » : cochez « Repérer les visiteurs intéressés ». Le corpus pose alors quelques questions aux visiteurs intéressés, évalue leur maturité (chaud, tiède ou froid) et lui propose d'être recontacté. Vous recevez un email dès qu'il laisse un email ou un téléphone.
 
-Les prospects qualifiés et les demandes de rappel des visiteurs sont aussi listés en tête de ce sous-onglet, section « Prospects », du plus récent au plus ancien, avec leurs coordonnées et un résumé. Ils sont supprimés avec leur conversation.
+Les prospects qualifiés et les demandes de rappel des visiteurs sont aussi listés en tête de ce sous-onglet, section « Prospects à recontacter », du plus récent au plus ancien, avec leurs coordonnées et un résumé. Les visiteurs intéressés qui n'ont pas laissé de coordonnées sont regroupés dessous, sans email. Ils sont supprimés avec leur conversation.
 
 Vous pouvez préciser ce qui fait un bon prospect pour vous (« Ce qui fait un bon prospect pour vous »), par exemple « budget minimum 5 000 €, zone Île-de-France, projet sous un mois ». Laissés vides, les critères sont génériques : besoin, budget, délai.
 

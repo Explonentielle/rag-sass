@@ -77,3 +77,10 @@ export async function purgeOldUsage(admin: SupabaseClient<Database>, now: Date =
   logInfo('usage.purged', { purged: count ?? 0 });
   return { purged: count ?? 0 };
 }
+
+/** Compteurs de produits du widget (migration 0082) : même durée que la consommation. Table absente tolérée. */
+export async function purgeOldProductStats(admin: SupabaseClient<Database>, now: Date = new Date()): Promise<void> {
+  const cutoff = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - USAGE_RETENTION_MONTHS, 1)).toISOString().slice(0, 10);
+  const { error } = await admin.from('product_stats').delete().lt('day', cutoff);
+  if (error) logError('product_stats.purge_failed', { error: error.message });
+}
