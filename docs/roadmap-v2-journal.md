@@ -2122,6 +2122,10 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - Branche `tarifs-a-publier` fusionnée à la demande du fondateur, avant la création des prix dans Stripe. D'ici là, le paiement montre et débite les anciens montants (plus bas) ; les crédits supplémentaires, eux, passent tout de suite à 3 € les 100 (montant dans le code).
 - Liste du fondateur réécrite en cinq blocs (tout de suite, avant le lancement, à décider, tests, plus tard), doublons et lignes faites retirés.
 
+### 2026-12-25 : P2.6, page « Démos » qui descendait toute seule
+
+- `ChatWidget` appelait `scrollIntoView` à l'ouverture et à chaque message : le navigateur faisait aussi défiler la page. Remplacé par un défilement de la seule fenêtre de messages.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

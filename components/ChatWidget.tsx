@@ -324,7 +324,7 @@ export default function ChatWidget({
   const [transcribing, setTranscribing] = useState(false);
   const [voiceStream, setVoiceStream] = useState<MediaStream | null>(null);
   const [voiceStartedAt, setVoiceStartedAt] = useState(0);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
   // Conversation chargée d'un bloc : défilement immédiat jusqu'en bas, sans parcourir l'historique.
   const instantScrollRef = useRef(false);
   const freshVisitorRef = useRef(false);
@@ -494,12 +494,18 @@ export default function ChatWidget({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPublic, visitorId, chatbotId]);
 
+  // Fait défiler la fenêtre de messages seule : scrollIntoView entraînait aussi la page (« Démos » s'ouvrait au milieu, 2026-12-25).
+  function scrollToLatest(behavior: ScrollBehavior) {
+    const box = messagesRef.current;
+    box?.scrollTo({ top: box.scrollHeight, behavior });
+  }
+
   // Scroll only when a new message is *added* (user question + empty
   // assistant placeholder), not on every streamed token — otherwise the
   // view stays pinned to the bottom while a long answer streams in, and
   // you land on the end of it instead of the start once it's done.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: instantScrollRef.current ? 'auto' : 'smooth' });
+    scrollToLatest(instantScrollRef.current ? 'auto' : 'smooth');
     instantScrollRef.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages.length]);
@@ -508,7 +514,7 @@ export default function ChatWidget({
   const lastMessage = messages[messages.length - 1];
   const cardsBeforeText = loading && lastMessage?.role === 'assistant' && !lastMessage.content && !!lastMessage.products?.length;
   useEffect(() => {
-    if (cardsBeforeText) bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (cardsBeforeText) scrollToLatest('smooth');
   }, [cardsBeforeText]);
 
   function handleReset() {
@@ -868,7 +874,7 @@ export default function ChatWidget({
           />
         </div>
       )}
-      <div className="flex-1 space-y-4 overflow-y-auto p-6">
+      <div ref={messagesRef} className="flex-1 space-y-4 overflow-y-auto p-6">
         {appearance?.welcomeMessage && (
           <div className="flex justify-start">
             <div className="max-w-[80%] break-words rounded-lg bg-slate-100 px-4 py-2.5 text-sm leading-relaxed text-slate-900">
@@ -1042,7 +1048,6 @@ export default function ChatWidget({
             </div>
           </div>
         ))}
-        <div ref={bottomRef} />
       </div>
 
       {uploadError && (

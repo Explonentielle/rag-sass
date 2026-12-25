@@ -84,6 +84,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 1.
 | P2.3 | Comportements « Conseiller voyage » et « Conseiller matériaux » | ✅ 2026-12-09 : comportements de départ du type Catalogue (`lib/ai/prompts.ts`), réglables ensuite avec `ask_corpus` |
 | P2.4 | Démos accessibles depuis le site | ✅ 2026-12-15 : page `/demos` (les deux vrais widgets), liens depuis le haut de la page d'accueil, le menu et la section Métiers ; menu refait le 2026-12-21, rendu à revoir (batterie I10) |
 | P2.5 | Démo « Décrivez votre métier » : à l'écrit ou à la voix, catalogue fictif, guide et réglages créés pour essayer tout de suite | ✅ ouverte au public le 2026-12-25 (migration 0081 appliquée). Première création réelle : 28 s, 20 fiches. Dictée non essayée. Test J91. Suite possible : garder sa démo en créant son compte, partir de l'adresse de son site |
+| P2.6 | Page « Démos » : ne descend plus toute seule jusqu'aux chats | ✅ 2026-12-25 : le chat ne fait défiler que sa propre fenêtre, partout où il est affiché. Test J96 |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 2.
 
@@ -315,7 +316,7 @@ cochée est retirée à la session suivante.
 toi en priorité »), dans cet ordre :
 - [ ] Livrés le 2026-12-25 : J89 nouveaux prix, J90 le moins cher, J91 démo « Décrivez
   votre métier », J92 régions françaises, J93 produits avant le texte, J94 prospects,
-  J95 clics (après la migration 0082).
+  J95 clics (après la migration 0082), J96 page « Démos » ouverte en haut.
 - [ ] Avant le lancement : J77 suppression d'un corpus par un membre, J78 et J79
   Stripe en mode test, J87 inscription dans deux onglets, J88 dictée.
 - [ ] Après les actions du VPS : J36 sauvegarde et restauration d'essai, J41 et J75.
