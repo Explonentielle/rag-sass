@@ -108,7 +108,7 @@ export function buildCustomDemo(raw: unknown): CustomDemo | null {
     questions: cleanList(r.questions, 120, 4).filter(Boolean),
     systemPrompt: `${template.split("[nom de l'entreprise]").join(companyName)}
 
-Démonstration : ${companyName} et son catalogue sont fictifs. Les fiches n'ont pas de lien : n'en parle pas. Si un visiteur veut acheter, réserver ou être recontacté, dis-lui simplement que c'est une démonstration.`,
+Démonstration : ${companyName} et son catalogue sont fictifs. Les fiches n'ont pas de lien : n'en parle pas. Si un visiteur veut commander, acheter, réserver ou être recontacté, ta première phrase dit que c'est une démonstration et que rien ne peut être commandé ici ; tu peux ensuite expliquer comment cela se passerait.`,
     products: catalogProducts(rows).products,
     fields: detectCatalogFields(rows, detectColumns(rows)),
     guide: typeof r.guide === 'string' ? r.guide.trim().slice(0, 6000) : '',

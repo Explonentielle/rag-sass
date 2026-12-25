@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeTerm, placeTerms, resolvePlace } from '@/lib/rag/geo';
+import { normalizeTerm, placeQueryTerms, placeTerms, resolvePlace } from '@/lib/rag/geo';
 
 describe('normalizeTerm', () => {
   it('drops case, accents and punctuation', () => {
@@ -50,5 +50,32 @@ describe('resolvePlace', () => {
     expect(resolvePlace('Grande-Bretagne')).toBe('royaume uni');
     expect(resolvePlace('Bassin méditerranéen')).toBe('mediterranee');
     expect(resolvePlace('Bretagne')).toBe('bretagne');
+  });
+});
+
+describe('French regions and departments (roadmap V2 P3.30)', () => {
+  it('places a region, a department or a resort in France', () => {
+    for (const p of ['Vendée (Saint-Jean-de-Monts)', 'Bretagne (Perros-Guirec)', 'Ardèche (Vallon-Pont-d’Arc)', 'Pyrénées (Cauterets)', 'Alpes (Les Arcs)']) {
+      expect(placeTerms([p])).toContain('france');
+    }
+  });
+
+  it('never places the mountains of another country in France', () => {
+    for (const p of ['Suisse (Alpes)', 'Japon (Tokyo, Kyoto, Alpes)', 'Espagne > Pyrénées', 'Vietnam > Nord', 'Grande-Bretagne']) {
+      expect(placeTerms([p])).not.toContain('france');
+    }
+  });
+});
+
+describe('placeQueryTerms (roadmap V2 P3.30)', () => {
+  it('asks for a country with the places it contains, under all their names', () => {
+    expect(placeQueryTerms('France')).toEqual(expect.arrayContaining(['france', 'bretagne', 'vendee', 'corse', 'martinique', 'les arcs']));
+    expect(placeQueryTerms('Espagne')).toEqual(expect.arrayContaining(['espagne', 'majorque', 'mallorca']));
+    expect(placeQueryTerms('Espagne')).not.toContain('france');
+  });
+
+  it('keeps a precise or unknown place as it is', () => {
+    expect(placeQueryTerms('Vendée')).toEqual(['vendee']);
+    expect(placeQueryTerms('Perros-Guirec')).toEqual(['perros guirec']);
   });
 });

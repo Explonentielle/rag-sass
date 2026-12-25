@@ -2096,6 +2096,13 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - Cause trouvée du camping oublié : `lib/rag/geo.ts` ne rattache pas la Vendée, la Bretagne, l'Ardèche, les Pyrénées ni les Alpes à la France.
 - Avis d'un agent sans contexte : 6 sur 10. Bloquants selon lui : totaux de groupe, essai gratuit trompeur, témoignages. Sur les totaux familiaux, ses questions rejouées deux fois donnent des calculs justes ; l'oubli du camping, lui, se reproduit.
 
+### 2026-12-25 : P3.30, régions françaises, et ouverture de la démo P2.5
+
+- `lib/rag/geo.ts` : régions, départements et stations rattachés à la France. Écartés exprès, parce qu'ils existent ailleurs ou sont des mots courants : Alpes, Pyrénées, Nord, Centre, Manche, Lot, Cher, Creuse.
+- `placeQueryTerms` : « France » cherche aussi les lieux qu'elle contient. Les fiches déjà indexées sont trouvées sans recalcul, dans tous les corpus.
+- Test périmé mis à jour : `facets.test.ts` attendait exactement `['etats unis']` pour « USA » ; la recherche demande maintenant aussi les lieux contenus.
+- Migration 0081 appliquée en production avec l'accord du fondateur : la démo « Décrivez votre métier » est visible sur `/demos`.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

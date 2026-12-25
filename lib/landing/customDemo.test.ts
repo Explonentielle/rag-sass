@@ -41,6 +41,7 @@ describe('buildCustomDemo (roadmap V2 P2.5)', () => {
     expect(demo.fields.map((f) => f.label)).toEqual(expect.arrayContaining(['Catégorie', 'Couleur']));
     expect(demo.systemPrompt).toContain('Fleurs du Talus');
     expect(demo.systemPrompt).not.toContain('[nom');
+    expect(demo.systemPrompt).toContain('rien ne peut être commandé ici');
     expect(demo.questions).toEqual(['Un bouquet à moins de 20 € ?']);
   });
 

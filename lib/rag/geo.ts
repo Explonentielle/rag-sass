@@ -27,6 +27,140 @@ France < Europe
 Corse < France, Méditerranée
 Côte d'Azur = Riviera française < France, Méditerranée
 Provence < France
+Auvergne-Rhône-Alpes < France
+Auvergne < France
+Rhône-Alpes < France
+Bourgogne-Franche-Comté < France
+Bourgogne < France
+Franche-Comté < France
+Bretagne < France
+Centre-Val de Loire < France
+Val de Loire < France
+Grand Est < France
+Alsace < France
+Lorraine < France
+Champagne-Ardenne < France
+Hauts-de-France < France
+Picardie < France
+Île-de-France < France
+Normandie < France
+Nouvelle-Aquitaine < France
+Aquitaine < France
+Limousin < France
+Poitou-Charentes < France
+Occitanie < France
+Languedoc-Roussillon < France
+Languedoc < France
+Roussillon < France
+Midi-Pyrénées < France
+Pays de la Loire < France
+Provence-Alpes-Côte d'Azur = PACA < France
+Allier < France
+Alpes-de-Haute-Provence < France
+Hautes-Alpes < France
+Alpes-Maritimes < France
+Ardèche < France
+Ariège < France
+Aude < France
+Aveyron < France
+Bouches-du-Rhône < France
+Calvados < France
+Cantal < France
+Charente < France
+Charente-Maritime < France
+Corrèze < France
+Corse-du-Sud < France
+Haute-Corse < France
+Côte-d'Or < France
+Côtes-d'Armor < France
+Dordogne < France
+Doubs < France
+Drôme < France
+Eure-et-Loir < France
+Finistère < France
+Gard < France
+Haute-Garonne < France
+Gers < France
+Gironde < France
+Hérault < France
+Ille-et-Vilaine < France
+Indre-et-Loire < France
+Isère < France
+Landes < France
+Loir-et-Cher < France
+Haute-Loire < France
+Loire-Atlantique < France
+Loiret < France
+Lot-et-Garonne < France
+Lozère < France
+Maine-et-Loire < France
+Morbihan < France
+Nièvre < France
+Pas-de-Calais < France
+Puy-de-Dôme < France
+Pyrénées-Atlantiques < France
+Hautes-Pyrénées < France
+Pyrénées-Orientales < France
+Bas-Rhin < France
+Haut-Rhin < France
+Haute-Saône < France
+Saône-et-Loire < France
+Sarthe < France
+Savoie < France
+Haute-Savoie < France
+Seine-Maritime < France
+Seine-et-Marne < France
+Yvelines < France
+Deux-Sèvres < France
+Tarn < France
+Tarn-et-Garonne < France
+Vaucluse < France
+Vendée < France
+Haute-Vienne < France
+Vosges < France
+Yonne < France
+Essonne < France
+Hauts-de-Seine < France
+Seine-Saint-Denis < France
+Val-de-Marne < France
+Val-d'Oise < France
+Territoire de Belfort < France
+Alpes françaises < France
+Alpes du Nord < France
+Alpes du Sud < France
+Pays basque français < France
+Périgord < France
+Cévennes < France
+Camargue < France
+Luberon < France
+Verdon < France
+Baie de Somme < France
+Mont-Saint-Michel < France
+Île de Ré < France
+Île d'Oléron < France
+Belle-Île-en-Mer < France
+Noirmoutier < France
+Bassin d'Arcachon < France
+Côte de Granit rose < France
+Côte d'Opale < France
+Biarritz < France
+Saint-Malo < France
+Deauville < France
+Chamonix < France
+Megève < France
+Courchevel < France
+Méribel < France
+Val Thorens < France
+Val d'Isère < France
+Tignes < France
+Les Arcs < France
+La Plagne < France
+Les Deux Alpes < France
+Alpe d'Huez < France
+Serre Chevalier < France
+Cauterets < France
+Font-Romeu < France
+Saint-Lary < France
 Guadeloupe < France, Caraïbes, Outre-mer
 Martinique < France, Caraïbes, Outre-mer
 Réunion = La Réunion | Île de la Réunion < France, Océan Indien, Afrique, Outre-mer
@@ -296,6 +430,23 @@ export function placeTerms(values: string[]): string[] {
 export function resolvePlace(value: string): string {
   const term = normalizeTerm(value);
   return lookupPlace(term)?.canonical ?? term;
+}
+
+/**
+ * Termes d'index qui répondent à un lieu demandé : lui-même et tous les lieux de la table qu'il contient, sous tous
+ * leurs noms (« France » : Bretagne, Vendée…). Une fiche indexée avant l'ajout d'un lieu à la table est ainsi trouvée
+ * sans recalcul (roadmap V2 P3.30).
+ */
+export function placeQueryTerms(value: string): string[] {
+  const wanted = resolvePlace(value);
+  const terms = new Set([wanted]);
+  if (!PLACE_INDEX.has(wanted)) return [...terms];
+  for (const [name, entry] of PLACE_INDEX) {
+    const ancestors = new Set<string>();
+    withAncestors(entry, ancestors);
+    if (ancestors.has(wanted)) terms.add(name);
+  }
+  return [...terms];
 }
 
 /** Une valeur désigne-t-elle un lieu de la table (pays, île, zone, continent) dans l'un de ses niveaux ? */

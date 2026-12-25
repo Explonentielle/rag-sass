@@ -13,6 +13,7 @@ import {
   withSuperlativeSort,
   type QueryCriteria,
 } from '@/lib/rag/facets';
+import { placeQueryTerms } from '@/lib/rag/geo';
 import type { CatalogField } from '@/types/database';
 
 // Critères génériques (roadmap V2 P3.1 bis) : lus selon les champs du corpus.
@@ -127,12 +128,14 @@ describe('criteriaClauses', () => {
       }),
       VOYAGE
     );
+    // Le pays et les lieux qu'il contient (roadmap V2 P3.30).
+    expect(placeQueryTerms('USA')[0]).toBe('etats unis');
     expect(clauses).toEqual([
       {
         nested: {
           path: 'facet_terms',
           ignore_unmapped: true,
-          query: { bool: { filter: [{ term: { 'facet_terms.key': 'destination' } }, { terms: { 'facet_terms.value': ['etats unis'] } }] } },
+          query: { bool: { filter: [{ term: { 'facet_terms.key': 'destination' } }, { terms: { 'facet_terms.value': placeQueryTerms('USA') } }] } },
         },
       },
       {

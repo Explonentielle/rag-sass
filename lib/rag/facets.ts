@@ -1,5 +1,5 @@
 import { documentTitle, leadingMetaLines, MAX_CARD_LINES } from '@/lib/rag/chunkContext';
-import { normalizeTerm, placeTerms, resolvePlace } from '@/lib/rag/geo';
+import { normalizeTerm, placeQueryTerms, placeTerms } from '@/lib/rag/geo';
 import { fieldForColumn, isNumericField, type CatalogField } from '@/lib/catalog/catalogFields';
 import { displayDay, parseIsoDay } from '@/lib/catalog/dates';
 
@@ -225,7 +225,7 @@ export function criteriaClauses(c: QueryCriteria, fields: CatalogField[]): EsCla
     } else {
       const matching = (values: string[]) =>
         field.type === 'lieu'
-          ? nested('facet_terms', [{ term: { 'facet_terms.key': field.key } }, { terms: { 'facet_terms.value': values.map(resolvePlace) } }])
+          ? nested('facet_terms', [{ term: { 'facet_terms.key': field.key } }, { terms: { 'facet_terms.value': [...new Set(values.flatMap(placeQueryTerms))] } }])
           : // Expression dans la valeur, mots ramenés à leur racine : « tout compris »
             // trouve « Tout compris avec une offre culinaire », « circuits » trouve « Circuit ».
             // Plus la valeur exacte : une valeur faite d'un mot vide du français (« EN »,
