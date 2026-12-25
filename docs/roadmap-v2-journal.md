@@ -2045,6 +2045,14 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - `mammoth` 1.12.1 vers 1.13.1 (`package-lock.json` seul), essayé sur un vrai .docx avec tableau. `cross-spawn` reste en 7.0.6 : `@opencode-ai/sdk`, dépendance de `promptfoo`, exige cette version exacte.
 - Rien vu à l'écran.
 
+### 2026-12-25 : jsdom 31, essai annulé (panne de quelques minutes)
+
+- Mise à jour poussée puis annulée : en production, toute route qui charge `lib/rag/extract.ts` répondait 500 (ajout de pages et de documents, import par adresse, serveur MCP, rappels). `/api/health` restait vert, car il ne charge pas cette bibliothèque.
+- Cause : `jsdom` 31 charge par `require()` des modules ES (`@exodus/bytes`). Node 24 l'accepte sur le VPS, l'exécution de Vercel le refuse (`ERR_REQUIRE_ESM`). Compilation, tests et application démarrée localement ne pouvaient pas le voir.
+- Aucun rappel manqué : le planificateur repasse toutes les quelques minutes, contrôlé en base.
+- Règle pour la suite : une bibliothèque serveur qui change de version majeure s'essaie d'abord sur un déploiement de prévisualisation Vercel (branche à part), jamais directement sur `main`.
+- La faille de `parse5` reste donc ouverte : une page piégée, ajoutée par un membre, peut bloquer l'analyse de cette page.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

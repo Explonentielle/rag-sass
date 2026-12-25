@@ -279,14 +279,14 @@ cochée est retirée à la session suivante.
   `https://rag-sass-seven.vercel.app/api/health`, toutes les 5 minutes, alerte
   email (`docs/deployment.md`, section 13).
 - [ ] Vercel : vérifier que `PRODUCT_OWNER_EMAIL` (email quotidien de panne)
-  et `CRON_SECRET` (protège les tâches planifiées) sont définies.
+  est définie. `CRON_SECRET` l'est : les rappels partent, et leur route refuse tout appel sans elle.
 - [ ] Supabase : « Confirm email » activé ou non (rappel dans les Actions) ;
   le dire à Claude pour aligner `deployment.md`, le README et l'aide.
 - [ ] Supabase : modèles d'email et URL du mot de passe oublié et de
   l'invitation (P0.6) ; protection contre les mots de passe compromis (P0.7).
 
 - [ ] P6.27 double authentification : l'activer sur votre compte administrateur (Paramètres, Mon compte), garder la clé affichée dans le gestionnaire de mots de passe.
-- [ ] P6.28 audit : `mammoth` à jour le 2026-12-25 (1.13.1). `cross-spawn` bloqué en 7.0.6 par `promptfoo` (outil de test), faille sous Windows seulement : dire si on le force dans `package.json`. Décider aussi de `jsdom` (24 vers 31, à tester sur l'import de pages).
+- [ ] P6.28 audit : `mammoth` à jour le 2026-12-25 (1.13.1). `cross-spawn` bloqué en 7.0.6 par `promptfoo` (outil de test), faille sous Windows seulement : dire si on le force dans `package.json`. `jsdom` 31 essayé et annulé le même jour (panne en production, voir le journal) : rester en 24 tant que Vercel refuse les modules qu'il charge.
 - [ ] Bot de support : recharger les pages d'aide 02 à 09 de `docs/onboarding-bot/` (modifiées les 2026-12-24 et 25 ; le serveur MCP Corpus.ai n'était pas disponible dans la session).
 - [ ] P6.23 bulles d'aide : dire si le mot « corpus » doit changer pour les clients.
 
