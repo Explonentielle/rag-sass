@@ -2079,7 +2079,15 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - Constat en production : la même question donnait tantôt Disneyland Paris à 210 € (55 offres triées), tantôt Islande à 2 450 € (aucun tri, quelques extraits pris par ressemblance). Mesure : 4 bonnes réponses sur 8.
 - Cause : dans la consigne de tri (`lib/ai/openai.ts`), « seulement si la demande a aussi un filtre » visait « pas cher », mais la phrase pouvait se lire aussi pour « le moins cher ».
 - Correctif : trois règles séparées (superlatif : toujours trié ; « pas cher » : seulement avec un filtre ; sinon aucun tri), et `withSuperlativeSort` (`lib/rag/facets.ts`) qui impose le tri par prix sur « le/la/les moins (plus) cher » quand le modèle l'oublie. Limité à la première question : dans une suite, le sujet vient de la conversation.
-- Contrôle de non-régression : 24 questions variées sur les deux démos (tris, filtres, suites, décompte, conditions, saisons, référence, calcul, faute de frappe, anglais, produit absent), 24 justes sur 24 à deux passages avant la mise en ligne.
+- Contrôle de non-régression : 24 questions variées sur les deux démos (tris, filtres, suites, décompte, conditions, saisons, référence, calcul, faute de frappe, anglais, produit absent), 24 justes sur 24 à deux passages avant la mise en ligne et 24 sur 24 après ; la question fautive est juste 12 fois sur 12. Conversations naïves 2 et 4 rejouées sur la démo. À surveiller : une réponse, sur l'ensemble, contenait un bout de brouillon du modèle (« 14,? TTC calculate… »), non reproduit en 6 essais.
+
+### 2026-12-25 : P2.5, démo « Décrivez votre métier »
+
+- Page `/demos`, encadré « Et pour votre métier ? » : texte libre ou dictée (60 secondes), puis un seul appel au modèle invente l'entreprise, 20 produits, un guide et 4 questions (`lib/landing/customDemo.ts`). Les fiches passent par le même code que l'import de catalogue (`catalogProducts`, `detectCatalogFields`), le chat est le vrai widget public.
+- Rangement : une organisation réservée sans membre (migration 0081), au palier Pro sans dépassement : 1 000 crédits par mois au plus pour toutes les démos. Corpus limité à notre site (`allowed_origins`).
+- Limites : 3 créations par adresse IP et par jour, 40 par jour en tout ; dictée 6 et 120. Compteur illisible : refus.
+- Effacement : étape « demos » du cron de nuit, démos de plus de 24 heures, donc 48 heures au plus. La description n'est ni enregistrée ni journalisée.
+- Pas encore fait : garder la démo en créant son compte ; partir de l'adresse d'un site. Durée et coût réels d'une création non mesurés avant l'application de la migration.
 
 ## Dette réglée
 

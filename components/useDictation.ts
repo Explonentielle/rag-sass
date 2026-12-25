@@ -7,7 +7,7 @@ import { describeFailedResponse } from '@/lib/userErrors';
 // Un clic démarre, un second clic arrête et lance la transcription.
 const MAX_DICTATION_MS = 3 * 60 * 1000;
 
-export function useDictation(onText: (text: string) => void) {
+export function useDictation(onText: (text: string) => void, { url = '/api/transcribe', maxMs = MAX_DICTATION_MS } = {}) {
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +38,7 @@ export function useDictation(onText: (text: string) => void) {
     try {
       const form = new FormData();
       form.set('file', blob, 'dictation.webm');
-      const res = await fetch('/api/transcribe', { method: 'POST', body: form });
+      const res = await fetch(url, { method: 'POST', body: form });
       if (!res.ok) {
         setError(describeFailedResponse(res.status, await res.text().catch(() => '')));
         return;
@@ -62,7 +62,7 @@ export function useDictation(onText: (text: string) => void) {
     setError(null);
 
     if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      setError("Votre navigateur ne permet pas la dictée. Saisissez l'action à l'écrit.");
+      setError("Votre navigateur ne permet pas la dictée. Écrivez votre texte à la place.");
       return;
     }
 
@@ -95,7 +95,7 @@ export function useDictation(onText: (text: string) => void) {
     setStream(micStream);
     setStartedAt(Date.now());
     setRecording(true);
-    timeoutRef.current = setTimeout(() => recorder.state !== 'inactive' && recorder.stop(), MAX_DICTATION_MS);
+    timeoutRef.current = setTimeout(() => recorder.state !== 'inactive' && recorder.stop(), maxMs);
   }
 
   return { recording, transcribing, stream, startedAt, error, toggle, clearError: () => setError(null) };

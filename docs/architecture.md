@@ -724,3 +724,11 @@ Documents internes, Analyse de documents ; « widget » pour ce qui se passe
 sur le site du client. « Assistant IA » ne reste que dans la mention légale
 du widget (règlement européen sur l'IA), les noms de modèles de comportement
 et le libellé de type renvoyé aux outils d'IA (MCP), figé par ses tests.
+
+## Démo « Décrivez votre métier » (roadmap V2 P2.5)
+
+`POST /api/public-demo` (sans compte, limité par adresse IP, par jour et par
+quota) fait inventer un catalogue par le modèle, puis crée un corpus public
+dans une organisation réservée (`DEMO_ORG_ID`, migration 0081). Le chat passe
+par `/api/public-chat`, comme tout widget. Le cron `purge-conversations`
+efface les démos de plus de 24 heures.

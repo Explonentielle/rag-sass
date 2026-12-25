@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import ChatWidget from '@/components/ChatWidget';
 import TopNav from '@/components/landing/TopNav';
+import CustomDemo from '@/components/landing/CustomDemo';
 import DemoSettingsDialog from '@/components/landing/DemoSettingsDialog';
 import { demoProductGroups } from '@/lib/landing/demoCatalogs';
 import { loadDemoSettings } from '@/lib/landing/demoSettings';
+import { customDemoAvailable } from '@/lib/landing/customDemo';
 import { PUBLIC_DEMOS } from '@/lib/landing/demos';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { loadPublicWidgetConfig } from '@/lib/chat/publicWidgetConfig';
@@ -19,9 +21,10 @@ export const revalidate = 60;
 // Démos publiques (roadmap V2 P2.4) : les vrais widgets de deux corpus de démonstration, avec leurs réglages.
 export default async function DemosPage() {
   const admin = getAdminClient();
-  const [configs, settings] = await Promise.all([
+  const [configs, settings, customDemo] = await Promise.all([
     Promise.all(PUBLIC_DEMOS.map((demo) => loadPublicWidgetConfig(admin, demo.corpusId))),
     Promise.all(PUBLIC_DEMOS.map((demo) => loadDemoSettings(admin, demo.corpusId))),
+    customDemoAvailable(admin),
   ]);
 
   return (
@@ -37,6 +40,8 @@ export default async function DemosPage() {
           Deux corpus réels, remplis avec les catalogues d’entreprises inventées : ce que vous voyez ici est exactement le
           widget que vos visiteurs auraient sur votre site.
         </p>
+
+        {customDemo && <CustomDemo />}
 
         <div className="mt-10 grid gap-8 lg:grid-cols-2">
           {PUBLIC_DEMOS.map((demo, i) => (

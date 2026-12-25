@@ -18,7 +18,13 @@ export function ipFingerprint(ip: string): string {
   return createHash('sha256').update(`corpus-ai:${ip}`).digest('hex').slice(0, 16);
 }
 
-async function hit(admin: SupabaseClient<Database>, key: string, limit: number, windowSeconds: number) {
+/** Compteur partagé d'une clé ; null si la base ne répond pas : l'appelant choisit d'accepter ou de refuser. */
+export async function sharedRateHit(
+  admin: SupabaseClient<Database>,
+  key: string,
+  limit: number,
+  windowSeconds: number
+): Promise<{ allowed: boolean; retryAfterSeconds?: number } | null> {
   try {
     const { data, error } = await admin.rpc('rate_hit', { p_key: key, p_limit: limit, p_window_seconds: windowSeconds });
     const row = Array.isArray(data) ? data[0] : null;
@@ -27,8 +33,12 @@ async function hit(admin: SupabaseClient<Database>, key: string, limit: number, 
   } catch (err) {
     logWarn('rate_limit.shared_failed', { error: err instanceof Error ? err.message : String(err) });
   }
+  return null;
+}
+
+async function hit(admin: SupabaseClient<Database>, key: string, limit: number, windowSeconds: number) {
   // Base injoignable : la limite en mémoire, déjà passée, reste la seule.
-  return { allowed: true };
+  return (await sharedRateHit(admin, key, limit, windowSeconds)) ?? { allowed: true };
 }
 
 /** Une question de plus depuis cette adresse sur ce corpus, à la minute et à la journée. */

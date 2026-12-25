@@ -6,6 +6,7 @@ import { purgeMcpJournal } from '@/lib/mcp/writeJournal';
 import { sweepOrphans } from '@/lib/maintenance/orphanSweep';
 import { purgeImportFiles } from '@/lib/catalog/importFiles';
 import { purgeAbandonedUploads } from '@/lib/documents/abandonedUploads';
+import { purgeCustomDemos } from '@/lib/landing/customDemo';
 import { runDailyHealthAlert } from '@/lib/monitoring/dailyHealthAlert';
 import { logError } from '@/lib/logger';
 
@@ -54,6 +55,8 @@ export async function GET(request: Request) {
   const importFiles = await step('imports', () => purgeImportFiles(admin));
   // Envois directs MCP (get_upload_url) jamais terminés par finish_upload.
   const uploads = await step('envois', () => purgeAbandonedUploads(admin));
+  // Démos « Décrivez votre métier » de plus de 24 heures (roadmap V2 P2.5).
+  const customDemos = await step('demos', () => purgeCustomDemos(admin));
   // Restes d'un corpus supprimé : fichiers stockés et segments de l'index orphelins.
   const orphans = await step('orphelins', () => sweepOrphans(admin));
   return NextResponse.json(
@@ -62,6 +65,7 @@ export async function GET(request: Request) {
       trashedDocumentsPurged: documents?.purged ?? null,
       importFilesRemoved: importFiles?.removed ?? null,
       abandonedUploadsRemoved: uploads?.removed ?? null,
+      customDemosRemoved: customDemos?.removed ?? null,
       orphans,
       healthOk: health?.ok ?? null,
       ...(failures.length > 0 && { errors: failures }),
