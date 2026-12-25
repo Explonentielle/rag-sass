@@ -2033,7 +2033,7 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 ### 2026-12-25 : P6.29, optimisations de la base
 
 - Mesuré en prod : 26 clés étrangères sans index, 3 règles d'accès qui appellent `auth.uid()` à chaque ligne. Tables encore petites (8 123 documents, 50 conversations, 938 lignes de consommation) : aucun gain visible attendu aujourd'hui, c'est pour la montée en charge.
-- Migration 0078 : index et `alter policy` seulement, pour ne rien supprimer ni laisser une table sans règle. Pas encore appliquée.
+- Migration 0078 : index et `alter policy` seulement, pour ne rien supprimer ni laisser une table sans règle. Appliquée le jour même avec l'accord du fondateur (version `20261225115631`), vérifiée : règles réécrites à droits égaux, aucun index invalide. `documents.api_key_id` garde son index partiel existant (même nom, donc non recréé), qui suffit.
 - Relevé de consommation (`usage_events`) : 13 mois entiers gardés, purge dans la tâche quotidienne. Le plus ancien date du 2026-11-29 : rien ne sera effacé avant janvier 2028.
 - P6.28 et le travail de la nuit (G1, G5, G12, G15) poussés en production avec l'accord du fondateur.
 
