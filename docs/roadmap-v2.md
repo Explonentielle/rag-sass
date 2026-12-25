@@ -327,13 +327,14 @@ puis le reste des sections B à J.
 **Lancement**
 - [ ] P0.2 nom de domaine, puis P0.3 domaine vérifié chez Resend sur ce
   domaine.
-- [ ] P1.1 nouveaux prix : dans Stripe, ajouter un prix mensuel à Solo (19 €),
-  Pro (79 €) et PME (199 €), et un prix Métier (499 €) si besoin ; copier les
-  identifiants `price_...` dans Vercel (`STRIPE_PRICE_SOLO`, `STRIPE_PRICE_PRO`,
-  `STRIPE_PRICE_PME`, `STRIPE_PRICE_METIER`) ; dans le portail client Stripe,
-  remplacer les anciens prix par les nouveaux. Puis le dire à Claude, qui publie
-  la branche locale `tarifs-a-publier` (VPS, compte `review`) : le déploiement
-  prend en même temps les nouvelles variables. Recharger ensuite les pages d'aide 02 et 09.
+- [ ] P1.1 nouveaux prix (reporté par le fondateur le 2026-12-25, « pas de suite ») :
+  dans Stripe, sur chaque offre existante, ajouter un prix mensuel (Solo 19 €,
+  Pro 79 €, PME 199 €), le mettre par défaut, archiver l'ancien, et remplacer les
+  anciens prix dans le portail client. Puis envoyer à Claude les trois
+  identifiants `price_...` et le mode (test ou réel) : Claude les met dans Vercel
+  (`STRIPE_PRICE_SOLO`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_PME`), publie la branche
+  locale `tarifs-a-publier` (VPS, compte `review`, dossier `~/rag-sass-tarifs`)
+  et recharge les pages d'aide 02 et 09. Ensuite, batterie J89.
 - [ ] Prix des crédits supplémentaires (2 € les 100) à revoir avec les nouveaux
   prix : 3 000 crédits reviennent à 119 € au Pro, contre 199 € au PME. Proposition 💡 : 5 € les 100 (attend le feu vert).
 - [ ] P0.4 Stripe en mode live.
