@@ -2037,6 +2037,14 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - Relevé de consommation (`usage_events`) : 13 mois entiers gardés, purge dans la tâche quotidienne. Le plus ancien date du 2026-11-29 : rien ne sera effacé avant janvier 2028.
 - P6.28 et le travail de la nuit (G1, G5, G12, G15) poussés en production avec l'accord du fondateur.
 
+### 2026-12-25 : P6.22 point 4, identité de marque ; mise à jour de mammoth
+
+- Paramètres, « Votre marque » (`components/OrgBrandForm.tsx`, `/api/organizations/[id]/brand`) : logo, nom de l'assistant et couleur, réservés aux propriétaires et administrateurs. Chaque réglage vide d'un corpus reprend celui de l'organisation (`lib/chat/orgBrand.ts`) : widget, barre de recherche, aperçu, Tester et chat de l'équipe. Les corpus déjà réglés ne changent pas.
+- Limite : un corpus ne peut pas demander « aucun logo » quand l'organisation en a un ; il faut lui en donner un autre.
+- Migration 0079 : trois colonnes sur `organizations`, écrite, pas encore appliquée ; sans elle, la section est cachée et rien ne change.
+- `mammoth` 1.12.1 vers 1.13.1 (`package-lock.json` seul), essayé sur un vrai .docx avec tableau. `cross-spawn` reste en 7.0.6 : `@opencode-ai/sdk`, dépendance de `promptfoo`, exige cette version exacte.
+- Rien vu à l'écran.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

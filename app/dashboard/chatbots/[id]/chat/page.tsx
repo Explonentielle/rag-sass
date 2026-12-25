@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import ChatWidget from '@/components/ChatWidget';
 import { logQueryError } from '@/lib/supabaseResult';
 import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
+import { loadOrgBrand, withOrgBrand } from '@/lib/chat/orgBrand';
 import { toWidgetAppearance } from '@/lib/chat/widgetAppearance';
 
 export default async function ChatPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
@@ -12,12 +13,13 @@ export default async function ChatPage({ params: paramsPromise }: { params: Prom
 
   const { data: chatbotData, error: chatbotError } = await supabase
     .from('chatbots')
-    .select('id, name, use_case, allow_visitor_uploads, loading_messages, show_loading_steps, bot_name, welcome_message, suggested_questions, logo_path')
+    .select('id, organization_id, name, use_case, allow_visitor_uploads, loading_messages, show_loading_steps, bot_name, welcome_message, suggested_questions, logo_path')
     .eq('id', params.id)
     .single();
   const chatbot = logQueryError('chat_page.chatbot_failed', { chatbotId: params.id }, chatbotData, chatbotError);
 
   if (!chatbot) notFound();
+  const shown = withOrgBrand(chatbot, await loadOrgBrand(supabase, chatbot.organization_id));
 
   return (
     <div className="flex h-[calc(100vh-9rem)] flex-col">
@@ -34,8 +36,8 @@ export default async function ChatPage({ params: paramsPromise }: { params: Prom
         loadingMessages={chatbot.loading_messages ?? undefined}
         showLoadingSteps={chatbot.show_loading_steps}
         allowUploads={chatbot.use_case === 'site_widget' && chatbot.allow_visitor_uploads}
-        appearance={toWidgetAppearance(chatbot, {
-          logoUrl: getLogoPublicUrl(supabase, chatbot.logo_path),
+        appearance={toWidgetAppearance(shown, {
+          logoUrl: getLogoPublicUrl(supabase, shown.logo_path),
           showBranding: false,
         })}
       />

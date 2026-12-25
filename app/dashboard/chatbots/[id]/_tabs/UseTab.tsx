@@ -8,6 +8,7 @@ import { DocumentStatusBadge } from '@/components/DocumentStatusBadge';
 import DeleteDocumentButton from '@/components/DeleteDocumentButton';
 import { Card } from '@/components/ui/Card';
 import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
+import { loadOrgBrand, withOrgBrand } from '@/lib/chat/orgBrand';
 import { toWidgetAppearance } from '@/lib/chat/widgetAppearance';
 import { logQueryError } from '@/lib/supabaseResult';
 import { corpusKind } from '@/lib/ai/corpusModels';
@@ -17,6 +18,7 @@ import { TabSection, type TabProps } from './shared';
 export async function ChatTab({ chatbot }: TabProps) {
   const supabase = await createClient();
   const isSite = corpusKind(chatbot.use_case) === 'site';
+  const shown = withOrgBrand(chatbot, await loadOrgBrand(supabase, chatbot.organization_id));
 
   return (
     <TabSection
@@ -33,8 +35,8 @@ export async function ChatTab({ chatbot }: TabProps) {
           loadingMessages={chatbot.loading_messages ?? undefined}
           showLoadingSteps={chatbot.show_loading_steps}
           allowUploads={isSite && chatbot.allow_visitor_uploads}
-          appearance={toWidgetAppearance(chatbot, {
-            logoUrl: getLogoPublicUrl(supabase, chatbot.logo_path),
+          appearance={toWidgetAppearance(shown, {
+            logoUrl: getLogoPublicUrl(supabase, shown.logo_path),
             showBranding: false,
           })}
         />

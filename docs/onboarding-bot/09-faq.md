@@ -215,6 +215,8 @@ Oui. Dans Corpus.ai, l'onglet Personnaliser d'un corpus permet de régler, avec 
 - le message d'accueil ;
 - jusqu'à 4 questions proposées aux visiteurs. À partir du palier Pro, la mention « Propulsé par Corpus.ai » disparaît du widget. La mention « Vous échangez avec un assistant IA » reste toujours affichée, quel que soit le palier.
 
+Le logo, le nom et la couleur se règlent aussi une seule fois pour tous vos corpus, dans Paramètres, section « Votre marque ».
+
 Corpus.ai ne propose pas d'offre revendeur en marque blanche pour les agences web.
 
 ## Combien de corpus peut-on créer avec Corpus.ai ?

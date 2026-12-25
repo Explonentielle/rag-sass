@@ -4,6 +4,7 @@ import EmailToolToggle from '@/components/EmailToolToggle';
 import LoadingMessagesForm from '@/components/LoadingMessagesForm';
 import WidgetAppearanceForm from '@/components/WidgetAppearanceForm';
 import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
+import { inheritedBrand, loadOrgBrand } from '@/lib/chat/orgBrand';
 import { logQueryError } from '@/lib/supabaseResult';
 import { corpusKind } from '@/lib/ai/corpusModels';
 import { TabSection, type TabProps } from './shared';
@@ -21,6 +22,7 @@ export default async function BehaviorTab({ chatbot }: TabProps) {
   const customTemplates =
     logQueryError('corpus_behavior.templates_failed', { organizationId: chatbot.organization_id }, data, error) ?? [];
   const isAssistant = corpusKind(chatbot.use_case) === 'equipe';
+  const inherited = isAssistant ? inheritedBrand(supabase, await loadOrgBrand(supabase, chatbot.organization_id)) : undefined;
 
   return (
     <div className="space-y-10">
@@ -63,6 +65,7 @@ export default async function BehaviorTab({ chatbot }: TabProps) {
               initialSuggestedQuestions={chatbot.suggested_questions}
               initialLogoUrl={getLogoPublicUrl(supabase, chatbot.logo_path)}
               brandingShown={false}
+              inherited={inherited}
             />
           </TabSection>
 

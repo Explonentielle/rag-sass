@@ -3,6 +3,9 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg, getSessionUser } from '@/lib/org';
 import OrgSettingsForm from '@/components/OrgSettingsForm';
+import OrgBrandForm from '@/components/OrgBrandForm';
+import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
+import { orgBrandOf } from '@/lib/chat/orgBrand';
 import SupportAccessToggle from '@/components/SupportAccessToggle';
 import { isPlatformAdmin } from '@/lib/admin/platformAdmin';
 import ChangePasswordForm from '@/components/ChangePasswordForm';
@@ -56,9 +59,13 @@ export default async function SettingsPage() {
 
   const canManage = org.role === 'owner' || org.role === 'admin';
   const memberLimit = PLAN_MEMBER_LIMITS[org.plan];
+  // Section montrée une fois la migration 0079 appliquée.
+  const showBrand = canManage && !!billing && 'brand_name' in billing;
+  const brand = orgBrandOf(billing);
 
   const pageSections = [
     { id: 'organisation', label: 'Organisation' },
+    ...(showBrand ? [{ id: 'marque', label: 'Votre marque' }] : []),
     { id: 'membres', label: 'Membres' },
     { id: 'compte', label: 'Mon compte' },
     ...(org.role === 'owner' ? [{ id: 'danger', label: 'Supprimer l’organisation' }] : []),
@@ -150,6 +157,23 @@ export default async function SettingsPage() {
           {canManage && planCard}
         </div>
       </section>
+
+      {showBrand && (
+        <section id="marque" className="scroll-mt-6 space-y-4">
+          <SectionTitle
+            title="Votre marque"
+            description="Réglée une fois, reprise par tous vos corpus. Un corpus qui a son propre logo, nom ou couleur le garde."
+          />
+          <Card className="max-w-2xl p-6">
+            <OrgBrandForm
+              orgId={org.id}
+              initialName={brand.name}
+              initialColor={brand.color}
+              initialLogoUrl={getLogoPublicUrl(supabase, brand.logoPath)}
+            />
+          </Card>
+        </section>
+      )}
 
       <section id="membres" className="scroll-mt-6 space-y-4">
         <SectionTitle

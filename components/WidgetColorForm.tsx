@@ -9,7 +9,16 @@ import { usePreviewUpdate } from '@/components/WidgetPreview';
 // Couleur principale du widget (migration 0073, roadmap V2 P6.22) : bouton, messages du visiteur, bouton d'envoi.
 const PICKER_FALLBACK = '#0f172a';
 
-export default function WidgetColorForm({ chatbotId, initialColor }: { chatbotId: string; initialColor: string | null }) {
+export default function WidgetColorForm({
+  chatbotId,
+  initialColor,
+  inheritedColor = null,
+}: {
+  chatbotId: string;
+  initialColor: string | null;
+  /** Couleur de l'organisation (Paramètres), reprise quand celle du corpus est vide. */
+  inheritedColor?: string | null;
+}) {
   const router = useRouter();
   const preview = usePreviewUpdate();
   const [color, setColor] = useState(initialColor ?? '');
@@ -61,7 +70,7 @@ export default function WidgetColorForm({ chatbotId, initialColor }: { chatbotId
         <input
           type="color"
           aria-label="Choisir la couleur"
-          value={valid.ok && valid.value && valid.value.length === 7 ? valid.value : PICKER_FALLBACK}
+          value={valid.ok && valid.value && valid.value.length === 7 ? valid.value : inheritedColor?.length === 7 ? inheritedColor : PICKER_FALLBACK}
           onChange={(e) => change(e.target.value)}
           className="h-10 w-14 cursor-pointer rounded-lg border border-slate-300 bg-white p-1"
         />
@@ -74,7 +83,7 @@ export default function WidgetColorForm({ chatbotId, initialColor }: { chatbotId
           maxLength={7}
           className="w-36 rounded-lg border border-slate-400 px-3 py-2 font-mono text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
         />
-        {!color && <span className="text-sm text-slate-500">Couleur par défaut</span>}
+        {!color && <span className="text-sm text-slate-500">{inheritedColor ? 'Couleur de l’organisation' : 'Couleur par défaut'}</span>}
         {color && (
           <button
             type="button"
@@ -84,7 +93,7 @@ export default function WidgetColorForm({ chatbotId, initialColor }: { chatbotId
             }}
             className="text-sm font-medium text-slate-600 hover:text-slate-900"
           >
-            Revenir à la couleur par défaut
+            {inheritedColor ? 'Reprendre la couleur de l’organisation' : 'Revenir à la couleur par défaut'}
           </button>
         )}
       </div>

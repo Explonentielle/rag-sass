@@ -251,6 +251,10 @@ export interface Database {
           /** Migration 0074 : le support peut lire les questions sans réponse. */
           support_access: boolean;
           support_access_changed_at: string | null;
+          /** Migration 0079 : identité de marque reprise par les corpus qui n'ont pas la leur. */
+          brand_name: string | null;
+          brand_color: string | null;
+          brand_logo_path: string | null;
         };
         Insert: {
           id?: string;
@@ -263,6 +267,9 @@ export interface Database {
           created_at?: string;
           support_access?: boolean;
           support_access_changed_at?: string | null;
+          brand_name?: string | null;
+          brand_color?: string | null;
+          brand_logo_path?: string | null;
         };
         Update: {
           id?: string;
@@ -275,6 +282,9 @@ export interface Database {
           created_at?: string;
           support_access?: boolean;
           support_access_changed_at?: string | null;
+          brand_name?: string | null;
+          brand_color?: string | null;
+          brand_logo_path?: string | null;
         };
       };
       users_organizations: {

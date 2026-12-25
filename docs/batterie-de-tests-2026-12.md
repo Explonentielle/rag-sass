@@ -302,6 +302,9 @@ réglages faits le 2026-12-15 (anciens I1 à I5).
 | J81 | API publique (G12) : les trois appels de `docs/api.md` avec une clé en lecture seule limitée à un corpus, puis l'identifiant d'un autre corpus, puis la clé révoquée | Corpus, extraits et réponse reçus ; 404 `corpus_not_found` ; 401 `unauthorized`. ➖ à faire par toi |
 | J82 | Page d'état (G15) : ouvrir `/etat` sans être connecté | « Tous les services fonctionnent », quatre lignes « En service ». ➖ à faire par toi |
 | J83 | Optimisations de la base (P6.29), après la migration 0078. 1) Ouvrir les conversations d'un corpus. 2) Créer une action. 3) Avec un compte de test, quitter une organisation | Tout marche comme avant : aucun changement visible attendu. ➖ à faire par toi |
+| J84 | Votre marque (P6.22), après la migration 0079. 1) Paramètres, « Votre marque » : logo, nom, couleur, enregistrer. 2) Ouvrir un corpus sans logo, ni nom, ni couleur : Personnaliser, puis Tester, puis le widget sur un vrai site | 1) « Enregistré ». 2) La marque apparaît partout ; Personnaliser indique « Celui de l'organisation » et « Couleur de l'organisation ». ➖ à faire par toi |
+| J85 | Marque et réglages propres (P6.22). 1) Donner un nom et une couleur à un corpus. 2) Les effacer | 1) Ils passent avant la marque, le logo de l'organisation reste. 2) La marque revient. ➖ à faire par toi |
+| J86 | Fichier Word (`mammoth` mis à jour, audit P6.28). Importer un .docx avec titres, liste et tableau, puis poser une question dont la réponse est dans le tableau | Indexé sans erreur, bonne réponse. ➖ à faire par toi |
 
 ---
 

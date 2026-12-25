@@ -90,3 +90,27 @@ describe('loadPublicWidgetConfig', () => {
     expect((await loadPublicWidgetConfig(failing, 'c1')).unavailable).toBeUndefined();
   });
 });
+
+describe('organization brand (migration 0079)', () => {
+  const brand = { brand_name: 'Léa', brand_color: '#0f766e', brand_logo_path: 'org-o1/l.png' };
+  const bare = { ...row, bot_name: null, logo_path: null, widget_color: null, organizations: { plan: 'pro', ...brand } };
+
+  it('is used for every setting the corpus leaves empty', async () => {
+    const config = await loadPublicWidgetConfig(client(bare), 'c1');
+    expect(config.appearance).toMatchObject({ botName: 'Léa', logoUrl: 'https://cdn/org-o1/l.png' });
+    expect(config.color).toBe('#0f766e');
+  });
+
+  it('never replaces what the corpus sets, setting by setting', async () => {
+    const config = await loadPublicWidgetConfig(client({ ...bare, bot_name: 'Max', widget_color: '#111111' }), 'c1');
+    expect(config.appearance).toMatchObject({ botName: 'Max', logoUrl: 'https://cdn/org-o1/l.png' });
+    expect(config.color).toBe('#111111');
+  });
+
+  it('changes nothing while the columns do not exist, and never leaks organization data', async () => {
+    const config = await loadPublicWidgetConfig(client({ ...bare, organizations: { plan: 'pro', stripe_customer_id: 'cus_1' } }), 'c1');
+    expect(config.appearance).toMatchObject({ botName: null, logoUrl: null });
+    expect(config.color).toBeUndefined();
+    expect(JSON.stringify(config)).not.toContain('cus_1');
+  });
+});

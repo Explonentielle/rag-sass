@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
 import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
+import { orgBrandOf, withOrgBrand } from '@/lib/chat/orgBrand';
 import { WIDGET_BRANDING_PLANS } from '@/lib/billing/plans';
 import { checkQuota } from '@/lib/billing/usage';
 import { toWidgetAppearance, type WidgetAppearance } from '@/lib/chat/widgetAppearance';
@@ -29,8 +30,8 @@ export interface PublicWidgetConfig {
 export async function loadPublicWidgetConfig(admin: SupabaseClient<Database>, chatbotId: string): Promise<PublicWidgetConfig> {
   const { data: chatbot } = await admin
     .from('chatbots')
-    // Toutes les colonnes : la colonne de dictée des visiteurs peut ne pas encore exister en base.
-    .select('*, organizations(plan, overage_mode)')
+    // Toutes les colonnes : la dictée des visiteurs et la marque de l'organisation peuvent ne pas encore exister en base.
+    .select('*, organizations(*)')
     .eq('id', chatbotId)
     .maybeSingle();
   if (!chatbot || chatbot.use_case !== 'site_widget') return { allowUploads: false, allowDictation: false, showLoadingSteps: false };
@@ -41,16 +42,18 @@ export async function loadPublicWidgetConfig(admin: SupabaseClient<Database>, ch
   const quota = org
     ? await checkQuota(admin, { organizationId: chatbot.organization_id, plan: org.plan, overageMode: org.overage_mode })
     : null;
+  const brand = orgBrandOf(org);
+  const shown = withOrgBrand(chatbot, brand);
+  const color = ('widget_color' in chatbot && chatbot.widget_color) || brand.color;
   return {
     loadingMessages: chatbot.loading_messages ?? undefined,
     allowUploads: chatbot.allow_visitor_uploads ?? false,
     allowDictation: 'allow_visitor_dictation' in chatbot && chatbot.allow_visitor_dictation === true,
     showLoadingSteps: chatbot.show_loading_steps ?? false,
     teaser: widgetTeaserText(chatbot.widget_teaser_enabled, chatbot.widget_teaser_text),
-    // La colonne peut ne pas encore exister en base (select '*').
-    ...('widget_color' in chatbot && chatbot.widget_color ? { color: chatbot.widget_color } : {}),
-    appearance: toWidgetAppearance(chatbot, {
-      logoUrl: getLogoPublicUrl(admin, chatbot.logo_path),
+    ...(color ? { color } : {}),
+    appearance: toWidgetAppearance(shown, {
+      logoUrl: getLogoPublicUrl(admin, shown.logo_path),
       showBranding: !org || WIDGET_BRANDING_PLANS.includes(org.plan),
     }),
     ...(quota?.blocked ? { unavailable: true as const } : {}),

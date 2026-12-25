@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useMemo, useState } from 'react
 import ChatWidget from '@/components/ChatWidget';
 import { Icon, ICONS } from '@/components/icons';
 import { readableTextOn, type WidgetAppearance } from '@/lib/chat/widgetAppearance';
+import type { InheritedBrand } from '@/lib/chat/orgBrand';
 import { widgetTeaserText } from '@/lib/chat/widgetTeaser';
 
 // Aperçu en direct de l'onglet Personnaliser (roadmap V2 P6.22) : les formulaires de la page
@@ -21,14 +22,23 @@ export interface WidgetPreviewState {
 
 type PreviewUpdate = (patch: Partial<WidgetPreviewState>) => void;
 
-const PreviewContext = createContext<{ state: WidgetPreviewState; update: PreviewUpdate } | null>(null);
+const PreviewContext = createContext<{ state: WidgetPreviewState; inherited?: InheritedBrand; update: PreviewUpdate } | null>(null);
 
 const noop: PreviewUpdate = () => {};
 
-export function WidgetPreviewProvider({ initial, children }: { initial: WidgetPreviewState; children: React.ReactNode }) {
+export function WidgetPreviewProvider({
+  initial,
+  inherited,
+  children,
+}: {
+  initial: WidgetPreviewState;
+  /** Marque de l'organisation, montrée pour chaque réglage laissé vide. */
+  inherited?: InheritedBrand;
+  children: React.ReactNode;
+}) {
   const [state, setState] = useState(initial);
   const update = useCallback<PreviewUpdate>((patch) => setState((s) => ({ ...s, ...patch })), []);
-  const value = useMemo(() => ({ state, update }), [state, update]);
+  const value = useMemo(() => ({ state, inherited, update }), [state, inherited, update]);
   return <PreviewContext.Provider value={value}>{children}</PreviewContext.Provider>;
 }
 
@@ -50,11 +60,11 @@ export function WidgetPreview({
 }) {
   const ctx = useContext(PreviewContext);
   if (!ctx) return null;
-  const { state } = ctx;
-  const accent = state.color ?? undefined;
+  const { state, inherited } = ctx;
+  const accent = state.color ?? inherited?.color ?? undefined;
   const appearance: WidgetAppearance = {
-    botName: state.botName.trim() || null,
-    logoUrl: state.logoUrl,
+    botName: state.botName.trim() || (inherited?.botName ?? null),
+    logoUrl: state.logoUrl ?? inherited?.logoUrl ?? null,
     welcomeMessage: state.welcomeMessage.trim() || null,
     suggestedQuestions: state.suggestedQuestions,
     showBranding,

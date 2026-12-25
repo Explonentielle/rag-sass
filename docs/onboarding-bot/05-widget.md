@@ -104,7 +104,9 @@ Dans Corpus.ai, l'apparence du widget se règle dans l'onglet Personnaliser du c
 - **les questions proposées** au visiteur à l'ouverture, 4 au plus, de 100 caractères chacune ;
 - **la couleur** de votre marque, avec un sélecteur ou son code (par exemple #0f766e) : elle s'applique au bouton du widget, aux messages du visiteur et au bouton d'envoi. « Revenir à la couleur par défaut » l'efface.
 
-Dans le même onglet, la section « Invitation à écrire » affiche, avec la bulle flottante, une petite bulle de texte à côté du bouton du widget, par défaut « Une question ? Je vous réponds tout de suite. ». Elle est activée par défaut, son texte se modifie (120 caractères au plus) et elle peut être désactivée. Elle apparaît un peu plus d'une seconde après le bouton, et ne revient pas chez un visiteur qui a déjà ouvert le chat, ni pendant 7 jours après qu'il l'a fermée.
+Pour ne pas tout refaire dans chaque corpus, réglez une seule fois votre logo, le nom de l'assistant et votre couleur dans Paramètres, section « Votre marque » (propriétaires et administrateurs). Chaque corpus reprend ceux qu'il n'a pas. Par exemple, avec trois corpus et un seul logo, vous l'ajoutez une fois ; si un corpus a son propre logo, il le garde.
+
+Dans l'onglet Personnaliser, la section « Invitation à écrire » affiche, avec la bulle flottante, une petite bulle de texte à côté du bouton du widget, par défaut « Une question ? Je vous réponds tout de suite. ». Elle est activée par défaut, son texte se modifie (120 caractères au plus) et elle peut être désactivée. Elle apparaît un peu plus d'une seconde après le bouton, et ne revient pas chez un visiteur qui a déjà ouvert le chat, ni pendant 7 jours après qu'il l'a fermée.
 
 La section « Pendant la réponse » règle ce que voit le visiteur le temps que la réponse arrive : messages d'attente ou étapes.
 

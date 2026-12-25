@@ -5,6 +5,7 @@ import WidgetTeaserForm from '@/components/WidgetTeaserForm';
 import LoadingMessagesForm from '@/components/LoadingMessagesForm';
 import { WidgetPreview, WidgetPreviewProvider } from '@/components/WidgetPreview';
 import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
+import { inheritedBrand, loadOrgBrand } from '@/lib/chat/orgBrand';
 import { WIDGET_BRANDING_PLANS } from '@/lib/billing/plans';
 import { TabSection, type TabProps } from './shared';
 
@@ -14,9 +15,11 @@ export default async function AppearanceTab({ chatbot, plan }: TabProps) {
   const logoUrl = getLogoPublicUrl(supabase, chatbot.logo_path);
   const brandingShown = !plan || WIDGET_BRANDING_PLANS.includes(plan);
   const color = 'widget_color' in chatbot ? chatbot.widget_color : null;
+  const inherited = inheritedBrand(supabase, await loadOrgBrand(supabase, chatbot.organization_id));
 
   return (
     <WidgetPreviewProvider
+      inherited={inherited}
       initial={{
         botName: chatbot.bot_name ?? '',
         welcomeMessage: chatbot.welcome_message ?? '',
@@ -37,11 +40,12 @@ export default async function AppearanceTab({ chatbot, plan }: TabProps) {
               initialSuggestedQuestions={chatbot.suggested_questions}
               initialLogoUrl={logoUrl}
               brandingShown={brandingShown}
+              inherited={inherited}
             />
           </TabSection>
 
           <TabSection title="Couleur" description="La couleur de votre marque dans le widget.">
-            <WidgetColorForm chatbotId={chatbot.id} initialColor={color} />
+            <WidgetColorForm chatbotId={chatbot.id} initialColor={color} inheritedColor={inherited.color} />
           </TabSection>
 
           <TabSection title="Invitation à écrire" description="Une petite bulle à côté du bouton, pour inviter vos visiteurs à poser leur question.">

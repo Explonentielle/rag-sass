@@ -11,6 +11,7 @@ import {
   MAX_SUGGESTED_QUESTION_CHARS,
   MAX_WELCOME_MESSAGE_CHARS,
 } from '@/lib/chat/widgetAppearance';
+import type { InheritedBrand } from '@/lib/chat/orgBrand';
 import { usePreviewUpdate } from '@/components/WidgetPreview';
 
 export default function WidgetAppearanceForm({
@@ -20,6 +21,7 @@ export default function WidgetAppearanceForm({
   initialSuggestedQuestions,
   initialLogoUrl,
   brandingShown,
+  inherited,
   audience = 'visitors',
 }: {
   /** « team » : chat privé de l'équipe (onglet Comportement d'un assistant), sans widget ni mention. */
@@ -31,6 +33,8 @@ export default function WidgetAppearanceForm({
   initialLogoUrl: string | null;
   /** The org's plan shows « Propulsé par Corpus.ai » in the widget. */
   brandingShown: boolean;
+  /** Marque de l'organisation, reprise pour chaque réglage laissé vide. */
+  inherited?: InheritedBrand;
 }) {
   const router = useRouter();
   const team = audience === 'team';
@@ -135,14 +139,15 @@ export default function WidgetAppearanceForm({
       <div className="space-y-1.5">
         <Label>Logo</Label>
         <div className="flex items-center gap-3">
-          {logoUrl ? (
+          {logoUrl ?? inherited?.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt="Logo actuel" className="h-12 w-12 rounded-full border border-slate-200 object-cover" />
+            <img src={logoUrl ?? inherited?.logoUrl ?? ''} alt="Logo actuel" className="h-12 w-12 rounded-full border border-slate-200 object-cover" />
           ) : (
             <div className="flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-slate-300 text-xs text-slate-500">
               Aucun
             </div>
           )}
+          {!logoUrl && inherited?.logoUrl && <span className="text-sm text-slate-500">Celui de l’organisation</span>}
           <input
             ref={fileInputRef}
             type="file"
@@ -165,8 +170,9 @@ export default function WidgetAppearanceForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label>Nom affiché dans le chat</Label>
+        <Label htmlFor="bot-name">Nom affiché dans le chat</Label>
         <Input
+          id="bot-name"
           value={botName}
           onChange={(e) => {
             setBotName(e.target.value);
@@ -176,6 +182,9 @@ export default function WidgetAppearanceForm({
           maxLength={MAX_BOT_NAME_CHARS}
           placeholder={team ? 'Ex. Assistant juridique' : 'Ex. Léa, conseillère Votre Accompagnateur'}
         />
+        {!botName.trim() && inherited?.botName && (
+          <p className="text-xs text-slate-500">Vide : « {inherited.botName} », le nom réglé dans Paramètres.</p>
+        )}
       </div>
 
       <div className="space-y-1.5">

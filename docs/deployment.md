@@ -257,6 +257,7 @@ Editor**, exécute-les dans l'ordre, une par une :
 | 72 | `0076_second_factor.sql` | Rejouable. Double authentification (roadmap V2 P6.27) : `is_org_member`, `is_org_admin` et `is_org_owner` refusent une session sans code quand le compte a activé un code. Le code déployé avant elle fonctionne. Appliquée le 2026-12-24 |
 | 73 | `0077_site_imports.sql` | Rejouable. File des imports de site tenus par le travailleur et compteur exact des suppressions par MCP (roadmap V2 P5.8). Le code déployé avant elle fonctionne (ajout par le navigateur). Après elle, reconstruire le `worker` : le journal ne doit plus contenir `site_imports.unavailable`. Appliquée le 2026-12-25 |
 | 74 | `0078_database_tuning.sql` | Rejouable. Index manquants (conversations, clés étrangères) et trois règles d'accès évaluées une fois par requête (roadmap V2 P6.29). Aucune donnée modifiée, aucun code n'en dépend. Appliquée le 2026-12-25 |
+| 75 | `0079_organization_brand.sql` | Rejouable. Logo, nom et couleur de l'organisation, repris par les corpus qui n'ont pas les leurs (roadmap V2 P6.22). Le code déployé avant elle fonctionne : la section « Votre marque » reste cachée. **Pas encore appliquée** |
 
 Pour les n° 1 à 4 : si l'exécution s'arrête sur une erreur
 `policy "..." already exists`, c'est le signal que cette migration (au
