@@ -305,7 +305,7 @@ réglages faits le 2026-12-15 (anciens I1 à I5).
 | J84 | Votre marque (P6.22), après la migration 0079. 1) Paramètres, « Votre marque » : logo, nom, couleur, enregistrer. 2) Ouvrir un corpus sans logo, ni nom, ni couleur : Personnaliser, puis Tester, puis le widget sur un vrai site | 1) « Enregistré ». 2) La marque apparaît partout ; Personnaliser indique « Celui de l'organisation » et « Couleur de l'organisation ». ➖ à faire par toi |
 | J85 | Marque et réglages propres (P6.22). 1) Donner un nom et une couleur à un corpus. 2) Les effacer | 1) Ils passent avant la marque, le logo de l'organisation reste. 2) La marque revient. ➖ à faire par toi |
 | J86 | Fichier Word (`mammoth` mis à jour, audit P6.28). Importer un .docx avec titres, liste et tableau, puis poser une question dont la réponse est dans le tableau | Indexé sans erreur, bonne réponse. ➖ à faire par toi |
-| J87 | Première connexion dans deux onglets (P6.30, après la migration 0080). Créer un compte d'essai par email, confirmer, puis ouvrir le tableau de bord dans deux onglets en même temps | Une seule organisation dans le sélecteur. ➖ à faire par toi |
+| J87 | Première connexion dans deux onglets (P6.30). Créer un compte d'essai par email, confirmer, puis ouvrir le tableau de bord dans deux onglets en même temps | Une seule organisation dans le sélecteur. ➖ à faire par toi |
 
 ---
 

@@ -182,7 +182,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.27 | Double authentification par application de codes : activation dans Paramètres, code demandé à chaque connexion, rappel dans l'administration | 🚀 2026-12-24 : codé, migration 0076 appliquée et vérifiée (sans le code, la base elle-même refuse l'accès) ; batterie J67, J68 |
 | P6.28 | Audit du code du 2026-12-24 : droits, adresses internes, facturation Stripe, erreurs passées sous silence | 🛠️ 2026-12-24 : corrigé, en production le 2026-12-25 avec l'accord du fondateur ; batterie J77 à J79 ; restent les mises à jour de bibliothèques et les points listés au journal |
 | P6.29 | Optimisations de la base : index manquants, trois règles d'accès plus rapides, relevé de consommation gardé 13 mois | 🚀 2026-12-25 : migration 0078 appliquée et vérifiée en base ; batterie J83 |
-| P6.30 | Une seule organisation créée quand deux onglets s'ouvrent à la première connexion | 🛠️ 2026-12-25 : migration 0080 écrite et essayée sur une base temporaire, à appliquer en production avec l'accord du fondateur ; batterie J87 |
+| P6.30 | Une seule organisation créée quand deux onglets s'ouvrent à la première connexion | 🚀 2026-12-25 : migration 0080 essayée sur une base temporaire puis appliquée en production avec l'accord du fondateur ; batterie J87 |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 

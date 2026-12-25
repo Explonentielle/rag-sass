@@ -2058,7 +2058,7 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - Répétition sur le VPS, hors production et avec de fausses données : vraie image de sauvegarde, PostgreSQL 17, Elasticsearch 8.19.23, stockage S3 local, Storage de Supabase simulé. `once` et `verify` réussis ; copie distante chiffrée puis récupérée dans un dossier vide ; index effacé puis restauré ; base restaurée dans une base vierge (28 tables, 62 règles d'accès, 16 fonctions, compte et organisation identiques).
 - Pas encore essayé : le vrai Supabase et le vrai fournisseur S3 (première mise en service). Production relevée : PostgreSQL 17.6 (le client 17 de l'image convient), base de 23 Mo, 60 fichiers pour 4 Mo.
 - `scripts/setup-backup.sh` : mise en service guidée, essayée avec un faux Docker (mauvais port, sans S3, relance avec S3, échec de la première sauvegarde).
-- P6.30 : deux créations simultanées donnaient deux organisations (reproduit), une seule avec la migration 0080 (verrou par utilisateur, même nom redemandé dans la minute). Limite de cinq organisations et refus sans connexion inchangés.
+- P6.30 : deux créations simultanées donnaient deux organisations (reproduit), une seule avec la migration 0080 (verrou par utilisateur, même nom redemandé dans la minute). Limite de cinq organisations et refus sans connexion inchangés. Migration appliquée en production le même jour, avec l'accord du fondateur.
 
 ## Dette réglée
 
