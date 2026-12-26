@@ -192,6 +192,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.32 | Avis extérieur du 2026-12-25 : essai gratuit annoncé « importez votre fichier » alors que le catalogue commence au palier Pro ; témoignages : validés par le fondateur le 2026-12-25, ne plus y revenir ; longueur d'une question publique non limitée | 💡 décisions du fondateur attendues |
 | P6.33 | Prospects : un email seulement quand le visiteur a laissé un email ou un téléphone, ou demandé un rappel | ✅ 2026-12-25 : les autres restent dans la liste, repliés, sans email ni webhook ; envoyés par le serveur si les coordonnées arrivent ensuite. Le bot propose une fois à un prospect tiède d'être recontacté. Le résumé ne fait plus de calcul (un total faux vu dans un email, jamais dans une réponse). Test J94 |
 | P6.34 | Résultats du widget : conversations, produits proposés, clics vers les fiches, coordonnées laissées | 🚧 2026-12-25 : code en ligne, **attend la migration 0082** (accord du fondateur). Compteurs par jour et par produit, sans donnée de visiteur. Palier PME, comme les cartes produit. Test J95. Suites 💡, attendent le feu vert : ajouts au panier et achats (ligne de code chez le client), résumé hebdomadaire des demandes sans coordonnées |
+| P6.35 | Prospects gardés même sans adresse de notification | ✅ 2026-12-26 : ils étaient perdus (outil non proposé au modèle). Enregistrés dans la liste et envoyés au webhook, sans email. Test J97 |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -265,8 +266,8 @@ cochée est retirée à la session suivante.
   puis `"worker":"ok"` sur `/api/health`, batterie J41 et J75.
 - [ ] Dire oui ou non à la migration `0082_product_stats.sql` (P6.34, suivi des
   clics) : Claude l'applique.
-- [ ] « Démo matériaux » et « Association » repèrent les prospects sans adresse
-  enregistrée, personne n'est prévenu : la renseigner dans Réglages, Prospects et
+- [ ] « Démo matériaux » et « Association » n'ont pas d'adresse de notification : les
+  prospects vont dans la liste, sans email (P6.35). Pour être prévenu, la renseigner dans Réglages, Prospects et
   intégrations, « Notifications par email ».
 
 **2. Avant le lancement**
@@ -316,7 +317,8 @@ cochée est retirée à la session suivante.
 toi en priorité »), dans cet ordre :
 - [ ] Livrés le 2026-12-25 : J89 nouveaux prix, J90 le moins cher, J91 démo « Décrivez
   votre métier », J92 régions françaises, J93 produits avant le texte, J94 prospects,
-  J95 clics (après la migration 0082), J96 page « Démos » ouverte en haut.
+  J95 clics (après la migration 0082), J96 page « Démos » ouverte en haut,
+  J97 prospects sans adresse de notification.
 - [ ] Avant le lancement : J77 suppression d'un corpus par un membre, J78 et J79
   Stripe en mode test, J87 inscription dans deux onglets, J88 dictée.
 - [ ] Après les actions du VPS : J36 sauvegarde et restauration d'essai, J41 et J75.

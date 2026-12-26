@@ -34,7 +34,7 @@ Vous pouvez préciser ce qui fait un bon prospect pour vous (« Ce qui fait un b
 
 Vous pouvez aussi indiquer un lien de prise de rendez-vous (une page de réservation en ligne ou une page de contact). Le corpus le propose au visiteur quand son projet est concret et qu'il semble prêt à avancer.
 
-La qualification des prospects est disponible dans tous les paliers. Elle nécessite une adresse de notification enregistrée.
+La qualification des prospects est disponible dans tous les paliers. Sans adresse de notification enregistrée, les prospects sont gardés dans la liste « Prospects à recontacter », mais aucun email n'est envoyé.
 
 ## Comment être prévenu par email des demandes reçues par Corpus.ai ?
 

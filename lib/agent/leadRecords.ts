@@ -114,7 +114,8 @@ export async function completePendingLeadContact(
     chatbotId: string;
     conversationId: string;
     visitorMessage: string;
-    ownerEmail: string;
+    /** null : pas d'adresse de notification, la fiche est complétée sans mail (P6.35). */
+    ownerEmail: string | null;
     notifyWebhook?: LeadWebhookNotifier;
     logCtx: Record<string, unknown>;
   }
@@ -144,6 +145,7 @@ export async function completePendingLeadContact(
   if (updateError) logWarn('leads.pending_update_failed', { ...params.logCtx, error: updateError.message });
 
   await params.notifyWebhook?.('lead.qualified', { score, summary, contact });
+  if (!params.ownerEmail) return !updateError;
   try {
     await sendEmail({ to: params.ownerEmail, ...leadEmail(score, summary, contact) });
     logInfo('leads.pending_sent', params.logCtx);

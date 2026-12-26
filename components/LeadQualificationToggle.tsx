@@ -146,7 +146,7 @@ export default function LeadQualificationToggle({
 
         {value && !notificationEmailSet && (
           <p className="text-xs text-brass-700">
-            Sans adresse enregistrée dans « Notifications par email », vous ne serez prévenu d’aucun prospect.
+            Aucune adresse enregistrée dans « Notifications par email » : les prospects sont gardés dans la liste ci-dessus, mais vous ne recevez pas d’email.
           </p>
         )}
         {error && <p className="text-xs text-danger-600">{error}</p>}

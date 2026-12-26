@@ -86,7 +86,7 @@ export default async function LeadsTab({ chatbot, plan }: TabProps) {
     <div className="space-y-10">
       <TabSection
         title={`Prospects à recontacter${leads ? ` (${leads.filter(isReachable).length.toLocaleString('fr-FR')})` : ''}`}
-        description="Les visiteurs qui ont demandé à être recontactés ou laissé leurs coordonnées, du plus récent au plus ancien. Vous recevez un email pour chacun. Ils sont supprimés avec leur conversation."
+        description="Les visiteurs qui ont demandé à être recontactés ou laissé leurs coordonnées, du plus récent au plus ancien. Vous recevez un email pour chacun si une adresse est enregistrée ci-dessous. Ils sont supprimés avec leur conversation."
       >
         <LeadList leads={leads} />
       </TabSection>

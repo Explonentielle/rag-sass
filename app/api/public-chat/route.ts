@@ -339,10 +339,9 @@ export async function POST(request: Request) {
           if (PRODUCT_CARDS_ALLOWED_PLANS.includes(chatbot.plan)) await sendProducts(productCards(chunks, earlyCards));
 
           const notifyEmail = chatbot.allow_email_tool ? chatbot.notification_email : null;
-          const leadQualificationEmail =
-            chatbot.allow_lead_qualification && !(await hasQualifiedLead(admin, chatbot.id, conversationId))
-              ? chatbot.notification_email
-              : null;
+          // Sans adresse de notification, le prospect est quand même gardé dans la liste (P6.35).
+          const qualifiesLead =
+            chatbot.allow_lead_qualification && !(await hasQualifiedLead(admin, chatbot.id, conversationId));
           // Outgoing webhook (docs/roadmap.md item 62) — real visitors only: the
           // dashboard test chat (app/api/chat/route.ts) never fires it, so a
           // team member trying the lead flow doesn't push fake leads into a CRM.
@@ -358,7 +357,7 @@ export async function POST(request: Request) {
           const notifyWebhook = withLeadRecording(admin, { chatbotId: chatbot.id, conversationId }, leadWebhook, { ...logCtx, conversationId });
           // Lead chaud en attente de coordonnées : transmis par le serveur dès que le visiteur les écrit (H26).
           const pendingLeadSent =
-            chatbot.allow_lead_qualification && chatbot.notification_email && requestedConversationId
+            chatbot.allow_lead_qualification && requestedConversationId
               ? await completePendingLeadContact(admin, {
                   chatbotId: chatbot.id,
                   conversationId,
@@ -379,7 +378,7 @@ export async function POST(request: Request) {
           const botMessages = history.filter((t) => t.role === 'assistant').map((t) => t.content);
           // Coordonnées écrites après la question du bot, sans lead encore transmis : qualification appelée d'office (J6, le modèle l'oubliait).
           const forceQualification =
-            !!leadQualificationEmail && (volunteersContact(question) || (hasContactDetails(question) && botAskedForContact(botMessages)));
+            qualifiesLead && (volunteersContact(question) || (hasContactDetails(question) && botAskedForContact(botMessages)));
           // Lead transmis dans ce tour (par le serveur ou d'office) : pas d'outil de rappel, qui redemanderait une confirmation (doublon).
           const callbackEmail = pendingLeadSent || forceQualification ? null : notifyEmail;
           const calendarTools =
@@ -410,9 +409,9 @@ export async function POST(request: Request) {
                   ),
                 ]
               : []),
-            ...(leadQualificationEmail
+            ...(qualifiesLead
               ? [createLeadQualificationTool(
-                  leadQualificationEmail,
+                  chatbot.notification_email,
                   visitorMessages,
                   botMessages,
                   { ...logCtx, conversationId },
@@ -427,7 +426,7 @@ export async function POST(request: Request) {
 
           const toolsNote = [
             callbackEmail ? NOTIFY_OWNER_PROMPT_NOTE : null,
-            leadQualificationEmail
+            qualifiesLead
               ? buildLeadQualificationPromptNote(chatbot.lead_qualification_criteria, chatbot.meeting_link, botAskedForContact(botMessages))
               : null,
             calendarTools.length ? buildCalendarPromptNote(calendarSettings, new Date()) : null,

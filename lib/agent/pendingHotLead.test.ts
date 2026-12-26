@@ -86,6 +86,16 @@ describe('leads chauds en attente de coordonnées', () => {
     expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ subject: 'Lead qualifié (Tiède) sur votre widget Corpus.ai' }));
   });
 
+  it('complète la fiche sans mail quand le corpus n\'a pas d\'adresse de notification (P6.35)', async () => {
+    const { client, rows } = fakeClient();
+    const webhook = vi.fn(async () => {});
+    await recordPendingLead(client, base, { summary: 'Bretagne en famille', score: 'tiede' }, {});
+    expect(await completePendingLeadContact(client, { ...base, visitorMessage: 'marie@exemple.fr', ownerEmail: null, notifyWebhook: webhook, logCtx: {} })).toBe(true);
+    expect(decryptText(rows[0].contact as string)).toBe('marie@exemple.fr');
+    expect(webhook).toHaveBeenCalledTimes(1);
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
   it("n'envoie rien sans lead chaud en attente dans la conversation", async () => {
     const { client } = fakeClient();
 

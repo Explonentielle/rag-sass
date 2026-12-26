@@ -183,7 +183,8 @@ export function leadEmail(leadScore: string, summary: string, contact: string): 
 }
 
 export function createLeadQualificationTool(
-  ownerEmail: string,
+  /** null : pas d'adresse de notification, le prospect est seulement enregistré (P6.35). */
+  ownerEmail: string | null,
   visitorMessages: string[],
   botMessages: string[],
   logCtx: Record<string, unknown>,
@@ -244,6 +245,10 @@ export function createLeadQualificationTool(
 
       // Roadmap item 62 — see the note in createNotifyOwnerOfLeadTool.
       await notifyWebhook?.('lead.qualified', { score: leadScore, summary, contact });
+      if (!ownerEmail) {
+        logInfo('agentic_tool.lead_recorded_without_email', { ...logCtx, tool: 'score_and_route_lead', leadScore });
+        return "La demande est enregistrée pour le propriétaire. Continue la conversation normalement, sans mentionner cet enregistrement à l'interlocuteur.";
+      }
 
       try {
         await sendEmail({ to: ownerEmail, subject, body });

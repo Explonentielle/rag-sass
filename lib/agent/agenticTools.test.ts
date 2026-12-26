@@ -82,6 +82,18 @@ describe('score_and_route_lead', () => {
     expect(sendEmail).not.toHaveBeenCalled();
   });
 
+  // P6.35 : sans adresse de notification, l'outil n'était pas proposé et le prospect était perdu.
+  it('records a lead without any email when the owner has no notification address', async () => {
+    const notify = vi.fn(async () => {});
+    const tool = createLeadQualificationTool(null, ['marie@example.com'], [], {}, notify);
+
+    const result = await tool.execute({ lead_score: 'tiede', summary: 'Japon à deux', contact: 'marie@example.com' });
+
+    expect(result).toContain('enregistrée');
+    expect(notify).toHaveBeenCalledWith('lead.qualified', { score: 'tiede', summary: 'Japon à deux', contact: 'marie@example.com' });
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
   // P6.33, décision du fondateur du 2026-12-25 : un mail sans coordonnées ne sert à rien.
   it('keeps a lukewarm or cold lead without contact details in the list, without any email or webhook', async () => {
     const notify = vi.fn();

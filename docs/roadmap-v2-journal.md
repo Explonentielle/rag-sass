@@ -2130,6 +2130,11 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 
 - Mis en ligne à la demande du fondateur (`5e7127f`), puis retiré à sa demande : couleurs, token et notes de test (P6.35, J97) supprimés, numéros de nouveau libres.
 
+### 2026-12-26 : P6.35, prospects perdus sans adresse de notification
+
+- `public-chat` ne proposait `score_and_route_lead` que si `notification_email` était rempli : sans adresse, ni fiche ni webhook. L'outil dépend maintenant du seul réglage « Repérer les visiteurs intéressés » ; `ownerEmail` peut être null (fiche et webhook, pas de mail), y compris quand les coordonnées arrivent ensuite. Le chat de test du tableau de bord, qui n'enregistre aucun prospect, est inchangé.
+- Textes de l'onglet et pages d'aide 06 et 09 mis à jour (à recharger dans le bot de support).
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).
