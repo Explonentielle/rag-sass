@@ -193,6 +193,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.33 | Prospects : un email seulement quand le visiteur a laissé un email ou un téléphone, ou demandé un rappel | ✅ 2026-12-25 : les autres restent dans la liste, repliés, sans email ni webhook ; envoyés par le serveur si les coordonnées arrivent ensuite. Le bot propose une fois à un prospect tiède d'être recontacté. Le résumé ne fait plus de calcul (un total faux vu dans un email, jamais dans une réponse). Test J94 |
 | P6.34 | Résultats du widget : conversations, produits proposés, clics vers les fiches, coordonnées laissées | 🚧 2026-12-25 : code en ligne, **attend la migration 0082** (accord du fondateur). Compteurs par jour et par produit, sans donnée de visiteur. Palier PME, comme les cartes produit. Test J95. Suites 💡, attendent le feu vert : ajouts au panier et achats (ligne de code chez le client), résumé hebdomadaire des demandes sans coordonnées |
 | P6.35 | Prospects gardés même sans adresse de notification | ✅ 2026-12-26 : ils étaient perdus (outil non proposé au modèle). Enregistrés dans la liste et envoyés au webhook, sans email. Test J97 |
+| P6.36 | Relance de panier par le widget : panier rempli, commande non passée, le bot propose son aide | 💡 idée du fondateur du 2026-12-26, attend le feu vert. Dépend du suivi du panier (P6.34 suites). Proposé : petite bulle, pas d'ouverture forcée ; après quelques minutes sans activité et au retour sur le site ; une fois par panier ; texte et délai réglables ; pas pendant le paiement. Onglet fermé : seulement au retour du visiteur |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -301,6 +302,8 @@ cochée est retirée à la session suivante.
 **3. À décider**
 - [ ] P3.31 essai sur une version à part : sauter le tri par l'IA quand les critères
   ont déjà trouvé les produits (réponses plus rapides).
+- [ ] P6.36 relance de panier par le widget (bulle « Une question avant de commander ? ») :
+  oui ou non, après le suivi du panier.
 - [ ] P6.34 suites : ajouts au panier et achats, résumé hebdomadaire des demandes
   sans coordonnées.
 - [ ] P6.32 essai gratuit annoncé « Importez votre fichier » alors que le catalogue
