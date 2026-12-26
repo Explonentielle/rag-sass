@@ -1,3 +1,4 @@
+import './landing-rose.css';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import Pieuvre from '@/components/landing/Pieuvre';
@@ -64,7 +65,7 @@ export default async function LandingPage() {
   const start = isLoggedIn ? '/dashboard' : '/signup';
 
   return (
-    <div className="bg-slate-50 text-[17px] leading-7 text-slate-900">
+    <div className="landing-rose text-[17px] leading-7 text-slate-900">
       <TopNav isLoggedIn={isLoggedIn} onLanding />
       <Hero isLoggedIn={isLoggedIn} start={start} />
       <main>

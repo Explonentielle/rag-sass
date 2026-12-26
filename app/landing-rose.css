@@ -1,0 +1,25 @@
+/* Test du fondateur (roadmap V2 P6.35) : accueil en rose pétant. Pour l'annuler, supprimer ce fichier, son import et la classe landing-rose dans app/page.tsx, et le token petant. */
+.landing-rose,
+.landing-rose .bg-slate-50 { background-color: theme('colors.petant.400'); }
+.landing-rose :is(.bg-white, .bg-slate-100, .bg-brass-50) { background-color: theme('colors.petant.200'); }
+.landing-rose :is(.bg-slate-200, .bg-slate-300, .bg-signal-200, .bg-signal-400) { background-color: theme('colors.petant.300'); }
+.landing-rose :is(.bg-night-950, .bg-night-950\/90, .bg-slate-900, .bg-brand-500, .bg-success-600) { background-color: theme('colors.petant.600'); }
+.landing-rose :is(.bg-night-900, .bg-night-700) { background-color: theme('colors.petant.800'); }
+.landing-rose :is(.hover\:bg-signal-500, .hover\:bg-slate-200):hover { background-color: theme('colors.petant.100'); }
+.landing-rose .hover\:bg-slate-800:hover { background-color: theme('colors.petant.800'); }
+
+.landing-rose,
+.landing-rose :is(.text-slate-900, .text-slate-600, .text-slate-500, .text-brand-700, .text-brand-500, .text-brass-700, .text-success-600, .text-night-950) { color: theme('colors.petant.950'); }
+.landing-rose :is(.text-white, .text-night-100, .text-night-200, .text-night-300, .text-night-400, .text-signal-400) { color: theme('colors.white'); }
+
+.landing-rose :is(.text-slate-300, footer .text-slate-400) { color: theme('colors.petant.600'); }
+
+.landing-rose :is(.border-slate-200, .border-slate-300, .border-slate-900, .border-brand-500) { border-color: theme('colors.petant.600'); }
+.landing-rose :is(.border-night-600, .border-night-700, .border-night-800) { border-color: theme('colors.petant.300'); }
+.landing-rose :is(.ring-night-500, .ring-slate-200) { --tw-ring-color: theme('colors.petant.200'); }
+
+.landing-rose :is(.fill-night-950, .fill-night-850, .fill-night-800) { fill: theme('colors.petant.800'); }
+.landing-rose :is(.fill-night-700, .fill-signal-400, .fill-brand-300, .fill-brand-400) { fill: theme('colors.petant.300'); }
+.landing-rose :is(.fill-brand-500, .fill-brass-500, .fill-success-500, .fill-danger-500) { fill: theme('colors.petant.500'); }
+.landing-rose :is(.fill-night-100, .fill-night-300, .fill-night-400) { fill: theme('colors.white'); }
+.landing-rose :is(.stroke-night-500, .stroke-night-600, .stroke-night-700, .stroke-signal-400, .stroke-brand-500) { stroke: theme('colors.petant.300'); }
