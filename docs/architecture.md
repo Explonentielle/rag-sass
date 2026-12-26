@@ -124,6 +124,11 @@ l'autre ; `widget.js` redimensionne l'iframe. Toutes posent leurs questions à
 (`lib/chat/visitorId.ts`) et lisent le flux de réponse avec
 `lib/chat/chatStream.ts` (texte, sources, cartes produit, fin de réponse).
 
+Relance de panier (roadmap V2 P6.36, `data-cart-reminder="on"`) : `public/widget.js` suit le panier
+annoncé par le site et l'activité du visiteur dans le navigateur seulement, puis envoie
+`{ source: 'corpus-cart', products, message }` à l'iframe, qui affiche la bulle
+(`lib/chat/cartReminder.ts`). Essai : `/demos/boutique`.
+
 Quota du mois épuisé en mode `block` (roadmap V2 P6.18) : la configuration
 publique (`lib/chat/publicWidgetConfig.ts`) porte `unavailable`, calculé par
 `checkQuota` (`lib/billing/usage.ts`), sans aucun chiffre. `/embed` rend alors

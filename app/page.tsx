@@ -279,6 +279,10 @@ function Capacites() {
             </div>
           </article>
         </div>
+        <p className="mt-6 text-[15px] text-slate-600">
+          <span className="mr-2 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">Bientôt</span>
+          Boutiques en ligne : quand un visiteur hésite devant son panier, l’assistant lui propose son aide avant qu’il ne parte.
+        </p>
       </div>
     </section>
   );

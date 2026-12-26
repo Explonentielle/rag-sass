@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { CopyableCode } from '@/components/ui/CopyableCode';
 import { bubbleEmbedSnippet, searchEmbedSnippet, DEFAULT_SEARCH_PLACEHOLDER } from '@/lib/chat/embedSearch';
+import { CART_CHANGED_SNIPPET, CART_PURCHASED_SNIPPET, cartReminderSnippet } from '@/lib/chat/cartReminder';
 import { isInstallMode, normalizeSiteAddress, webmasterInstructions, withWwwVariants, type InstallMode } from '@/lib/chat/installGuide';
 
 // Onglet Installer en parcours guidé (roadmap V2 P6.22) : en ligne ou non, où l'afficher, sur quel site, comment le poser.
@@ -303,6 +304,29 @@ export default function InstallGuide({
               </>
             )}
           </div>
+
+          {mode === 'bubble' && (
+            <Guide title="Boutique en ligne : relancer un panier oublié (nouveau, en test)">
+              <li>
+                Quand un visiteur a rempli son panier puis ne fait plus rien pendant 4 minutes, une petite bulle lui propose de l’aide,
+                une seule fois par panier. Remplacez votre code par celui-ci :
+                <CopyableCode code={cartReminderSnippet(origin, chatbotId)} />
+              </li>
+              <li>
+                À chaque changement du panier, votre site doit appeler :
+                <CopyableCode code={`<script>\n${CART_CHANGED_SNIPPET}\n</script>`} />
+              </li>
+              <li>
+                Sur la page de confirmation de commande :
+                <CopyableCode code={`<script>\n${CART_PURCHASED_SNIPPET}\n</script>`} />
+              </li>
+              <li>
+                Facultatif : <code className="rounded bg-slate-100 px-1 font-mono text-xs">data-cart-message=&quot;Un doute sur {'{produit}'} ?&quot;</code>{' '}
+                change le texte. <code className="rounded bg-slate-100 px-1 font-mono text-xs">data-cart-return=&quot;on&quot;</code> relance aussi au
+                retour du visiteur : le panier est alors retenu 7 jours dans son navigateur, ce qui peut demander son accord (cookies).
+              </li>
+            </Guide>
+          )}
 
           <details className="text-sm text-slate-600">
             <summary className="cursor-pointer font-medium text-slate-700">Options avancées</summary>

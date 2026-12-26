@@ -24,6 +24,11 @@
  *
  * Assistant indisponible (quota du mois épuisé en mode block, roadmap V2 P6.18) : l'iframe envoie
  * { source, unavailable: true } et le script la masque, bulle comme barre de recherche.
+ *
+ * Relance de panier (roadmap V2 P6.36), coupée sans data-cart-reminder="on". Le site annonce son panier par
+ * window.corpusCart.push(['cart', ['Produit']]), puis ['purchase'] à la commande et ['checkout'] sur la page de paiement.
+ * data-cart-delay : minutes sans activité (4 par défaut). data-cart-message : texte de la bulle, {produit} accepté.
+ * data-cart-return="on" : panier retenu 7 jours dans le navigateur, pour relancer aussi au retour du visiteur.
  */
 (function () {
   var script = document.currentScript;
@@ -66,7 +71,8 @@
   iframe.style.transition = 'width 0.15s ease, height 0.15s ease';
 
   // teaser : bulle d'invitation à côté du bouton fermé (migration 0064), l'iframe s'agrandit le temps qu'elle s'affiche.
-  function applySize(open, teaser) {
+  // teaserHeight : hauteur mesurée par l'iframe, un texte long était coupé en haut.
+  function applySize(open, teaser, teaserHeight) {
     var mobile = window.innerWidth < 480;
     if (open && mobile) {
       iframe.style.top = '0';
@@ -82,12 +88,16 @@
       iframe.style.bottom = '20px';
       iframe.style.right = '20px';
       iframe.style.width = open ? '380px' : teaser ? '300px' : '72px';
-      iframe.style.height = open ? '580px' : teaser ? '170px' : '72px';
+      iframe.style.height = open ? '580px' : teaser ? Math.max(170, Math.min(Math.ceil(teaserHeight) || 170, 300)) + 'px' : '72px';
       iframe.style.borderRadius = open ? '12px' : teaser ? '0' : '50%';
     }
   }
 
   applySize(false);
+
+  // État annoncé par l'iframe : prête à recevoir un message, chat ouvert.
+  var frameReady = false;
+  var chatOpen = false;
 
   window.addEventListener('message', function (event) {
     if (event.source !== iframe.contentWindow) return;
@@ -98,7 +108,9 @@
       iframe.style.display = 'none';
       return;
     }
-    applySize(!!data.open, !!data.teaser);
+    frameReady = true;
+    chatOpen = !!data.open;
+    applySize(!!data.open, !!data.teaser, data.teaserHeight);
   });
 
   window.addEventListener('resize', function () {
@@ -115,6 +127,97 @@
     document.addEventListener('DOMContentLoaded', function () {
       document.body.appendChild(iframe);
     });
+  }
+
+  if (script.getAttribute('data-cart-reminder') === 'on') watchCart();
+
+  function watchCart() {
+    var DAY = 24 * 60 * 60 * 1000;
+    var minutes = parseFloat(script.getAttribute('data-cart-delay') || '');
+    var delay = (minutes >= 0.1 && minutes <= 120 ? minutes : 4) * 60 * 1000;
+    var keep = script.getAttribute('data-cart-return') === 'on';
+    var key = 'corpus-cart:' + chatbotId;
+    var startedAt = Date.now();
+    // Jamais pendant le paiement : page reconnue à son adresse, ou annoncée par le site.
+    var paused = /\/(checkouts?|commande|commander|paiement|payment)(\/|$)/i.test(window.location.pathname);
+    var memory = null;
+    var store = null;
+    try {
+      store = keep ? window.localStorage : window.sessionStorage;
+    } catch (e) {
+      // Stockage bloqué : le panier n'est suivi que sur la page en cours.
+    }
+
+    // { items: noms des produits, at: dernière activité, reminded: relance déjà affichée }
+    function read() {
+      var state = memory;
+      try {
+        if (store) state = JSON.parse(store.getItem(key) || 'null');
+      } catch (e) {
+        state = null;
+      }
+      return state && Array.isArray(state.items) && state.items.length && Date.now() - state.at < 7 * DAY ? state : null;
+    }
+
+    function write(state) {
+      memory = state;
+      try {
+        if (store && state) store.setItem(key, JSON.stringify(state));
+        else if (store) store.removeItem(key);
+      } catch (e) {
+        store = null;
+      }
+    }
+
+    function command(args) {
+      if (!args) return;
+      if (args[0] === 'purchase') write(null);
+      if (args[0] === 'checkout') paused = true;
+      if (args[0] !== 'cart') return;
+      var items = (Array.isArray(args[1]) ? args[1] : [])
+        .filter(function (name) {
+          return typeof name === 'string' && name.trim();
+        })
+        .slice(0, 20);
+      if (!items.length) return write(null);
+      var state = read();
+      // Même panier renvoyé à chaque page : ni l'heure ni la relance déjà faite ne changent.
+      if (state && JSON.stringify(state.items) === JSON.stringify(items)) return;
+      write({ items: items, at: Date.now(), reminded: !!state && state.reminded });
+    }
+
+    function activity() {
+      var state = read();
+      var idle = state ? Date.now() - state.at : 0;
+      // Délai déjà dépassé : la relance part au prochain contrôle, ce premier geste ne l'annule pas.
+      if (!state || state.reminded || idle < 1000 || idle >= delay) return;
+      state.at = Date.now();
+      write(state);
+    }
+
+    function check() {
+      var state = read();
+      if (!state || state.reminded || paused) return;
+      if (chatOpen) {
+        state.at = Date.now();
+        return write(state);
+      }
+      if (Date.now() - state.at < delay || Date.now() - startedAt < 3000 || !frameReady || document.hidden) return;
+      state.reminded = true;
+      write(state);
+      iframe.contentWindow.postMessage(
+        { source: 'corpus-cart', products: state.items, message: script.getAttribute('data-cart-message') || '' },
+        origin
+      );
+    }
+
+    var queued = Array.isArray(window.corpusCart) ? window.corpusCart : [];
+    window.corpusCart = { push: command };
+    queued.forEach(command);
+    ['mousemove', 'keydown', 'scroll', 'click', 'touchstart'].forEach(function (name) {
+      window.addEventListener(name, activity, { passive: true });
+    });
+    window.setInterval(check, 1000);
   }
 
   function mountSearchBar() {

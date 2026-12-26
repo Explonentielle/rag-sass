@@ -262,6 +262,7 @@ export default function ChatWidget({
   showLoadingSteps,
   appearance,
   allowNewConversation,
+  startFresh,
 }: {
   chatbotId: string;
   apiEndpoint?: string;
@@ -295,6 +296,8 @@ export default function ChatWidget({
   appearance?: WidgetAppearance;
   // Bouton « Nouvelle conversation » dans la barre du widget public (démos de /demos) : accueil et suggestions de nouveau.
   allowNewConversation?: boolean;
+  // Ouvert depuis une relance de panier (roadmap V2 P6.36) : accueil et questions du panier, sans rouvrir la dernière conversation.
+  startFresh?: boolean;
 }) {
   const confirm = useConfirm();
   const accentText = accentColor ? readableTextOn(accentColor) : undefined;
@@ -474,7 +477,7 @@ export default function ChatWidget({
       const list: ConversationSummary[] = Array.isArray(body?.conversations) ? body.conversations : [];
       setConversations(list);
       // Widget public : une conversation sans message depuis 24 h n'est pas rouverte, le visiteur revient sur l'accueil.
-      if (list.length > 0 && (!isPublic || shouldResumeConversation(list[0].updatedAt))) {
+      if (list.length > 0 && !startFresh && (!isPublic || shouldResumeConversation(list[0].updatedAt))) {
         // La route joint la dernière conversation à la liste ; sinon (ancienne version en cache) un second appel.
         if (Array.isArray(body?.messages)) {
           instantScrollRef.current = true;
@@ -505,7 +508,9 @@ export default function ChatWidget({
   // view stays pinned to the bottom while a long answer streams in, and
   // you land on the end of it instead of the start once it's done.
   useEffect(() => {
-    scrollToLatest(instantScrollRef.current ? 'auto' : 'smooth');
+    // Pas encore de message : rester en haut, sur l'accueil.
+    if (messages.length > 0) scrollToLatest(instantScrollRef.current ? 'auto' : 'smooth');
+    else messagesRef.current?.scrollTo({ top: 0 });
     instantScrollRef.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages.length]);

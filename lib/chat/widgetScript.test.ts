@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { JSDOM, type DOMWindow } from 'jsdom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // public/widget.js n'est pas un module importable : exécuté tel quel dans une page jsdom, sans réseau (roadmap V2 G2).
 const WIDGET_SOURCE = readFileSync(path.resolve(__dirname, '../../public/widget.js'), 'utf-8');
@@ -48,6 +48,16 @@ describe('public/widget.js, bubble mode', () => {
     expect(iframes[0].getAttribute('allow')).toBe('microphone');
   });
 
+  it('gives a long invitation the height it needs, within bounds', async () => {
+    const window = await pageWith('');
+    runWidget(window, { 'data-chatbot-id': 'abc' });
+    const frame = window.document.querySelector('iframe')!;
+    for (const [sent, expected] of [[undefined, '170px'], [120, '170px'], [212.4, '213px'], [9000, '300px'], ['x', '170px']]) {
+      postFrom(window, frame.contentWindow, { source: 'corpus-widget', open: false, teaser: true, teaserHeight: sent });
+      expect(frame.style.height).toBe(expected);
+    }
+  });
+
   // Roadmap V2 P6.18 : quota du mois épuisé en mode block, la page /embed le signale et la bulle disparaît.
   it('hides the bubble when its own iframe says the assistant is unavailable', async () => {
     const window = await pageWith('');
@@ -60,6 +70,120 @@ describe('public/widget.js, bubble mode', () => {
 
     postFrom(window, frame.contentWindow, { source: 'corpus-widget', unavailable: true });
     expect(frame.style.display).toBe('none');
+  });
+});
+
+// Roadmap V2 P6.36 : horloge simulée dans la page, le message part de widget.js vers l'iframe.
+describe('public/widget.js, cart reminder', () => {
+  afterEach(() => vi.useRealTimers());
+
+  async function shop(attrs: Record<string, string>, before?: (window: DOMWindow) => void) {
+    const window = await pageWith('');
+    vi.useFakeTimers({ now: 1_800_000_000_000 });
+    window.Date.now = () => Date.now();
+    window.setInterval = ((fn: () => void, ms: number) => setInterval(fn, ms)) as unknown as typeof window.setInterval;
+    // jsdom se déclare en arrière-plan par défaut.
+    const hide = (hidden: boolean) => Object.defineProperty(window.document, 'hidden', { value: hidden, configurable: true });
+    hide(false);
+    before?.(window);
+    runWidget(window, { 'data-chatbot-id': 'abc', 'data-cart-delay': '4', ...attrs });
+    const frame = window.document.querySelector('iframe')!;
+    const sent = vi.fn();
+    Object.defineProperty(frame, 'contentWindow', { value: { postMessage: sent } });
+    const state = (open: boolean) => postFrom(window, frame.contentWindow, { source: 'corpus-widget', open });
+    state(false);
+    const push = (...args: unknown[]) => (window as unknown as { corpusCart: { push: (a: unknown[]) => void } }).corpusCart.push(args);
+    return { window, sent, push, state, hide };
+  }
+  const on = { 'data-cart-reminder': 'on' };
+  const MIN = 60_000;
+
+  it('does nothing and stores nothing without the option', async () => {
+    const { window, sent, push } = await shop({}, (w) => Object.assign(w, { corpusCart: [] }));
+    push('cart', ['Plaque BA13']);
+    vi.advanceTimersByTime(60 * MIN);
+    expect(sent).not.toHaveBeenCalled();
+    expect(window.localStorage.length + window.sessionStorage.length).toBe(0);
+  });
+
+  it('reminds once after the idle delay, even if the page sends the same cart again', async () => {
+    const { sent, push } = await shop({ ...on, 'data-cart-message': 'Un doute ?' });
+    push('cart', ['Plaque BA13']);
+    vi.advanceTimersByTime(3 * MIN);
+    expect(sent).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(MIN + 1000);
+    expect(sent).toHaveBeenCalledWith({ source: 'corpus-cart', products: ['Plaque BA13'], message: 'Un doute ?' }, 'https://corpus.example');
+    push('cart', ['Plaque BA13']);
+    push('cart', ['Plaque BA13', 'Enduit']);
+    vi.advanceTimersByTime(30 * MIN);
+    expect(sent).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits while the visitor is active or chatting', async () => {
+    const { window, sent, push, state } = await shop(on);
+    push('cart', ['Plaque BA13']);
+    vi.advanceTimersByTime(3 * MIN);
+    window.dispatchEvent(new window.Event('scroll'));
+    vi.advanceTimersByTime(3 * MIN);
+    expect(sent).not.toHaveBeenCalled();
+    state(true);
+    vi.advanceTimersByTime(10 * MIN);
+    expect(sent).not.toHaveBeenCalled();
+    state(false);
+    vi.advanceTimersByTime(4 * MIN + 1000);
+    expect(sent).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for the visitor to come back to a hidden tab', async () => {
+    const { sent, push, hide } = await shop(on);
+    push('cart', ['Plaque BA13']);
+    hide(true);
+    vi.advanceTimersByTime(20 * MIN);
+    expect(sent).not.toHaveBeenCalled();
+    hide(false);
+    vi.advanceTimersByTime(1000);
+    expect(sent).toHaveBeenCalledTimes(1);
+  });
+
+  it('never reminds after the purchase, on the payment page or with an emptied cart', async () => {
+    for (const last of [['purchase'], ['checkout'], ['cart', []]]) {
+      const { sent, push } = await shop(on);
+      push('cart', ['Plaque BA13']);
+      push(...last);
+      vi.advanceTimersByTime(30 * MIN);
+      expect(sent).not.toHaveBeenCalled();
+      vi.useRealTimers();
+    }
+  });
+
+  it('reads the calls made before the script was loaded', async () => {
+    const { sent } = await shop(on, (w) => Object.assign(w, { corpusCart: [['cart', ['Enduit']]] }));
+    vi.advanceTimersByTime(4 * MIN + 1000);
+    expect(sent).toHaveBeenCalledTimes(1);
+  });
+
+  it('remembers the cart for a later visit only when asked, and reminds on return', async () => {
+    const plain = await shop(on);
+    plain.push('cart', ['Plaque BA13']);
+    expect(plain.window.localStorage.length).toBe(0);
+    vi.useRealTimers();
+
+    const hour = 60 * MIN;
+    const back = await shop({ ...on, 'data-cart-return': 'on' }, (w) =>
+      w.localStorage.setItem('corpus-cart:abc', JSON.stringify({ items: ['Plaque BA13'], at: Date.now() - hour, reminded: false }))
+    );
+    back.window.dispatchEvent(new back.window.Event('mousemove'));
+    vi.advanceTimersByTime(2000);
+    expect(back.sent).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(2000);
+    expect(back.sent).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+
+    const old = await shop({ ...on, 'data-cart-return': 'on' }, (w) =>
+      w.localStorage.setItem('corpus-cart:abc', JSON.stringify({ items: ['Plaque BA13'], at: Date.now() - 8 * 24 * hour, reminded: false }))
+    );
+    vi.advanceTimersByTime(10_000);
+    expect(old.sent).not.toHaveBeenCalled();
   });
 });
 

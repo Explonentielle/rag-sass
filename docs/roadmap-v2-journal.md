@@ -2139,6 +2139,13 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 
 - Idée du fondateur, rien de développé : `public/widget.js` ne voit pas le panier aujourd'hui. Ordre proposé : migration 0082 (reportée par le fondateur), suivi du panier et des achats, puis relance. À vérifier avant : règles sur les traceurs pour la mémoire du panier dans le navigateur.
 
+### 2026-12-26 : P6.36, première version de la relance de panier
+
+- `public/widget.js` : `window.corpusCart` (`cart`, `checkout`, `purchase`), inactivité, une relance par panier ; aucun code exécuté sans `data-cart-reminder="on"`. Mémoire de l'onglet par défaut, 7 jours seulement avec `data-cart-return="on"`. Ni serveur, ni migration, ni appel à l'IA pour la relance.
+- `EmbedBubbleWidget` : même bulle que l'invitation ; le chat s'ouvre sur le panier (`startFresh`), avec des questions qui nomment le produit, puisque l'assistant ne connaît pas le panier.
+- Corrigé au passage : la bulle d'invitation était coupée en haut dès 4 lignes de texte (hauteur fixe de 170 px) ; elle suit maintenant le texte.
+- Vu dans un navigateur automatique, ordinateur et téléphone : 15 s, chat, une seule fois, commande, retour.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

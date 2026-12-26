@@ -139,6 +139,14 @@ Oui, à partir du palier PME. Quand une réponse cite des produits de votre cata
 
 Les démos de la page d'accueil de Corpus.ai (/demos) les montrent en situation.
 
+## Le widget Corpus.ai peut-il relancer un panier oublié ?
+
+Oui, pour une boutique en ligne. Cette fonction est nouvelle, en test, et coupée par défaut. Quand un visiteur a rempli son panier puis ne fait plus rien pendant 4 minutes, une petite bulle lui propose de l'aide. Elle vient une seule fois par panier, et jamais sur la page de paiement.
+
+Pour l'activer, ouvrez l'onglet Installer du corpus, choisissez la bulle, puis « Boutique en ligne : relancer un panier oublié ». Vous y trouverez le code à copier. Votre site doit aussi signaler les changements du panier et la commande passée : demandez-le à la personne qui s'occupe de votre site. Le délai et le texte se règlent dans ce code.
+
+Le widget Corpus.ai n'envoie pas d'email de relance.
+
 ## Les visiteurs peuvent-ils envoyer des fichiers dans le widget Corpus.ai ?
 
 Oui, si vous l'activez. Dans Corpus.ai, onglet Réglages du corpus, puis Capacités, carte « Fichiers des visiteurs », cochez « Autoriser les visiteurs à envoyer des fichiers dans le chat ». Un bouton d'envoi apparaît alors dans le widget.

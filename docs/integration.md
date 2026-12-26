@@ -39,12 +39,50 @@ propre bulle par-dessus le reste de la page hôte (barrière de sécurité du
 navigateur) — à la place, l'iframe prévient la page parente par
 `postMessage` quand elle s'ouvre/se ferme, et `widget.js` redimensionne
 l'élément iframe en conséquence (petit cercle fermé, grand panneau ouvert,
-plein écran sur mobile, et 300 × 170 px le temps qu'une bulle d'invitation
+plein écran sur mobile, et 300 × 170 px ou plus, selon le texte, le temps qu'une bulle d'invitation
 s'affiche à côté du bouton fermé : réglable dans l'onglet Personnaliser, activée par
 défaut, migration 0064). Le `data-chatbot-id` doit correspondre à un
 chatbot existant ; `origin` est déduit automatiquement de l'URL du script,
 donc ça fonctionne sans configuration supplémentaire quel que soit le nom
 de domaine où l'app Corpus.ai est déployée.
+
+## Relance de panier (roadmap V2 P6.36, en test)
+
+Pour une boutique : quand le visiteur a rempli son panier puis ne fait plus rien, une petite
+bulle lui propose de l'aide. Coupée par défaut, activée sur la balise de la bulle :
+
+```html
+<script
+  src="https://VOTRE-DOMAINE-CORPUS/widget.js"
+  data-chatbot-id="ID_DU_CHATBOT"
+  data-cart-reminder="on"
+  data-cart-delay="4"
+></script>
+```
+
+Le site annonce son panier (avant ou après le chargement du script, et aussi à chaque page
+s'il le souhaite : un panier identique ne relance pas le délai) :
+
+```js
+window.corpusCart = window.corpusCart || [];
+corpusCart.push(['cart', ['Nom du produit 1', 'Nom du produit 2']]); // liste vide : panier vidé
+corpusCart.push(['checkout']); // page de paiement : aucune relance sur cette page
+corpusCart.push(['purchase']); // commande passée : panier oublié
+```
+
+- `data-cart-delay` : minutes sans activité, de 0,1 à 120 (4 par défaut).
+- `data-cart-message` : texte de la bulle, 120 caractères ; `{produit}` y est remplacé par le nom
+  du produit, ou par « votre panier » s'il y en a plusieurs.
+- `data-cart-return="on"` : panier retenu 7 jours dans le navigateur (`localStorage`), pour
+  relancer aussi au retour. Peut demander l'accord du visiteur (traceurs) : à activer par le
+  site après son bandeau. Sinon, `sessionStorage`, oublié à la fermeture de l'onglet.
+- Une seule relance par panier, jamais chat ouvert, onglet caché, ou page dont l'adresse
+  contient `/checkout`, `/commande`, `/commander`, `/paiement` ou `/payment`.
+- Rien n'est envoyé à nos serveurs : noms des produits, heure de la dernière activité et relance
+  faite restent dans le navigateur. Les questions proposées contiennent le nom des produits ;
+  elles ne partent que si le visiteur clique.
+
+Essai : `/demos/boutique` (vrai `widget.js`, délai de 15 secondes).
 
 ## Barre de recherche dans la page (roadmap V2 G2)
 
