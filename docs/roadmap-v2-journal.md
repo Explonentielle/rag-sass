@@ -2146,6 +2146,8 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 - Corrigé au passage : la bulle d'invitation était coupée en haut dès 4 lignes de texte (hauteur fixe de 170 px) ; elle suit maintenant le texte.
 - Vu dans un navigateur automatique, ordinateur et téléphone : 15 s, chat, une seule fois, commande, retour.
 
+**2026-12-26, P6.37 alerte de retour en stock (idée).** Proposée avec les compléments de panier ; le fondateur garde l'alerte et écarte les compléments, valables pour des matériaux mais pas pour des vêtements, des bijoux ou des livres. Rien de développé.
+
 ## Dette réglée
 
 - Connaissance métier retirée du moteur (exemples neutres, règles dans les réglages des champs) : 2026-12-14 (`a1af02c`), évaluation remesurée à 31/31 en prod le même jour (`82941a3`).

@@ -194,6 +194,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.34 | Résultats du widget : conversations, produits proposés, clics vers les fiches, coordonnées laissées | 🚧 2026-12-25 : code en ligne, **attend la migration 0082** (accord du fondateur). Compteurs par jour et par produit, sans donnée de visiteur. Palier PME, comme les cartes produit. Test J95. Suites 💡, attendent le feu vert : ajouts au panier et achats (ligne de code chez le client), résumé hebdomadaire des demandes sans coordonnées |
 | P6.35 | Prospects gardés même sans adresse de notification | ✅ 2026-12-26 : ils étaient perdus (outil non proposé au modèle). Enregistrés dans la liste et envoyés au webhook, sans email. Test J97 |
 | P6.36 | Relance de panier par le widget : panier rempli, commande non passée, le bot propose son aide | 🚧 2026-12-26 : première version en ligne, coupée par défaut (`data-cart-reminder="on"`), boutique d'essai `/demos/boutique`, « Bientôt » sur l'accueil. Reste : essai chez un vrai client, statistiques (migration), branchements Shopify, WooCommerce, PrestaShop, palier à décider. Test J98 |
+| P6.37 | Alerte de retour en stock : le visiteur laisse son email sur un produit épuisé | 💡 2026-12-26 : idée jugée bonne par le fondateur, attend le feu vert. Étape 1, sans migration : le bot propose l'alerte, la demande va dans les prospects avec le produit, le commerçant prévient. Étape 2 : email automatique au retour en stock, lu dans la mise à jour quotidienne du catalogue (P3.26) ; migration et domaine d'envoi nécessaires. Écarté par le fondateur : proposer des produits complémentaires au panier (trop lié à certains métiers) |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -305,6 +306,8 @@ cochée est retirée à la session suivante.
 - [ ] P6.36 relance de panier : à partir de quelle offre (ouverte à toutes pendant le test,
   PME conseillé), accord du client e-commerce pour l'essayer, et avec quoi sa boutique est
   faite (Shopify, WooCommerce, PrestaShop…).
+- [ ] P6.37 alerte de retour en stock : feu vert pour l'étape 1 (demande notée dans les
+  prospects), puis pour l'email automatique (migration, domaine d'envoi).
 - [ ] P6.34 suites : ajouts au panier et achats, résumé hebdomadaire des demandes
   sans coordonnées.
 - [ ] P6.32 essai gratuit annoncé « Importez votre fichier » alors que le catalogue
