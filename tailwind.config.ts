@@ -69,17 +69,6 @@ const config: Config = {
           900: '#5a2b0c',
           950: '#331806',
         },
-        // Test du fondateur : accueil en rose pétant (app/landing-rose.css, P6.35).
-        petant: {
-          100: '#ffe0f3',
-          200: '#ffb8e2',
-          300: '#ff8ad0',
-          400: '#ff4db8',
-          500: '#ff1493',
-          600: '#e0007f',
-          800: '#8a0050',
-          950: '#4d002c',
-        },
         // Design system P6.6 (docs/design/audit.md) : états « en ligne / à jour »
         // et erreurs, à la place des emerald-* et red-* de Tailwind.
         success: {

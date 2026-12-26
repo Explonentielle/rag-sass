@@ -2126,9 +2126,9 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 
 - `ChatWidget` appelait `scrollIntoView` à l'ouverture et à chaque message : le navigateur faisait aussi défiler la page. Remplacé par un défilement de la seule fenêtre de messages.
 
-### 2026-12-26 : P6.35, accueil en rose pétant (test)
+### 2026-12-26 : accueil en rose pétant, test annulé le jour même
 
-- Demandé par le fondateur pour un test. `app/landing-rose.css` remplace les couleurs sous la classe `landing-rose`, posée par `app/page.tsx` seulement ; token `petant` dans `tailwind.config.ts`. Démos, tableau de bord et widget inchangés.
+- Mis en ligne à la demande du fondateur (`5e7127f`), puis retiré à sa demande : couleurs, token et notes de test (P6.35, J97) supprimés, numéros de nouveau libres.
 
 ## Dette réglée
 
