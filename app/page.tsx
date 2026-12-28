@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
-import CubeMetiers from '@/components/landing/CubeMetiers';
+import CubeMetiers, { type LiveDemo } from '@/components/landing/CubeMetiers';
+import { loadCachedPublicWidgetConfig } from '@/lib/chat/cachedWidgetConfig';
+import { PUBLIC_DEMOS } from '@/lib/landing/demos';
+import { logWarn } from '@/lib/logger';
 import SetupOffer from '@/components/SetupOffer';
 import TopNav from '@/components/landing/TopNav';
 import { LogoMark, Wordmark } from '@/components/ui/Logo';
@@ -48,11 +51,30 @@ function Icon({ name, className }: { name: keyof typeof ICONS; className: string
   );
 }
 
+// Corpus réels du cube. Quota épuisé ou lecture impossible : la case garde son exemple, avec un lien vers les démos.
+async function loadLiveDemos(): Promise<Record<string, LiveDemo>> {
+  const entries = await Promise.all(
+    PUBLIC_DEMOS.map(async (demo) => {
+      try {
+        const config = await loadCachedPublicWidgetConfig(demo.corpusId);
+        return config.appearance && !config.unavailable ? ([demo.id, { corpusId: demo.corpusId, config }] as const) : null;
+      } catch (err) {
+        logWarn('landing.live_demo_failed', { demo: demo.id, error: err instanceof Error ? err.message : String(err) });
+        return null;
+      }
+    })
+  );
+  return Object.fromEntries(entries.filter((e) => e !== null));
+}
+
 export default async function LandingPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [
+    {
+      data: { user },
+    },
+    live,
+  ] = await Promise.all([supabase.auth.getUser(), loadLiveDemos()]);
   const isLoggedIn = !!user;
   const start = isLoggedIn ? '/dashboard' : '/signup';
 
@@ -60,7 +82,7 @@ export default async function LandingPage() {
     <div className="bg-brand-50 text-[17px] leading-7 text-brand-950">
       <TopNav isLoggedIn={isLoggedIn} onLanding />
       <main>
-        <Hero />
+        <Hero live={live} />
         <Sources />
         <Capacites />
         <Testimonials />
@@ -74,7 +96,7 @@ export default async function LandingPage() {
   );
 }
 
-function Hero() {
+function Hero({ live }: { live: Record<string, LiveDemo> }) {
   const points = [
     { icon: 'clock', title: 'Il répond à toute heure', body: 'Le soir, le week-end, ou quand votre équipe est déjà en ligne avec un client.' },
     { icon: 'tag', title: 'Il chiffre selon vos tarifs', body: 'Il consulte vos fiches, calcule le total et indique la disponibilité.' },
@@ -104,7 +126,8 @@ function Hero() {
 
       <section id="metiers" aria-labelledby="metiers-titre" className="w-full max-w-[31.25rem] scroll-mt-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-self-end">
         <CubeMetiers
-          note={`Entreprises, produits et prix donnés en exemple. Fiches illustrées à partir de l’offre ${PLAN_LABELS.pme}, ${PLAN_PRICES.pme} par mois.`}
+          live={live}
+          cardsNote={`Fiches illustrées à partir de l’offre ${PLAN_LABELS.pme}, ${PLAN_PRICES.pme} par mois.`}
         />
       </section>
 

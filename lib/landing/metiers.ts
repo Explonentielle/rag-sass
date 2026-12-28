@@ -1,15 +1,24 @@
 // Exemples de la page d'accueil (roadmap V2 P6.39) : entreprises et produits fictifs, réponses écrites d'avance.
-// À remplacer par de vrais corpus de démonstration (roadmap V2 P6.40).
+// Avec demoId, la question du visiteur part à un vrai corpus de démonstration (roadmap V2 P6.40), et l'exemple reprend
+// une réponse réelle, abrégée.
+
+/** brand-500 : ChatWidget attend une couleur, pas une classe. */
+export const LANDING_ACCENT = '#3447d9';
+
 export interface MetierProduct {
   image: string;
   name: string;
   price: string;
   availability: string;
+  /** Page produit, pour les catalogues de démonstration qui en ont une. */
+  url?: string;
 }
 
 export interface Metier {
   id: string;
   label: string;
+  /** Corpus de démonstration de lib/landing/demos.ts, quand il existe. */
+  demoId?: string;
   image: string;
   question: string;
   /** Le passage entre ** est mis en gras. */
@@ -61,14 +70,15 @@ export const METIERS: Metier[] = [
   {
     id: 'voyages',
     label: 'Voyages',
+    demoId: 'voyage',
     image: image('plage'),
-    question: 'Un séjour pour deux en Asie mi-février ?',
+    question: 'Un circuit en Asie en février à moins de 2 000 € ?',
     answer:
-      'Le **circuit Thaïlande** part de Paris les 3, 10, 17 et 24 février, soit 3 180 € pour deux. Bali est plus reposant, avec une villa privée.',
-    sources: 'offres d’hiver, conditions de vente',
+      '**Thaïlande, temples et îles** part de Paris le 8 février 2027 : 14 jours à 1 990 € par personne. Le Rajasthan est l’option la moins chère, départ le 12 février.',
+    sources: 'fiches des circuits, meilleure saison par destination',
     products: [
-      { image: image('plage'), name: 'Thaïlande, Triangle d’or et plages', price: '1 590 €', availability: 'Disponible' },
-      { image: image('bali'), name: 'Bali en amoureux, villa avec piscine', price: '1 890 €', availability: 'Dernières places' },
+      { image: image('plage'), name: 'Thaïlande, temples et îles', price: '1 990 €', availability: 'Disponible', url: '/demos/escales-lumiere/EL-THA-01' },
+      { image: image('rajasthan'), name: 'Rajasthan des maharajas', price: '1 790 €', availability: 'Disponible', url: '/demos/escales-lumiere/EL-IND-01' },
     ],
   },
   {
@@ -126,14 +136,15 @@ export const METIERS: Metier[] = [
   {
     id: 'materiaux',
     label: 'Matériaux',
+    demoId: 'materiaux',
     image: image('plaque'),
     question: '12 plaques BA13 et 2 sacs d’enduit, ça fait combien ?',
     answer:
-      'Le total est de **143,00 € HT** : 103,20 € de plaques et 39,80 € d’enduit. Pensez à la bande à joint, 6,90 € HT le rouleau.',
-    sources: 'catalogue plaquiste, guide de pose',
+      'Le total est de **143,00 € HT**, soit 171,60 € TTC : 12 plaques à 8,60 € et 2 sacs d’enduit à 19,90 €. Les deux sont en stock.',
+    sources: 'fiches produit, conditions de vente',
     products: [
-      { image: image('plaque'), name: 'Plaque de plâtre BA13', price: '8,60 € HT', availability: 'En stock' },
-      { image: image('sac-enduit'), name: 'Enduit à joint prise 2 h', price: '19,90 € HT', availability: 'En stock' },
+      { image: image('plaque'), name: 'Plaque Gypsia BA13 standard 2,50 m', price: '8,60 €', availability: 'En stock', url: '/demos/comptoir-verdel/CV-PL-BA13-250' },
+      { image: image('sac-enduit'), name: 'Enduit à joint Lissenduit prise 2 h', price: '19,90 €', availability: 'En stock', url: '/demos/comptoir-verdel/CV-JT-ENDP2' },
     ],
   },
 ];

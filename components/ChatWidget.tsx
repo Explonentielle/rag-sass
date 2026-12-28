@@ -263,6 +263,7 @@ export default function ChatWidget({
   appearance,
   allowNewConversation,
   startFresh,
+  initialQuestion,
 }: {
   chatbotId: string;
   apiEndpoint?: string;
@@ -298,6 +299,8 @@ export default function ChatWidget({
   allowNewConversation?: boolean;
   // Ouvert depuis une relance de panier (roadmap V2 P6.36) : accueil et questions du panier, sans rouvrir la dernière conversation.
   startFresh?: boolean;
+  // Question saisie avant l'ouverture du chat (cube de la page d'accueil, roadmap V2 P6.40) : envoyée une seule fois, dès que le widget est prêt.
+  initialQuestion?: string;
 }) {
   const confirm = useConfirm();
   const accentText = accentColor ? readableTextOn(accentColor) : undefined;
@@ -328,6 +331,7 @@ export default function ChatWidget({
   const [voiceStream, setVoiceStream] = useState<MediaStream | null>(null);
   const [voiceStartedAt, setVoiceStartedAt] = useState(0);
   const messagesRef = useRef<HTMLDivElement>(null);
+  const lastMessageRef = useRef<HTMLDivElement>(null);
   // Conversation chargée d'un bloc : défilement immédiat jusqu'en bas, sans parcourir l'historique.
   const instantScrollRef = useRef(false);
   const freshVisitorRef = useRef(false);
@@ -519,7 +523,11 @@ export default function ChatWidget({
   const lastMessage = messages[messages.length - 1];
   const cardsBeforeText = loading && lastMessage?.role === 'assistant' && !lastMessage.content && !!lastMessage.products?.length;
   useEffect(() => {
-    if (cardsBeforeText) scrollToLatest('smooth');
+    const box = messagesRef.current;
+    const row = lastMessageRef.current;
+    if (!cardsBeforeText || !box || !row) return;
+    // Haut de la réponse et non bas des fiches : le texte s'écrit au-dessus d'elles (P6.42).
+    box.scrollTo({ top: box.scrollTop + row.getBoundingClientRect().top - box.getBoundingClientRect().top - 12, behavior: 'smooth' });
   }, [cardsBeforeText]);
 
   function handleReset() {
@@ -735,6 +743,14 @@ export default function ChatWidget({
 
   // Rates (or un-rates, when clicking the same thumb again) one saved answer.
   // Optimistic: the thumb lights up at once and reverts if the save fails.
+  const initialQuestionSent = useRef(false);
+  useEffect(() => {
+    if (!initialQuestion || initialQuestionSent.current || !historyReady || (isPublic && !visitorId)) return;
+    initialQuestionSent.current = true;
+    void submitQuestion(initialQuestion);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialQuestion, historyReady, visitorId]);
+
   async function handleFeedback(index: number, value: 1 | -1) {
     const target = messages[index];
     if (!target?.id || !activeConversationId || (isPublic && !visitorId)) return;
@@ -879,7 +895,8 @@ export default function ChatWidget({
           />
         </div>
       )}
-      <div ref={messagesRef} className="flex-1 space-y-4 overflow-y-auto p-6">
+      {/* overflow-anchor : les fiches arrivent avant le texte ; sans lui, le navigateur restait calé sur elles et cachait le début de la réponse (P6.42). */}
+      <div ref={messagesRef} className="flex-1 space-y-4 overflow-y-auto p-4 [overflow-anchor:none] sm:p-6">
         {appearance?.welcomeMessage && (
           <div className="flex justify-start">
             <div className="max-w-[80%] break-words rounded-lg bg-slate-100 px-4 py-2.5 text-sm leading-relaxed text-slate-900">
@@ -924,11 +941,11 @@ export default function ChatWidget({
         )}
 
         {messages.map((m, i) => (
-          <div key={i} className={`motion-safe:animate-fade ${m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}`}>
+          <div key={i} ref={i === messages.length - 1 ? lastMessageRef : undefined} className={`motion-safe:animate-fade ${m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}`}>
             <div
               onClick={isPublic ? (e) => reportProductClick(chatbotId, m.products, e.target) : undefined}
               style={m.role === 'user' && accentColor ? { backgroundColor: accentColor, color: accentText } : undefined}
-              className={`max-w-[85%] break-words px-4 py-2.5 text-base leading-relaxed ${
+              className={`${m.products?.length ? 'w-full sm:max-w-[85%]' : 'max-w-[85%]'} break-words px-4 py-2.5 text-base leading-relaxed ${
                 m.role === 'user'
                   ? `rounded-xl rounded-br-md ${accentColor ? '' : 'bg-slate-900 text-white'}`
                   : 'rounded-xl rounded-bl-md border border-slate-200 bg-white text-slate-900'

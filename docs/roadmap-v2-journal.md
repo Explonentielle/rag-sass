@@ -2239,6 +2239,26 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-28 : cube branché sur les deux corpus existants (P6.40, P6.42)
+
+Page d'accueil validée par le fondateur, qui demande de brancher d'abord
+voyages et matériaux ; il créera les sept autres corpus.
+
+- Ces deux cases gardent un exemple visible tout de suite, repris d'une vraie
+  réponse abrégée, avec les vrais produits, prix et liens. La question tapée
+  dessous part au vrai assistant et son chat remplace l'exemple. La
+  conversation reste en changeant de case. Rien n'est appelé tant que le
+  visiteur n'envoie pas de question.
+- Réglages lus côté serveur par `loadCachedPublicWidgetConfig` (cache d'une
+  minute). Quota épuisé ou lecture impossible : exemple et lien vers les démos.
+- `ChatWidget` : nouvelle propriété `initialQuestion`, envoyée une fois.
+- P6.42 : fiches par deux, puis un bouton pour les autres. Deux défauts vus en
+  contrôlant : fiches trop étroites sur téléphone (94 px, maintenant 135) et
+  fenêtre calée sur la fin de la réponse. Corrigés pour tous les widgets.
+- Contrôle : page locale à 1366 et 390 px, questions envoyées au service en
+  ligne (Elasticsearch ne tourne pas sur le PC). Réponses en 11 à 19 s.
+- Constaté, non corrigé : fiches parfois absentes sur matériaux (P3.35).
+
 ### 2026-12-28 : nouvelle page d'accueil en ligne (P6.39)
 
 Feu vert du fondateur sur G3, avec une sauvegarde de l'ancienne page :
