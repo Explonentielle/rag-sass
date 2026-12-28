@@ -2199,3 +2199,10 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Retour du fondateur : peu visible, et rien ne disait que c'était une option. Nouveau composant `SetupOffer`, commun à l'accueil et à la page Abonnement : badge « En option », trois prestations en liste (`SETUP_FEE_INCLUDES`), prix en grand, vrai bouton. Prix et contenu inchangés.
 - Vu dans un navigateur automatique à 1280, 800 et 390 px sur l'accueil. La page Abonnement, qui demande une connexion, n'a pas été vue.
 - Relevé au passage, non corrigé : à 800 px de large, le menu de l'accueil dépasse de l'écran (« Essayer gratuitement » coupé). Défaut antérieur.
+
+### 2026-12-28 : démos testées en prod par un visiteur simulé (J90 à J93, J96)
+
+- Bon : voyage le moins cher (trois fois sur trois), le plus cher, croisière la moins chère, démo « Décrivez votre métier » (20 fiches, 52 s avec deux questions), page Démos ouverte en haut.
+- Défaut 1 : pour 4 personnes, le camping est chiffré 490 € × 4 = 1 960 €. La fiche dit « Prix pour le mobil-home entier » ; le bot a appliqué la règle générale « par personne, base double ». Réponse plausible et fausse.
+- Défaut 2 : « Carreau de plâtre Gypsia 7 cm » a la catégorie « Plaque de plâtre » dans `demo/materiaux/catalogue.csv`, il sort donc comme la plaque la moins chère.
+- Attente, une question à la fois : cartes entre 4,5 et 6,4 s, texte 0,3 à 1 s plus tard. L'avance des cartes (P3.31) est donc faible : l'essentiel de l'attente est avant, dans la recherche.
