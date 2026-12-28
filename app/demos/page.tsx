@@ -33,7 +33,7 @@ export default async function DemosPage() {
 
       <main className="mx-auto w-full max-w-[75rem] px-5 py-12 sm:px-8">
         <p className="font-mono text-[13px] tracking-[0.1em] text-brand-700">DÉMOS EN DIRECT</p>
-        <h1 className="mt-3 max-w-3xl font-display text-[2.25rem] font-extrabold leading-[1.1] tracking-[-0.04em] sm:text-5xl">
+        <h1 className="mt-3 max-w-3xl font-display text-[2.25rem] font-extrabold leading-[1.1] tracking-[-0.015em] sm:text-5xl">
           Posez-leur vos questions, comme le feraient vos clients.
         </h1>
         <p className="mt-4 max-w-3xl text-slate-600">

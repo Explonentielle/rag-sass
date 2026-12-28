@@ -2238,3 +2238,8 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Demandée par le fondateur, qui avait déjà dit la trouver « un peu trop tech » pour sa clientèle : l'analyse n'est donc pas à l'aveugle. Faite sur la prod à 1440, 1366 et 390 px, avec les trois onglets de la démonstration.
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
+
+### 2026-12-28 : finitions de l'accueil (P6.39)
+
+- Demandées par le fondateur après l'analyse graphique. Corrigé : pastilles des avis (rétrécies par le texte), panneau « en coulisse » clair et mieux rempli, tarifs en quatre colonnes avec le Gratuit sur une ligne à part, crédits traduits en questions (1 crédit pour 2,5 questions, ratio déjà affiché), titres desserrés, « ? » qui passait seul à la ligne, schéma masqué sur téléphone, menu masqué sous 1024 px au lieu de déborder à 800 px.
+- La direction artistique ne change pas ici : trois maquettes à part, le fondateur choisira.

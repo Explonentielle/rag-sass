@@ -21,7 +21,7 @@ export default function TopNav({ isLoggedIn, onLanding = false, active }: { isLo
           <LogoMark className="h-[30px] w-[30px]" />
           <Wordmark tone="dark" />
         </Link>
-        <div className="ml-6 hidden gap-7 text-[15px] text-night-300 md:flex">
+        <div className="ml-6 hidden gap-7 text-[15px] text-night-300 lg:flex">
           {SECTIONS.map((s) =>
             onLanding ? (
               <a key={s.id} href={`#${s.id}`} className="hover:text-white">

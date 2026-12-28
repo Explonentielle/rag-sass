@@ -30,7 +30,7 @@ const btn =
   'inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-xl font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 const btnSignal = `${btn} bg-signal-400 text-night-950 hover:bg-signal-500 focus-visible:outline-signal-400`;
 const kicker = 'font-mono text-[13px] tracking-[0.1em]';
-const h2 = 'font-display font-extrabold tracking-[-0.04em] text-slate-900';
+const h2 = 'font-display font-extrabold tracking-[-0.015em] text-slate-900';
 
 function Arrow() {
   return (
@@ -90,7 +90,7 @@ function Hero({ isLoggedIn, start }: { isLoggedIn: boolean; start: string }) {
             <span aria-hidden className="h-2 w-2 rounded-full bg-signal-400" />
             Pilote gratuit, sans engagement
           </p>
-          <h1 className="mt-6 font-display text-[2.75rem] font-extrabold leading-[1.05] tracking-[-0.045em] text-white sm:text-6xl sm:leading-[1.06]">
+          <h1 className="mt-6 font-display text-[2.75rem] font-extrabold leading-[1.05] tracking-[-0.02em] text-white sm:text-6xl sm:leading-[1.06]">
             Vos clients posent la question. <span className="text-signal-400">Votre catalogue répond.</span>
           </h1>
           <p className="mt-6 max-w-[34rem] text-[19px] leading-[30px] text-night-300">
@@ -122,7 +122,9 @@ function Hero({ isLoggedIn, start }: { isLoggedIn: boolean; start: string }) {
           </ul>
         </div>
 
-        <Pieuvre />
+        <div className="hidden sm:block">
+          <Pieuvre />
+        </div>
       </div>
     </header>
   );
@@ -268,10 +270,10 @@ function Capacites() {
           <article className="flex flex-col gap-3.5 rounded-3xl border border-slate-200 bg-white p-[26px]">
             <h3 className="font-display text-[21px] font-extrabold tracking-tight">Il dit ce qui manque</h3>
             <div className="mt-auto flex flex-col gap-2 text-sm">
-              {['« Livrez-vous en Belgique ? »', '« Prenez-vous de nouveaux patients ? »'].map((q) => (
+              {['« Livrez-vous en Belgique ? »', '« Prenez-vous de nouveaux patients ? »'].map((q) => (
                 <span key={q} className="flex justify-between gap-2 rounded-[10px] bg-brass-50 px-3 py-2.5">
                   <span>{q}</span>
-                  <strong className="text-brass-700">sans réponse</strong>
+                  <strong className="whitespace-nowrap text-brass-700">sans réponse</strong>
                 </span>
               ))}
             </div>
@@ -334,7 +336,7 @@ function Testimonials() {
             <figure key={t.name + t.role} className="flex flex-col gap-6 rounded-3xl border border-slate-200 bg-white p-7">
               <blockquote className="text-[17px] leading-7 text-slate-900">« {t.quote} »</blockquote>
               <figcaption className="mt-auto flex items-center gap-3">
-                <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 font-display font-extrabold text-signal-400">
+                <span aria-hidden className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-slate-900 font-display font-extrabold text-signal-400">
                   {t.name.replace(/[^A-ZÀ-Ý]/g, '').slice(0, 2) || '?'}
                 </span>
                 <span className="text-sm leading-5">
@@ -361,7 +363,7 @@ function Security() {
     <section id="securite" aria-labelledby="securite-titre" className="scroll-mt-20 bg-night-950 py-16 text-night-100 lg:py-20">
       <div className={wrap}>
         <p className={`${kicker} text-signal-400`}>SÉCURITÉ</p>
-        <h2 id="securite-titre" className="mb-8 mt-3 max-w-[42.5rem] font-display text-[2.5rem] font-extrabold leading-[1.12] tracking-[-0.04em] text-white sm:text-[44px]">
+        <h2 id="securite-titre" className="mb-8 mt-3 max-w-[42.5rem] font-display text-[2.5rem] font-extrabold leading-[1.12] tracking-[-0.015em] text-white sm:text-[44px]">
           Vos données restent les vôtres. Point.
         </h2>
         <div className="grid gap-px overflow-hidden rounded-[18px] border border-night-700 bg-night-700 sm:grid-cols-2 lg:grid-cols-4">
@@ -377,6 +379,12 @@ function Security() {
   );
 }
 
+// 1 crédit ≈ 2,5 questions courantes (lib/billing/credits.ts).
+function creditsLine(credits: number | null) {
+  const n = credits ?? 0;
+  return `${n.toLocaleString('fr-FR')} crédits par mois, environ ${(n * 2.5).toLocaleString('fr-FR')} questions courantes`;
+}
+
 function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
   // Paliers lus dans lib/billing/plans.ts : le tableau de bord et la page d'accueil décrivent les mêmes offres.
   return (
@@ -390,11 +398,26 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
           1 crédit couvre environ 2,5 questions courantes. Les questions sur de longs documents et l’analyse de documents en
           consomment davantage. Sans engagement, {PRICE_TAX_NOTE}.
         </p>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {PLAN_ORDER.map((plan) => {
+        <div className="mb-6 flex flex-col gap-4 rounded-[18px] border border-slate-200 bg-white px-5 py-5 sm:flex-row sm:items-center sm:gap-8">
+          <div className="sm:w-44">
+            <h3 className="font-display text-lg font-extrabold">{PLAN_LABELS.free}</h3>
+            <p className="text-sm leading-5 text-slate-500">{PLAN_TAGLINES.free}</p>
+          </div>
+          <p className="font-display text-[34px] font-extrabold leading-[38px] tracking-[-0.03em]">{PLAN_PRICES.free}</p>
+          <ul className="flex-1 space-y-1 text-sm leading-5 text-slate-600">
+            <li>{creditsLine(PLAN_LIMITS.free)}</li>
+            {PLAN_FEATURES.free.map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+          <Link href={isLoggedIn ? '/dashboard/plan' : '/signup'} className={`${btn} h-11 bg-slate-100 px-6 text-[15px] text-slate-900 hover:bg-slate-200 focus-visible:outline-brand-500`}>
+            Commencer
+          </Link>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {PLAN_ORDER.filter((plan) => plan !== 'free').map((plan) => {
             const featured = plan === 'pro';
             const limit = PLAN_LIMITS[plan];
-            const paid = plan !== 'free';
             const cta = `${btn} mt-auto h-11 text-[15px] ${
               featured ? 'bg-signal-400 text-night-950 hover:bg-signal-500 focus-visible:outline-signal-400' : 'bg-slate-100 text-slate-900 hover:bg-slate-200 focus-visible:outline-brand-500'
             }`;
@@ -415,12 +438,10 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
                 <p className="mt-2.5 font-display text-[34px] font-extrabold leading-[38px] tracking-[-0.03em]">
                   {PLAN_PRICE_FROM.includes(plan) && <span className={`text-[13px] font-semibold tracking-normal ${featured ? 'text-night-300' : 'text-slate-500'}`}>Dès </span>}
                   {PLAN_PRICES[plan]}
-                  {paid && <span className={`text-[13px] font-semibold tracking-normal ${featured ? 'text-night-300' : 'text-slate-500'}`}> / mois</span>}
+                  <span className={`text-[13px] font-semibold tracking-normal ${featured ? 'text-night-300' : 'text-slate-500'}`}> / mois</span>
                 </p>
                 <p className={`text-sm ${featured ? 'text-night-200' : 'text-slate-600'}`}>
-                  {limit === null
-                    ? CUSTOM_QUOTE_LABEL
-                    : `${limit.toLocaleString('fr-FR')} crédits par mois`}
+                  {limit === null ? CUSTOM_QUOTE_LABEL : creditsLine(limit)}
                 </p>
                 <ul className={`mb-5 mt-3 space-y-1.5 text-sm leading-5 ${featured ? 'text-night-100' : 'text-slate-600'}`}>
                   {PLAN_FEATURES[plan].map((f) => (
@@ -438,7 +459,7 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
                   </a>
                 ) : (
                   <Link href={isLoggedIn ? '/dashboard/plan' : '/signup'} className={cta}>
-                    {plan === 'free' ? 'Commencer' : `Choisir ${PLAN_LABELS[plan]}`}
+                    {`Choisir ${PLAN_LABELS[plan]}`}
                   </Link>
                 )}
               </div>
@@ -526,7 +547,7 @@ function FinalCta({ start, isLoggedIn }: { start: string; isLoggedIn: boolean })
         <div className="relative grid items-center gap-10 overflow-hidden rounded-[28px] bg-night-950 px-8 py-16 text-white sm:px-16 lg:grid-cols-[1.2fr_0.8fr]">
           <DotGrid id="cta-dots" />
           <div className="relative">
-            <h2 id="cta-titre" className="font-display text-[2.5rem] font-extrabold leading-[1.08] tracking-[-0.045em] sm:text-[52px] sm:leading-[56px]">
+            <h2 id="cta-titre" className="font-display text-[2.5rem] font-extrabold leading-[1.08] tracking-[-0.02em] sm:text-[52px] sm:leading-[56px]">
               Branchez votre catalogue. <span className="text-signal-400">Il répond ce soir.</span>
             </h2>
             <p className="mt-[18px] text-lg text-night-300">

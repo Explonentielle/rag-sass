@@ -8,7 +8,7 @@ const METIERS = [
   {
     id: 'negoce',
     label: 'Négoce de matériaux',
-    question: '12 plaques BA13 et 2 sacs d’enduit, ça fait combien ?',
+    question: '12 plaques BA13 et 2 sacs d’enduit, ça fait combien ?',
     answer:
       'Pour 12 plaques standard et 2 sacs d’enduit à prise 2 h, le total est de 143,00 € HT. Les deux sont en stock. Pensez à la bande à joint papier, 6,90 € HT le rouleau de 150 m.',
     cards: [
@@ -25,7 +25,7 @@ const METIERS = [
   {
     id: 'voyage',
     label: 'Agence de voyage',
-    question: 'Un séjour pour deux en Asie mi-février, autour de 3 000 € ?',
+    question: 'Un séjour pour deux en Asie mi-février, autour de 3 000 € ?',
     answer:
       'Le circuit Thaïlande Triangle d’or et plages part de Paris les 3, 10, 17 et 24 février 2027, à partir de 1 590 € par personne, soit 3 180 € pour deux. Si vous préférez la plage, Bali en villa démarre à 1 890 € par personne.',
     cards: [
@@ -42,7 +42,7 @@ const METIERS = [
   {
     id: 'boutique',
     label: 'Boutique en ligne',
-    question: 'Une tente légère pour randonner, moins de 250 € ?',
+    question: 'Une tente légère pour randonner, moins de 250 € ?',
     answer:
       'La Tente Ultralight Solo d’Altiva pèse 1,1 kg pour 249 €. Pour deux personnes, la Tente Dôme Trek 2 est à 189 € au lieu de 229 €, mais pèse 2,4 kg.',
     cards: [
@@ -104,7 +104,7 @@ export default function MetierDemo() {
           id={`${baseId}-panel-${current.id}`}
           role="tabpanel"
           aria-labelledby={`${baseId}-tab-${current.id}`}
-          className={`mt-6 gap-6 lg:grid-cols-[1.25fr_1fr] ${index === active ? 'grid' : 'hidden'}`}
+          className={`mt-6 gap-6 lg:grid-cols-[1.7fr_1fr] ${index === active ? 'grid' : 'hidden'}`}
         >
           <div className="flex min-h-[22rem] flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-7">
             <p className="max-w-[80%] self-end rounded-2xl rounded-br-md bg-slate-900 px-4 py-3 text-white">{current.question}</p>
@@ -121,19 +121,19 @@ export default function MetierDemo() {
             </div>
           </div>
   
-          <div className="flex flex-col gap-5 rounded-3xl bg-night-950 p-7 text-night-100">
-            <p className="font-mono text-xs tracking-[0.1em] text-night-300">CE QU’IL A FAIT EN COULISSE</p>
-            <ol className="flex flex-col gap-3.5">
+          <div className="flex flex-col gap-5 rounded-3xl border border-slate-200 bg-slate-100 p-7 text-slate-900">
+            <p className="font-display text-lg font-bold">Ce qu’il a fait en coulisse</p>
+            <ol className="flex flex-1 flex-col justify-evenly gap-3.5">
               {current.steps.map((step, i) => (
                 <li key={step} className="grid grid-cols-[2rem_1fr] items-start gap-3">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-night-700 font-display text-sm font-extrabold text-signal-400">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-slate-900 font-display text-sm font-extrabold text-signal-400">
                     {i + 1}
                   </span>
                   <span className="text-[15px] leading-6">{step}</span>
                 </li>
               ))}
             </ol>
-            <p className="mt-auto border-t border-night-700 pt-4 text-sm text-night-300">{current.source}</p>
+            <p className="border-t border-slate-300 pt-4 text-sm text-slate-600">{current.source}</p>
           </div>
         </div>
       ))}

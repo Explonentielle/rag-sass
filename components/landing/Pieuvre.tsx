@@ -104,7 +104,7 @@ export default function Pieuvre() {
         ))}
         {CHANNELS.map((c) => (
           <g key={c.title}>
-            <rect x={512} y={c.y - 23} width={116} height={46} rx={10} className="fill-night-800 stroke-brand-500" />
+            <rect x={512} y={c.y - 23} width={126} height={46} rx={10} className="fill-night-800 stroke-brand-500" />
             <text x={526} y={c.y - 3} className="fill-night-100 font-semibold">
               {c.title}
             </text>
