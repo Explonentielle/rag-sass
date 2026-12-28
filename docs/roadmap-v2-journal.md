@@ -2239,6 +2239,22 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-28 : deuxième tour de maquettes d'accueil, tous commerces (P6.39)
+
+Retour du fondateur : B écartée ; C plus douce, A mieux placée ; crainte d'un
+accueil trop ciblé sur le négoce et le voyage, il veut viser large. Trois
+nouvelles maquettes sur le même canevas, mise en page de A et couleurs de C :
+
+- D « Tous les rayons » : neuf produits de métiers différents, une question
+  valable partout (un cadeau à moins de 40 €), six métiers en exemple.
+- E « La rue commerçante » : quatre boutiques côte à côte, une question sans
+  produit précis.
+- F « À vous de choisir » : le visiteur clique son métier, la conversation
+  change. Recommandée, avec les visuels de D.
+
+Les exemples librairie, jardinerie, cycles et ameublement sont inventés (la
+maquette dit « donnés en exemple »). Le site n'est pas modifié.
+
 ### 2026-12-28 : trois maquettes d'accueil pour les commerçants (P6.39)
 
 Canevas privé du fondateur : https://claude.ai/artifact/CdT6gY9YHg1qxwFJCjstvH.
