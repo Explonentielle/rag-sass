@@ -2251,6 +2251,8 @@ nouvelles maquettes sur le même canevas, mise en page de A et couleurs de C :
   produit précis.
 - F « À vous de choisir » : le visiteur clique son métier, la conversation
   change. Recommandée, avec les visuels de D.
+  Retour du fondateur : il aime le principe, pas la formule « Vous vendez
+  quoi ? », remplacée par « Voyez ce qu'il répond dans votre métier ».
 
 Les exemples librairie, jardinerie, cycles et ameublement sont inventés (la
 maquette dit « donnés en exemple »). Le site n'est pas modifié.
