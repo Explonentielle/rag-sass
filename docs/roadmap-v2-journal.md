@@ -2232,3 +2232,9 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 
 - Décision du fondateur après la relecture de l'accueil : un essai du catalogue sur les petits comptes, « vraiment très, très, très limité ». Limites proposées, à valider : 20 produits, un import de fichier, tableau de bord seulement. Sans cette dernière limite, une boutique de 20 produits aurait son assistant sans jamais passer au Pro.
 - Lire et Créer (AlexMedia) : 8 056 fiches importées le 21/12, 4 056 restantes. Suppression faite par le fondateur, corbeille vidée par lui. Rien d'anormal.
+
+### 2026-12-28 : analyse graphique de l'accueil (P6.39)
+
+- Demandée par le fondateur, qui avait déjà dit la trouver « un peu trop tech » pour sa clientèle : l'analyse n'est donc pas à l'aveugle. Faite sur la prod à 1440, 1366 et 390 px, avec les trois onglets de la démonstration.
+- Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
+- À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
