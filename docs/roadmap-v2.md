@@ -272,6 +272,12 @@ cochée est retirée à la session suivante.
 **2. Avant le lancement**
 - [ ] P0.2 acheter le nom de domaine, puis P0.3 le vérifier chez Resend et changer
   l'expéditeur SMTP de Supabase.
+- [ ] Comptes professionnels sur la seconde adresse email, l'adresse privée gardée pour le
+  personnel (demandé par le fondateur le 2026-12-28, à lui rappeler) : Stripe, Vercel,
+  Supabase, GitHub, OpenAI, Resend, hébergeur du VPS. Double authentification sur cette
+  adresse d'abord ; créer directement dessus les nouveaux comptes (nom de domaine, S3,
+  UptimeRobot). Dans Corpus.ai, changer l'email du compte existant au lieu d'en créer un
+  autre : l'accès à l'administration dépend de l'identifiant du compte.
 - [ ] P0.4 Stripe en mode réel (après J78 et J79 en mode test).
 - [ ] Vercel Pro dès les premiers clients payants (l'offre Hobby exclut l'usage
   commercial), ou l'app sur un second VPS (avis donné le 2026-12-24).
