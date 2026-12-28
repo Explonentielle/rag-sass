@@ -2239,6 +2239,22 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-28 : trois maquettes d'accueil pour les commerçants (P6.39)
+
+Canevas privé du fondateur : https://claude.ai/artifact/CdT6gY9YHg1qxwFJCjstvH.
+Même titre, mêmes boutons et même argumentaire dans les trois, pour ne comparer
+que l'ambiance ; prix repris des exemples déjà affichés sur l'accueil.
+
+- A « Le comptoir » : boutique dessinée, fermée le soir, l'assistant répond.
+  Vert sapin, rouge de store, ambre. Recommandée.
+- B « Le catalogue » : jaune, étiquettes de prix, tuiles de produits. La plus
+  visible, mais proche du prospectus de promotion.
+- C « La conversation » : trois clients, trois questions, trois prix. Garde le
+  bleu et les polices actuels, donc la moins coûteuse à faire.
+
+Illustrations dessinées à la main en SVG, faute de photos libres utilisables ;
+de vraies photos resteraient à fournir. Le site n'est pas modifié.
+
 ### 2026-12-28 : finitions de l'accueil (P6.39)
 
 - Demandées par le fondateur après l'analyse graphique. Corrigé : pastilles des avis (rétrécies par le texte), panneau « en coulisse » clair et mieux rempli, tarifs en quatre colonnes avec le Gratuit sur une ligne à part, crédits traduits en questions (1 crédit pour 2,5 questions, ratio déjà affiché), titres desserrés, « ? » qui passait seul à la ligne, schéma masqué sur téléphone, menu masqué sous 1024 px au lieu de déborder à 800 px.
