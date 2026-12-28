@@ -192,7 +192,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.29 | Optimisations de la base : index manquants, trois règles d'accès plus rapides, relevé de consommation gardé 13 mois | 🚀 2026-12-25 : migration 0078 appliquée et vérifiée en base ; batterie J83 |
 | P6.30 | Une seule organisation créée quand deux onglets s'ouvrent à la première connexion | 🚀 2026-12-25 : migration 0080 essayée sur une base temporaire puis appliquée en production avec l'accord du fondateur ; batterie J87 |
 | P6.31 | Durée des dictées en direct imposée par le serveur (session ouverte et raccrochée par nous) | 🚀 2026-12-25 : poussé, échange réel avec OpenAI à vérifier ; batterie J88 |
-| P6.32 | Essai du catalogue sur les petits paliers : l'accueil annonce « importez votre fichier » alors que le catalogue commence au palier Pro | 📝 principe décidé par le fondateur le 2026-12-28 : un essai sur Gratuit et Solo, « vraiment très, très, très limité ». Proposition à valider : 20 produits, un seul import de fichier, essai dans le tableau de bord seulement (pas de widget), sans mise à jour automatique. Aucun code avant son feu vert. Témoignages : validés le 2026-12-25, ne plus y revenir |
+| P6.32 | Essai du catalogue sur les petits paliers : l'accueil annonce « importez votre fichier » alors que le catalogue commence au palier Pro | 📝 principe décidé par le fondateur le 2026-12-28 : un essai sur Gratuit et Solo, « vraiment très, très, très limité ». Proposition à valider : 20 produits, un seul import de fichier, essai dans le tableau de bord seulement (pas de widget), sans mise à jour automatique. Aucun code avant son feu vert. Témoignages : validés le 2026-12-25, ne plus y revenir. Reste aussi : longueur d'une question publique non limitée |
 | P6.33 | Prospects : un email seulement quand le visiteur a laissé un email ou un téléphone, ou demandé un rappel | ✅ 2026-12-25 : les autres restent dans la liste, repliés, sans email ni webhook ; envoyés par le serveur si les coordonnées arrivent ensuite. Le bot propose une fois à un prospect tiède d'être recontacté. Le résumé ne fait plus de calcul (un total faux vu dans un email, jamais dans une réponse). Test J94 |
 | P6.34 | Résultats du widget : conversations, produits proposés, clics vers les fiches, coordonnées laissées | ✅ 2026-12-25 : code en ligne ; migration 0082 appliquée le 2026-12-28, à vérifier à l'écran (J95). Compteurs par jour et par produit, sans donnée de visiteur. Palier PME, comme les cartes produit. Test J95. Suites 💡, attendent le feu vert : ajouts au panier et achats (ligne de code chez le client), résumé hebdomadaire des demandes sans coordonnées |
 | P6.35 | Prospects gardés même sans adresse de notification | ✅ 2026-12-26 : ils étaient perdus (outil non proposé au modèle). Enregistrés dans la liste et envoyés au webhook, sans email. Test J97 |
@@ -324,7 +324,7 @@ cochée est retirée à la session suivante.
 - [ ] P6.34 suites : ajouts au panier et achats, résumé hebdomadaire des demandes
   sans coordonnées.
 - [ ] P6.32 essai du catalogue sur Gratuit et Solo : principe décidé le 2026-12-28, limites à
-  valider (proposé : 20 produits, tableau de bord seulement, sans widget).
+  valider (proposé : 20 produits, tableau de bord seulement, sans widget). Aussi : longueur maximale d'une question publique.
 - [ ] P2.5 suites de la démo : garder sa démo en créant son compte, partir de
   l'adresse de son site.
 - [ ] Masquer les tâches aux nouveaux clients, ou les laisser.
