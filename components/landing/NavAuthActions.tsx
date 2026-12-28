@@ -4,24 +4,24 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
-const btnSignal =
-  'inline-flex h-11 items-center justify-center whitespace-nowrap rounded-xl bg-signal-400 px-[18px] text-[15px] font-semibold text-night-950 transition-colors hover:bg-signal-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-400';
+const btnPrimary =
+  'inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full bg-brand-500 px-[18px] text-[15px] font-semibold text-white transition-colors hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500';
 
 /** Boutons de droite du menu : « Ouvrir mon espace » une fois connecté, sinon connexion et inscription. */
 export function AuthLinks({ isLoggedIn }: { isLoggedIn: boolean }) {
   if (isLoggedIn) {
     return (
-      <Link href="/dashboard" className={btnSignal}>
+      <Link href="/dashboard" className={btnPrimary}>
         Ouvrir mon espace
       </Link>
     );
   }
   return (
     <>
-      <Link href="/login" className="hidden px-3.5 text-[15px] font-semibold text-night-100 hover:text-white sm:inline">
+      <Link href="/login" className="hidden px-3.5 text-[15px] font-semibold hover:text-brand-700 sm:inline">
         Se connecter
       </Link>
-      <Link href="/signup" className={btnSignal}>
+      <Link href="/signup" className={btnPrimary}>
         Essayer gratuitement
       </Link>
     </>

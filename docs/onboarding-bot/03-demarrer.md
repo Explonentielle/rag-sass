@@ -2,7 +2,7 @@
 
 ## Comment créer un compte Corpus.ai ?
 
-Pour créer un compte Corpus.ai, cliquez sur « Essayer gratuitement » ou « Créer mon corpus » sur la page d'accueil. Deux possibilités :
+Pour créer un compte Corpus.ai, cliquez sur « Essayer gratuitement » ou « Créer mon compte gratuitement » sur la page d'accueil. Deux possibilités :
 - se connecter avec un compte Google ;
 - renseigner le nom de votre entreprise, votre email et un mot de passe (6 caractères au minimum), à saisir deux fois pour éviter une faute de frappe.
 

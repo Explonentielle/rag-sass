@@ -680,15 +680,17 @@ centre, ses sources, les endroits où il répond). Audit et maquettes :
 - `slate` (neutres froids) : fond `slate-50`, filets `slate-200`, bordure de
   champ `slate-400` (3:1), libellés `slate-500` (minimum pour un texte utile),
   texte second `slate-600`, encre `slate-900` ;
-- `night` : fonds sombres (en-tête et bandeaux de la page d'accueil), texte en
-  `night-100` à `night-400` ;
+- `night` : fonds sombres, texte en `night-100` à `night-400` ; plus utilisé
+  sur l'accueil ni dans le menu public depuis le 2026-12-28 ;
 - `signal` (vert acide) : ce qui est vivant et l'action principale sur fond
   sombre ; jamais en texte sur fond clair ;
 - encre `slate-900` : action principale sur fond clair, sélection (onglets,
   entrée active du menu, carte choisie, palier en cours), pastilles d'icône
   (`IconBadge`, fond encre et pictogramme vert signal) ;
 - `brand` : liens, repères mono, focus, pastilles d'information claires,
-  interrupteurs ; jamais en aplat foncé ; `brass` : ce qui
+  interrupteurs ; jamais en aplat foncé dans le tableau de bord. Pages
+  publiques (P6.39) : fond `brand-50`, encre `brand-950`, boutons et bandeaux
+  `brand-500`, boutons en pilule ; `brass` : ce qui
   attend une action ; `success` / `danger` : états ;
 - tailles : `text-sm` = 15 px, `text-xs` = 13 px, rien en dessous dans
   l'interface ; ombres `shadow-float` (ce qui flotte) et `shadow-lifted`
@@ -711,15 +713,17 @@ centre, ses sources, les endroits où il répond). Audit et maquettes :
   sombre, bleu sur fond clair) ; le favicon `app/icon.svg` reprend les mêmes
   tracés, à modifier ensemble ; le widget d'un client garde son propre logo,
   seule la mention « Propulsé par » porte celui de Corpus.ai ;
-- page d'accueil : `components/landing/Pieuvre.tsx` (SVG animé sans
-  JavaScript) et `components/landing/MetierDemo.tsx` (onglets accessibles,
-  produits des catalogues de `test-data/`).
+- page d'accueil : `components/landing/CubeMetiers.tsx` (neuf onglets
+  accessibles, conversation d'exemple avec deux fiches), exemples dans
+  `lib/landing/metiers.ts`, dessins dans `public/landing/metiers/`. Réponses
+  écrites d'avance, sans appel à l'IA ; vrais corpus prévus en P6.40.
 
 **Règles d'usage** : une fenêtre passe toujours par `Dialog` ; tout champ a un
 `<Label htmlFor>` ; tout bouton d'icône a un `aria-label` ; le widget public
 prend la couleur du client par `style` (seule exception au « Tailwind
 uniquement ») et la couleur de son texte par `readableTextOn()` ; aucun émoji ;
-aucun prix, produit ou chiffre inventé dans une démonstration. Rayons : champs
+aucun prix, produit ou chiffre inventé dans une démonstration, sauf le cube
+de l'accueil, dont la mention « donnés en exemple » doit rester. Rayons : champs
 et boutons `rounded-lg`/`rounded-xl`, cartes `rounded-2xl`.
 
 **Vocabulaire** (décision du 2026-12-13) : l'objet que l'on crée s'appelle

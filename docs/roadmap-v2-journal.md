@@ -2239,6 +2239,29 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-28 : nouvelle page d'accueil en ligne (P6.39)
+
+Feu vert du fondateur sur G3, avec une sauvegarde de l'ancienne page :
+étiquette git `accueil-avant-cube-2026-12-28` (poussée sur GitHub) et captures
+dans `backups/accueil-2026-12-28/`. Pour y revenir :
+`git checkout accueil-avant-cube-2026-12-28 -- app/page.tsx components/landing components/SetupOffer.tsx`,
+puis retirer `CubeMetiers.tsx`.
+
+- Haut de page : titre, boutons, trois arguments à gauche ; cube et
+  conversation à droite (`CubeMetiers.tsx`, exemples dans
+  `lib/landing/metiers.ts`). Sur téléphone, le cube passe avant les arguments.
+- Schéma animé, « Trois couches » et ancienne démonstration à onglets retirés ;
+  à la place, « Il s'appuie sur vos documents existants ».
+- Avis, sécurité, tarifs, questions et appel final gardés, en bleu clair, sans
+  noir, vert vif ni police de code. Menu clair, commun avec la page Démos.
+- Écarts avec la maquette : pas de « Voir la fiche » (les produits fictifs n'ont
+  pas de page) ; le champ de saisie est un lien vers les démos ; ni bouton
+  écouter ni pouces.
+- Bouton final : « Créer mon compte gratuitement ». Fiche d'aide « Démarrer »
+  du bot de support mise à jour en conséquence.
+
+Défaut du vrai widget noté en P6.42 : deux défilements dans la même fenêtre.
+
 ### 2026-12-28 : maquette G3, fiches dans la bulle (P6.39)
 
 Retour du fondateur sur G2 : trop large, la conversation ne doit pas déborder

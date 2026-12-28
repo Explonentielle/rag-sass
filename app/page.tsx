@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
-import Pieuvre from '@/components/landing/Pieuvre';
+import CubeMetiers from '@/components/landing/CubeMetiers';
 import SetupOffer from '@/components/SetupOffer';
-import MetierDemo from '@/components/landing/MetierDemo';
 import TopNav from '@/components/landing/TopNav';
 import { LogoMark, Wordmark } from '@/components/ui/Logo';
 import {
@@ -19,36 +18,32 @@ import {
   PLAN_TAGLINES,
 } from '@/lib/billing/plans';
 
-// Page d'accueil publique, direction « V2 » (refonte P6.6, 2026-12-12) : nuit
-// profonde, vert signal pour ce qui est vivant, la « pieuvre » comme fil rouge.
+// Page d'accueil publique, direction « cube des métiers » (roadmap V2 P6.39) : bleu clair, tous commerces.
+// Version d'avant : étiquette git accueil-avant-cube-2026-12-28.
 
 const SHOW_PLACEHOLDERS = process.env.NODE_ENV !== 'production';
 const WHATSAPP = 'https://wa.me/33744847992';
 
 const wrap = 'mx-auto w-full max-w-[75rem] px-5 sm:px-8';
 const btn =
-  'inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-xl font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
-const btnSignal = `${btn} bg-signal-400 text-night-950 hover:bg-signal-500 focus-visible:outline-signal-400`;
-const kicker = 'font-mono text-[13px] tracking-[0.1em]';
-const h2 = 'font-display font-extrabold tracking-[-0.015em] text-slate-900';
+  'inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-full font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
+const btnPrimary = `${btn} bg-brand-500 text-white hover:bg-brand-600 focus-visible:outline-brand-500`;
+const btnQuiet = `${btn} bg-brand-50 text-brand-800 hover:bg-brand-100 focus-visible:outline-brand-500`;
+const h2 = 'font-display text-[2.125rem] font-extrabold leading-[1.14] tracking-[-0.015em] sm:text-[2.625rem]';
 
-function Arrow() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
-}
+const ICONS = {
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3.5 2',
+  tag: 'M3 11V4a1 1 0 0 1 1-1h7l10 10-8 8L3 11ZM7.5 7.5h.01',
+  mail: 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM4 7l8 6 8-6',
+  table: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM3 10h18M3 15h18M10 4v16',
+  file: 'M6 3h8l5 5v13H6V3ZM14 3v5h5M9 13h7M9 17h5',
+  web: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+} as const;
 
-function DotGrid({ id }: { id: string }) {
+function Icon({ name, className }: { name: keyof typeof ICONS; className: string }) {
   return (
-    <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full">
-      <defs>
-        <pattern id={id} width="28" height="28" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="1" className="fill-night-700" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill={`url(#${id})`} />
+    <svg viewBox="0 0 24 24" className={`h-7 w-7 flex-shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={ICONS[name]} />
     </svg>
   );
 }
@@ -62,12 +57,11 @@ export default async function LandingPage() {
   const start = isLoggedIn ? '/dashboard' : '/signup';
 
   return (
-    <div className="bg-slate-50 text-[17px] leading-7 text-slate-900">
+    <div className="bg-brand-50 text-[17px] leading-7 text-brand-950">
       <TopNav isLoggedIn={isLoggedIn} onLanding />
-      <Hero isLoggedIn={isLoggedIn} start={start} />
       <main>
-        <Metiers />
-        <HowItWorks />
+        <Hero />
+        <Sources />
         <Capacites />
         <Testimonials />
         <Security />
@@ -80,158 +74,82 @@ export default async function LandingPage() {
   );
 }
 
-function Hero({ isLoggedIn, start }: { isLoggedIn: boolean; start: string }) {
+function Hero() {
+  const points = [
+    { icon: 'clock', title: 'Il répond à toute heure', body: 'Le soir, le week-end, ou quand votre équipe est déjà en ligne avec un client.' },
+    { icon: 'tag', title: 'Il chiffre selon vos tarifs', body: 'Il consulte vos fiches, calcule le total et indique la disponibilité.' },
+    { icon: 'mail', title: 'Il vous transmet les demandes', body: 'Demandes de devis et de rappel arrivent directement par email.' },
+  ] as const;
   return (
-    <header className="relative overflow-hidden bg-night-950 text-night-100">
-      <DotGrid id="hero-dots" />
-      <div className={`${wrap} relative grid items-center gap-8 pb-24 pt-14 lg:grid-cols-[1fr_1.08fr]`}>
-        <div>
-          <p className="inline-flex h-[34px] items-center gap-2.5 rounded-full border border-night-600 px-3.5 text-sm font-medium text-night-200">
-            <span aria-hidden className="h-2 w-2 rounded-full bg-signal-400" />
-            Pilote gratuit, sans engagement
-          </p>
-          <h1 className="mt-6 font-display text-[2.75rem] font-extrabold leading-[1.05] tracking-[-0.02em] text-white sm:text-6xl sm:leading-[1.06]">
-            Vos clients posent la question. <span className="text-signal-400">Votre catalogue répond.</span>
-          </h1>
-          <p className="mt-6 max-w-[34rem] text-[19px] leading-[30px] text-night-300">
-            Corpus.ai fait de votre catalogue, de vos fiches techniques et des pages de votre site un corpus : une IA qui
-            conseille vos visiteurs à toute heure, cite ses sources et vous transmet les demandes sérieuses.
-          </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link href={start} className={`${btnSignal} h-[52px] px-6 text-base`}>
-              {isLoggedIn ? 'Ouvrir mon espace' : 'Créer mon corpus'}
-              <Arrow />
-            </Link>
-            <Link href="/demos" className={`${btn} h-[52px] px-6 text-base text-white ring-[1.5px] ring-inset ring-night-500 hover:ring-night-300 focus-visible:outline-signal-400`}>
-              Essayer les démos en direct
-            </Link>
-          </div>
-          <ul className="mt-12 grid gap-5 border-t border-night-700 pt-6 text-sm leading-[21px] text-night-300 sm:grid-cols-3">
-            <li>
-              <strong className="block font-display text-[15px] text-white">Réponses sourcées</strong>
-              Chaque réponse renvoie au passage exact.
-            </li>
-            <li>
-              <strong className="block font-display text-[15px] text-white">Données cloisonnées</strong>
-              Votre espace n’est visible que par vous.
-            </li>
-            <li>
-              <strong className="block font-display text-[15px] text-white">Jamais d’entraînement</strong>
-              Vos documents ne servent qu’à vous.
-            </li>
-          </ul>
-        </div>
-
-        <div className="hidden sm:block">
-          <Pieuvre />
-        </div>
-      </div>
-    </header>
-  );
-}
-
-function Metiers() {
-  return (
-    <section id="metiers" aria-labelledby="metiers-titre" className="scroll-mt-20 py-16 lg:py-20">
-      <div className={wrap}>
-        <p className={`${kicker} text-brand-700`}>DÉMONSTRATION</p>
-        <h2 id="metiers-titre" className={`${h2} mt-3 max-w-[47.5rem] text-[2.5rem] leading-[1.1] sm:text-5xl sm:leading-[52px]`}>
-          Il connaît vos produits mieux qu’une fiche. Il les compte, les compare, les chiffre.
-        </h2>
-        <MetierDemo />
-        <p className="mt-6 text-[15px] text-slate-600">
-          Envie de poser vos propres questions ?{' '}
-          <Link href="/demos" className="font-semibold text-brand-700 hover:text-brand-800">
-            Essayez les démos en direct : une agence de voyage et un négoce de matériaux →
-          </Link>
+    // Téléphone : le cube vient juste après les boutons, avant les trois arguments.
+    <div className={`${wrap} grid gap-x-14 gap-y-10 pb-16 pt-6 lg:grid-cols-[1.1fr_1fr] lg:grid-rows-[auto_1fr]`}>
+      <div className="flex flex-col gap-6 lg:pt-4">
+        <h1 className="font-display text-[2.5rem] font-extrabold leading-[1.08] tracking-[-0.015em] sm:text-[3.25rem] xl:text-[3.75rem]">
+          Vos clients posent la question. <span className="text-brand-500">Votre catalogue répond.</span>
+        </h1>
+        <p className="max-w-[31rem] text-xl leading-[30px]">
+          Un assistant qui connaît vos produits, vos prix et votre stock. Il conseille vos clients sur votre site, quel que
+          soit votre métier.
         </p>
+        <div className="flex flex-wrap gap-3.5">
+          <Link href="/demos" className={`${btnPrimary} h-14 px-7 text-lg`}>
+            Essayer une démo
+          </Link>
+          <a href="#tarifs" className={`${btn} h-14 px-6 text-lg ring-2 ring-inset ring-brand-950 hover:bg-white focus-visible:outline-brand-500`}>
+            Voir les tarifs
+          </a>
+        </div>
+        <p className="text-base leading-6 text-slate-600">Sur votre site, avec votre catalogue. Dès <span className="whitespace-nowrap">{PLAN_PRICES.pro}</span> par mois.</p>
       </div>
-    </section>
-  );
-}
 
-function Layer({ z, delay, className, children }: { z: string; delay: string; className: string; children?: React.ReactNode }) {
-  return (
-    <div className={`absolute inset-0 rounded-[18px] motion-safe:animate-breathe [transform:translateZ(var(--z))] ${z} ${delay} ${className}`}>
-      {children}
+      <section id="metiers" aria-labelledby="metiers-titre" className="w-full max-w-[31.25rem] scroll-mt-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-self-end">
+        <CubeMetiers
+          note={`Entreprises, produits et prix donnés en exemple. Fiches illustrées à partir de l’offre ${PLAN_LABELS.pme}, ${PLAN_PRICES.pme} par mois.`}
+        />
+      </section>
+
+      <div className="flex max-w-[34rem] flex-col gap-5 border-t border-brand-200 pt-7">
+        <h2 className="font-display text-[1.625rem] font-extrabold leading-8 tracking-[-0.01em]">Votre meilleur commercial, pour chaque visiteur.</h2>
+        <ul className="flex flex-col gap-5">
+          {points.map((p) => (
+            <li key={p.title} className="flex gap-4">
+              <Icon name={p.icon} className="text-brand-500" />
+              <div>
+                <h3 className="font-display text-[19px] font-bold leading-[26px]">{p.title}</h3>
+                <p className="leading-[25px]">{p.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
 
-function HowItWorks() {
-  const steps = [
-    {
-      n: '01',
-      title: 'Vos sources',
-      body: 'Déposez votre catalogue, vos PDF, l’adresse de votre site. Un import de 100 000 produits passe sans doublon.',
-    },
-    {
-      n: '02',
-      title: 'Sa mémoire',
-      body: 'Chaque fiche, chaque page est lue et reliée aux autres. Votre catalogue devient interrogeable par prix, stock, dimension, date.',
-    },
-    {
-      n: '03',
-      title: 'Votre corpus',
-      body: 'Une ligne de code sur votre site, et il répond. Vous gardez la main sur son ton et ce qu’il a le droit de dire.',
-    },
-  ];
+function Sources() {
+  const sources = [
+    { icon: 'table', title: 'Un tableau de produits', body: 'Le fichier Excel ou l’export de votre boutique, avec les prix, le stock et les photos.' },
+    { icon: 'file', title: 'Des fiches en PDF', body: 'Notices, tarifs, brochures, même scannés.' },
+    { icon: 'web', title: 'Votre site internet', body: 'Il lit vos pages et les relit régulièrement si vous le souhaitez.' },
+  ] as const;
   return (
-    <section id="fonctionnement" aria-labelledby="fonctionnement-titre" className="scroll-mt-20 border-y border-slate-200 bg-white py-16 lg:py-20">
-      <div className={`${wrap} grid items-center gap-12 lg:grid-cols-2`}>
-        <div aria-hidden className="hidden h-[400px] items-center justify-center [perspective:1800px] lg:flex">
-          <div className="relative h-[220px] w-[320px] [transform-style:preserve-3d] [transform:rotateX(58deg)_rotateZ(-38deg)]">
-            <Layer z="[--z:0px]" delay="" className="flex flex-col gap-2 border-[1.5px] border-slate-300 bg-slate-50 p-[18px]">
-              <div className="h-3.5 w-[46%] rounded bg-success-600" />
-              <div className="h-2.5 rounded-sm bg-slate-300" />
-              <div className="h-2.5 w-4/5 rounded-sm bg-slate-300" />
-              <div className="h-2.5 w-[90%] rounded-sm bg-slate-300" />
-              <div className="h-2.5 w-[70%] rounded-sm bg-slate-300" />
-            </Layer>
-            <Layer z="[--z:110px]" delay="[animation-delay:0.4s]" className="overflow-hidden bg-night-950">
-              <svg className="h-full w-full">
-                <defs>
-                  <pattern id="memoire" width="22" height="22" patternUnits="userSpaceOnUse">
-                    <circle cx="11" cy="11" r="2.2" className="fill-brand-500" />
-                  </pattern>
-                </defs>
-                <rect width="100%" height="100%" fill="url(#memoire)" />
-                <path d="M98 66 L160 110 L230 150" className="stroke-signal-400" strokeWidth={1.5} fill="none" />
-                <circle cx="160" cy="110" r="9" className="fill-signal-400" />
-                <circle cx="98" cy="66" r="6" opacity={0.7} className="fill-signal-400" />
-                <circle cx="230" cy="150" r="6" opacity={0.7} className="fill-signal-400" />
-              </svg>
-            </Layer>
-            <Layer
-              z="[--z:220px]"
-              delay="[animation-delay:0.8s]"
-              className="flex flex-col gap-2.5 border-[1.5px] border-brand-500 bg-white p-5 shadow-[0_40px_60px_-30px_rgb(52_71_217/0.45)]"
-            >
-              <div className="h-[26px] w-[58%] self-end rounded-[10px] bg-slate-900" />
-              <div className="h-3 w-[76%] rounded bg-slate-300" />
-              <div className="h-3 w-[64%] rounded bg-slate-300" />
-              <div className="h-[30px] w-[44%] rounded-lg bg-signal-400" />
-            </Layer>
-          </div>
-        </div>
-        <div>
-          <p className={`${kicker} text-brand-700`}>FONCTIONNEMENT</p>
-          <h2 id="fonctionnement-titre" className={`${h2} mb-8 mt-3 text-[2.5rem] leading-[1.1] sm:text-5xl`}>
-            Trois couches. Rien à programmer.
-          </h2>
-          <ol className="border-b border-slate-200">
-            {steps.map((s, i) => (
-              <li key={s.n} className="grid grid-cols-[3.5rem_1fr] gap-4 border-t border-slate-200 py-[22px]">
-                <span className={`font-display text-[32px] font-extrabold ${i === steps.length - 1 ? 'text-brand-500' : 'text-slate-300'}`}>{s.n}</span>
-                <span>
-                  <strong className="font-display text-xl font-bold">{s.title}</strong>
-                  <br />
-                  <span className="text-slate-600">{s.body}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
+    <section id="fonctionnement" aria-labelledby="fonctionnement-titre" className="scroll-mt-[72px] bg-brand-500 py-16 text-white lg:py-[72px]">
+      <div className={wrap}>
+        <h2 id="fonctionnement-titre" className={`${h2} max-w-[40rem]`}>
+          Il s’appuie sur vos documents existants.
+        </h2>
+        <ul className="mt-9 grid gap-9 md:grid-cols-3">
+          {sources.map((s) => (
+            <li key={s.title} className="flex flex-col gap-2.5">
+              <Icon name={s.icon} className="text-brass-200" />
+              <h3 className="font-display text-[22px] font-bold leading-7">{s.title}</h3>
+              <p>{s.body}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-9 border-t border-brand-400 pt-6 text-lg">
+          Une ligne à coller sur votre site, et il répond. Vous gardez la main sur son ton et sur ce qu’il a le droit de dire.
+        </p>
       </div>
     </section>
   );
@@ -239,24 +157,23 @@ function HowItWorks() {
 
 function Capacites() {
   return (
-    <section aria-labelledby="capacites-titre" className="py-16 lg:py-20">
+    <section aria-labelledby="capacites-titre" className="bg-white py-16 lg:py-20">
       <div className={wrap}>
-        <p className={`${kicker} text-brand-700`}>CE QU’IL SAIT FAIRE</p>
-        <h2 id="capacites-titre" className={`${h2} mb-8 mt-3 max-w-[45rem] text-[2.5rem] leading-[1.1] sm:text-5xl`}>
-          Pas un simple chatbot. Un vendeur qui ne dort jamais.
+        <h2 id="capacites-titre" className={`${h2} mb-8 max-w-[42rem]`}>
+          Des réponses vérifiables, des demandes suivies.
         </h2>
         <div className="grid gap-4 md:grid-cols-3">
-          <article className="flex flex-col gap-3.5 rounded-3xl border border-slate-200 bg-white p-[26px]">
+          <article className="flex flex-col gap-3.5 rounded-3xl bg-brand-50 p-[26px]">
             <h3 className="font-display text-[21px] font-extrabold tracking-tight">Il cite ses sources</h3>
-            <p className="mt-auto rounded-xl bg-slate-50 p-3.5 text-sm leading-[22px] text-slate-600">
-              « Annulation plus de 60 jours avant le départ : <mark className="bg-signal-200 px-0.5 text-slate-900">50 € par personne</mark>. »
+            <p className="mt-auto rounded-xl bg-white p-3.5 text-sm leading-[22px] text-slate-600">
+              « Annulation plus de 60 jours avant le départ : <mark className="rounded bg-brass-200 px-1 text-brand-950">50 € par personne</mark>. »
               <br />
-              <span className="font-mono text-xs text-slate-500">Conditions générales de vente : voyages</span>
+              <span className="text-xs text-slate-600">Conditions générales de vente : voyages</span>
             </p>
           </article>
-          <article className="flex flex-col gap-3.5 rounded-3xl border border-slate-200 bg-white p-[26px]">
-            <h3 className="font-display text-[21px] font-extrabold tracking-tight">Il vous passe les clients</h3>
-            <p className="mt-auto rounded-xl border-[1.5px] border-brand-500 p-3.5 text-sm leading-[22px]">
+          <article className="flex flex-col gap-3.5 rounded-3xl bg-brand-50 p-[26px]">
+            <h3 className="font-display text-[21px] font-extrabold tracking-tight">Chaque demande vous parvient</h3>
+            <p className="mt-auto rounded-xl bg-white p-3.5 text-sm leading-[22px]">
               <span className="inline-flex items-center gap-1.5 font-bold text-brand-700">
                 <span aria-hidden className="h-[7px] w-[7px] rounded-full bg-brand-500" />
                 Nouveau contact
@@ -264,14 +181,14 @@ function Capacites() {
               <br />
               Souhaite un devis pour un séminaire de 30 personnes
               <br />
-              <span className="font-mono text-xs text-slate-500">envoyé par email · vers votre CRM</span>
+              <span className="text-xs text-slate-600">Envoyé par email et vers votre CRM</span>
             </p>
           </article>
-          <article className="flex flex-col gap-3.5 rounded-3xl border border-slate-200 bg-white p-[26px]">
+          <article className="flex flex-col gap-3.5 rounded-3xl bg-brand-50 p-[26px]">
             <h3 className="font-display text-[21px] font-extrabold tracking-tight">Il dit ce qui manque</h3>
             <div className="mt-auto flex flex-col gap-2 text-sm">
               {['« Livrez-vous en Belgique ? »', '« Prenez-vous de nouveaux patients ? »'].map((q) => (
-                <span key={q} className="flex justify-between gap-2 rounded-[10px] bg-brass-50 px-3 py-2.5">
+                <span key={q} className="flex justify-between gap-2 rounded-[10px] bg-white px-3 py-2.5">
                   <span>{q}</span>
                   <strong className="whitespace-nowrap text-brass-700">sans réponse</strong>
                 </span>
@@ -280,7 +197,7 @@ function Capacites() {
           </article>
         </div>
         <p className="mt-6 text-[15px] text-slate-600">
-          <span className="mr-2 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">Bientôt</span>
+          <span className="mr-2 rounded-full bg-brass-100 px-2.5 py-1 text-xs font-semibold text-brass-800">Bientôt</span>
           Boutiques en ligne : quand un visiteur hésite devant son panier, l’assistant lui propose son aide avant qu’il ne parte.
         </p>
       </div>
@@ -325,23 +242,22 @@ function Testimonials() {
   ];
   const visible = quotes.filter((q) => SHOW_PLACEHOLDERS || !q.placeholder);
   return (
-    <section aria-labelledby="avis-titre" className="pb-16 lg:pb-20">
+    <section aria-labelledby="avis-titre" className="py-16 lg:py-20">
       <div className={wrap}>
-        <p className={`${kicker} text-brand-700`}>ILS L’UTILISENT</p>
-        <h2 id="avis-titre" className={`${h2} mb-8 mt-3 text-[2.5rem] leading-[1.1] sm:text-5xl`}>
+        <h2 id="avis-titre" className={`${h2} mb-8`}>
           Ce qu’en disent nos utilisateurs.
         </h2>
         <div className="grid gap-4 md:grid-cols-3">
           {visible.map((t) => (
-            <figure key={t.name + t.role} className="flex flex-col gap-6 rounded-3xl border border-slate-200 bg-white p-7">
-              <blockquote className="text-[17px] leading-7 text-slate-900">« {t.quote} »</blockquote>
+            <figure key={t.name + t.role} className="flex flex-col gap-6 rounded-3xl bg-white p-7">
+              <blockquote className="text-[17px] leading-7">« {t.quote} »</blockquote>
               <figcaption className="mt-auto flex items-center gap-3">
-                <span aria-hidden className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-slate-900 font-display font-extrabold text-signal-400">
+                <span aria-hidden className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-brand-500 font-display font-extrabold text-white">
                   {t.name.replace(/[^A-ZÀ-Ý]/g, '').slice(0, 2) || '?'}
                 </span>
                 <span className="text-sm leading-5">
                   <strong className="block font-display font-bold">{t.name}</strong>
-                  <span className="text-slate-500">{t.role}</span>
+                  <span className="text-slate-600">{t.role}</span>
                 </span>
               </figcaption>
             </figure>
@@ -360,17 +276,16 @@ function Security() {
     { title: 'Accès maîtrisés', body: 'Corpus public ou privé, droits par connecteur, clés d’accès révocables, suppression de vos données sur demande.' },
   ];
   return (
-    <section id="securite" aria-labelledby="securite-titre" className="scroll-mt-20 bg-night-950 py-16 text-night-100 lg:py-20">
+    <section id="securite" aria-labelledby="securite-titre" className="scroll-mt-20 bg-white py-16 lg:py-20">
       <div className={wrap}>
-        <p className={`${kicker} text-signal-400`}>SÉCURITÉ</p>
-        <h2 id="securite-titre" className="mb-8 mt-3 max-w-[42.5rem] font-display text-[2.5rem] font-extrabold leading-[1.12] tracking-[-0.015em] text-white sm:text-[44px]">
-          Vos données restent les vôtres. Point.
+        <h2 id="securite-titre" className={`${h2} mb-8 max-w-[42.5rem]`}>
+          Vos données restent les vôtres.
         </h2>
-        <div className="grid gap-px overflow-hidden rounded-[18px] border border-night-700 bg-night-700 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
           {items.map((it) => (
-            <div key={it.title} className="bg-night-900 p-[26px]">
-              <h3 className="mb-2 font-display text-lg font-bold text-white">{it.title}</h3>
-              <p className="text-[15px] leading-6 text-night-300">{it.body}</p>
+            <div key={it.title} className="border-t-2 border-brand-200 pt-5">
+              <h3 className="mb-2 font-display text-[21px] font-bold leading-7">{it.title}</h3>
+              <p className="text-slate-600">{it.body}</p>
             </div>
           ))}
         </div>
@@ -390,15 +305,14 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
   return (
     <section id="tarifs" aria-labelledby="tarifs-titre" className="scroll-mt-20 py-16 lg:py-20">
       <div className={wrap}>
-        <p className={`${kicker} text-brand-700`}>TARIFS</p>
-        <h2 id="tarifs-titre" className={`${h2} mt-3 text-[2.5rem] leading-[1.1] sm:text-5xl`}>
+        <h2 id="tarifs-titre" className={h2}>
           Des crédits inclus chaque mois, sans surprise.
         </h2>
         <p className="mb-8 mt-4 max-w-2xl text-slate-600">
           1 crédit couvre environ 2,5 questions courantes. Les questions sur de longs documents et l’analyse de documents en
           consomment davantage. Sans engagement, {PRICE_TAX_NOTE}.
         </p>
-        <div className="mb-6 flex flex-col gap-4 rounded-[18px] border border-slate-200 bg-white px-5 py-5 sm:flex-row sm:items-center sm:gap-8">
+        <div className="mb-6 flex flex-col gap-4 rounded-[18px] bg-white px-5 py-5 sm:flex-row sm:items-center sm:gap-8">
           <div className="sm:w-44">
             <h3 className="font-display text-lg font-extrabold">{PLAN_LABELS.free}</h3>
             <p className="text-sm leading-5 text-slate-500">{PLAN_TAGLINES.free}</p>
@@ -410,7 +324,7 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
               <li key={f}>{f}</li>
             ))}
           </ul>
-          <Link href={isLoggedIn ? '/dashboard/plan' : '/signup'} className={`${btn} h-11 bg-slate-100 px-6 text-[15px] text-slate-900 hover:bg-slate-200 focus-visible:outline-brand-500`}>
+          <Link href={isLoggedIn ? '/dashboard/plan' : '/signup'} className={`${btnQuiet} h-11 px-6 text-[15px]`}>
             Commencer
           </Link>
         </div>
@@ -418,35 +332,31 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
           {PLAN_ORDER.filter((plan) => plan !== 'free').map((plan) => {
             const featured = plan === 'pro';
             const limit = PLAN_LIMITS[plan];
-            const cta = `${btn} mt-auto h-11 text-[15px] ${
-              featured ? 'bg-signal-400 text-night-950 hover:bg-signal-500 focus-visible:outline-signal-400' : 'bg-slate-100 text-slate-900 hover:bg-slate-200 focus-visible:outline-brand-500'
-            }`;
+            const cta = `${featured ? `${btn} bg-white text-brand-800 hover:bg-brand-100 focus-visible:outline-white` : btnQuiet} mt-auto h-11 text-[15px]`;
             return (
               <div
                 key={plan}
-                className={`relative flex flex-col gap-1.5 rounded-[18px] border px-5 py-6 ${
-                  featured ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-900'
-                }`}
+                className={`relative flex flex-col gap-1.5 rounded-[18px] px-5 py-6 ${featured ? 'bg-brand-500 text-white' : 'bg-white'}`}
               >
                 {featured && (
-                  <span className="absolute -top-3 left-5 rounded-full bg-signal-400 px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.06em] text-night-950">
-                    AVEC VOTRE CATALOGUE
+                  <span className="absolute -top-3 left-5 rounded-full bg-brass-200 px-3 py-0.5 text-xs font-semibold text-brand-950">
+                    Avec votre catalogue
                   </span>
                 )}
                 <h3 className="font-display text-lg font-extrabold">{PLAN_LABELS[plan]}</h3>
-                <p className={`min-h-10 text-sm leading-5 ${featured ? 'text-night-300' : 'text-slate-500'}`}>{PLAN_TAGLINES[plan]}</p>
+                <p className={`min-h-10 text-sm leading-5 ${featured ? 'text-brand-100' : 'text-slate-500'}`}>{PLAN_TAGLINES[plan]}</p>
                 <p className="mt-2.5 font-display text-[34px] font-extrabold leading-[38px] tracking-[-0.03em]">
-                  {PLAN_PRICE_FROM.includes(plan) && <span className={`text-[13px] font-semibold tracking-normal ${featured ? 'text-night-300' : 'text-slate-500'}`}>Dès </span>}
+                  {PLAN_PRICE_FROM.includes(plan) && <span className={`text-[13px] font-semibold tracking-normal ${featured ? 'text-brand-100' : 'text-slate-500'}`}>Dès </span>}
                   {PLAN_PRICES[plan]}
-                  <span className={`text-[13px] font-semibold tracking-normal ${featured ? 'text-night-300' : 'text-slate-500'}`}> / mois</span>
+                  <span className={`text-[13px] font-semibold tracking-normal ${featured ? 'text-brand-100' : 'text-slate-500'}`}> / mois</span>
                 </p>
-                <p className={`text-sm ${featured ? 'text-night-200' : 'text-slate-600'}`}>
+                <p className={`text-sm ${featured ? 'text-white' : 'text-slate-600'}`}>
                   {limit === null ? CUSTOM_QUOTE_LABEL : creditsLine(limit)}
                 </p>
-                <ul className={`mb-5 mt-3 space-y-1.5 text-sm leading-5 ${featured ? 'text-night-100' : 'text-slate-600'}`}>
+                <ul className={`mb-5 mt-3 space-y-1.5 text-sm leading-5 ${featured ? 'text-white' : 'text-slate-600'}`}>
                   {PLAN_FEATURES[plan].map((f) => (
                     <li key={f} className="flex gap-2">
-                      <svg viewBox="0 0 24 24" className={`mt-0.5 h-4 w-4 flex-shrink-0 ${featured ? 'text-signal-400' : 'text-success-600'}`} fill="none" stroke="currentColor" strokeWidth={2.4} aria-hidden>
+                      <svg viewBox="0 0 24 24" className={`mt-0.5 h-4 w-4 flex-shrink-0 ${featured ? 'text-brass-200' : 'text-success-600'}`} fill="none" stroke="currentColor" strokeWidth={2.4} aria-hidden>
                         <path d="m5 12 5 5 9-10" />
                       </svg>
                       {f}
@@ -467,7 +377,7 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
           })}
         </div>
         <div className="mt-8">
-          <SetupOffer contactUrl={WHATSAPP} heading="h3" />
+          <SetupOffer contactUrl={WHATSAPP} heading="h3" buttonClassName={`${btnPrimary} h-11 px-6 text-[15px]`} />
         </div>
         <p className="mt-5 max-w-3xl text-[15px] text-slate-600">{INDEXING_NOTE}</p>
         <p className="mt-3 max-w-3xl text-[15px] text-slate-600">
@@ -503,28 +413,28 @@ function Faq() {
     },
   ];
   return (
-    <section id="faq" aria-labelledby="faq-titre" className="scroll-mt-20 pb-16 pt-8 lg:pb-20">
+    <section id="faq" aria-labelledby="faq-titre" className="scroll-mt-20 bg-white py-16 lg:py-20">
       <div className={`${wrap} grid gap-12 lg:grid-cols-[0.8fr_1.2fr]`}>
         <div>
-          <h2 id="faq-titre" className={`${h2} text-[2.5rem] leading-[46px]`}>
+          <h2 id="faq-titre" className={h2}>
             Les questions qu’on nous pose
           </h2>
-          <div className="mt-8 rounded-3xl bg-white p-6 ring-1 ring-slate-200">
+          <div className="mt-8 rounded-3xl bg-brand-50 p-6">
             <p className="font-display font-bold">Une autre question ?</p>
             <p className="mt-1 text-[15px] text-slate-600">Écrivez-nous, on vous répond rapidement.</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <a href="tel:+33744847992" className={`${btn} h-11 bg-slate-900 px-4 text-[15px] text-white hover:bg-slate-800 focus-visible:outline-brand-500`}>
+              <a href="tel:+33744847992" className={`${btnPrimary} h-11 px-4 text-[15px]`}>
                 07 44 84 79 92
               </a>
-              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={`${btn} h-11 bg-slate-100 px-4 text-[15px] text-slate-900 hover:bg-slate-200 focus-visible:outline-brand-500`}>
+              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={`${btn} h-11 bg-white px-4 text-[15px] text-brand-800 hover:bg-brand-100 focus-visible:outline-brand-500`}>
                 WhatsApp
               </a>
             </div>
           </div>
         </div>
-        <div className="border-t border-slate-300">
+        <div className="border-t border-brand-200">
           {items.map((item, i) => (
-            <details key={item.q} open={i === 0} className="group border-b border-slate-300 py-5">
+            <details key={item.q} open={i === 0} className="group border-b border-brand-200 py-5">
               <summary className="flex cursor-pointer list-none items-start justify-between gap-4 font-display text-[19px] font-bold leading-7 [&::-webkit-details-marker]:hidden">
                 {item.q}
                 <span aria-hidden className="text-2xl leading-7 text-brand-500 transition-transform group-open:rotate-45">
@@ -542,24 +452,23 @@ function Faq() {
 
 function FinalCta({ start, isLoggedIn }: { start: string; isLoggedIn: boolean }) {
   return (
-    <section aria-labelledby="cta-titre" className="pb-[72px]">
+    <section aria-labelledby="cta-titre" className="py-16 lg:py-20">
       <div className={wrap}>
-        <div className="relative grid items-center gap-10 overflow-hidden rounded-[28px] bg-night-950 px-8 py-16 text-white sm:px-16 lg:grid-cols-[1.2fr_0.8fr]">
-          <DotGrid id="cta-dots" />
-          <div className="relative">
-            <h2 id="cta-titre" className="font-display text-[2.5rem] font-extrabold leading-[1.08] tracking-[-0.02em] sm:text-[52px] sm:leading-[56px]">
-              Branchez votre catalogue. <span className="text-signal-400">Il répond ce soir.</span>
+        <div className="grid items-center gap-10 rounded-[28px] bg-brand-500 px-8 py-14 text-white sm:px-16 lg:grid-cols-[1.2fr_0.8fr]">
+          <div>
+            <h2 id="cta-titre" className="font-display text-[2.25rem] font-extrabold leading-[1.1] tracking-[-0.015em] sm:text-[2.875rem]">
+              <span className="block">Confiez-lui votre catalogue.</span> <span className="block">Il répond dès ce soir.</span>
             </h2>
-            <p className="mt-[18px] text-lg text-night-300">
+            <p className="mt-[18px] text-lg">
               Pilote gratuit et sans engagement pour les premières entreprises. Importez votre fichier, posez vos questions,
               jugez sur pièce.
             </p>
           </div>
-          <div className="relative flex flex-col items-start gap-3">
-            <Link href={start} className={`${btnSignal} h-[58px] px-7 text-[17px]`}>
-              {isLoggedIn ? 'Ouvrir mon espace' : 'Créer mon corpus gratuitement'}
+          <div className="flex flex-col items-start gap-3">
+            <Link href={start} className={`${btn} h-14 bg-white px-5 text-base text-brand-800 sm:px-7 sm:text-lg hover:bg-brand-100 focus-visible:outline-white`}>
+              {isLoggedIn ? 'Ouvrir mon espace' : 'Créer mon compte gratuitement'}
             </Link>
-            <span className="font-mono text-xs tracking-[0.08em] text-night-400">SANS CARTE BANCAIRE · 30 CRÉDITS PAR MOIS OFFERTS</span>
+            <span className="text-[15px]">Sans carte bancaire, {PLAN_LIMITS.free} crédits offerts chaque mois.</span>
           </div>
         </div>
       </div>
@@ -569,9 +478,9 @@ function FinalCta({ start, isLoggedIn }: { start: string; isLoggedIn: boolean })
 
 function Footer() {
   return (
-    <footer className="border-t border-slate-300 py-7">
+    <footer className="border-t border-brand-200 py-7">
       <div className={`${wrap} flex flex-wrap items-center justify-between gap-4 text-sm text-slate-600`}>
-        <span className="flex items-center gap-2.5 font-display font-extrabold tracking-[-0.03em] text-slate-900">
+        <span className="flex items-center gap-2.5 font-display font-extrabold tracking-[-0.03em]">
           <LogoMark className="h-[30px] w-[30px]" />
           <Wordmark />
         </span>
