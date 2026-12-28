@@ -252,8 +252,8 @@ cochée est retirée à la session suivante.
 **1. Tout de suite**
 - [x] Stripe, nouveaux prix en mode test (P1.1) : variables Vercel posées par le fondateur,
   19, 79 et 199 € vus à l'écran le 2026-12-28.
-- [ ] Stripe, portail client : vérifier que « Gérer mon abonnement » propose les nouveaux
-  prix, puis archiver les anciens (9, 19 et 49 €).
+- [x] Stripe (mode test) : portail client avec les nouveaux prix, anciens prix archivés
+  (fondateur, 2026-12-28).
 - [x] Sauvegardes (P6.17) mises en service par le fondateur le 2026-12-28 : première
   sauvegarde réussie, contrôlée par Claude. Reste la copie hors du VPS (bloc 2).
 - [x] Worker reconstruit par le fondateur le 2026-12-28, contrôlé par Claude (battement
@@ -286,11 +286,12 @@ cochée est retirée à la session suivante.
 - [ ] Sauvegardes hors du VPS : compartiment privé chez un fournisseur S3 en France
   (OVH Object Storage ou Scaleway) et clé limitée à ce compartiment, puis relancer
   `setup-backup.sh`. Sans cela, perdre le VPS fait perdre l'index et les sauvegardes.
-- [ ] Garder une copie complète de `.env.prod` du VPS dans le gestionnaire de mots
-  de passe (sans elle, une restauration est impossible).
-- [ ] UptimeRobot (gratuit) : moniteur sur
-  `https://rag-sass-seven.vercel.app/api/health`, toutes les 5 minutes, alerte
-  email (`docs/deployment.md`, section 13).
+- [x] Copie de `.env.prod` du VPS gardée par le fondateur (2026-12-28). À refaire si une
+  variable change.
+- [ ] ⏸️ UptimeRobot, reporté par le fondateur le 2026-12-28 (pas urgent ; d'ici là, seul
+  l'email quotidien prévient d'une panne) : moniteur sur
+  `https://rag-sass-seven.vercel.app/api/health`, toutes les 5 minutes
+  (`docs/deployment.md`, section 13).
 - [ ] P6.27 double authentification : l'activer sur votre compte administrateur
   (Paramètres, Mon compte) et garder la clé affichée.
 - [x] Supabase : SMTP Resend, modèles d'email « Reset Password » et « Invite user », mot de
