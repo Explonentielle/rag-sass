@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import SubscribeButton from '@/components/SubscribeButton';
 import ManageBillingButton from '@/components/ManageBillingButton';
+import SetupOffer from '@/components/SetupOffer';
 import {
   PLAN_DOCUMENT_LIMITS,
   PLAN_FEATURES,
@@ -17,9 +18,6 @@ import {
   CUSTOM_QUOTE_LABEL,
   PLAN_TAGLINES,
   OVERAGE_PRICE,
-  SETUP_FEE,
-  SETUP_FEE_BODY,
-  SETUP_FEE_TITLE,
   INDEXING_NOTE,
 } from '@/lib/billing/plans';
 import { logQueryError } from '@/lib/supabaseResult';
@@ -160,17 +158,7 @@ export default async function PlanPage({ searchParams: searchParamsPromise }: { 
         })}
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="max-w-2xl">
-          <h2 className="font-display text-lg font-extrabold tracking-[-0.02em] text-slate-900">
-            {SETUP_FEE_TITLE} · {SETUP_FEE}
-          </h2>
-          <p className="mt-0.5 text-sm text-slate-600">{SETUP_FEE_BODY}</p>
-        </div>
-        <a href={CONTACT_URL} target="_blank" rel="noopener noreferrer" className="flex-shrink-0 text-sm font-medium text-brand-700 hover:text-brand-800">
-          Nous contacter →
-        </a>
-      </div>
+      <SetupOffer contactUrl={CONTACT_URL} heading="h2" />
 
       <p className="text-xs text-slate-500">{INDEXING_NOTE}</p>
       <p className="text-xs text-slate-500">

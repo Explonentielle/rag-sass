@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import Pieuvre from '@/components/landing/Pieuvre';
+import SetupOffer from '@/components/SetupOffer';
 import MetierDemo from '@/components/landing/MetierDemo';
 import TopNav from '@/components/landing/TopNav';
 import { LogoMark, Wordmark } from '@/components/ui/Logo';
@@ -12,9 +13,6 @@ import {
   PLAN_PRICES,
   PLAN_PRICE_FROM,
   OVERAGE_PRICE,
-  SETUP_FEE,
-  SETUP_FEE_BODY,
-  SETUP_FEE_TITLE,
   INDEXING_NOTE,
   PRICE_TAX_NOTE,
   CUSTOM_QUOTE_LABEL,
@@ -447,25 +445,8 @@ function Pricing({ isLoggedIn }: { isLoggedIn: boolean }) {
             );
           })}
         </div>
-        <div className="mt-3 flex flex-col gap-5 rounded-[18px] border border-slate-200 bg-white px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="max-w-2xl">
-            <h3 className="font-display text-lg font-extrabold text-slate-900">{SETUP_FEE_TITLE}</h3>
-            <p className="mt-1 text-[15px] leading-6 text-slate-600">{SETUP_FEE_BODY}</p>
-          </div>
-          <div className="flex flex-shrink-0 items-center gap-5">
-            <p className="font-display text-[34px] font-extrabold leading-[38px] tracking-[-0.03em] text-slate-900">
-              {SETUP_FEE}
-              <span className="block text-[13px] font-semibold leading-5 tracking-normal text-slate-500">une seule fois</span>
-            </p>
-            <a
-              href={WHATSAPP}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${btn} h-11 bg-slate-100 px-5 text-[15px] text-slate-900 hover:bg-slate-200 focus-visible:outline-brand-500`}
-            >
-              Nous contacter
-            </a>
-          </div>
+        <div className="mt-8">
+          <SetupOffer contactUrl={WHATSAPP} heading="h3" />
         </div>
         <p className="mt-5 max-w-3xl text-[15px] text-slate-600">{INDEXING_NOTE}</p>
         <p className="mt-3 max-w-3xl text-[15px] text-slate-600">

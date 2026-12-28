@@ -2193,3 +2193,9 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 
 - Variables `STRIPE_PRICE_*` remplacées dans Vercel par le fondateur ; Solo 19 €, Pro 79 € et PME 199 € vus sur la page de paiement, sans payer.
 - Pour ce test, à sa demande, AlexMedia passée en Gratuit et son abonnement Stripe détaché en base pendant 2 minutes (20 h 05 à 20 h 07), puis remis à l'identique (PME). La prochaine fois, préférer une organisation d'essai : « Souscrire » est caché quand un abonnement existe, et le palier Gratuit bride tous les widgets de l'organisation.
+
+### 2026-12-28 : encadré « Mise en route » plus visible (P1.3)
+
+- Retour du fondateur : peu visible, et rien ne disait que c'était une option. Nouveau composant `SetupOffer`, commun à l'accueil et à la page Abonnement : badge « En option », trois prestations en liste (`SETUP_FEE_INCLUDES`), prix en grand, vrai bouton. Prix et contenu inchangés.
+- Vu dans un navigateur automatique à 1280, 800 et 390 px sur l'accueil. La page Abonnement, qui demande une connexion, n'a pas été vue.
+- Relevé au passage, non corrigé : à 800 px de large, le menu de l'accueil dépasse de l'écran (« Essayer gratuitement » coupé). Défaut antérieur.

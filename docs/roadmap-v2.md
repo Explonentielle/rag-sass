@@ -69,7 +69,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 0.
 |---|---|---|
 | P1.1 | Niveau de prix des paliers | 🛠️ décidé le 2026-12-25 : Solo 19 €, Pro 79 €, PME 199 €, Métier dès 499 €, crédits supplémentaires 3 € les 100 ; **publié le 2026-12-25** à la demande du fondateur, avant Stripe ; prix remplacés dans Stripe (mode test) et vérifiés à l'écran le 2026-12-28. Reste le portail client, puis les mêmes prix en mode réel (P0.4). Test J89 |
 | P1.2 | Plafonds en nombre de produits, pas de documents | ✅ 2026-12-09 : gratuit 50, Solo 2 000, Pro 10 000 documents (un produit = un document), PME et Métier sans limite ; Solo ramené à 200 le 2026-12-22 (P1.5) |
-| P1.3 | Forfait « mise en route catalogue » | 🛠️ décidé le 2026-12-25 : 490 €, une seule fois, commandé par contact ; publié le 2026-12-25 ; passé à 390 € le 2026-12-28 pour ne plus être confondu avec le Métier dès 499 € |
+| P1.3 | Forfait « mise en route catalogue » | 🛠️ décidé le 2026-12-25 : 490 €, une seule fois, commandé par contact ; publié le 2026-12-25 ; passé à 390 € le 2026-12-28 pour ne plus être confondu avec le Métier dès 499 € ; encadré « En option » plus visible, commun à l'accueil et à la page Abonnement (`components/SetupOffer.tsx`), le 2026-12-28. Test J99 |
 | P1.4 | Page tarifs : indexation standard incluse, indexation IA en option | ✅ publié le 2026-12-25 |
 | P1.5 | Catalogue produits à partir du Pro ; Solo réduit au site, à la FAQ et aux documents (200 documents) | ✅ décidé le 2026-12-21, codé le 2026-12-22 (`638baa7`) |
 
@@ -327,7 +327,8 @@ toi en priorité »), dans cet ordre :
 - [ ] Livrés le 2026-12-25 : J89 nouveaux prix, J90 le moins cher, J91 démo « Décrivez
   votre métier », J92 régions françaises, J93 produits avant le texte, J94 prospects,
   J95 clics (migration 0082 appliquée le 2026-12-28), J96 page « Démos » ouverte en haut,
-  J97 prospects sans adresse de notification, J98 relance de panier.
+  J97 prospects sans adresse de notification, J98 relance de panier. Livré le 2026-12-28 :
+  J99 encadré « Mise en route ».
 - [ ] Avant le lancement : J77 suppression d'un corpus par un membre, J78 et J79
   Stripe en mode test, J87 inscription dans deux onglets, J88 dictée.
 - [ ] Après les actions du VPS : J36 sauvegarde et restauration d'essai, J41 et J75.
