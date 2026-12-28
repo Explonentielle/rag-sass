@@ -716,9 +716,10 @@ centre, ses sources, les endroits où il répond). Audit et maquettes :
 - page d'accueil : `components/landing/CubeMetiers.tsx` (neuf onglets
   accessibles, conversation d'exemple avec deux fiches), exemples dans
   `lib/landing/metiers.ts`, dessins dans `public/landing/metiers/`. Réponses
-  écrites d'avance, sauf pour les cases avec `demoId` (P6.40) : la question du
-  visiteur y part au vrai corpus de `lib/landing/demos.ts`, par `/api/public-chat`,
-  et `ChatWidget` remplace l'exemple (gardé si le corpus est indisponible).
+  écrites d'avance, sauf pour les cases avec `demoId` (P6.40), qui affichent
+  `ChatWidget` sur le vrai corpus de `lib/landing/demos.ts`, par
+  `/api/public-chat` (exemple écrit si le corpus est indisponible). La première
+  case s'ouvre sur un exemple, les autres à zéro.
 
 **Règles d'usage** : une fenêtre passe toujours par `Dialog` ; tout champ a un
 `<Label htmlFor>` ; tout bouton d'icône a un `aria-label` ; le widget public

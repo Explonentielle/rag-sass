@@ -2239,6 +2239,20 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-28 : conversations du cube à zéro, Matériaux en premier (P6.40)
+
+Retour du fondateur : des conversations déjà remplies ne donnent pas l'idée
+qu'on peut essayer. Remplace le fonctionnement décrit dans l'entrée suivante.
+
+- Matériaux en premier, ouvert sur un exemple ; Voyages en deuxième. Pastille
+  « En direct » sur ces deux cases, titre « Testez-le dans votre métier ».
+- Voyages : vrai chat à zéro, avec son accueil et ses questions à cliquer.
+- Les sept autres : à zéro, une question à cliquer révèle la réponse d'exemple.
+- Au premier message, l'exemple de Matériaux s'efface : le service ne le connaît
+  pas, une question comme « et avec 3 sacs ? » n'aurait pas été comprise.
+- `ChatWidget` : `emptyState` remplace `initialQuestion`, retirée.
+- Constaté : à 1366 × 768, le champ de saisie est sous le bas de l'écran.
+
 ### 2026-12-28 : cube branché sur les deux corpus existants (P6.40, P6.42)
 
 Page d'accueil validée par le fondateur, qui demande de brancher d'abord

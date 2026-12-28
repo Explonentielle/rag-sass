@@ -263,7 +263,7 @@ export default function ChatWidget({
   appearance,
   allowNewConversation,
   startFresh,
-  initialQuestion,
+  emptyState,
 }: {
   chatbotId: string;
   apiEndpoint?: string;
@@ -299,8 +299,8 @@ export default function ChatWidget({
   allowNewConversation?: boolean;
   // Ouvert depuis une relance de panier (roadmap V2 P6.36) : accueil et questions du panier, sans rouvrir la dernière conversation.
   startFresh?: boolean;
-  // Question saisie avant l'ouverture du chat (cube de la page d'accueil, roadmap V2 P6.40) : envoyée une seule fois, dès que le widget est prêt.
-  initialQuestion?: string;
+  // Affiché tant que la conversation est vide, avant les questions proposées (exemple du cube de l'accueil, roadmap V2 P6.40).
+  emptyState?: React.ReactNode;
 }) {
   const confirm = useConfirm();
   const accentText = accentColor ? readableTextOn(accentColor) : undefined;
@@ -743,14 +743,6 @@ export default function ChatWidget({
 
   // Rates (or un-rates, when clicking the same thumb again) one saved answer.
   // Optimistic: the thumb lights up at once and reverts if the save fails.
-  const initialQuestionSent = useRef(false);
-  useEffect(() => {
-    if (!initialQuestion || initialQuestionSent.current || !historyReady || (isPublic && !visitorId)) return;
-    initialQuestionSent.current = true;
-    void submitQuestion(initialQuestion);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialQuestion, historyReady, visitorId]);
-
   async function handleFeedback(index: number, value: 1 | -1) {
     const target = messages[index];
     if (!target?.id || !activeConversationId || (isPublic && !visitorId)) return;
@@ -905,6 +897,8 @@ export default function ChatWidget({
           </div>
         )}
 
+        {messages.length === 0 && emptyState}
+
         {!historyReady && (
           <div className="flex justify-start" role="status" aria-label="Chargement de la conversation">
             <div className="flex gap-1.5 rounded-lg bg-slate-100 px-4 py-3.5">
@@ -915,7 +909,7 @@ export default function ChatWidget({
           </div>
         )}
 
-        {historyReady && messages.length === 0 && !appearance?.welcomeMessage && (
+        {historyReady && messages.length === 0 && !appearance?.welcomeMessage && !emptyState && (
           <div className={`flex items-center justify-center ${suggestedQuestions.length > 0 ? 'py-4' : 'h-full'}`}>
             <p className="text-sm text-slate-500">{placeholder}</p>
           </div>

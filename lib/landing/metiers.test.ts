@@ -24,6 +24,12 @@ describe('exemples de la page d’accueil', () => {
     expect(12 * plaque + 2 * enduit).toBeCloseTo(143, 2);
   });
 
+  it('place les vrais assistants en premier, matériaux en tête', () => {
+    expect(METIERS[0].id).toBe('materiaux');
+    const live = METIERS.map((m) => !!m.demoId);
+    expect(live.lastIndexOf(true)).toBeLessThan(live.indexOf(false));
+  });
+
   it('branche chaque corpus public sur une case, avec des produits au prix du vrai catalogue', () => {
     const live = METIERS.filter((m) => m.demoId);
     expect(live.map((m) => m.demoId).sort()).toEqual(PUBLIC_DEMOS.map((d) => d.id).sort());
