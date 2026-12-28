@@ -259,10 +259,10 @@ cochée est retirée à la session suivante.
   anciens prix seulement après. Puis batterie J89.
 - [x] Sauvegardes (P6.17) mises en service par le fondateur le 2026-12-28 : première
   sauvegarde réussie, contrôlée par Claude. Reste la copie hors du VPS (bloc 2).
-- [ ] Reconstruire le worker sur le VPS (import de site page fermée P5.8, liens du
-  compte rendu P3.27, régions françaises P3.30) :
-  `cd ~/rag-sass/rag-sass && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker`,
-  puis `"worker":"ok"` sur `/api/health`, batterie J41 et J75.
+- [x] Worker reconstruit par le fondateur le 2026-12-28, contrôlé par Claude (battement
+  `site-imports` présent). Tests J41 et J75 possibles.
+- [ ] Service OCR : le conteneur date du 2026-12-23, vérifier qu'il tourne en Node 24
+  (`docker exec rag-saas-ocr-prod node -v`).
 - [x] Migration `0082_product_stats.sql` (P6.34, suivi des clics) appliquée par
   Claude le 2026-12-28.
 - [ ] « Démo matériaux » et « Association » n'ont pas d'adresse de notification : les
