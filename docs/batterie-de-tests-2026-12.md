@@ -30,7 +30,7 @@ modèles de catalogue : 0069 appliquée par Claude le 2026-12-23 et vérifiée).
 
 | # | Action | État |
 |---|---|---|
-| A3 | Service OCR passé en Node 24 (2026-12-23) : sur le VPS, `git pull` puis `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build ocr` ; ensuite ajouter un PDF scanné ou une photo d'étiquette dans un corpus | ➖ à faire par toi : le document passe « indexé » et « Ce que le corpus a lu » montre le texte de l'image |
+| A3 | Service OCR passé en Node 24 (2026-12-23) : sur le VPS, `git pull` puis `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build ocr` ; ensuite ajouter un PDF scanné ou une photo d'étiquette dans un corpus | ✅ conteneur recréé le 2026-12-28 ; reste ➖ à faire par toi, l’essai : le document passe « indexé » et « Ce que le corpus a lu » montre le texte de l'image |
 | A4 | Worker à reconstruire après la lecture des pages produit (P3.23, J28) | ✅ 2026-12-28, worker reconstruit et contrôlé |
 | A5 | Worker à reconstruire pour l'import direct des boutiques Shopify et WooCommerce (P3.22, J34, aucune migration) ; une seule reconstruction suffit pour A4 et A5 si elle est faite après le push | ✅ 2026-12-28, worker reconstruit et contrôlé |
 | A6 | Surveillance (P6.16, J35) : migration `0072_service_heartbeats.sql` appliquée par Claude le 2026-12-23 ; reconstruire le worker (la même reconstruction que A4 et A5), puis créer le moniteur externe sur `/api/health` (`docs/deployment.md`, section 13) et vérifier que `PRODUCT_OWNER_EMAIL` est posée sur Vercel | ➖ à faire par toi (ou migration par Claude sur ton feu vert) |

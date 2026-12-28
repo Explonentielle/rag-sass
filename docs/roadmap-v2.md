@@ -261,8 +261,8 @@ cochée est retirée à la session suivante.
   sauvegarde réussie, contrôlée par Claude. Reste la copie hors du VPS (bloc 2).
 - [x] Worker reconstruit par le fondateur le 2026-12-28, contrôlé par Claude (battement
   `site-imports` présent). Tests J41 et J75 possibles.
-- [ ] Service OCR : le conteneur date du 2026-12-23, vérifier qu'il tourne en Node 24
-  (`docker exec rag-saas-ocr-prod node -v`).
+- [x] Service OCR recréé en Node 24 par le fondateur le 2026-12-28. Reste l'essai d'un
+  PDF scanné ou d'une photo (batterie A3).
 - [x] Migration `0082_product_stats.sql` (P6.34, suivi des clics) appliquée par
   Claude le 2026-12-28.
 - [ ] « Démo matériaux » et « Association » n'ont pas d'adresse de notification : les

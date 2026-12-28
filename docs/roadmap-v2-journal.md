@@ -2187,4 +2187,4 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 ### 2026-12-28 : worker reconstruit sur le VPS
 
 - Fait par le fondateur, contrôlé en base : battements `import-worker` et `site-imports` à jour, `/api/health` au vert. L'import de site qui continue page fermée (P5.8) est donc actif, à essayer avec J75.
-- Service OCR : image déjà à jour (étapes en cache), conteneur du 2026-12-23 non recréé ; version de Node à vérifier.
+- Service OCR : image déjà à jour (étapes en cache), conteneur du 2026-12-23 recréé ensuite avec `--force-recreate`.
