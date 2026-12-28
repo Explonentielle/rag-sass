@@ -69,7 +69,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 0.
 |---|---|---|
 | P1.1 | Niveau de prix des paliers | 🛠️ décidé le 2026-12-25 : Solo 19 €, Pro 79 €, PME 199 €, Métier dès 499 €, crédits supplémentaires 3 € les 100 ; **publié le 2026-12-25** à la demande du fondateur, avant Stripe : tant que les prix `price_...` ne sont pas remplacés, le paiement affiche et débite les anciens (9, 19 et 49 €). Test J89 |
 | P1.2 | Plafonds en nombre de produits, pas de documents | ✅ 2026-12-09 : gratuit 50, Solo 2 000, Pro 10 000 documents (un produit = un document), PME et Métier sans limite ; Solo ramené à 200 le 2026-12-22 (P1.5) |
-| P1.3 | Forfait « mise en route catalogue » | 🛠️ décidé le 2026-12-25 : 490 €, une seule fois, commandé par contact ; publié le 2026-12-25 |
+| P1.3 | Forfait « mise en route catalogue » | 🛠️ décidé le 2026-12-25 : 490 €, une seule fois, commandé par contact ; publié le 2026-12-25 ; passé à 390 € le 2026-12-28 pour ne plus être confondu avec le Métier dès 499 € |
 | P1.4 | Page tarifs : indexation standard incluse, indexation IA en option | ✅ publié le 2026-12-25 |
 | P1.5 | Catalogue produits à partir du Pro ; Solo réduit au site, à la FAQ et aux documents (200 documents) | ✅ décidé le 2026-12-21, codé le 2026-12-22 (`638baa7`) |
 

@@ -9,7 +9,7 @@ Corpus.ai propose cinq paliers, avec des prix publics et par mois. TVA non appli
 - **PME** : 199 € par mois, 3 000 crédits par mois ;
 - **Métier** : à partir de 499 € par mois, sur devis pour une demande sur mesure.
 
-Une mise en route facultative est proposée à 490 €, payée une seule fois : l'équipe de Corpus.ai importe votre catalogue, règle l'assistant et l'installe sur votre site. Elle se demande par le bouton « Nous contacter » de la page Tarifs.
+Une mise en route facultative est proposée à 390 €, payée une seule fois : l'équipe de Corpus.ai importe votre catalogue, règle l'assistant et l'installe sur votre site. Elle se demande par le bouton « Nous contacter » de la page Tarifs.
 
 Les abonnements Corpus.ai sont sans engagement de durée. Le palier Gratuit est inclus par défaut à l'inscription, sans carte bancaire. Les paliers Solo, Pro et PME se souscrivent directement depuis l'application. L'offre Métier se discute avec l'équipe Corpus.ai.
 

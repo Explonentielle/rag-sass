@@ -101,7 +101,7 @@ export const PLAN_PRICES: Record<OrgPlan, string> = {
 export const PLAN_PRICE_FROM: OrgPlan[] = ['metier'];
 
 /** Mise en route (roadmap V2 P1.3) : prestation payée une seule fois, commandée par contact direct, hors Stripe Checkout. */
-export const SETUP_FEE = '490 €';
+export const SETUP_FEE = '390 €';
 export const SETUP_FEE_TITLE = 'Mise en route : on installe tout pour vous';
 export const SETUP_FEE_BODY =
   'Import de votre catalogue, réglage des critères de recherche et du ton de l’assistant, installation sur votre site. Facultative, payée une seule fois.';

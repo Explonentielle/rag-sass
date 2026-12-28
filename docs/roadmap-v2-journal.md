@@ -2169,3 +2169,7 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
   grand ménage du 2026-12-23 (P6.15, autre lot) ; le commentaire de la
   migration 0063 (appliquée) garde l'ancienne phrase. Import Shopify natif :
   P3.22.
+
+### 2026-12-28 : mise en route à 390 € (P1.3)
+
+- Décision du fondateur : la mise en route passe de 490 € à 390 €, payée une fois. Affichée juste sous le Métier « dès 499 € », elle se confondait avec lui. Changé dans `SETUP_FEE` (`lib/billing/plans.ts`), lu par l'accueil, la page Abonnement et les conditions d'utilisation, et dans l'aide 02.
