@@ -2249,6 +2249,11 @@ pouces, puis champ de saisie. Les trois arguments passent à gauche, sous les
 boutons. Le palier des fiches illustrées (PME ou Pro) se décidera après la page
 d'accueil, à sa demande.
 
+Second retour : deux défilements (vertical et de côté) dans une petite fenêtre,
+c'est gênant. G3 corrigée : deux fiches côte à côte par réponse, défilement
+vertical seulement, textes un peu plus petits. Le vrai widget, lui, fait encore
+défiler les fiches de côté.
+
 ### 2026-12-28 : maquette G2, le cube avec fiches produit (P6.39)
 
 Retour du fondateur sur G : bonne base, mais la conversation ne montre ni fiches
