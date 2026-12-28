@@ -2239,6 +2239,16 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-28 : maquette G3, fiches dans la bulle (P6.39)
+
+Retour du fondateur sur G2 : trop large, la conversation ne doit pas déborder
+sur la partie gauche, et les fiches vont dans le message qui les cite. G3
+reprend l'affichage du vrai widget, vérifié en posant une question à la démo
+matériaux en ligne : texte, fiches qui défilent de côté, sources, écoute et
+pouces, puis champ de saisie. Les trois arguments passent à gauche, sous les
+boutons. Le palier des fiches illustrées (PME ou Pro) se décidera après la page
+d'accueil, à sa demande.
+
 ### 2026-12-28 : maquette G2, le cube avec fiches produit (P6.39)
 
 Retour du fondateur sur G : bonne base, mais la conversation ne montre ni fiches
