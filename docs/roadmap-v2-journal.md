@@ -2239,6 +2239,20 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-28 : maquette G2, le cube avec fiches produit (P6.39)
+
+Retour du fondateur sur G : bonne base, mais la conversation ne montre ni fiches
+ni photos, donc moins que le vrai produit. G2 ajoute sous le cube un panneau
+large : question, réponse, sources, demande de rappel, et trois fiches par
+métier (image, nom, prix, disponibilité, « Voir la fiche »), comme
+`components/ProductCards.tsx`. Sur téléphone, les fiches défilent de côté.
+
+À trancher : les fiches illustrées ne sont incluses qu'à partir de PME (199 €),
+alors que l'accueil annonce « Dès 79 € ». La maquette l'écrit sous le panneau.
+
+Pour plus tard, à sa demande : cube branché sur neuf vrais corpus (P6.40), page
+« Démos » réduite au sur-mesure (P6.41).
+
 ### 2026-12-28 : maquette G, « Le cube des métiers » (P6.39)
 
 Idée du fondateur : les neuf cases illustrées de D deviennent cliquables et
