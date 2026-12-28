@@ -296,9 +296,8 @@ cochée est retirée à la session suivante.
   compromis (P0.7).
 - [ ] Vercel : vérifier que `PRODUCT_OWNER_EMAIL` (email quotidien de panne) est
   définie ; régler la conservation des déploiements.
-- [ ] Bot de support : recharger les pages d'aide 02 à 09 de `docs/onboarding-bot/`
-  (nouveaux prix et prospects compris ; Claude peut le faire dès que le serveur MCP
-  Corpus.ai est branché à la session).
+- [x] Bot de support : les neuf pages d'aide de `docs/onboarding-bot/` rechargées par
+  Claude le 2026-12-28 (nouveaux prix, mise en route à 390 €, prospects compris).
 
 **3. À décider**
 - [ ] P3.31 essai sur une version à part : sauter le tri par l'IA quand les critères
