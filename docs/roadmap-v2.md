@@ -195,6 +195,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.35 | Prospects gardés même sans adresse de notification | ✅ 2026-12-26 : ils étaient perdus (outil non proposé au modèle). Enregistrés dans la liste et envoyés au webhook, sans email. Test J97 |
 | P6.36 | Relance de panier par le widget : panier rempli, commande non passée, le bot propose son aide | 🚧 2026-12-26 : première version en ligne, coupée par défaut (`data-cart-reminder="on"`), boutique d'essai `/demos/boutique`, « Bientôt » sur l'accueil. Reste : essai chez un vrai client, statistiques (migration), branchements Shopify, WooCommerce, PrestaShop, palier à décider. Test J98 |
 | P6.37 | Alerte de retour en stock : le visiteur laisse son email sur un produit épuisé | 💡 2026-12-26 : idée jugée bonne par le fondateur, attend le feu vert. Étape 1, sans migration : le bot propose l'alerte, la demande va dans les prospects avec le produit, le commerçant prévient. Étape 2 : email automatique au retour en stock, lu dans la mise à jour quotidienne du catalogue (P3.26) ; migration et domaine d'envoi nécessaires. Écarté par le fondateur : proposer des produits complémentaires au panier (trop lié à certains métiers) |
+| P6.38 | Gérer les prospects dans la liste (Réglages, Prospects et intégrations) : aujourd'hui, elle se lit seulement | 💡 demandé par le fondateur le 2026-12-28, attend le feu vert. Proposition : un onglet « Prospects » dans le corpus, les réglages (emails, webhook) restant dans Réglages. 1) Onglet, recherche, supprimer un prospect, sans migration (la règle de suppression existe). 2) « À rappeler / Contacté / Client / Sans suite », note, coordonnées corrigeables : une migration |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -313,6 +314,7 @@ cochée est retirée à la session suivante.
   faite (Shopify, WooCommerce, PrestaShop…).
 - [ ] P6.37 alerte de retour en stock : feu vert pour l'étape 1 (demande notée dans les
   prospects), puis pour l'email automatique (migration, domaine d'envoi).
+- [ ] P6.38 onglet « Prospects » du corpus, avec suppression, puis suivi : feu vert.
 - [ ] P6.34 suites : ajouts au panier et achats, résumé hebdomadaire des demandes
   sans coordonnées.
 - [ ] P6.32 essai gratuit annoncé « Importez votre fichier » alors que le catalogue
