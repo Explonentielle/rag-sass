@@ -244,7 +244,7 @@ sur un premier ERP choisi avec un client pilote.
 Points ouverts qui attendent quelqu'un (le fondateur ou la prochaine session).
 Une note de passation s'écrit ici ; son récit daté va au journal.
 
-### Liste du fondateur (tenue à jour par Claude, dernière mise à jour 2026-12-25)
+### Liste du fondateur (tenue à jour par Claude, dernière mise à jour 2026-12-28)
 
 Tout ce qui attend une action du fondateur, dans l'ordre conseillé. Une ligne
 cochée est retirée à la session suivante.
