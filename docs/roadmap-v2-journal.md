@@ -2239,6 +2239,18 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-28 : maquette G, « Le cube des métiers » (P6.39)
+
+Idée du fondateur : les neuf cases illustrées de D deviennent cliquables et
+pilotent la conversation d'essai de F. Neuf métiers (librairie, cycles,
+jardinerie, voyages, mobilier, pièces, sport, cadeaux, matériaux). Les réponses
+sont écrites d'avance, pas produites par l'assistant.
+
+Ton demandé plus professionnel, appliqué à D, E, F et G : « Votre meilleur
+commercial, pour chaque visiteur », « Il chiffre selon vos tarifs », « Il vous
+transmet les demandes », « Il s'appuie sur vos documents existants ».
+Le site n'est pas modifié.
+
 ### 2026-12-28 : deuxième tour de maquettes d'accueil, tous commerces (P6.39)
 
 Retour du fondateur : B écartée ; C plus douce, A mieux placée ; crainte d'un
