@@ -163,10 +163,32 @@ réponse doit contenir (`all`, `any`), ne doit pas contenir (`none`), et
 question liée à un défaut connu de la roadmap porte son numéro
 (`known_issue`) : son échec est attendu tant qu'il n'est pas corrigé.
 
-Usage : `npx tsx eval/catalog-eval.mts` (les deux jeux),
-`npx tsx eval/catalog-eval.mts voyage`, ou `--question <id>` pour une seule.
+Les questions des démos publiques (`questions-demos.json`, roadmap V2 P3.33)
+sont écrites par `npx tsx eval/catalog/build-demos.mts`, qui calcule les
+bonnes réponses depuis `demo/*/catalogue.csv` : à relancer après un changement
+de ces catalogues, ne pas modifier le JSON à la main. `numbers` et
+`no_numbers` comparent des nombres, quelle que soit leur écriture.
+
+Usage : `npx tsx eval/catalog-eval.mts` (tous les jeux),
+`npx tsx eval/catalog-eval.mts demo-voyage demo-materiaux`, ou
+`--question <id>` pour une seule. Jeux : `voyage`, `materiaux`,
+`demo-voyage`, `demo-materiaux`. Consignes : celles du modèle, pas les
+réglages propres aux corpus de démo en production.
 Elasticsearch et OpenAI de `.env`, sous l'organisation fictive `eval-org`,
 effacée à la fin ; aucun crédit décompté sur une vraie organisation.
+
+### Sur le VPS
+
+Les fiches d'un corpus réel ne sont que dans l'Elasticsearch du VPS. Les deux
+commandes se lancent dans le conteneur du travailleur, qui a déjà ses accès ;
+les fichiers produits vont dans `~/eval-donnees`, hors du dépôt.
+
+```bash
+cd ~/rag-sass/rag-sass && git pull && mkdir -p ~/eval-donnees
+run() { docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm --no-deps -v "$PWD/eval:/app/eval:ro" -v "$PWD/demo:/app/demo:ro" -v "$PWD/test-data:/app/test-data:ro" -v "$HOME/eval-donnees:/app/backups/eval" worker npx tsx "$@"; }
+run eval/catalog/export-corpus.mts <organisation> <corpus> <nom>  # lecture seule, sans OpenAI
+run eval/catalog-eval.mts demo-voyage demo-materiaux              # appelle OpenAI
+```
 
 ### Conversations naïves (à rejouer à la main)
 
