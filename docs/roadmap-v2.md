@@ -191,7 +191,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.31 | Durée des dictées en direct imposée par le serveur (session ouverte et raccrochée par nous) | 🚀 2026-12-25 : poussé, échange réel avec OpenAI à vérifier ; batterie J88 |
 | P6.32 | Avis extérieur du 2026-12-25 : essai gratuit annoncé « importez votre fichier » alors que le catalogue commence au palier Pro ; témoignages : validés par le fondateur le 2026-12-25, ne plus y revenir ; longueur d'une question publique non limitée | 💡 décisions du fondateur attendues |
 | P6.33 | Prospects : un email seulement quand le visiteur a laissé un email ou un téléphone, ou demandé un rappel | ✅ 2026-12-25 : les autres restent dans la liste, repliés, sans email ni webhook ; envoyés par le serveur si les coordonnées arrivent ensuite. Le bot propose une fois à un prospect tiède d'être recontacté. Le résumé ne fait plus de calcul (un total faux vu dans un email, jamais dans une réponse). Test J94 |
-| P6.34 | Résultats du widget : conversations, produits proposés, clics vers les fiches, coordonnées laissées | 🚧 2026-12-25 : code en ligne, **attend la migration 0082** (accord du fondateur). Compteurs par jour et par produit, sans donnée de visiteur. Palier PME, comme les cartes produit. Test J95. Suites 💡, attendent le feu vert : ajouts au panier et achats (ligne de code chez le client), résumé hebdomadaire des demandes sans coordonnées |
+| P6.34 | Résultats du widget : conversations, produits proposés, clics vers les fiches, coordonnées laissées | ✅ 2026-12-25 : code en ligne ; migration 0082 appliquée le 2026-12-28, à vérifier à l'écran (J95). Compteurs par jour et par produit, sans donnée de visiteur. Palier PME, comme les cartes produit. Test J95. Suites 💡, attendent le feu vert : ajouts au panier et achats (ligne de code chez le client), résumé hebdomadaire des demandes sans coordonnées |
 | P6.35 | Prospects gardés même sans adresse de notification | ✅ 2026-12-26 : ils étaient perdus (outil non proposé au modèle). Enregistrés dans la liste et envoyés au webhook, sans email. Test J97 |
 | P6.36 | Relance de panier par le widget : panier rempli, commande non passée, le bot propose son aide | 🚧 2026-12-26 : première version en ligne, coupée par défaut (`data-cart-reminder="on"`), boutique d'essai `/demos/boutique`, « Bientôt » sur l'accueil. Reste : essai chez un vrai client, statistiques (migration), branchements Shopify, WooCommerce, PrestaShop, palier à décider. Test J98 |
 | P6.37 | Alerte de retour en stock : le visiteur laisse son email sur un produit épuisé | 💡 2026-12-26 : idée jugée bonne par le fondateur, attend le feu vert. Étape 1, sans migration : le bot propose l'alerte, la demande va dans les prospects avec le produit, le commerçant prévient. Étape 2 : email automatique au retour en stock, lu dans la mise à jour quotidienne du catalogue (P3.26) ; migration et domaine d'envoi nécessaires. Écarté par le fondateur : proposer des produits complémentaires au panier (trop lié à certains métiers) |
@@ -266,8 +266,8 @@ cochée est retirée à la session suivante.
   compte rendu P3.27, régions françaises P3.30) :
   `cd ~/rag-sass/rag-sass && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker`,
   puis `"worker":"ok"` sur `/api/health`, batterie J41 et J75.
-- [ ] Dire oui ou non à la migration `0082_product_stats.sql` (P6.34, suivi des
-  clics) : Claude l'applique.
+- [x] Migration `0082_product_stats.sql` (P6.34, suivi des clics) appliquée par
+  Claude le 2026-12-28.
 - [ ] « Démo matériaux » et « Association » n'ont pas d'adresse de notification : les
   prospects vont dans la liste, sans email (P6.35). Pour être prévenu, la renseigner dans Réglages, Prospects et
   intégrations, « Notifications par email ».
@@ -323,7 +323,7 @@ cochée est retirée à la session suivante.
 toi en priorité »), dans cet ordre :
 - [ ] Livrés le 2026-12-25 : J89 nouveaux prix, J90 le moins cher, J91 démo « Décrivez
   votre métier », J92 régions françaises, J93 produits avant le texte, J94 prospects,
-  J95 clics (après la migration 0082), J96 page « Démos » ouverte en haut,
+  J95 clics (migration 0082 appliquée le 2026-12-28), J96 page « Démos » ouverte en haut,
   J97 prospects sans adresse de notification, J98 relance de panier.
 - [ ] Avant le lancement : J77 suppression d'un corpus par un membre, J78 et J79
   Stripe en mode test, J87 inscription dans deux onglets, J88 dictée.

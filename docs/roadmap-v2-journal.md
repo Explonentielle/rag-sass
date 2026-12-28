@@ -2173,3 +2173,7 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 ### 2026-12-28 : mise en route à 390 € (P1.3)
 
 - Décision du fondateur : la mise en route passe de 490 € à 390 €, payée une fois. Affichée juste sous le Métier « dès 499 € », elle se confondait avec lui. Changé dans `SETUP_FEE` (`lib/billing/plans.ts`), lu par l'accueil, la page Abonnement et les conditions d'utilisation, et dans l'aide 02.
+
+### 2026-12-28 : migration 0082 appliquée (P6.34, suivi des clics)
+
+Appliquée par MCP avec l'accord du fondateur, après relecture de la migration et de la route `/api/product-click` (même origine exigée, 200 clics par jour et par adresse, seuls les produits réels d'un corpus public sont comptés). Vérifié en base : RLS active, une règle de lecture pour les membres, `product_stats_hit` exécutable seulement par le serveur. Plus aucune migration du dépôt en attente.
