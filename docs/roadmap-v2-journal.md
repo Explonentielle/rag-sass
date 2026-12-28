@@ -2227,3 +2227,8 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Prix du logement (P3.32) : camping atlantique et Toscane justes, Ardèche (2 800 € au lieu de 560) et ski (3 560 € au lieu de 890) faux. Le même camping atlantique était faux plus tôt dans la soirée : défaut irrégulier, une seule bonne réponse ne prouve rien.
 - Nouveau défaut (P3.34) : des faits écrits dans la description de la fiche ne remontent pas.
 - Attente du premier mot : 5,4 s en médiane, 8,3 s neuf fois sur dix, avec deux démos interrogées en même temps.
+
+### 2026-12-28 : essai du catalogue sur les petits paliers, principe décidé (P6.32)
+
+- Décision du fondateur après la relecture de l'accueil : un essai du catalogue sur les petits comptes, « vraiment très, très, très limité ». Limites proposées, à valider : 20 produits, un import de fichier, tableau de bord seulement. Sans cette dernière limite, une boutique de 20 produits aurait son assistant sans jamais passer au Pro.
+- Lire et Créer (AlexMedia) : 8 056 fiches importées le 21/12, 4 056 restantes. Suppression faite par le fondateur, corbeille vidée par lui. Rien d'anormal.
