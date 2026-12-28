@@ -24,6 +24,7 @@ interface Question {
   none?: string[];
   numbers?: number[];
   no_numbers?: number[];
+  first_card?: string;
   known_issue?: string;
   notes: string;
 }
@@ -178,7 +179,7 @@ const NO = ['pas', 'aucun', 'aucune', "n'avons", 'ne propos', 'ne figure'];
   const boards = family('Plaque de plâtre').filter((r) => r.Format.startsWith('Plaque'));
 
   const board = cheapest(boards);
-  q('tri', 'plaque-moins-chere', 'Quelle est votre plaque de plâtre la moins chère ?', { all: ['petit format'], numbers: [priceOf(board)], known_issue: 'P3.32, carreau rangé avec les plaques', notes: `${board.Nom} ; le carreau de plâtre n’est pas une plaque.` });
+  q('tri', 'plaque-moins-chere', 'Quelle est votre plaque de plâtre la moins chère ?', { all: ['petit format'], numbers: [priceOf(board)], first_card: board.Nom, known_issue: 'P3.32, carreau rangé avec les plaques', notes: `${board.Nom} ; le carreau de plâtre n’est pas une plaque.` });
   const r5 = cheapest(insulants.filter((r) => num(r['Résistance thermique']) >= 5));
   q('tri', 'isolant-r5', 'L’isolant le moins cher avec une résistance thermique d’au moins 5 ?', { all: ['240'], numbers: [priceOf(r5)], notes: r5.Nom });
   const best100 = extreme(insulants.filter((r) => thickness(r) === 100), (r) => num(r['Résistance thermique']), 'max');

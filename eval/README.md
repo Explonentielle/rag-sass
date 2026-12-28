@@ -177,6 +177,13 @@ réglages propres aux corpus de démo en production.
 Elasticsearch et OpenAI de `.env`, sous l'organisation fictive `eval-org`,
 effacée à la fin ; aucun crédit décompté sur une vraie organisation.
 
+### Sur le vrai site
+
+`npx tsx eval/catalog/eval-prod.mts` pose les questions des démos au site en
+production, comme un visiteur : réglages et catalogue réels. Compter 2 minutes
+et une trentaine de crédits sur l'organisation des démos ; les conversations y
+restent. Relire aussi les réponses comptées justes.
+
 ### Sur le VPS
 
 Les fiches d'un corpus réel ne sont que dans l'Elasticsearch du VPS. Les deux

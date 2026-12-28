@@ -125,7 +125,8 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 2.
 | P3.30 | Régions, départements et stations français reconnus comme étant en France (Vendée, Bretagne, Ardèche, Les Arcs…) | ✅ 2026-12-25 : `lib/rag/geo.ts` complété ; un pays demandé cherche aussi les lieux qu'il contient (`placeQueryTerms`), donc aucun recalcul des corpus. « Alpes » ou « Pyrénées » seuls ne sont pas rattachés (partagés avec d'autres pays). Test J92 |
 | P3.31 | Attente plus courte : produits affichés dès qu'ils sont trouvés, avant le texte | ✅ 2026-12-25 : cartes envoyées juste après la recherche si elles remplissent les critères demandés (`earlyCardSources`), remises dans l'ordre de la réponse à la fin (`createProductCardsSender`), bulle, barre de recherche et chat de test. Test J93. Reste 💡, attend le feu vert : sauter le tri par l'IA quand les critères du catalogue suffisent. Baisser l'effort de réflexion essayé et écarté le 2026-12-25 (gain 0,5 s, plus d'erreurs) |
 | P3.32 | Prix valable pour le logement entier multiplié par le nombre de personnes (Camping Côte atlantique, démo voyage) ; carreau de plâtre rangé avec les plaques (démo matériaux) | 📝 trouvé le 2026-12-28 en testant J92 et J93, attend le feu vert. 1) Une précision de la fiche sur le prix passe avant la règle générale des conditions. 2) Corriger la catégorie dans le catalogue de démo et le réimporter |
-| P3.33 | Évaluation élargie : 62 questions sur les deux démos publiques, réponses calculées depuis les catalogues (`eval/catalog/build-demos.mts`), puis un grand catalogue réel | 🛠️ 2026-12-28 : démos écrites, mesure de départ pas encore lancée. Grand catalogue : corpus « Catalogue » de l'association Lire et créer (3 528 livres), choisi par le fondateur, lecture seule, sans ses crédits ; attend l'export sur le VPS. Rien n'est corrigé dans le bot avant la mesure de départ |
+| P3.33 | Évaluation élargie : 62 questions sur les deux démos publiques, réponses calculées depuis les catalogues (`eval/catalog/build-demos.mts`), puis un grand catalogue réel | 🛠️ 2026-12-28 : mesure de départ des démos en prod **57/62** (`eval/catalog/eval-prod.mts`, sans le VPS). Grand catalogue : une quarantaine de questions à écrire, attend l'export des fiches sur le VPS |
+| P3.34 | Description d'une fiche ignorée par le bot : location du lève-plaque à 18 € la journée et retour de la BA13 2,70 m sous 10 jours, écrits sur la fiche, répondus « non indiqué » ; la BA13 2,70 m n'est même pas trouvée | 📝 trouvé le 2026-12-28 par P3.33, cause à chercher, attend le feu vert |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 3.
 
@@ -260,9 +261,8 @@ cochée est retirée à la session suivante.
   (fondateur, 2026-12-28).
 - [x] Sauvegardes (P6.17) mises en service par le fondateur le 2026-12-28 : première
   sauvegarde réussie, contrôlée par Claude. Reste la copie hors du VPS (bloc 2).
-- [ ] Évaluation élargie (P3.33) : sur le VPS, exporter le catalogue Lire et créer et lancer la
-  mesure de départ des démos, puis copier `eval-donnees` sur le PC (commandes : `eval/README.md`,
-  « Sur le VPS »).
+- [ ] Évaluation élargie (P3.33) : sur le VPS, exporter le grand catalogue Lire et Créer, puis copier
+  `eval-donnees` sur le PC (commandes : `eval/README.md`, « Sur le VPS »). Les démos sont mesurées sans le VPS.
 - [x] Worker reconstruit par le fondateur le 2026-12-28, contrôlé par Claude (battement
   `site-imports` présent). Tests J41 et J75 possibles.
 - [x] Service OCR recréé en Node 24 par le fondateur le 2026-12-28. Reste l'essai d'un

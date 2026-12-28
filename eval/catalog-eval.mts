@@ -38,7 +38,8 @@ const { retrieveForQuestion, retrievalNote } = await import('../lib/rag/retrieve
 const { buildSystemPrompt, buildUserMessage, getPromptTemplate } = await import('../lib/ai/prompts');
 const { withUsageMeter, currentUsage } = await import('../lib/ai/usageMeter');
 const { creditsForTokens } = await import('../lib/billing/credits');
-const { numbersIn } = await import('./catalog/numbers');
+const { failuresOf, printScores } = await import('./catalog/score');
+type Expected = import('./catalog/score').Expected;
 type CatalogField = import('../types/database').CatalogField;
 type ChatTurn = import('../lib/ai/openai').ChatTurn;
 
@@ -48,23 +49,13 @@ interface Dataset {
   template: string;
 }
 
-interface Question {
+interface Question extends Expected {
   id: string;
   dataset: string;
   /** Famille de la question, pour un score par famille. */
   category?: string;
   question: string;
   history?: ChatTurn[];
-  /** Tous ces textes doivent figurer dans la réponse. */
-  all?: string[];
-  /** Pour chaque groupe, au moins un de ses textes. */
-  any?: string[][];
-  /** Aucun de ces textes. */
-  none?: string[];
-  /** Tous ces nombres, quelle que soit leur écriture (« 1 190 € », « 1190 »). */
-  numbers?: number[];
-  /** Aucun de ces nombres. */
-  no_numbers?: number[];
   /** Titre attendu en tête des fiches résumées (tri sur tout le catalogue). */
   first_card?: string;
   /** Défaut connu de la roadmap V2 que la question surveille. */
@@ -101,17 +92,6 @@ const datasets = [...new Set(questions.map((q) => q.dataset))];
 if (questions.length === 0) {
   console.error('Aucune question à poser (identifiant inconnu).');
   process.exit(1);
-}
-
-/** Forme comparable : minuscules, sans accents, espaces insécables et répétés réduits. */
-function normalize(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[  ]/g, ' ')
-    .replace(/[’`]/g, "'")
-    .replace(/\s+/g, ' ');
 }
 
 async function inParallel<T>(items: T[], work: (item: T, index: number) => Promise<void>): Promise<void> {
@@ -213,16 +193,7 @@ async function ask(q: Question, dataset: Dataset, fields: CatalogField[]): Promi
     let answer = '';
     for (let step = await gen.next(); !step.done; step = await gen.next()) answer += step.value;
 
-    const text = normalize(answer);
-    const failures: string[] = [];
-    for (const expected of q.all ?? []) if (!text.includes(normalize(expected))) failures.push(`manque « ${expected} »`);
-    for (const group of q.any ?? []) {
-      if (!group.some((e) => text.includes(normalize(e)))) failures.push(`aucun de « ${group.join(' | ')} »`);
-    }
-    for (const forbidden of q.none ?? []) if (text.includes(normalize(forbidden))) failures.push(`contient « ${forbidden} »`);
-    const numbers = numbersIn(answer);
-    for (const expected of q.numbers ?? []) if (!numbers.has(expected)) failures.push(`manque le nombre ${expected}`);
-    for (const forbidden of q.no_numbers ?? []) if (numbers.has(forbidden)) failures.push(`contient le nombre ${forbidden}`);
+    const failures = failuresOf(answer, q);
     const cards = retrieval.catalog?.cards.map((c) => c.document_filename.replace(/\.md$/, '')) ?? [];
     if (q.first_card && cards[0] !== q.first_card) failures.push(`première fiche « ${cards[0] ?? 'aucune'} » au lieu de « ${q.first_card} »`);
 
@@ -269,15 +240,7 @@ try {
   await cleanUp();
 }
 
-function scoreBy(label: string, key: (r: Result) => string) {
-  console.log(`\n${label}`);
-  for (const name of [...new Set(results.map(key))].sort()) {
-    const group = results.filter((r) => key(r) === name);
-    console.log(`  ${name} : ${group.filter((r) => r.ok).length}/${group.length}`);
-  }
-}
-scoreBy('Par jeu', (r) => r.dataset);
-scoreBy('Par famille', (r) => r.category);
+printScores(results);
 
 const target = `backups/eval/resultat-${new Date().toISOString().slice(0, 16).replace(':', 'h')}.json`;
 mkdirSync('backups/eval', { recursive: true });

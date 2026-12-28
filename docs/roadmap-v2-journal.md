@@ -2218,3 +2218,12 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 ### 2026-12-28 : relecture de la page d'accueil (P6.39)
 
 - Vue en production à 1366 et 390 px, à la demande du fondateur. Titre et démonstration chiffrée convaincants. Cinq points relevés, détaillés dans la ligne P6.39 ; rien n'a été modifié.
+
+### 2026-12-28 : mesure de départ des démos en prod (P3.33)
+
+- Remarque du fondateur : inutile de passer par son VPS pour les démos. Exact : `eval-prod.mts` les interroge comme un visiteur. 62 questions, 29 crédits, aucun refus.
+- **57/62** (voyage 30/32, matériaux 27/30). Le script annonçait 58 : à la relecture, « la plaque de plâtre la moins chère » donnait le carreau et passait quand même. Contrôle durci (premier produit affiché), et recompté.
+- Tout juste : calculs 14/14, conditions 8/8, filtres 6/6, décomptes 4/4, absents 3/3, conseils 3/3.
+- Prix du logement (P3.32) : camping atlantique et Toscane justes, Ardèche (2 800 € au lieu de 560) et ski (3 560 € au lieu de 890) faux. Le même camping atlantique était faux plus tôt dans la soirée : défaut irrégulier, une seule bonne réponse ne prouve rien.
+- Nouveau défaut (P3.34) : des faits écrits dans la description de la fiche ne remontent pas.
+- Attente du premier mot : 5,4 s en médiane, 8,3 s neuf fois sur dix, avec deux démos interrogées en même temps.
