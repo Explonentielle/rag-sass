@@ -293,12 +293,14 @@ cochée est retirée à la session suivante.
   email (`docs/deployment.md`, section 13).
 - [ ] P6.27 double authentification : l'activer sur votre compte administrateur
   (Paramètres, Mon compte) et garder la clé affichée.
-- [ ] Supabase : « Confirm email » activé ou non (le dire à Claude) ; modèles
-  d'email et URL du mot de passe oublié et de l'invitation, essai d'une invitation
-  vers une adresse sans compte (P0.6) ; protection contre les mots de passe
-  compromis (P0.7).
-- [ ] Vercel : vérifier que `PRODUCT_OWNER_EMAIL` (email quotidien de panne) est
-  définie ; régler la conservation des déploiements.
+- [x] Supabase : SMTP Resend, modèles d'email « Reset Password » et « Invite user », mot de
+  passe oublié testé vers une autre adresse (fondateur, 2026-12-22).
+- [ ] Supabase : essai d'une invitation vers une adresse sans compte (P0.6) ; protection
+  contre les mots de passe compromis (P0.7), encore signalée désactivée par Supabase le
+  2026-12-28 (à enregistrer, ou réservée à l'offre payante).
+- [x] Vercel : `PRODUCT_OWNER_EMAIL` et `CRON_SECRET` posées depuis le 2026-11-29, confirmé
+  par le fondateur le 2026-12-28. Ne plus le redemander.
+- [ ] Vercel : régler la conservation des déploiements.
 - [x] Bot de support : les neuf pages d'aide de `docs/onboarding-bot/` rechargées par
   Claude le 2026-12-28 (nouveaux prix, mise en route à 390 €, prospects compris).
 
