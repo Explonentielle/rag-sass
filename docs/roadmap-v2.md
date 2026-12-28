@@ -125,6 +125,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 2.
 | P3.30 | Régions, départements et stations français reconnus comme étant en France (Vendée, Bretagne, Ardèche, Les Arcs…) | ✅ 2026-12-25 : `lib/rag/geo.ts` complété ; un pays demandé cherche aussi les lieux qu'il contient (`placeQueryTerms`), donc aucun recalcul des corpus. « Alpes » ou « Pyrénées » seuls ne sont pas rattachés (partagés avec d'autres pays). Test J92 |
 | P3.31 | Attente plus courte : produits affichés dès qu'ils sont trouvés, avant le texte | ✅ 2026-12-25 : cartes envoyées juste après la recherche si elles remplissent les critères demandés (`earlyCardSources`), remises dans l'ordre de la réponse à la fin (`createProductCardsSender`), bulle, barre de recherche et chat de test. Test J93. Reste 💡, attend le feu vert : sauter le tri par l'IA quand les critères du catalogue suffisent. Baisser l'effort de réflexion essayé et écarté le 2026-12-25 (gain 0,5 s, plus d'erreurs) |
 | P3.32 | Prix valable pour le logement entier multiplié par le nombre de personnes (Camping Côte atlantique, démo voyage) ; carreau de plâtre rangé avec les plaques (démo matériaux) | 📝 trouvé le 2026-12-28 en testant J92 et J93, attend le feu vert. 1) Une précision de la fiche sur le prix passe avant la règle générale des conditions. 2) Corriger la catégorie dans le catalogue de démo et le réimporter |
+| P3.33 | Évaluation élargie : 62 questions sur les deux démos publiques, réponses calculées depuis les catalogues (`eval/catalog/build-demos.mts`), puis un grand catalogue réel | 🛠️ 2026-12-28 : démos écrites, mesure de départ pas encore lancée. Grand catalogue : corpus « Catalogue » de l'association Lire et créer (3 528 livres), choisi par le fondateur, lecture seule, sans ses crédits ; attend l'export sur le VPS. Rien n'est corrigé dans le bot avant la mesure de départ |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 3.
 
@@ -197,6 +198,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.36 | Relance de panier par le widget : panier rempli, commande non passée, le bot propose son aide | 🚧 2026-12-26 : première version en ligne, coupée par défaut (`data-cart-reminder="on"`), boutique d'essai `/demos/boutique`, « Bientôt » sur l'accueil. Reste : essai chez un vrai client, statistiques (migration), branchements Shopify, WooCommerce, PrestaShop, palier à décider. Test J98 |
 | P6.37 | Alerte de retour en stock : le visiteur laisse son email sur un produit épuisé | 💡 2026-12-26 : idée jugée bonne par le fondateur, attend le feu vert. Étape 1, sans migration : le bot propose l'alerte, la demande va dans les prospects avec le produit, le commerçant prévient. Étape 2 : email automatique au retour en stock, lu dans la mise à jour quotidienne du catalogue (P3.26) ; migration et domaine d'envoi nécessaires. Écarté par le fondateur : proposer des produits complémentaires au panier (trop lié à certains métiers) |
 | P6.38 | Gérer les prospects dans la liste (Réglages, Prospects et intégrations) : aujourd'hui, elle se lit seulement | 💡 demandé par le fondateur le 2026-12-28, attend le feu vert. Proposition : un onglet « Prospects » dans le corpus, les réglages (emails, webhook) restant dans Réglages. 1) Onglet, recherche, supprimer un prospect, sans migration (la règle de suppression existe). 2) « À rappeler / Contacté / Client / Sans suite », note, coordonnées corrigeables : une migration |
+| P6.39 | Page d'accueil, relecture du 2026-12-28 : gratuité ambiguë (« Branchez votre catalogue », « gratuitement », alors que le catalogue commence au palier Pro), avis sans rapport avec un catalogue, crédits à traduire en questions, page longue sur téléphone, pastilles d'initiales des avis écrasées | 💡 proposé, attend le feu vert ; l'offre du premier point est à décider par le fondateur |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -258,6 +260,9 @@ cochée est retirée à la session suivante.
   (fondateur, 2026-12-28).
 - [x] Sauvegardes (P6.17) mises en service par le fondateur le 2026-12-28 : première
   sauvegarde réussie, contrôlée par Claude. Reste la copie hors du VPS (bloc 2).
+- [ ] Évaluation élargie (P3.33) : sur le VPS, exporter le catalogue Lire et créer et lancer la
+  mesure de départ des démos, puis copier `eval-donnees` sur le PC (commandes : `eval/README.md`,
+  « Sur le VPS »).
 - [x] Worker reconstruit par le fondateur le 2026-12-28, contrôlé par Claude (battement
   `site-imports` présent). Tests J41 et J75 possibles.
 - [x] Service OCR recréé en Node 24 par le fondateur le 2026-12-28. Reste l'essai d'un

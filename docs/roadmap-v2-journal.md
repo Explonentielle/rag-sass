@@ -2206,3 +2206,15 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Défaut 1 : pour 4 personnes, le camping est chiffré 490 € × 4 = 1 960 €. La fiche dit « Prix pour le mobil-home entier » ; le bot a appliqué la règle générale « par personne, base double ». Réponse plausible et fausse.
 - Défaut 2 : « Carreau de plâtre Gypsia 7 cm » a la catégorie « Plaque de plâtre » dans `demo/materiaux/catalogue.csv`, il sort donc comme la plaque la moins chère.
 - Attente, une question à la fois : cartes entre 4,5 et 6,4 s, texte 0,3 à 1 s plus tard. L'avance des cartes (P3.31) est donc faible : l'essentiel de l'attente est avant, dans la recherche.
+
+### 2026-12-28 : évaluation élargie, première partie (P3.33)
+
+- Constat du fondateur : tests trop étroits, trop centrés sur le voyage, corpus trop petits. Exact : 31 questions, aucune sur les démos que voient les prospects, environ 100 fiches par catalogue de test.
+- 62 questions écrites sur les deux démos (32 voyage, 30 matériaux) : tri, décompte, filtre, calcul, prix du logement, conditions, disponibilité, absent, langage naïf, conversation, anglais. Les réponses sont calculées depuis `demo/*/catalogue.csv` ; les faits des guides sont vérifiés dans leur texte ; un ex aequo ou une fiche disparue arrête le script.
+- `catalog-eval.mts` : vérification par nombres (`numbers`, `no_numbers`), score par jeu et par famille, 4 questions à la fois, temps médian, réponses complètes dans `backups/eval/` (hors de Git).
+- Grand catalogue : d'abord prévu fictif, sur une phrase dictée mal comprise. Le fondateur demandait au contraire d'utiliser le catalogue de l'association Lire et créer. Le contenu des fiches n'est que dans l'Elasticsearch du VPS : `export-corpus.mts` en fait une copie, en lecture seule.
+- Pas encore fait : aucune question n'a été posée au bot, donc aucun score. L'Elasticsearch local est éteint (Docker arrêté).
+
+### 2026-12-28 : relecture de la page d'accueil (P6.39)
+
+- Vue en production à 1366 et 390 px, à la demande du fondateur. Titre et démonstration chiffrée convaincants. Cinq points relevés, détaillés dans la ligne P6.39 ; rien n'a été modifié.

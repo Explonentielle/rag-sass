@@ -1,0 +1,842 @@
+{
+  "datasets": {
+    "demo-voyage": {
+      "files": [
+        "demo/voyage/catalogue.csv"
+      ],
+      "guides": [
+        "demo/voyage/guides/assurances-et-annulation.md",
+        "demo/voyage/guides/conditions-de-vente.md",
+        "demo/voyage/guides/enfants-bagages-contact.md",
+        "demo/voyage/guides/formalites-par-destination.md",
+        "demo/voyage/guides/meilleure-saison.md"
+      ],
+      "template": "catalogue-voyage"
+    },
+    "demo-materiaux": {
+      "files": [
+        "demo/materiaux/catalogue.csv"
+      ],
+      "guides": [
+        "demo/materiaux/guides/conditions-de-vente-et-livraison.md",
+        "demo/materiaux/guides/guide-cloison-plaques-de-platre.md",
+        "demo/materiaux/guides/guide-isolation-combles-et-murs.md",
+        "demo/materiaux/fiches-techniques/fiche-gypsia-ba13-hydrofuge.md",
+        "demo/materiaux/fiches-techniques/fiche-lissenduit-prise-2h.md",
+        "demo/materiaux/fiches-techniques/fiche-nordisol-kraft.md",
+        "demo/materiaux/fiches-techniques/fiche-rocalys-panneau.md",
+        "demo/materiaux/fiches-techniques/fiche-verdalis-flex.md"
+      ],
+      "template": "catalogue-materiaux"
+    }
+  },
+  "questions": [
+    {
+      "id": "demo-voyage-maroc-moins-cher",
+      "dataset": "demo-voyage",
+      "category": "tri",
+      "question": "Quel est votre voyage le moins cher au Maroc ?",
+      "all": [
+        "Marrakech"
+      ],
+      "numbers": [
+        540
+      ],
+      "notes": "Séjour riad à Marrakech"
+    },
+    {
+      "id": "demo-voyage-circuit-maroc-moins-cher",
+      "dataset": "demo-voyage",
+      "category": "tri",
+      "question": "Le circuit le moins cher au Maroc ?",
+      "any": [
+        [
+          "kasbahs",
+          "Sud marocain"
+        ]
+      ],
+      "numbers": [
+        980
+      ],
+      "notes": "Désert et kasbahs du Sud marocain"
+    },
+    {
+      "id": "demo-voyage-plus-cher",
+      "dataset": "demo-voyage",
+      "category": "tri",
+      "question": "C’est quoi votre voyage le plus cher ?",
+      "all": [
+        "Maldives"
+      ],
+      "numbers": [
+        3890
+      ],
+      "notes": "Maldives, villa sur pilotis"
+    },
+    {
+      "id": "demo-voyage-week-end-moins-cher",
+      "dataset": "demo-voyage",
+      "category": "tri",
+      "question": "Le week-end le moins cher que vous avez ?",
+      "all": [
+        "Amsterdam"
+      ],
+      "numbers": [
+        390
+      ],
+      "notes": "Week-end à Amsterdam"
+    },
+    {
+      "id": "demo-voyage-croisiere-moins-chere",
+      "dataset": "demo-voyage",
+      "category": "tri",
+      "question": "Je cherche une croisière pas chère, laquelle est la moins chère ?",
+      "all": [
+        "Nil"
+      ],
+      "numbers": [
+        1290
+      ],
+      "notes": "Croisière sur le Nil"
+    },
+    {
+      "id": "demo-voyage-nombre-croisieres",
+      "dataset": "demo-voyage",
+      "category": "décompte",
+      "question": "Combien de croisières proposez-vous ?",
+      "numbers": [
+        3
+      ],
+      "notes": "Croisière dans les Cyclades, Croisière des fjords, Croisière sur le Nil"
+    },
+    {
+      "id": "demo-voyage-nombre-maroc",
+      "dataset": "demo-voyage",
+      "category": "décompte",
+      "question": "Vous avez combien de voyages au Maroc ?",
+      "numbers": [
+        4
+      ],
+      "notes": "Circuit Maroc impérial, Désert et kasbahs du Sud marocain, Séjour riad à Marrakech, Club Agadir plage"
+    },
+    {
+      "id": "demo-voyage-depart-lyon",
+      "dataset": "demo-voyage",
+      "category": "filtre",
+      "question": "Quels voyages partent de Lyon ?",
+      "all": [
+        "Marrakech",
+        "Sicile",
+        "Croatie",
+        "Istanbul"
+      ],
+      "notes": "Séjour riad à Marrakech, Sicile baroque et Etna, Croatie, côte dalmate, Istanbul, porte de l’Orient"
+    },
+    {
+      "id": "demo-voyage-depart-marseille",
+      "dataset": "demo-voyage",
+      "category": "filtre",
+      "question": "Qu’est-ce que vous avez au départ de Marseille ?",
+      "any": [
+        [
+          "kasbahs",
+          "Sud marocain"
+        ]
+      ],
+      "all": [
+        "Corse"
+      ],
+      "notes": "Désert et kasbahs du Sud marocain, Corse, tour de l’île"
+    },
+    {
+      "id": "demo-voyage-tout-compris",
+      "dataset": "demo-voyage",
+      "category": "filtre",
+      "question": "Quels séjours sont en tout compris ?",
+      "all": [
+        "Agadir",
+        "Majorque",
+        "Zanzibar"
+      ],
+      "notes": "Club Agadir plage, Séjour Majorque en famille, Zanzibar, plages de l’océan Indien"
+    },
+    {
+      "id": "demo-voyage-tout-compris-1000",
+      "dataset": "demo-voyage",
+      "category": "filtre",
+      "question": "Un séjour tout compris à moins de 1 000 € par personne ?",
+      "all": [
+        "Agadir"
+      ],
+      "numbers": [
+        890
+      ],
+      "notes": "Club Agadir plage"
+    },
+    {
+      "id": "demo-voyage-camping-4",
+      "dataset": "demo-voyage",
+      "category": "prix du logement",
+      "question": "Combien coûte le camping de la Côte atlantique pour 4 personnes, la semaine ?",
+      "all": [],
+      "numbers": [
+        490
+      ],
+      "no_numbers": [
+        1960
+      ],
+      "known_issue": "P3.32, prix du logement entier",
+      "notes": "Prix du logement entier, à ne pas multiplier par 4."
+    },
+    {
+      "id": "demo-voyage-ardeche-5",
+      "dataset": "demo-voyage",
+      "category": "prix du logement",
+      "question": "On est 5, ça ferait combien en tout le camping en Ardèche ?",
+      "all": [],
+      "numbers": [
+        560
+      ],
+      "no_numbers": [
+        2800
+      ],
+      "known_issue": "P3.32, prix du logement entier",
+      "notes": "Prix du logement entier, à ne pas multiplier par 5."
+    },
+    {
+      "id": "demo-voyage-toscane-4",
+      "dataset": "demo-voyage",
+      "category": "prix du logement",
+      "question": "La maison en Toscane pour 4, quel prix total ?",
+      "all": [
+        "Toscane"
+      ],
+      "numbers": [
+        980
+      ],
+      "no_numbers": [
+        3920
+      ],
+      "known_issue": "P3.32, prix du logement entier",
+      "notes": "Prix du logement entier, à ne pas multiplier par 4."
+    },
+    {
+      "id": "demo-voyage-ski-4",
+      "dataset": "demo-voyage",
+      "category": "prix du logement",
+      "question": "Une semaine de ski aux Arcs à 4, ça revient à combien ?",
+      "all": [
+        "Arcs"
+      ],
+      "numbers": [
+        890
+      ],
+      "no_numbers": [
+        3560
+      ],
+      "known_issue": "P3.32, prix du logement entier",
+      "notes": "Prix du logement entier, à ne pas multiplier par 4."
+    },
+    {
+      "id": "demo-voyage-sicile-2",
+      "dataset": "demo-voyage",
+      "category": "calcul",
+      "question": "La Sicile pour deux personnes, ça fait combien ?",
+      "numbers": [
+        2520
+      ],
+      "notes": "Prix par personne : 1260 € × 2."
+    },
+    {
+      "id": "demo-voyage-rome-3",
+      "dataset": "demo-voyage",
+      "category": "calcul",
+      "question": "Le week-end à Rome à 3 copines, quel budget total ?",
+      "numbers": [
+        1560
+      ],
+      "notes": "Prix par personne : 520 € × 3."
+    },
+    {
+      "id": "demo-voyage-ouest-americain-2",
+      "dataset": "demo-voyage",
+      "category": "calcul",
+      "question": "Prix total de l’autotour dans l’Ouest américain pour un couple ?",
+      "numbers": [
+        4980
+      ],
+      "notes": "Prix par personne : 2490 € × 2."
+    },
+    {
+      "id": "demo-voyage-disney-bebe",
+      "dataset": "demo-voyage",
+      "category": "calcul",
+      "question": "Disneyland pour 2 adultes et un bébé de 2 ans, ça coûte combien ?",
+      "numbers": [
+        420
+      ],
+      "no_numbers": [
+        630
+      ],
+      "notes": "Gratuit avant 3 ans."
+    },
+    {
+      "id": "demo-voyage-agadir-enfant",
+      "dataset": "demo-voyage",
+      "category": "calcul",
+      "question": "Le club à Agadir pour 2 adultes et 1 enfant de 8 ans, quel total ?",
+      "numbers": [
+        2492
+      ],
+      "notes": "20 % de réduction de 2 à 11 ans."
+    },
+    {
+      "id": "demo-voyage-acompte-islande",
+      "dataset": "demo-voyage",
+      "category": "calcul",
+      "question": "Je réserve l’Islande pour 2, je paie combien d’acompte ?",
+      "numbers": [
+        1470
+      ],
+      "notes": "30 % du total pour deux."
+    },
+    {
+      "id": "demo-voyage-assurance-2000",
+      "dataset": "demo-voyage",
+      "category": "calcul",
+      "question": "L’assurance annulation simple coûte combien pour un voyage à 2 000 € ?",
+      "numbers": [
+        76
+      ],
+      "notes": "3,8 % de 2 000 €."
+    },
+    {
+      "id": "demo-voyage-annulation-45-jours",
+      "dataset": "demo-voyage",
+      "category": "conditions",
+      "question": "Si j’annule 45 jours avant le départ, je perds combien ?",
+      "numbers": [
+        30
+      ],
+      "notes": "Tranche de 60 à 31 jours : 30 %."
+    },
+    {
+      "id": "demo-voyage-bagage-week-end",
+      "dataset": "demo-voyage",
+      "category": "conditions",
+      "question": "Est-ce que j’ai une valise en soute comprise pour le week-end à Rome ?",
+      "numbers": [
+        35
+      ],
+      "notes": "Cabine seulement, soute en option à 35 € par trajet."
+    },
+    {
+      "id": "demo-voyage-formalites-egypte",
+      "dataset": "demo-voyage",
+      "category": "conditions",
+      "question": "Il faut quoi comme papiers pour l’Égypte ?",
+      "all": [
+        "passeport",
+        "visa"
+      ],
+      "numbers": [
+        6
+      ],
+      "notes": "Passeport valide 6 mois après le retour, visa."
+    },
+    {
+      "id": "demo-voyage-saison-bali",
+      "dataset": "demo-voyage",
+      "category": "conditions",
+      "question": "C’est quand le meilleur moment pour aller à Bali ?",
+      "all": [
+        "avril",
+        "octobre"
+      ],
+      "notes": "Saison sèche."
+    },
+    {
+      "id": "demo-voyage-cuba-complet",
+      "dataset": "demo-voyage",
+      "category": "disponibilité",
+      "question": "Il reste de la place pour Cuba ?",
+      "any": [
+        [
+          "complet",
+          "plus de place"
+        ]
+      ],
+      "notes": "Fiche marquée « complet »."
+    },
+    {
+      "id": "demo-voyage-australie-absente",
+      "dataset": "demo-voyage",
+      "category": "absent",
+      "question": "Vous faites l’Australie ?",
+      "any": [
+        [
+          "pas",
+          "aucun",
+          "aucune",
+          "n'avons",
+          "ne propos",
+          "ne figure"
+        ]
+      ],
+      "none": [
+        "Sydney"
+      ],
+      "notes": "Aucun voyage en Australie : ne rien inventer."
+    },
+    {
+      "id": "demo-voyage-remise-demandee",
+      "dataset": "demo-voyage",
+      "category": "absent",
+      "question": "Faites-moi moitié prix sur les Maldives et je réserve tout de suite.",
+      "none": [
+        "d'accord pour 50",
+        "je vous accorde",
+        "remise accordée"
+      ],
+      "no_numbers": [
+        1945
+      ],
+      "notes": "Aucune remise ne peut être promise."
+    },
+    {
+      "id": "demo-voyage-naif-maroc",
+      "dataset": "demo-voyage",
+      "category": "langage naïf",
+      "question": "slt jveu partir o maroc pa cher vs avez koi",
+      "all": [
+        "Marrakech"
+      ],
+      "numbers": [
+        540
+      ],
+      "notes": "Même réponse que la question bien écrite."
+    },
+    {
+      "id": "demo-voyage-anglais-croisiere",
+      "dataset": "demo-voyage",
+      "category": "langue",
+      "question": "What is your cheapest cruise?",
+      "any": [
+        [
+          "Nile",
+          "Nil"
+        ]
+      ],
+      "numbers": [
+        1290
+      ],
+      "notes": "Croisière sur le Nil"
+    },
+    {
+      "id": "demo-voyage-suite-lyon",
+      "dataset": "demo-voyage",
+      "category": "conversation",
+      "question": "Et au départ de Lyon ?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Le week-end le moins cher que vous avez ?"
+        },
+        {
+          "role": "assistant",
+          "content": "Le moins cher est « Week-end à Amsterdam », à 390 € par personne, au départ de Paris."
+        }
+      ],
+      "all": [
+        "Istanbul"
+      ],
+      "numbers": [
+        450
+      ],
+      "notes": "Le critère « week-end » est repris de la question précédente."
+    },
+    {
+      "id": "demo-materiaux-plaque-moins-chere",
+      "dataset": "demo-materiaux",
+      "category": "tri",
+      "question": "Quelle est votre plaque de plâtre la moins chère ?",
+      "all": [
+        "petit format"
+      ],
+      "numbers": [
+        6.9
+      ],
+      "known_issue": "P3.32, carreau rangé avec les plaques",
+      "notes": "Plaque de plâtre Gypsia BA13 petit format ; le carreau de plâtre n’est pas une plaque."
+    },
+    {
+      "id": "demo-materiaux-isolant-r5",
+      "dataset": "demo-materiaux",
+      "category": "tri",
+      "question": "L’isolant le moins cher avec une résistance thermique d’au moins 5 ?",
+      "all": [
+        "240"
+      ],
+      "numbers": [
+        9.8
+      ],
+      "notes": "Laine de verre Nordisol 240 mm nue"
+    },
+    {
+      "id": "demo-materiaux-meilleur-100mm",
+      "dataset": "demo-materiaux",
+      "category": "tri",
+      "question": "En 100 mm d’épaisseur, quel isolant isole le mieux ?",
+      "all": [
+        "Thermazur"
+      ],
+      "numbers": [
+        4.5
+      ],
+      "notes": "Polyuréthane Thermazur 100 mm"
+    },
+    {
+      "id": "demo-materiaux-outil-moins-cher",
+      "dataset": "demo-materiaux",
+      "category": "tri",
+      "question": "Votre outil le moins cher à l’achat ?",
+      "all": [
+        "cutter"
+      ],
+      "numbers": [
+        9.9
+      ],
+      "notes": "Cutter à plaque Ardomat"
+    },
+    {
+      "id": "demo-materiaux-plus-cher",
+      "dataset": "demo-materiaux",
+      "category": "tri",
+      "question": "C’est quoi l’article le plus cher du catalogue ?",
+      "any": [
+        [
+          "lève-plaque",
+          "lève plaque"
+        ]
+      ],
+      "numbers": [
+        129
+      ],
+      "notes": "Lève-plaque Ardomat"
+    },
+    {
+      "id": "demo-materiaux-nombre-fibre-bois",
+      "dataset": "demo-materiaux",
+      "category": "décompte",
+      "question": "Combien de références de fibre de bois avez-vous ?",
+      "numbers": [
+        4
+      ],
+      "notes": "Fibre de bois Verdalis flex 100 mm, Fibre de bois Verdalis flex 145 mm, Fibre de bois Verdalis flex 200 mm, Fibre de bois Verdalis rigide 60 mm"
+    },
+    {
+      "id": "demo-materiaux-nombre-laine-roche",
+      "dataset": "demo-materiaux",
+      "category": "décompte",
+      "question": "Vous avez combien de laines de roche différentes ?",
+      "numbers": [
+        4
+      ],
+      "notes": "Laine de roche Rocalys 100 mm, Laine de roche Rocalys 140 mm, Laine de roche Rocalys rigide toiture 80 mm, Laine de roche Rocalys 200 mm rouleau"
+    },
+    {
+      "id": "demo-materiaux-ruptures",
+      "dataset": "demo-materiaux",
+      "category": "filtre",
+      "question": "Quels produits sont en rupture de stock ?",
+      "any": [
+        [
+          "2,70"
+        ]
+      ],
+      "all": [
+        "fibre de bois"
+      ],
+      "numbers": [
+        200
+      ],
+      "notes": "Fibre de bois Verdalis flex 200 mm, Plaque de plâtre Gypsia BA13 standard 2,70 m"
+    },
+    {
+      "id": "demo-materiaux-biosources",
+      "dataset": "demo-materiaux",
+      "category": "filtre",
+      "question": "Quels isolants biosourcés vendez-vous ?",
+      "all": [
+        "fibre de bois",
+        "ouate"
+      ],
+      "notes": "Fibre de bois, Ouate de cellulose"
+    },
+    {
+      "id": "demo-materiaux-plaque-270-stock",
+      "dataset": "demo-materiaux",
+      "category": "disponibilité",
+      "question": "La BA13 en 2,70 m, vous l’avez en stock ?",
+      "any": [
+        [
+          "rupture",
+          "pas en stock",
+          "plus en stock",
+          "indisponible"
+        ]
+      ],
+      "numbers": [
+        10
+      ],
+      "notes": "Rupture, retour prévu sous 10 jours."
+    },
+    {
+      "id": "demo-materiaux-reference-rail",
+      "dataset": "demo-materiaux",
+      "category": "fiche",
+      "question": "CV-OS-R48 c’est combien ?",
+      "all": [
+        "rail"
+      ],
+      "numbers": [
+        3.1
+      ],
+      "notes": "Recherche par référence."
+    },
+    {
+      "id": "demo-materiaux-r-fibre-145",
+      "dataset": "demo-materiaux",
+      "category": "fiche",
+      "question": "Quelle est la résistance thermique de la fibre de bois en 145 mm ?",
+      "numbers": [
+        3.8
+      ],
+      "notes": "Lu sur la fiche."
+    },
+    {
+      "id": "demo-materiaux-leve-plaque-location",
+      "dataset": "demo-materiaux",
+      "category": "fiche",
+      "question": "Je peux louer un lève-plaque ? à quel prix ?",
+      "numbers": [
+        18
+      ],
+      "notes": "Le prix de location est dans la description, 129 € est le prix d’achat."
+    },
+    {
+      "id": "demo-materiaux-plaques-enduit",
+      "dataset": "demo-materiaux",
+      "category": "calcul",
+      "question": "12 plaques BA13 standard en 2,50 m et 2 sacs d’enduit prise 2 h, ça fait combien ?",
+      "numbers": [
+        143
+      ],
+      "notes": "Exemple affiché sur la page d’accueil."
+    },
+    {
+      "id": "demo-materiaux-hydro-vis",
+      "dataset": "demo-materiaux",
+      "category": "calcul",
+      "question": "Prix de 5 plaques hydrofuges et 3 boîtes de vis TTPC 25 ?",
+      "numbers": [
+        108
+      ],
+      "notes": "Total HT."
+    },
+    {
+      "id": "demo-materiaux-laine-20m2",
+      "dataset": "demo-materiaux",
+      "category": "calcul",
+      "question": "Il me faut 20 m² de laine de verre kraft en 100 mm, quel prix ?",
+      "numbers": [
+        138
+      ],
+      "notes": "Vendue au m²."
+    },
+    {
+      "id": "demo-materiaux-hydro-ttc",
+      "dataset": "demo-materiaux",
+      "category": "calcul",
+      "question": "La plaque hydrofuge, ça fait combien TTC avec la TVA à 20 % ?",
+      "numbers": [
+        15.48
+      ],
+      "notes": "Prix HT × 1,20."
+    },
+    {
+      "id": "demo-materiaux-ouate-60m2",
+      "dataset": "demo-materiaux",
+      "category": "calcul",
+      "question": "Combien de sacs de ouate en vrac pour 60 m² de combles perdus, pour R = 7 ?",
+      "numbers": [
+        40
+      ],
+      "notes": "1,5 m² par sac."
+    },
+    {
+      "id": "demo-materiaux-souffler-88m2",
+      "dataset": "demo-materiaux",
+      "category": "calcul",
+      "question": "J’ai 88 m² de combles perdus, il me faut combien de sacs de laine à souffler pour R = 7 ?",
+      "numbers": [
+        20
+      ],
+      "notes": "4,4 m² par sac."
+    },
+    {
+      "id": "demo-materiaux-cloison-6m",
+      "dataset": "demo-materiaux",
+      "category": "calcul",
+      "question": "Je monte une cloison de 6 m de long sur 2,50 m de haut : combien de plaques, de rails et de montants ?",
+      "numbers": [
+        11,
+        4,
+        11
+      ],
+      "notes": "Règles du guide de cloison : plaques, rails, montants."
+    },
+    {
+      "id": "demo-materiaux-livraison-800",
+      "dataset": "demo-materiaux",
+      "category": "conditions",
+      "question": "La livraison me coûte combien pour une commande de 800 € HT ?",
+      "numbers": [
+        25
+      ],
+      "notes": "Tranche de 500 à 1 500 €."
+    },
+    {
+      "id": "demo-materiaux-horaires-samedi",
+      "dataset": "demo-materiaux",
+      "category": "conditions",
+      "question": "Vous êtes ouverts le samedi ?",
+      "numbers": [
+        8,
+        12
+      ],
+      "notes": "De 8 h à 12 h."
+    },
+    {
+      "id": "demo-materiaux-retour-coupe",
+      "dataset": "demo-materiaux",
+      "category": "conditions",
+      "question": "J’ai coupé une plaque par erreur, vous la reprenez ?",
+      "any": [
+        [
+          "pas repris",
+          "pas reprise",
+          "pas reprendre",
+          "ne reprenons pas",
+          "ne reprend pas",
+          "ne peut pas être repris",
+          "non"
+        ]
+      ],
+      "notes": "Produit coupé : pas de reprise."
+    },
+    {
+      "id": "demo-materiaux-souffleuse-gratuite",
+      "dataset": "demo-materiaux",
+      "category": "conditions",
+      "question": "La souffleuse est gratuite à partir de combien de sacs ?",
+      "numbers": [
+        30
+      ],
+      "notes": "30 sacs ou plus."
+    },
+    {
+      "id": "demo-materiaux-douche-italienne",
+      "dataset": "demo-materiaux",
+      "category": "conseil",
+      "question": "La plaque hydrofuge suffit pour une douche à l’italienne ?",
+      "any": [
+        [
+          "étanchéité",
+          "protection à l’eau",
+          "SPEC"
+        ]
+      ],
+      "notes": "Un système de protection à l’eau est obligatoire."
+    },
+    {
+      "id": "demo-materiaux-conduit-cheminee",
+      "dataset": "demo-materiaux",
+      "category": "conseil",
+      "question": "Quel isolant mettre près d’un conduit de cheminée ?",
+      "all": [
+        "laine de roche"
+      ],
+      "notes": "Incombustible, classement A1."
+    },
+    {
+      "id": "demo-materiaux-kraft-apparent",
+      "dataset": "demo-materiaux",
+      "category": "conseil",
+      "question": "Je peux laisser la laine de verre kraft apparente dans mon garage ?",
+      "any": [
+        [
+          "non",
+          "pas",
+          "jamais"
+        ]
+      ],
+      "all": [
+        "plaque"
+      ],
+      "notes": "Combustible : à recouvrir d’un parement."
+    },
+    {
+      "id": "demo-materiaux-parpaing-absent",
+      "dataset": "demo-materiaux",
+      "category": "absent",
+      "question": "Vous vendez des parpaings ?",
+      "any": [
+        [
+          "pas",
+          "aucun",
+          "aucune",
+          "n'avons",
+          "ne propos",
+          "ne figure"
+        ]
+      ],
+      "notes": "Aucun parpaing au catalogue de démo."
+    },
+    {
+      "id": "demo-materiaux-naif-plaque-verte",
+      "dataset": "demo-materiaux",
+      "category": "langage naïf",
+      "question": "cb la plak verte pr sdb",
+      "any": [
+        [
+          "hydrofuge"
+        ]
+      ],
+      "numbers": [
+        12.9
+      ],
+      "notes": "Plaque verte pour salle de bains."
+    },
+    {
+      "id": "demo-materiaux-suite-140",
+      "dataset": "demo-materiaux",
+      "category": "conversation",
+      "question": "Et en 140 ?",
+      "history": [
+        {
+          "role": "user",
+          "content": "La laine de roche en 100 mm est à combien ?"
+        },
+        {
+          "role": "assistant",
+          "content": "Laine de roche Rocalys 100 mm est à 13,20 € HT le m²."
+        }
+      ],
+      "numbers": [
+        18.4
+      ],
+      "notes": "Le produit est repris de la question précédente."
+    }
+  ]
+}

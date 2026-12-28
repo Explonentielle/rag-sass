@@ -10,13 +10,18 @@
 // efface ses segments à la fin. Les champs du catalogue sont ceux que
 // l'import proposerait (lib/catalog/detectFields.ts).
 //
-// Usage : npx tsx eval/catalog-eval.mts [voyage|materiaux] [--question <id>]
-// Coût : une vingtaine de questions, de l'ordre de quelques crédits.
-import { existsSync, readFileSync } from 'node:fs';
+// Deux séries de questions : questions.json (catalogues de test-data/) et
+// questions-demos.json (démos publiques, écrit par eval/catalog/build-demos.mts).
+//
+// Usage : npx tsx eval/catalog-eval.mts [jeu...] [--question <id>]
+// Jeux : voyage, materiaux, demo-voyage, demo-materiaux (tous par défaut).
+// Les réponses complètes sont écrites dans backups/eval/ (hors de Git).
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const envFile = existsSync('.env') ? '.env' : '.env.local';
-for (const line of readFileSync(envFile, 'utf-8').split(/\r?\n/)) {
+// Sur le VPS, le conteneur reçoit déjà ses variables : pas de fichier à lire.
+for (const line of existsSync(envFile) ? readFileSync(envFile, 'utf-8').split(/\r?\n/) : []) {
   const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
   if (match) process.env[match[1]] = match[2].trim().replace(/^(['"])(.*)\1$/, '$2');
 }
@@ -33,6 +38,7 @@ const { retrieveForQuestion, retrievalNote } = await import('../lib/rag/retrieve
 const { buildSystemPrompt, buildUserMessage, getPromptTemplate } = await import('../lib/ai/prompts');
 const { withUsageMeter, currentUsage } = await import('../lib/ai/usageMeter');
 const { creditsForTokens } = await import('../lib/billing/credits');
+const { numbersIn } = await import('./catalog/numbers');
 type CatalogField = import('../types/database').CatalogField;
 type ChatTurn = import('../lib/ai/openai').ChatTurn;
 
@@ -45,6 +51,8 @@ interface Dataset {
 interface Question {
   id: string;
   dataset: string;
+  /** Famille de la question, pour un score par famille. */
+  category?: string;
   question: string;
   history?: ChatTurn[];
   /** Tous ces textes doivent figurer dans la réponse. */
@@ -53,6 +61,10 @@ interface Question {
   any?: string[][];
   /** Aucun de ces textes. */
   none?: string[];
+  /** Tous ces nombres, quelle que soit leur écriture (« 1 190 € », « 1190 »). */
+  numbers?: number[];
+  /** Aucun de ces nombres. */
+  no_numbers?: number[];
   /** Titre attendu en tête des fiches résumées (tri sur tout le catalogue). */
   first_card?: string;
   /** Défaut connu de la roadmap V2 que la question surveille. */
@@ -63,19 +75,31 @@ interface Question {
 const ORG_ID = 'eval-org';
 const corpusId = (dataset: string) => `eval-catalog-${dataset}`;
 
-const spec = JSON.parse(readFileSync('eval/catalog/questions.json', 'utf-8')) as {
+interface Spec {
   datasets: Record<string, Dataset>;
   questions: Question[];
+}
+
+const CONCURRENCY = 4;
+const specs = ['questions.json', 'questions-demos.json'].map((f) => JSON.parse(readFileSync(`eval/catalog/${f}`, 'utf-8')) as Spec);
+const spec: Spec = {
+  datasets: Object.assign({}, ...specs.map((s) => s.datasets)),
+  questions: specs.flatMap((s) => s.questions),
 };
 const args = process.argv.slice(2);
 const onlyQuestion = args.includes('--question') ? args[args.indexOf('--question') + 1] : null;
-const onlyDataset = args.find((a) => !a.startsWith('--') && a !== onlyQuestion && spec.datasets[a]) ?? null;
+const wanted = args.filter((a) => !a.startsWith('--') && a !== onlyQuestion);
+const unknown = wanted.filter((a) => !spec.datasets[a]);
+if (unknown.length > 0) {
+  console.error(`Jeu inconnu : ${unknown.join(', ')}. Jeux : ${Object.keys(spec.datasets).join(', ')}.`);
+  process.exit(1);
+}
 const questions = spec.questions.filter(
-  (q) => (!onlyDataset || q.dataset === onlyDataset) && (!onlyQuestion || q.id === onlyQuestion)
+  (q) => (wanted.length === 0 || wanted.includes(q.dataset)) && (!onlyQuestion || q.id === onlyQuestion)
 );
 const datasets = [...new Set(questions.map((q) => q.dataset))];
 if (questions.length === 0) {
-  console.error('Aucune question à poser (jeu ou identifiant inconnu).');
+  console.error('Aucune question à poser (identifiant inconnu).');
   process.exit(1);
 }
 
@@ -88,6 +112,15 @@ function normalize(text: string): string {
     .replace(/[  ]/g, ' ')
     .replace(/[’`]/g, "'")
     .replace(/\s+/g, ' ');
+}
+
+async function inParallel<T>(items: T[], work: (item: T, index: number) => Promise<void>): Promise<void> {
+  const queue = items.entries();
+  await Promise.all(
+    Array.from({ length: CONCURRENCY }, async () => {
+      for (const [index, item] of queue) await work(item, index);
+    })
+  );
 }
 
 interface IndexedDataset {
@@ -104,7 +137,7 @@ async function indexDataset(name: string, dataset: Dataset): Promise<IndexedData
   ];
 
   const es = getEsClient();
-  for (const [d, doc] of docs.entries()) {
+  await inParallel(docs, async (doc, d) => {
     const chunks = chunkText(markdownToPlainText(doc.markdown, { keepHeadings: true }));
     const header = contextHeader(doc.filename, chunks[0]);
     const contents = chunks.map((c) => withContext(header, c));
@@ -124,7 +157,7 @@ async function indexDataset(name: string, dataset: Dataset): Promise<IndexedData
       },
     ]);
     await es.bulk({ operations, refresh: false });
-  }
+  });
   await es.indices.refresh({ index: CHUNKS_INDEX });
   return { fields, documents: docs.length };
 }
@@ -135,6 +168,9 @@ async function cleanUp() {
 
 interface Result {
   id: string;
+  dataset: string;
+  category: string;
+  question: string;
   ok: boolean;
   failures: string[];
   knownIssue?: string;
@@ -184,6 +220,9 @@ async function ask(q: Question, dataset: Dataset, fields: CatalogField[]): Promi
       if (!group.some((e) => text.includes(normalize(e)))) failures.push(`aucun de « ${group.join(' | ')} »`);
     }
     for (const forbidden of q.none ?? []) if (text.includes(normalize(forbidden))) failures.push(`contient « ${forbidden} »`);
+    const numbers = numbersIn(answer);
+    for (const expected of q.numbers ?? []) if (!numbers.has(expected)) failures.push(`manque le nombre ${expected}`);
+    for (const forbidden of q.no_numbers ?? []) if (numbers.has(forbidden)) failures.push(`contient le nombre ${forbidden}`);
     const cards = retrieval.catalog?.cards.map((c) => c.document_filename.replace(/\.md$/, '')) ?? [];
     if (q.first_card && cards[0] !== q.first_card) failures.push(`première fiche « ${cards[0] ?? 'aucune'} » au lieu de « ${q.first_card} »`);
 
@@ -193,6 +232,9 @@ async function ask(q: Question, dataset: Dataset, fields: CatalogField[]): Promi
       : 'pas de recherche structurée';
     return {
       id: q.id,
+      dataset: q.dataset,
+      category: q.category ?? 'sans famille',
+      question: q.question,
       ok: failures.length === 0,
       failures,
       knownIssue: q.known_issue,
@@ -213,7 +255,7 @@ try {
     indexed[name] = await indexDataset(name, spec.datasets[name]);
     console.log(`Jeu « ${name} » : ${indexed[name].documents} documents, champs ${indexed[name].fields.map((f) => f.label).join(', ')}.`);
   }
-  for (const q of questions) {
+  await inParallel(questions, async (q) => {
     const result = await ask(q, spec.datasets[q.dataset], indexed[q.dataset].fields);
     results.push(result);
     const mark = result.ok ? 'OK  ' : result.knownIssue ? `KO (${result.knownIssue})` : 'KO  ';
@@ -222,16 +264,32 @@ try {
       console.log(`     ${result.failures.join(' ; ')}`);
       console.log(`     réponse : ${result.answer.replace(/\s+/g, ' ').slice(0, 300)}`);
     }
-  }
+  });
 } finally {
   await cleanUp();
 }
 
+function scoreBy(label: string, key: (r: Result) => string) {
+  console.log(`\n${label}`);
+  for (const name of [...new Set(results.map(key))].sort()) {
+    const group = results.filter((r) => key(r) === name);
+    console.log(`  ${name} : ${group.filter((r) => r.ok).length}/${group.length}`);
+  }
+}
+scoreBy('Par jeu', (r) => r.dataset);
+scoreBy('Par famille', (r) => r.category);
+
+const target = `backups/eval/resultat-${new Date().toISOString().slice(0, 16).replace(':', 'h')}.json`;
+mkdirSync('backups/eval', { recursive: true });
+writeFileSync(target, JSON.stringify(results, null, 2));
+console.log(`\nRéponses complètes : ${target}`);
+
+const times = results.map((r) => r.ms).sort((a, b) => a - b);
 const passed = results.filter((r) => r.ok).length;
 const known = results.filter((r) => !r.ok && r.knownIssue).length;
 const credits = Math.round(results.reduce((n, r) => n + r.credits, 0) * 100) / 100;
 console.log(
   `\nScore : ${passed}/${results.length} justes` +
     (known ? ` ; ${known} échec(s) sur des défauts connus de la roadmap` : '') +
-    ` ; ${credits} crédits ; ${(results.reduce((n, r) => n + r.ms, 0) / 1000).toFixed(0)} s.`
+    ` ; ${credits} crédits ; réponse complète en ${(times[Math.floor(times.length / 2)] / 1000).toFixed(1)} s (médiane, ${CONCURRENCY} questions à la fois).`
 );
