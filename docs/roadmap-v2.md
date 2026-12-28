@@ -67,7 +67,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 0.
 
 | # | Item | Statut |
 |---|---|---|
-| P1.1 | Niveau de prix des paliers | 🛠️ décidé le 2026-12-25 : Solo 19 €, Pro 79 €, PME 199 €, Métier dès 499 €, crédits supplémentaires 3 € les 100 ; **publié le 2026-12-25** à la demande du fondateur, avant Stripe : tant que les prix `price_...` ne sont pas remplacés, le paiement affiche et débite les anciens (9, 19 et 49 €). Test J89 |
+| P1.1 | Niveau de prix des paliers | 🛠️ décidé le 2026-12-25 : Solo 19 €, Pro 79 €, PME 199 €, Métier dès 499 €, crédits supplémentaires 3 € les 100 ; **publié le 2026-12-25** à la demande du fondateur, avant Stripe ; prix remplacés dans Stripe (mode test) et vérifiés à l'écran le 2026-12-28. Reste le portail client, puis les mêmes prix en mode réel (P0.4). Test J89 |
 | P1.2 | Plafonds en nombre de produits, pas de documents | ✅ 2026-12-09 : gratuit 50, Solo 2 000, Pro 10 000 documents (un produit = un document), PME et Métier sans limite ; Solo ramené à 200 le 2026-12-22 (P1.5) |
 | P1.3 | Forfait « mise en route catalogue » | 🛠️ décidé le 2026-12-25 : 490 €, une seule fois, commandé par contact ; publié le 2026-12-25 ; passé à 390 € le 2026-12-28 pour ne plus être confondu avec le Métier dès 499 € |
 | P1.4 | Page tarifs : indexation standard incluse, indexation IA en option | ✅ publié le 2026-12-25 |
@@ -250,13 +250,10 @@ Tout ce qui attend une action du fondateur, dans l'ordre conseillé. Une ligne
 cochée est retirée à la session suivante.
 
 **1. Tout de suite**
-- [ ] Stripe, nouveaux prix (P1.1) : le site les affiche déjà, le paiement débite
-  encore les anciens (9, 19 et 49 €). Sur chaque offre existante, ajouter un prix
-  mensuel (Solo 19 €, Pro 79 €, PME 199 €), le mettre par défaut, remplacer les
-  anciens dans le portail client. Envoyer à Claude les trois identifiants
-  `price_...` et le mode (test ou réel) : Claude les met dans Vercel
-  (`STRIPE_PRICE_SOLO`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_PME`). Archiver les
-  anciens prix seulement après. Puis batterie J89.
+- [x] Stripe, nouveaux prix en mode test (P1.1) : variables Vercel posées par le fondateur,
+  19, 79 et 199 € vus à l'écran le 2026-12-28.
+- [ ] Stripe, portail client : vérifier que « Gérer mon abonnement » propose les nouveaux
+  prix, puis archiver les anciens (9, 19 et 49 €).
 - [x] Sauvegardes (P6.17) mises en service par le fondateur le 2026-12-28 : première
   sauvegarde réussie, contrôlée par Claude. Reste la copie hors du VPS (bloc 2).
 - [x] Worker reconstruit par le fondateur le 2026-12-28, contrôlé par Claude (battement

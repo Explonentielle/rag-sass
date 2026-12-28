@@ -2188,3 +2188,8 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 
 - Fait par le fondateur, contrôlé en base : battements `import-worker` et `site-imports` à jour, `/api/health` au vert. L'import de site qui continue page fermée (P5.8) est donc actif, à essayer avec J75.
 - Service OCR : image déjà à jour (étapes en cache), conteneur du 2026-12-23 recréé ensuite avec `--force-recreate`.
+
+### 2026-12-28 : nouveaux prix Stripe vérifiés en mode test (P1.1)
+
+- Variables `STRIPE_PRICE_*` remplacées dans Vercel par le fondateur ; Solo 19 €, Pro 79 € et PME 199 € vus sur la page de paiement, sans payer.
+- Pour ce test, à sa demande, AlexMedia passée en Gratuit et son abonnement Stripe détaché en base pendant 2 minutes (20 h 05 à 20 h 07), puis remis à l'identique (PME). La prochaine fois, préférer une organisation d'essai : « Souscrire » est caché quand un abonnement existe, et le palier Gratuit bride tous les widgets de l'organisation.
