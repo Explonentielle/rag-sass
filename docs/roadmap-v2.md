@@ -174,7 +174,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.14 | Chat : accueil et suggestions affichés puis remplacés par l'ancienne conversation au chargement ; dictée écrite au fur et à mesure | ✅ 2026-12-21 : historique et dictée en direct poussés, testés en prod par le fondateur |
 | P6.15 | Grand ménage du 2026-12-23 : code mort, aide client, doc technique, roadmap | ✅ 2026-12-24 : code utilisé seulement par des tests retiré, suppressions dans l'index tolérantes aux réindexations simultanées (batterie J72), statuts de cette roadmap relus |
 | P6.16 | Surveillance de la production : route de santé `/api/health`, battement du travailleur, moniteur externe, filet quotidien par email | 🚀 2026-12-23 : route de santé et battement du travailleur codés, migration 0072 appliquée et travailleur reconstruit le 2026-12-23, moniteur externe à créer par le fondateur |
-| P6.17 | Sauvegardes quotidiennes : instantané Elasticsearch, `pg_dump` de la base Supabase, copie incrémentale des fichiers Storage, copie hors du VPS (S3, chiffrée), contrôle `backup` dans `/api/health`, procédure de restauration et de déménagement du VPS | 🚀 2026-12-23 : codé, variables à ajouter et conteneurs à relancer par le fondateur |
+| P6.17 | Sauvegardes quotidiennes : instantané Elasticsearch, `pg_dump` de la base Supabase, copie incrémentale des fichiers Storage, copie hors du VPS (S3, chiffrée), contrôle `backup` dans `/api/health`, procédure de restauration et de déménagement du VPS | 🚀 en service sur le VPS depuis le 2026-12-28, première sauvegarde complète ; restent la copie hors du VPS (S3) et la restauration d'essai (J36) |
 | P6.18 | Widget masqué quand le quota du mois est épuisé (mode `block`), au lieu d'un message d'erreur « a atteint son quota » affiché au visiteur après sa question | 🚀 2026-12-23 : `unavailable` dans la config publique (via `checkQuota`), bulle et barre masquées par `widget.js`, cadre brut neutre, cache de `/embed` ramené à 60 s ; `/api/public-chat` refuse toujours |
 | P6.19 | Inscription par email : demander de confirmer le mot de passe | 🚀 2026-12-23 : champ « Confirmer le mot de passe », même message que `set-password` |
 | P6.20 | Nom de l'organisation demandé deux fois à l'inscription par email | 🚀 2026-12-23 : nom gardé dans les métadonnées (`pending_org_name`), organisation créée au premier accès par `create_organization`, repli sur `CreateOrgForm` pré-rempli si la création échoue |
@@ -257,11 +257,8 @@ cochée est retirée à la session suivante.
   `price_...` et le mode (test ou réel) : Claude les met dans Vercel
   (`STRIPE_PRICE_SOLO`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_PME`). Archiver les
   anciens prix seulement après. Puis batterie J89.
-- [ ] Sauvegardes (P6.17), rien n'est sauvegardé aujourd'hui : sur le VPS, compte
-  `ubuntu`, à une heure calme (recherche coupée une minute au plus) :
-  `cd ~/rag-sass/rag-sass && git pull && bash scripts/setup-backup.sh`. À avoir
-  sous la main : la chaîne « Session pooler » (Supabase, Connect) et le mot de
-  passe de la base.
+- [x] Sauvegardes (P6.17) mises en service par le fondateur le 2026-12-28 : première
+  sauvegarde réussie, contrôlée par Claude. Reste la copie hors du VPS (bloc 2).
 - [ ] Reconstruire le worker sur le VPS (import de site page fermée P5.8, liens du
   compte rendu P3.27, régions françaises P3.30) :
   `cd ~/rag-sass/rag-sass && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build worker`,

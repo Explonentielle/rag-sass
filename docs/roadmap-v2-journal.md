@@ -2177,3 +2177,9 @@ Laissés de côté : carte géographique (service de cartes à choisir), brief d
 ### 2026-12-28 : migration 0082 appliquée (P6.34, suivi des clics)
 
 Appliquée par MCP avec l'accord du fondateur, après relecture de la migration et de la route `/api/product-click` (même origine exigée, 200 clics par jour et par adresse, seuls les produits réels d'un corpus public sont comptés). Vérifié en base : RLS active, une règle de lecture pour les membres, `product_stats_hit` exécutable seulement par le serveur. Plus aucune migration du dépôt en attente.
+
+### 2026-12-28 : sauvegardes mises en service (P6.17)
+
+- Lancées par le fondateur sur le VPS avec `scripts/setup-backup.sh`, après réinitialisation du mot de passe de la base (utilisé par les sauvegardes seulement, vérifié dans le code). Elasticsearch revenu en 35 s, sauvegarde en 46 s : instantané d'un index, `pg_dump` de 1,8 Mo, 69 fichiers Storage.
+- Contrôlé en base par Claude : 69 fichiers dans Storage (65 documents, 3 logos, 1 fichier de visiteur), battement `backup` écrit à 18:42 UTC, `/api/health` au vert.
+- Reste : copie hors du VPS (stockage S3 en France) et restauration d'essai (J36). Rien n'a encore été restauré à partir de ces sauvegardes.
