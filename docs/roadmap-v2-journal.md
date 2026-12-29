@@ -2239,6 +2239,26 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-29 : avis d'un designer et trois maquettes (P6.43)
+
+H et I jugées « un peu enfantines » ; la section bleue « Il s'appuie sur vos
+documents existants » ne plaît pas non plus. Le site n'est pas modifié.
+
+- Causes relevées : dessins à plat (le même dessin de plaque recoloré pour
+  trois produits), gros arrondis partout, fond lavande et bleu vif, et surtout
+  un calcul jamais montré. La section bleue affirme sans montrer.
+- Reste de la page : même moule partout (titre à gauche, puis cartes
+  arrondies) ; tarifs chargés de mots internes (corpus, crédits, connecteurs).
+- J « Votre client, et vous », recommandée : à gauche la question et le calcul,
+  à droite la demande reçue par email ; dessous, chaque document face à la
+  réponse qu'il produit.
+- K « Le chiffrage » : la réponse en forme de document commercial, puis « Suivez
+  le prix, de votre fichier à la réponse ».
+- L « La grande question » : très grand champ, réponse affichée en grand.
+- Aucune image, aucun dessin. Contrôlées à 1366 et 390 px. Même canevas, rangée
+  du haut. Extraits de PDF et de site écrits pour la maquette, à vérifier avant
+  mise en ligne.
+
 ### 2026-12-29 : deux maquettes pour remplacer le cube (P6.43)
 
 Le fondateur n'est pas convaincu par le cube et demande mieux. Défaut de
