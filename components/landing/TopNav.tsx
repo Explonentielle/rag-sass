@@ -3,7 +3,7 @@ import { LogoMark, Wordmark } from '@/components/ui/Logo';
 import NavAuthActions, { AuthLinks } from '@/components/landing/NavAuthActions';
 
 const SECTIONS = [
-  { id: 'metiers', label: 'Métiers' },
+  { id: 'essai', label: 'Essayer' },
   { id: 'fonctionnement', label: 'Fonctionnement' },
   { id: 'securite', label: 'Sécurité' },
   { id: 'tarifs', label: 'Tarifs' },

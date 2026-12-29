@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
 const btnPrimary =
-  'inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full bg-brand-500 px-[18px] text-[15px] font-semibold text-white transition-colors hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500';
+  'inline-flex h-11 items-center justify-center whitespace-nowrap rounded-lg bg-slate-900 px-[18px] text-[15px] font-semibold text-white transition-colors hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500';
 
 /** Boutons de droite du menu : « Ouvrir mon espace » une fois connecté, sinon connexion et inscription. */
 export function AuthLinks({ isLoggedIn }: { isLoggedIn: boolean }) {

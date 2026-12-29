@@ -2239,6 +2239,32 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-29 : la maquette M devient la page d'accueil (P6.43, P6.40)
+
+Choix du fondateur : maquette M avec ses photos, et des cartes superposées à la
+place de la carte « Escales Lumière », vrai chat et fiches produits dedans.
+
+- `components/landing/ShopDeck.tsx` : pile de cartes, un onglet par commerce. La
+  carte choisie sort par la droite puis passe devant (`deck-in`, `deck-out` dans
+  `tailwind.config.ts`), sans animation si le visiteur les a réduites. Une
+  conversation commencée reste en place quand on change de carte.
+- `lib/landing/shops.ts` : photo, accueil et trois questions simples par carte,
+  affichés à la place de ceux du corpus (réglages des corpus inchangés).
+- `ChatWidget`, option `compact` : fiches en tête de réponse, sinon elles
+  arrivaient sous un long texte, hors de vue. Les autres widgets ne changent pas.
+- Questions essayées sur les vrais assistants. Écartées : « 2 sacs d'enduit » sans
+  précision (il choisit un mortier) et la fraîcheur sous les toits (réponse trop
+  longue). Les réponses de Matériaux gardent les mots de son catalogue (BA13, lambda).
+- Zanzibar, Bali et Thaïlande ont une vraie photo, logée dans leur fichier .svg
+  pour garder l'adresse déjà indexée (`demo/build-images.mjs`).
+- Retirés : le cube, ses neuf exemples et leurs dessins, les trois arguments du
+  haut de page, la section bleue, « Des réponses vérifiables », et le test
+  `metiers.test.ts`, remplacé par `shops.test.ts`. Avis, sécurité, tarifs et
+  questions fréquentes gardent leur texte, dans le nouveau style.
+- Version d'avant : étiquette git `accueil-avant-photos-2026-12-29`.
+- Licence des photos : rawpixel et StockSnap refusent la lecture automatique de
+  leurs pages. CC0 d'après Openverse, à confirmer à la source par le fondateur.
+
 ### 2026-12-29 : maquette M, de vraies photos et des mots simples (P6.43)
 
 Retour du fondateur sur K2, J2 et L2 : « très paperasse », et des exemples trop

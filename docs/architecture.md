@@ -713,20 +713,19 @@ centre, ses sources, les endroits où il répond). Audit et maquettes :
   sombre, bleu sur fond clair) ; le favicon `app/icon.svg` reprend les mêmes
   tracés, à modifier ensemble ; le widget d'un client garde son propre logo,
   seule la mention « Propulsé par » porte celui de Corpus.ai ;
-- page d'accueil : `components/landing/CubeMetiers.tsx` (neuf onglets
-  accessibles, conversation d'exemple avec deux fiches), exemples dans
-  `lib/landing/metiers.ts`, dessins dans `public/landing/metiers/`. Réponses
-  écrites d'avance, sauf pour les cases avec `demoId` (P6.40), qui affichent
-  `ChatWidget` sur le vrai corpus de `lib/landing/demos.ts`, par
-  `/api/public-chat` (exemple écrit si le corpus est indisponible). La première
-  case s'ouvre sur un exemple, les autres à zéro.
+- page d'accueil : `components/landing/ShopDeck.tsx` (cartes superposées à
+  onglets, P6.43), une entrée par commerce dans `lib/landing/shops.ts`, photos
+  dans `public/landing/photos/`. Chaque carte affiche `ChatWidget` (option
+  `compact`) sur le vrai corpus de `lib/landing/demos.ts`, par
+  `/api/public-chat`, ou un exemple écrit si le corpus est indisponible. Police
+  Instrument Sans sur cette page seulement.
 
 **Règles d'usage** : une fenêtre passe toujours par `Dialog` ; tout champ a un
 `<Label htmlFor>` ; tout bouton d'icône a un `aria-label` ; le widget public
 prend la couleur du client par `style` (seule exception au « Tailwind
 uniquement ») et la couleur de son texte par `readableTextOn()` ; aucun émoji ;
-aucun prix, produit ou chiffre inventé dans une démonstration, sauf le cube
-de l'accueil, dont la mention « donnés en exemple » doit rester. Rayons : champs
+aucun prix, produit ou chiffre inventé dans une démonstration, sauf sur
+l'accueil, dont la mention « entreprise inventée » doit rester. Rayons : champs
 et boutons `rounded-lg`/`rounded-xl`, cartes `rounded-2xl`.
 
 **Vocabulaire** (décision du 2026-12-13) : l'objet que l'on crée s'appelle

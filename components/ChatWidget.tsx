@@ -264,6 +264,7 @@ export default function ChatWidget({
   allowNewConversation,
   startFresh,
   emptyState,
+  compact,
 }: {
   chatbotId: string;
   apiEndpoint?: string;
@@ -295,6 +296,8 @@ export default function ChatWidget({
   // Name, logo, welcome message, suggested questions and the "Propulsé par"
   // mention (docs/roadmap.md item 60). Omitted = the plain widget.
   appearance?: WidgetAppearance;
+  // Fenêtre étroite sur grand écran (page d'accueil) : marges réduites, fiches en tête de réponse sur toute la largeur, questions en pavés.
+  compact?: boolean;
   // Bouton « Nouvelle conversation » dans la barre du widget public (démos de /demos) : accueil et suggestions de nouveau.
   allowNewConversation?: boolean;
   // Ouvert depuis une relance de panier (roadmap V2 P6.36) : accueil et questions du panier, sans rouvrir la dernière conversation.
@@ -467,8 +470,8 @@ export default function ChatWidget({
   // conversations per chatbot). Public mode waits for visitorId first.
   useEffect(() => {
     if (isPublic && !visitorId) return;
-    // Visiteur qui vient d'avoir son identifiant : aucune conversation possible, accueil tout de suite.
-    if (isPublic && freshVisitorRef.current) {
+    // Nouvel identifiant (aucune conversation possible) ou page qui repart toujours à zéro : accueil tout de suite.
+    if (isPublic && (startFresh || freshVisitorRef.current)) {
       setHistoryReady(true);
       return;
     }
@@ -888,7 +891,7 @@ export default function ChatWidget({
         </div>
       )}
       {/* overflow-anchor : les fiches arrivent avant le texte ; sans lui, le navigateur restait calé sur elles et cachait le début de la réponse (P6.42). */}
-      <div ref={messagesRef} className="flex-1 space-y-4 overflow-y-auto p-4 [overflow-anchor:none] sm:p-6">
+      <div ref={messagesRef} className={`flex-1 space-y-4 overflow-y-auto p-4 [overflow-anchor:none] ${compact ? '' : 'sm:p-6'}`}>
         {appearance?.welcomeMessage && (
           <div className="flex justify-start">
             <div className="max-w-[80%] break-words rounded-lg bg-slate-100 px-4 py-2.5 text-sm leading-relaxed text-slate-900">
@@ -923,9 +926,11 @@ export default function ChatWidget({
                 type="button"
                 onClick={() => void submitQuestion(q)}
                 disabled={loading || (isPublic && !visitorId)}
-                style={accentColor ? { borderColor: accentColor } : undefined}
-                className={`min-h-11 rounded-full border bg-white px-4 py-2 text-left text-sm text-slate-900 transition-colors hover:bg-slate-50 disabled:opacity-50 ${
-                  accentColor ? '' : 'border-slate-300'
+                style={accentColor && !compact ? { borderColor: accentColor } : undefined}
+                className={`min-h-11 text-left text-slate-900 transition-colors disabled:opacity-50 ${
+                  compact
+                    ? 'w-full rounded-[10px] bg-slate-100 px-3.5 py-3 text-base font-medium leading-snug hover:bg-slate-200'
+                    : `rounded-full border bg-white px-4 py-2 text-sm hover:bg-slate-50 ${accentColor ? '' : 'border-slate-300'}`
                 }`}
               >
                 {q}
@@ -939,12 +944,18 @@ export default function ChatWidget({
             <div
               onClick={isPublic ? (e) => reportProductClick(chatbotId, m.products, e.target) : undefined}
               style={m.role === 'user' && accentColor ? { backgroundColor: accentColor, color: accentText } : undefined}
-              className={`${m.products?.length ? 'w-full sm:max-w-[85%]' : 'max-w-[85%]'} break-words px-4 py-2.5 text-base leading-relaxed ${
+              className={`${m.products?.length ? (compact ? 'w-full' : 'w-full sm:max-w-[85%]') : 'max-w-[85%]'} break-words px-4 py-2.5 text-base leading-relaxed ${
                 m.role === 'user'
                   ? `rounded-xl rounded-br-md ${accentColor ? '' : 'bg-slate-900 text-white'}`
                   : 'rounded-xl rounded-bl-md border border-slate-200 bg-white text-slate-900'
               }`}
             >
+              {compact && !!m.products?.length && (
+                <div className="-mt-1.5 mb-3">
+                  <ProductCards products={m.products} />
+                </div>
+              )}
+
               {m.role === 'assistant' ? (
                 m.content ? (
                   <AssistantMarkdown content={m.content} />
@@ -973,7 +984,7 @@ export default function ChatWidget({
                 </p>
               )}
 
-              {m.products && m.products.length > 0 && <ProductCards products={m.products} />}
+              {!compact && m.products && m.products.length > 0 && <ProductCards products={m.products} />}
 
               {m.sources && m.sources.length > 0 && (
                 <div className="mt-2 border-t border-slate-300/60 pt-1.5 text-xs text-slate-500">

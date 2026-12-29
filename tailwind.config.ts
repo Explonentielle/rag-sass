@@ -121,6 +121,19 @@ const config: Config = {
         breathe: { '0%, 100%': { transform: 'translateZ(var(--z))' }, '50%': { transform: 'translateZ(calc(var(--z) + 26px))' } },
         caret: { '50%': { opacity: '0' } },
         // Apparition des messages et des suggestions du chat.
+        // Pile de cartes de l'accueil : la carte choisie sort par la droite, puis passe devant (poses de ShopDeck).
+        'deck-in': {
+          '0%': { zIndex: '10', transform: 'translateX(var(--deck-x)) rotate(1.8deg) scale(0.985)' },
+          '45%': { zIndex: '10', transform: 'translateX(26%) rotate(5deg) scale(0.97)' },
+          '46%': { zIndex: '30' },
+          '100%': { zIndex: '30', transform: 'none' },
+        },
+        'deck-out': {
+          '0%': { zIndex: '20', transform: 'none' },
+          '45%': { zIndex: '20', transform: 'translateX(-5%) rotate(-2deg) scale(0.97)' },
+          '46%': { zIndex: '10' },
+          '100%': { zIndex: '10', transform: 'translateX(var(--deck-x)) rotate(1.8deg) scale(0.985)' },
+        },
         fade: { from: { opacity: '0', transform: 'translateY(4px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
       },
       animation: {
@@ -129,6 +142,8 @@ const config: Config = {
         breathe: 'breathe 6s ease-in-out infinite',
         caret: 'caret 1.4s steps(2) infinite',
         fade: 'fade 220ms ease-out',
+        'deck-in': 'deck-in 700ms cubic-bezier(0.4, 0, 0.2, 1)',
+        'deck-out': 'deck-out 700ms cubic-bezier(0.4, 0, 0.2, 1)',
       },
     },
   },

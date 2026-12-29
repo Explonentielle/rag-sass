@@ -1,6 +1,6 @@
 // Illustrations des produits de démonstration (SVG), une par fiche, servies depuis public/demo.
 // node demo/build-images.mjs (après les deux build-catalogue.mjs)
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const W = 640;
@@ -64,6 +64,17 @@ for (const row of read('./voyage/catalogue.json')) {
   const [from, to, body] = travelScene(row);
   const country = row['Destination'].split(' (')[0];
   out('escales-lumiere', row['Référence'], frame(from, to, body, 'ESCALES LUMIÈRE · DÉMO', country, `${row['Type']} · ${row['Durée'] || row['Nom']}`));
+}
+
+// Vraies photos (roadmap V2 P6.43), logées dans le .svg pour garder l'adresse déjà enregistrée dans le corpus.
+const photos = fileURLToPath(new URL('./voyage/photos/', import.meta.url));
+for (const file of readdirSync(photos)) {
+  const data = readFileSync(photos + file).toString('base64');
+  out(
+    'escales-lumiere',
+    file.replace(/\.jpg$/, ''),
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><image href="data:image/jpeg;base64,${data}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/></svg>`
+  );
 }
 
 // --- Matériaux : un pictogramme par famille ---
