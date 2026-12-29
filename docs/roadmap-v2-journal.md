@@ -2239,6 +2239,12 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-29 : colonne de gauche de l'accueil moins vide (P6.43)
+
+- Demandé par le fondateur. Trois avantages courts sous le bouton : le soir et le
+  week-end, vos vrais prix, les demandes transmises. Sur téléphone, ils passent
+  après le chat, qui reste à la même hauteur qu'avant. Vu à 1866, 1366 et 390 px.
+
 ### 2026-12-29 : menu recouvert par les cartes de l'accueil (P6.43)
 
 - Signalé par le fondateur : en défilant, les cartes passaient devant le menu collé

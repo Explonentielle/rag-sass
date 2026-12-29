@@ -98,11 +98,16 @@ export default async function LandingPage() {
 }
 
 function Hero({ live, start, isLoggedIn }: { live: Record<string, LiveDemo>; start: string; isLoggedIn: boolean }) {
+  const points = [
+    { title: 'Il répond le soir et le week-end', body: 'Et quand votre équipe est déjà prise.' },
+    { title: 'Il donne vos vrais prix', body: 'Il calcule le total et dit ce qui est disponible.' },
+    { title: 'Il vous transmet les demandes', body: 'Devis et rappels arrivent par email.' },
+  ];
   return (
-    // overflow-x-clip : une carte qui change de place dépasse un instant sur le côté.
+    // overflow-x-clip : une carte qui change de place dépasse un instant sur le côté. Téléphone : le chat passe avant les trois points.
     <div className="overflow-x-clip">
-      <div className={`${wrap} grid items-center gap-x-12 gap-y-9 pb-16 pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.85fr)] lg:pb-20`}>
-        <div className="flex flex-col gap-5">
+      <div className={`${wrap} grid gap-x-12 gap-y-9 pb-16 pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.85fr)] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-y-7 lg:pb-20`}>
+        <div className="flex flex-col gap-5 lg:row-start-2">
           <h1 className="text-balance text-[2.375rem] font-semibold leading-[1.08] tracking-[-0.025em] sm:text-[3rem]">
             Vos clients ont des questions. Votre site y répond.
           </h1>
@@ -118,13 +123,21 @@ function Hero({ live, start, isLoggedIn }: { live: Record<string, LiveDemo>; sta
             </a>
           </div>
         </div>
-        <section id="essai" aria-labelledby="essai-titre" className="min-w-0 scroll-mt-24">
+        <section id="essai" aria-labelledby="essai-titre" className="min-w-0 scroll-mt-24 lg:col-start-2 lg:row-span-4 lg:row-start-1">
           <ShopDeck
             live={live}
             examples={exampleCards()}
             cardsNote={`Fiches illustrées à partir de l’offre ${PLAN_LABELS.pme}, ${PLAN_PRICES.pme} par mois.`}
           />
         </section>
+        <ul className="flex flex-col gap-4 border-t border-slate-200 pt-6 lg:row-start-3">
+          {points.map((p) => (
+            <li key={p.title}>
+              <p className="font-semibold leading-6">{p.title}</p>
+              <p className="text-base leading-6 text-slate-500">{p.body}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
