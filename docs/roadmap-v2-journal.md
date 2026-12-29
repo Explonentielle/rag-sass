@@ -2272,6 +2272,17 @@ filtrer par client, et avoir la même chose sur les listes semblables.
   les corpus, sans toucher aux réglages du client. C'était le seul corpus public concerné.
 - `widget.js` : cadre invisible jusqu'au premier message de l'iframe.
 
+### 2026-12-29 : cartes de l'accueil, ouverture en cercle (P6.43)
+
+- Le glissement simple plaisait moins : page d'essai de quatre animations (artifact privé
+  « Animations de l'accueil »), le fondateur a choisi « Ouverture », avec une réserve : les
+  onglets semblaient détachés de la carte pendant l'animation.
+- L'onglet et la carte sont maintenant une seule pièce : la photo se prolonge dans l'onglet
+  choisi, et le cercle part de l'onglet cliqué et emporte onglets et carte ensemble. Le
+  panneau de chat ne bouge pas. 1 s, coupé si l'appareil demande moins d'animations.
+- `ShopDeck.tsx` : un calque complet (onglets dessinés + carte) par commerce ; les vrais
+  boutons, transparents, sont au-dessus. Ajouter une carte demande une entrée dans `TABS`.
+
 ### 2026-12-29 : cartes de l'accueil sans bordure, glissement simple (P6.43)
 
 - Retour du fondateur sur la version précédente du jour : « c'est pire », et grosse bordure

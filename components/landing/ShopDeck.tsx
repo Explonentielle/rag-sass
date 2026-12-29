@@ -14,6 +14,30 @@ export interface LiveDemo {
   config: PublicWidgetConfig;
 }
 
+// Place de chaque onglet, de largeur fixe : la photo de la carte s'y prolonge et le cercle d'ouverture part de son centre.
+const TABS = [
+  { tab: 'left-4', photo: '-left-4', origin: '[--tab-x:5.625rem]' },
+  { tab: 'left-[10.25rem]', photo: '-left-[10.25rem]', origin: '[--tab-x:14.875rem]' },
+];
+
+/** Photo aux dimensions de l'ensemble onglets + carte : l'onglet et la carte en montrent chacun leur morceau, sans raccord visible. */
+function DeckPhoto({ shop, className, eager, zoom, alt = '' }: { shop: LandingShop; className: string; eager: boolean; zoom: boolean; alt?: string }) {
+  return (
+    <div className={`absolute h-[100cqh] w-[100cqw] ${className} ${zoom ? 'motion-safe:animate-deck-zoom' : ''}`}>
+      <Image
+        src={shop.photo}
+        alt={alt}
+        fill
+        priority={eager}
+        loading={eager ? undefined : 'eager'}
+        fetchPriority={eager ? undefined : 'low'}
+        sizes="(min-width: 1024px) 760px, 100vw"
+        className="object-cover"
+      />
+    </div>
+  );
+}
+
 function ExampleChat({ shop, products }: { shop: LandingShop; products: ProductCard[] }) {
   return (
     <div role="group" aria-label="Exemple de conversation" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
@@ -29,7 +53,7 @@ function ExampleChat({ shop, products }: { shop: LandingShop; products: ProductC
 
 /**
  * Cartes de la page d'accueil (roadmap V2 P6.43) : un onglet par commerce, sa photo et son vrai chat.
- * La carte de l'onglet choisi glisse par-dessus la précédente ; les conversations déjà commencées restent en place.
+ * Onglets et carte forment une seule pièce, qui s'ouvre en cercle depuis l'onglet choisi ; les conversations déjà commencées restent en place.
  */
 export default function ShopDeck({
   live,
@@ -41,10 +65,10 @@ export default function ShopDeck({
   cardsNote: string;
 }) {
   const [front, setFront] = useState(LANDING_SHOPS[0].id);
+  const [previous, setPrevious] = useState<string | null>(null);
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set([LANDING_SHOPS[0].id]));
   const baseId = useId();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const frontIndex = LANDING_SHOPS.findIndex((s) => s.id === front);
 
   // Les autres chats se préparent une fois la page posée : construits au clic, ils retardaient l'animation.
   useEffect(() => {
@@ -53,6 +77,8 @@ export default function ShopDeck({
   }, []);
 
   function select(id: string) {
+    if (id === front) return;
+    setPrevious(front);
     setFront(id);
     setOpened((prev) => new Set(prev).add(id));
   }
@@ -72,10 +98,9 @@ export default function ShopDeck({
       <h2 id="essai-titre" className="mb-3 text-lg font-semibold leading-7">
         Essayez-le, posez une question
       </h2>
-      <div role="tablist" aria-labelledby="essai-titre" className="relative z-40 flex items-end pl-4 [clip-path:inset(-1rem_-1rem_0)]">
-        {LANDING_SHOPS.map((shop, i) => {
-          const selected = shop.id === front;
-          return (
+      <div className="relative h-[46.25rem] sm:h-[38.75rem]">
+        <div role="tablist" aria-labelledby="essai-titre" className="absolute inset-x-0 top-0 z-30 h-[3.25rem]">
+          {LANDING_SHOPS.map((shop, i) => (
             <button
               key={shop.id}
               ref={(el) => {
@@ -84,71 +109,86 @@ export default function ShopDeck({
               type="button"
               role="tab"
               id={`${baseId}-tab-${shop.id}`}
-              aria-selected={selected}
+              aria-label={shop.label}
+              aria-selected={shop.id === front}
               aria-controls={`${baseId}-panel-${shop.id}`}
-              tabIndex={selected ? 0 : -1}
+              tabIndex={shop.id === front ? 0 : -1}
               onClick={() => select(shop.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
-              className={`relative flex h-[3.25rem] items-center gap-2.5 rounded-t-xl pr-5 text-base font-semibold transition-[transform,background-color,color] duration-300 ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
-                i > 0 ? '-ml-2.5 pl-5' : 'pl-2.5'
-              } ${selected ? 'z-10 bg-slate-900 text-white' : 'translate-y-2 bg-slate-200 text-slate-700 hover:translate-y-1 hover:bg-slate-300'}`}
-            >
-              <Image src={shop.photo} alt="" width={64} height={64} className="h-8 w-8 rounded-lg object-cover" />
-              {shop.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="relative isolate h-[43rem] overflow-clip rounded-2xl bg-slate-200 shadow-float sm:h-[35.5rem]">
+              className={`absolute bottom-0 h-full w-[9.25rem] rounded-t-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${TABS[i].tab}`}
+            />
+          ))}
+        </div>
         {LANDING_SHOPS.map((shop, i) => {
-          const active = i === frontIndex;
+          const active = shop.id === front;
+          const opening = active && previous !== null;
           const demo = live[shop.demoId];
-          // Chaque carte est posée sur la précédente et ne change jamais de plan : elle entre et sort par la droite.
-          const place = active ? 'translate-x-0' : i > frontIndex ? 'translate-x-full' : '-translate-x-1/4';
           return (
             <div
               key={shop.id}
-              role="tabpanel"
-              id={`${baseId}-panel-${shop.id}`}
-              aria-labelledby={`${baseId}-tab-${shop.id}`}
-              inert={!active}
-              className={`absolute inset-0 flex flex-col justify-end p-3 transition-transform duration-[600ms] ease-[cubic-bezier(0.45,0,0.15,1)] will-change-transform motion-reduce:transition-none sm:flex-row sm:p-4 ${place}`}
+              onAnimationEnd={(e) => {
+                if (active && e.target === e.currentTarget) setPrevious(null);
+              }}
+              className={`absolute inset-0 [container-type:size] ${TABS[i].origin} ${
+                active ? 'z-20' : shop.id === previous ? 'z-10 motion-reduce:invisible' : 'invisible'
+              } ${opening ? 'motion-safe:animate-deck-open' : ''}`}
             >
-              <Image
-                src={shop.photo}
-                alt={shop.photoAlt}
-                fill
-                priority={i === 0}
-                loading={i === 0 ? undefined : 'eager'}
-                fetchPriority={i === 0 ? undefined : 'low'}
-                sizes="(min-width: 1024px) 760px, 100vw"
-                className="object-cover"
-              />
-              {opened.has(shop.id) && (
-                <div className="relative flex h-[34rem] w-full flex-col overflow-hidden rounded-xl bg-white shadow-lifted sm:h-full sm:max-w-[25rem]">
-                  {demo?.config.appearance ? (
-                    <ChatWidget
-                      chatbotId={demo.corpusId}
-                      apiEndpoint="/api/public-chat"
-                      placeholder="Posez votre question…"
-                      className="min-h-0"
-                      accentColor={LANDING_ACCENT}
-                      loadingMessages={demo.config.loadingMessages}
-                      allowUploads={false}
-                      allowDictation={demo.config.allowDictation}
-                      showLoadingSteps={demo.config.showLoadingSteps}
-                      appearance={{ ...demo.config.appearance, botName: 'Conseiller', logoUrl: null, welcomeMessage: null, suggestedQuestions: shop.questions }}
-                      emptyState={<p className="text-xl font-semibold leading-7">{shop.welcome}</p>}
-                      allowNewConversation
-                      startFresh
-                      compact
-                    />
-                  ) : (
-                    <ExampleChat shop={shop} products={examples[shop.id] ?? []} />
-                  )}
-                </div>
-              )}
+              <div aria-hidden className="absolute inset-x-0 top-0 h-[3.25rem] bg-white text-base font-semibold">
+                {LANDING_SHOPS.map((other, j) => (
+                  <div
+                    key={other.id}
+                    className={`absolute bottom-0 w-[9.25rem] overflow-hidden rounded-t-xl ${TABS[j].tab} ${
+                      j === i ? 'h-full text-white' : 'h-11 bg-slate-200 text-slate-700'
+                    }`}
+                  >
+                    {j === i && (
+                      <>
+                        <DeckPhoto shop={shop} className={`top-0 ${TABS[i].photo}`} eager={i === 0} zoom={opening} />
+                        <div className="absolute inset-0 bg-slate-950/65" />
+                      </>
+                    )}
+                    <div className="absolute inset-x-0 bottom-0 flex h-11 items-center gap-2.5 pl-2.5">
+                      <Image src={other.photo} alt="" width={64} height={64} className="h-8 w-8 rounded-lg object-cover" />
+                      {other.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div
+                role="tabpanel"
+                id={`${baseId}-panel-${shop.id}`}
+                aria-labelledby={`${baseId}-tab-${shop.id}`}
+                inert={!active}
+                className="absolute inset-x-0 bottom-0 top-[3.25rem] flex flex-col justify-end overflow-hidden rounded-2xl p-3 shadow-float sm:flex-row sm:p-4"
+              >
+                <DeckPhoto shop={shop} className="-top-[3.25rem] left-0" eager={i === 0} zoom={opening} alt={shop.photoAlt} />
+                {/* Le voile de l'onglet se fond dans le haut de la photo : pas de coupure entre les deux. */}
+                <div aria-hidden className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-slate-950/65 to-transparent" />
+                {opened.has(shop.id) && (
+                  <div className="relative flex h-[34rem] w-full flex-col overflow-hidden rounded-xl bg-white shadow-lifted sm:h-full sm:max-w-[25rem]">
+                    {demo?.config.appearance ? (
+                      <ChatWidget
+                        chatbotId={demo.corpusId}
+                        apiEndpoint="/api/public-chat"
+                        placeholder="Posez votre question…"
+                        className="min-h-0"
+                        accentColor={LANDING_ACCENT}
+                        loadingMessages={demo.config.loadingMessages}
+                        allowUploads={false}
+                        allowDictation={demo.config.allowDictation}
+                        showLoadingSteps={demo.config.showLoadingSteps}
+                        appearance={{ ...demo.config.appearance, botName: 'Conseiller', logoUrl: null, welcomeMessage: null, suggestedQuestions: shop.questions }}
+                        emptyState={<p className="text-xl font-semibold leading-7">{shop.welcome}</p>}
+                        allowNewConversation
+                        startFresh
+                        compact
+                      />
+                    ) : (
+                      <ExampleChat shop={shop} products={examples[shop.id] ?? []} />
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           );
         })}
