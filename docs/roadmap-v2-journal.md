@@ -2239,6 +2239,21 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-29 : deux maquettes pour remplacer le cube (P6.43)
+
+Le fondateur n'est pas convaincu par le cube et demande mieux. Défaut de
+fond : deux blocs empilés, et rien ne montre l'assistant sur le site d'un
+commerçant. Le site n'est pas modifié. Canevas privé :
+https://claude.ai/artifact/CdT6gY9YHg1qxwFJCjstvH, première rangée.
+
+- H « Sur le site d'un client », recommandée : une boutique dans une fenêtre,
+  l'assistant ouvert dessus, à zéro. Cliquer une question donne la réponse, et
+  les produits cités s'allument dans la boutique. Un onglet par métier branché.
+- I « La question d'abord » : titre centré et six questions illustrées ; en
+  cliquer une ouvre la conversation à la place.
+- Contrôlées à 1366 et 390 px ; à 1366 × 768, tout tient à l'écran, champ de
+  saisie compris. Réponses reprises des deux vrais assistants, abrégées.
+
 ### 2026-12-28 : conversations du cube à zéro, Matériaux en premier (P6.40)
 
 Retour du fondateur : des conversations déjà remplies ne donnent pas l'idée
