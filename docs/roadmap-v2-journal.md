@@ -2272,6 +2272,15 @@ filtrer par client, et avoir la même chose sur les listes semblables.
   les corpus, sans toucher aux réglages du client. C'était le seul corpus public concerné.
 - `widget.js` : cadre invisible jusqu'au premier message de l'iframe.
 
+### 2026-12-29 : cartes de l'accueil sans bordure, glissement simple (P6.43)
+
+- Retour du fondateur sur la version précédente du jour : « c'est pire », et grosse bordure
+  noire. Retirés : bordure noire, inclinaison, carte qui dépasse derrière, fondu (les deux
+  textes se lisaient l'un sur l'autre).
+- La carte choisie glisse par-dessus l'autre depuis la droite, pleine et droite ; au retour
+  elle repart à droite. Une seule transition de position (600 ms), aucun changement de plan,
+  reprise en douceur si on clique vite. Les images-clés `deck-*` sont supprimées.
+
 ### 2026-12-29 : passage d'une carte à l'autre plus fluide, page de création de compte (P6.43)
 
 - « L'animation n'est pas fluide ». Mesuré : arrêt au milieu du mouvement, échange de plan

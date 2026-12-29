@@ -120,15 +120,6 @@ const config: Config = {
         },
         breathe: { '0%, 100%': { transform: 'translateZ(var(--z))' }, '50%': { transform: 'translateZ(calc(var(--z) + 26px))' } },
         caret: { '50%': { opacity: '0' } },
-        // Pile de cartes de l'accueil : la carte quittée s'efface vers la gauche, puis se range derrière (poses de ShopDeck).
-        'deck-out': {
-          '0%': { opacity: '1', transform: 'none', animationTimingFunction: 'cubic-bezier(0.3, 0.3, 0.6, 1)' },
-          '40%': { opacity: '0', transform: 'translateX(-9%) rotate(-2.5deg)', animationTimingFunction: 'step-start' },
-          '41%': { opacity: '0', transform: 'translateX(0) rotate(0deg) scale(0.985)', animationTimingFunction: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
-          '100%': { opacity: '1', transform: 'translateX(var(--deck-x)) rotate(1.8deg) scale(0.985)' },
-        },
-        // À part : mêlé au mouvement, le z-index empêcherait le navigateur de le confier à la carte graphique.
-        'deck-under': { '0%, 40%': { zIndex: '35' }, '41%, 100%': { zIndex: '10' } },
         // Apparition des messages et des suggestions du chat.
         fade: { from: { opacity: '0', transform: 'translateY(4px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
       },
@@ -138,7 +129,6 @@ const config: Config = {
         breathe: 'breathe 6s ease-in-out infinite',
         caret: 'caret 1.4s steps(2) infinite',
         fade: 'fade 220ms ease-out',
-        'deck-out': 'deck-out 560ms linear, deck-under 560ms step-end',
       },
     },
   },

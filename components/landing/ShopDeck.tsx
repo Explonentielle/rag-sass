@@ -14,13 +14,6 @@ export interface LiveDemo {
   config: PublicWidgetConfig;
 }
 
-// Place de chaque carte dans la pile, de la première à la dernière visible ; au-delà, elle est cachée.
-const POSES = [
-  'z-30',
-  'z-10 translate-x-[var(--deck-x)] rotate-[1.8deg] scale-[0.985]',
-  'z-[5] -translate-x-2 -rotate-[1.4deg] scale-[0.975]',
-];
-
 function ExampleChat({ shop, products }: { shop: LandingShop; products: ProductCard[] }) {
   return (
     <div role="group" aria-label="Exemple de conversation" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
@@ -35,8 +28,8 @@ function ExampleChat({ shop, products }: { shop: LandingShop; products: ProductC
 }
 
 /**
- * Pile de cartes de la page d'accueil (roadmap V2 P6.43) : un onglet par commerce, sa photo et son vrai chat.
- * L'onglet fait passer sa carte devant ; les conversations déjà commencées restent en place.
+ * Cartes de la page d'accueil (roadmap V2 P6.43) : un onglet par commerce, sa photo et son vrai chat.
+ * La carte de l'onglet choisi glisse par-dessus la précédente ; les conversations déjà commencées restent en place.
  */
 export default function ShopDeck({
   live,
@@ -47,12 +40,11 @@ export default function ShopDeck({
   examples: Record<string, ProductCard[]>;
   cardsNote: string;
 }) {
-  const [order, setOrder] = useState<string[]>(() => LANDING_SHOPS.map((s) => s.id));
+  const [front, setFront] = useState(LANDING_SHOPS[0].id);
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set([LANDING_SHOPS[0].id]));
-  const [leaving, setLeaving] = useState<string | null>(null);
   const baseId = useId();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const front = order[0];
+  const frontIndex = LANDING_SHOPS.findIndex((s) => s.id === front);
 
   // Les autres chats se préparent une fois la page posée : construits au clic, ils retardaient l'animation.
   useEffect(() => {
@@ -61,9 +53,7 @@ export default function ShopDeck({
   }, []);
 
   function select(id: string) {
-    if (id === front) return;
-    setLeaving(front);
-    setOrder((prev) => [id, ...prev.filter((other) => other !== id)]);
+    setFront(id);
     setOpened((prev) => new Set(prev).add(id));
   }
 
@@ -77,7 +67,7 @@ export default function ShopDeck({
   }
 
   return (
-    // isolate : l'ordre des cartes reste entre elles, le menu collé en haut passe toujours devant.
+    // isolate : l'ordre des éléments reste interne, le menu collé en haut passe toujours devant.
     <div className="isolate">
       <h2 id="essai-titre" className="mb-3 text-lg font-semibold leading-7">
         Essayez-le, posez une question
@@ -110,12 +100,12 @@ export default function ShopDeck({
         })}
       </div>
 
-      <div className="relative h-[43rem] [--deck-x:12px] sm:h-[35.5rem] sm:[--deck-x:26px]">
-        {LANDING_SHOPS.map((shop) => {
-          const rank = order.indexOf(shop.id);
-          const active = rank === 0;
+      <div className="relative isolate h-[43rem] overflow-clip rounded-2xl bg-slate-200 shadow-float sm:h-[35.5rem]">
+        {LANDING_SHOPS.map((shop, i) => {
+          const active = i === frontIndex;
           const demo = live[shop.demoId];
-          const motion = !active && shop.id === leaving ? 'motion-safe:animate-deck-out' : '';
+          // Chaque carte est posée sur la précédente et ne change jamais de plan : elle entre et sort par la droite.
+          const place = active ? 'translate-x-0' : i > frontIndex ? 'translate-x-full' : '-translate-x-1/4';
           return (
             <div
               key={shop.id}
@@ -123,15 +113,15 @@ export default function ShopDeck({
               id={`${baseId}-panel-${shop.id}`}
               aria-labelledby={`${baseId}-tab-${shop.id}`}
               inert={!active}
-              className={`absolute inset-0 flex flex-col justify-end overflow-hidden rounded-2xl border-[6px] border-slate-900 bg-slate-900 p-3 shadow-float transition-transform duration-[560ms] ease-[cubic-bezier(0.3,0,0.1,1)] motion-reduce:transition-none sm:flex-row sm:p-4 ${
-                POSES[rank] ?? 'hidden'
-              } ${motion}`}
+              className={`absolute inset-0 flex flex-col justify-end p-3 transition-transform duration-[600ms] ease-[cubic-bezier(0.45,0,0.15,1)] will-change-transform motion-reduce:transition-none sm:flex-row sm:p-4 ${place}`}
             >
               <Image
                 src={shop.photo}
                 alt={shop.photoAlt}
                 fill
-                priority={shop.id === LANDING_SHOPS[0].id}
+                priority={i === 0}
+                loading={i === 0 ? undefined : 'eager'}
+                fetchPriority={i === 0 ? undefined : 'low'}
                 sizes="(min-width: 1024px) 760px, 100vw"
                 className="object-cover"
               />
@@ -163,7 +153,7 @@ export default function ShopDeck({
           );
         })}
       </div>
-      <p className="mt-6 text-sm text-slate-500">
+      <p className="mt-4 text-sm text-slate-500">
         {live[LANDING_SHOPS.find((s) => s.id === front)?.demoId ?? '']
           ? 'Assistant réel, sur le catalogue d’une entreprise inventée.'
           : 'Entreprise, produits et prix donnés en exemple.'}{' '}
