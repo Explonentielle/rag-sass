@@ -2239,6 +2239,29 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-29 : maquette M, de vraies photos et des mots simples (P6.43)
+
+Retour du fondateur sur K2, J2 et L2 : « très paperasse », et des exemples trop
+techniques. Règle retenue pour l'accueil : exemples génériques dans les textes,
+pas de référence ni de terme de métier.
+
+- Haut de page : l'assistant posé sur une grande photo, Voyages puis Travaux.
+- Remplace la section bleue : trois photos (canapé, vélo, plante), chacune avec
+  une question de client, la réponse et l'endroit où elle a été trouvée. Ces
+  trois échanges sont inventés pour l'exemple.
+- Fin de page : la demande du client arrive par email.
+- Contrôlée à 1366 et 390 px. Même canevas, rangée du haut.
+- Photos en licence CC0, usage commercial permis (fiches consultées par
+  l'interface Openverse, à revérifier à la source avant mise en ligne) :
+  - mer : https://www.rawpixel.com/image/6017224/photo-image-public-domain-blue-nature
+  - zanzibar : https://www.rawpixel.com/image/6045357/free-public-domain-cc0-photo
+  - barque : https://www.rawpixel.com/image/6033721/photo-image-public-domain-blue-ocean
+  - bali : https://www.rawpixel.com/image/5968784/rice-paddy-the-morning
+  - canape : https://www.rawpixel.com/image/5965311/red-leather-sofa-with-plant-pot-near
+  - velo : https://www.rawpixel.com/image/432038/bicycle-parking
+  - plante : https://stocksnap.io/photo/book-interior-KLXLJSBKJI
+  - salon : https://www.rawpixel.com/image/3285035/free-photo-image-living-room-map
+
 ### 2026-12-29 : deuxième version des trois maquettes (P6.43)
 
 Demandée par le fondateur, sans orientation donnée au designer (qui avait
