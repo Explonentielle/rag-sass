@@ -2239,6 +2239,19 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-29 : deuxième version des trois maquettes (P6.43)
+
+Demandée par le fondateur, sans orientation donnée au designer (qui avait
+toutefois ses messages dans son contexte). Premières versions gardées.
+
+- K2, choix du designer : le catalogue du commerçant en haut de page ; cliquer
+  une question allume les lignes utilisées et y écrit le calcul. À régler avant
+  de développer : relier une question libre aux lignes affichées.
+- J2 : le soir, l'assistant répond ; le matin, la demande est dans la boîte mail.
+  Risque : laisser croire qu'il ne sert que le soir.
+- L2 : la question est posée au patron, réponse affichée en très grand.
+- Contrôlées à 1366 et 390 px. Même canevas, rangée du haut.
+
 ### 2026-12-29 : avis d'un designer et trois maquettes (P6.43)
 
 H et I jugées « un peu enfantines » ; la section bleue « Il s'appuie sur vos
