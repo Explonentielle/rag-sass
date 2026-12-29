@@ -2272,6 +2272,17 @@ filtrer par client, et avoir la même chose sur les listes semblables.
   les corpus, sans toucher aux réglages du client. C'était le seul corpus public concerné.
 - `widget.js` : cadre invisible jusqu'au premier message de l'iframe.
 
+### 2026-12-29 : cartes de l'accueil, retour au paquet de cartes (P6.43)
+
+- L'ouverture en cercle avec liseré bleu a été jugée bizarre. Le fondateur demande le paquet
+  de cartes, « vraiment fluide et propre », ou un comportement d'onglets de navigateur.
+- En ligne : chaque carte est une pièce avec son onglet. Celle du dessus sort par la droite,
+  puis se glisse sous l'autre, qui s'avance. Elle change de plan au demi-tour, à l'arrêt et
+  hors de l'autre carte ; rien ne passe sur le titre. Position seulement, 0,9 s, sans fondu.
+- Un clic pendant le mouvement est joué à la fin.
+- Version « Navigateur » (onglet blanc qui glisse, page qui défile) visible sur la page
+  d'essai « Animations de l'accueil », en attente de son choix.
+
 ### 2026-12-29 : cartes de l'accueil, ouverture en cercle (P6.43)
 
 - Le glissement simple plaisait moins : page d'essai de quatre animations (artifact privé

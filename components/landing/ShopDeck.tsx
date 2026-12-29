@@ -14,16 +14,16 @@ export interface LiveDemo {
   config: PublicWidgetConfig;
 }
 
-// Place de chaque onglet, de largeur fixe : la photo de la carte s'y prolonge et le cercle d'ouverture part de son centre.
+// Place de chaque onglet, de largeur fixe : la photo de la carte s'y prolonge.
 const TABS = [
-  { tab: 'left-4', photo: '-left-4', origin: '[--tab-x:5.625rem]' },
-  { tab: 'left-[10.25rem]', photo: '-left-[10.25rem]', origin: '[--tab-x:14.875rem]' },
+  { tab: 'left-4', photo: '-left-4' },
+  { tab: 'left-[10.25rem]', photo: '-left-[10.25rem]' },
 ];
 
 /** Photo aux dimensions de l'ensemble onglets + carte : l'onglet et la carte en montrent chacun leur morceau, sans raccord visible. */
-function DeckPhoto({ shop, className, eager, zoom, alt = '' }: { shop: LandingShop; className: string; eager: boolean; zoom: boolean; alt?: string }) {
+function DeckPhoto({ shop, className, eager, alt = '' }: { shop: LandingShop; className: string; eager: boolean; alt?: string }) {
   return (
-    <div className={`absolute h-[100cqh] w-[100cqw] ${className} ${zoom ? 'motion-safe:animate-deck-zoom' : ''}`}>
+    <div className={`absolute h-[100cqh] w-[100cqw] ${className}`}>
       <Image
         src={shop.photo}
         alt={alt}
@@ -53,7 +53,7 @@ function ExampleChat({ shop, products }: { shop: LandingShop; products: ProductC
 
 /**
  * Cartes de la page d'accueil (roadmap V2 P6.43) : un onglet par commerce, sa photo et son vrai chat.
- * Onglets et carte forment une seule pièce, qui s'ouvre en cercle depuis l'onglet choisi ; les conversations déjà commencées restent en place.
+ * Chaque carte et son onglet forment une seule pièce ; celle du dessus sort et se glisse sous l'autre. Les conversations déjà commencées restent en place.
  */
 export default function ShopDeck({
   live,
@@ -67,6 +67,8 @@ export default function ShopDeck({
   const [front, setFront] = useState(LANDING_SHOPS[0].id);
   const [previous, setPrevious] = useState<string | null>(null);
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set([LANDING_SHOPS[0].id]));
+  // Onglet cliqué pendant le mouvement : joué à la fin, au lieu d'interrompre la carte en plein vol.
+  const nextRef = useRef<string | null>(null);
   const baseId = useId();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -77,10 +79,24 @@ export default function ShopDeck({
   }, []);
 
   function select(id: string) {
-    if (id === front) return;
-    setPrevious(front);
+    if (previous !== null) {
+      nextRef.current = id;
+      return;
+    }
+    show(id);
+  }
+
+  function show(id: string) {
+    const next = id !== front;
+    setPrevious(next && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? front : null);
     setFront(id);
     setOpened((prev) => new Set(prev).add(id));
+  }
+
+  function onMoveEnd() {
+    const next = nextRef.current;
+    nextRef.current = null;
+    show(next ?? front);
   }
 
   function onKeyDown(e: React.KeyboardEvent, index: number) {
@@ -98,8 +114,8 @@ export default function ShopDeck({
       <h2 id="essai-titre" className="mb-3 text-lg font-semibold leading-7">
         Essayez-le, posez une question
       </h2>
-      <div className="relative h-[46.25rem] sm:h-[38.75rem]">
-        <div role="tablist" aria-labelledby="essai-titre" className="absolute inset-x-0 top-0 z-30 h-[3.25rem]">
+      <div className="relative h-[46.875rem] sm:h-[39.375rem]">
+        <div role="tablist" aria-labelledby="essai-titre" className="absolute inset-x-0 top-0 z-40 h-[3.25rem]">
           {LANDING_SHOPS.map((shop, i) => (
             <button
               key={shop.id}
@@ -119,51 +135,26 @@ export default function ShopDeck({
             />
           ))}
         </div>
-        {previous !== null &&
-          LANDING_SHOPS.map(
-            (shop, i) =>
-              shop.id === front && (
-                // Liseré bleu qui devance le cercle, à la forme de l'onglet et de la carte.
-                <div key={shop.id} aria-hidden className={`absolute inset-0 z-[15] motion-safe:animate-deck-ring motion-reduce:hidden ${TABS[i].origin}`}>
-                  <div className={`absolute top-0 h-[3.25rem] w-[9.25rem] rounded-t-xl bg-brand-500 ${TABS[i].tab}`} />
-                  <div className="absolute inset-x-0 bottom-0 top-[3.25rem] rounded-2xl bg-brand-500" />
-                </div>
-              ),
-          )}
         {LANDING_SHOPS.map((shop, i) => {
           const active = shop.id === front;
-          const opening = active && previous !== null;
           const demo = live[shop.demoId];
           return (
             <div
               key={shop.id}
               onAnimationEnd={(e) => {
-                if (active && e.target === e.currentTarget) setPrevious(null);
+                if (e.animationName === 'deck-out') onMoveEnd();
               }}
-              className={`absolute inset-0 [container-type:size] ${TABS[i].origin} ${
-                active ? 'z-20' : shop.id === previous ? 'z-10 motion-reduce:invisible' : 'invisible'
-              } ${opening ? 'motion-safe:animate-deck-open' : ''}`}
+              className={`absolute bottom-2.5 left-0 right-4 top-0 [container-type:size] ${active ? 'z-20' : 'z-10 translate-x-3.5 translate-y-2.5'} ${
+                previous === null ? '' : active ? 'animate-deck-in' : shop.id === previous ? 'animate-deck-out' : ''
+              }`}
             >
-              <div aria-hidden className="absolute inset-x-0 top-0 h-[3.25rem] bg-white text-base font-semibold">
-                {LANDING_SHOPS.map((other, j) => (
-                  <div
-                    key={other.id}
-                    className={`absolute bottom-0 w-[9.25rem] overflow-hidden rounded-t-xl ${TABS[j].tab} ${
-                      j === i ? 'h-full text-white' : 'h-11 bg-slate-200 text-slate-700'
-                    }`}
-                  >
-                    {j === i && (
-                      <>
-                        <DeckPhoto shop={shop} className={`top-0 ${TABS[i].photo}`} eager={i === 0} zoom={opening} />
-                        <div className="absolute inset-0 bg-slate-950/65" />
-                      </>
-                    )}
-                    <div className="absolute inset-x-0 bottom-0 flex h-11 items-center gap-2.5 pl-2.5">
-                      <Image src={other.photo} alt="" width={64} height={64} className="h-8 w-8 rounded-lg object-cover" />
-                      {other.label}
-                    </div>
-                  </div>
-                ))}
+              <div aria-hidden className={`absolute top-0 h-[3.25rem] w-[9.25rem] overflow-hidden rounded-t-xl text-base font-semibold text-white ${TABS[i].tab}`}>
+                <DeckPhoto shop={shop} className={`top-0 ${TABS[i].photo}`} eager={i === 0} />
+                <div className="absolute inset-0 bg-slate-950/65" />
+                <div className="absolute inset-x-0 bottom-0 flex h-11 items-center gap-2.5 pl-2.5">
+                  <Image src={shop.photo} alt="" width={64} height={64} className="h-8 w-8 rounded-lg object-cover" />
+                  {shop.label}
+                </div>
               </div>
               <div
                 role="tabpanel"
@@ -172,15 +163,11 @@ export default function ShopDeck({
                 inert={!active}
                 className="absolute inset-x-0 bottom-0 top-[3.25rem] flex flex-col justify-end overflow-hidden rounded-2xl p-3 shadow-float sm:flex-row sm:p-4"
               >
-                <DeckPhoto shop={shop} className="-top-[3.25rem] left-0" eager={i === 0} zoom={opening} alt={shop.photoAlt} />
+                <DeckPhoto shop={shop} className="-top-[3.25rem] left-0" eager={i === 0} alt={shop.photoAlt} />
                 {/* Le voile de l'onglet se fond dans le haut de la photo : pas de coupure entre les deux. */}
                 <div aria-hidden className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-slate-950/65 to-transparent" />
                 {opened.has(shop.id) && (
-                  <div
-                    className={`relative flex h-[34rem] w-full flex-col overflow-hidden rounded-xl bg-white shadow-lifted sm:h-full sm:max-w-[25rem] ${
-                      opening ? 'motion-safe:animate-deck-pop' : ''
-                    }`}
-                  >
+                  <div className="relative flex h-[34rem] w-full flex-col overflow-hidden rounded-xl bg-white shadow-lifted sm:h-full sm:max-w-[25rem]">
                     {demo?.config.appearance ? (
                       <ChatWidget
                         chatbotId={demo.corpusId}
