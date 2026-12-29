@@ -452,8 +452,7 @@ function FinalCta({ start, isLoggedIn }: { start: string; isLoggedIn: boolean })
             Essayez-le avec vos produits.
           </h2>
           <p className="mt-4 text-[19px] leading-[1.5] text-slate-500">
-            Pilote gratuit et sans engagement pour les premières entreprises. Importez votre fichier, posez vos questions,
-            jugez sur pièce.
+            Importez votre fichier, posez vos questions, jugez sur pièce.
           </p>
         </div>
         <div className="flex flex-col items-start gap-2.5">

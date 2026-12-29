@@ -2280,6 +2280,8 @@ filtrer par client, et avoir la même chose sur les listes semblables.
 - Refait : la carte choisie avance d'un seul mouvement, celle qu'on quitte s'efface vers la
   gauche puis se range derrière ; échange de plan quand elle est invisible. Seuls la
   position et l'opacité bougent. Chats préparés 1,5 s après l'arrivée. 560 ms au lieu de 700.
+- Bas de l'accueil : « Pilote gratuit et sans engagement pour les premières entreprises. »
+  retiré aussi, avec l'accord du fondateur.
 - Création de compte : mention « Démarrez votre pilote gratuit. » retirée. Marge en haut et
   en bas des cinq pages de compte, où le logo touchait le bord sur un écran bas.
 
