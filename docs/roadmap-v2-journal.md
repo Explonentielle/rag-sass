@@ -2239,6 +2239,23 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-29 : démo sur mesure contre un email vérifié (P6.41)
+
+Accord du fondateur sur la proposition du jour (« oui vas y »).
+
+- `/demos` ne garde que « Et pour votre métier ? », dans le style de l'accueil. Retirés :
+  les deux démos fixes, la modale « Voir les réglages » (`DemoSettingsDialog`,
+  `demoSettings`, `demoProductGroups`) et leurs deux tests, remplacés par deux autres
+  dans `demoCatalogs.test.ts`. Les pages produit et la boutique d'essai restent.
+- `POST /api/public-demo/code` envoie le code, `/verify` l'échange contre un
+  laissez-passer de 24 h, exigé par `POST /api/public-demo`. Rien en base : jetons signés
+  (`lib/landing/demoEmailCheck.ts`), clé dérivée d'un secret déjà présent.
+- Limites par jour : 6 codes par adresse IP, 4 par email, 60 en tout ; 3 démos par email
+  et par IP ; 6 essais par code. Compteur illisible : refus. L'email de code ne reprend
+  rien de ce que le visiteur a écrit ; aucune adresse dans les journaux.
+- Avis au fondateur (`PRODUCT_OWNER_EMAIL`) : adresse, métier, accord ou non.
+- Confidentialité : conservation 3 mois sans accord, 3 ans après le dernier contact avec.
+
 ### 2026-12-29 : colonne de gauche de l'accueil moins vide (P6.43)
 
 - Demandé par le fondateur. Trois avantages courts sous le bouton : le soir et le

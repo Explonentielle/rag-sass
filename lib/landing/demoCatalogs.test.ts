@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { DEMO_SHOPS, demoProductGroups, findDemoProduct } from './demoCatalogs';
+import { DEMO_SHOPS, demoProductCard, findDemoProduct } from './demoCatalogs';
 
-describe('demoProductGroups', () => {
-  it('lists every product of a demo once, grouped, with its product page', () => {
-    const groups = demoProductGroups('comptoir-verdel');
-    const products = groups.flatMap((g) => g.products);
-    expect(products).toHaveLength(DEMO_SHOPS['comptoir-verdel'].rows.length);
-    expect(new Set(groups.map((g) => g.label)).size).toBe(groups.length);
-    const first = DEMO_SHOPS['comptoir-verdel'].rows[0];
-    expect(products).toContainEqual(expect.objectContaining({ name: first['Nom'], href: `/demos/comptoir-verdel/${first['Référence']}` }));
+describe('catalogues de démonstration', () => {
+  it('donne une fiche complète à chaque produit', () => {
+    for (const [slug, shop] of Object.entries(DEMO_SHOPS)) {
+      for (const row of shop.rows) {
+        expect(row[shop.price], row['Nom']).toMatch(/\d/);
+        expect(demoProductCard(slug, row['Référence']), row['Nom']).toMatchObject({
+          title: row['Nom'],
+          price: row[shop.price],
+          url: expect.stringContaining(`/demos/${slug}/${row['Référence']}`),
+        });
+      }
+    }
   });
 
-  it('returns nothing for an unknown demo', () => {
-    expect(demoProductGroups('inconnue')).toEqual([]);
+  it('ne renvoie rien pour une boutique ou un produit inconnu', () => {
     expect(findDemoProduct('inconnue', 'X')).toBeNull();
+    expect(demoProductCard('comptoir-verdel', 'X')).toBeNull();
   });
 });

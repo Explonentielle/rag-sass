@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Container, Card } from '@/components/ui/Card';
 import { Logo } from '@/components/ui/Logo';
 
-const LAST_UPDATED = '25 décembre 2026';
+const LAST_UPDATED = '29 décembre 2026';
 const CONTACT_EMAIL = 'adv.dev.france@gmail.com';
 const CONTACT_PHONE = '07 44 84 79 92';
 const APP_URL = 'https://rag-sass-seven.vercel.app';
@@ -266,6 +266,7 @@ function Confidentialite() {
           <li>Données de compte : email, mot de passe (géré par le prestataire d'authentification), nom de l'organisation.</li>
           <li>Documents déposés par le Client pour alimenter ses corpus.</li>
           <li>Conversations échangées entre les corpus et leurs utilisateurs ou visiteurs (contenu des messages, horodatage).</li>
+          <li>Démo sur mesure : adresse email vérifiée par un code, description du métier et accord éventuel pour être recontacté.</li>
           <li>Identifiant anonyme de visiteur pour les corpus publics (sans compte), stocké côté navigateur.</li>
           <li>
             Voix dictée au micro, quand l&apos;utilisateur ou le visiteur choisit de dicter un message (option activée par le
@@ -278,6 +279,11 @@ function Confidentialite() {
       <Section title="3. Finalités et bases légales">
         <ul className="list-disc space-y-1 pl-5">
           <li>Fourniture du Service et gestion du compte : exécution du contrat.</li>
+          <li>
+            Démo sur mesure : l&apos;adresse email sert à ouvrir la démo et à limiter les abus (mesures prises à la demande de la
+            personne et intérêt légitime de l&apos;éditeur). Elle ne sert à recontacter la personne que si elle l&apos;a accepté
+            (consentement, retirable à tout moment en écrivant à l&apos;éditeur).
+          </li>
           <li>Facturation des offres payantes : exécution du contrat et obligations légales comptables.</li>
           <li>Support et amélioration du Service : intérêt légitime de l'éditeur. Ce suivi porte sur des chiffres sans contenu (nombre de questions, part restée sans réponse, consommation, erreurs).</li>
           <li>
@@ -328,7 +334,7 @@ function Confidentialite() {
             </tr>
             <tr>
               <td className="py-1.5 pr-3">Resend</td>
-              <td className="py-1.5 pr-3">Envoi des emails : invitations, notifications de prospects et demandes de rappel (avec les coordonnées et fichiers transmis par le visiteur), rappels, alertes de consommation</td>
+              <td className="py-1.5 pr-3">Envoi des emails : code et avis de création d&apos;une démo sur mesure, invitations, notifications de prospects et demandes de rappel (avec les coordonnées et fichiers transmis par le visiteur), rappels, alertes de consommation</td>
               <td className="py-1.5">États-Unis (clauses contractuelles types)</td>
             </tr>
           </tbody>
@@ -343,6 +349,11 @@ function Confidentialite() {
 
       <Section title="5. Durées de conservation">
         <ul className="list-disc space-y-1 pl-5">
+          <li>
+            Démo sur mesure : la démo et ses conversations sont effacées sous 48 heures ; l&apos;adresse email et la description reçues
+            par l&apos;éditeur sont supprimées sous 3 mois, ou 3 ans après le dernier contact si la personne a accepté d&apos;être
+            recontactée.
+          </li>
           <li>Compte utilisateur : pendant toute la durée de vie du compte.</li>
           <li>Conversations : 90 jours après la dernière activité, purgées automatiquement ; une conversation supprimée reste 30 jours dans la corbeille, sauf suppression définitive immédiate.</li>
           <li>Prospects et fichiers envoyés par les visiteurs : supprimés avec leur conversation.</li>

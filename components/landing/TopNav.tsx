@@ -38,7 +38,7 @@ export default function TopNav({ isLoggedIn, onLanding = false, active }: { isLo
             aria-current={active === 'demos' ? 'page' : undefined}
             className={active === 'demos' ? 'font-semibold text-brand-700' : 'hover:text-brand-700'}
           >
-            Démos
+            Votre démo
           </Link>
         </div>
         <div className="ml-auto flex items-center gap-2.5">

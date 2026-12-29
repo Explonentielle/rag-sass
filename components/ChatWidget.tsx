@@ -298,7 +298,7 @@ export default function ChatWidget({
   appearance?: WidgetAppearance;
   // Fenêtre étroite sur grand écran (page d'accueil) : marges réduites, fiches en tête de réponse sur toute la largeur, questions en pavés.
   compact?: boolean;
-  // Bouton « Nouvelle conversation » dans la barre du widget public (démos de /demos) : accueil et suggestions de nouveau.
+  // Bouton « Nouvelle conversation » dans la barre du widget public (accueil et /demos) : accueil et suggestions de nouveau.
   allowNewConversation?: boolean;
   // Ouvert depuis une relance de panier (roadmap V2 P6.36) : accueil et questions du panier, sans rouvrir la dernière conversation.
   startFresh?: boolean;

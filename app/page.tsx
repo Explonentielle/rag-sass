@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Instrument_Sans } from 'next/font/google';
 import { createClient } from '@/lib/supabase/server';
 import ShopDeck, { type LiveDemo } from '@/components/landing/ShopDeck';
 import type { ProductCard } from '@/lib/chat/productCards';
@@ -10,6 +9,7 @@ import { PUBLIC_DEMOS } from '@/lib/landing/demos';
 import { LANDING_SHOPS } from '@/lib/landing/shops';
 import { logWarn } from '@/lib/logger';
 import SetupOffer from '@/components/SetupOffer';
+import { landingFont } from '@/components/landing/font';
 import TopNav from '@/components/landing/TopNav';
 import { LogoMark, Wordmark } from '@/components/ui/Logo';
 import {
@@ -28,9 +28,6 @@ import {
 
 // Page d'accueil publique, direction « en vrai » (roadmap V2 P6.43) : vraies photos, mots simples, noir sur blanc.
 // Versions d'avant : étiquettes git accueil-avant-photos-2026-12-29 (cube) et accueil-avant-cube-2026-12-28.
-
-// Même police pour le texte et les titres (font-display lit --font-heading), sur cette page seulement.
-const instrument = Instrument_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-heading', display: 'swap' });
 
 const SHOW_PLACEHOLDERS = process.env.NODE_ENV !== 'production';
 const WHATSAPP = 'https://wa.me/33744847992';
@@ -80,7 +77,7 @@ export default async function LandingPage() {
   const start = isLoggedIn ? '/dashboard' : '/signup';
 
   return (
-    <div className={`${instrument.className} ${instrument.variable} bg-white text-[17px] leading-7 text-slate-900`}>
+    <div className={`${landingFont} bg-white text-[17px] leading-7 text-slate-900`}>
       <TopNav isLoggedIn={isLoggedIn} onLanding />
       <main>
         <Hero live={live} start={start} isLoggedIn={isLoggedIn} />

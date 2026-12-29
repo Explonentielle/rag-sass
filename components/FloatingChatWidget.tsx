@@ -17,7 +17,7 @@ export default function FloatingChatWidget() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const chatbotId = process.env.NEXT_PUBLIC_SUPPORT_CHATBOT_ID;
-  // /embed est déjà un widget, /demos en montre deux : pas de bulle de support en plus.
+  // /embed est déjà un widget, /demos et ses pages montrent le leur : pas de bulle de support en plus.
   const hidden = !chatbotId || !!pathname?.startsWith('/embed') || !!pathname?.startsWith('/demos');
   const config = usePublicWidgetConfig(chatbotId, open && !hidden);
 

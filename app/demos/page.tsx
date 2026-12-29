@@ -1,85 +1,44 @@
 import type { Metadata } from 'next';
-import ChatWidget from '@/components/ChatWidget';
+import Link from 'next/link';
 import TopNav from '@/components/landing/TopNav';
 import CustomDemo from '@/components/landing/CustomDemo';
-import DemoSettingsDialog from '@/components/landing/DemoSettingsDialog';
-import { demoProductGroups } from '@/lib/landing/demoCatalogs';
-import { loadDemoSettings } from '@/lib/landing/demoSettings';
+import { landingFont } from '@/components/landing/font';
 import { customDemoAvailable } from '@/lib/landing/customDemo';
-import { PUBLIC_DEMOS } from '@/lib/landing/demos';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { loadPublicWidgetConfig } from '@/lib/chat/publicWidgetConfig';
 
 export const metadata: Metadata = {
-  title: 'Démos en direct | Corpus.ai',
-  description: 'Essayez Corpus.ai sur le catalogue d’une agence de voyage et d’un négoce de matériaux, sans créer de compte.',
+  title: 'Votre démo sur mesure | Corpus.ai',
+  description: 'Décrivez votre métier : Corpus.ai invente un catalogue et son conseiller, que vous essayez tout de suite, sans créer de compte.',
 };
 
-// Réglages des corpus relus au plus toutes les minutes : une modification dans le dashboard s'y voit sans redéploiement.
 export const revalidate = 60;
 
-// Démos publiques (roadmap V2 P2.4) : les vrais widgets de deux corpus de démonstration, avec leurs réglages.
+// Démo sur mesure seule (roadmap V2 P6.41) : les deux démos fixes sont dans les cartes de l'accueil.
 export default async function DemosPage() {
-  const admin = getAdminClient();
-  const [configs, settings, customDemo] = await Promise.all([
-    Promise.all(PUBLIC_DEMOS.map((demo) => loadPublicWidgetConfig(admin, demo.corpusId))),
-    Promise.all(PUBLIC_DEMOS.map((demo) => loadDemoSettings(admin, demo.corpusId))),
-    customDemoAvailable(admin),
-  ]);
+  const available = await customDemoAvailable(getAdminClient());
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className={`${landingFont} min-h-screen bg-white text-[17px] leading-7 text-slate-900`}>
       <TopNav active="demos" />
-
-      <main className="mx-auto w-full max-w-[75rem] px-5 py-12 sm:px-8">
-        <p className="font-mono text-[13px] tracking-[0.1em] text-brand-700">DÉMOS EN DIRECT</p>
-        <h1 className="mt-3 max-w-3xl font-display text-[2.25rem] font-extrabold leading-[1.1] tracking-[-0.015em] sm:text-5xl">
-          Posez-leur vos questions, comme le feraient vos clients.
+      <main className="mx-auto w-full max-w-[75rem] px-5 pb-20 pt-10 sm:px-8 lg:pt-14">
+        <h1 className="max-w-[46rem] text-balance text-[2.375rem] font-semibold leading-[1.08] tracking-[-0.025em] sm:text-[3rem]">
+          Et pour votre métier ?
         </h1>
-        <p className="mt-4 max-w-3xl text-slate-600">
-          Deux corpus réels, remplis avec les catalogues d’entreprises inventées : ce que vous voyez ici est exactement le
-          widget que vos visiteurs auraient sur votre site.
+        <p className="mt-4 max-w-[42rem] text-pretty text-xl leading-[1.45] text-slate-500">
+          Dites-nous ce que vous vendez. Nous inventons un catalogue et son conseiller, et vous lui posez les questions de vos
+          clients.
         </p>
-
-        {customDemo && <CustomDemo />}
-
-        <div className="mt-10 grid gap-8 lg:grid-cols-2">
-          {PUBLIC_DEMOS.map((demo, i) => (
-            <section key={demo.id} aria-labelledby={`demo-${demo.id}`} className="flex flex-col gap-3">
-              <div>
-                <h2 id={`demo-${demo.id}`} className="font-display text-xl font-bold tracking-[-0.02em]">
-                  {demo.sector}
-                </h2>
-                <p className="mt-1 text-sm text-slate-600">{demo.pitch}</p>
-              </div>
-              {settings[i] && (
-                <DemoSettingsDialog
-                  botName={configs[i].appearance?.botName || demo.sector}
-                  settings={settings[i]}
-                  groups={demoProductGroups(demo.shop)}
-                />
-              )}
-              <div className="flex h-[40rem] flex-col">
-                <ChatWidget
-                  chatbotId={demo.corpusId}
-                  apiEndpoint="/api/public-chat"
-                  placeholder="Posez votre question..."
-                  className="h-full rounded-2xl border border-slate-200 bg-white shadow-float"
-                  loadingMessages={configs[i].loadingMessages}
-                  allowUploads={configs[i].allowUploads}
-                  allowDictation={configs[i].allowDictation}
-                  showLoadingSteps={configs[i].showLoadingSteps}
-                  appearance={configs[i].appearance}
-                  allowNewConversation
-                />
-              </div>
-            </section>
-          ))}
-        </div>
-
-        <p className="mt-8 text-xs text-slate-500">
-          Escales Lumière, Comptoir Verdel et leurs produits sont inventés pour la démonstration : rien ne peut y être réservé
-          ni commandé.
+        {available ? (
+          <CustomDemo />
+        ) : (
+          <p className="mt-10 rounded-2xl bg-slate-50 p-6">Cette démo est indisponible pour le moment. Revenez un peu plus tard.</p>
+        )}
+        <p className="mt-10 text-base text-slate-500">
+          Juste envie de voir ?{' '}
+          <Link href="/#essai" className="font-semibold text-slate-900 underline underline-offset-4 hover:text-brand-500">
+            Essayez les conseillers de l’accueil
+          </Link>
+          , sans email.
         </p>
       </main>
     </div>

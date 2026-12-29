@@ -137,7 +137,7 @@ Un corpus qui répond à partir de documents répond dans la langue de la questi
 
 Oui, à partir du palier PME. Quand une réponse cite des produits de votre catalogue, le widget les affiche sous la réponse en cartes : image, nom, prix, disponibilité et bouton « Voir la fiche » vers la page du produit sur votre site. Il faut pour cela des colonnes de lien (« Lien », « url ») et d'image (« Image », « Photo ») dans le catalogue importé. Les cartes sont activées par défaut ; l'interrupteur « Afficher les fiches produit sous les réponses », dans l'onglet Réglages du corpus, puis Capacités, carte « Fiches produit », permet de les couper.
 
-Les démos de la page d'accueil de Corpus.ai (/demos) les montrent en situation.
+Les assistants à essayer sur la page d'accueil de Corpus.ai (voyages et matériaux) les montrent en situation.
 
 ## Le widget Corpus.ai peut-il relancer un panier oublié ?
 

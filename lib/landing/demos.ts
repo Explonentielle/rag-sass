@@ -1,5 +1,5 @@
 // Démos publiques (roadmap V2 P2.1, P2.2) : deux corpus remplis de catalogues
-// inventés (demo/voyage, demo/materiaux), essayables sans compte sur /demos.
+// inventés (demo/voyage, demo/materiaux), essayables sans compte dans les cartes de l'accueil (P6.43).
 // Nom du bot, accueil et questions suggérées : réglages de chaque corpus, lus par la page.
 
 export interface PublicDemo {

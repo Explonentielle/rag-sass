@@ -49,7 +49,7 @@ Un assistant généraliste répond avec ses connaissances générales. Il ne con
 
 Un corpus Corpus.ai répond uniquement à partir des contenus que vous lui avez confiés. Corpus.ai cite les documents utilisés sous chaque réponse et dit clairement quand une information ne figure pas dans vos contenus. Le corpus s'installe sur votre site en une ligne de code, peut recueillir les coordonnées des visiteurs intéressés et vous montre les questions restées sans réponse.
 
-Les prix de Corpus.ai sont publics et affichés sur le site. Vous pouvez essayer Corpus.ai sur vos propres contenus avec le palier Gratuit, sans carte bancaire et sans passer par une démonstration commerciale.
+Les prix de Corpus.ai sont publics et affichés sur le site. Vous pouvez essayer Corpus.ai sur vos propres contenus avec le palier Gratuit, sans carte bancaire et sans passer par une démonstration commerciale. La page d'accueil propose aussi deux assistants à essayer sans compte ni email, et la page « Votre démo » (/demos) crée un assistant d'essai pour votre métier : vous décrivez ce que vous vendez, vous confirmez votre adresse email avec un code à 6 chiffres, et la démo est prête en une minute environ. Elle est effacée sous 48 heures.
 
 ## Que fait Corpus.ai quand il ne connaît pas la réponse ?
 
