@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Image from 'next/image';
 import ChatWidget from '@/components/ChatWidget';
 import ProductCards from '@/components/ProductCards';
@@ -54,6 +54,12 @@ export default function ShopDeck({
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const front = order[0];
 
+  // Les autres chats se préparent une fois la page posée : construits au clic, ils retardaient l'animation.
+  useEffect(() => {
+    const timer = setTimeout(() => setOpened(new Set(LANDING_SHOPS.map((s) => s.id))), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+
   function select(id: string) {
     if (id === front) return;
     setLeaving(front);
@@ -76,7 +82,7 @@ export default function ShopDeck({
       <h2 id="essai-titre" className="mb-3 text-lg font-semibold leading-7">
         Essayez-le, posez une question
       </h2>
-      <div role="tablist" aria-labelledby="essai-titre" className="relative z-40 flex items-end pl-4">
+      <div role="tablist" aria-labelledby="essai-titre" className="relative z-40 flex items-end pl-4 [clip-path:inset(-1rem_-1rem_0)]">
         {LANDING_SHOPS.map((shop, i) => {
           const selected = shop.id === front;
           return (
@@ -93,9 +99,9 @@ export default function ShopDeck({
               tabIndex={selected ? 0 : -1}
               onClick={() => select(shop.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
-              className={`relative flex items-center gap-2.5 rounded-t-xl pr-5 text-base font-semibold transition-[height,background-color,color] duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
+              className={`relative flex h-[3.25rem] items-center gap-2.5 rounded-t-xl pr-5 text-base font-semibold transition-[transform,background-color,color] duration-300 ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
                 i > 0 ? '-ml-2.5 pl-5' : 'pl-2.5'
-              } ${selected ? 'z-10 h-[3.25rem] bg-slate-900 text-white' : 'h-11 bg-slate-200 text-slate-700 hover:h-12 hover:bg-slate-300'}`}
+              } ${selected ? 'z-10 bg-slate-900 text-white' : 'translate-y-2 bg-slate-200 text-slate-700 hover:translate-y-1 hover:bg-slate-300'}`}
             >
               <Image src={shop.photo} alt="" width={64} height={64} className="h-8 w-8 rounded-lg object-cover" />
               {shop.label}
@@ -109,7 +115,7 @@ export default function ShopDeck({
           const rank = order.indexOf(shop.id);
           const active = rank === 0;
           const demo = live[shop.demoId];
-          const motion = leaving === null ? '' : active ? 'motion-safe:animate-deck-in' : shop.id === leaving ? 'motion-safe:animate-deck-out' : '';
+          const motion = !active && shop.id === leaving ? 'motion-safe:animate-deck-out' : '';
           return (
             <div
               key={shop.id}
@@ -117,7 +123,7 @@ export default function ShopDeck({
               id={`${baseId}-panel-${shop.id}`}
               aria-labelledby={`${baseId}-tab-${shop.id}`}
               inert={!active}
-              className={`absolute inset-0 flex flex-col justify-end overflow-hidden rounded-2xl border-[6px] border-slate-900 bg-slate-900 p-3 shadow-float transition-transform duration-500 sm:flex-row sm:p-4 ${
+              className={`absolute inset-0 flex flex-col justify-end overflow-hidden rounded-2xl border-[6px] border-slate-900 bg-slate-900 p-3 shadow-float transition-transform duration-[560ms] ease-[cubic-bezier(0.3,0,0.1,1)] motion-reduce:transition-none sm:flex-row sm:p-4 ${
                 POSES[rank] ?? 'hidden'
               } ${motion}`}
             >

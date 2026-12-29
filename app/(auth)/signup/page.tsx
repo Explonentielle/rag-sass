@@ -62,7 +62,7 @@ export default function SignupPage() {
 
   if (pendingConfirmation) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
         <div className="w-full max-w-sm">
           <div className="mb-8 flex justify-center">
             <Logo />
@@ -80,7 +80,7 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex justify-center">
           <Link href="/">
@@ -90,7 +90,6 @@ export default function SignupPage() {
 
         <Card className="p-8">
           <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-slate-900">Créer un compte</h1>
-          <p className="mt-1 text-sm text-slate-500">Démarrez votre pilote gratuit.</p>
 
           {/* No org name asked here: a new Google account lands on CreateOrgForm from the dashboard. */}
           <div className="mt-6">
