@@ -71,7 +71,8 @@ export default function ShopDeck({
   }
 
   return (
-    <div>
+    // isolate : l'ordre des cartes reste entre elles, le menu collé en haut passe toujours devant.
+    <div className="isolate">
       <h2 id="essai-titre" className="mb-3 text-lg font-semibold leading-7">
         Essayez-le, posez une question
       </h2>

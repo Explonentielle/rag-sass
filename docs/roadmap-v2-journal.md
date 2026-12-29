@@ -2239,6 +2239,14 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-29 : menu recouvert par les cartes de l'accueil (P6.43)
+
+- Signalé par le fondateur : en défilant, les cartes passaient devant le menu collé
+  en haut, qui n'était plus cliquable à cet endroit. Leur ordre d'affichage (z-index)
+  égalait ou dépassait celui du menu. Corrigé avec `isolate` sur `ShopDeck`.
+- Vérifié page défilée et pendant l'animation, à 1366 et 390 px : défaut reproduit
+  en ligne, plus aucun point du menu recouvert après correction.
+
 ### 2026-12-29 : la maquette M devient la page d'accueil (P6.43, P6.40)
 
 Choix du fondateur : maquette M avec ses photos, et des cartes superposées à la
