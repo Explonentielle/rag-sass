@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg, getSessionUser } from '@/lib/org';
-import TaskRow, { type TaskRowData } from '@/components/TaskRow';
+import type { TaskRowData } from '@/components/TaskRow';
+import TaskLists from '@/components/TaskLists';
 import TaskComposer from '@/components/TaskComposer';
 import TasksToDocumentButton from '@/components/TasksToDocumentButton';
 import ClearDoneTasksButton from '@/components/ClearDoneTasksButton';
@@ -20,39 +21,6 @@ function compareTasks(a: TaskRowData, b: TaskRowData): number {
   if (dueA !== dueB) return dueA < dueB ? -1 : 1;
   if (a.priority !== b.priority) return a.priority === 'high' ? -1 : 1;
   return 0;
-}
-
-function TaskGroup({
-  title,
-  tone,
-  tasks,
-  calendarLabel,
-}: {
-  title: string;
-  tone?: 'danger';
-  tasks: TaskRowData[];
-  calendarLabel: string | null;
-}) {
-  if (tasks.length === 0) return null;
-  return (
-    <section aria-label={title} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-      <h2
-        className={`flex items-center gap-2 border-b border-slate-100 px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.1em] ${
-          tone === 'danger' ? 'text-danger-700' : 'text-brand-700'
-        }`}
-      >
-        {title}
-        <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-600">
-          {tasks.length}
-        </span>
-      </h2>
-      <ul className="divide-y divide-slate-100">
-        {tasks.map((t) => (
-          <TaskRow key={t.id} task={t} calendarLabel={calendarLabel} />
-        ))}
-      </ul>
-    </section>
-  );
 }
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: 'danger' | 'accent' }) {
@@ -78,6 +46,8 @@ export default async function TasksPage({ searchParams: searchParamsPromise }: {
     .from('tasks')
     .select('id, title, description, due_date, due_time, priority, remind_before_minutes, status, calendar_event_id, calendar_event_url, chatbots(name)')
     .eq('organization_id', org.id)
+    // Une lecture rend 1 000 lignes au plus : les actions à faire passent avant les terminées.
+    .order('status', { ascending: false })
     .order('created_at', { ascending: false });
   const rows = logQueryError('tasks_page.tasks_failed', { orgId: org.id }, tasksData, tasksError) ?? [];
 
@@ -171,7 +141,7 @@ export default async function TasksPage({ searchParams: searchParamsPromise }: {
           ) : (
             <div className="space-y-3">
               <ClearDoneTasksButton count={done.length} />
-              <TaskGroup title="Terminées" tasks={done} calendarLabel={null} />
+              <TaskLists key="terminees" groups={[{ title: 'Terminées', tasks: done }]} calendarLabel={null} done />
             </div>
           )
         ) : pending.length === 0 ? (
@@ -183,12 +153,17 @@ export default async function TasksPage({ searchParams: searchParamsPromise }: {
             </p>
           </div>
         ) : (
-          <div className="space-y-5">
-            <TaskGroup title="En retard" tone="danger" tasks={overdue} calendarLabel={calendarLabel} />
-            <TaskGroup title="Aujourd'hui" tasks={dueToday} calendarLabel={calendarLabel} />
-            <TaskGroup title="À venir" tasks={upcoming} calendarLabel={calendarLabel} />
-            <TaskGroup title="Sans échéance" tasks={undated} calendarLabel={calendarLabel} />
-          </div>
+          <TaskLists
+            key="a-faire"
+            groups={[
+              { title: 'En retard', tone: 'danger', tasks: overdue },
+              { title: 'Aujourd\'hui', tasks: dueToday },
+              { title: 'À venir', tasks: upcoming },
+              { title: 'Sans échéance', tasks: undated },
+            ]}
+            calendarLabel={calendarLabel}
+            done={false}
+          />
         )}
       </div>
     </div>

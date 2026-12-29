@@ -2,6 +2,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, MessageFeedback, MessageRole } from '@/types/database';
 import type { ChatTurn } from '@/lib/ai/openai';
 import { encryptText, decryptText } from '@/lib/crypto';
+import { CONVERSATIONS_LIST_MAX } from '@/lib/chat/conversationFilters';
+import { hasContactDetails } from '@/lib/agent/toolGuards';
+import { BULK_BATCH_MAX } from '@/lib/lists/batches';
 import { logError, logWarn } from '@/lib/logger';
 import {
   loadAttachmentsByMessage,
@@ -40,6 +43,8 @@ export interface AdminConversationSummary extends ConversationSummary {
   identity: { type: 'user'; userId: string } | { type: 'visitor'; visitorId: string };
   /** Files the visitor sent in this conversation, for the dashboard list. */
   files: ConversationAttachment[];
+  /** Coordonnées laissées par le visiteur (table leads), pour le nommer dans la liste. */
+  contact: string | null;
   /** Mise à la corbeille (roadmap V2 P6.7), null hors corbeille. */
   deletedAt: string | null;
 }
@@ -136,61 +141,62 @@ export async function listAllConversationsForChatbot(
   chatbotId: string,
   options: { trashed?: boolean } = {}
 ): Promise<AdminConversationSummary[]> {
-  const base = supabase
-    .from('conversations')
-    .select('id, created_at, updated_at, user_id, visitor_id, deleted_at')
-    .eq('chatbot_id', chatbotId);
-  const { data, error } = await (options.trashed ? base.not('deleted_at', 'is', null) : base.is('deleted_at', null)).order(
-    options.trashed ? 'deleted_at' : 'updated_at',
-    { ascending: false }
-  );
-
-  if (error) {
-    logError('conversations.list_all_failed', { chatbotId, error: error.message });
-    throw new Error(`Impossible de lister les conversations: ${error.message}`);
-  }
-  const conversations = data ?? [];
-  if (conversations.length === 0) return [];
-
-  const { data: firstMessages, error: msgError } = await supabase
-    .from('messages')
-    .select('conversation_id, content, created_at')
-    .in(
-      'conversation_id',
-      conversations.map((c) => c.id)
-    )
-    .eq('role', 'user')
-    .order('created_at', { ascending: true });
-
-  if (msgError) {
-    logError('conversations.list_all_titles_failed', { chatbotId, error: msgError.message });
-    throw new Error(`Impossible de charger les titres de conversation: ${msgError.message}`);
-  }
-
-  const titleByConversation = new Map<string, string>();
-  for (const msg of firstMessages ?? []) {
-    if (!titleByConversation.has(msg.conversation_id)) {
-      titleByConversation.set(msg.conversation_id, decryptText(msg.content));
+  const rows: AdminConversationRow[] = [];
+  // Une lecture rend 1 000 lignes au plus ; le premier message vient avec chaque conversation, sans longue liste d'identifiants.
+  for (let from = 0; from < CONVERSATIONS_LIST_MAX; from += READ_PAGE) {
+    const base = supabase
+      .from('conversations')
+      .select('id, created_at, updated_at, user_id, visitor_id, deleted_at, messages(content), leads(contact)')
+      .eq('chatbot_id', chatbotId)
+      .eq('messages.role', 'user')
+      .order('created_at', { referencedTable: 'messages', ascending: true })
+      .limit(1, { referencedTable: 'messages' });
+    const { data, error } = await (options.trashed ? base.not('deleted_at', 'is', null) : base.is('deleted_at', null))
+      .order(options.trashed ? 'deleted_at' : 'updated_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(from, from + READ_PAGE - 1)
+      .returns<AdminConversationRow[]>();
+    if (error) {
+      logError('conversations.list_all_failed', { chatbotId, error: error.message });
+      throw new Error(`Impossible de lister les conversations: ${error.message}`);
     }
+    rows.push(...(data ?? []));
+    if ((data ?? []).length < READ_PAGE) break;
   }
+  if (rows.length === 0) return [];
 
   const filesByConversation = await listFilesByConversationForChatbot(supabase, chatbotId);
 
-  return conversations.map((row) => ({
+  return rows.map((row) => ({
     id: row.id,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
-    title: titleByConversation.get(row.id) ?? null,
+    title: row.messages[0] ? decryptText(row.messages[0].content).slice(0, LISTED_TITLE_CHARS) : null,
     identity: row.user_id
       ? { type: 'user' as const, userId: row.user_id }
       : { type: 'visitor' as const, visitorId: row.visitor_id! },
     files: filesByConversation.get(row.id) ?? [],
+    contact: row.leads.map((lead) => decryptText(lead.contact).trim()).find(hasContactDetails) ?? null,
     deletedAt: row.deleted_at,
   }));
 }
 
+const READ_PAGE = 1000;
+const LISTED_TITLE_CHARS = 300;
+
+interface AdminConversationRow {
+  id: string;
+  created_at: string;
+  updated_at: string;
+  user_id: string | null;
+  visitor_id: string | null;
+  deleted_at: string | null;
+  messages: { content: string }[];
+  leads: { contact: string }[];
+}
+
 /** Conversations au plus par action groupée du tableau de bord (roadmap V2 P6.8). */
-export const CONVERSATIONS_BULK_MAX = 200;
+export const CONVERSATIONS_BULK_MAX = BULK_BATCH_MAX;
 
 /**
  * Met des conversations à la corbeille ou les en sort (roadmap V2 P6.7),

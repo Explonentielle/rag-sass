@@ -28,7 +28,7 @@ Corpus.ai ne fait pas de dimensionnement technique (charge, portée, épaisseur 
 
 Dans Corpus.ai, la qualification des prospects s'active dans l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations », section « Visiteurs intéressés » : cochez « Repérer les visiteurs intéressés ». Le corpus pose alors quelques questions aux visiteurs intéressés, évalue leur maturité (chaud, tiède ou froid) et lui propose d'être recontacté. Vous recevez un email dès qu'il laisse un email ou un téléphone.
 
-Les prospects qualifiés et les demandes de rappel des visiteurs sont aussi listés en tête de ce sous-onglet, section « Prospects à recontacter », du plus récent au plus ancien, avec leurs coordonnées et un résumé. Les visiteurs intéressés qui n'ont pas laissé de coordonnées sont regroupés dessous, sans email. Ils sont supprimés avec leur conversation.
+Les prospects qualifiés et les demandes de rappel des visiteurs sont aussi listés en tête de ce sous-onglet, section « Prospects à recontacter », du plus récent au plus ancien, avec leurs coordonnées et un résumé. Le menu « À recontacter » donne aussi accès aux visiteurs intéressés « Sans coordonnées », pour lesquels aucun email n'est envoyé. Une recherche et un filtre par niveau (rappel demandé, chaud, tiède, froid) aident à s'y retrouver ; cochez des prospects puis « Supprimer la sélection » pour les effacer. Sinon, ils sont supprimés avec leur conversation.
 
 Vous pouvez préciser ce qui fait un bon prospect pour vous (« Ce qui fait un bon prospect pour vous »), par exemple « budget minimum 5 000 €, zone Île-de-France, projet sous un mois ». Laissés vides, les critères sont génériques : besoin, budget, délai.
 
@@ -90,6 +90,10 @@ Oui. Dans Corpus.ai, l'onglet Suivi d'un corpus public, sous-onglet Conversation
 
 Une conversation supprimée part dans la corbeille, où elle reste restaurable pendant 30 jours, puis elle est effacée définitivement. Pour une demande d'effacement d'un visiteur au titre du RGPD, utilisez « Supprimer définitivement ».
 
+Pour retrouver une conversation, utilisez la recherche (question, email laissé, nom de fichier, identifiant) et les filtres : par client ou membre de l'équipe, par date (y compris « Plus de 30 jours ») et par contenu (coordonnées laissées, avec un fichier, sans message). Un visiteur qui a laissé son email ou son téléphone apparaît sous ces coordonnées ; cliquer sur son nom montre toutes ses conversations.
+
+Pour en supprimer beaucoup d'un coup : choisissez combien en afficher (25, 50, 100, 200 ou 1000), cochez « Tout sélectionner », ou « Sélectionner les N conversations » pour prendre toutes celles qui répondent aux filtres, puis « Supprimer la sélection ».
+
 Les conversations sans activité depuis 90 jours sont supprimées automatiquement.
 
 Pour un corpus Documents internes, les conversations se trouvent dans l'onglet Historique.
@@ -134,7 +138,7 @@ Les rappels partent par email à l'échéance, une heure avant ou la veille. Un 
 
 Pour un corpus Documents internes, l'option « Relever les actions des enregistrements vocaux », dans l'onglet Réglages, sous-onglet Capacités, ajoute à la page Actions les actions mentionnées dans vos réunions enregistrées. Exemple : un consultant enregistre son point client et retrouve les trois relances à faire dans ses Actions.
 
-La liste des actions peut aussi être exportée en document.
+La liste des actions peut aussi être exportée en document. Une recherche et des filtres (priorité, corpus) la réduisent ; le bouton « Sélectionner » permet de cocher plusieurs actions pour les marquer comme faites ou les supprimer d'un coup.
 
 ## Peut-on utiliser ses corpus Corpus.ai depuis Claude, Cursor ou n8n ?
 

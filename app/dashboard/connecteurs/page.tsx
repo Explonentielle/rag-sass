@@ -203,7 +203,7 @@ async function loadMcpJournal(
       .select('id, tool, summary, created_at, chatbot_id, api_key_id, previous, restored_at')
       .eq('organization_id', orgId)
       .order('created_at', { ascending: false })
-      .limit(100),
+      .limit(1000),
     supabase.from('api_keys').select('id, name').eq('organization_id', orgId),
   ]);
   if (error) logQueryError('connectors_page.journal_failed', { orgId }, null, error);

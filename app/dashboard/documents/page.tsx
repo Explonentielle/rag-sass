@@ -218,6 +218,10 @@ export default async function DocumentsPage({
         </p>
       )}
 
+      {matching > 25 && (
+        <PageSizeLinks current={librarySize(filters)} hrefFor={(size) => libraryHref(BASE_PATH, filters, 1, size)} noun="documents" />
+      )}
+
       {documents.length > 0 && (
         <DocumentSelectionProvider documentIds={documents.map((d) => d.id)}>
           <Card className="divide-y divide-slate-200">
@@ -261,9 +265,6 @@ export default async function DocumentsPage({
         </DocumentSelectionProvider>
       )}
 
-      {matching > 25 && (
-        <PageSizeLinks current={librarySize(filters)} hrefFor={(size) => libraryHref(BASE_PATH, filters, 1, size)} noun="documents" />
-      )}
       <Pagination
         label="Pages des documents"
         from={from}

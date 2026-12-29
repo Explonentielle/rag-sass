@@ -2239,6 +2239,28 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-29 : listes, filtres et suppression en masse (P6.44)
+
+Demande du fondateur : pouvoir afficher 50, 100, 1000 conversations, les supprimer en masse,
+filtrer par client, et avoir la même chose sur les listes semblables.
+
+- Outils communs : `components/ListTools.tsx` (nombre de lignes en haut de la liste, tout
+  sélectionner, puis toutes celles qui répondent aux filtres) et `lib/lists/batches.ts`
+  (lots de 200, arrêt au premier refus). La sélection se vide à chaque changement de filtre :
+  une ligne cachée n'est jamais supprimée.
+- Conversations : le choix 25 à 1000 existait tout en bas de la liste et les actions étaient
+  refusées au-delà de 200. Filtres par client ou membre, date (dont « plus de 30 jours »),
+  contenu ; un visiteur est nommé par l'email ou le téléphone qu'il a laissé. Lecture par
+  pages de 1 000, 5 000 au plus ; avant, rien n'apparaissait après la millième, et des titres
+  pouvaient manquer.
+- Prospects : liste filtrable et supprimable (`POST /api/chatbots/[id]/leads`), 1 000 au lieu
+  de 200. Actions : recherche, filtres, sélection à la demande (`POST /api/tasks/bulk`).
+  Documents générés : cases et suppression (`POST /api/generated-documents/bulk-delete`).
+  Documents analysés : recherche, pages et cases. Bibliothèque : nombre de lignes en haut.
+- Journal MCP (1 000 lignes au lieu de 100) et organisations de l'administration : recherche
+  et filtres, sans suppression, volontairement (trace de sécurité, comptes clients).
+- Non changés : corpus, modèles, membres, clés (listes courtes, suppression une par une).
+
 ### 2026-12-29 : démo sur mesure contre un email vérifié (P6.41)
 
 Accord du fondateur sur la proposition du jour (« oui vas y »).

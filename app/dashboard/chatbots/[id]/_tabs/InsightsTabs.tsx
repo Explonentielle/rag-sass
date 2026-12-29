@@ -68,7 +68,7 @@ export async function ConversationsTab({ chatbot }: TabProps) {
           : "Toutes les conversations de l'équipe avec ce corpus."
       }
     >
-      <ConversationsPanel chatbotId={chatbot.id} initialConversations={conversations} />
+      <ConversationsPanel chatbotId={chatbot.id} organizationId={chatbot.organization_id} initialConversations={conversations} />
     </TabSection>
   );
 }

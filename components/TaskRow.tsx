@@ -52,7 +52,16 @@ function Meta({ icon, children, tone = 'muted' }: { icon: React.ReactNode; child
   );
 }
 
-export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; calendarLabel: string | null }) {
+export default function TaskRow({
+  task,
+  calendarLabel,
+  selection,
+}: {
+  task: TaskRowData;
+  calendarLabel: string | null;
+  /** Sélection multiple en cours : une case remplace le rond « faite ». */
+  selection?: { checked: boolean; onToggle: () => void };
+}) {
   const confirm = useConfirm();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -148,27 +157,37 @@ export default function TaskRow({ task, calendarLabel }: { task: TaskRowData; ca
 
   return (
     <li className={`group flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-slate-50/70 ${loading ? 'opacity-60' : ''}`}>
-      <button
-        type="button"
-        role="checkbox"
-        aria-checked={done}
-        aria-label={done ? `Remettre « ${task.title} » à faire` : `Marquer « ${task.title} » comme faite`}
-        disabled={loading}
-        onClick={() => void send('PATCH', { status: done ? 'pending' : 'done' })}
-        className={`mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-          done
-            ? 'border-success-600 bg-success-600 text-white'
-            : task.priority === 'high'
-              ? 'border-brass-500 hover:bg-brass-50'
-              : 'border-slate-500 hover:border-slate-900'
-        }`}
-      >
-        {done && (
-          <svg viewBox="0 0 20 20" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={3} aria-hidden>
-            <path d="M5 10.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        )}
-      </button>
+      {selection ? (
+        <input
+          type="checkbox"
+          checked={selection.checked}
+          onChange={selection.onToggle}
+          aria-label={`Sélectionner « ${task.title} »`}
+          className="mt-0.5 h-6 w-6 flex-shrink-0 rounded border-slate-500"
+        />
+      ) : (
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={done}
+          aria-label={done ? `Remettre « ${task.title} » à faire` : `Marquer « ${task.title} » comme faite`}
+          disabled={loading}
+          onClick={() => void send('PATCH', { status: done ? 'pending' : 'done' })}
+          className={`mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+            done
+              ? 'border-success-600 bg-success-600 text-white'
+              : task.priority === 'high'
+                ? 'border-brass-500 hover:bg-brass-50'
+                : 'border-slate-500 hover:border-slate-900'
+          }`}
+        >
+          {done && (
+            <svg viewBox="0 0 20 20" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={3} aria-hidden>
+              <path d="M5 10.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
+        </button>
+      )}
 
       <div className="min-w-0 flex-1">
         <p className={`break-words text-sm font-medium ${done ? 'text-slate-500 line-through' : 'text-slate-900'}`}>

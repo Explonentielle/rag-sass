@@ -6,7 +6,16 @@ import { Card, Input, Select } from '@/components/ui/Card';
 import { SkeletonBlock } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
-import { DEFAULT_LIST_PAGE_SIZE, LIST_PAGE_SIZES } from '@/lib/documents/listView';
+import { ListSelectionBar, ShowMore, useListTools } from '@/components/ListTools';
+import {
+  CONVERSATIONS_LIST_MAX,
+  filterConversations,
+  listPeople,
+  NO_CONVERSATION_FILTER,
+  personKey,
+  type ConversationFilters,
+} from '@/lib/chat/conversationFilters';
+import { postBatch, runInBatches } from '@/lib/lists/batches';
 
 interface AdminConversationSummary {
   id: string;
@@ -15,6 +24,7 @@ interface AdminConversationSummary {
   title: string | null;
   identity: { type: 'user'; userId: string } | { type: 'visitor'; visitorId: string };
   files: { id: string; filename: string }[];
+  contact: string | null;
   deletedAt?: string | null;
 }
 
@@ -33,6 +43,7 @@ function formatDate(iso: string): string {
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    timeZone: 'Europe/Paris',
   });
 }
 
@@ -110,33 +121,30 @@ function ConversationDetail({ chatbotId, conversationId }: { chatbotId: string; 
 // réversible 30 jours (roadmap V2 P6.7), sélection multiple, filtres et
 // affichage par pages (P6.8). La suppression définitive reste possible pour
 // une demande d'effacement RGPD.
-const BULK_MAX = 200;
 type View = 'active' | 'trash';
-type Who = 'all' | 'visitor' | 'user';
-type Period = 'all' | '7' | '30';
+// Au-delà, une confirmation avant la corbeille : une page entière partie d'un clic se remarque trop tard.
+const CONFIRM_TRASH_FROM = 10;
 
 function plural(n: number, word: string): string {
-  return `${n} ${word}${n > 1 ? 's' : ''}`;
+  return `${n.toLocaleString('fr-FR')} ${word}${n > 1 ? 's' : ''}`;
 }
 
 export default function ConversationsPanel({
   chatbotId,
+  organizationId,
   initialConversations,
 }: {
   chatbotId: string;
+  organizationId: string;
   initialConversations: AdminConversationSummary[];
 }) {
   const confirm = useConfirm();
   const router = useRouter();
   const [view, setView] = useState<View>('active');
   const [lists, setLists] = useState<Record<View, AdminConversationSummary[] | null>>({ active: initialConversations, trash: null });
-  const [query, setQuery] = useState('');
-  const [who, setWho] = useState<Who>('all');
-  const [period, setPeriod] = useState<Period>('all');
-  // Taille des tranches affichées : 25 par défaut, comme toutes les listes (2026-12-24).
-  const [pageSize, setPageSize] = useState<number>(DEFAULT_LIST_PAGE_SIZE);
-  const [shown, setShown] = useState<number>(DEFAULT_LIST_PAGE_SIZE);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [filters, setFilters] = useState<ConversationFilters>(NO_CONVERSATION_FILTER);
+  const [memberEmails, setMemberEmails] = useState<ReadonlyMap<string, string>>(new Map());
+  const [progress, setProgress] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -157,52 +165,49 @@ export default function ConversationsPanel({
     };
   }, [view, lists.trash, chatbotId]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const since = period === 'all' ? 0 : Date.now() - Number(period) * 86_400_000;
-    return (conversations ?? []).filter((c) => {
-      const identityValue = c.identity.type === 'user' ? c.identity.userId : c.identity.visitorId;
-      if (who !== 'all' && c.identity.type !== who) return false;
-      if (since && new Date(c.updatedAt).getTime() < since) return false;
-      return !q || (c.title ?? '').toLowerCase().includes(q) || identityValue.toLowerCase().includes(q);
-    });
-  }, [conversations, query, who, period]);
+  const hasTeam = (conversations ?? []).some((c) => c.identity.type === 'user');
+  useEffect(() => {
+    if (!hasTeam) return;
+    let cancelled = false;
+    fetch(`/api/organizations/${organizationId}/members`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body: { members?: { userId: string; email: string }[] } | null) => {
+        if (!cancelled && Array.isArray(body?.members)) setMemberEmails(new Map(body.members.map((m) => [m.userId, m.email])));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [hasTeam, organizationId]);
 
-  const visible = filtered.slice(0, shown);
-  const allVisibleSelected = visible.length > 0 && visible.every((c) => selected.has(c.id));
+  const people = useMemo(() => listPeople(conversations ?? [], memberEmails), [conversations, memberEmails]);
+  const labels = useMemo(() => new Map(people.map((p) => [p.key, p.label])), [people]);
+  const filtered = useMemo(
+    () => filterConversations(conversations ?? [], filters, labels, Date.now()),
+    [conversations, filters, labels]
+  );
+  const filteredIds = useMemo(() => filtered.map((c) => c.id), [filtered]);
+  const tools = useListTools(filteredIds, JSON.stringify([view, filters]));
+  const visible = filtered.slice(0, tools.visibleIds.length);
+  const isFiltered = JSON.stringify(filters) !== JSON.stringify(NO_CONVERSATION_FILTER);
+  const visitors = people.filter((p) => p.type === 'visitor');
+  const team = people.filter((p) => p.type === 'user');
+  // Personne choisie dans une vue et absente de l'autre : gardée dans le menu, sinon il afficherait un autre nom.
+  const missingPerson = filters.person.includes(':') && !labels.has(filters.person) ? filters.person : null;
+
+  function patchFilters(patch: Partial<ConversationFilters>) {
+    setFilters((prev) => ({ ...prev, ...patch }));
+  }
 
   function switchView(next: View) {
     setView(next);
-    setSelected(new Set());
-    setShown(pageSize);
     setMessage(null);
     setExpandedId(null);
   }
 
-  function toggle(id: string) {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
-  function toggleAllVisible() {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      for (const c of visible) {
-        if (allVisibleSelected) next.delete(c.id);
-        else next.add(c.id);
-      }
-      return next;
-    });
-  }
-
   async function run(action: 'trash' | 'restore' | 'delete', ids: string[]) {
     if (ids.length === 0) return;
-    if (ids.length > BULK_MAX) {
-      setMessage({ text: `${BULK_MAX} conversations au plus par action : réduisez la sélection.`, error: true });
+    if (action === 'trash' && ids.length >= CONFIRM_TRASH_FROM && !(await confirm({ title: `Mettre ${plural(ids.length, 'conversation')} à la corbeille ?`, message: 'Vous pourrez les restaurer pendant 30 jours.', confirmLabel: 'Mettre à la corbeille', tone: 'danger' }))) {
       return;
     }
     if (action === 'delete' && !(await confirm({ title: `Supprimer définitivement ${plural(ids.length, 'conversation')} ?`, message: 'Tous leurs messages seront effacés. Cette action est irréversible.', confirmLabel: 'Supprimer définitivement', tone: 'danger' }))) {
@@ -210,18 +215,12 @@ export default function ConversationsPanel({
     }
     setBusy(true);
     setMessage(null);
-    const res = await fetch(`/api/chatbots/${chatbotId}/conversations`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action, ids }),
-    }).catch(() => null);
-    const body = await res?.json().catch(() => ({}));
+    const result = await runInBatches(ids, (batch) => postBatch(`/api/chatbots/${chatbotId}/conversations`, { action, ids: batch }), {
+      onProgress: (done, total) => done < total && setProgress(`${done.toLocaleString('fr-FR')} sur ${total.toLocaleString('fr-FR')}…`),
+    });
     setBusy(false);
-    if (!res?.ok) {
-      setMessage({ text: body?.error || 'L’action a échoué.', error: true });
-      return;
-    }
-    const moved = new Set(ids);
+    setProgress(null);
+    const moved = new Set(result.doneIds);
     const leaving = (lists[view] ?? []).filter((c) => moved.has(c.id));
     setLists((prev) => ({
       ...prev,
@@ -230,20 +229,20 @@ export default function ConversationsPanel({
       ...(action === 'trash' && prev.trash ? { trash: [...leaving.map((c) => ({ ...c, deletedAt: new Date().toISOString() })), ...prev.trash] } : {}),
       ...(action === 'restore' && prev.active ? { active: [...leaving.map((c) => ({ ...c, deletedAt: null })), ...prev.active] } : {}),
     }));
-    setSelected(new Set());
-    const count = body?.count ?? ids.length;
-    setMessage({
-      text:
-        action === 'trash'
-          ? `${plural(count, 'conversation')} mise${count > 1 ? 's' : ''} à la corbeille. Restaurable pendant 30 jours.`
-          : action === 'restore'
-            ? `${plural(count, 'conversation')} restaurée${count > 1 ? 's' : ''}.`
-            : `${plural(count, 'conversation')} supprimée${count > 1 ? 's' : ''} définitivement.`,
-    });
+    tools.clear();
+    const count = result.count;
+    const doneText =
+      action === 'trash'
+        ? `${plural(count, 'conversation')} mise${count > 1 ? 's' : ''} à la corbeille. Restaurable${count > 1 ? 's' : ''} pendant 30 jours.`
+        : action === 'restore'
+          ? `${plural(count, 'conversation')} restaurée${count > 1 ? 's' : ''}.`
+          : `${plural(count, 'conversation')} supprimée${count > 1 ? 's' : ''} définitivement.`;
+    setMessage(result.error ? { text: [count > 0 ? doneText : '', result.error].filter(Boolean).join(' '), error: true } : { text: doneText });
     router.refresh();
   }
 
-  const selectedIds = [...selected];
+  const selectedIds = tools.selectedIds;
+  const nothing = busy || selectedIds.length === 0;
   const tabClass = (active: boolean) =>
     `min-h-9 rounded-lg px-3 text-sm transition-colors ${active ? 'bg-slate-900 font-semibold text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`;
 
@@ -265,30 +264,61 @@ export default function ConversationsPanel({
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        <div className="min-w-[14rem] flex-1">
-          <Input
-            type="text"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setShown(pageSize);
-            }}
-            placeholder="Rechercher par titre ou identifiant…"
-            aria-label="Rechercher une conversation"
-          />
-        </div>
-        <Select value={who} onChange={(e) => setWho(e.target.value as Who)} className="shrink-0" aria-label="Filtrer par interlocuteur">
-          <option value="all">Tous</option>
-          <option value="visitor">Visiteurs</option>
-          <option value="user">Équipe</option>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(14rem,2fr)_minmax(12rem,1.4fr)_auto_auto]">
+        <Input
+          type="search"
+          value={filters.query}
+          onChange={(e) => patchFilters({ query: e.target.value })}
+          placeholder="Rechercher : question, email, fichier…"
+          aria-label="Rechercher une conversation"
+        />
+        <Select value={filters.person} onChange={(e) => patchFilters({ person: e.target.value })} aria-label="Filtrer par client">
+          <option value="all">Tous les clients</option>
+          <option value="visitor">Tous les visiteurs</option>
+          <option value="user">Toute l’équipe</option>
+          {missingPerson && <option value={missingPerson}>Personne choisie (0)</option>}
+          {visitors.length > 0 && (
+            <optgroup label="Un client">
+              {visitors.map((p) => (
+                <option key={p.key} value={p.key}>
+                  {p.label} ({p.count})
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {team.length > 0 && (
+            <optgroup label="Un membre de l’équipe">
+              {team.map((p) => (
+                <option key={p.key} value={p.key}>
+                  {p.label} ({p.count})
+                </option>
+              ))}
+            </optgroup>
+          )}
         </Select>
-        <Select value={period} onChange={(e) => setPeriod(e.target.value as Period)} className="shrink-0" aria-label="Filtrer par date">
+        <Select value={filters.period} onChange={(e) => patchFilters({ period: e.target.value as ConversationFilters['period'] })} aria-label="Filtrer par date">
           <option value="all">Toutes les dates</option>
+          <option value="1">Dernières 24 heures</option>
           <option value="7">7 derniers jours</option>
           <option value="30">30 derniers jours</option>
+          <option value="old30">Plus de 30 jours</option>
+          <option value="old60">Plus de 60 jours</option>
+        </Select>
+        <Select value={filters.content} onChange={(e) => patchFilters({ content: e.target.value as ConversationFilters['content'] })} aria-label="Filtrer par contenu">
+          <option value="all">Tous les contenus</option>
+          <option value="contact">Coordonnées laissées</option>
+          <option value="files">Avec un fichier</option>
+          <option value="empty">Sans message</option>
         </Select>
       </div>
+      {isFiltered && (
+        <button type="button" onClick={() => setFilters(NO_CONVERSATION_FILTER)} className="min-h-9 text-sm font-medium text-brand-700 hover:text-brand-800">
+          Effacer les filtres
+        </button>
+      )}
+      {(conversations?.length ?? 0) >= CONVERSATIONS_LIST_MAX && (
+        <p className="text-sm text-slate-600">Seules les {CONVERSATIONS_LIST_MAX.toLocaleString('fr-FR')} plus récentes sont chargées : les suivantes apparaissent quand vous en supprimez.</p>
+      )}
 
       {message && <p className={`text-sm ${message.error ? 'text-danger-600' : 'text-success-700'}`}>{message.text}</p>}
 
@@ -304,44 +334,34 @@ export default function ConversationsPanel({
         </Card>
       ) : (
         <Card className="divide-y divide-slate-200 overflow-hidden">
-          <div className={`flex flex-wrap items-center gap-3 px-5 py-2.5 text-sm ${selected.size > 0 ? 'bg-brand-50 text-brand-700' : 'bg-slate-50 text-slate-600'}`}>
-            <label className="flex min-h-9 items-center gap-2">
-              <input type="checkbox" checked={allVisibleSelected} onChange={toggleAllVisible} className="h-5 w-5 rounded border-slate-500" />
-              Tout sélectionner ({visible.length} affichée{visible.length > 1 ? 's' : ''})
-            </label>
-            <span className="text-slate-500">
-              {plural(filtered.length, 'conversation')}
-              {selected.size > 0 && ` · ${selected.size} sélectionnée${selected.size > 1 ? 's' : ''}`}
-            </span>
-            {selected.size > 0 && (
-              <div className="ml-auto flex flex-wrap gap-2">
-                {view === 'active' ? (
-                  <Button size="sm" variant="secondary" disabled={busy} onClick={() => run('trash', selectedIds)}>
-                    Mettre à la corbeille ({selected.size})
-                  </Button>
-                ) : (
-                  <>
-                    <Button size="sm" variant="secondary" disabled={busy} onClick={() => run('restore', selectedIds)}>
-                      Restaurer ({selected.size})
-                    </Button>
-                    <Button size="sm" variant="danger" disabled={busy} onClick={() => run('delete', selectedIds)}>
-                      Supprimer définitivement ({selected.size})
-                    </Button>
-                  </>
-                )}
-              </div>
+          <ListSelectionBar tools={tools} matchingIds={filteredIds} noun="conversation" busy={busy}>
+            {view === 'active' ? (
+              <Button size="sm" variant="danger" disabled={nothing} onClick={() => run('trash', selectedIds)}>
+                {progress ?? 'Supprimer la sélection'}
+              </Button>
+            ) : (
+              <>
+                <Button size="sm" variant="secondary" disabled={nothing} onClick={() => run('restore', selectedIds)}>
+                  {progress ?? 'Restaurer'}
+                </Button>
+                <Button size="sm" variant="danger" disabled={nothing} onClick={() => run('delete', selectedIds)}>
+                  Supprimer définitivement
+                </Button>
+              </>
             )}
-          </div>
+          </ListSelectionBar>
 
           {visible.map((c) => {
             const isExpanded = expandedId === c.id;
+            const person = personKey(c.identity);
             return (
               <div key={c.id}>
                 <div className="flex items-center justify-between gap-4 px-5 py-4 text-sm">
                   <input
                     type="checkbox"
-                    checked={selected.has(c.id)}
-                    onChange={() => toggle(c.id)}
+                    checked={tools.isSelected(c.id)}
+                    disabled={busy}
+                    onChange={() => tools.toggle(c.id)}
                     className="h-5 w-5 flex-shrink-0 rounded border-slate-500"
                     aria-label={`Sélectionner « ${c.title ?? 'Sans message'} »`}
                   />
@@ -364,21 +384,22 @@ export default function ConversationsPanel({
                           clipRule="evenodd"
                         />
                       </svg>
-                      <div className="min-w-0">
-                        <p className="truncate font-medium text-slate-900">
-                          {c.title ?? <span className="italic text-slate-500">Sans message</span>}
-                        </p>
-                        <p className="mt-0.5 text-xs text-slate-500">
-                          {formatDate(c.updatedAt)} ·{' '}
-                          {c.identity.type === 'user' ? (
-                            <span className="rounded bg-brand-50 px-1.5 py-0.5 text-brand-700">Équipe</span>
-                          ) : (
-                            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600">Visiteur {c.identity.visitorId.slice(0, 8)}</span>
-                          )}
-                          {c.deletedAt && <> · mise à la corbeille le {formatDate(c.deletedAt)}</>}
-                        </p>
-                      </div>
+                      <span className="line-clamp-2 min-w-0 break-words font-medium text-slate-900 sm:line-clamp-1">
+                        {c.title ?? <span className="italic text-slate-500">Sans message</span>}
+                      </span>
                     </button>
+                    <p className="ml-[1.375rem] mt-0.5 text-xs text-slate-500">
+                      {formatDate(c.updatedAt)} ·{' '}
+                      <button
+                        type="button"
+                        onClick={() => patchFilters({ person })}
+                        title="Voir seulement ses conversations"
+                        className={`max-w-full truncate rounded px-1.5 py-0.5 align-bottom hover:underline ${c.identity.type === 'user' ? 'bg-brand-50 text-brand-700' : 'bg-slate-100 text-slate-700'}`}
+                      >
+                        {labels.get(person)}
+                      </button>
+                      {c.deletedAt && <> · mise à la corbeille le {formatDate(c.deletedAt)}</>}
+                    </p>
                     {c.files.length > 0 && (
                       <ul className="ml-[1.375rem] mt-1.5 space-y-0.5">
                         {c.files.map((f) => (
@@ -394,7 +415,7 @@ export default function ConversationsPanel({
                   <div className="flex flex-shrink-0 gap-2">
                     {view === 'active' ? (
                       <Button size="sm" variant="ghost" disabled={busy} onClick={() => run('trash', [c.id])}>
-                        Corbeille
+                        Supprimer
                       </Button>
                     ) : (
                       <>
@@ -415,33 +436,7 @@ export default function ConversationsPanel({
           {filtered.length === 0 && (
             <div className="px-5 py-10 text-center text-sm text-slate-500">Aucune conversation ne correspond à ces filtres.</div>
           )}
-          {filtered.length > DEFAULT_LIST_PAGE_SIZE && (
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
-              <div className="flex flex-wrap items-center gap-1 text-sm text-slate-600" role="group" aria-label="Nombre de conversations par page">
-                <span className="mr-1">Afficher</span>
-                {LIST_PAGE_SIZES.map((size) => (
-                  <button
-                    key={size}
-                    type="button"
-                    aria-pressed={size === pageSize}
-                    onClick={() => {
-                      setPageSize(size);
-                      setShown(size);
-                    }}
-                    className={`rounded-md px-2 py-0.5 ${size === pageSize ? 'bg-slate-900 font-medium text-white' : 'hover:bg-slate-100'}`}
-                  >
-                    {size}
-                  </button>
-                ))}
-                <span className="ml-1">à la fois</span>
-              </div>
-              {filtered.length > shown && (
-                <Button size="sm" variant="secondary" onClick={() => setShown((n) => n + pageSize)}>
-                  Afficher {Math.min(pageSize, filtered.length - shown)} de plus ({filtered.length - shown} restantes)
-                </Button>
-              )}
-            </div>
-          )}
+          <ShowMore tools={tools} total={filtered.length} />
         </Card>
       )}
     </div>

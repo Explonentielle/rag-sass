@@ -8,6 +8,7 @@ import { CONNECTORS_ALLOWED_PLANS, GENERATED_DOCS_ALLOWED_PLANS } from '@/lib/bi
 import { logQueryError } from '@/lib/supabaseResult';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Pagination } from '@/components/ui/Pagination';
+import { DocumentCheckbox, DocumentSelectionProvider } from '@/components/DocumentSelection';
 import PageSizeLinks from '@/components/PageSizeLinks';
 import { DEFAULT_LIST_PAGE_SIZE } from '@/lib/documents/listView';
 import { Badge, Input, Label, Select } from '@/components/ui/Card';
@@ -130,6 +131,10 @@ export default async function GeneratedDocumentsPage({
         </p>
       )}
 
+      {matching > 25 && (
+        <PageSizeLinks current={librarySize(filters)} hrefFor={(size) => libraryHref(BASE_PATH, filters, 1, size)} noun="documents" />
+      )}
+
       {docs.length === 0 && filtered ? null : docs.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 px-6 py-12 text-center">
           <p className="font-medium text-slate-900">Aucun document pour l&apos;instant</p>
@@ -139,38 +144,38 @@ export default async function GeneratedDocumentsPage({
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          {docs.map((doc) => {
-            const chatbot = Array.isArray(doc.chatbots) ? doc.chatbots[0] : doc.chatbots;
-            return (
-              <li key={doc.id}>
-                <Link
-                  href={`/dashboard/bibliotheque/generes/${doc.id}`}
-                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-slate-50"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-slate-900">{doc.title}</p>
-                    <p className="mt-0.5 text-xs text-slate-600">
-                      {ORIGIN_LABELS[doc.origin as GeneratedDocumentOrigin]}
-                      {chatbot?.name ? ` · ${chatbot.name}` : ''} ·{' '}
-                      {new Date(doc.created_at).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' })}
-                    </p>
-                  </div>
-                  {doc.memory_document_id && (
-                    <Badge tone="green" dot>
-                      Dans la mémoire
-                    </Badge>
-                  )}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <DocumentSelectionProvider kind="generated" documentIds={docs.map((d) => d.id)}>
+          <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            {docs.map((doc) => {
+              const chatbot = Array.isArray(doc.chatbots) ? doc.chatbots[0] : doc.chatbots;
+              return (
+                <li key={doc.id} className="flex items-center gap-3 pl-5 hover:bg-slate-50">
+                  <DocumentCheckbox documentId={doc.id} label={doc.title} />
+                  <Link
+                    href={`/dashboard/bibliotheque/generes/${doc.id}`}
+                    className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3 py-4 pr-5"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium text-slate-900">{doc.title}</p>
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        {ORIGIN_LABELS[doc.origin as GeneratedDocumentOrigin]}
+                        {chatbot?.name ? ` · ${chatbot.name}` : ''} ·{' '}
+                        {new Date(doc.created_at).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' })}
+                      </p>
+                    </div>
+                    {doc.memory_document_id && (
+                      <Badge tone="green" dot>
+                        Dans la mémoire
+                      </Badge>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </DocumentSelectionProvider>
       )}
 
-      {matching > 25 && (
-        <PageSizeLinks current={librarySize(filters)} hrefFor={(size) => libraryHref(BASE_PATH, filters, 1, size)} noun="documents" />
-      )}
       <Pagination
         label="Pages des documents générés"
         from={from}

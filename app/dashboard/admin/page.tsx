@@ -11,6 +11,7 @@ import { getHealthReport } from '@/lib/monitoring/health';
 import { PLAN_LABELS } from '@/lib/billing/plans';
 import { Badge, Card } from '@/components/ui/Card';
 import { PageHeader, SectionHeading, Stat } from '@/components/ui/Page';
+import AdminOrganizationsTable from '@/components/AdminOrganizationsTable';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { loadPlatformCapacity, type Gauge } from '@/lib/admin/platformCapacity';
 import { formatBytes } from '@/lib/billing/credits';
@@ -143,34 +144,19 @@ export default async function AdminPage() {
 
       <section className="space-y-4">
         <SectionHeading title="Organisations" />
-        <Card className="overflow-x-auto">
-          <table className="w-full min-w-[40rem] text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-4 py-2 font-semibold">Organisation</th>
-                <th className="px-4 py-2 font-semibold">Palier</th>
-                <th className="px-4 py-2 font-semibold">Créée le</th>
-                <th className="px-4 py-2 text-right font-semibold">Questions</th>
-                <th className="px-4 py-2 text-right font-semibold">Sans réponse</th>
-                <th className="px-4 py-2 text-right font-semibold">Crédits</th>
-                <th className="px-4 py-2 font-semibold">Support autorisé</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {overview.organizations.map((o) => (
-                <tr key={o.id}>
-                  <td className="px-4 py-2.5 font-medium text-slate-900">{o.name}</td>
-                  <td className="px-4 py-2.5 text-slate-600">{PLAN_LABELS[o.plan]}</td>
-                  <td className="whitespace-nowrap px-4 py-2.5 text-slate-600">{formatDate(o.createdAt)}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums">{o.questions}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums">{o.corpora.reduce((n, c) => n + c.unanswered, 0)}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums">{o.credits.toLocaleString('fr-FR')}</td>
-                  <td className="px-4 py-2.5">{o.supportAccess ? <Badge tone="green">Oui</Badge> : <span className="text-slate-500">Non</span>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
+        <AdminOrganizationsTable
+          rows={overview.organizations.map((o) => ({
+            id: o.id,
+            name: o.name,
+            plan: PLAN_LABELS[o.plan],
+            createdAt: o.createdAt,
+            createdLabel: formatDate(o.createdAt),
+            questions: o.questions,
+            unanswered: o.corpora.reduce((n, c) => n + c.unanswered, 0),
+            credits: o.credits,
+            supportAccess: o.supportAccess,
+          }))}
+        />
       </section>
 
       <section className="space-y-4">

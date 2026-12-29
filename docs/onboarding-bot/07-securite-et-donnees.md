@@ -57,7 +57,7 @@ Les fichiers envoyés par les visiteurs sont supprimés avec leur conversation. 
 
 ## Comment supprimer les données d'un visiteur dans Corpus.ai (RGPD) ?
 
-Quand un visiteur de votre site demande l'effacement de ses données, ouvrez l'onglet Suivi du corpus dans Corpus.ai, sous-onglet Conversations, retrouvez sa conversation et choisissez « Supprimer définitivement ». Ses messages et les fichiers qu'il a envoyés sont alors effacés, sans passer par la corbeille.
+Quand un visiteur de votre site demande l'effacement de ses données, ouvrez l'onglet Suivi du corpus dans Corpus.ai, sous-onglet Conversations, filtrez par client pour ne voir que ses conversations, sélectionnez-les et cliquez sur « Supprimer la sélection ». Ouvrez ensuite la Corbeille de cette même page, sélectionnez-les et choisissez « Supprimer définitivement » : ses messages et les fichiers qu'il a envoyés sont effacés tout de suite.
 
 Si la conversation avait déclenché un envoi vers votre CRM ou un email de notification, pensez à supprimer aussi ces informations dans vos propres outils : Corpus.ai ne les contrôle plus une fois transmises.
 

@@ -15,7 +15,33 @@ interface SelectionState {
 
 const SelectionContext = createContext<SelectionState | null>(null);
 
-export function DocumentSelectionProvider({ documentIds, children }: { documentIds: string[]; children: React.ReactNode }) {
+const plural = (count: number) => `${count.toLocaleString('fr-FR')} document${count > 1 ? 's' : ''}`;
+
+// Documents importés : corbeille ; documents générés : suppression définitive (pas de corbeille pour eux).
+const KINDS = {
+  imported: {
+    url: '/api/documents/bulk-delete',
+    title: (count: number) => `Mettre ${plural(count)} à la corbeille ?`,
+    message: (count: number) => `Le corpus ne s’en servira plus. Vous pourrez ${count > 1 ? 'les' : 'le'} restaurer pendant 30 jours depuis la corbeille, en bas de l’onglet Connaissances du corpus.`,
+    confirmLabel: 'Mettre à la corbeille',
+  },
+  generated: {
+    url: '/api/generated-documents/bulk-delete',
+    title: (count: number) => `Supprimer ${plural(count)} ?`,
+    message: () => 'La suppression est définitive. Ils sont aussi retirés de la mémoire de leur corpus et leurs envois planifiés sont annulés.',
+    confirmLabel: 'Supprimer',
+  },
+} as const;
+
+export function DocumentSelectionProvider({
+  documentIds,
+  kind = 'imported',
+  children,
+}: {
+  documentIds: string[];
+  kind?: keyof typeof KINDS;
+  children: React.ReactNode;
+}) {
   const confirm = useConfirm();
   const router = useRouter();
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -46,7 +72,8 @@ export function DocumentSelectionProvider({ documentIds, children }: { documentI
   async function handleDelete() {
     const ids = [...selected];
     const count = ids.length;
-    if (!(await confirm({ title: `Mettre ${count} document${count > 1 ? 's' : ''} à la corbeille ?`, message: `Le corpus ne s’en servira plus. Vous pourrez ${count > 1 ? 'les' : 'le'} restaurer pendant 30 jours depuis la corbeille, en bas de l’onglet Connaissances du corpus.`, confirmLabel: 'Mettre à la corbeille', tone: 'danger' }))) return;
+    const texts = KINDS[kind];
+    if (!(await confirm({ title: texts.title(count), message: texts.message(count), confirmLabel: texts.confirmLabel, tone: 'danger' }))) return;
     setDeleting(true);
     setError(null);
     let done = 0;
@@ -54,7 +81,7 @@ export function DocumentSelectionProvider({ documentIds, children }: { documentI
     for (let i = 0; i < ids.length; i += BULK_DELETE_MAX) {
       const batch = ids.slice(i, i + BULK_DELETE_MAX);
       if (count > BULK_DELETE_MAX) setProgress(`${done} / ${count} supprimés…`);
-      const res = await fetch('/api/documents/bulk-delete', {
+      const res = await fetch(texts.url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ documentIds: batch }),
