@@ -2,6 +2,8 @@
 // docs/roadmap.md item 31). No Node-only APIs here: imported from both
 // app/api/public-chat/route.ts and proxy.ts (both on the Node.js runtime).
 
+import { withWwwVariants } from './installGuide';
+
 /** Origin of the request itself — Origin header for fetch/XHR calls, falling
  * back to Referer's origin (some cross-site navigations omit Origin). */
 export function getRequestOrigin(request: Request): string | null {
@@ -21,7 +23,8 @@ export function getRequestOrigin(request: Request): string | null {
 export function isOriginAllowed(origin: string | null, allowedOrigins: string[]): boolean {
   if (allowedOrigins.length === 0) return true;
   if (!origin) return false;
-  return allowedOrigins.includes(origin);
+  // Avec ou sans « www », c'est le même site : une adresse réglée hors de l'onglet Installer n'a qu'une des deux formes.
+  return withWwwVariants(allowedOrigins).includes(origin);
 }
 
 /**

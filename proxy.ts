@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { withWwwVariants } from '@/lib/chat/installGuide';
 import { hasSecondFactor, needsSecondFactor, secondFactorGate } from '@/lib/auth/secondFactor';
 
 /**
@@ -59,7 +60,7 @@ export async function proxy(request: NextRequest) {
     if (access.allowedOrigins.length > 0) {
       response.headers.set(
         'Content-Security-Policy',
-        `frame-ancestors 'self' ${access.allowedOrigins.join(' ')}`
+        `frame-ancestors 'self' ${withWwwVariants(access.allowedOrigins).join(' ')}`
       );
     }
     return response;

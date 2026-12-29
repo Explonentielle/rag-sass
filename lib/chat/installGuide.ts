@@ -28,6 +28,7 @@ export function withWwwVariants(origins: string[]): string[] {
   const out: string[] = [];
   for (const origin of origins) {
     out.push(origin);
+    if (!URL.canParse(origin)) continue;
     const url = new URL(origin);
     const host = url.hostname;
     // Ni IP, ni localhost, ni sous-domaine autre que www (boutique.monsite.fr reste tel quel).

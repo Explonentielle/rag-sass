@@ -2261,6 +2261,28 @@ filtrer par client, et avoir la même chose sur les listes semblables.
   et filtres, sans suppression, volontairement (trace de sécurité, comptes clients).
 - Non changés : corpus, modèles, membres, clés (listes courtes, suppression une par une).
 
+### 2026-12-29 : widget en rond gris chez Lire et Créer (P6.45)
+
+- Signalé par le fondateur, capture à l'appui. Reproduit dans un vrai navigateur : le site
+  répond avec et sans « www » sans redirection, le corpus « Catalogue » n'autorisait que
+  l'adresse sans « www ». Avec « www », le navigateur bloquait le cadre (`frame-ancestors`)
+  et affichait son fond gris dans la bulle.
+- L'onglet Installer ajoute déjà les deux formes, mais pas les autres chemins (outil MCP
+  `set_settings`). Corrigé à la lecture (`proxy.ts`, `isOriginAllowed`) : vaut pour tous
+  les corpus, sans toucher aux réglages du client. C'était le seul corpus public concerné.
+- `widget.js` : cadre invisible jusqu'au premier message de l'iframe.
+
+### 2026-12-29 : passage d'une carte à l'autre plus fluide, page de création de compte (P6.43)
+
+- « L'animation n'est pas fluide ». Mesuré : arrêt au milieu du mouvement, échange de plan
+  des cartes en plein chevauchement, chat de la seconde carte construit au clic (trou de
+  108 ms, processeur ralenti 4 fois), hauteur des onglets animée.
+- Refait : la carte choisie avance d'un seul mouvement, celle qu'on quitte s'efface vers la
+  gauche puis se range derrière ; échange de plan quand elle est invisible. Seuls la
+  position et l'opacité bougent. Chats préparés 1,5 s après l'arrivée. 560 ms au lieu de 700.
+- Création de compte : mention « Démarrez votre pilote gratuit. » retirée. Marge en haut et
+  en bas des cinq pages de compte, où le logo touchait le bord sur un écran bas.
+
 ### 2026-12-29 : démo sur mesure contre un email vérifié (P6.41)
 
 Accord du fondateur sur la proposition du jour (« oui vas y »).

@@ -56,6 +56,13 @@ describe('isOriginAllowed', () => {
     expect(isOriginAllowed('https://evil.com', ['https://client-site.com'])).toBe(false);
   });
 
+  it('traite l’adresse avec et sans « www » comme le même site', () => {
+    expect(isOriginAllowed('https://www.client-site.com', ['https://client-site.com'])).toBe(true);
+    expect(isOriginAllowed('https://client-site.com', ['https://www.client-site.com'])).toBe(true);
+    expect(isOriginAllowed('https://boutique.client-site.com', ['https://client-site.com'])).toBe(false);
+    expect(isOriginAllowed('https://www.client-site.com', ['null', 'https://client-site.com'])).toBe(true);
+  });
+
   it('rejects a null origin once an allowlist is set', () => {
     // Dès qu'une restriction existe, une requête SANS origine identifiable
     // (ni Origin ni Referer exploitable) doit être refusée par prudence.

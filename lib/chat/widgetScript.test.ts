@@ -58,6 +58,17 @@ describe('public/widget.js, bubble mode', () => {
     }
   });
 
+  it('reste invisible tant que l’iframe n’a pas répondu (cadre bloqué par le navigateur)', async () => {
+    const window = await pageWith('');
+    runWidget(window, { 'data-chatbot-id': 'abc' });
+    const frame = window.document.querySelector('iframe')!;
+    expect(frame.style.opacity).toBe('0');
+    expect(frame.style.pointerEvents).toBe('none');
+    postFrom(window, frame.contentWindow, { source: 'corpus-widget', open: false, teaser: false });
+    expect(frame.style.opacity).toBe('1');
+    expect(frame.style.pointerEvents).toBe('auto');
+  });
+
   // Roadmap V2 P6.18 : quota du mois épuisé en mode block, la page /embed le signale et la bulle disparaît.
   it('hides the bubble when its own iframe says the assistant is unavailable', async () => {
     const window = await pageWith('');

@@ -69,6 +69,9 @@
   iframe.style.zIndex = '2147483000';
   iframe.style.colorScheme = 'normal';
   iframe.style.transition = 'width 0.15s ease, height 0.15s ease';
+  // Invisible jusqu'au premier message de l'iframe : un cadre bloqué par le navigateur laissait un rond gris sur le site.
+  iframe.style.opacity = '0';
+  iframe.style.pointerEvents = 'none';
 
   // teaser : bulle d'invitation à côté du bouton fermé (migration 0064), l'iframe s'agrandit le temps qu'elle s'affiche.
   // teaserHeight : hauteur mesurée par l'iframe, un texte long était coupé en haut.
@@ -109,6 +112,8 @@
       return;
     }
     frameReady = true;
+    iframe.style.opacity = '1';
+    iframe.style.pointerEvents = 'auto';
     chatOpen = !!data.open;
     applySize(!!data.open, !!data.teaser, data.teaserHeight);
   });
