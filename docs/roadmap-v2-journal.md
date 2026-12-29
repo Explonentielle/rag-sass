@@ -2279,7 +2279,8 @@ filtrer par client, et avoir la même chose sur les listes semblables.
   onglets semblaient détachés de la carte pendant l'animation.
 - L'onglet et la carte sont maintenant une seule pièce : la photo se prolonge dans l'onglet
   choisi, et le cercle part de l'onglet cliqué et emporte onglets et carte ensemble. Le
-  panneau de chat ne bouge pas. 1 s, coupé si l'appareil demande moins d'animations.
+  panneau de chat ne bouge pas. Ensuite, « un tout petit peu de peps » demandé : départ plus
+  vif, liseré bleu devant le cercle, léger rebond du chat, photo qui se pose. 0,8 s, coupé si l'appareil demande moins d'animations.
 - `ShopDeck.tsx` : un calque complet (onglets dessinés + carte) par commerce ; les vrais
   boutons, transparents, sont au-dessus. Ajouter une carte demande une entrée dans `TABS`.
 

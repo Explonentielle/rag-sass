@@ -119,6 +119,17 @@ export default function ShopDeck({
             />
           ))}
         </div>
+        {previous !== null &&
+          LANDING_SHOPS.map(
+            (shop, i) =>
+              shop.id === front && (
+                // Liseré bleu qui devance le cercle, à la forme de l'onglet et de la carte.
+                <div key={shop.id} aria-hidden className={`absolute inset-0 z-[15] motion-safe:animate-deck-ring motion-reduce:hidden ${TABS[i].origin}`}>
+                  <div className={`absolute top-0 h-[3.25rem] w-[9.25rem] rounded-t-xl bg-brand-500 ${TABS[i].tab}`} />
+                  <div className="absolute inset-x-0 bottom-0 top-[3.25rem] rounded-2xl bg-brand-500" />
+                </div>
+              ),
+          )}
         {LANDING_SHOPS.map((shop, i) => {
           const active = shop.id === front;
           const opening = active && previous !== null;
@@ -165,7 +176,11 @@ export default function ShopDeck({
                 {/* Le voile de l'onglet se fond dans le haut de la photo : pas de coupure entre les deux. */}
                 <div aria-hidden className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-slate-950/65 to-transparent" />
                 {opened.has(shop.id) && (
-                  <div className="relative flex h-[34rem] w-full flex-col overflow-hidden rounded-xl bg-white shadow-lifted sm:h-full sm:max-w-[25rem]">
+                  <div
+                    className={`relative flex h-[34rem] w-full flex-col overflow-hidden rounded-xl bg-white shadow-lifted sm:h-full sm:max-w-[25rem] ${
+                      opening ? 'motion-safe:animate-deck-pop' : ''
+                    }`}
+                  >
                     {demo?.config.appearance ? (
                       <ChatWidget
                         chatbotId={demo.corpusId}

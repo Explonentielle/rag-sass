@@ -122,7 +122,8 @@ const config: Config = {
         caret: { '50%': { opacity: '0' } },
         // Cartes de l'accueil : ouverture en cercle depuis l'onglet cliqué (--tab-x, ShopDeck) ; 142 % couvre toujours la diagonale.
         'deck-open': { from: { clipPath: 'circle(0px at var(--tab-x) 1.75rem)' }, to: { clipPath: 'circle(142% at var(--tab-x) 1.75rem)' } },
-        'deck-zoom': { from: { transform: 'scale(1.1)' }, to: { transform: 'none' } },
+        'deck-zoom': { from: { transform: 'scale(1.28)' }, to: { transform: 'none' } },
+        'deck-pop': { from: { transform: 'translateY(22px) scale(0.95)' }, to: { transform: 'none' } },
         // Apparition des messages et des suggestions du chat.
         fade: { from: { opacity: '0', transform: 'translateY(4px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
       },
@@ -132,8 +133,11 @@ const config: Config = {
         breathe: 'breathe 6s ease-in-out infinite',
         caret: 'caret 1.4s steps(2) infinite',
         fade: 'fade 220ms ease-out',
-        'deck-open': 'deck-open 1000ms cubic-bezier(0.5, 0, 0.3, 1)',
-        'deck-zoom': 'deck-zoom 1000ms cubic-bezier(0.2, 0.7, 0.2, 1)',
+        // Même durée totale pour les quatre : la fin de deck-open retire les classes. Le liseré part 16 ms avant la photo.
+        'deck-ring': 'deck-open 780ms cubic-bezier(0.4, 0, 0.2, 1) both',
+        'deck-open': 'deck-open 780ms cubic-bezier(0.4, 0, 0.2, 1) 16ms backwards',
+        'deck-zoom': 'deck-zoom 780ms cubic-bezier(0.2, 0.85, 0.25, 1) 16ms backwards',
+        'deck-pop': 'deck-pop 600ms cubic-bezier(0.3, 1.7, 0.45, 1) 180ms backwards',
       },
     },
   },
