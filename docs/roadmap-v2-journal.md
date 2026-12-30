@@ -2281,7 +2281,8 @@ filtrer par client, et avoir la même chose sur les listes semblables.
   hors de l'autre carte ; rien ne passe sur le titre. Position seulement, 0,9 s, sans fondu.
 - Un clic pendant le mouvement est joué à la fin.
 - Version « Navigateur » (onglet blanc qui glisse, page qui défile) visible sur la page
-  d'essai « Animations de l'accueil », en attente de son choix.
+  d'essai « Animations de l'accueil ». 2026-12-30 : le fondateur garde le paquet de cartes tel
+  qu'il est en ligne, la version « Navigateur » est écartée.
 
 ### 2026-12-29 : cartes de l'accueil, ouverture en cercle (P6.43)
 
