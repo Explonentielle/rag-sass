@@ -2239,6 +2239,15 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-30 : deux tests de notification des prospects qui échouaient au hasard
+
+- Échec vu une fois le 2026-12-29 dans `lib/ai/openai.test.ts`. Cause : l'outil était chargé
+  à l'intérieur du premier test. Sur une machine chargée, ce chargement dépasse les 5 s
+  autorisées ; le test, compté en échec, finit en retard et envoie son faux email pendant le
+  deuxième (« 2 appels au lieu de 1 »). Reproduit à l'identique en ralentissant le chargement.
+- Test mal préparé, pas un bug : la notification des prospects n'est pas en cause. L'outil est
+  maintenant chargé avant les tests ; aucune vérification changée.
+
 ### 2026-12-29 : listes, filtres et suppression en masse (P6.44)
 
 Demande du fondateur : pouvoir afficher 50, 100, 1000 conversations, les supprimer en masse,

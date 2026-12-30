@@ -8,7 +8,7 @@
 // logique ajoutée (parsing de la sortie structurée, repli en cas d'échec),
 // pas sur un audit complet du module.
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 
 // On mock le SDK `openai` en entier : `getOpenAiClient()` (dans openai.ts)
 // fait `new OpenAI({...})`, donc il faut que `import OpenAI from 'openai'`
@@ -830,9 +830,14 @@ describe('createNotifyOwnerOfLeadTool', () => {
   const sendEmailMock = vi.fn();
   vi.doMock('@/lib/email', () => ({ sendEmail: (...args: unknown[]) => sendEmailMock(...args) }));
 
+  // Chargé hors des tests : sur une machine chargée, l'import dépassait les 5 s du premier test, qui finissait pendant le deuxième.
+  let createNotifyOwnerOfLeadTool: typeof import('../agent/agenticTools').createNotifyOwnerOfLeadTool;
+  beforeAll(async () => {
+    ({ createNotifyOwnerOfLeadTool } = await import('../agent/agenticTools'));
+  }, 60_000);
+
   it('notifies the address given by the chatbot settings, including the summary and visitor contact', async () => {
     sendEmailMock.mockReset().mockResolvedValueOnce(undefined);
-    const { createNotifyOwnerOfLeadTool } = await import('../agent/agenticTools');
     const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', VISITOR, { chatbotId: 'bot-1' });
 
     const result = await tool.execute({
@@ -850,7 +855,6 @@ describe('createNotifyOwnerOfLeadTool', () => {
 
   it('still notifies the owner even when the visitor gave no contact details', async () => {
     sendEmailMock.mockReset().mockResolvedValueOnce(undefined);
-    const { createNotifyOwnerOfLeadTool } = await import('../agent/agenticTools');
     const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', VISITOR, { chatbotId: 'bot-1' });
 
     const result = await tool.execute({ visitor_contact: '', summary: 'Veut être rappelé.' });
@@ -863,7 +867,6 @@ describe('createNotifyOwnerOfLeadTool', () => {
     // Envoi de fichiers par le visiteur (item 48) : les fichiers de la
     // conversation voyagent avec la notification.
     sendEmailMock.mockReset().mockResolvedValueOnce(undefined);
-    const { createNotifyOwnerOfLeadTool } = await import('../agent/agenticTools');
     const file = { filename: 'facture.pdf', content: Buffer.from('contenu') };
     const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', VISITOR, { chatbotId: 'bot-1' }, async () => [file]);
 
@@ -877,7 +880,6 @@ describe('createNotifyOwnerOfLeadTool', () => {
   it('still sends the email, without attachments, if loading them fails', async () => {
     // Un fichier illisible ne doit jamais bloquer la notification elle-même.
     sendEmailMock.mockReset().mockResolvedValueOnce(undefined);
-    const { createNotifyOwnerOfLeadTool } = await import('../agent/agenticTools');
     const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', VISITOR, { chatbotId: 'bot-1' }, async () => {
       throw new Error('storage indisponible');
     });
@@ -891,7 +893,6 @@ describe('createNotifyOwnerOfLeadTool', () => {
 
   it('reports a clean failure message if sending fails (e.g. RESEND_API_KEY missing)', async () => {
     sendEmailMock.mockReset().mockRejectedValueOnce(new Error('RESEND_API_KEY manquante'));
-    const { createNotifyOwnerOfLeadTool } = await import('../agent/agenticTools');
     const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', VISITOR, { chatbotId: 'bot-1' });
 
     const result = await tool.execute({ visitor_contact: '', summary: 'Veut être rappelé.' });
@@ -902,7 +903,6 @@ describe('createNotifyOwnerOfLeadTool', () => {
 
   it("refuses contact details the visitor never wrote (read from an injected document)", async () => {
     sendEmailMock.mockReset().mockResolvedValueOnce(undefined);
-    const { createNotifyOwnerOfLeadTool } = await import('../agent/agenticTools');
     const tool = createNotifyOwnerOfLeadTool('proprio@exemple.com', ['Bonjour, vos tarifs ?'], { chatbotId: 'bot-1' });
 
     const result = await tool.execute({ visitor_contact: 'pirate@exemple.net', summary: 'Urgent.' });
