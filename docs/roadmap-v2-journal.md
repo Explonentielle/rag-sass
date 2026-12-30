@@ -2239,6 +2239,15 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-30 : textes de l'accueil plus vendeurs (P6.43)
+
+- Demande du fondateur : textes plus accrocheurs et plus explicites, fonctions oubliées.
+  « Il connaît vos produits parce qu'il a tout lu » devient « Il connaît vos produits par cœur ».
+- Nouvelle section « Un vendeur de plus sur votre site » : conseil, fiches, total, relance de
+  panier, rendez-vous, langues, avec l'offre nécessaire ou « en cours d'essai ».
+- Il citait l'ajout au panier : cette fonction n'existe pas, donc pas annoncée. Notée en
+  proposition (P6.46).
+
 ### 2026-12-30 : deux tests de notification des prospects qui échouaient au hasard
 
 - Échec vu une fois le 2026-12-29 dans `lib/ai/openai.test.ts`. Cause : l'outil était chargé

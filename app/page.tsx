@@ -82,6 +82,7 @@ export default async function LandingPage() {
       <main>
         <Hero live={live} start={start} isLoggedIn={isLoggedIn} />
         <Lecture />
+        <Vendeur />
         <Demandes start={start} isLoggedIn={isLoggedIn} />
         <Testimonials />
         <Security />
@@ -96,9 +97,9 @@ export default async function LandingPage() {
 
 function Hero({ live, start, isLoggedIn }: { live: Record<string, LiveDemo>; start: string; isLoggedIn: boolean }) {
   const points = [
-    { title: 'Il répond le soir et le week-end', body: 'Et quand votre équipe est déjà prise.' },
-    { title: 'Il donne vos vrais prix', body: 'Il calcule le total et dit ce qui est disponible.' },
-    { title: 'Il vous transmet les demandes', body: 'Devis et rappels arrivent par email.' },
+    { title: 'Il répond même quand vous êtes fermé', body: 'Le soir, le week-end, ou en plein rush.' },
+    { title: 'Il conseille le bon produit', body: 'Selon le besoin et le budget, avec vos vrais prix.' },
+    { title: 'Il vous amène des clients', body: 'Demandes de devis et de rappel arrivent par email.' },
   ];
   return (
     // overflow-x-clip : une carte qui change de place dépasse un instant sur le côté. Téléphone : le chat passe avant les trois points.
@@ -109,7 +110,7 @@ function Hero({ live, start, isLoggedIn }: { live: Record<string, LiveDemo>; sta
             Vos clients ont des questions. Votre site y répond.
           </h1>
           <p className="max-w-[31rem] text-pretty text-xl leading-[1.45] text-slate-500">
-            Corpus.ai ajoute à votre site un conseiller qui connaît tous vos produits, à toute heure.
+            Corpus.ai ajoute à votre site un vendeur qui répond, conseille le bon produit et calcule le total, jour et nuit.
           </p>
           <div className="flex flex-wrap items-center gap-x-[18px] gap-y-3">
             <Link href={start} className={`${btnPrimary} h-[3.125rem] px-[22px] text-[17px]`}>
@@ -151,10 +152,10 @@ function Lecture() {
     <section id="fonctionnement" aria-labelledby="fonctionnement-titre" className="scroll-mt-20 pb-20">
       <div className={wrap}>
         <h2 id="fonctionnement-titre" className={h2}>
-          Il connaît vos produits parce qu’il a tout lu.
+          Il connaît vos produits par cœur.
         </h2>
-        <p className="mb-8 mt-3.5 max-w-[42rem] text-xl leading-[1.45] text-slate-500">
-          Donnez-lui ce que vous avez déjà : votre liste de produits, vos brochures, l’adresse de votre site.
+        <p className="mb-8 mt-3.5 max-w-[42rem] text-pretty text-xl leading-[1.45] text-slate-500">
+          Donnez-lui votre liste de produits, vos brochures ou l’adresse de votre site. Il répond à vos clients avec vos prix et vos informations, et le dit quand il ne sait pas.
         </p>
         <ul className="grid gap-x-[22px] gap-y-8 md:grid-cols-3">
           {examples.map((e) => (
@@ -178,6 +179,39 @@ function Lecture() {
   );
 }
 
+function Vendeur() {
+  // Seulement ce qui existe : le widget relance un panier, il n'y ajoute pas de produit (roadmap V2 P6.36, P6.46).
+  const skills = [
+    { title: 'Il conseille le bon produit', body: 'Le client décrit son besoin et son budget. Il cherche dans votre catalogue et propose ce qui convient.', note: `Dès l’offre ${PLAN_LABELS.pro}` },
+    { title: 'Il montre vos produits', body: 'Photo, prix, disponibilité et bouton vers la fiche, directement dans la conversation.', note: `Dès l’offre ${PLAN_LABELS.pme}` },
+    { title: 'Il calcule le total', body: 'Douze plaques et deux sacs d’enduit ? Il fait le compte avec vos prix, avant même la commande.' },
+    { title: 'Il rattrape les paniers oubliés', body: 'Un panier rempli, puis plus rien ? Il propose son aide avant que le client s’en aille.', note: 'Nouveau, en cours d’essai' },
+    { title: 'Il prend les demandes de rendez-vous', body: 'Il vérifie que le créneau est libre dans votre agenda, puis vous transmet la demande.', note: `Dès l’offre ${PLAN_LABELS.solo}` },
+    { title: 'Il parle la langue du client', body: 'On lui écrit en anglais ou en espagnol ? Il répond dans la même langue, sans que vous ayez rien à traduire.' },
+  ];
+  return (
+    <section aria-labelledby="vendeur-titre" className="bg-slate-50 py-16 lg:py-20">
+      <div className={wrap}>
+        <h2 id="vendeur-titre" className={h2}>
+          Un vendeur de plus sur votre site.
+        </h2>
+        <p className="mb-9 mt-3.5 max-w-[42rem] text-pretty text-xl leading-[1.45] text-slate-500">
+          Il ne se contente pas de répondre : il accompagne vos clients jusqu’à la commande.
+        </p>
+        <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {skills.map((s) => (
+            <li key={s.title} className="border-t border-slate-300 pt-5">
+              <h3 className="text-[21px] font-semibold leading-7">{s.title}</h3>
+              <p className="mt-2 text-slate-600">{s.body}</p>
+              {s.note && <p className="mt-2 text-sm text-slate-500">{s.note}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 function Demandes({ start, isLoggedIn }: { start: string; isLoggedIn: boolean }) {
   return (
     <section aria-labelledby="demandes-titre" className="bg-slate-900 py-16 text-white">
@@ -187,7 +221,7 @@ function Demandes({ start, isLoggedIn }: { start: string; isLoggedIn: boolean })
             Un client intéressé ? Vous recevez sa demande par email.
           </h2>
           <p className="mt-4 max-w-[39rem] text-[19px] leading-[1.5] text-slate-300">
-            Vous n’avez plus qu’à le rappeler. Vous choisissez le ton du conseiller et ce qu’il a le droit de dire.
+            Son besoin, ses coordonnées, et vous n’avez plus qu’à le rappeler. Vous choisissez le ton du vendeur et ce qu’il a le droit de dire.
           </p>
         </div>
         <Link href={start} className={`${btn} h-[3.125rem] bg-white px-[22px] text-[17px] text-slate-900 hover:bg-slate-200 focus-visible:outline-white`}>
