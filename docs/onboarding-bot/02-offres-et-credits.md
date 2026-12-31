@@ -52,8 +52,8 @@ Le palier Solo de Corpus.ai coûte 19 € par mois. Il est pensé pour « un ind
 - 1 membre ;
 - jusqu'à 200 documents et 1 Go d'espace pour les fichiers ;
 - le widget intégrable sur votre site, avec la mention « Propulsé par Corpus.ai » ;
-- les connecteurs Google Drive, OneDrive, Dropbox et Notion ;
-- les demandes de rendez-vous via votre agenda Google ou Outlook ;
+- les connecteurs Google Drive, OneDrive, Dropbox et Notion (bientôt disponibles) ;
+- les demandes de rendez-vous via votre agenda Google ou Outlook (bientôt disponibles) ;
 - les questions sur l'ensemble de vos documents (totaux, décomptes, comparaisons) ;
 - l'accès à vos corpus depuis vos outils d'intelligence artificielle (Claude, Cursor, n8n).
 
@@ -69,7 +69,7 @@ Le palier Pro de Corpus.ai coûte 79 € par mois. Il est pensé pour « un prof
 - jusqu'à 10 000 documents et 5 Go d'espace pour les fichiers ;
 - l'analyseur de documents (factures, devis, contrats, plannings) et l'export CSV ;
 - le widget sans la mention « Propulsé par Corpus.ai » ;
-- les connecteurs de fichiers (Google Drive, OneDrive, Dropbox, Notion) et d'agenda (Google, Outlook) ;
+- les connecteurs de fichiers (Google Drive, OneDrive, Dropbox, Notion) et d'agenda (Google, Outlook), bientôt disponibles ;
 - les questions sur l'ensemble de vos documents et l'accès depuis vos outils d'intelligence artificielle, comme au palier Solo.
 
 Le palier Pro convient par exemple à une agence de voyage qui veut un corpus pour son catalogue, un pour ses conditions et un pour l'équipe.
@@ -84,7 +84,7 @@ Le palier PME de Corpus.ai coûte 199 € par mois. Il est pensé pour « une é
 - la lecture approfondie par l'IA, pour les documents mal mis en forme ;
 - la lecture des fichiers envoyés par les visiteurs du widget ;
 - l'envoi des prospects vers votre CRM, Zapier ou Make ;
-- les créneaux de rendez-vous proposés directement aux visiteurs ;
+- les créneaux de rendez-vous proposés directement aux visiteurs (bientôt disponibles) ;
 - les fiches produit avec image, prix et lien sous les réponses du widget ;
 - le widget sans la mention « Propulsé par Corpus.ai » ;
 - toutes les fonctionnalités des paliers Solo et Pro.
@@ -181,11 +181,11 @@ Pour une question sur l'évolution des tarifs ou sur votre abonnement, contactez
 
 Disponibles dans tous les paliers de Corpus.ai, y compris Gratuit : widget pour votre site, pages web, documents, qualification des prospects, notifications par email, statistiques.
 
-À partir du palier Solo : connecteurs Google Drive, OneDrive, Dropbox et Notion, agendas Google et Outlook pour les demandes de rendez-vous, questions sur l'ensemble de vos documents, accès depuis vos outils d'intelligence artificielle.
+À partir du palier Solo : connecteurs Google Drive, OneDrive, Dropbox et Notion et agendas Google et Outlook pour les demandes de rendez-vous (bientôt disponibles), questions sur l'ensemble de vos documents, accès depuis vos outils d'intelligence artificielle.
 
 À partir du palier Pro : catalogue produits (import d'un fichier ou du flux produits de votre boutique, recherche par critères), analyse de documents (factures, devis, contrats, plannings) avec export CSV, widget sans la mention « Propulsé par Corpus.ai ».
 
-À partir du palier PME : lecture approfondie par l'IA, transcription audio (300 minutes par mois), lecture des fichiers envoyés par les visiteurs, envoi des prospects vers votre CRM, créneaux de rendez-vous proposés aux visiteurs, fiches produit avec image et lien dans le widget.
+À partir du palier PME : lecture approfondie par l'IA, transcription audio (300 minutes par mois), lecture des fichiers envoyés par les visiteurs, envoi des prospects vers votre CRM, créneaux de rendez-vous proposés aux visiteurs (bientôt disponibles), fiches produit avec image et lien dans le widget.
 
 ## Quelles limites protègent le widget public de Corpus.ai contre les abus ?
 
