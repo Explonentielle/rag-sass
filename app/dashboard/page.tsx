@@ -19,7 +19,7 @@ import { createPendingOrg } from '@/lib/auth/pendingOrg';
 // Fenêtre courte : l'accueil montre ce qui demande une action maintenant.
 const ATTENTION_DAYS = 7;
 // Multiple de 2 et de 3 : la grille reste pleine sur 2 comme sur 3 colonnes (P6.13).
-const CORPUS_SHOWN = 6;
+const CORPUS_SHOWN = 9;
 
 function plural(n: number, word: string, pluralWord = `${word}s`) {
   return `${n.toLocaleString('fr-FR')} ${n > 1 ? pluralWord : word}`;
