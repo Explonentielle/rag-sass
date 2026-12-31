@@ -162,6 +162,13 @@ export default async function PlanPage({ searchParams: searchParamsPromise }: { 
 
       <p className="text-xs text-slate-500">{INDEXING_NOTE}</p>
       <p className="text-xs text-slate-500">
+        En souscrivant, vous acceptez les{' '}
+        <Link href="/legal/cgu" target="_blank" className="font-medium text-brand-700 hover:text-brand-800">
+          conditions d&apos;utilisation
+        </Link>
+        , dont les conditions de facturation et de résiliation.
+      </p>
+      <p className="text-xs text-slate-500">
         Au-delà du quota, choisissez dans les{' '}
         <Link href="/dashboard/settings" className="font-medium text-brand-700 hover:text-brand-800">
           paramètres de l&apos;organisation

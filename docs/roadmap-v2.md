@@ -209,6 +209,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.45 | Widget bloqué (rond gris) quand le site s'ouvre avec « www » | ✅ 2026-12-29 : une adresse autorisée vaut pour ses deux formes, avec et sans « www », même réglée hors de l'onglet Installer ; un widget bloqué reste invisible au lieu d'un rond gris. Aucune migration, aucun réglage client modifié. Test J109 |
 | P6.46 | Bouton « Ajouter au panier » sur les fiches produits du widget | 💡 2026-12-30 : le fondateur croyait la fonction présente ; elle n'existe pas (le widget montre la fiche avec un lien, chiffre un total et relance un panier rempli, P6.36). Proposition : un bouton sur la fiche, que `public/widget.js` transmet à la boutique, d'abord WooCommerce et Shopify, puis une ligne de code pour les autres sites. Attend le feu vert |
 | P6.47 | Groupes de corpus dans la liste (démos, clients, internes) | 💡 2026-12-31 : avis donné au fondateur, attend le feu vert |
+| P6.48 | Audit de cohérence du produit (promesses, paliers, textes, aide) | 🚧 2026-12-31 : audit fait ; lot 1 argent et légal corrigé (débit coupé au retour au palier Gratuit, conditions d'utilisation acceptées à l'inscription et à la souscription, « crédits » dans les CGU, « jamais partagés avec d'autres clients »), J114 |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -289,9 +290,9 @@ cochée est retirée à la session suivante.
   intégrations, « Notifications par email ».
 
 **2. Avant le lancement**
-- [ ] Accueil, témoignages (P6.43) : confirmer que Willy Duong, Véronique Gros et Laurent
-  Martin ont utilisé l'outil et accepté ce texte, sinon les retirer (faux avis interdits) ;
-  ils parlent aussi de l'ancien positionnement (notes, patients, contrats).
+- [x] Accueil, témoignages (P6.43) : déjà validés par le fondateur le 2026-12-25 (commit 17695af),
+  signalés à tort le 2026-12-31. Reste à décider : ils parlent de l'ancien positionnement
+  (notes, patients, contrats), pas de la vente.
 - [ ] P0.2 acheter le nom de domaine, puis P0.3 le vérifier chez Resend et changer
   l'expéditeur SMTP de Supabase.
 - [ ] Comptes professionnels sur la seconde adresse email, l'adresse privée gardée pour le

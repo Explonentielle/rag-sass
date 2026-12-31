@@ -114,6 +114,7 @@ export async function POST(request: Request) {
             stripe_subscription_id: subscription.id,
             stripe_subscription_status: subscription.status,
             ...(plan ? { plan } : {}),
+            ...(ended ? { overage_mode: 'block' as const } : {}),
           })
           .eq('stripe_customer_id', customerId);
 
@@ -139,6 +140,8 @@ export async function POST(request: Request) {
             stripe_subscription_id: null,
             stripe_subscription_status: 'canceled',
             plan: 'free',
+            // Le palier Gratuit ne se facture pas : sans cela, le débit automatique continuait après la résiliation.
+            overage_mode: 'block',
           })
           .eq('stripe_customer_id', customerId);
 

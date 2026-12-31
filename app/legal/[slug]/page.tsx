@@ -169,7 +169,7 @@ function CGU() {
           Le paiement des offres Solo, Pro et PME s'effectue par carte bancaire via Stripe, prestataire
           de paiement tiers. L'abonnement donne lieu à un prélèvement mensuel automatique et
           récurrent tant qu'il n'a pas été résilié. Le Client peut activer, dans ses paramètres, le
-          débit automatique des messages consommés au-delà de son quota inclus, sur le moyen de
+          débit automatique des crédits consommés au-delà de son quota inclus, sur le moyen de
           paiement déjà enregistré.
         </p>
       </Section>

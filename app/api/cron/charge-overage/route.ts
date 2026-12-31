@@ -53,7 +53,8 @@ export async function GET(request: Request) {
 
     for (const org of orgs ?? []) {
       const limit = PLAN_LIMITS[org.plan];
-      if (limit === null || !org.stripe_customer_id) {
+      // Palier Gratuit jamais débité, même si l'option est restée active (ancienne résiliation).
+      if (limit === null || org.plan === 'free' || !org.stripe_customer_id) {
         results.skipped += 1;
         continue;
       }

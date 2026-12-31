@@ -2239,6 +2239,15 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : audit de cohérence du produit et corrections (P6.48)
+
+- Audit en lecture seule par un agent : promesses de l'accueil, des paliers, des CGU, des pages d'aide et de l'interface comparées au code. Cohérents : prix, crédits, équivalent en questions, dépassement, mise en route, plafonds, contrôles de palier côté serveur, vouvoiement, hébergement.
+- Lot 1, argent et légal :
+  - un abonnement résilié ou abandonné remettait le palier Gratuit sans couper le débit automatique, et la tâche quotidienne facturait aussi le palier Gratuit : `overage_mode` repasse à « block » dans le webhook Stripe (résiliation et abandon), et la tâche ignore le palier Gratuit. Aucune organisation concernée en prod au moment de la correction. Tests du webhook complétés ;
+  - les CGU disaient « la création d'un compte vaut acceptation » sans jamais être montrées : mention et liens sous le bouton de création de compte, mention à la souscription (page Abonnement) ;
+  - CGU « messages consommés » devient « crédits consommés » ; accueil « jamais partagés » devient « jamais partagés avec d'autres clients » (les extraits passent par OpenAI) ;
+  - témoignages : signalés à tort, ils avaient été validés par le fondateur le 2026-12-25 (commit 17695af) ; laissés en ligne.
+
 ### 2026-12-31 : accès du support activé pour « Lire et créer » (P6.25)
 
 - Activé par Claude en base (`organizations.support_access = true`), à la demande du fondateur, avec l'accord oral du propriétaire de l'organisation, présent à ses côtés. Pour revenir en arrière, le propriétaire décoche « Accès du support » dans ses Paramètres.

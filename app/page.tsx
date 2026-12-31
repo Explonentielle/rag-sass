@@ -298,7 +298,7 @@ function Testimonials() {
 function Security() {
   const items = [
     { title: 'Données cloisonnées', body: 'Chaque entreprise a un espace isolé au niveau de la base de données : aucune autre ne voit vos documents ni vos conversations.' },
-    { title: 'Jamais d’entraînement', body: 'Vos documents servent uniquement à vos réponses. Ils ne servent jamais à entraîner un modèle et ne sont jamais partagés.' },
+    { title: 'Jamais d’entraînement', body: 'Vos documents servent uniquement à vos réponses. Ils ne servent jamais à entraîner un modèle et ne sont jamais partagés avec d’autres clients.' },
     { title: 'Protégé du détournement', body: 'Une consigne cachée dans un document ou un message reste une donnée, pas un ordre : défenses éprouvées par des attaques automatisées.' },
     { title: 'Accès maîtrisés', body: 'Corpus public ou privé, droits par connecteur, clés d’accès révocables, suppression de vos données sur demande.' },
   ];

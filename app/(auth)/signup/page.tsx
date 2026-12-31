@@ -158,6 +158,17 @@ export default function SignupPage() {
             <Button type="submit" disabled={loading} className="w-full">
               {loading ? 'Création...' : 'Créer le compte'}
             </Button>
+            <p className="text-center text-xs leading-5 text-slate-500">
+              En créant un compte, vous acceptez les{' '}
+              <Link href="/legal/cgu" target="_blank" className="font-medium text-brand-700 hover:text-brand-800">
+                conditions d&apos;utilisation
+              </Link>{' '}
+              et la{' '}
+              <Link href="/legal/confidentialite" target="_blank" className="font-medium text-brand-700 hover:text-brand-800">
+                politique de confidentialité
+              </Link>
+              .
+            </p>
           </form>
         </Card>
 

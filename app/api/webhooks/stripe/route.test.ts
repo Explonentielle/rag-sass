@@ -56,7 +56,7 @@ describe('POST /api/webhooks/stripe', () => {
     expect(res.status).toBe(200);
     expect(updates).toEqual([
       {
-        values: { stripe_subscription_id: null, stripe_subscription_status: 'canceled', plan: 'free' },
+        values: { stripe_subscription_id: null, stripe_subscription_status: 'canceled', plan: 'free', overage_mode: 'block' },
         column: 'stripe_customer_id',
         value: 'cus_123',
       },
@@ -68,7 +68,7 @@ describe('POST /api/webhooks/stripe', () => {
 
     nextEvent = { type: 'customer.subscription.updated', data: { object: subscription('unpaid') } };
     await POST(request());
-    expect(updates[0].values).toMatchObject({ stripe_subscription_status: 'unpaid', plan: 'free' });
+    expect(updates[0].values).toMatchObject({ stripe_subscription_status: 'unpaid', plan: 'free', overage_mode: 'block' });
 
     updates.length = 0;
     nextEvent = { type: 'customer.subscription.updated', data: { object: subscription('past_due') } };
