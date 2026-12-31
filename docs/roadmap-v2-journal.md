@@ -2239,6 +2239,17 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : promesses de l'accueil corrigées (P6.43)
+
+- Relecture de l'accueil en ligne par Claude, à la demande du fondateur : plusieurs textes promettaient ce qui ne marche pas encore en prod. Chaque modification validée une à une par le fondateur.
+- Connecteurs Drive, OneDrive, Dropbox, Notion, agenda et créneaux de rendez-vous (Solo, Pro, PME) suivis de « (bientôt) » dans `lib/billing/plans.ts` : les comptes Google, Microsoft, Notion et Dropbox ne sont pas créés (Liste du fondateur, « Plus tard »). Visible aussi dans Abonnement et Paramètres.
+- Carte « Il prend les demandes de rendez-vous » : « Le client indique quand le rappeler : vous recevez la demande par email. » au lieu de la vérification de l'agenda.
+- Carte paniers oubliés : note « Sur demande, selon votre boutique » au lieu de « Nouveau, en cours d'essai » (fonction coupée par défaut, P6.36).
+- Haut de page : « Gratuit pour essayer, dès 79 € par mois avec votre catalogue » au lieu de « Dès 79 € par mois » (le bouton crée un compte gratuit).
+- Bas de page : « Essayez-le sur votre site. Donnez-lui vos pages ou vos documents… Votre catalogue produits dès l'offre Pro. » au lieu de « Importez votre fichier » (le compte gratuit n'a pas le catalogue, P6.32).
+- Signalé, pas modifié : les trois témoignages parlent de l'ancien positionnement (notes, patients, contrats) et nomment des personnes réelles ; au fondateur de confirmer leur accord. Texte coupé à droite sur la capture téléphone, peut-être un défaut de l'outil de capture, à vérifier sur un vrai téléphone.
+- Typecheck et 1364 tests au vert. Test J111.
+
 ### 2026-12-30 : textes de l'accueil plus vendeurs (P6.43)
 
 - Demande du fondateur : textes plus accrocheurs et plus explicites, fonctions oubliées.

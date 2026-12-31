@@ -131,8 +131,8 @@ export const PLAN_FEATURES: Record<OrgPlan, string[]> = {
   solo: [
     '1 corpus : votre site, votre FAQ ou vos documents',
     'Widget intégrable sur votre site',
-    'Connecteurs Drive, OneDrive, Dropbox, Notion',
-    'Demandes de rendez-vous via votre agenda',
+    'Connecteurs Drive, OneDrive, Dropbox, Notion (bientôt)',
+    'Demandes de rendez-vous via votre agenda (bientôt)',
   ],
   pro: [
     'Catalogue produits, avec recherche par critères (budget, dimensions…)',
@@ -140,7 +140,7 @@ export const PLAN_FEATURES: Record<OrgPlan, string[]> = {
     "Jusqu'à 2 membres",
     'Analyseur de documents et export CSV',
     'Widget sans mention « Propulsé par »',
-    'Connecteurs de fichiers et d’agenda',
+    'Connecteurs de fichiers et d’agenda (bientôt)',
   ],
   pme: [
     'Corpus et membres illimités',
@@ -148,7 +148,7 @@ export const PLAN_FEATURES: Record<OrgPlan, string[]> = {
     'Lecture approfondie par l’IA',
     'Lecture des fichiers envoyés par les visiteurs',
     'Envoi des prospects vers votre CRM',
-    'Créneaux de rendez-vous proposés aux visiteurs',
+    'Créneaux de rendez-vous proposés aux visiteurs (bientôt)',
     'Fiches produit avec image et lien dans le widget',
   ],
   metier: ['Volume et intégrations sur mesure', 'Accompagnement à la mise en place', 'Option hébergement en France'],

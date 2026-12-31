@@ -117,7 +117,7 @@ function Hero({ live, start, isLoggedIn }: { live: Record<string, LiveDemo>; sta
               {isLoggedIn ? 'Ouvrir mon espace' : 'Créer mon compte'}
             </Link>
             <a href="#tarifs" className="py-2.5 text-base text-slate-500 underline-offset-4 hover:text-slate-900 hover:underline">
-              Dès {PLAN_PRICES.pro} par mois
+              Gratuit pour essayer, dès {PLAN_PRICES.pro} par mois avec votre catalogue
             </a>
           </div>
         </div>
@@ -185,8 +185,8 @@ function Vendeur() {
     { title: 'Il conseille le bon produit', body: 'Le client décrit son besoin et son budget. Il cherche dans votre catalogue et propose ce qui convient.', note: `Dès l’offre ${PLAN_LABELS.pro}` },
     { title: 'Il montre vos produits', body: 'Photo, prix, disponibilité et bouton vers la fiche, directement dans la conversation.', note: `Dès l’offre ${PLAN_LABELS.pme}` },
     { title: 'Il calcule le total', body: 'Douze plaques et deux sacs d’enduit ? Il fait le compte avec vos prix, avant même la commande.' },
-    { title: 'Il rattrape les paniers oubliés', body: 'Un panier rempli, puis plus rien ? Il propose son aide avant que le client s’en aille.', note: 'Nouveau, en cours d’essai' },
-    { title: 'Il prend les demandes de rendez-vous', body: 'Il vérifie que le créneau est libre dans votre agenda, puis vous transmet la demande.', note: `Dès l’offre ${PLAN_LABELS.solo}` },
+    { title: 'Il rattrape les paniers oubliés', body: 'Un panier rempli, puis plus rien ? Il propose son aide avant que le client s’en aille.', note: 'Sur demande, selon votre boutique' },
+    { title: 'Il prend les demandes de rendez-vous', body: 'Le client indique quand le rappeler : vous recevez la demande par email.', note: `Dès l’offre ${PLAN_LABELS.solo}` },
     { title: 'Il parle la langue du client', body: 'On lui écrit en anglais ou en espagnol ? Il répond dans la même langue, sans que vous ayez rien à traduire.' },
   ];
   return (
@@ -483,10 +483,10 @@ function FinalCta({ start, isLoggedIn }: { start: string; isLoggedIn: boolean })
       <div className={`${wrap} flex flex-wrap items-end justify-between gap-x-12 gap-y-7`}>
         <div className="max-w-[43rem]">
           <h2 id="cta-titre" className={h2}>
-            Essayez-le avec vos produits.
+            Essayez-le sur votre site.
           </h2>
           <p className="mt-4 text-[19px] leading-[1.5] text-slate-500">
-            Importez votre fichier, posez vos questions, jugez sur pièce.
+            Donnez-lui vos pages ou vos documents, posez vos questions, jugez sur pièce. Votre catalogue produits dès l’offre {PLAN_LABELS.pro}.
           </p>
         </div>
         <div className="flex flex-col items-start gap-2.5">
