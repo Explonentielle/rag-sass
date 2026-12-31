@@ -2239,6 +2239,15 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : démos de l'accueil plus vendeuses, avec de vrais calculs (P6.40)
+
+- Demande du fondateur : des réponses qui vendent, et des questions proposées qui font calculer, même si c'est un peu plus long.
+- Six consignes réécrites : conseil et total en gras dès la première phrase, tableau article par article, bon plan, une seule alternative avec l'écart exact, une question. Règles de calcul propres à chaque métier. Quelques données sûres écrites dans la consigne quand la recherche ne les ramenait pas : livraison et prêt de la souffleuse, pots et terreaux, cuisine et matelas de bivouac, trois voyages de noces. **À corriger à la main dans la consigne si ces prix changent dans le catalogue de démo.**
+- Réflexion activée sur les six (`answer_steps` = `{"sort":"auto","think":"on"}`), directement en base et sur ces six corpus seulement : le connecteur MCP de la session refusait ce champ. Avant : Matériaux et Vélos `{"sort":"auto","think":"off"}`, les quatre autres vide.
+- Accueil et questions proposées remplacés, sur les cartes (`lib/landing/shops.ts`) et dans les corpus (une question simple gardée en quatrième). Exemples affichés sur les cartes inchangés.
+- Trois passages de 18 questions sur le widget. Corrigé entre les passages : souffleuse comptée 60 € au lieu d'être prêtée, location comparée à un achat différent, gaz et popote oubliés, noces envoyées en Algarve, vraies sommes données en exemple dans les consignes. Dernier passage : totaux justes partout ; pour l'enfant de 8 ans, le bot hésitait entre deux vélos valables, règle ajoutée ensuite. J141.
+- Retour en arrière : anciens textes et réglages dans le journal des écritures du connecteur.
+
 ### 2026-12-31 : étapes de réponse mesurées et réglables (P3.36)
 
 - Durée de chaque étape sous les réponses de Tester ; écran « Étapes de réponse » dans Comportement, trois profils et le détail. Équilibré reste le défaut : aucun corpus changé.

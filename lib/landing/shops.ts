@@ -11,7 +11,7 @@ export interface LandingShop {
   demoId: string;
   photo: string;
   photoAlt: string;
-  /** Accueil et questions propres à cette page, en mots de tous les jours : elles remplacent celles du corpus. */
+  /** Accueil et questions propres à cette page : des projets à chiffrer, pas de simples renseignements (P6.40). Elles remplacent celles du corpus. */
   welcome: string;
   questions: string[];
   /** Montré si le corpus ne peut pas répondre ; le passage entre ** est mis en gras, les produits viennent du catalogue. */
@@ -25,11 +25,11 @@ export const LANDING_SHOPS: LandingShop[] = [
     demoId: 'voyage',
     photo: '/landing/photos/mer.jpg',
     photoAlt: 'Barque traditionnelle sur une mer turquoise, au pied de falaises',
-    welcome: 'Bonjour ! Où aimeriez-vous partir ?',
+    welcome: 'Bonjour ! Qui part, quand, et avec quel budget ?',
     questions: [
-      'Un séjour au soleil en juillet, au départ de Paris ?',
-      'La Thaïlande en février, ça coûte combien ?',
-      'Faut-il un visa pour le Japon ?',
+      'Une semaine tout compris en juillet, 2 adultes et un enfant de 8 ans, 3 200 € ?',
+      'Notre voyage de noces en juin, au bord de l’eau, 5 000 € pour deux ?',
+      'La Thaïlande à deux en février : quel total avec l’assurance annulation ?',
     ],
     example: {
       question: 'Un séjour au soleil en juillet, au départ de Paris ?',
@@ -43,11 +43,11 @@ export const LANDING_SHOPS: LandingShop[] = [
     demoId: 'materiaux',
     photo: '/landing/photos/salon.jpg',
     photoAlt: 'Salon rénové avec un mur en brique et un canapé',
-    welcome: 'Bonjour ! Quel est votre projet ?',
+    welcome: 'Bonjour ! Donnez-moi les dimensions, je chiffre votre chantier.',
     questions: [
-      '12 plaques de plâtre standard et 2 sacs d’enduit à joint, ça fait combien ?',
-      'Quelle est votre laine de verre la moins chère ?',
-      'Livrez-vous à domicile ?',
+      'Une cloison de 6 m sur 2,50 m : tout le matériel, et combien au total ?',
+      '80 m² de combles à isoler : laine de verre ou ouate, quel budget pour chacune ?',
+      'Ma chambre est bruyante : quelle cloison de 4 m contre le bruit, et à quel prix ?',
     ],
     example: {
       question: '12 plaques de plâtre standard et 2 sacs d’enduit à joint, ça fait combien ?',
@@ -61,8 +61,12 @@ export const LANDING_SHOPS: LandingShop[] = [
     demoId: 'mode',
     photo: '/landing/photos/mode.jpg',
     photoAlt: 'Portant de vêtements colorés dans une boutique',
-    welcome: 'Bonjour ! Que cherchez-vous aujourd’hui ?',
-    questions: ['Un pull chaud pour homme, moins de 100 € ?', 'Quelle taille de jean pour 70 cm de tour de taille ?', 'Quels articles sont en promotion ?'],
+    welcome: 'Bonjour ! Quelle tenue, pour quelle occasion ?',
+    questions: [
+      'Je reprends le bureau : une tenue complète pour femme, à moins de 300 € ?',
+      'Homme, 86 cm de tour de taille : un jean, une chemise et une ceinture, quel total ?',
+      'Un cadeau chaud et doux pour ma mère, 80 € livraison comprise ?',
+    ],
     example: {
       question: 'Un pull chaud pour homme, moins de 100 € ?',
       answer: 'Je vous conseille le **pull camionneur en laine** à 99 €, du M au XXL. Plus fin : le pull en mérinos à 89 €.',
@@ -75,8 +79,12 @@ export const LANDING_SHOPS: LandingShop[] = [
     demoId: 'cycles',
     photo: '/landing/photos/velo.jpg',
     photoAlt: 'Vélo de ville bleu appuyé contre un mur de briques',
-    welcome: 'Bonjour ! Pour quels trajets cherchez-vous un vélo ?',
-    questions: ['Un vélo électrique pour aller au travail, je mesure 1,72 m ?', 'Quel vélo pour un enfant de 7 ans ?', 'Combien coûte une révision ?'],
+    welcome: 'Bonjour ! Pour qui, et pour quels trajets ?',
+    questions: [
+      'Trois enfants de 3, 5 et 8 ans : quels vélos, avec les casques, et pour combien ?',
+      '30 km par jour pour aller au travail : quel vélo électrique, combien de recharges ?',
+      'Je mesure 1,82 m : un VTT avec casque et éclairage, pour moins de 1 200 € ?',
+    ],
     example: {
       question: 'Un vélo électrique pour aller au travail, je mesure 1,72 m ?',
       answer: 'Je vous conseille le **vélo électrique de ville en taille M** à 1 690 € : 70 km d’autonomie, en stock.',
@@ -89,8 +97,12 @@ export const LANDING_SHOPS: LandingShop[] = [
     demoId: 'jardinerie',
     photo: '/landing/photos/serre.jpg',
     photoAlt: 'Grande serre vitrée au bord d’un bassin',
-    welcome: 'Bonjour ! Où va vivre votre future plante ?',
-    questions: ['Une plante pour une pièce sombre, sans danger pour mon chat ?', 'Combien de photinias pour une haie de 10 m ?', 'Une plante facile, j’oublie souvent d’arroser ?'],
+    welcome: 'Bonjour ! Décrivez l’endroit, je m’occupe du reste.',
+    questions: [
+      'Une haie persistante de 15 m : combien de plants, de terreau, et quel budget ?',
+      'Pièce sombre et un chat à la maison : quelle plante, avec pot et terreau, pour 60 € ?',
+      'Un balcon plein sud fleuri tout l’été, sans arroser souvent, pour 80 € ?',
+    ],
     example: {
       question: 'Une plante pour une pièce sombre, sans danger pour mon chat ?',
       answer: 'Je vous conseille l’**aspidistra** à 24,90 € : elle aime l’ombre et ne craint rien pour les chats.',
@@ -103,8 +115,12 @@ export const LANDING_SHOPS: LandingShop[] = [
     demoId: 'sport',
     photo: '/landing/photos/randonnee.jpg',
     photoAlt: 'Randonneurs avec leurs sacs à dos sur un sentier de montagne',
-    welcome: 'Bonjour ! Quelle sortie préparez-vous ?',
-    questions: ['Quel sac de couchage pour la montagne cet été ?', 'La tente la plus légère pour deux ?', 'Louez-vous des tentes ?'],
+    welcome: 'Bonjour ! Racontez-moi votre sortie, je prépare le sac.',
+    questions: [
+      '3 jours de trek à deux en montagne : tout l’équipement, son poids et son prix ?',
+      'Première randonnée sous la pluie : comment m’équiper pour moins de 350 € ?',
+      'Un week-end sous la tente à deux : louer ou acheter, quelle différence ?',
+    ],
     example: {
       question: 'La tente la plus légère pour deux ?',
       answer: 'Je vous conseille la **tente ultralégère de 1,6 kg** à 379 €. Plus économique : 189 € pour 2,4 kg.',
