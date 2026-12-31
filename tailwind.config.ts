@@ -131,6 +131,9 @@ const config: Config = {
         },
         // À part : mêlé au mouvement, le z-index empêcherait le navigateur de le confier à la carte graphique.
         'deck-under': { '0%, 46%': { zIndex: '30' }, '46.1%, 100%': { zIndex: '10' } },
+        // Téléphone : le chat couvre toute la carte, un fondu y mélangeait les deux textes. La nouvelle carte recouvre l'ancienne d'un coup, seul son texte apparaît en douceur.
+        'deck-tuck': { from: { transform: 'none' }, to: { transform: 'translate(var(--deck-x,0px),var(--deck-y))' } },
+        'deck-text': { from: { opacity: '0.3' }, to: { opacity: '1' } },
         'deck-in': { from: { transform: 'translateY(-9px)' }, to: { transform: 'none' } },
         // Apparition des messages et des suggestions du chat.
         fade: { from: { opacity: '0', transform: 'translateY(4px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
@@ -142,6 +145,8 @@ const config: Config = {
         caret: 'caret 1.4s steps(2) infinite',
         fade: 'fade 220ms ease-out',
         'deck-out': 'deck-out 380ms ease-out, deck-under 380ms step-end',
+        'deck-tuck': 'deck-tuck 280ms cubic-bezier(0.2, 0, 0, 1)',
+        'deck-text': 'deck-text 200ms ease-out',
         'deck-in': 'deck-in 280ms cubic-bezier(0.2, 0, 0, 1)',
       },
     },
