@@ -12,11 +12,11 @@ function excerpt(text: string, max: number): string {
 
 export function StatTile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <Card className="p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold text-slate-900">{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
-    </Card>
+    <div className="rounded-2xl bg-slate-50 p-5">
+      <p className="text-sm text-slate-600">{label}</p>
+      <p className="mt-1.5 font-display text-[2.25rem] font-semibold leading-none tracking-[-0.03em] text-slate-900">{value}</p>
+      {hint && <p className="mt-2 text-sm text-slate-600">{hint}</p>}
+    </div>
   );
 }
 

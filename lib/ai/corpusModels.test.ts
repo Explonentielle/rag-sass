@@ -38,8 +38,8 @@ describe('resolveCorpusTab', () => {
   });
 
   it('ignores a tab that does not exist for this kind', () => {
-    expect(resolveCorpusTab('equipe', 'widget', true)).toBe('utiliser');
-    expect(resolveCorpusTab('site', 'inconnu', true)).toBe('utiliser');
+    expect(resolveCorpusTab('equipe', 'widget', true)).toBe('apercu');
+    expect(resolveCorpusTab('site', 'inconnu', true)).toBe('apercu');
   });
 
   it('sends a link to a merged or renamed tab to the one that replaced it', () => {
@@ -47,7 +47,13 @@ describe('resolveCorpusTab', () => {
     expect(resolveCorpusTab('equipe', 'statistiques', true)).toBe('historique');
     expect(resolveCorpusTab('analyse', 'comportement', true)).toBe('champs');
     expect(resolveCorpusTab('site', 'conversations', true)).toBe('conversations');
-    expect(resolveCorpusTab('site', 'constructor', true)).toBe('utiliser');
+    expect(resolveCorpusTab('site', 'constructor', true)).toBe('apercu');
+  });
+
+  it('opens on the overview, except for a document analysis', () => {
+    expect(resolveCorpusTab('site', undefined, true)).toBe('apercu');
+    expect(resolveCorpusTab('equipe', undefined, true)).toBe('apercu');
+    expect(resolveCorpusTab('analyse', undefined, true)).toBe('utiliser');
   });
 
   it('opens on the knowledge tab while a corpus has no document', () => {

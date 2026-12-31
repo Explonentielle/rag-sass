@@ -1,45 +1,13 @@
-import LeadsList from '@/components/LeadsList';
 import EmailToolToggle from '@/components/EmailToolToggle';
 import LeadQualificationToggle from '@/components/LeadQualificationToggle';
 import LeadWebhookForm from '@/components/LeadWebhookForm';
 import { resolveWebhookTarget } from '@/lib/agent/leadWebhook';
 import { LEAD_WEBHOOK_ALLOWED_PLANS } from '@/lib/billing/plans';
-import { isToContact, toLeadItem } from '@/lib/agent/leadItems';
-import { listLeads, type Lead } from '@/lib/agent/leadRecords';
-import { createClient } from '@/lib/supabase/server';
-import { Card } from '@/components/ui/Card';
 import { TabSection, type TabProps } from './shared';
 
-function LeadList({ chatbotId, leads }: { chatbotId: string; leads: Lead[] | null }) {
-  if (leads === null) {
-    return <p className="text-sm text-slate-500">La liste des prospects est indisponible pour le moment. Les notifications par email continuent.</p>;
-  }
-  if (leads.length === 0) {
-    return (
-      <Card className="px-5 py-10 text-center text-sm text-slate-500">
-        Aucun prospect pour l’instant. Ils apparaissent ici dès qu’un visiteur demande à être recontacté ou qu’un visiteur
-        intéressé est qualifié (réglages ci-dessous).
-      </Card>
-    );
-  }
-  return (
-    <LeadsList
-      leads={leads.map((lead) => toLeadItem(lead, chatbotId))}
-    />
-  );
-}
-
-export default async function LeadsTab({ chatbot, plan }: TabProps) {
-  const leads = await listLeads(await createClient(), chatbot.id, 1000);
+export default function LeadsTab({ chatbot, plan }: TabProps) {
   return (
     <div className="space-y-10">
-      <TabSection
-        title={`Prospects à recontacter${leads ? ` (${leads.filter((l) => isToContact(toLeadItem(l, chatbot.id))).length.toLocaleString('fr-FR')})` : ''}`}
-        description="Les visiteurs qui ont demandé à être recontactés ou laissé leurs coordonnées, du plus récent au plus ancien. Vous recevez un email pour chacun si une adresse est enregistrée ci-dessous. Ils sont supprimés avec leur conversation, sauf ceux passés en « Contacté » ou « Client » dans leur fiche."
-      >
-        <LeadList chatbotId={chatbot.id} leads={leads} />
-      </TabSection>
-
       <TabSection
         title="Notifications par email"
         description="Où vous recevez les demandes de rappel, les prospects repérés et les fichiers envoyés par vos visiteurs."

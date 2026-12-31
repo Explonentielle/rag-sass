@@ -2239,10 +2239,19 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : page d'un corpus (P6.49)
+
+- Onglet « Aperçu » (`ApercuTab`, `CorpusOverview`) ouvert par défaut pour un corpus public ou d'équipe : chiffres des 7 jours, questions sans réponse, prospects à contacter. Corpus public pas en ligne : quatre étapes calculées sur ses contenus, ses essais et son accueil (`lib/dashboard/corpusOverview.ts`). Corpus vide : toujours « Connaissances ». Analyse de documents : toujours « Analyse », sans aperçu.
+- « Ajouter la réponse » (`AnswerQuestionForm`) : la réponse devient un document « Réponse - question.md », au nom toujours identique pour une même question ; ce nom sert à la retirer de la liste.
+- `CorpusHeader` : grand avec photo dans l'aperçu, réduit ailleurs.
+- Liste des prospects déplacée dans Suivi (`ProspectsTab`, `?tab=prospects`) ; `?tab=leads` garde les emails, le repérage et le CRM.
+- Style : titres de section et chiffres des statistiques comme sur l'accueil, dans tous les onglets.
+- Tests modifiés : trois attentes de `resolveCorpusTab` disent « apercu » au lieu de « utiliser », l'onglet par défaut ayant changé. J131, J132, J133.
+
 ### 2026-12-31 : tri de la page Corpus, maquette de la page d'un corpus (P6.49)
 
 - Page Corpus triée par défaut par questions des 7 derniers jours. J130.
-- 💡 Maquette de la page d'un corpus, attend le feu vert : nouvel onglet « Aperçu » ouvert en premier (en-tête avec photo, chiffres de la semaine, questions sans réponse, prospects) ; avant la mise en ligne, les étapes restantes à la place des chiffres ; en-tête réduit dans les autres onglets ; « Prospects » dans Suivi, emails et CRM restant dans Réglages.
+- Maquette de la page d'un corpus, validée le même jour (voir ci-dessus) : nouvel onglet « Aperçu » ouvert en premier (en-tête avec photo, chiffres de la semaine, questions sans réponse, prospects) ; avant la mise en ligne, les étapes restantes à la place des chiffres ; en-tête réduit dans les autres onglets ; « Prospects » dans Suivi, emails et CRM restant dans Réglages.
 
 ### 2026-12-31 : ajout d'une page web plus clair, valeurs écrites en dur (P6.49)
 

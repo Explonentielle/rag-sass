@@ -148,7 +148,7 @@ Un catalogue de 5 000 références tient donc dans le palier Pro, et un catalogu
 
 Un corpus Corpus.ai répond uniquement à partir de vos contenus. Si l'information n'y figure pas, il le dit clairement au lieu d'inventer. Selon le comportement que vous avez réglé, il peut aussi indiquer comment vous joindre, ou proposer au visiteur d'être recontacté.
 
-Les questions restées sans réponse apparaissent dans l'onglet Suivi du corpus, sous-onglet Statistiques. Vous savez ainsi quoi ajouter à vos documents ou à votre catalogue.
+Les questions restées sans réponse apparaissent dans l'onglet Suivi du corpus, sous-onglet Statistiques. Vous savez ainsi quoi ajouter à vos documents ou à votre catalogue. Celles des 7 derniers jours sont aussi dans l'onglet Aperçu, rubrique « Ce qu'il manque » : « Ajouter la réponse » permet de l'écrire sur place, elle devient un document du corpus.
 
 Exemple : un cabinet de santé voit revenir « Acceptez-vous les nouveaux patients ? » et ajoute la réponse à sa page d'informations pratiques.
 
@@ -254,7 +254,7 @@ Oui. La qualification des prospects de Corpus.ai, disponible dans tous les palie
 
 Vous pouvez préciser vos critères, par exemple un budget minimum, une zone d'intervention ou un délai. Vous pouvez aussi ajouter un lien de prise de rendez-vous, proposé aux visiteurs dont le projet est concret.
 
-Une adresse de notification doit être enregistrée dans le même sous-onglet pour recevoir les prospects par email. Sans elle, ils restent visibles dans la liste « Prospects à recontacter » du corpus. La page « Prospects » du menu réunit les prospects de tous vos corpus : recherche, filtres par corpus et par suivi, fiche à compléter pour chacun, et suppression.
+Une adresse de notification doit être enregistrée dans le même sous-onglet pour recevoir les prospects par email. Sans elle, ils restent visibles dans l'onglet Suivi du corpus, sous-onglet Prospects. La page « Prospects » du menu réunit les prospects de tous vos corpus : recherche, filtres par corpus et par suivi, fiche à compléter pour chacun, et suppression.
 
 ## Corpus.ai se connecte-t-il à mon CRM ?
 

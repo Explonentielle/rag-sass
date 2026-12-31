@@ -69,7 +69,7 @@ export function SectionHeading({
     <div>
       <h2
         id={id}
-        className={`font-display font-bold tracking-[-0.02em] text-slate-900 ${size === 'lg' ? 'text-2xl' : 'text-lg'}`}
+        className={`font-display font-semibold tracking-[-0.02em] text-slate-900 ${size === 'lg' ? 'text-[1.625rem] leading-[1.15]' : 'text-[1.375rem] leading-tight'}`}
       >
         {title}
       </h2>

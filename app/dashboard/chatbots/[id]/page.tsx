@@ -1,17 +1,16 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
 import CorpusTabsNav from '@/components/CorpusTabsNav';
 import { ContentSkeleton } from '@/components/ui/Skeleton';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import PageSections from '@/components/PageSections';
-import { ButtonLink, buttonClass } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Card';
+import CorpusHeader from '@/components/dashboard/CorpusHeader';
+import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
+import { coverUrl } from '@/lib/dashboard/corpusCover';
 import { logQueryError } from '@/lib/supabaseResult';
 import {
   corpusKind,
   DOCUMENT_FORMAT_LABELS,
-  CORPUS_TYPE_LABELS,
   corpusTypeOf,
   resolveCorpusTab,
   type CorpusKind,
@@ -20,11 +19,13 @@ import {
 import type { ChatbotRow, TabProps } from './_tabs/shared';
 import { corpusNavGroups } from './_tabs/navGroups';
 import { parseListView } from '@/lib/documents/listView';
+import ApercuTab from './_tabs/ApercuTab';
 import KnowledgeTab from './_tabs/KnowledgeTab';
 import BehaviorTab from './_tabs/BehaviorTab';
 import WidgetTab from './_tabs/WidgetTab';
 import AppearanceTab from './_tabs/AppearanceTab';
 import LeadsTab from './_tabs/LeadsTab';
+import ProspectsTab from './_tabs/ProspectsTab';
 import SettingsTab from './_tabs/SettingsTab';
 import CapabilitiesTab from './_tabs/CapabilitiesTab';
 import FieldsTab from './_tabs/FieldsTab';
@@ -33,6 +34,8 @@ import { AnalysisTab, ChatTab } from './_tabs/UseTab';
 
 function TabContent({ tab, kind, props }: { tab: CorpusTab; kind: CorpusKind; props: TabProps }) {
   switch (tab) {
+    case 'apercu':
+      return <ApercuTab {...props} />;
     case 'utiliser':
       return kind === 'analyse' ? <AnalysisTab {...props} /> : <ChatTab {...props} />;
     case 'connaissances':
@@ -49,6 +52,8 @@ function TabContent({ tab, kind, props }: { tab: CorpusTab; kind: CorpusKind; pr
       return <WidgetTab {...props} />;
     case 'apparence':
       return <AppearanceTab {...props} />;
+    case 'prospects':
+      return <ProspectsTab {...props} />;
     case 'leads':
       return <LeadsTab {...props} />;
     case 'statistiques':
@@ -108,44 +113,22 @@ export default async function CorpusPage({ params: paramsPromise, searchParams: 
   });
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-[84rem] space-y-6">
       <PageSections sections={groupNav} />
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <Link href="/dashboard/chatbots" className="text-sm font-medium text-brand-700 hover:text-brand-800">
-            ← Corpus
-          </Link>
-          <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.1] tracking-[-0.025em] text-slate-900 sm:text-[2.5rem]">{chatbot.name}</h1>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-slate-600">
-            <span>{CORPUS_TYPE_LABELS[corpusTypeOf(chatbot)]}</span>
-            {kind === 'analyse' && chatbot.document_format && (
-              <>
-                <span aria-hidden>·</span>
-                <span>{DOCUMENT_FORMAT_LABELS[chatbot.document_format]}</span>
-              </>
-            )}
-            {kind === 'site' && (
-              <Link href={tabHref('widget')} className="rounded-lg">
-                <Badge tone={chatbot.is_public ? 'green' : 'neutral'} dot>
-                  {chatbot.is_public ? 'En ligne' : 'Hors ligne'}
-                </Badge>
-              </Link>
-            )}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2 self-start sm:self-auto">
-          {kind === 'analyse' ? (
-            <a href={`/api/chatbots/${chatbot.id}/export`} className={buttonClass('secondary')}>
-              Exporter en CSV
-            </a>
-          ) : (
-            <ButtonLink href={`/dashboard/chatbots/${chatbot.id}/chat`} variant="secondary">
-              Ouvrir le chat
-            </ButtonLink>
-          )}
-        </div>
-      </div>
+      <CorpusHeader
+        large={tab === 'apercu'}
+        corpus={{
+          id: chatbot.id,
+          name: chatbot.name,
+          type: corpusTypeOf(chatbot),
+          kind,
+          format: kind === 'analyse' && chatbot.document_format ? DOCUMENT_FORMAT_LABELS[chatbot.document_format] : null,
+          isPublic: chatbot.is_public,
+          origins: chatbot.allowed_origins,
+          photo: coverUrl(chatbot.id, chatbot.cover, (path) => getLogoPublicUrl(supabase, path)),
+        }}
+      />
 
       <CorpusTabsNav
         tabs={groupNav}

@@ -10,6 +10,8 @@ const variants = {
   primary: 'border border-slate-900 bg-slate-900 text-white hover:border-slate-700 hover:bg-slate-700',
   secondary: 'border border-slate-400 bg-white text-slate-900 hover:border-slate-900',
   ghost: 'border border-transparent text-brand-700 hover:bg-brand-50',
+  onDark: 'border border-white bg-white text-slate-900 hover:border-slate-200 hover:bg-slate-200',
+  onDarkOutline: 'border border-night-500 text-white hover:border-white',
   destructive: 'border border-danger-600 bg-danger-600 text-white hover:border-danger-700 hover:bg-danger-700',
   danger: 'border border-danger-200 bg-white text-danger-600 hover:border-danger-600 hover:bg-danger-600 hover:text-white',
 };

@@ -23,14 +23,16 @@ const SUB_LABELS: Partial<Record<CorpusTab, string>> = {
 
 const GROUPS: Record<CorpusKind, { id: string; label: string; tabs: CorpusTab[] }[]> = {
   site: [
+    { id: 'apercu', label: 'Aperçu', tabs: ['apercu'] },
     { id: 'connaissances', label: 'Connaissances', tabs: ['connaissances'] },
     { id: 'tester', label: 'Tester', tabs: ['utiliser'] },
     { id: 'personnaliser', label: 'Personnaliser', tabs: ['apparence'] },
     { id: 'installer', label: 'Installer', tabs: ['widget'] },
-    { id: 'suivi', label: 'Suivi', tabs: ['statistiques', 'conversations'] },
+    { id: 'suivi', label: 'Suivi', tabs: ['statistiques', 'conversations', 'prospects'] },
     { id: 'reglages', label: 'Réglages', tabs: ['comportement', 'capacites', 'leads', 'reglages'] },
   ],
   equipe: [
+    { id: 'apercu', label: 'Aperçu', tabs: ['apercu'] },
     { id: 'connaissances', label: 'Connaissances', tabs: ['connaissances'] },
     { id: 'interroger', label: 'Interroger', tabs: ['utiliser'] },
     { id: 'historique', label: 'Historique', tabs: ['historique'] },

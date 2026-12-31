@@ -238,6 +238,7 @@ export const DOCUMENT_FORMAT_LABELS: Record<DocumentFormat, string> = {
 // ---------------------------------------------------------------------------
 
 export type CorpusTab =
+  | 'apercu'
   | 'utiliser'
   | 'connaissances'
   | 'comportement'
@@ -245,6 +246,7 @@ export type CorpusTab =
   | 'capacites'
   | 'widget'
   | 'apparence'
+  | 'prospects'
   | 'leads'
   | 'statistiques'
   | 'conversations'
@@ -272,6 +274,7 @@ export function corpusTabs(kind: CorpusKind): CorpusTabDef[] {
     // Assistant privé : peu de volume, statistiques et conversations tiennent
     // dans un seul onglet.
     return [
+      { id: 'apercu', label: 'Aperçu' },
       { id: 'utiliser', label: 'Interroger' },
       { id: 'connaissances', label: 'Connaissances' },
       { id: 'comportement', label: 'Comportement' },
@@ -281,6 +284,7 @@ export function corpusTabs(kind: CorpusKind): CorpusTabDef[] {
     ];
   }
   return [
+    { id: 'apercu', label: 'Aperçu' },
     { id: 'utiliser', label: 'Tester' },
     { id: 'connaissances', label: 'Connaissances' },
     { id: 'comportement', label: 'Comportement' },
@@ -290,6 +294,7 @@ export function corpusTabs(kind: CorpusKind): CorpusTabDef[] {
     { id: 'leads', label: 'Prospects et intégrations' },
     { id: 'statistiques', label: 'Statistiques' },
     { id: 'conversations', label: 'Conversations' },
+    { id: 'prospects', label: 'Prospects' },
     { id: 'reglages', label: 'Général' },
   ];
 }

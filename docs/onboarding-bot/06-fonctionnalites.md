@@ -28,7 +28,7 @@ Corpus.ai ne fait pas de dimensionnement technique (charge, portée, épaisseur 
 
 Dans Corpus.ai, la qualification des prospects s'active dans l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations », section « Visiteurs intéressés » : cochez « Repérer les visiteurs intéressés ». Le corpus pose alors quelques questions aux visiteurs intéressés, repère ceux qui sont prêts à avancer (« Prioritaire ») et leur propose d'être recontactés. Vous recevez un email dès qu'il laisse un email ou un téléphone.
 
-Les prospects qualifiés et les demandes de rappel des visiteurs sont aussi listés en tête de ce sous-onglet, section « Prospects à recontacter », et réunis pour tous vos corpus dans la page « Prospects » du menu. La liste s'ouvre sur « À contacter » : ceux qui ont laissé un email, un téléphone ou demandé un rappel. Le même menu donne accès aux visiteurs intéressés « Sans coordonnées », pour lesquels aucun email n'est envoyé, et aux prospects déjà suivis (« Contacté », « Client », « Sans suite »).
+Les prospects qualifiés et les demandes de rappel des visiteurs sont aussi listés dans l'onglet Suivi du corpus, sous-onglet Prospects, et réunis pour tous vos corpus dans la page « Prospects » du menu. La liste s'ouvre sur « À contacter » : ceux qui ont laissé un email, un téléphone ou demandé un rappel. Le même menu donne accès aux visiteurs intéressés « Sans coordonnées », pour lesquels aucun email n'est envoyé, et aux prospects déjà suivis (« Contacté », « Client », « Sans suite »).
 
 « Ouvrir la fiche » d'un prospect permet de noter son nom, son entreprise, son email, son téléphone et une note, de changer son suivi et de relire sa conversation. À partir du palier PME, « Envoyer au CRM » transmet la fiche à l'outil branché sur le corpus.
 
@@ -38,7 +38,7 @@ Vous pouvez préciser ce qui fait un bon prospect pour vous (« Ce qui fait un b
 
 Vous pouvez aussi indiquer un lien de prise de rendez-vous (une page de réservation en ligne ou une page de contact). Le corpus le propose au visiteur quand son projet est concret et qu'il semble prêt à avancer.
 
-La qualification des prospects est disponible dans tous les paliers. Sans adresse de notification enregistrée, les prospects sont gardés dans la liste « Prospects à recontacter », mais aucun email n'est envoyé.
+La qualification des prospects est disponible dans tous les paliers. Sans adresse de notification enregistrée, les prospects sont gardés dans l'onglet Suivi, sous-onglet Prospects, mais aucun email n'est envoyé.
 
 ## Comment être prévenu par email des demandes reçues par Corpus.ai ?
 
