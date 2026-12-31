@@ -94,9 +94,10 @@ export default function UsageGauge({
             {limit !== null && <> sur {limit.toLocaleString('fr-FR')}</>}
           </p>
           <div className="order-last w-full [&>div]:mt-0 md:order-none md:w-auto md:flex-1">{percent !== null && <Bar percent={percent} over={over} />}</div>
-          {minutesIncluded !== 0 && (
+          {/* Rien d'utilisé, rien à surveiller : le quota complet reste dans Paramètres. */}
+          {minutesIncluded !== 0 && transcriptionMinutes > 0 && (
             <p className="text-sm text-slate-600">
-              Transcription <strong className="font-semibold text-slate-900">{transcriptionMinutes}</strong>
+              Audio transcrit <strong className="font-semibold text-slate-900">{transcriptionMinutes}</strong>
               {minutesIncluded !== null ? ` sur ${minutesIncluded}` : ''} min
             </p>
           )}
