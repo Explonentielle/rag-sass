@@ -4,7 +4,6 @@ import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg, getSessionUser, getUserOrgs } from '@/lib/org';
 import DashboardShell from '@/components/DashboardShell';
 import { SIDEBAR_COLLAPSED_COOKIE } from '@/lib/sidebarPrefs';
-import { isTaskOverdue, todayInParis } from '@/lib/tasks/taskDates';
 import { logWarn } from '@/lib/logger';
 
 const MENU_CORPUS_MAX = 100;
@@ -20,16 +19,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
     return <div className="min-h-screen bg-slate-50">{children}</div>;
   }
 
-  // Pastille « en retard » et corpus récents de la barre latérale : un échec
+  // Corpus récents de la barre latérale : un échec
   // ne doit jamais empêcher l'affichage du dashboard, il retombe sur du vide.
-  const [orgs, dueResult, corpusResult, billingResult] = await Promise.all([
+  const [orgs, corpusResult, billingResult] = await Promise.all([
     getUserOrgs(),
-    supabase
-      .from('tasks')
-      .select('due_date, due_time')
-      .eq('organization_id', org.id)
-      .eq('status', 'pending')
-      .lte('due_date', todayInParis()),
     supabase
       .from('chatbots')
       .select('id, name')
@@ -38,12 +31,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
       .limit(MENU_CORPUS_MAX),
     supabase.from('organizations').select('stripe_subscription_status').eq('id', org.id).maybeSingle(),
   ]);
-  if (dueResult.error) logWarn('dashboard_layout.overdue_failed', { orgId: org.id, error: dueResult.error.message });
   if (corpusResult.error) logWarn('dashboard_layout.corpus_failed', { orgId: org.id, error: corpusResult.error.message });
 
   // Paiement refusé : Stripe relance, le palier reste actif jusqu'à l'abandon (webhook Stripe).
   const paymentFailed = ['past_due', 'unpaid'].includes(billingResult.data?.stripe_subscription_status ?? '');
-  const overdueTasks = (dueResult.data ?? []).filter((t) => isTaskOverdue(t.due_date, t.due_time)).length;
 
   return (
     <DashboardShell
@@ -51,7 +42,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
       currentOrgId={org.id}
       userEmail={user?.email}
       initialCollapsed={(await cookies()).get(SIDEBAR_COLLAPSED_COOKIE)?.value === '1'}
-      overdueTasks={overdueTasks}
       recentCorpus={corpusResult.data ?? []}
     >
       {paymentFailed && (

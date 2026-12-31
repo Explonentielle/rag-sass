@@ -28,7 +28,6 @@ interface NavItem {
   /** Actif seulement sur l'adresse exacte (Accueil). */
   exact?: boolean;
   children?: NavLeaf[];
-  badge?: number;
 }
 
 const GROUPS_STORAGE_KEY = 'sidebar_open_groups';
@@ -65,11 +64,11 @@ function storeGroups(state: GroupState) {
   }
 }
 
-const MAIN_ITEMS = (overdueTasks: number): NavItem[] => [
+// Actions hors du menu depuis le 2026-12-31 : la page s'ouvre depuis « Vos actions » de l'accueil.
+const MAIN_ITEMS: NavItem[] = [
   { id: 'accueil', label: 'Accueil', icon: ICONS.grid, href: '/dashboard', exact: true },
   { id: 'corpus', label: 'Corpus', icon: ICONS.index, href: '/dashboard/chatbots' },
   { id: 'prospects', label: 'Prospects', icon: ICONS.contact, href: '/dashboard/prospects' },
-  { id: 'taches', label: 'Actions', icon: ICONS.checkCircle, href: '/dashboard/tasks', badge: overdueTasks },
   // Documents générés retirés du menu le 2026-12-22 (aucun en prod) : la page reste, ouverte depuis le chat.
   { id: 'bibliotheque', label: 'Bibliothèque', icon: ICONS.document, href: '/dashboard/documents' },
   { id: 'connecteurs', label: 'Connecteurs', icon: ICONS.plug, href: '/dashboard/connecteurs' },
@@ -107,7 +106,6 @@ export default function Sidebar({
   onClose,
   collapsed,
   onToggleCollapsed,
-  overdueTasks,
   recentCorpus,
 }: {
   orgs: { id: string; name: string }[];
@@ -119,7 +117,6 @@ export default function Sidebar({
   /** Rail d'icônes, sur ordinateur uniquement. */
   collapsed: boolean;
   onToggleCollapsed: () => void;
-  overdueTasks: number;
   recentCorpus: { id: string; name: string }[];
 }) {
   const pathname = usePathname() ?? '';
@@ -150,8 +147,6 @@ export default function Sidebar({
       ? children.some((c) => leafActive(c.href))
       : isActive(pathname, item.href, item.exact);
     const expanded = hasChildren && !rail && (groupState[item.id] ?? active);
-    const hasBadge = !!item.badge && item.badge > 0;
-    const railLabel = `${item.label}${hasBadge ? `, ${item.badge} en retard` : ''}`;
 
     const rowClass = `relative flex min-h-11 w-full items-center gap-3 rounded-lg py-2 text-sm font-medium transition-colors ${
       rail ? 'justify-center px-0' : 'px-3'
@@ -167,15 +162,6 @@ export default function Sidebar({
       <>
         <Icon className="h-5 w-5 flex-shrink-0">{item.icon}</Icon>
         {!rail && <span className="truncate">{item.label}</span>}
-        {hasBadge &&
-          (rail ? (
-            <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-brass-500" aria-hidden />
-          ) : (
-            <span className="ml-auto rounded-full bg-brass-50 px-2 py-0.5 text-xs font-semibold text-brass-700">
-              {item.badge}
-              <span className="sr-only"> en retard</span>
-            </span>
-          ))}
         {!rail && hasChildren && (
           <Icon
             className={`ml-auto h-4 w-4 flex-shrink-0 text-slate-500 transition-transform ${expanded ? 'rotate-180' : ''}`}
@@ -196,8 +182,8 @@ export default function Sidebar({
           <Link prefetch={false}
             href={item.href}
             onClick={onClose}
-            title={rail ? railLabel : undefined}
-            aria-label={rail ? railLabel : undefined}
+            title={rail ? item.label : undefined}
+            aria-label={rail ? item.label : undefined}
             aria-current={active ? 'page' : undefined}
             className={rowClass}
           >
@@ -312,7 +298,7 @@ export default function Sidebar({
         aria-label="Navigation principale"
         className="flex flex-1 flex-col overflow-y-auto px-3 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <ul className="space-y-1">{MAIN_ITEMS(overdueTasks).map(renderItem)}</ul>
+        <ul className="space-y-1">{MAIN_ITEMS.map(renderItem)}</ul>
         <ul className="mt-auto space-y-1 border-t border-slate-200 pt-4">{BOTTOM_ITEMS.map(renderItem)}</ul>
       </nav>
 

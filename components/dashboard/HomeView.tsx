@@ -1,10 +1,9 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { ButtonLink } from '@/components/ui/Button';
-import { CorpusTypeCover } from '@/components/icons';
-import { CORPUS_TYPE_LABELS, type CorpusKind } from '@/lib/ai/corpusModels';
-import type { CorpusTypeId } from '@/types/database';
+import CorpusCard from '@/components/dashboard/CorpusCard';
+import { barHeight } from '@/components/dashboard/barHeight';
 import type { Lead } from '@/lib/agent/leadRecords';
+import { sortCorpora, type CorpusCardData } from '@/lib/dashboard/corpusCards';
 import type { HomeQuestion } from '@/lib/dashboard/homeFeed';
 
 // Accueil du tableau de bord, même langage que la page d'accueil publique (roadmap V2 P6.49) : affichage seul, données lues par la page.
@@ -31,17 +30,6 @@ export interface HomeLead extends Lead {
   corpusName: string;
 }
 
-export interface HomeCorpus {
-  id: string;
-  name: string;
-  type: CorpusTypeId;
-  kind: CorpusKind;
-  isPublic: boolean;
-  photo: string | null;
-  /** null : chiffres non lus. */
-  stats: { questions: number; unanswered: number; daily: number[] } | null;
-}
-
 export interface HomeWeek {
   questions: number;
   conversations: number;
@@ -54,6 +42,8 @@ export interface HomeWeek {
 }
 
 const sectionTitle = 'font-display text-[1.625rem] font-semibold leading-[1.15] tracking-[-0.02em] text-slate-900 sm:text-[2rem]';
+// La page Corpus les montre tous : l'accueil garde ceux où il se passe quelque chose.
+const FEATURED_CORPORA = 3;
 const quietLink = 'flex-shrink-0 text-sm font-semibold text-brand-700 hover:text-brand-800';
 const SCORE: Record<string, { label: string; className: string }> = {
   chaud: { label: 'Chaud', className: 'bg-brass-100 text-brass-700' },
@@ -61,8 +51,6 @@ const SCORE: Record<string, { label: string; className: string }> = {
   froid: { label: 'Froid', className: 'bg-slate-200 text-slate-600' },
 };
 
-// Hauteurs discrètes en classes littérales (Tailwind ne génère pas de classe calculée).
-const HEIGHTS = ['h-[3px]', 'h-[12%]', 'h-1/4', 'h-[37%]', 'h-1/2', 'h-[62%]', 'h-3/4', 'h-[87%]', 'h-full'];
 // Pas de 5 %.
 const WIDTHS = [
   'w-[2%]', 'w-[5%]', 'w-[10%]', 'w-[15%]', 'w-[20%]', 'w-[25%]', 'w-[30%]',
@@ -72,10 +60,6 @@ const WIDTHS = [
 
 function fr(n: number) {
   return n.toLocaleString('fr-FR');
-}
-
-function height(value: number, max: number) {
-  return HEIGHTS[value === 0 ? 0 : Math.max(1, Math.round((value / max) * (HEIGHTS.length - 1)))];
 }
 
 function shortDay(iso: string) {
@@ -102,7 +86,7 @@ function Metric({ value, label, detail, warn = false, href }: { value: string; l
   );
 }
 
-function Week({ week, corpora }: { week: HomeWeek; corpora: HomeCorpus[] }) {
+function Week({ week, corpora }: { week: HomeWeek; corpora: CorpusCardData[] }) {
   const max = Math.max(1, ...week.daily.map((d) => d.questions));
   const busiest = corpora
     .map((c) => ({ id: c.id, name: c.name, questions: c.stats?.questions ?? 0 }))
@@ -138,7 +122,7 @@ function Week({ week, corpora }: { week: HomeWeek; corpora: HomeCorpus[] }) {
             {week.daily.map((d, i) => (
               <li key={d.date} className="flex flex-1 flex-col text-center text-xs text-night-300">
                 <span className="flex flex-1 flex-col justify-end">
-                  <span className={`rounded ${i === week.daily.length - 1 ? 'bg-white' : 'bg-brand-400'} ${height(d.questions, max)}`} aria-hidden />
+                  <span className={`rounded ${i === week.daily.length - 1 ? 'bg-white' : 'bg-brand-400'} ${barHeight(d.questions, max)}`} aria-hidden />
                 </span>
                 <span className="mt-2 font-semibold text-white">{fr(d.questions)}</span>
                 <span>{new Date(`${d.date}T12:00:00Z`).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short' })}</span>
@@ -171,61 +155,6 @@ function Week({ week, corpora }: { week: HomeWeek; corpora: HomeCorpus[] }) {
   );
 }
 
-function CorpusCard({ corpus }: { corpus: HomeCorpus }) {
-  const { kind, stats } = corpus;
-  const base = `/dashboard/chatbots/${corpus.id}`;
-  const max = Math.max(1, ...(stats?.daily ?? []));
-  const toInstall = kind === 'site' && !corpus.isPublic;
-  return (
-    <article className="flex flex-col overflow-hidden rounded-2xl bg-slate-50">
-      <div className="relative h-40">
-        {corpus.photo ? (
-          <Image src={corpus.photo} alt="" fill sizes="(min-width: 1280px) 25rem, (min-width: 768px) 45vw, 100vw" className="object-cover" />
-        ) : (
-          <CorpusTypeCover type={corpus.type} />
-        )}
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="truncate text-xl font-semibold leading-7">
-          <Link href={base} className="text-slate-900 hover:text-brand-700">
-            {corpus.name}
-          </Link>
-        </h3>
-        <p className="flex flex-wrap items-center gap-x-3 text-sm text-slate-600">
-          {CORPUS_TYPE_LABELS[corpus.type]}
-          {kind === 'site' && (
-            <span className={`inline-flex items-center gap-1.5 font-semibold ${corpus.isPublic ? 'text-success-700' : 'text-slate-500'}`}>
-              <span aria-hidden className={`h-2 w-2 rounded-full ${corpus.isPublic ? 'bg-success-500' : 'border-2 border-slate-400'}`} />
-              {corpus.isPublic ? 'En ligne' : 'Pas encore sur votre site'}
-            </span>
-          )}
-        </p>
-        {stats && (
-          <div className="mt-4 flex items-end justify-between gap-4">
-            <p className="text-sm text-slate-600">
-              <strong className="font-semibold text-slate-900">{fr(stats.questions)}</strong> question{stats.questions > 1 ? 's' : ''} en 7 jours
-              <span className={`block ${stats.unanswered > 0 ? 'font-semibold text-brass-700' : ''}`}>{fr(stats.unanswered)} sans réponse</span>
-            </p>
-            <span aria-hidden className="flex h-9 w-24 flex-shrink-0 items-end gap-[3px]">
-              {stats.daily.map((v, i) => (
-                <span key={i} className={`flex-1 rounded-sm ${v > 0 ? 'bg-brand-500' : 'bg-slate-300'} ${height(v, max)}`} />
-              ))}
-            </span>
-          </div>
-        )}
-        <div className="mt-auto flex gap-2 pt-5">
-          <ButtonLink href={toInstall ? `${base}?tab=widget` : base} variant={toInstall ? 'primary' : 'secondary'} size="sm" className="flex-1">
-            {toInstall ? 'Installer sur le site' : 'Ouvrir'}
-          </ButtonLink>
-          <ButtonLink href={toInstall ? base : `${base}?tab=utiliser`} variant="ghost" size="sm" className="flex-1">
-            {toInstall ? 'Ouvrir' : kind === 'analyse' ? 'Analyser' : kind === 'equipe' ? 'Interroger' : 'Tester'}
-          </ButtonLink>
-        </div>
-      </div>
-    </article>
-  );
-}
-
 export default function HomeView({
   date,
   orgName,
@@ -251,7 +180,8 @@ export default function HomeView({
   questions: HomeQuestion[];
   /** null : prospects non lus. */
   leads: HomeLead[] | null;
-  corpora: HomeCorpus[];
+  /** Corpus dont les chiffres sont lus ; seuls les plus sollicités ont leur carte. */
+  corpora: CorpusCardData[];
   corpusTotal: number;
   createAction: React.ReactNode;
   gauge: React.ReactNode;
@@ -406,10 +336,10 @@ export default function HomeView({
       <section aria-labelledby="corpus-title">
         <div className="mb-6 flex items-baseline justify-between gap-4">
           <h2 id="corpus-title" className={sectionTitle}>
-            Vos corpus
+            {corpusTotal > FEATURED_CORPORA ? 'Vos corpus les plus sollicités' : 'Vos corpus'}
           </h2>
           <Link href="/dashboard/chatbots" className={quietLink}>
-            {corpusTotal > corpora.length ? `Voir les ${fr(corpusTotal)} corpus` : 'Tous les corpus'}
+            {corpusTotal > FEATURED_CORPORA ? `Voir les ${fr(corpusTotal)} corpus` : 'Tous les corpus'}
           </Link>
         </div>
         {corpora.length === 0 ? (
@@ -421,7 +351,7 @@ export default function HomeView({
           </div>
         ) : (
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {corpora.map((c) => (
+            {sortCorpora(corpora, 'questions').slice(0, FEATURED_CORPORA).map((c) => (
               <CorpusCard key={c.id} corpus={c} />
             ))}
           </div>

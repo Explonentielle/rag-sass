@@ -2239,6 +2239,13 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : page Corpus, accueil plus court, « Actions » hors du menu (P6.49)
+
+- Les trois validés par le fondateur. Carte de corpus commune (`components/dashboard/CorpusCard.tsx`, données `lib/dashboard/corpusCards.ts`) ; l'ancienne `ChatbotCard` est supprimée.
+- Page Corpus : chiffres des 7 jours lus pour 24 corpus au plus, un chargement par corpus ; recherche sans accents et tri dès 7 corpus ; filtres de type sans ceux à 0. La date de création et le format d'un analyseur ne sont plus sur la carte.
+- Accueil : 3 corpus, les plus sollicités parmi les 9 plus récents. Les totaux de la semaine portent toujours sur ces 9.
+- « Actions » retiré du menu : la page, les rappels et la dictée restent ; la barre latérale ne lit plus les actions en retard à chaque écran. Email de rappel, visite guidée et aide 06 disent où la trouver. Essai J121.
+
 ### 2026-12-31 : page Prospects (P6.38, premier point)
 
 - Demandée par le fondateur en voyant « 20 prospects » sur l'accueil sans endroit où les lire tous.

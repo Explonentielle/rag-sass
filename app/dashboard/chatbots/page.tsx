@@ -3,12 +3,16 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import CreateCorpusDialog from '@/components/CreateCorpusDialog';
-import { Card } from '@/components/ui/Card';
-import ChatbotCard from '@/components/ChatbotCard';
+import CorpusGrid from '@/components/dashboard/CorpusGrid';
 import { logQueryError } from '@/lib/supabaseResult';
-import { CORPUS_MODELS, CORPUS_TYPE_LABELS, corpusTypeOf, DOCUMENT_FORMAT_LABELS } from '@/lib/ai/corpusModels';
-import type { CorpusTypeId, DocumentFormat } from '@/types/database';
-import { Eyebrow } from '@/components/ui/Page';
+import { CORPUS_MODELS, corpusTypeOf } from '@/lib/ai/corpusModels';
+import { loadChatbotStats } from '@/lib/chat/chatbotStats';
+import { toCorpusCard } from '@/lib/dashboard/corpusCards';
+import type { CorpusTypeId } from '@/types/database';
+
+const STATS_DAYS = 7;
+// Un chargement de messages par corpus : au-delà, la carte s'affiche sans chiffres.
+const STATS_CORPUS_MAX = 24;
 
 const FILTERS: { value: CorpusTypeId | null; label: string }[] = [
   { value: null, label: 'Tous' },
@@ -30,7 +34,7 @@ export default async function CorpusListPage({ searchParams: searchParamsPromise
   const [chatbotsResult, customTemplatesResult] = await Promise.all([
     supabase
       .from('chatbots')
-      .select('id, name, created_at, use_case, document_format, corpus_type, catalog_fields')
+      .select('id, name, created_at, use_case, corpus_type, catalog_fields, is_public')
       .eq('organization_id', org.id)
       .order('created_at', { ascending: false }),
     supabase
@@ -51,24 +55,33 @@ export default async function CorpusListPage({ searchParams: searchParamsPromise
   const counts: Record<CorpusTypeId, number> = { catalogue: 0, site: 0, equipe: 0, analyse: 0 };
   for (const bot of chatbots) counts[corpusTypeOf(bot)] += 1;
   const shown = filter ? chatbots.filter((bot) => corpusTypeOf(bot) === filter) : chatbots;
+  const cards = await Promise.all(
+    shown.map(async (bot, i) =>
+      toCorpusCard(
+        bot,
+        i < STATS_CORPUS_MAX ? await loadChatbotStats(supabase, bot.id, { visitorsOnly: bot.is_public, days: STATS_DAYS }).catch(() => null) : null
+      )
+    )
+  );
+  // Un type sans corpus n'a rien à filtrer ; le filtre en cours reste visible.
+  const filters = FILTERS.filter((f) => !f.value || counts[f.value] > 0 || f.value === filter);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto max-w-[84rem] space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
         <div>
-          <Eyebrow>Espace de travail</Eyebrow>
-          <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.1] tracking-[-0.025em] text-slate-900 sm:text-[2.5rem]">Corpus</h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-500">
+          <h1 className="font-display text-[2.25rem] font-semibold leading-[1.08] tracking-[-0.025em] text-slate-900 sm:text-[2.75rem]">Corpus</h1>
+          <p className="mt-3 max-w-2xl text-[1.0625rem] leading-7 text-slate-600">
             Chaque corpus réunit des documents et la façon d&apos;y répondre : sur votre site, pour votre équipe, ou
             pour analyser vos pièces administratives.
           </p>
         </div>
         <CreateCorpusDialog organizationId={org.id} plan={org.plan} customTemplates={customTemplates ?? []} />
-      </div>
+      </header>
 
-      {chatbots.length > 0 && (
+      {filters.length > 2 && (
         <nav aria-label="Filtrer par type" className="-mx-1 flex gap-2 overflow-x-auto overflow-y-hidden px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {FILTERS.map((f) => {
+          {filters.map((f) => {
             const active = f.value === filter;
             const count = f.value ? counts[f.value] : chatbots.length;
             return (
@@ -91,35 +104,16 @@ export default async function CorpusListPage({ searchParams: searchParamsPromise
       )}
 
       {chatbots.length === 0 ? (
-        <Card className="flex flex-col items-center justify-center gap-2 border-dashed p-16 text-center">
-          <p className="text-sm font-medium text-slate-700">Aucun corpus pour l&apos;instant</p>
-          <p className="max-w-md text-sm text-slate-500">
-            Créez-en un selon votre usage : catalogue produits, site et FAQ, documents internes ou analyse de
-            documents.
+        <div className="rounded-2xl bg-slate-50 p-8">
+          <h2 className="text-xl font-semibold text-slate-900">Aucun corpus pour l&apos;instant</h2>
+          <p className="mt-2 max-w-xl text-slate-600">
+            Créez-en un selon votre usage : catalogue produits, site et FAQ, documents internes ou analyse de documents.
           </p>
-        </Card>
-      ) : shown.length === 0 ? (
-        <Card className="border-dashed p-12 text-center text-sm text-slate-500">
-          Aucun corpus de ce type pour l&apos;instant.
-        </Card>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((bot) => {
-            const type = corpusTypeOf(bot);
-            const format: DocumentFormat | null = bot.document_format;
-            return (
-              <ChatbotCard
-                key={bot.id}
-                id={bot.id}
-                name={bot.name}
-                createdAt={bot.created_at}
-                type={type}
-                kindLabel={CORPUS_TYPE_LABELS[type]}
-                detail={type === 'analyse' && format ? DOCUMENT_FORMAT_LABELS[format] : undefined}
-              />
-            );
-          })}
         </div>
+      ) : cards.length === 0 ? (
+        <p className="rounded-2xl bg-slate-50 p-8 text-slate-600">Aucun corpus de ce type pour l&apos;instant.</p>
+      ) : (
+        <CorpusGrid key={filter ?? 'tous'} corpora={cards} />
       )}
     </div>
   );

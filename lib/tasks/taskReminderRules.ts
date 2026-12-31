@@ -98,7 +98,7 @@ export function buildReminderEmail(
   const body = [
     'Bonjour,',
     sections.join('\n\n'),
-    'Retrouvez et cochez vos actions dans votre espace, rubrique « Actions ». Vous pouvez y changer ou couper le rappel de chacune.',
+    'Retrouvez et cochez vos actions dans votre espace, sur l’accueil, « Vos actions ». Vous pouvez y changer ou couper le rappel de chacune.',
   ].join('\n\n');
 
   return { subject: subject.length > 120 ? `${subject.slice(0, 117)}...` : subject, body };

@@ -6,10 +6,10 @@ import CreateCorpusDialog from '@/components/CreateCorpusDialog';
 import OnboardingTour from '@/components/OnboardingTour';
 import UsageGauge from '@/components/UsageGauge';
 import HomeView, { type HomeTodo } from '@/components/dashboard/HomeView';
-import { corpusKind, corpusTypeOf } from '@/lib/ai/corpusModels';
+import { corpusKind } from '@/lib/ai/corpusModels';
 import { listRecentLeads } from '@/lib/agent/leadRecords';
 import { mergeUnanswered } from '@/lib/dashboard/homeFeed';
-import { demoPhoto } from '@/lib/landing/shops';
+import { toCorpusCard } from '@/lib/dashboard/corpusCards';
 import { loadChatbotStats, type ChatbotStats } from '@/lib/chat/chatbotStats';
 import { getMonthlyUsage, startOfCurrentMonthDate } from '@/lib/billing/usage';
 import { addDays, formatDue, isTaskOverdue, normalizeTime, todayInParis } from '@/lib/tasks/taskDates';
@@ -18,8 +18,8 @@ import { createPendingOrg } from '@/lib/auth/pendingOrg';
 
 // Fenêtre courte : l'accueil montre ce qui demande une action maintenant.
 const ATTENTION_DAYS = 7;
-// Multiple de 2 et de 3 : la grille reste pleine sur 2 comme sur 3 colonnes (P6.13).
-const CORPUS_SHOWN = 9;
+// Corpus dont les chiffres sont lus à chaque ouverture ; au-delà, la page Corpus.
+const CORPUS_READ = 9;
 const LIST_SHOWN = 5;
 
 function plural(n: number, word: string, pluralWord = `${word}s`) {
@@ -74,7 +74,7 @@ export default async function DashboardPage() {
     ]);
 
   const chatbots = logQueryError('dashboard_page.chatbots_failed', { orgId: org.id }, chatbotsResult.data, chatbotsResult.error) ?? [];
-  const shown = chatbots.slice(0, CORPUS_SHOWN);
+  const shown = chatbots.slice(0, CORPUS_READ);
   // Mêmes chiffres que l'onglet Statistiques (sur 7 jours) ; un échec, déjà
   // journalisé par le chargeur, laisse simplement la carte sans chiffres.
   const since = new Date(Date.now() - ATTENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
@@ -166,18 +166,7 @@ export default async function DashboardPage() {
         }))}
         questions={mergeUnanswered(shown.map((bot, i) => ({ id: bot.id, name: bot.name, unanswered: stats[i]?.unanswered ?? [] })), LIST_SHOWN)}
         leads={recentLeads?.leads.map((l) => ({ ...l, corpusId: l.chatbotId, corpusName: names.get(l.chatbotId) ?? '' })) ?? null}
-        corpora={shown.map((bot, i) => {
-          const st = stats[i];
-          return {
-            id: bot.id,
-            name: bot.name,
-            type: corpusTypeOf(bot),
-            kind: corpusKind(bot.use_case),
-            isPublic: bot.is_public,
-            photo: demoPhoto(bot.id),
-            stats: st && { questions: st.questions, unanswered: st.unansweredQuestions, daily: st.daily.map((d) => d.questions) },
-          };
-        })}
+        corpora={shown.map((bot, i) => toCorpusCard(bot, stats[i]))}
         corpusTotal={chatbots.length}
         createAction={<CreateCorpusDialog organizationId={org.id} plan={org.plan} customTemplates={templatesResult.data ?? []} />}
         gauge={

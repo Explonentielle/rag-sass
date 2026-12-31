@@ -332,7 +332,7 @@ export default function OnboardingTour({
                 des visiteurs.
               </li>
               <li>
-                <span className="font-medium text-slate-900">Actions</span> : notez à l'écrit ou à la voix ce
+                <span className="font-medium text-slate-900">Actions</span> : depuis l'accueil, notez à l'écrit ou à la voix ce
                 qu'il y a à faire, avec rappel par email.
               </li>
               <li>

@@ -18,7 +18,6 @@ export default function DashboardShell({
   currentOrgId,
   userEmail,
   initialCollapsed,
-  overdueTasks,
   recentCorpus,
   children,
 }: {
@@ -26,7 +25,6 @@ export default function DashboardShell({
   currentOrgId: string;
   userEmail: string | undefined;
   initialCollapsed: boolean;
-  overdueTasks: number;
   recentCorpus: { id: string; name: string }[];
   children: React.ReactNode;
 }) {
@@ -74,7 +72,6 @@ export default function DashboardShell({
           onClose={() => setOpen(false)}
           collapsed={collapsed}
           onToggleCollapsed={toggleCollapsed}
-          overdueTasks={overdueTasks}
           recentCorpus={recentCorpus}
         />
         {/* Le menu est fixe à l'écran sur ordinateur : cette colonne vide lui réserve sa place. */}

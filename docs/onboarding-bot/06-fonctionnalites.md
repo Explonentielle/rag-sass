@@ -126,7 +126,7 @@ Plus dans les offres actuelles : la rédaction de documents enregistrés (compte
 
 ## Comment fonctionnent les Actions et les rappels dans Corpus.ai ?
 
-Dans Corpus.ai, la page Actions sert à suivre ce qu'il y a à faire : rendez-vous à planifier, relances, livrables. Vous écrivez ou dictez en langage naturel, plusieurs actions à la fois. Corpus.ai repère la date, l'heure, la priorité et le rappel, que vous relisez avant d'enregistrer.
+Dans Corpus.ai, la page Actions, ouverte depuis « Vos actions » sur l'accueil du tableau de bord, sert à suivre ce qu'il y a à faire : rendez-vous à planifier, relances, livrables. Vous écrivez ou dictez en langage naturel, plusieurs actions à la fois. Corpus.ai repère la date, l'heure, la priorité et le rappel, que vous relisez avant d'enregistrer.
 
 Les rappels partent par email à l'échéance, une heure avant ou la veille. Un résumé des actions en retard part chaque matin.
 
