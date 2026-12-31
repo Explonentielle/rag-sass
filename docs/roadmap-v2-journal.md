@@ -2246,6 +2246,7 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Ajouts : prospects et avis négatifs dans le bloc de la semaine, texte des questions sans réponse de tous les corpus affichés (`lib/dashboard/homeFeed.ts`), cinq derniers prospects (`listRecentLeads`, lecture soumise à la RLS), activité des 7 jours par corpus, photos des démos (`demoPhoto`). Coût : deux lectures de plus par ouverture.
 - Fond blanc pour tout le tableau de bord (`DashboardShell`), à contrôler sur les autres écrans. Corpus affichés : 9 au lieu de 6.
 - Rendu contrôlé avec de fausses données, sans lancer l'application ; tests ajoutés pour la fusion des questions, les prospects et les photos. Test J118.
+- Retours du fondateur le même jour (J119) : crédits sur une ligne en haut de page ; bloc de la semaine jugé encore vide, d'où une rangée de 4 chiffres, puis questions par jour et corpus les plus sollicités ; menu limité à 5 corpus sans le dire, d'où « Voir les N autres » (100 corpus lus au plus).
 
 ### 2026-12-31 : style de l'application aligné sur l'accueil, premier lot (P6.49)
 

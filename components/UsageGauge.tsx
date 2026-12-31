@@ -8,7 +8,7 @@ import type { OrgOverageMode, OrgPlan } from '@/types/database';
 function Bar({ percent, over }: { percent: number; over: boolean }) {
   return (
     <div
-      className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
+      className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-200"
       role="progressbar"
       aria-valuenow={percent}
       aria-valuemin={0}
@@ -61,44 +61,8 @@ export default function UsageGauge({
     </InfoTip>
   );
 
-  const header = compact ? (
-    <div className="flex items-baseline justify-between gap-3">
-      <h2 className="font-display text-[1.625rem] font-semibold leading-[1.15] tracking-[-0.02em] text-slate-900 sm:text-[2rem]">Crédits ce mois-ci{creditHelp}</h2>
-      <Link href="/dashboard/plan" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
-        Changer de palier
-      </Link>
-    </div>
-  ) : (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex items-center gap-2">
-        <span className="text-xs font-medium uppercase tracking-wide text-slate-500">Crédits ce mois-ci{creditHelp}</span>
-        {planBadge}
-      </div>
-      <Link href="/dashboard/plan" className="text-xs font-medium text-brand-700 hover:text-brand-800">
-        Changer de palier →
-      </Link>
-    </div>
-  );
-
-  return (
-    <div className={compact ? 'flex flex-col gap-5' : undefined}>
-      {compact && header}
-      <Card className="p-5">
-        {!compact && header}
-
-        <div className={`${compact ? '' : 'mt-2'} flex items-baseline justify-between gap-3`}>
-          <p className="font-display text-4xl font-semibold leading-none tracking-[-0.025em] tabular-nums text-slate-900">
-            {formatCredits(credits)}
-            {limit !== null && (
-              <span className="ml-1 text-xl font-semibold tracking-normal text-slate-500">/ {limit.toLocaleString('fr-FR')}</span>
-            )}
-          </p>
-          {compact && planBadge}
-        </div>
-        {percent !== null ? <Bar percent={percent} over={over} /> : null}
-
-        {!compact && <p className="mt-2 text-xs text-slate-500">1 crédit couvre environ 2,5 questions courantes.</p>}
-
+  const notes = (
+    <>
         {over && (
           <p className="mt-2 text-xs font-medium text-danger-700">
             {overageMode === 'block'
@@ -116,6 +80,64 @@ export default function UsageGauge({
             Débité ce mois-ci pour le dépassement : {(overageChargedCents / 100).toFixed(2)} €
           </p>
         )}
+    </>
+  );
+
+  // Accueil : une ligne fine en haut de page.
+  if (compact) {
+    return (
+      <section aria-label="Crédits ce mois-ci" className="rounded-2xl bg-slate-50 px-5 py-4 sm:px-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <p className="text-sm text-slate-600">
+            Crédits ce mois-ci{creditHelp}
+            <strong className="ml-2 font-semibold text-slate-900">{formatCredits(credits)}</strong>
+            {limit !== null && <> sur {limit.toLocaleString('fr-FR')}</>}
+          </p>
+          <div className="order-last w-full [&>div]:mt-0 md:order-none md:w-auto md:flex-1">{percent !== null && <Bar percent={percent} over={over} />}</div>
+          {minutesIncluded !== 0 && (
+            <p className="text-sm text-slate-600">
+              Transcription <strong className="font-semibold text-slate-900">{transcriptionMinutes}</strong>
+              {minutesIncluded !== null ? ` sur ${minutesIncluded}` : ''} min
+            </p>
+          )}
+          <p className="text-sm text-slate-600">
+            Palier {PLAN_LABELS[plan]}
+            <Link href="/dashboard/plan" className="ml-3 font-semibold text-brand-700 hover:text-brand-800">
+              Changer
+            </Link>
+          </p>
+        </div>
+        {notes}
+      </section>
+    );
+  }
+
+  return (
+    <div>
+      <Card className="p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium uppercase tracking-wide text-slate-500">Crédits ce mois-ci{creditHelp}</span>
+            {planBadge}
+          </div>
+          <Link href="/dashboard/plan" className="text-xs font-medium text-brand-700 hover:text-brand-800">
+            Changer de palier →
+          </Link>
+        </div>
+
+        <div className="mt-2 flex items-baseline justify-between gap-3">
+          <p className="font-display text-4xl font-semibold leading-none tracking-[-0.025em] tabular-nums text-slate-900">
+            {formatCredits(credits)}
+            {limit !== null && (
+              <span className="ml-1 text-xl font-semibold tracking-normal text-slate-500">/ {limit.toLocaleString('fr-FR')}</span>
+            )}
+          </p>
+        </div>
+        {percent !== null ? <Bar percent={percent} over={over} /> : null}
+
+        <p className="mt-2 text-xs text-slate-500">1 crédit couvre environ 2,5 questions courantes.</p>
+
+        {notes}
         {limit === null && <p className="mt-2 text-xs text-slate-500">Palier Métier : volume sur devis, pas de limite fixe.</p>}
 
         {minutesIncluded !== 0 && (

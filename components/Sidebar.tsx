@@ -32,6 +32,8 @@ interface NavItem {
 }
 
 const GROUPS_STORAGE_KEY = 'sidebar_open_groups';
+// Corpus visibles dans le menu avant « Voir les autres ».
+const CORPUS_SHORT_LIST = 5;
 
 function isActive(pathname: string, href: string, exact?: boolean): boolean {
   if (exact) return pathname === href;
@@ -124,6 +126,7 @@ export default function Sidebar({
   // Le rail ne s'applique pas au tiroir mobile, toujours affiché en entier.
   const rail = collapsed && !open;
 
+  const [allCorpus, setAllCorpus] = useState(false);
   const [groupState, setGroupState] = useState<GroupState>({});
   useEffect(() => {
     setGroupState(readStoredGroups());
@@ -229,13 +232,14 @@ export default function Sidebar({
         )}
 
         {/* Page en cours : ses sections ou ses onglets. Hors d'un corpus,
-            l'entrée Corpus propose les plus récents. */}
+            l'entrée Corpus propose les plus récents, puis tous les autres à la demande. */}
         {!hasChildren && active && !rail && sections.length > 0 && (
           <SidebarSectionMenu sections={sections} onNavigate={onClose} />
         )}
         {item.id === 'corpus' && active && !rail && sections.length === 0 && recentCorpus.length > 0 && (
-          <ul aria-label="Corpus récents" className="mb-1 ml-[22px] mt-1 space-y-0.5 border-l border-slate-200 pl-3">
-            {recentCorpus.map((c) => (
+          <div className="mb-1 ml-[22px] mt-1 border-l border-slate-200 pl-3">
+          <ul id="menu-corpus" aria-label="Vos corpus" className={`space-y-0.5 ${allCorpus ? 'max-h-[26rem] overflow-y-auto' : ''}`}>
+            {(allCorpus ? recentCorpus : recentCorpus.slice(0, CORPUS_SHORT_LIST)).map((c) => (
               <li key={c.id}>
                 <Link prefetch={false}
                   href={`/dashboard/chatbots/${c.id}`}
@@ -247,6 +251,19 @@ export default function Sidebar({
               </li>
             ))}
           </ul>
+          {recentCorpus.length > CORPUS_SHORT_LIST && (
+            <button
+              type="button"
+              onClick={() => setAllCorpus((v) => !v)}
+              aria-expanded={allCorpus}
+              aria-controls="menu-corpus"
+              className="mt-0.5 flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-semibold text-brand-700 hover:bg-slate-100"
+            >
+              {allCorpus ? 'Voir moins' : `Voir ${recentCorpus.length - CORPUS_SHORT_LIST > 1 ? `les ${recentCorpus.length - CORPUS_SHORT_LIST} autres` : 'l’autre corpus'}`}
+              <Icon className={`h-4 w-4 flex-shrink-0 transition-transform ${allCorpus ? 'rotate-180' : ''}`}>{ICONS.chevronDown}</Icon>
+            </button>
+          )}
+          </div>
         )}
       </li>
     );

@@ -63,6 +63,12 @@ const SCORE: Record<string, { label: string; className: string }> = {
 
 // Hauteurs discrètes en classes littérales (Tailwind ne génère pas de classe calculée).
 const HEIGHTS = ['h-[3px]', 'h-[12%]', 'h-1/4', 'h-[37%]', 'h-1/2', 'h-[62%]', 'h-3/4', 'h-[87%]', 'h-full'];
+// Pas de 5 %.
+const WIDTHS = [
+  'w-[2%]', 'w-[5%]', 'w-[10%]', 'w-[15%]', 'w-[20%]', 'w-[25%]', 'w-[30%]',
+  'w-[35%]', 'w-[40%]', 'w-[45%]', 'w-[50%]', 'w-[55%]', 'w-[60%]', 'w-[65%]',
+  'w-[70%]', 'w-[75%]', 'w-[80%]', 'w-[85%]', 'w-[90%]', 'w-[95%]', 'w-full',
+];
 
 function fr(n: number) {
   return n.toLocaleString('fr-FR');
@@ -76,43 +82,81 @@ function shortDay(iso: string) {
   return new Date(iso).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' });
 }
 
-function Metric({ value, label, detail, warn = false }: { value: string; label: string; detail?: string; warn?: boolean }) {
+function Metric({ value, label, detail, warn = false }: { value: string; label: string; detail: string; warn?: boolean }) {
   return (
-    <div>
+    <div className="bg-slate-900 p-5 sm:p-6">
       <dt className="text-sm text-slate-300">{label}</dt>
-      <dd className="mt-2">
-        <span className={`block font-display text-[2.75rem] font-semibold leading-none tracking-[-0.03em] tabular-nums sm:text-[3.5rem] ${warn ? 'text-brass-300' : 'text-white'}`}>
-          {value}
-        </span>
-        {detail && <span className="mt-2 block text-xs text-night-300">{detail}</span>}
+      <dd className="mt-1.5">
+        <span className={`block font-display text-[2.5rem] font-semibold leading-none tracking-[-0.03em] sm:text-[3.25rem] ${warn ? 'text-brass-300' : 'text-white'}`}>{value}</span>
+        <span className="mt-2 block text-xs text-night-300">{detail}</span>
       </dd>
     </div>
   );
 }
 
-function Week({ week }: { week: HomeWeek }) {
+function Week({ week, corpora }: { week: HomeWeek; corpora: HomeCorpus[] }) {
   const max = Math.max(1, ...week.daily.map((d) => d.questions));
+  const busiest = corpora
+    .map((c) => ({ id: c.id, name: c.name, questions: c.stats?.questions ?? 0 }))
+    .filter((c) => c.questions > 0)
+    .sort((a, b) => b.questions - a.questions)
+    .slice(0, 5);
+  const answered = week.questions > 0 ? Math.floor(((week.questions - week.unanswered) / week.questions) * 100) : null;
+  const rated = week.thumbsUp + week.thumbsDown;
   return (
-    <section aria-label="Vos 7 derniers jours" className="grid gap-x-14 gap-y-10 rounded-2xl bg-slate-900 p-6 text-white sm:p-9 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <dl className="grid grid-cols-2 content-between gap-x-6 gap-y-9">
+    <section aria-label="Vos 7 derniers jours" className="overflow-hidden rounded-2xl bg-slate-900 text-white">
+      {/* Filets entre les chiffres : le fond de la grille apparaît dans l'espace d'un pixel. */}
+      <dl className="grid grid-cols-2 gap-px bg-night-600 xl:grid-cols-4">
         <Metric value={fr(week.questions)} label="Questions de clients" detail={`dans ${fr(week.conversations)} conversation${week.conversations > 1 ? 's' : ''}`} />
-        <Metric value={fr(week.unanswered)} label="Restées sans réponse" warn={week.unanswered > 0} detail={week.unanswered > 0 ? 'à compléter dans vos corpus' : 'rien à compléter'} />
+        <Metric
+          value={fr(week.unanswered)}
+          label="Restées sans réponse"
+          warn={week.unanswered > 0}
+          detail={answered === null ? 'aucune question cette semaine' : `${answered} % ont eu une réponse`}
+        />
         <Metric value={week.leads === null ? '…' : fr(week.leads)} label="Prospects" detail="coordonnées ou besoin notés" />
-        <Metric value={fr(week.thumbsDown)} label="Avis négatifs" warn={week.thumbsDown > 0} detail={`${fr(week.thumbsUp)} avis positif${week.thumbsUp > 1 ? 's' : ''}`} />
+        <Metric
+          value={fr(week.thumbsDown)}
+          label="Avis négatifs"
+          warn={week.thumbsDown > 0}
+          detail={rated === 0 ? 'aucun avis laissé cette semaine' : `${fr(week.thumbsUp)} avis positif${week.thumbsUp > 1 ? 's' : ''}`}
+        />
       </dl>
-      <div className="flex flex-col">
-        <p className="text-sm text-slate-300">Questions par jour</p>
-        <ol className="mt-4 flex h-44 gap-2 sm:gap-3 xl:h-auto xl:min-h-44 xl:flex-1">
-          {week.daily.map((d, i) => (
-            <li key={d.date} className="flex flex-1 flex-col text-center text-xs text-night-300">
-              <span className="flex flex-1 flex-col justify-end">
-                <span className={`rounded ${i === week.daily.length - 1 ? 'bg-white' : 'bg-night-500'} ${height(d.questions, max)}`} aria-hidden />
-              </span>
-              <span className="mt-2 font-semibold tabular-nums text-white">{fr(d.questions)}</span>
-              <span>{new Date(`${d.date}T12:00:00Z`).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short' })}</span>
-            </li>
-          ))}
-        </ol>
+      <div className="grid gap-px border-t border-night-600 bg-night-600 xl:grid-cols-2">
+        <div className="bg-slate-900 p-5 sm:p-6">
+          <h2 className="text-sm font-normal tracking-normal text-slate-300">Questions par jour</h2>
+          <ol className="mt-4 flex h-40 gap-2 sm:gap-3">
+            {week.daily.map((d, i) => (
+              <li key={d.date} className="flex flex-1 flex-col text-center text-xs text-night-300">
+                <span className="flex flex-1 flex-col justify-end">
+                  <span className={`rounded ${i === week.daily.length - 1 ? 'bg-white' : 'bg-brand-400'} ${height(d.questions, max)}`} aria-hidden />
+                </span>
+                <span className="mt-2 font-semibold text-white">{fr(d.questions)}</span>
+                <span>{new Date(`${d.date}T12:00:00Z`).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short' })}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="bg-slate-900 p-5 sm:p-6">
+          <h2 className="text-sm font-normal tracking-normal text-slate-300">Corpus les plus sollicités</h2>
+          {busiest.length === 0 ? (
+            <p className="mt-4 text-sm text-night-300">Aucune question cette semaine.</p>
+          ) : (
+            <ol className="mt-4 space-y-1">
+              {busiest.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/dashboard/chatbots/${c.id}?tab=statistiques`} className="group grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_2.5rem] items-center gap-3 py-1 text-sm">
+                    <span className="truncate text-white group-hover:underline">{c.name}</span>
+                    <span aria-hidden className="h-2.5 rounded-full bg-night-700">
+                      <span className={`block h-full rounded-full bg-brand-400 ${WIDTHS[Math.round((c.questions / busiest[0].questions) * (WIDTHS.length - 1))]}`} />
+                    </span>
+                    <span className="text-right font-semibold text-white">{fr(c.questions)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
       </div>
     </section>
   );
@@ -221,7 +265,8 @@ export default function HomeView({
           </div>
           {createAction}
         </header>
-        {week && <Week week={week} />}
+        {gauge}
+        {week && <Week week={week} corpora={corpora} />}
       </div>
 
       {(corpora.length > 0 || todo.length > 0 || tasks.length > 0) && (
@@ -368,8 +413,6 @@ export default function HomeView({
           </div>
         )}
       </section>
-
-      {gauge}
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { SIDEBAR_COLLAPSED_COOKIE } from '@/lib/sidebarPrefs';
 import { isTaskOverdue, todayInParis } from '@/lib/tasks/taskDates';
 import { logWarn } from '@/lib/logger';
 
-const RECENT_CORPUS_COUNT = 5;
+const MENU_CORPUS_MAX = 100;
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -35,7 +35,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       .select('id, name')
       .eq('organization_id', org.id)
       .order('created_at', { ascending: false })
-      .limit(RECENT_CORPUS_COUNT),
+      .limit(MENU_CORPUS_MAX),
     supabase.from('organizations').select('stripe_subscription_status').eq('id', org.id).maybeSingle(),
   ]);
   if (dueResult.error) logWarn('dashboard_layout.overdue_failed', { orgId: org.id, error: dueResult.error.message });
