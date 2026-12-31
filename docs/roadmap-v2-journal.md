@@ -2244,6 +2244,7 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Retour du fondateur : les six onglets collés bout à bout ne ressemblaient pas à des intercalaires. Chaque onglet passe d'environ un rem sous son voisin de gauche, et chaque carte derrière dépasse de 2 px à droite et 3 px en haut de plus que la précédente (`DEPTHS` dans `ShopDeck.tsx`).
 - Le nom commence après la partie recouverte et l'onglet ne se décale pas avec sa carte : aucun nom caché. « Matériaux », coupé sur tablette, est maintenant entier. Zone cliquable limitée au pas entre deux onglets.
 - Contrôlé avec le vrai composant dans un navigateur, clics compris, à trois largeurs. J126.
+- Retouches du même jour : coin cassé à gauche quand Voyages passait au fond, d'où des bords gauches alignés (les cartes du fond dépassent en haut et à droite seulement) ; animation jugée longue et ample, 380 ms au lieu de 900, la carte s'efface en glissant de 5 % au lieu de sortir du paquet.
 
 ### 2026-12-31 : fiche prospect, envoi au CRM, tiède et froid retirés de l'affichage (P6.38)
 

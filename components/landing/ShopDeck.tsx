@@ -27,14 +27,14 @@ const TABS = [
 const TAB_WIDTH = 'w-14 sm:w-[6.25rem] xl:w-[7.75rem]';
 // Zone cliquable limitée au pas : deux onglets ne se disputent jamais un clic.
 const TAB_HIT = 'w-11 sm:w-[5.25rem] xl:w-[6.5rem]';
-// Rang derrière la carte ouverte : chaque carte dépasse un peu plus à droite et en haut que la précédente.
+// Rang derrière la carte ouverte : chaque carte dépasse un peu plus en haut et à droite ; les bords gauches restent alignés, sous l'onglet.
 const DEPTHS = [
-  'z-20 [--deck-x:0px] [--deck-y:0px]',
-  'z-[15] [--deck-x:2px] [--deck-y:-3px]',
-  'z-[14] [--deck-x:4px] [--deck-y:-6px]',
-  'z-[13] [--deck-x:6px] [--deck-y:-9px]',
-  'z-[12] [--deck-x:8px] [--deck-y:-12px]',
-  'z-[11] [--deck-x:10px] [--deck-y:-15px]',
+  'z-20 right-4 [--deck-y:0px]',
+  'z-[15] right-3.5 [--deck-y:-3px]',
+  'z-[14] right-3 [--deck-y:-6px]',
+  'z-[13] right-2.5 [--deck-y:-9px]',
+  'z-[12] right-2 [--deck-y:-12px]',
+  'z-[11] right-1.5 [--deck-y:-15px]',
 ];
 
 /** Photo aux dimensions de l'ensemble onglets + carte : l'onglet et la carte en montrent chacun leur morceau, sans raccord visible. */
@@ -164,12 +164,11 @@ export default function ShopDeck({
               onAnimationEnd={(e) => {
                 if (e.animationName === 'deck-out') onMoveEnd();
               }}
-              className={`absolute bottom-2.5 left-0 right-4 top-0 [container-type:size] [transform:translate(var(--deck-x),var(--deck-y))] motion-safe:transition-transform motion-safe:duration-500 ${DEPTHS[depth]} ${
+              className={`absolute bottom-2.5 left-0 top-0 [container-type:size] [transform:translateY(var(--deck-y))] motion-safe:transition-transform motion-safe:duration-300 ${DEPTHS[depth]} ${
                 previous === null ? '' : active ? 'animate-deck-in' : shop.id === previous ? 'animate-deck-out' : ''
               }`}
             >
-              {/* L'onglet garde sa place quand sa carte se décale : sinon l'onglet ouvert mordrait sur le nom voisin. */}
-              <div aria-hidden className={`absolute top-0 h-[3.25rem] [translate:calc(var(--deck-x)*-1)] ${TAB_WIDTH} overflow-hidden rounded-t-xl text-xs xl:text-sm font-semibold text-white shadow-divider ${TABS[i].tab}`}>
+              <div aria-hidden className={`absolute top-0 h-[3.25rem] ${TAB_WIDTH} overflow-hidden rounded-t-xl text-xs xl:text-sm font-semibold text-white shadow-divider ${TABS[i].tab}`}>
                 <DeckPhoto shop={shop} className={`top-0 ${TABS[i].photo}`} eager={i === 0} />
                 <div className={`absolute inset-0 rounded-t-xl border-x border-t border-white/25 ${active ? 'bg-slate-950/65' : 'bg-slate-950/55'}`} />
                 {/* Le début de l'onglet est sous son voisin : le nom commence après. */}
