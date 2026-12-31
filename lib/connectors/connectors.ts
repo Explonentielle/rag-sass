@@ -60,7 +60,7 @@ export const CONNECTORS: ConnectorDef[] = [
   {
     id: 'webhook',
     name: 'CRM, Zapier, Make',
-    description: 'Chaque nouveau prospect qualifié par votre widget part vers votre outil, via un webhook signé.',
+    description: 'Chaque nouveau prospect qualifié par votre widget part vers votre outil, via un webhook signé. À partir du palier PME.',
     category: 'Ventes',
     status: 'available',
   },

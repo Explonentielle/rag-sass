@@ -132,7 +132,7 @@ export default function AudioRecorder({ chatbotId, allowed }: { chatbotId: strin
       </div>
       {!allowed && (
         <p className="max-w-xs text-xs text-brass-700">
-          Nécessite le plan PME ou Métier.
+          Nécessite le palier PME ou Métier.
         </p>
       )}
       <p className="text-xs text-slate-500">90 min max, transcrite puis indexée automatiquement.</p>

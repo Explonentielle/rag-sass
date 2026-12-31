@@ -74,7 +74,7 @@ export default function FileAnalysisToggle({
         )}
         {!allowed && (
           <span className="mt-1 block text-xs text-brass-700">
-            Nécessite le plan PME ou Métier (Paramètres → Organisation).
+            Nécessite le palier PME ou Métier (Paramètres → Organisation).
           </span>
         )}
         {error && <span className="mt-1 block text-xs text-danger-600">{error}</span>}

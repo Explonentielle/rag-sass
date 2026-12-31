@@ -337,7 +337,7 @@ export async function updateCorpusSettings(
       .single();
 
     if (!org || !AI_INDEXING_ALLOWED_PLANS.includes(org.plan)) {
-      return { ok: false, status: 403, error: "La lecture approfondie par l’IA nécessite le plan PME ou Métier." };
+      return { ok: false, status: 403, error: "La lecture approfondie par l’IA nécessite le palier PME ou Métier." };
     }
   }
 
@@ -361,7 +361,7 @@ export async function updateCorpusSettings(
       .single();
 
     if (!org || !VISITOR_FILE_ANALYSIS_ALLOWED_PLANS.includes(org.plan)) {
-      return { ok: false, status: 403, error: 'La lecture des fichiers envoyés par les visiteurs nécessite le plan PME ou Métier.' };
+      return { ok: false, status: 403, error: 'La lecture des fichiers envoyés par les visiteurs nécessite le palier PME ou Métier.' };
     }
   }
 

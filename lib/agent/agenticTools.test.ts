@@ -111,6 +111,6 @@ describe('score_and_route_lead', () => {
   it('sends a lukewarm lead that left contact details', async () => {
     const tool = createLeadQualificationTool('owner@example.com', ['marie@example.com'], [], {});
     await tool.execute({ lead_score: 'tiede', summary: 'Majorque', contact: 'marie@example.com' });
-    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ subject: 'Lead qualifié (Tiède) sur votre widget Corpus.ai' }));
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ subject: 'Prospect qualifié (Tiède) sur votre widget Corpus.ai' }));
   });
 });

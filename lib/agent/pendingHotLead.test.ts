@@ -71,7 +71,7 @@ describe('leads chauds en attente de coordonnées', () => {
     expect(sendEmail).toHaveBeenCalledTimes(1);
     expect(sendEmail).toHaveBeenCalledWith(
       expect.objectContaining({
-        subject: 'Lead qualifié (Chaud) sur votre widget Corpus.ai',
+        subject: 'Prospect qualifié (Chaud) sur votre widget Corpus.ai',
         body: expect.stringContaining('marie@exemple.fr'),
       })
     );
@@ -83,7 +83,7 @@ describe('leads chauds en attente de coordonnées', () => {
     const { client } = fakeClient();
     await recordPendingLead(client, base, { summary: 'Bretagne en famille', score: 'tiede' }, {});
     expect(await completePendingLeadContact(client, { ...base, visitorMessage: '06 12 34 56 78', ownerEmail: 'owner@example.com', logCtx: {} })).toBe(true);
-    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ subject: 'Lead qualifié (Tiède) sur votre widget Corpus.ai' }));
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ subject: 'Prospect qualifié (Tiède) sur votre widget Corpus.ai' }));
   });
 
   it('complète la fiche sans mail quand le corpus n\'a pas d\'adresse de notification (P6.35)', async () => {

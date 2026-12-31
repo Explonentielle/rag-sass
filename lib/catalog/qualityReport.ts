@@ -113,11 +113,22 @@ export function qualityChecks(rows: CatalogRow[], fields: CatalogField[], format
     const column = fieldColumns[0];
 
     if (field.type === 'prix') {
-      const missing = titled.filter((i) => valueOf(i) === '' || numericValue(field, valueOf(i)) === undefined);
-      if (missing.length > 0 && filled.length > 0) {
-        issues.push(issue('missing_price', 'high', `${missing.length} produit(s) sans ${field.label.toLowerCase()} lisible`, missing, ctx,
-          `Indiquez un montant dans la colonne « ${column} » (par exemple 19,90 €) : sans prix, ces produits n’apparaissent pas dans les recherches par budget ni dans « le moins cher ».`,
-          valueOf));
+      // Seul le premier champ prix est le prix de vente ; un autre (prix barré) est facultatif : seule une valeur illisible y compte.
+      const main = field === fields.find((f) => f.type === 'prix');
+      if (main) {
+        const missing = titled.filter((i) => valueOf(i) === '' || numericValue(field, valueOf(i)) === undefined);
+        if (missing.length > 0 && filled.length > 0) {
+          issues.push(issue('missing_price', 'high', `${missing.length} produit(s) sans ${field.label.toLowerCase()} lisible`, missing, ctx,
+            `Indiquez un montant dans la colonne « ${column} » (par exemple 19,90 €) : sans prix, ces produits n’apparaissent pas dans les recherches par budget ni dans « le moins cher ».`,
+            valueOf));
+        }
+      } else {
+        const unreadable = filled.filter((i) => numericValue(field, valueOf(i)) === undefined);
+        if (unreadable.length > 0) {
+          issues.push(issue('unreadable_number', 'medium', `${unreadable.length} valeur(s) illisibles dans « ${field.label} »`, unreadable, ctx,
+            `Écrivez un montant dans la colonne « ${column} » (par exemple 19,90 €), ou laissez-la vide : ce prix est facultatif.`,
+            valueOf));
+        }
       }
       continue;
     }

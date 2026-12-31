@@ -2254,6 +2254,11 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
   - palier Gratuit au quota : jauge, email et message du chat disent « passez à un palier payant » au lieu d'« activez le débit automatique », impossible sans abonnement ;
   - accueil : carte « rendez-vous » sans « Dès l'offre Solo » (la demande par email marche dès le Gratuit) ; crédit « environ 2,5 questions » aussi dans la jauge et les CGU ;
   - aide 01 à 09 : six démos, sept genres de catalogue et leurs consignes, mise en route à 390 € pour tous les paliers (au lieu de « offre Métier sur devis »), API en lecture dès Solo, messages de quota nuancés, agenda et connecteurs « bientôt », rédaction de documents retirée.
+- Lot 3, vocabulaire et import :
+  - « Leads » devient « Prospects » (libellé d'onglet repris par les liens de Capacités, réglages d'agenda, création de corpus, objet et corps de l'email de prospect, message du webhook CRM) ; trois tests d'email mis à jour sur le nouvel objet ;
+  - « plan » devient « palier » dans les messages de palier ; onglet « Réglages » nommé « Général » comme dans le menu ; carte CRM de la page Connecteurs « À partir du palier PME » ;
+  - compte rendu d'import : seul le premier champ prix (le prix de vente) est contrôlé comme obligatoire ; un autre champ prix (prix barré) n'est signalé que si une valeur est illisible, en orange. Test ajouté.
+- Pages d'aide 01 à 06, 08 et 09 rechargées dans le bot de support.
 
 ### 2026-12-31 : accès du support activé pour « Lire et créer » (P6.25)
 

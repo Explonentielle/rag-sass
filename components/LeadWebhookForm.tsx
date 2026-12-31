@@ -134,7 +134,7 @@ export default function LeadWebhookForm({
       </div>
 
       {!allowed && (
-        <p className="text-xs text-brass-700">Nécessite le plan PME ou Métier (Paramètres → Organisation).</p>
+        <p className="text-xs text-brass-700">Nécessite le palier PME ou Métier (Paramètres → Organisation).</p>
       )}
       {error && <p className="text-xs text-danger-600">{error}</p>}
 

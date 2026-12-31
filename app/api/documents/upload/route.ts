@@ -98,7 +98,7 @@ export async function POST(request: Request) {
       const plan: OrgPlan | undefined = org?.plan;
       if (!plan || !AUDIO_TRANSCRIPTION_ALLOWED_PLANS.includes(plan)) {
         return NextResponse.json(
-          { error: 'La transcription audio nécessite le plan PME ou Métier.' },
+          { error: 'La transcription audio nécessite le palier PME ou Métier.' },
           { status: 403 }
         );
       }

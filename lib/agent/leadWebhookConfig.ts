@@ -45,7 +45,7 @@ export async function prepareWebhookUpdate(
     .eq('id', chatbot.organization_id)
     .single();
   if (!org || !LEAD_WEBHOOK_ALLOWED_PLANS.includes(org.plan)) {
-    return { ok: false, status: 403, error: 'Le webhook de leads nécessite le plan PME ou Métier.' };
+    return { ok: false, status: 403, error: 'L’envoi des prospects vers un CRM nécessite le palier PME ou Métier.' };
   }
 
   if (url !== undefined) {

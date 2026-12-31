@@ -265,7 +265,7 @@ export function corpusTabs(kind: CorpusKind): CorpusTabDef[] {
       { id: 'champs', label: 'Champs à relever' },
       { id: 'capacites', label: 'Capacités' },
       { id: 'conversations', label: 'Conversations' },
-      { id: 'reglages', label: 'Réglages' },
+      { id: 'reglages', label: 'Général' },
     ];
   }
   if (kind === 'equipe') {
@@ -277,7 +277,7 @@ export function corpusTabs(kind: CorpusKind): CorpusTabDef[] {
       { id: 'comportement', label: 'Comportement' },
       { id: 'capacites', label: 'Capacités' },
       { id: 'historique', label: 'Historique' },
-      { id: 'reglages', label: 'Réglages' },
+      { id: 'reglages', label: 'Général' },
     ];
   }
   return [
@@ -287,10 +287,10 @@ export function corpusTabs(kind: CorpusKind): CorpusTabDef[] {
     { id: 'capacites', label: 'Capacités' },
     { id: 'apparence', label: 'Personnaliser' },
     { id: 'widget', label: 'Installer' },
-    { id: 'leads', label: 'Leads et intégrations' },
+    { id: 'leads', label: 'Prospects et intégrations' },
     { id: 'statistiques', label: 'Statistiques' },
     { id: 'conversations', label: 'Conversations' },
-    { id: 'reglages', label: 'Réglages' },
+    { id: 'reglages', label: 'Général' },
   ];
 }
 

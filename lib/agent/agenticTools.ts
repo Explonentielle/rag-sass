@@ -177,8 +177,8 @@ export const HOT_LEAD_SENT_NOTE =
 export function leadEmail(leadScore: string, summary: string, contact: string): { subject: string; body: string } {
   const scoreLabel = LEAD_SCORE_LABELS[leadScore] ?? leadScore;
   return {
-    subject: `Lead qualifié (${scoreLabel}) sur votre widget Corpus.ai`,
-    body: `Score : ${scoreLabel}\n\nRésumé :\n${summary || '(non précisé)'}\n\nCoordonnées données :\n${contact || '(aucune)'}`,
+    subject: `Prospect qualifié (${scoreLabel}) sur votre widget Corpus.ai`,
+    body: `Intérêt : ${scoreLabel}\n\nRésumé :\n${summary || '(non précisé)'}\n\nCoordonnées données :\n${contact || '(aucune)'}`,
   };
 }
 

@@ -101,6 +101,17 @@ describe('qualityChecks, links of the cited products', () => {
   });
 });
 
+describe('qualityChecks, second prix field', () => {
+  it('treats a struck-through price as optional: empty is fine, only an unreadable value is reported', () => {
+    const rows = books().map((r, i) => ({ ...r, 'Prix barré': i === 1 ? '29,90 €' : i === 2 ? 'bientôt' : '' }));
+    const issues = qualityChecks(rows, [field('Prix', 'prix'), field('Prix barré', 'prix')], 'csv');
+    expect(issues.find((i) => i.kind === 'missing_price')).toBeUndefined();
+    const unreadable = issues.find((i) => i.kind === 'unreadable_number')!;
+    expect(unreadable).toMatchObject({ severity: 'medium', count: 1 });
+    expect(unreadable.examples[0].value).toBe('bientôt');
+  });
+});
+
 describe('catalogQualityReport', () => {
   it('adds the sample checks of the model on the lines it names, most serious problems first', async () => {
     vi.mocked(structuredOutput).mockResolvedValueOnce(
