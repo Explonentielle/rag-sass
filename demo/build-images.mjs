@@ -116,4 +116,79 @@ for (const row of read('./materiaux/catalogue.json')) {
   const name = row['Nom'].length > 34 ? `${row['Nom'].slice(0, 33)}…` : row['Nom'];
   out('comptoir-verdel', row['Référence'], frame(from, to, body, 'COMPTOIR VERDEL · DÉMO', row['Famille'], name));
 }
+// --- Mode, cycles, jardinerie, sport (roadmap V2 P6.40) : un pictogramme par catégorie ---
+const shirt = (c) => `<path d="M250 120 L290 105 Q320 130 350 105 L390 120 L440 170 L405 200 L385 182 V310 H255 V182 L235 200 L200 170Z" fill="${c}"/>`;
+const dress = (c) => `<path d="M295 105 H345 L355 160 L420 310 H220 L285 160Z" fill="${c}"/><rect x="285" y="155" width="70" height="10" fill="#0b1020" fill-opacity="0.25"/>`;
+const trousers = (c) => `<path d="M260 110 H380 L395 310 H335 L320 175 L305 310 H245Z" fill="${c}"/>`;
+const coat = (c) => `<path d="M245 115 L295 100 L320 150 L345 100 L395 115 L425 310 H215Z" fill="${c}"/><line x1="320" y1="150" x2="320" y2="310" stroke="#0b1020" stroke-opacity="0.3" stroke-width="4"/>`;
+const shoe = (c) => `<path d="M190 250 Q200 190 260 185 L300 215 Q360 230 440 240 Q460 260 450 290 H190Z" fill="${c}"/><rect x="190" y="282" width="262" height="14" rx="6" fill="#f8fafc"/>`;
+const bag = (c) => `<path d="M270 160 Q270 110 320 110 Q370 110 370 160" stroke="${c}" stroke-width="12" fill="none"/><rect x="225" y="160" width="190" height="150" rx="16" fill="${c}"/>`;
+const bike = (c) => `<circle cx="225" cy="255" r="60" fill="none" stroke="${c}" stroke-width="10"/><circle cx="415" cy="255" r="60" fill="none" stroke="${c}" stroke-width="10"/><path d="M225 255 L290 175 H385 L415 255 M290 175 L335 255 H225 M385 175 L335 255 M280 160 H310 M375 150 L390 175" stroke="${c}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+const helmet = (c) => `<path d="M215 260 Q215 140 330 140 Q440 140 440 250 L425 262 H215Z" fill="${c}"/><path d="M260 170 L285 230 M320 160 V235 M380 170 L360 232" stroke="#fff" stroke-opacity="0.6" stroke-width="8"/>`;
+const lock = (c) => `<path d="M265 200 V150 Q265 100 320 100 Q375 100 375 150 V200" stroke="${c}" stroke-width="18" fill="none"/><rect x="240" y="195" width="160" height="115" rx="14" fill="${c}"/>`;
+const lamp = (c) => `<rect x="250" y="180" width="110" height="70" rx="18" fill="${c}"/><path d="M360 195 L450 160 V270 L360 235Z" fill="#fde68a" fill-opacity="0.85"/>`;
+const gear = (c) => `<circle cx="320" cy="210" r="75" fill="none" stroke="${c}" stroke-width="22" stroke-dasharray="20 12"/><circle cx="320" cy="210" r="30" fill="${c}"/>`;
+const wrench = (c) => `<path d="M230 300 L360 170 Q350 120 395 105 L375 140 L395 160 L430 140 Q415 185 370 180 L240 310Z" fill="${c}"/>`;
+const potPlant = (c, leaf) => `<path d="M260 230 H380 L365 320 H275Z" fill="${c}"/><path d="M320 230 Q250 180 260 110 Q310 150 320 230 Q330 150 385 105 Q395 180 320 230" fill="${leaf}"/>`;
+const flower = (c) => `${[0, 72, 144, 216, 288].map((a) => `<circle cx="${320 + 40 * Math.cos((a * Math.PI) / 180)}" cy="${180 + 40 * Math.sin((a * Math.PI) / 180)}" r="30" fill="${c}"/>`).join('')}<circle cx="320" cy="180" r="24" fill="#fde68a"/><path d="M320 210 V320" stroke="#15803d" stroke-width="8"/>`;
+const tree = (c) => `<rect x="308" y="220" width="24" height="100" fill="#78350f"/><circle cx="320" cy="175" r="85" fill="${c}"/>`;
+const fruit = (c) => `<circle cx="300" cy="215" r="70" fill="${c}"/><path d="M300 145 Q305 115 325 105" stroke="#78350f" stroke-width="7" fill="none"/><path d="M310 135 Q350 110 370 140 Q335 150 310 135" fill="#16a34a"/>`;
+const sack = (c) => `<path d="M245 130 Q320 105 395 130 L410 310 H230Z" fill="${c}"/><rect x="270" y="190" width="100" height="60" rx="8" fill="#fff" fill-opacity="0.7"/>`;
+const backpack = (c) => `<rect x="245" y="120" width="150" height="190" rx="40" fill="${c}"/><rect x="275" y="210" width="90" height="70" rx="12" fill="#0b1020" fill-opacity="0.25"/><path d="M290 120 Q320 85 350 120" stroke="${c}" stroke-width="10" fill="none"/>`;
+const sleeping = (c) => `<path d="M220 140 Q320 110 420 140 L430 300 Q320 330 210 300Z" fill="${c}"/><path d="M220 170 Q320 145 420 170 M215 210 Q320 185 425 210 M212 250 Q320 225 428 250" stroke="#fff" stroke-opacity="0.45" stroke-width="5" fill="none"/>`;
+const poles = (c) => `<line x1="270" y1="100" x2="300" y2="320" stroke="${c}" stroke-width="10"/><line x1="370" y1="100" x2="340" y2="320" stroke="${c}" stroke-width="10"/><rect x="258" y="95" width="24" height="45" rx="8" fill="#0b1020"/><rect x="358" y="95" width="24" height="45" rx="8" fill="#0b1020"/>`;
+const stove = (c) => `<rect x="270" y="210" width="100" height="100" rx="20" fill="${c}"/><path d="M300 200 Q290 160 320 130 Q350 160 340 200Z" fill="#f97316"/>`;
+const rope = (c) => `<circle cx="320" cy="210" r="90" fill="none" stroke="${c}" stroke-width="16"/><circle cx="320" cy="210" r="60" fill="none" stroke="${c}" stroke-width="16"/><circle cx="320" cy="210" r="30" fill="none" stroke="${c}" stroke-width="16"/>`;
+
+const SHOPS = [
+  {
+    dir: './mode/', slug: 'maison-linnea', brand: 'MAISON LINNÉA · DÉMO',
+    pick: {
+      Robe: ['#fbcfe8', '#fdf2f8', dress('#be185d')], Chemise: ['#bfdbfe', '#eff6ff', shirt('#1d4ed8')], 'T-shirt': ['#e2e8f0', '#f8fafc', shirt('#334155')],
+      Pull: ['#fed7aa', '#fff7ed', shirt('#c2410c')], Jean: ['#bfdbfe', '#e0f2fe', trousers('#1e3a8a')], Pantalon: ['#e7e5e4', '#fafaf9', trousers('#57534e')],
+      Veste: ['#c7d2fe', '#eef2ff', coat('#3730a3')], Manteau: ['#d6d3d1', '#f5f5f4', coat('#78350f')], Jupe: ['#ddd6fe', '#f5f3ff', dress('#6d28d9')],
+      Chaussures: ['#fde68a', '#fffbeb', shoe('#92400e')], Accessoire: ['#bbf7d0', '#f0fdf4', bag('#15803d')],
+    },
+  },
+  {
+    dir: './cycles/', slug: 'cycles-marlo', brand: 'CYCLES MARLO · DÉMO',
+    pick: {
+      'Vélo de ville': ['#bae6fd', '#f0f9ff', bike('#0369a1')], 'Vélo électrique': ['#bbf7d0', '#f0fdf4', bike('#15803d')], VTT: ['#fed7aa', '#fff7ed', bike('#c2410c')],
+      'Vélo de route': ['#fecaca', '#fef2f2', bike('#b91c1c')], Gravel: ['#e7e5e4', '#fafaf9', bike('#57534e')], 'Vélo enfant': ['#fde68a', '#fffbeb', bike('#b45309')],
+      Casque: ['#c7d2fe', '#eef2ff', helmet('#4338ca')], Antivol: ['#e2e8f0', '#f8fafc', lock('#334155')], Éclairage: ['#334155', '#64748b', lamp('#0f172a')],
+      Sacoche: ['#ddd6fe', '#f5f3ff', bag('#6d28d9')], Pièce: ['#cbd5e1', '#f1f5f9', gear('#475569')], Atelier: ['#fed7aa', '#fff7ed', wrench('#9a3412')],
+    },
+  },
+  {
+    dir: './jardinerie/', slug: 'serres-de-florelle', brand: 'SERRES DE FLORELLE · DÉMO',
+    pick: {
+      'Plante d’intérieur': ['#bbf7d0', '#f0fdf4', potPlant('#c2410c', '#15803d')], Vivace: ['#ddd6fe', '#f5f3ff', flower('#7c3aed')], Rosier: ['#fecdd3', '#fff1f2', flower('#e11d48')],
+      Arbuste: ['#bbf7d0', '#ecfdf5', tree('#16a34a')], Fruitier: ['#fde68a', '#fefce8', fruit('#dc2626')], Aromatique: ['#d9f99d', '#f7fee7', potPlant('#a16207', '#65a30d')],
+      Potager: ['#fecaca', '#fef2f2', fruit('#ef4444')], Semences: ['#fef08a', '#fefce8', sack('#ca8a04')], 'Terreau et engrais': ['#d6d3d1', '#f5f5f4', sack('#57534e')],
+      Pot: ['#fed7aa', '#fff7ed', potPlant('#c2410c', '#16a34a')], Outil: ['#cbd5e1', '#f1f5f9', wrench('#475569')],
+    },
+  },
+  {
+    dir: './sport/', slug: 'vertimont', brand: 'VERTIMONT · DÉMO',
+    pick: {
+      Tente: ['#86efac', '#dcfce7', hills('#15803d', '#166534') + tent], 'Sac à dos': ['#bae6fd', '#f0f9ff', backpack('#0369a1')], 'Sac de couchage': ['#c7d2fe', '#eef2ff', sleeping('#4338ca')],
+      Matelas: ['#a5f3fc', '#ecfeff', sleeping('#0e7490')], 'Chaussures de randonnée': ['#fed7aa', '#fff7ed', shoe('#9a3412')], 'Chaussures de trail': ['#fecaca', '#fef2f2', shoe('#b91c1c')],
+      Veste: ['#fecaca', '#fef2f2', coat('#dc2626')], Polaire: ['#fde68a', '#fffbeb', shirt('#b45309')], Vêtement: ['#e2e8f0', '#f8fafc', shirt('#334155')],
+      Bâtons: ['#e2e8f0', '#f8fafc', poles('#475569')], 'Lampe frontale': ['#334155', '#64748b', lamp('#0f172a')], Navigation: ['#bae6fd', '#f0f9ff', gear('#0369a1')],
+      Cuisine: ['#fed7aa', '#fff7ed', stove('#475569')], Hydratation: ['#a5f3fc', '#ecfeff', bag('#0e7490')], Escalade: ['#fde68a', '#fffbeb', rope('#b45309')],
+      Accessoire: ['#bbf7d0', '#f0fdf4', bag('#15803d')], Location: ['#86efac', '#dcfce7', hills('#15803d', '#166534') + tent],
+    },
+  },
+];
+
+for (const shop of SHOPS) {
+  for (const row of read(`${shop.dir}catalogue.json`)) {
+    const picked = shop.pick[row['Catégorie']];
+    if (!picked) throw new Error(`Catégorie sans illustration : ${row['Catégorie']} (${shop.slug})`);
+    const [from, to, body] = picked;
+    const name = row['Nom'].length > 34 ? `${row['Nom'].slice(0, 33)}…` : row['Nom'];
+    out(shop.slug, row['Référence'], frame(from, to, body, shop.brand, row['Catégorie'], name));
+  }
+}
+
 console.log('illustrations écrites');

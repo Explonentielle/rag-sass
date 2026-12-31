@@ -14,11 +14,16 @@ export interface LiveDemo {
   config: PublicWidgetConfig;
 }
 
-// Place de chaque onglet, de largeur fixe : la photo de la carte s'y prolonge.
+// Place de chaque onglet (3 rem sur téléphone, 5,5 rem dès sm, 6,875 rem dès xl) : la photo de la carte s'y prolonge.
 const TABS = [
   { tab: 'left-4', photo: '-left-4' },
-  { tab: 'left-[10.25rem]', photo: '-left-[10.25rem]' },
+  { tab: 'left-16 sm:left-[6.5rem] xl:left-[7.875rem]', photo: '-left-16 sm:-left-[6.5rem] xl:-left-[7.875rem]' },
+  { tab: 'left-28 sm:left-48 xl:left-[14.75rem]', photo: '-left-28 sm:-left-48 xl:-left-[14.75rem]' },
+  { tab: 'left-40 sm:left-[17.5rem] xl:left-[21.625rem]', photo: '-left-40 sm:-left-[17.5rem] xl:-left-[21.625rem]' },
+  { tab: 'left-52 sm:left-[23rem] xl:left-[28.5rem]', photo: '-left-52 sm:-left-[23rem] xl:-left-[28.5rem]' },
+  { tab: 'left-64 sm:left-[28.5rem] xl:left-[35.375rem]', photo: '-left-64 sm:-left-[28.5rem] xl:-left-[35.375rem]' },
 ];
+const TAB_WIDTH = 'w-12 sm:w-[5.5rem] xl:w-[6.875rem]';
 
 /** Photo aux dimensions de l'ensemble onglets + carte : l'onglet et la carte en montrent chacun leur morceau, sans raccord visible. */
 function DeckPhoto({ shop, className, eager, alt = '' }: { shop: LandingShop; className: string; eager: boolean; alt?: string }) {
@@ -131,7 +136,7 @@ export default function ShopDeck({
               tabIndex={shop.id === front ? 0 : -1}
               onClick={() => select(shop.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
-              className={`absolute bottom-0 h-full w-[9.25rem] rounded-t-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${TABS[i].tab}`}
+              className={`absolute bottom-0 h-full ${TAB_WIDTH} rounded-t-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${TABS[i].tab}`}
             />
           ))}
         </div>
@@ -148,12 +153,12 @@ export default function ShopDeck({
                 previous === null ? '' : active ? 'animate-deck-in' : shop.id === previous ? 'animate-deck-out' : ''
               }`}
             >
-              <div aria-hidden className={`absolute top-0 h-[3.25rem] w-[9.25rem] overflow-hidden rounded-t-xl text-base font-semibold text-white ${TABS[i].tab}`}>
+              <div aria-hidden className={`absolute top-0 h-[3.25rem] ${TAB_WIDTH} overflow-hidden rounded-t-xl text-sm font-semibold text-white ${TABS[i].tab}`}>
                 <DeckPhoto shop={shop} className={`top-0 ${TABS[i].photo}`} eager={i === 0} />
                 <div className="absolute inset-0 bg-slate-950/65" />
-                <div className="absolute inset-x-0 bottom-0 flex h-11 items-center gap-2.5 pl-2.5">
-                  <Image src={shop.photo} alt="" width={64} height={64} className="h-8 w-8 rounded-lg object-cover" />
-                  {shop.label}
+                <div className="absolute inset-x-0 bottom-0 flex h-11 items-center justify-center sm:justify-start sm:px-3">
+                  <Image src={shop.photo} alt="" width={64} height={64} className="h-8 w-8 rounded-lg object-cover sm:hidden" />
+                  <span className="hidden truncate sm:inline">{shop.label}</span>
                 </div>
               </div>
               <div

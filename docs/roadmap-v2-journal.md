@@ -2239,6 +2239,18 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : quatre démos de plus et consignes de métier (P6.40)
+
+- Demandé par le fondateur, qui a créé les corpus vides « Démo Mode », « Démo Cycles », « Démo Jardinerie » et « Démo sport ». Claude a tout rempli et réglé par MCP.
+- Catalogues inventés de 50 produits chacun, construits par script comme les deux premières démos (`demo/<métier>/build-catalogue.mjs`, fonction commune `demo/write-catalogue.mjs`) : Maison Linnéa (mode), Cycles Marlo (vélos et atelier), Serres de Florelle (plantes et jardin), Vertimont (plein air). Deux ou trois guides par boutique (tailles, entretien, vélos électriques, arrosage, calendrier, couchage, conditions de vente) dans `demo/<métier>/guides/`.
+- Illustrations : un pictogramme par catégorie, ajoutés à `demo/build-images.mjs` (200 fichiers dans `public/demo/`) ; les illustrations existantes ressortent identiques.
+- Par MCP pour chaque corpus : import du catalogue, envoi des guides, champs du catalogue, consigne, nom affiché, accueil, questions proposées, étapes d'attente, adresse des prospects. Champs retirés des critères après essai : tailles, taille du cycliste, température et poids. Le moteur lit ces valeurs comme du texte exact ou mélange les unités (grammes et kilos), et répondait « aucune fiche ne remplit le critère » ; le bot les lit toujours dans la fiche.
+- Essais par MCP, une à deux questions par démo, réponses justes : pull en laine à 99 € en L, vélo électrique de ville en M pour 1,72 m, aspidistra pour une pièce sombre et un chat, 13 photinias à 219,70 € pour 10 m de haie, tente la plus légère pour deux. Limite vue : un produit annexe (terreau, casque) n'est pas toujours retrouvé, le bot dit alors qu'il n'a pas son prix.
+- Quatre consignes de métier dans `lib/ai/prompts.ts` (conseiller mode, vélo, jardinerie, sport et plein air), proposées au menu « Quel est votre catalogue ? » (`lib/ai/corpusModels.ts`).
+- Accueil : six cartes. Le paquet n'avait que deux onglets de 148 px placés en dur ; choix du fondateur, six intercalaires étroits (vignette seule sur téléphone, nom dès sm). Photos CC0 trouvées par Openverse, à revérifier à la source : mode https://www.flickr.com/photos/157635012@N07/48124880907 ; plein air https://www.flickr.com/photos/132795455@N08/18019552602 ; jardin https://stocksnap.io/photo/greenhouse-plants-1PH92S4FT5 ; vélos reprend `velo.jpg`.
+- Relevé pour l'audit : le compte rendu d'import signale « produits sans prix barré lisible » comme un défaut important, alors qu'un prix barré est facultatif.
+- Tests J112 et J113.
+
 ### 2026-12-31 : promesses de l'accueil corrigées (P6.43)
 
 - Relecture de l'accueil en ligne par Claude, à la demande du fondateur : plusieurs textes promettaient ce qui ne marche pas encore en prod. Chaque modification validée une à une par le fondateur.
