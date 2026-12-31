@@ -20,7 +20,7 @@ export type CorpusSort = 'recent' | 'questions' | 'unanswered';
 
 type CorpusRow = Parameters<typeof corpusTypeOf>[0] & { id: string; name: string; created_at: string; is_public: boolean; use_case: Parameters<typeof corpusKind>[0] };
 
-export function toCorpusCard(bot: CorpusRow, stats: ChatbotStats | null): CorpusCardData {
+export function toCorpusCard(bot: CorpusRow, stats: ChatbotStats | null, covers: Map<string, string>): CorpusCardData {
   return {
     id: bot.id,
     name: bot.name,
@@ -28,7 +28,7 @@ export function toCorpusCard(bot: CorpusRow, stats: ChatbotStats | null): Corpus
     type: corpusTypeOf(bot),
     kind: corpusKind(bot.use_case),
     isPublic: bot.is_public,
-    photo: demoPhoto(bot.id),
+    photo: covers.get(bot.id) ?? demoPhoto(bot.id),
     stats: stats && { questions: stats.questions, unanswered: stats.unansweredQuestions, daily: stats.daily.map((d) => d.questions) },
   };
 }

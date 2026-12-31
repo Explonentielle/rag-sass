@@ -2239,6 +2239,13 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : photo d'un corpus et accueil de MonAcompagnateur (P6.49)
+
+- La photo des cartes était écrite en dur pour les six démos (`demoPhoto`). Elle devient un réglage : Réglages, Général, Identité, « Photo du corpus » (`CorpusCoverForm`), dix photos proposées ou une photo envoyée, réduite dans le navigateur (1 200 px, moins de 512 Ko) et rangée dans le bucket des logos. `demoPhoto` reste la photo par défaut des démos.
+- Migration 0084, additive (`chatbots.cover`), pas encore appliquée : sans elle, le réglage n'est pas montré. Le fichier part avec le corpus ou l'organisation ; un chemin qui n'est pas celui du corpus est ignoré, à l'affichage comme à la suppression.
+- Deux photos ajoutées, CC0 d'après Openverse, à confirmer à la source : solaire https://www.rawpixel.com/image/6031527, bureau, photo Flickr 22405874902 (« Notebook Computer on Desk »). J127.
+- MonAcompagnateur, réglé par MCP d'après les pages du site : message d'accueil, quatre questions, bulle d'invitation, messages d'attente (tous vides avant). Les quatre questions testées, réponses conformes au site. J128.
+
 ### 2026-12-31 : onglets de l'accueil en intercalaires (P6.40)
 
 - Retour du fondateur : les six onglets collés bout à bout ne ressemblaient pas à des intercalaires. Chaque onglet passe d'environ un rem sous son voisin de gauche, et chaque carte derrière dépasse de 2 px à droite et 3 px en haut de plus que la précédente (`DEPTHS` dans `ShopDeck.tsx`).

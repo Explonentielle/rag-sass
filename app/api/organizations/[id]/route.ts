@@ -6,6 +6,7 @@ import { deleteOrganizationChunks } from '@/lib/rag/elasticsearch';
 import { removeConversationFiles } from '@/lib/chat/conversationFiles';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { removeChatbotLogos } from '@/lib/chat/chatbotLogo';
+import { listCoverFiles } from '@/lib/dashboard/corpusCoverStore';
 import { loadOrgBrand, ownBrandLogo } from '@/lib/chat/orgBrand';
 import { logInfo, logError } from '@/lib/logger';
 import { removeStorageFiles } from '@/lib/storageRemove';
@@ -127,7 +128,8 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
     .eq('organization_id', params.id);
   await removeConversationFiles(supabase, { chatbotIds: (orgChatbots ?? []).map((c) => c.id) });
   const brandLogo = ownBrandLogo(params.id, (await loadOrgBrand(supabase, params.id)).logoPath);
-  await removeChatbotLogos(getAdminClient(), [...(orgChatbots ?? []).map((c) => c.logo_path), brandLogo]);
+  const covers = await listCoverFiles(supabase, (orgChatbots ?? []).map((c) => c.id));
+  await removeChatbotLogos(getAdminClient(), [...(orgChatbots ?? []).map((c) => c.logo_path), ...covers, brandLogo]);
 
   const { error: deleteError } = await supabase.from('organizations').delete().eq('id', params.id);
   if (deleteError) {

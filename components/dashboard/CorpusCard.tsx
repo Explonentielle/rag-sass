@@ -20,7 +20,7 @@ export default function CorpusCard({ corpus }: { corpus: CorpusCardData }) {
     <article className="flex flex-col overflow-hidden rounded-2xl bg-slate-50">
       <div className="relative h-40">
         {corpus.photo ? (
-          <Image src={corpus.photo} alt="" fill sizes="(min-width: 1280px) 25rem, (min-width: 768px) 45vw, 100vw" className="object-cover" />
+          <Image src={corpus.photo} alt="" fill sizes="(min-width: 1280px) 25rem, (min-width: 768px) 45vw, 100vw" unoptimized={!corpus.photo.startsWith('/')} className="object-cover" />
         ) : (
           <CorpusTypeCover type={corpus.type} />
         )}

@@ -5,6 +5,7 @@ import { deleteChatbotChunks } from '@/lib/rag/elasticsearch';
 import { removeConversationFiles } from '@/lib/chat/conversationFiles';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { removeChatbotLogos } from '@/lib/chat/chatbotLogo';
+import { listCoverFiles } from '@/lib/dashboard/corpusCoverStore';
 import { logInfo, logError } from '@/lib/logger';
 import { removeStorageFiles } from '@/lib/storageRemove';
 import { allRows } from '@/lib/supabase/allRows';
@@ -109,7 +110,7 @@ export async function DELETE(_request: Request, { params: paramsPromise }: { par
   // Files visitors sent in chats (roadmap item 48) live in their own bucket
   // and their paths cascade away with the chatbot — remove them first.
   await removeConversationFiles(supabase, { chatbotIds: [chatbot.id] });
-  await removeChatbotLogos(getAdminClient(), [chatbot.logo_path]);
+  await removeChatbotLogos(getAdminClient(), [chatbot.logo_path, ...(await listCoverFiles(supabase, [chatbot.id]))]);
 
   const { error: deleteError } = await supabase.from('chatbots').delete().eq('id', chatbot.id);
   if (deleteError) {

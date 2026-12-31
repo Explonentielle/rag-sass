@@ -11,6 +11,7 @@ import { isToContact, toLeadItem } from '@/lib/agent/leadItems';
 import { listRecentLeads } from '@/lib/agent/leadRecords';
 import { mergeUnanswered } from '@/lib/dashboard/homeFeed';
 import { toCorpusCard } from '@/lib/dashboard/corpusCards';
+import { loadCoverUrls } from '@/lib/dashboard/corpusCoverStore';
 import { loadChatbotStats, type ChatbotStats } from '@/lib/chat/chatbotStats';
 import { getMonthlyUsage, startOfCurrentMonthDate } from '@/lib/billing/usage';
 import { addDays, formatDue, isTaskOverdue, normalizeTime, todayInParis } from '@/lib/tasks/taskDates';
@@ -81,13 +82,14 @@ export default async function DashboardPage() {
   // Mêmes chiffres que l'onglet Statistiques (sur 7 jours) ; un échec, déjà
   // journalisé par le chargeur, laisse simplement la carte sans chiffres.
   const since = new Date(Date.now() - ATTENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
-  const [stats, recentLeads] = await Promise.all([
+  const [stats, recentLeads, covers] = await Promise.all([
     Promise.all(
       shown.map((bot): Promise<ChatbotStats | null> =>
         loadChatbotStats(supabase, bot.id, { visitorsOnly: bot.is_public, days: ATTENTION_DAYS }).catch(() => null)
       )
     ),
     listRecentLeads(supabase, chatbots.map((bot) => bot.id), since, LEADS_READ).catch(() => null),
+    loadCoverUrls(supabase, shown.map((bot) => bot.id)),
   ]);
 
   const weekTasks = (tasksResult.data ?? []).map((t) => ({ ...t, due_time: normalizeTime(t.due_time) }));
@@ -170,7 +172,7 @@ export default async function DashboardPage() {
         }))}
         questions={mergeUnanswered(shown.map((bot, i) => ({ id: bot.id, name: bot.name, unanswered: stats[i]?.unanswered ?? [] })), LIST_SHOWN)}
         leads={leadItems?.filter(isToContact).slice(0, LIST_SHOWN).map((l) => ({ ...l, corpusName: names.get(l.chatbotId) ?? '' })) ?? null}
-        corpora={shown.map((bot, i) => toCorpusCard(bot, stats[i]))}
+        corpora={shown.map((bot, i) => toCorpusCard(bot, stats[i], covers))}
         corpusTotal={chatbots.length}
         createAction={<CreateCorpusDialog organizationId={org.id} plan={org.plan} customTemplates={templatesResult.data ?? []} />}
         gauge={

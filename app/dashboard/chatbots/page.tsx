@@ -8,6 +8,7 @@ import { logQueryError } from '@/lib/supabaseResult';
 import { CORPUS_MODELS, corpusTypeOf } from '@/lib/ai/corpusModels';
 import { loadChatbotStats } from '@/lib/chat/chatbotStats';
 import { toCorpusCard } from '@/lib/dashboard/corpusCards';
+import { loadCoverUrls } from '@/lib/dashboard/corpusCoverStore';
 import type { CorpusTypeId } from '@/types/database';
 
 const STATS_DAYS = 7;
@@ -55,11 +56,13 @@ export default async function CorpusListPage({ searchParams: searchParamsPromise
   const counts: Record<CorpusTypeId, number> = { catalogue: 0, site: 0, equipe: 0, analyse: 0 };
   for (const bot of chatbots) counts[corpusTypeOf(bot)] += 1;
   const shown = filter ? chatbots.filter((bot) => corpusTypeOf(bot) === filter) : chatbots;
+  const covers = await loadCoverUrls(supabase, shown.map((bot) => bot.id));
   const cards = await Promise.all(
     shown.map(async (bot, i) =>
       toCorpusCard(
         bot,
-        i < STATS_CORPUS_MAX ? await loadChatbotStats(supabase, bot.id, { visitorsOnly: bot.is_public, days: STATS_DAYS }).catch(() => null) : null
+        i < STATS_CORPUS_MAX ? await loadChatbotStats(supabase, bot.id, { visitorsOnly: bot.is_public, days: STATS_DAYS }).catch(() => null) : null,
+        covers
       )
     )
   );

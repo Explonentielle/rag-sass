@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import CorpusCoverForm from '@/components/CorpusCoverForm';
 import CorpusNameForm from '@/components/CorpusNameForm';
 import DeleteChatbotSection from '@/components/DeleteChatbotSection';
 import { Card } from '@/components/ui/Card';
@@ -8,16 +9,29 @@ import CorpusTypeSelect from '@/components/CorpusTypeSelect';
 import VisibilitySwitch from '@/components/VisibilitySwitch';
 import { visibilityOf } from '@/lib/chat/corpusVisibility';
 import { InfoTip } from '@/components/ui/InfoTip';
+import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
+import { coverUrl } from '@/lib/dashboard/corpusCover';
+import { demoPhoto } from '@/lib/landing/shops';
+import { createClient } from '@/lib/supabase/server';
 import { TabSection, type TabProps } from './shared';
 
-export default function SettingsTab({ chatbot }: TabProps) {
+export default async function SettingsTab({ chatbot }: TabProps) {
   const kind = corpusKind(chatbot.use_case);
   const type = corpusTypeOf(chatbot);
+  const supabase = await createClient();
 
   return (
     <div className="space-y-10">
       <TabSection title="Identité">
         <CorpusNameForm chatbotId={chatbot.id} initialName={chatbot.name} />
+        {/* Colonne absente avant la migration 0084 : le réglage n'est pas montré. */}
+        {chatbot.cover !== undefined && (
+          <CorpusCoverForm
+            chatbotId={chatbot.id}
+            type={type}
+            initialPhoto={coverUrl(chatbot.id, chatbot.cover, (path) => getLogoPublicUrl(supabase, path)) ?? demoPhoto(chatbot.id)}
+          />
+        )}
         <Card className="divide-y divide-slate-100 text-sm">
           <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
             <span className="text-slate-500">
