@@ -131,10 +131,10 @@ export default function CorpusOverview({ corpusId, isPublic, statsTab, stats, mi
       <div className="grid gap-x-14 gap-y-12 lg:grid-cols-2">
         {missing !== null && stats !== null && (
           <section aria-labelledby="manque-titre">
-            <h2 id="manque-titre" className={sectionTitle}>Ce qu’il manque</h2>
+            <h2 id="manque-titre" className={`scroll-mt-8 ${sectionTitle}`}>Ce qu’il manque</h2>
             <p className="mt-2 text-slate-600">On le lui a demandé, vos contenus ne le disent pas.</p>
             {missing.length === 0 ? (
-              <p className={empty}>Rien cette semaine.</p>
+              <p className={empty}>{stats.unansweredQuestions > 0 ? 'Vous avez répondu à toutes les questions manquées de la semaine.' : 'Rien cette semaine.'}</p>
             ) : (
               <ul className="mt-5">
                 {missing.map((q) => (

@@ -3,14 +3,15 @@ import { isToContact, toLeadItem } from '@/lib/agent/leadItems';
 import { listRecentLeads } from '@/lib/agent/leadRecords';
 import { corpusKind } from '@/lib/ai/corpusModels';
 import { loadChatbotStats } from '@/lib/chat/chatbotStats';
-import { answerFilename, corpusSteps } from '@/lib/dashboard/corpusOverview';
+import { corpusSteps } from '@/lib/dashboard/corpusOverview';
+import { loadOpenQuestions } from '@/lib/dashboard/openQuestions';
 import { logQueryError } from '@/lib/supabaseResult';
 import { createClient } from '@/lib/supabase/server';
 import type { TabProps } from './shared';
 
 const DAYS = 7;
 const LEADS_READ = 200;
-const LIST_SHOWN = 4;
+const LEADS_SHOWN = 4;
 
 /** Premier onglet : la semaine du corpus, ou les étapes restantes tant qu'un corpus public n'est pas en ligne. */
 export default async function ApercuTab({ chatbot }: TabProps) {
@@ -42,13 +43,7 @@ export default async function ApercuTab({ chatbot }: TabProps) {
     isSite ? listRecentLeads(supabase, [chatbot.id], since, LEADS_READ).catch(() => null) : undefined,
   ]);
 
-  const unanswered = chatbot.use_documents ? (stats?.unanswered ?? []) : [];
-  // Une question complétée depuis cet écran ne revient pas, même si elle date encore de cette semaine.
-  const { data: answers } = unanswered.length
-    ? await supabase.from('documents').select('filename').eq('chatbot_id', chatbot.id).neq('status', 'error').in('filename', unanswered.map((q) => answerFilename(q.question)))
-    : { data: [] };
-  const answered = new Set((answers ?? []).map((d) => d.filename));
-
+  const [open] = await loadOpenQuestions(supabase, [{ id: chatbot.id, stats }]);
   const toContact = recent?.leads.map((l) => toLeadItem(l, chatbot.id)).filter(isToContact) ?? [];
   return (
     <CorpusOverview
@@ -56,12 +51,12 @@ export default async function ApercuTab({ chatbot }: TabProps) {
       isPublic={chatbot.is_public}
       statsTab={isSite ? 'statistiques' : 'historique'}
       stats={stats}
-      missing={chatbot.use_documents ? unanswered.filter((q) => !answered.has(answerFilename(q.question))).slice(0, LIST_SHOWN) : null}
+      missing={chatbot.use_documents ? (open?.list ?? []) : null}
       leads={
         recent && {
           toContactThisWeek: toContact.filter((l) => new Date(l.createdAt) >= new Date(since)).length,
           thisWeek: recent.countSince,
-          toContact: toContact.slice(0, LIST_SHOWN),
+          toContact: toContact.slice(0, LEADS_SHOWN),
         }
       }
     />

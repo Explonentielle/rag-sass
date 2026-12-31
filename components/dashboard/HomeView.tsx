@@ -4,6 +4,7 @@ import CorpusCard from '@/components/dashboard/CorpusCard';
 import { barHeight } from '@/components/dashboard/barHeight';
 import { LEVELS, type LeadItem } from '@/lib/agent/leadItems';
 import { sortCorpora, type CorpusCardData } from '@/lib/dashboard/corpusCards';
+import { unansweredLink } from '@/lib/dashboard/corpusOverview';
 import type { HomeQuestion } from '@/lib/dashboard/homeFeed';
 
 // Accueil du tableau de bord, même langage que la page d'accueil publique (roadmap V2 P6.49) : affichage seul, données lues par la page.
@@ -180,6 +181,10 @@ export default function HomeView({
   createAction: React.ReactNode;
   gauge: React.ReactNode;
 }) {
+  const questionHref = (corpusId: string) => {
+    const corpus = corpora.find((c) => c.id === corpusId);
+    return corpus ? unansweredLink(corpus).href : `/dashboard/chatbots/${corpusId}`;
+  };
   return (
     <div className="mx-auto max-w-[84rem] space-y-14 sm:space-y-[4.5rem]">
       <div className="space-y-8">
@@ -271,14 +276,14 @@ export default function HomeView({
             <h2 id="questions-title" className={`scroll-mt-8 ${sectionTitle}`}>
               Ce qu’il manque à vos corpus
             </h2>
-            <p className="mt-2 text-slate-600">Les questions de vos clients restées sans réponse ces 7 derniers jours.</p>
+            <p className="mt-2 text-slate-600">Les questions restées sans réponse ces 7 derniers jours. Cliquez pour écrire la réponse.</p>
             {questions.length === 0 ? (
               <p className="mt-6 border-t border-slate-300 pt-5 text-slate-600">Aucune : vos corpus ont trouvé une réponse à chaque question.</p>
             ) : (
               <ul className="mt-6">
                 {questions.map((q) => (
                   <li key={`${q.corpusId}-${q.question}`} className="border-t border-slate-300">
-                    <Link href={`/dashboard/chatbots/${q.corpusId}?tab=statistiques`} className="group flex items-start justify-between gap-4 py-3.5">
+                    <Link href={questionHref(q.corpusId)} className="group flex items-start justify-between gap-4 py-3.5">
                       <span className="min-w-0">
                         <span className="line-clamp-2 break-words font-medium text-slate-900 group-hover:text-brand-700">« {q.question} »</span>
                         <span className="text-sm text-slate-600">{q.corpusName}</span>

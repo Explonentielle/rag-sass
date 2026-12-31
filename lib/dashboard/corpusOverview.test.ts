@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answerContent, answerFilename, corpusSteps, onlineLabel, stepsTitle } from './corpusOverview';
+import { answerContent, answerFilename, corpusSteps, onlineLabel, stepsTitle, unansweredLink } from './corpusOverview';
 
 describe('corpusSteps', () => {
   it('garde l’installation à faire et compte les étapes restantes', () => {
@@ -19,6 +19,16 @@ describe('onlineLabel', () => {
     expect(onlineLabel(['https://www.exemple.fr', 'https://exemple.fr', 'http://localhost:3000'])).toBe('En ligne sur exemple.fr');
     expect(onlineLabel(['https://a.fr', 'https://b.fr', 'https://c.fr'])).toBe('En ligne sur a.fr et 2 autres sites');
     for (const none of [null, [], ['pas une adresse']]) expect(onlineLabel(none)).toBe('En ligne');
+  });
+});
+
+describe('unansweredLink', () => {
+  it('mène là où l’on peut répondre, sinon là où les questions se lisent', () => {
+    const link = (kind: 'site' | 'equipe' | 'analyse', isPublic: boolean) => unansweredLink({ id: 'c', kind, isPublic });
+    expect(link('site', true)).toEqual({ href: '/dashboard/chatbots/c?tab=apercu#manque-titre', canAnswer: true });
+    expect(link('equipe', false).canAnswer).toBe(true);
+    expect(link('site', false)).toEqual({ href: '/dashboard/chatbots/c?tab=statistiques', canAnswer: false });
+    expect(link('analyse', false)).toEqual({ href: '/dashboard/chatbots/c?tab=conversations', canAnswer: false });
   });
 });
 

@@ -1,5 +1,7 @@
 // Onglet « Aperçu » d'un corpus (roadmap V2 P6.49) : règles d'affichage, sans accès aux données.
 
+import type { CorpusKind } from '@/lib/ai/corpusModels';
+
 export interface CorpusStep {
   tab: 'connaissances' | 'utiliser' | 'apparence' | 'widget';
   title: string;
@@ -55,6 +57,14 @@ export function onlineLabel(origins: string[] | null): string {
   const [first] = hosts;
   if (!first) return 'En ligne';
   return hosts.size === 1 ? `En ligne sur ${first}` : `En ligne sur ${first} et ${plural(hosts.size - 1, 'autre site', 'autres sites')}`;
+}
+
+/** Où traiter les questions sans réponse : l'aperçu permet d'y répondre, sauf pour les corpus où il ne les montre pas. */
+export function unansweredLink(corpus: { id: string; kind: CorpusKind; isPublic: boolean }): { href: string; canAnswer: boolean } {
+  const base = `/dashboard/chatbots/${corpus.id}`;
+  if (corpus.kind === 'analyse') return { href: `${base}?tab=conversations`, canAnswer: false };
+  if (corpus.kind === 'site' && !corpus.isPublic) return { href: `${base}?tab=statistiques`, canAnswer: false };
+  return { href: `${base}?tab=apercu#manque-titre`, canAnswer: true };
 }
 
 /** Nom du document créé en répondant à une question : le même pour une même question, ce qui permet de la retirer de la liste. */

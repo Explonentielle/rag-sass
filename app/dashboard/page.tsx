@@ -11,6 +11,8 @@ import { isToContact, toLeadItem } from '@/lib/agent/leadItems';
 import { listRecentLeads } from '@/lib/agent/leadRecords';
 import { mergeUnanswered } from '@/lib/dashboard/homeFeed';
 import { toCorpusCard } from '@/lib/dashboard/corpusCards';
+import { unansweredLink } from '@/lib/dashboard/corpusOverview';
+import { loadOpenQuestions } from '@/lib/dashboard/openQuestions';
 import { loadCoverUrls } from '@/lib/dashboard/corpusCoverStore';
 import { loadChatbotStats, type ChatbotStats } from '@/lib/chat/chatbotStats';
 import { getMonthlyUsage, startOfCurrentMonthDate } from '@/lib/billing/usage';
@@ -92,6 +94,8 @@ export default async function DashboardPage() {
     loadCoverUrls(supabase, shown.map((bot) => bot.id)),
   ]);
 
+  const open = await loadOpenQuestions(supabase, shown.map((bot, i) => ({ id: bot.id, stats: stats[i] })));
+
   const weekTasks = (tasksResult.data ?? []).map((t) => ({ ...t, due_time: normalizeTime(t.due_time) }));
   const overdue = weekTasks.filter((t) => isTaskOverdue(t.due_date, t.due_time));
   const overageChargedCents = (overageResult.data ?? []).reduce((sum, c) => sum + c.amount_cents, 0);
@@ -104,14 +108,15 @@ export default async function DashboardPage() {
 
   const todo: HomeTodo[] = [];
   shown.forEach((bot, i) => {
-    const unanswered = stats[i]?.unansweredQuestions ?? 0;
+    const unanswered = open[i]?.total ?? 0;
     if (unanswered > 0) {
+      const link = unansweredLink({ id: bot.id, kind: corpusKind(bot.use_case), isPublic: bot.is_public });
       todo.push({
         key: `unanswered-${bot.id}`,
-        href: `/dashboard/chatbots/${bot.id}?tab=statistiques`,
+        href: link.href,
         title: plural(unanswered, 'question sans réponse', 'questions sans réponse'),
         detail: bot.name,
-        action: 'Les voir',
+        action: link.canAnswer ? 'Y répondre' : 'Les voir',
         tone: 'brass',
       });
     }
@@ -170,7 +175,7 @@ export default async function DashboardPage() {
           late: overdue.includes(t),
           priority: t.priority === 'high',
         }))}
-        questions={mergeUnanswered(shown.map((bot, i) => ({ id: bot.id, name: bot.name, unanswered: stats[i]?.unanswered ?? [] })), LIST_SHOWN)}
+        questions={mergeUnanswered(shown.map((bot, i) => ({ id: bot.id, name: bot.name, unanswered: open[i]?.list ?? [] })), LIST_SHOWN)}
         leads={leadItems?.filter(isToContact).slice(0, LIST_SHOWN).map((l) => ({ ...l, corpusName: names.get(l.chatbotId) ?? '' })) ?? null}
         corpora={shown.map((bot, i) => toCorpusCard(bot, stats[i], covers))}
         corpusTotal={chatbots.length}

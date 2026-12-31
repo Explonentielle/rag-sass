@@ -2239,6 +2239,12 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : de l'accueil à la réponse, point sur les liens (P6.49)
+
+- « Les voir » et la liste des questions de l'accueil menaient aux statistiques, sans moyen de répondre : ils ouvrent l'aperçu, « Ce qu'il manque » (`unansweredLink`). Exceptions : corpus public pas en ligne (statistiques) et analyse de documents (conversations).
+- Une question complétée sort aussi de l'accueil (`lib/dashboard/openQuestions.ts`) ; l'aperçu montre jusqu'à 10 questions au lieu de 4. J134.
+- 💡 Revue de tous les liens internes, attend le feu vert : « documents illisibles » ouvre la bibliothèque sans son filtre ; Suivi, Statistiques liste les questions sans réponse sans bouton pour répondre ; impossible d'écarter une question hors sujet ; « Tester le chat » et « Tester » ouvrent deux écrans différents ; dans une fiche prospect, le nom du corpus n'est pas cliquable et le retour mène toujours à la liste générale ; « Avis négatifs » de l'accueil n'est pas cliquable.
+
 ### 2026-12-31 : page d'un corpus (P6.49)
 
 - Onglet « Aperçu » (`ApercuTab`, `CorpusOverview`) ouvert par défaut pour un corpus public ou d'équipe : chiffres des 7 jours, questions sans réponse, prospects à contacter. Corpus public pas en ligne : quatre étapes calculées sur ses contenus, ses essais et son accueil (`lib/dashboard/corpusOverview.ts`). Corpus vide : toujours « Connaissances ». Analyse de documents : toujours « Analyse », sans aperçu.
