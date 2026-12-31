@@ -24,7 +24,7 @@
 - Premier mot : 5,4 s en médiane sur les démos (2026-12-28), sans détail par étape.
 - Réduire la réflexion des étapes « comprendre » et « trier » a été essayé et écarté le 2026-12-25 : 0,5 s gagnée, plus d'erreurs. Sauter le tri est un autre essai, pas encore mesuré.
 
-- Réflexion avec des outils actifs, essayée en vrai le 2026-12-31 sur les six démos : aucune erreur. 18 questions à calcul : premier mot en 9 à 21 s, réponse complète en 10 à 23 s. Avec les réglages et consignes d'avant, sur une autre série de 18 questions : premier mot en 8 à 13 s. Consignes et questions ont changé en même temps : ce n'est pas une mesure de la réflexion seule.
+- Réflexion avec des outils actifs, essayée en vrai le 2026-12-31 sur les six démos : aucune erreur. 18 questions à calcul, posées deux fois avec les consignes finales : premier mot le plus souvent en 12 à 20 s (de 9 à 30 s), réponse complète 2 à 5 s après. Avec les réglages et consignes d'avant, sur une autre série de 18 questions : premier mot en 8 à 13 s. Consignes et questions ont changé en même temps : ce n'est pas une mesure de la réflexion seule.
 
 ## Reste à faire : la comparaison
 
