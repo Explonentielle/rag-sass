@@ -201,7 +201,11 @@ rien. Pas de nouvelle tentative en cas d'échec (délai de 5 s, journalisé).
 }
 ```
 
-`contact.requested` porte les mêmes champs sauf `score`. En-têtes :
+`contact.requested` porte les mêmes champs sauf `score`. `lead.transferred` part quand un
+membre clique « Envoyer au CRM » dans la fiche d'un prospect : `lead_id` (à utiliser pour ne
+pas créer de doublon au renvoi), `score` s'il existe, `summary`, `contact`, puis `name`,
+`company`, `email`, `phone`, `note` et `status` (`nouveau`, `contacte`, `client`,
+`sans_suite`). En-têtes :
 `X-Corpus-Event`, `X-Corpus-Delivery` (id unique de l'envoi),
 `X-Corpus-Timestamp` (secondes Unix) et `X-Corpus-Signature`.
 

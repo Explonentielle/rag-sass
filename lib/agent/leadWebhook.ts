@@ -10,7 +10,7 @@ import { logInfo, logWarn } from '@/lib/logger';
 export const WEBHOOK_TIMEOUT_MS = 5000;
 const MAX_URL_CHARS = 2048;
 
-export type LeadWebhookEvent = 'lead.qualified' | 'contact.requested' | 'test.ping';
+export type LeadWebhookEvent = 'lead.qualified' | 'contact.requested' | 'lead.transferred' | 'test.ping';
 
 export interface WebhookTarget {
   url: string;

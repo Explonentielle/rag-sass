@@ -81,7 +81,7 @@ export default function LeadQualificationToggle({
             Repérer les visiteurs intéressés
             <InfoTip label="Repérer les visiteurs intéressés">
               Quand un visiteur parle d’un projet, l’assistant lui pose 2 ou 3 questions (son besoin, son budget, son délai)
-              puis le classe : chaud (prêt à avancer), tiède ou froid. Vous recevez un email dès qu’il laisse un email ou un
+              et marque « Prioritaire » celui qui est prêt à avancer. Vous recevez un email dès qu’il laisse un email ou un
               téléphone. Sans coordonnées, il est seulement ajouté à la liste des prospects.
             </InfoTip>
           </span>

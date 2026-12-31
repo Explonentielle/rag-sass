@@ -602,6 +602,10 @@ export interface Database {
           summary: string;
           contact: string;
           created_at: string;
+          /** Migration 0083 : absentes tant qu'elle n'est pas appliquée. */
+          card?: string | null;
+          status?: 'nouveau' | 'contacte' | 'client' | 'sans_suite';
+          crm_sent_at?: string | null;
         };
         Insert: {
           id?: string;
@@ -613,7 +617,7 @@ export interface Database {
           contact: string;
           created_at?: string;
         };
-        Update: { score?: 'chaud' | 'tiede' | 'froid' | null };
+        Update: { card?: string; status?: 'nouveau' | 'contacte' | 'client' | 'sans_suite'; crm_sent_at?: string };
       };
       document_trash: {
         Row: {

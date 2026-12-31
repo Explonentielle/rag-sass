@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
 import { decryptText, encryptText } from '@/lib/crypto';
 import type { LeadWebhookNotifier } from '@/lib/agent/leadWebhook';
+import { readCard, type LeadCard, type LeadStatus } from '@/lib/agent/leadCard';
 import { contactDetailsIn, hasContactDetails } from '@/lib/agent/toolGuards';
 import { sendEmail } from '@/lib/email';
 import { leadEmail } from '@/lib/agent/agenticTools';
@@ -19,6 +20,34 @@ export interface Lead {
   summary: string;
   contact: string;
   createdAt: string;
+  /** Fiche remplie par l'équipe ; null si elle ne l'a jamais été. */
+  card: LeadCard | null;
+  status: LeadStatus;
+  crmSentAt: string | null;
+  /** Faux tant que la migration 0083 n'est pas appliquée. */
+  editable: boolean;
+}
+
+function toLead(row: LeadRow): Lead {
+  return {
+    id: row.id,
+    kind: row.kind,
+    score: row.score,
+    summary: decryptText(row.summary),
+    contact: decryptText(row.contact),
+    createdAt: row.created_at,
+    card: row.card ? readCard(decryptText(row.card)) : null,
+    status: row.status ?? 'nouveau',
+    crmSentAt: row.crm_sent_at ?? null,
+    editable: row.card !== undefined,
+  };
+}
+
+/** Un prospect avec sa fiche (RLS du client) ; null s'il est introuvable ou illisible. */
+export async function getLead(supabase: SupabaseClient<Database>, id: string): Promise<(Lead & { chatbotId: string }) | null> {
+  const { data, error } = await supabase.from('leads').select('*').eq('id', id).maybeSingle();
+  if (error) logWarn('leads.get_failed', { leadId: id, error: error.message });
+  return data ? { ...toLead(data), chatbotId: data.chatbot_id } : null;
 }
 
 const SCORES: LeadScore[] = ['chaud', 'tiede', 'froid'];
@@ -53,7 +82,7 @@ export function withLeadRecording(
 export async function listLeads(supabase: SupabaseClient<Database>, chatbotId: string, limit = 200): Promise<Lead[] | null> {
   const { data, error } = await supabase
     .from('leads')
-    .select('id, kind, score, summary, contact, created_at')
+    .select('*')
     .eq('chatbot_id', chatbotId)
     .order('created_at', { ascending: false })
     .limit(limit);
@@ -61,14 +90,7 @@ export async function listLeads(supabase: SupabaseClient<Database>, chatbotId: s
     logWarn('leads.list_failed', { chatbotId, error: error.message });
     return null;
   }
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    kind: row.kind,
-    score: row.score,
-    summary: decryptText(row.summary),
-    contact: decryptText(row.contact),
-    createdAt: row.created_at,
-  }));
+  return (data ?? []).map(toLead);
 }
 
 /** Derniers prospects de plusieurs corpus et leur nombre depuis une date (accueil du tableau de bord) ; null si la lecture échoue. */
@@ -82,7 +104,7 @@ export async function listRecentLeads(
   const [latest, recent] = await Promise.all([
     supabase
       .from('leads')
-      .select('id, chatbot_id, kind, score, summary, contact, created_at')
+      .select('*')
       .in('chatbot_id', chatbotIds)
       .order('created_at', { ascending: false })
       .limit(limit),
@@ -95,15 +117,7 @@ export async function listRecentLeads(
   }
   return {
     countSince: recent.count ?? 0,
-    leads: (latest.data ?? []).map((row) => ({
-      id: row.id,
-      chatbotId: row.chatbot_id,
-      kind: row.kind,
-      score: row.score,
-      summary: decryptText(row.summary),
-      contact: decryptText(row.contact),
-      createdAt: row.created_at,
-    })),
+    leads: (latest.data ?? []).map((row) => ({ ...toLead(row), chatbotId: row.chatbot_id })),
   };
 }
 

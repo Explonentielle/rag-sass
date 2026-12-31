@@ -7,15 +7,9 @@ import { Card, Input, Select } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { ListSelectionBar, ShowMore, useListTools } from '@/components/ListTools';
-import { idsByCorpus, type LeadItem } from '@/lib/agent/leadItems';
+import { LEAD_STATUSES, LEAD_STATUS_LABELS, type LeadStatus } from '@/lib/agent/leadCard';
+import { idsByCorpus, isToContact, LEVELS, type LeadItem } from '@/lib/agent/leadItems';
 import { postBatch, runInBatches, type BatchResult } from '@/lib/lists/batches';
-
-const LEVELS: Record<LeadItem['level'], { label: string; className: string }> = {
-  callback: { label: 'Rappel demandé', className: 'border-brand-200 bg-brand-50 text-brand-700' },
-  chaud: { label: 'Prospect chaud', className: 'border-success-200 bg-success-50 text-success-700' },
-  tiede: { label: 'Prospect tiède', className: 'border-brass-200 bg-brass-50 text-brass-700' },
-  froid: { label: 'Prospect froid', className: 'border-slate-200 bg-white text-slate-500' },
-};
 
 function formatLeadDate(iso: string): string {
   return new Date(iso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
@@ -33,9 +27,8 @@ export default function LeadsList({
 }) {
   const confirm = useConfirm();
   const router = useRouter();
-  const [group, setGroup] = useState<'all' | 'reachable' | 'anonymous'>(corpora ? 'all' : 'reachable');
+  const [group, setGroup] = useState<'all' | 'anonymous' | LeadStatus>('nouveau');
   const [corpus, setCorpus] = useState(initialCorpus);
-  const [level, setLevel] = useState<'all' | LeadItem['level']>('all');
   const [query, setQuery] = useState('');
   const [deleted, setDeleted] = useState<ReadonlySet<string>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -43,15 +36,16 @@ export default function LeadsList({
 
   const corpusNames = useMemo(() => new Map(corpora?.map((c) => [c.id, c.name])), [corpora]);
   const kept = useMemo(() => leads.filter((l) => !deleted.has(l.id) && (corpus === 'all' || l.chatbotId === corpus)), [leads, deleted, corpus]);
-  const reachableCount = kept.filter((l) => l.reachable).length;
+  const inGroup = (l: LeadItem, g: typeof group) => (g === 'all' ? true : g === 'anonymous' ? !l.reachable : g === 'nouveau' ? isToContact(l) : l.status === g);
+  const countOf = (g: typeof group) => kept.filter((l) => inGroup(l, g)).length.toLocaleString('fr-FR');
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return kept.filter(
-      (l) => (group === 'all' || l.reachable === (group === 'reachable')) && (level === 'all' || l.level === level) && (!q || `${l.contact} ${l.summary}`.toLowerCase().includes(q))
+      (l) => inGroup(l, group) && (!q || `${l.name} ${l.contact} ${l.summary}`.toLowerCase().includes(q))
     );
-  }, [kept, group, level, query]);
+  }, [kept, group, query]);
   const ids = useMemo(() => filtered.map((l) => l.id), [filtered]);
-  const tools = useListTools(ids, JSON.stringify([group, level, query, corpus]));
+  const tools = useListTools(ids, JSON.stringify([group, query, corpus]));
 
   async function remove(selection: string[]) {
     const s = selection.length > 1 ? 's' : '';
@@ -76,8 +70,8 @@ export default function LeadsList({
 
   return (
     <div className="space-y-3">
-      <div className={`grid gap-2 ${corpora ? 'sm:grid-cols-3 lg:grid-cols-[minmax(14rem,2fr)_minmax(0,1fr)_auto_auto]' : 'sm:grid-cols-[minmax(14rem,2fr)_auto_auto]'}`}>
-        <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher : email, téléphone, besoin…" aria-label="Rechercher un prospect" className={corpora ? 'sm:col-span-3 lg:col-span-1' : ''} />
+      <div className={`grid gap-2 ${corpora ? 'sm:grid-cols-2 lg:grid-cols-[minmax(14rem,2fr)_minmax(0,1fr)_auto]' : 'sm:grid-cols-[minmax(14rem,2fr)_auto]'}`}>
+        <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher : nom, email, téléphone, besoin…" aria-label="Rechercher un prospect" className={corpora ? 'sm:col-span-2 lg:col-span-1' : ''} />
         {corpora && (
           <Select value={corpus} onChange={(e) => setCorpus(e.target.value)} aria-label="Filtrer par corpus">
             <option value="all">Tous les corpus</option>
@@ -88,25 +82,21 @@ export default function LeadsList({
             ))}
           </Select>
         )}
-        <Select value={group} onChange={(e) => setGroup(e.target.value as typeof group)} aria-label="Filtrer par coordonnées">
-          {corpora && <option value="all">Avec ou sans coordonnées ({kept.length.toLocaleString('fr-FR')})</option>}
-          <option value="reachable">À recontacter ({reachableCount.toLocaleString('fr-FR')})</option>
-          <option value="anonymous">Sans coordonnées ({(kept.length - reachableCount).toLocaleString('fr-FR')})</option>
-        </Select>
-        <Select value={level} onChange={(e) => setLevel(e.target.value as typeof level)} aria-label="Filtrer par intérêt">
-          <option value="all">Tous les niveaux</option>
-          {(Object.keys(LEVELS) as LeadItem['level'][]).map((key) => (
-            <option key={key} value={key}>
-              {LEVELS[key].label}
+        <Select value={group} onChange={(e) => setGroup(e.target.value as typeof group)} aria-label="Filtrer par suivi">
+          <option value="all">Tous ({countOf('all')})</option>
+          {LEAD_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {LEAD_STATUS_LABELS[s]} ({countOf(s)})
             </option>
           ))}
+          <option value="anonymous">Sans coordonnées ({countOf('anonymous')})</option>
         </Select>
       </div>
       {message && <p role="status" className={`text-sm ${message.error ? 'text-danger-600' : 'text-success-700'}`}>{message.text}</p>}
       <Card className="divide-y divide-slate-100 overflow-hidden">
         {filtered.length === 0 ? (
           <p className="px-5 py-8 text-center text-sm text-slate-500">
-            {query || level !== 'all' || corpora ? 'Aucun prospect ne correspond à ces filtres.' : group === 'reachable' ? 'Personne à recontacter pour l’instant.' : 'Aucun visiteur sans coordonnées.'}
+            {query || corpus !== 'all' ? 'Aucun prospect ne correspond à ces filtres.' : group === 'nouveau' ? 'Personne à contacter pour l’instant.' : 'Aucun prospect ici.'}
           </p>
         ) : (
           <ListSelectionBar tools={tools} matchingIds={ids} noun="prospect" busy={busy}>
@@ -127,18 +117,20 @@ export default function LeadsList({
             />
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${LEVELS[lead.level].className}`}>{LEVELS[lead.level].label}</span>
-                <span className="break-words font-medium text-slate-900">{lead.contact || 'Coordonnées non données'}</span>
+                {LEVELS[lead.level] && <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${LEVELS[lead.level]!.className}`}>{LEVELS[lead.level]!.label}</span>}
+                <span className="break-words font-medium text-slate-900">{[lead.name, lead.contact].filter(Boolean).join(', ') || 'Coordonnées non données'}</span>
+                {lead.status !== 'nouveau' && <span className="text-xs font-semibold text-slate-700">{LEAD_STATUS_LABELS[lead.status]}</span>}
                 <span className="text-xs text-slate-500 sm:ml-auto">{formatLeadDate(lead.createdAt)}</span>
               </span>
               {lead.summary && <span className="mt-1.5 block whitespace-pre-line text-slate-600">{lead.summary}</span>}
             </span>
           </label>
-          {corpora && (
-            <Link href={`/dashboard/chatbots/${lead.chatbotId}?tab=conversations`} className="ml-8 mt-1.5 inline-block font-medium text-brand-700 hover:text-brand-800">
-              {corpusNames.get(lead.chatbotId)} : voir les conversations
+          <p className="ml-8 mt-1.5 flex flex-wrap items-center gap-x-4 text-slate-600">
+            <Link href={`/dashboard/prospects/${lead.id}`} prefetch={false} className="font-semibold text-brand-700 hover:text-brand-800">
+              Ouvrir la fiche
             </Link>
-          )}
+            {corpusNames.get(lead.chatbotId)}
+          </p>
           </div>
         ))}
         <ShowMore tools={tools} total={filtered.length} />

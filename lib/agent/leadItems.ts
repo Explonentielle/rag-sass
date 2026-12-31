@@ -1,4 +1,5 @@
 import type { Lead } from '@/lib/agent/leadRecords';
+import type { LeadStatus } from '@/lib/agent/leadCard';
 import { hasContactDetails } from '@/lib/agent/toolGuards';
 
 /** Prospect tel que les listes l'affichent (onglet d'un corpus et page Prospects). */
@@ -12,17 +13,35 @@ export interface LeadItem {
   summary: string;
   contact: string;
   createdAt: string;
+  /** Nom saisi dans la fiche, vide sinon. */
+  name: string;
+  status: LeadStatus;
+}
+
+/** Étiquette seulement pour ce qui change l'ordre des rappels : tiède et froid n'aidaient à rien (17 tièdes sur 29, aucun joignable, 2026-12-31). */
+export const LEVELS: Partial<Record<LeadItem['level'], { label: string; className: string }>> = {
+  callback: { label: 'Rappel demandé', className: 'border-brand-200 bg-brand-50 text-brand-700' },
+  chaud: { label: 'Prioritaire', className: 'border-success-200 bg-success-50 text-success-700' },
+};
+
+/** Quelqu'un à rappeler : joignable, et pas encore contacté. */
+export function isToContact(item: Pick<LeadItem, 'reachable' | 'status'>): boolean {
+  return item.reachable && item.status === 'nouveau';
 }
 
 export function toLeadItem(lead: Lead, chatbotId: string): LeadItem {
+  const { card } = lead;
+  const written = card ? [card.email, card.phone].filter(Boolean).join(', ') : '';
   return {
     id: lead.id,
     chatbotId,
     level: lead.kind === 'callback' ? 'callback' : (lead.score ?? 'froid'),
-    reachable: lead.kind === 'callback' || hasContactDetails(lead.contact),
+    reachable: lead.kind === 'callback' || written !== '' || hasContactDetails(lead.contact),
     summary: lead.summary,
-    contact: lead.contact,
+    contact: written || lead.contact,
     createdAt: lead.createdAt,
+    name: card ? [card.name, card.company].filter(Boolean).join(', ') : '',
+    status: lead.status,
   };
 }
 

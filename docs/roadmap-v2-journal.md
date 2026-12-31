@@ -2239,6 +2239,15 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : fiche prospect, envoi au CRM, tiède et froid retirés de l'affichage (P6.38)
+
+- Demandé par le fondateur, avec un doute sur l'intérêt des prospects tièdes. Relevé en base sur son organisation : 29 prospects, dont 17 tièdes et 2 froids, aucun de ces 19 avec des coordonnées.
+- Affichage autour d'une question, peut-on recontacter la personne : « À contacter » (coordonnées ou rappel demandé, pas encore contactée) par défaut, « Sans coordonnées » à part. Seules étiquettes : « Prioritaire » (chaud) et « Rappel demandé ». Accueil : prospects à contacter sur le total des intéressés. La note chaud, tiède, froid reste enregistrée, dans l'email et dans le webhook : la conduite du bot en dépend.
+- Fiche `/dashboard/prospects/[leadId]` : informations de l'équipe chiffrées ensemble dans `leads.card`, suivi, date d'envoi (migration 0083, pas encore appliquée ; sans elle, fiche en lecture seule). Ce que le visiteur a dit n'est jamais modifiable.
+- « Envoyer au CRM » : webhook déjà réglé du corpus, évènement `lead.transferred`, palier PME.
+- Clés d'accès (page Connecteurs) : actives seulement, révoquées repliées dans leur propre bloc ; le bouton restait « Voir » au milieu de la liste une fois ouvert.
+- Limite : la fiche s'efface avec sa conversation (90 jours). Dit sur la fiche ; décision dans la Liste du fondateur. Essais J122 et J123.
+
 ### 2026-12-31 : page Corpus, accueil plus court, « Actions » hors du menu (P6.49)
 
 - Les trois validés par le fondateur. Carte de corpus commune (`components/dashboard/CorpusCard.tsx`, données `lib/dashboard/corpusCards.ts`) ; l'ancienne `ChatbotCard` est supprimée.

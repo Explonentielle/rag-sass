@@ -269,7 +269,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
           <Section id="prospects" title="Prospects et rendez-vous">
             <div className="grid gap-4 md:grid-cols-2">
               <Item title="Qualification">
-                <p>Onglet Réglages, puis Prospects et intégrations, « Repérer les visiteurs intéressés » : le widget pose quelques questions aux visiteurs intéressés, note le prospect (chaud, tiède, froid) et vous prévient par email. Lien de prise de rendez-vous facultatif.</p>
+                <p>Onglet Réglages, puis Prospects et intégrations, « Repérer les visiteurs intéressés » : le widget pose quelques questions aux visiteurs intéressés, marque « Prioritaire » celui qui est prêt à avancer et vous prévient par email dès qu’il laisse ses coordonnées. Lien de prise de rendez-vous facultatif.</p>
               </Item>
               <Item title="Rendez-vous avec votre agenda (bientôt)">
                 <p>Onglet Réglages, puis Capacités, une fois Google Agenda ou Outlook connecté : le widget vérifie qu’un créneau est libre, puis vous transmet la demande (par email et dans vos actions) ou, si vous l’avez choisi et que le compte l’autorise, réserve directement dans votre agenda et invite le visiteur. Il propose lui-même des créneaux seulement si l’option est activée (palier PME). En semaine, de 9h à 18h.</p>
@@ -277,7 +277,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
             </div>
             <Item title="Webhook vers votre CRM (palier PME)">
               <p>
-                Chaque prospect qualifié (<Code>lead.qualified</Code>) ou demande de rappel (<Code>contact.requested</Code>)
+                Chaque prospect qualifié (<Code>lead.qualified</Code>) ou demande de rappel (<Code>contact.requested</Code>), et chaque fiche envoyée à la main (<Code>lead.transferred</Code>),
                 est envoyé en <Code>POST</Code> JSON à votre adresse. Le bouton « Envoyer un test » émet <Code>test.ping</Code>.
                 En-têtes : <Code>X-Corpus-Event</Code>, <Code>X-Corpus-Delivery</Code>, <Code>X-Corpus-Timestamp</Code>,{' '}
                 <Code>X-Corpus-Signature</Code>.

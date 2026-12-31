@@ -4,7 +4,7 @@ import LeadQualificationToggle from '@/components/LeadQualificationToggle';
 import LeadWebhookForm from '@/components/LeadWebhookForm';
 import { resolveWebhookTarget } from '@/lib/agent/leadWebhook';
 import { LEAD_WEBHOOK_ALLOWED_PLANS } from '@/lib/billing/plans';
-import { toLeadItem } from '@/lib/agent/leadItems';
+import { isToContact, toLeadItem } from '@/lib/agent/leadItems';
 import { listLeads, type Lead } from '@/lib/agent/leadRecords';
 import { createClient } from '@/lib/supabase/server';
 import { Card } from '@/components/ui/Card';
@@ -34,7 +34,7 @@ export default async function LeadsTab({ chatbot, plan }: TabProps) {
   return (
     <div className="space-y-10">
       <TabSection
-        title={`Prospects à recontacter${leads ? ` (${leads.filter((l) => toLeadItem(l, chatbot.id).reachable).length.toLocaleString('fr-FR')})` : ''}`}
+        title={`Prospects à recontacter${leads ? ` (${leads.filter((l) => isToContact(toLeadItem(l, chatbot.id))).length.toLocaleString('fr-FR')})` : ''}`}
         description="Les visiteurs qui ont demandé à être recontactés ou laissé leurs coordonnées, du plus récent au plus ancien. Vous recevez un email pour chacun si une adresse est enregistrée ci-dessous. Ils sont supprimés avec leur conversation."
       >
         <LeadList chatbotId={chatbot.id} leads={leads} />

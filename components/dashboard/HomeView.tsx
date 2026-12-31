@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ButtonLink } from '@/components/ui/Button';
 import CorpusCard from '@/components/dashboard/CorpusCard';
 import { barHeight } from '@/components/dashboard/barHeight';
-import type { Lead } from '@/lib/agent/leadRecords';
+import { LEVELS, type LeadItem } from '@/lib/agent/leadItems';
 import { sortCorpora, type CorpusCardData } from '@/lib/dashboard/corpusCards';
 import type { HomeQuestion } from '@/lib/dashboard/homeFeed';
 
@@ -25,8 +25,7 @@ export interface HomeTask {
   priority: boolean;
 }
 
-export interface HomeLead extends Lead {
-  corpusId: string;
+export interface HomeLead extends LeadItem {
   corpusName: string;
 }
 
@@ -37,7 +36,7 @@ export interface HomeWeek {
   thumbsUp: number;
   thumbsDown: number;
   /** null : prospects non lus. */
-  leads: number | null;
+  leads: { toContact: number; total: number } | null;
   daily: { date: string; questions: number }[];
 }
 
@@ -45,11 +44,6 @@ const sectionTitle = 'font-display text-[1.625rem] font-semibold leading-[1.15] 
 // La page Corpus les montre tous : l'accueil garde ceux où il se passe quelque chose.
 const FEATURED_CORPORA = 3;
 const quietLink = 'flex-shrink-0 text-sm font-semibold text-brand-700 hover:text-brand-800';
-const SCORE: Record<string, { label: string; className: string }> = {
-  chaud: { label: 'Chaud', className: 'bg-brass-100 text-brass-700' },
-  tiede: { label: 'Tiède', className: 'bg-brand-100 text-brand-700' },
-  froid: { label: 'Froid', className: 'bg-slate-200 text-slate-600' },
-};
 
 // Pas de 5 %.
 const WIDTHS = [
@@ -107,7 +101,7 @@ function Week({ week, corpora }: { week: HomeWeek; corpora: CorpusCardData[] }) 
           warn={week.unanswered > 0}
           detail={answered === null ? 'aucune question cette semaine' : `${answered} % ont eu une réponse`}
         />
-        <Metric value={week.leads === null ? '…' : fr(week.leads)} label="Prospects" detail="coordonnées ou besoin notés" href="/dashboard/prospects" />
+        <Metric value={week.leads === null ? '…' : fr(week.leads.toContact)} label="Prospects à contacter" detail={week.leads === null ? 'chiffre non lu' : `sur ${fr(week.leads.total)} visiteur${week.leads.total > 1 ? 's' : ''} intéressé${week.leads.total > 1 ? 's' : ''}`} href="/dashboard/prospects" />
         <Metric
           value={fr(week.thumbsDown)}
           label="Avis négatifs"
@@ -300,30 +294,30 @@ export default function HomeView({
           <section aria-labelledby="leads-title" className="rounded-2xl bg-slate-50 p-6 sm:p-8">
             <div className="flex items-baseline justify-between gap-4">
               <h2 id="leads-title" className={sectionTitle}>
-                Derniers prospects
+                Prospects à contacter
               </h2>
               <Link href="/dashboard/prospects" className={quietLink}>
                 Tous
               </Link>
             </div>
-            <p className="mt-2 text-slate-600">Les visiteurs intéressés repérés par vos corpus.</p>
+            <p className="mt-2 text-slate-600">Ils ont laissé un email, un téléphone ou demandé un rappel.</p>
             {leads === null ? (
               <p className="mt-6 border-t border-slate-300 pt-5 text-slate-600">La liste n’a pas pu être lue. Rechargez la page.</p>
             ) : leads.length === 0 ? (
-              <p className="mt-6 border-t border-slate-300 pt-5 text-slate-600">Aucun pour l’instant. Ils arrivent ici dès qu’un visiteur décrit un projet ou laisse ses coordonnées.</p>
+              <p className="mt-6 border-t border-slate-300 pt-5 text-slate-600">Personne à contacter pour l’instant. Ils arrivent ici dès qu’un visiteur laisse ses coordonnées.</p>
             ) : (
               <ul className="mt-6">
                 {leads.map((l) => (
                   <li key={l.id} className="border-t border-slate-300">
-                    <Link href={`/dashboard/prospects?corpus=${l.corpusId}`} className="group flex items-start justify-between gap-4 py-3.5">
+                    <Link href={`/dashboard/prospects/${l.id}`} className="group flex items-start justify-between gap-4 py-3.5">
                       <span className="min-w-0">
                         <span className="line-clamp-2 break-words font-medium text-slate-900 group-hover:text-brand-700">{l.summary || 'Demande de rappel'}</span>
-                        <span className="block break-words text-sm text-slate-600">{l.contact || 'Sans coordonnées'}</span>
+                        <span className="block break-words text-sm text-slate-600">{[l.name, l.contact].filter(Boolean).join(', ')}</span>
                         <span className="text-sm text-slate-600">
                           {l.corpusName}, {shortDay(l.createdAt)}
                         </span>
                       </span>
-                      {l.score && <span className={`flex-shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${SCORE[l.score].className}`}>{SCORE[l.score].label}</span>}
+                      {LEVELS[l.level] && <span className={`flex-shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${LEVELS[l.level]!.className}`}>{LEVELS[l.level]!.label}</span>}
                     </Link>
                   </li>
                 ))}

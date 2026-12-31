@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import LeadsList from '@/components/LeadsList';
 import { ButtonLink } from '@/components/ui/Button';
-import { toLeadItem } from '@/lib/agent/leadItems';
+import { isToContact, toLeadItem } from '@/lib/agent/leadItems';
 import { listRecentLeads } from '@/lib/agent/leadRecords';
 import { getCurrentOrg } from '@/lib/org';
 import { logQueryError } from '@/lib/supabaseResult';
@@ -20,7 +20,7 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
   const corpora = logQueryError('prospects_page.chatbots_failed', { orgId: org.id }, data, error);
   const recent = corpora ? await listRecentLeads(supabase, corpora.map((c) => c.id), ALL_TIME, MAX_LEADS).catch(() => null) : null;
   const items = recent?.leads.map((l) => toLeadItem(l, l.chatbotId)) ?? [];
-  const reachable = items.filter((l) => l.reachable).length;
+  const toContact = items.filter(isToContact).length;
   const withLeads = new Set(items.map((l) => l.chatbotId));
   const { corpus } = await searchParams;
 
@@ -29,11 +29,11 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
       <header>
         <h1 className="font-display text-[2.25rem] font-semibold leading-[1.08] tracking-[-0.025em] text-slate-900 sm:text-[2.75rem]">Prospects</h1>
         <p className="mt-3 max-w-2xl text-[1.0625rem] leading-7 text-slate-600">
-          Les visiteurs intéressés repérés par tous vos corpus.
+          Les visiteurs intéressés repérés par tous vos corpus. Ceux qui ont laissé un email, un téléphone ou demandé un rappel sont à contacter ; les autres restent consultables sous « Sans coordonnées ».
           {items.length > 0 && (
             <strong className="font-semibold text-slate-900">
               {' '}
-              {reachable.toLocaleString('fr-FR')} à recontacter sur {recent!.countSince.toLocaleString('fr-FR')}.
+              {toContact.toLocaleString('fr-FR')} à contacter sur {recent!.countSince.toLocaleString('fr-FR')}.
             </strong>
           )}
         </p>

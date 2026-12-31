@@ -8,8 +8,6 @@ import { Icon, ICONS } from '@/components/icons';
 import { useOnClickOutside } from '@/lib/useOnClickOutside';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 
-const KEYS_SHOWN = 3;
-
 // Connecteurs > Vos corpus dans vos assistants IA (docs/roadmap.md item 97,
 // guide docs/mcp.md) : une clé par outil, qui ouvre des corpus en lecture, et
 // au choix en ajout (item 99), modification et suppression (item 104).
@@ -161,6 +159,7 @@ function CorpusPicker({
 
 export default function McpAccessKeys({ organizationId, corpora }: { organizationId: string; corpora: Corpus[] }) {
   const confirm = useConfirm();
+  const [showRevoked, setShowRevoked] = useState(false);
   const [keys, setKeys] = useState<ApiKey[] | null>(null);
   const [name, setName] = useState('');
   const [allCorpora, setAllCorpora] = useState(true);
@@ -242,10 +241,10 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
 
   const snippet = created ? setupSnippet(client, endpoint, created.secret) : null;
 
-  // Les plus récentes d'abord ; au-delà de KEYS_SHOWN, le reste (souvent des clés révoquées) est replié.
-  const sortedKeys = keys ? [...keys].sort((a, b) => b.created_at.localeCompare(a.created_at)) : null;
-  const olderKeys = sortedKeys?.slice(KEYS_SHOWN) ?? [];
-  const olderRevoked = olderKeys.filter((k) => k.revoked_at).length;
+  // Les clés actives d'abord, les plus récentes en tête ; les révoquées, sans effet, restent repliées.
+  const sortedKeys = [...(keys ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const activeKeys = sortedKeys.filter((k) => !k.revoked_at);
+  const revokedKeys = sortedKeys.filter((k) => k.revoked_at);
   const renderKey = (k: ApiKey) => (
         <div key={k.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-sm">
           <div className="min-w-0 space-y-0.5">
@@ -336,23 +335,28 @@ export default function McpAccessKeys({ organizationId, corpora }: { organizatio
 
       {keys === null && <div className="px-6 py-4 text-sm text-slate-500">Chargement...</div>}
       {keys?.length === 0 && <div className="px-6 py-4 text-sm text-slate-500">Aucun outil branché pour l’instant.</div>}
-      {sortedKeys?.slice(0, KEYS_SHOWN).map(renderKey)}
-      {olderKeys.length > 0 && (
-        <details className="group">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-6 text-sm font-semibold text-brand-700 [&::-webkit-details-marker]:hidden">
-            <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden>
+      {keys && keys.length > 0 && activeKeys.length === 0 && <div className="px-6 py-4 text-sm text-slate-500">Aucune clé active.</div>}
+      {activeKeys.map(renderKey)}
+      {revokedKeys.length > 0 && (
+        <div>
+          <button
+            type="button"
+            onClick={() => setShowRevoked((v) => !v)}
+            aria-expanded={showRevoked}
+            aria-controls="mcp-revoked-keys"
+            className="flex min-h-11 w-full items-center gap-2 px-6 text-left text-sm font-semibold text-brand-700 hover:bg-slate-50"
+          >
+            <svg viewBox="0 0 24 24" className={`h-4 w-4 transition-transform ${showRevoked ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden>
               <path d="m9 6 6 6-6 6" />
             </svg>
-            Voir {olderKeys.length > 1 ? `les ${olderKeys.length} autres clés` : 'l’autre clé'}
-            {olderRevoked > 0 && (
-              <span className="font-normal text-slate-600">
-                {' '}
-                (dont {olderRevoked} révoquée{olderRevoked > 1 ? 's' : ''})
-              </span>
-            )}
-          </summary>
-          <div className="divide-y divide-slate-200 border-t border-slate-200">{olderKeys.map(renderKey)}</div>
-        </details>
+            {showRevoked ? 'Masquer' : 'Voir'} {revokedKeys.length > 1 ? `les ${revokedKeys.length} clés révoquées` : 'la clé révoquée'}
+          </button>
+          {showRevoked && (
+            <div id="mcp-revoked-keys" className="divide-y divide-slate-200 border-t border-slate-200 bg-slate-50">
+              {revokedKeys.map(renderKey)}
+            </div>
+          )}
+        </div>
       )}
 
       <form onSubmit={handleCreate} className="space-y-4 px-6 py-4">

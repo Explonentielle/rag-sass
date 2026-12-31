@@ -7,6 +7,7 @@ import OnboardingTour from '@/components/OnboardingTour';
 import UsageGauge from '@/components/UsageGauge';
 import HomeView, { type HomeTodo } from '@/components/dashboard/HomeView';
 import { corpusKind } from '@/lib/ai/corpusModels';
+import { isToContact, toLeadItem } from '@/lib/agent/leadItems';
 import { listRecentLeads } from '@/lib/agent/leadRecords';
 import { mergeUnanswered } from '@/lib/dashboard/homeFeed';
 import { toCorpusCard } from '@/lib/dashboard/corpusCards';
@@ -21,6 +22,8 @@ const ATTENTION_DAYS = 7;
 // Corpus dont les chiffres sont lus à chaque ouverture ; au-delà, la page Corpus.
 const CORPUS_READ = 9;
 const LIST_SHOWN = 5;
+// Prospects lus pour compter ceux qu'on peut contacter (coordonnées chiffrées : rien à compter en base).
+const LEADS_READ = 200;
 
 function plural(n: number, word: string, pluralWord = `${word}s`) {
   return `${n.toLocaleString('fr-FR')} ${n > 1 ? pluralWord : word}`;
@@ -84,7 +87,7 @@ export default async function DashboardPage() {
         loadChatbotStats(supabase, bot.id, { visitorsOnly: bot.is_public, days: ATTENTION_DAYS }).catch(() => null)
       )
     ),
-    listRecentLeads(supabase, chatbots.map((bot) => bot.id), since, LIST_SHOWN).catch(() => null),
+    listRecentLeads(supabase, chatbots.map((bot) => bot.id), since, LEADS_READ).catch(() => null),
   ]);
 
   const weekTasks = (tasksResult.data ?? []).map((t) => ({ ...t, due_time: normalizeTime(t.due_time) }));
@@ -133,6 +136,7 @@ export default async function DashboardPage() {
   }
 
   const sum = (pick: (st: ChatbotStats) => number) => stats.reduce((total, st) => total + (st ? pick(st) : 0), 0);
+  const leadItems = recentLeads?.leads.map((l) => toLeadItem(l, l.chatbotId)) ?? null;
   const names = new Map(chatbots.map((bot) => [bot.id, bot.name]));
   // Jours du premier corpus lisible : tous les chargements portent sur la même fenêtre.
   const days = stats.find((st) => st !== null)?.daily.map((d) => d.date) ?? [];
@@ -151,7 +155,7 @@ export default async function DashboardPage() {
                 unanswered: sum((st) => st.unansweredQuestions),
                 thumbsUp: sum((st) => st.thumbsUp),
                 thumbsDown: sum((st) => st.thumbsDown),
-                leads: recentLeads?.countSince ?? null,
+                leads: leadItems && { toContact: leadItems.filter((l) => isToContact(l) && Date.parse(l.createdAt) >= Date.parse(since)).length, total: recentLeads!.countSince },
                 daily: days.map((date, i) => ({ date, questions: sum((st) => st.daily[i]?.questions ?? 0) })),
               }
             : null
@@ -165,7 +169,7 @@ export default async function DashboardPage() {
           priority: t.priority === 'high',
         }))}
         questions={mergeUnanswered(shown.map((bot, i) => ({ id: bot.id, name: bot.name, unanswered: stats[i]?.unanswered ?? [] })), LIST_SHOWN)}
-        leads={recentLeads?.leads.map((l) => ({ ...l, corpusId: l.chatbotId, corpusName: names.get(l.chatbotId) ?? '' })) ?? null}
+        leads={leadItems?.filter(isToContact).slice(0, LIST_SHOWN).map((l) => ({ ...l, corpusName: names.get(l.chatbotId) ?? '' })) ?? null}
         corpora={shown.map((bot, i) => toCorpusCard(bot, stats[i]))}
         corpusTotal={chatbots.length}
         createAction={<CreateCorpusDialog organizationId={org.id} plan={org.plan} customTemplates={templatesResult.data ?? []} />}
