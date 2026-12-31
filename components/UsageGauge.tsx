@@ -63,7 +63,7 @@ export default function UsageGauge({
 
   const header = compact ? (
     <div className="flex items-baseline justify-between gap-3">
-      <h2 className="font-display text-lg font-bold text-slate-900">Crédits ce mois-ci{creditHelp}</h2>
+      <h2 className="font-display text-[1.625rem] font-semibold leading-[1.15] tracking-[-0.02em] text-slate-900 sm:text-[2rem]">Crédits ce mois-ci{creditHelp}</h2>
       <Link href="/dashboard/plan" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
         Changer de palier
       </Link>
@@ -81,7 +81,7 @@ export default function UsageGauge({
   );
 
   return (
-    <div className={compact ? 'flex flex-col gap-3' : undefined}>
+    <div className={compact ? 'flex flex-col gap-5' : undefined}>
       {compact && header}
       <Card className="p-5">
         {!compact && header}

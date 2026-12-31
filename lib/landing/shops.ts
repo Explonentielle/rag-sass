@@ -1,6 +1,8 @@
 // Cartes superposées de la page d'accueil (roadmap V2 P6.43) : une photo et un vrai corpus de démonstration par commerce.
 // Ajouter une carte : une entrée ici, le corpus dans lib/landing/demos.ts, la photo dans public/landing/photos.
 
+import { PUBLIC_DEMOS } from './demos';
+
 /** brand-500 : ChatWidget attend une couleur, pas une classe. */
 export const LANDING_ACCENT = '#3447d9';
 
@@ -16,6 +18,12 @@ export interface LandingShop {
   questions: string[];
   /** Montré si le corpus ne peut pas répondre ; le passage entre ** est mis en gras, les produits viennent du catalogue. */
   example: { question: string; answer: string; refs: string[] };
+}
+
+/** Photo de la carte d'accueil d'un corpus de démonstration ; null pour tout autre corpus. */
+export function demoPhoto(corpusId: string): string | null {
+  const demo = PUBLIC_DEMOS.find((d) => d.corpusId === corpusId);
+  return LANDING_SHOPS.find((s) => s.demoId === demo?.id)?.photo ?? null;
 }
 
 export const LANDING_SHOPS: LandingShop[] = [

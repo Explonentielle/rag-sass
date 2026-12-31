@@ -4,7 +4,8 @@ import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
-import { hasQualifiedLead, listLeads, withLeadRecording } from './leadRecords';
+import { encryptText } from '@/lib/crypto';
+import { hasQualifiedLead, listLeads, listRecentLeads, withLeadRecording } from './leadRecords';
 
 // Clé de test générée ici : ne lit jamais la vraie CONVERSATION_ENCRYPTION_KEY.
 const ENV_VAR = 'CONVERSATION_ENCRYPTION_KEY';
@@ -90,5 +91,30 @@ describe('hasQualifiedLead', () => {
   it('is false without one, and when the check fails (qualification stays possible)', async () => {
     expect(await hasQualifiedLead(countClient({ count: 0, error: null }).client, 'c1', 'v1')).toBe(false);
     expect(await hasQualifiedLead(countClient({ count: null, error: { message: 'boom' } }).client, 'c1', 'v1')).toBe(false);
+  });
+});
+
+describe('listRecentLeads', () => {
+  function client(error: { message: string } | null = null) {
+    const row = () => ({ id: 'l1', chatbot_id: 'c2', kind: 'qualified', score: 'tiede', summary: encryptText('Vélo pour enfant'), contact: encryptText(''), created_at: '2026-12-30T10:00:00Z' });
+    const inFilter = vi.fn(() => ({
+      order: () => ({ limit: async () => ({ data: error ? null : [row()], error }) }),
+      gte: async () => ({ count: 4, error: null }),
+    }));
+    return { db: { from: () => ({ select: () => ({ in: inFilter }) }) } as unknown as SupabaseClient<Database>, inFilter };
+  }
+
+  it('reads the latest leads of the given corpora, decrypted, with the count of the period', async () => {
+    const { db, inFilter } = client();
+    const result = await listRecentLeads(db, ['c1', 'c2'], '2026-12-24T00:00:00Z', 5);
+    expect(inFilter).toHaveBeenCalledWith('chatbot_id', ['c1', 'c2']);
+    expect(result).toMatchObject({ countSince: 4, leads: [{ chatbotId: 'c2', summary: 'Vélo pour enfant', contact: '', score: 'tiede' }] });
+  });
+
+  it('asks nothing without corpus, and gives null when the read fails', async () => {
+    const empty = client();
+    expect(await listRecentLeads(empty.db, [], '2026-12-24T00:00:00Z', 5)).toEqual({ leads: [], countSince: 0 });
+    expect(empty.inFilter).not.toHaveBeenCalled();
+    expect(await listRecentLeads(client({ message: 'panne' }).db, ['c1'], '2026-12-24T00:00:00Z', 5)).toBeNull();
   });
 });

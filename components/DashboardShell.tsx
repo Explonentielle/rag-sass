@@ -58,7 +58,7 @@ export default function DashboardShell({
 
   return (
     <SectionsProvider>
-      <div className="flex min-h-screen bg-slate-50">
+      <div className="flex min-h-screen bg-white">
         <a
           href="#contenu"
           className="sr-only z-50 rounded-lg bg-slate-900 px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -91,7 +91,7 @@ export default function DashboardShell({
         )}
 
         <div className="flex min-w-0 flex-1 flex-col" inert={open || undefined}>
-          <header className="flex h-14 flex-shrink-0 items-center gap-3 border-b border-slate-200 bg-slate-50 px-2 lg:hidden">
+          <header className="flex h-14 flex-shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-2 lg:hidden">
             <button
               ref={menuButtonRef}
               type="button"

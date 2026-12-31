@@ -2239,6 +2239,14 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : nouvel accueil du tableau de bord (P6.49, deuxième lot)
+
+- Retour du fondateur sur le premier lot : « je vois aucune modif ». Maquette montrée, validée avec « un peu vide, étoffe ».
+- Affichage séparé dans `components/dashboard/HomeView.tsx` ; la page ne fait plus que lire les données. Aucune migration.
+- Ajouts : prospects et avis négatifs dans le bloc de la semaine, texte des questions sans réponse de tous les corpus affichés (`lib/dashboard/homeFeed.ts`), cinq derniers prospects (`listRecentLeads`, lecture soumise à la RLS), activité des 7 jours par corpus, photos des démos (`demoPhoto`). Coût : deux lectures de plus par ouverture.
+- Fond blanc pour tout le tableau de bord (`DashboardShell`), à contrôler sur les autres écrans. Corpus affichés : 9 au lieu de 6.
+- Rendu contrôlé avec de fausses données, sans lancer l'application ; tests ajoutés pour la fusion des questions, les prospects et les photos. Test J118.
+
 ### 2026-12-31 : style de l'application aligné sur l'accueil, premier lot (P6.49)
 
 - Demandé par le fondateur. Écarts relevés : l'accueil est en Instrument Sans, titres semi-gras ; l'application était en Work Sans pour le texte et Plus Jakarta Sans extra-gras pour les titres, avec des repères en capitales à chasse fixe (« 01 · À TRAITER »). Couleurs, boutons noirs et cartes étaient déjà communs.

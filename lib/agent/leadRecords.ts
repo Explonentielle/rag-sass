@@ -71,6 +71,42 @@ export async function listLeads(supabase: SupabaseClient<Database>, chatbotId: s
   }));
 }
 
+/** Derniers prospects de plusieurs corpus et leur nombre depuis une date (accueil du tableau de bord) ; null si la lecture échoue. */
+export async function listRecentLeads(
+  supabase: SupabaseClient<Database>,
+  chatbotIds: string[],
+  since: string,
+  limit: number
+): Promise<{ leads: (Lead & { chatbotId: string })[]; countSince: number } | null> {
+  if (chatbotIds.length === 0) return { leads: [], countSince: 0 };
+  const [latest, recent] = await Promise.all([
+    supabase
+      .from('leads')
+      .select('id, chatbot_id, kind, score, summary, contact, created_at')
+      .in('chatbot_id', chatbotIds)
+      .order('created_at', { ascending: false })
+      .limit(limit),
+    supabase.from('leads').select('id', { count: 'exact', head: true }).in('chatbot_id', chatbotIds).gte('created_at', since),
+  ]);
+  const error = latest.error ?? recent.error;
+  if (error) {
+    logWarn('leads.recent_failed', { error: error.message });
+    return null;
+  }
+  return {
+    countSince: recent.count ?? 0,
+    leads: (latest.data ?? []).map((row) => ({
+      id: row.id,
+      chatbotId: row.chatbot_id,
+      kind: row.kind,
+      score: row.score,
+      summary: decryptText(row.summary),
+      contact: decryptText(row.contact),
+      createdAt: row.created_at,
+    })),
+  };
+}
+
 /** Vrai si la conversation a déjà un prospect qualifié : la qualification n'est proposée qu'une fois (deux mails pour une conversation, 2026-12-15). */
 export async function hasQualifiedLead(admin: SupabaseClient<Database>, chatbotId: string, conversationId: string): Promise<boolean> {
   const { count, error } = await admin

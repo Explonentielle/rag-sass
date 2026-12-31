@@ -269,6 +269,13 @@ const CORPUS_TYPE_ICONS: Record<CorpusTypeId, React.ReactNode> = {
   analyse: ICONS.documentSearch,
 };
 
+const CORPUS_TYPE_COVERS: Record<CorpusTypeId, string> = {
+  catalogue: 'bg-brass-100 text-brass-700',
+  site: 'bg-brand-100 text-brand-700',
+  equipe: 'bg-success-100 text-success-700',
+  analyse: 'bg-slate-200 text-slate-700',
+};
+
 // Teinte douce par type (roadmap V2 P6.6) : on reconnaît le type d'un coup d'œil, sans pastille plus voyante que le titre.
 const CORPUS_TYPE_TONES: Record<CorpusTypeId, string> = {
   catalogue: 'bg-brass-50 text-brass-700',
@@ -276,6 +283,15 @@ const CORPUS_TYPE_TONES: Record<CorpusTypeId, string> = {
   equipe: 'bg-success-50 text-success-700',
   analyse: 'bg-slate-100 text-slate-700',
 };
+
+/** Haut de carte d'un corpus sans photo : la teinte et l'icône de son type. */
+export function CorpusTypeCover({ type }: { type: CorpusTypeId }) {
+  return (
+    <span aria-hidden className={`flex h-full w-full items-center justify-center ${CORPUS_TYPE_COVERS[type]}`}>
+      <Icon className="h-12 w-12">{CORPUS_TYPE_ICONS[type]}</Icon>
+    </span>
+  );
+}
 
 export function CorpusTypeBadge({ type }: { type: CorpusTypeId }) {
   return (
