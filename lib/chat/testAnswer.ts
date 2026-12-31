@@ -4,6 +4,8 @@ import { streamAnswer, type ChatTurn } from '@/lib/ai/openai';
 import { buildSystemPrompt, buildUserMessage } from '@/lib/ai/prompts';
 import type { RetrievedChunk } from '@/lib/rag/elasticsearch';
 import { answerSources, retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
+import { loadAnswerSteps, type ThinkStep } from '@/lib/chat/answerSteps';
+import { formatSeconds, type SearchTimings } from '@/lib/chat/answerTimings';
 import { describeCriteria } from '@/lib/rag/facets';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
 import { recordUsageEvent } from '@/lib/billing/usage';
@@ -35,6 +37,8 @@ export interface TestAnswerTrace {
   candidates: { filename: string; chunkIndex: number; score: number; preview: string }[];
   kept: { filename: string; chunkIndex: number }[];
   credits: number;
+  /** Durée des étapes de recherche, en millisecondes (roadmap V2 P3.36). */
+  timings?: SearchTimings;
 }
 
 export interface TestAnswer {
@@ -68,6 +72,7 @@ export async function answerTestQuestion(
     let chunks: RetrievedChunk[] = [];
     let note: string | null = null;
     let referencedIds: string[] = [];
+    let think: ThinkStep | undefined;
     if (useDocuments) {
       const retrieval = await retrieveForQuestion({
         client: admin,
@@ -80,6 +85,8 @@ export async function answerTestQuestion(
       chunks = retrieval.chunks;
       note = retrievalNote({ catalog, referenced: retrieval.referenced });
       referencedIds = retrieval.referencedIds;
+      think = retrieval.steps.think;
+      trace.timings = retrieval.timings;
       trace.semanticQuery = rewritten.semanticQuery;
       trace.keywordQuery = rewritten.keywordQuery;
       trace.isSmallTalk = rewritten.isSmallTalk;
@@ -112,6 +119,7 @@ export async function answerTestQuestion(
       history,
       question: buildUserMessage({ question, contextChunks: chunks, useDocuments, catalogNote: note }),
       cacheKey: `chatbot:${corpus.id}`,
+      think: think ?? (await loadAnswerSteps(admin, corpus.id)).think,
     });
     let answer = '';
     let step = await gen.next();
@@ -147,6 +155,7 @@ export function formatTrace(trace: TestAnswerTrace): string {
     `Candidats de la recherche hybride (${trace.candidates.length}) :`,
     ...trace.candidates.map((c, i) => `  ${i + 1}. ${c.filename} #${c.chunkIndex} (score ${c.score}) : ${c.preview}`),
     `Gardés après le tri par pertinence (${trace.kept.length}) : ${trace.kept.map((k) => `${k.filename} #${k.chunkIndex}`).join(', ') || 'aucun'}.`,
+    ...(trace.timings ? [`Durées : comprendre ${formatSeconds(trace.timings.understand)}, chercher ${formatSeconds(trace.timings.search)}, trier ${trace.timings.sort === null ? 'sauté' : formatSeconds(trace.timings.sort)}.`] : []),
     `Crédits consommés : ${trace.credits}.`,
   ];
   return lines.join('\n');

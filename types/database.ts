@@ -338,6 +338,7 @@ export interface Database {
           suggested_questions: string[] | null;
           logo_path: string | null;
           cover: string | null;
+          answer_steps?: { sort: string; think: string } | null;
           lead_webhook_url: string | null;
           lead_webhook_secret: string | null;
           source_refresh: SourceRefreshFrequency;
@@ -387,6 +388,7 @@ export interface Database {
           suggested_questions?: string[] | null;
           logo_path?: string | null;
           cover?: string | null;
+          answer_steps?: { sort: string; think: string } | null;
           lead_webhook_url?: string | null;
           lead_webhook_secret?: string | null;
           source_refresh?: SourceRefreshFrequency;
@@ -435,6 +437,7 @@ export interface Database {
           suggested_questions?: string[] | null;
           logo_path?: string | null;
           cover?: string | null;
+          answer_steps?: { sort: string; think: string } | null;
           lead_webhook_url?: string | null;
           lead_webhook_secret?: string | null;
           source_refresh?: SourceRefreshFrequency;

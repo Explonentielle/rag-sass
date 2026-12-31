@@ -8,6 +8,7 @@ import { validateVisitorFile, VISITOR_FILE_ACCEPT } from '@/lib/chat/visitorFile
 import type { WidgetAppearance } from '@/lib/chat/widgetAppearance';
 import { GENERIC_ERROR_MESSAGE, describeFailedResponse } from '@/lib/userErrors';
 import { RecordingIcon } from '@/components/taskIcons';
+import AnswerTimingsPanel from '@/components/AnswerTimingsPanel';
 import VoiceRecordingStatus from '@/components/VoiceRecordingStatus';
 
 function PaperclipIcon({ className }: { className?: string }) {
@@ -260,6 +261,7 @@ export default function ChatWidget({
   allowUploads,
   allowDictation,
   showLoadingSteps,
+  showTimings,
   appearance,
   allowNewConversation,
   startFresh,
@@ -293,6 +295,8 @@ export default function ChatWidget({
   // instead of rotating loadingMessages (docs/roadmap.md item 51). The
   // rotation still covers the moment before the first step arrives.
   showLoadingSteps?: boolean;
+  // Durée de chaque étape sous la réponse (roadmap V2 P3.36) : onglet Tester seulement.
+  showTimings?: boolean;
   // Name, logo, welcome message, suggested questions and the "Propulsé par"
   // mention (docs/roadmap.md item 60). Omitted = the plain widget.
   appearance?: WidgetAppearance;
@@ -1019,6 +1023,8 @@ export default function ChatWidget({
                     {savedTables[i]?.error && <span className="ml-2 text-danger-600">{savedTables[i].error}</span>}
                   </div>
                 )}
+
+              {showTimings && m.timings && !m.error && <AnswerTimingsPanel timings={m.timings} />}
 
               {m.role === 'assistant' && m.workingNotes && (
                 <details className="mt-2 border-t border-slate-300/60 pt-1.5 text-xs text-slate-500">

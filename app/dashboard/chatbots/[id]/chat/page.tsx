@@ -35,6 +35,7 @@ export default async function ChatPage({ params: paramsPromise }: { params: Prom
         chatbotId={chatbot.id}
         loadingMessages={chatbot.loading_messages ?? undefined}
         showLoadingSteps={chatbot.show_loading_steps}
+        showTimings={chatbot.use_case === 'site_widget'}
         allowUploads={chatbot.use_case === 'site_widget' && chatbot.allow_visitor_uploads}
         appearance={toWidgetAppearance(shown, {
           logoUrl: getLogoPublicUrl(supabase, shown.logo_path),

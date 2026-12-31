@@ -2239,6 +2239,13 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : étapes de réponse mesurées et réglables (P3.36)
+
+- Durée de chaque étape sous les réponses de Tester ; écran « Étapes de réponse » dans Comportement, trois profils et le détail. Équilibré reste le défaut : aucun corpus changé.
+- Migration 0086 appliquée (`chatbots.answer_steps`). Réglage aussi par MCP. Quand le tri est sauté, un guide n'est listé en source que si la réponse le cite.
+- Évaluation : 34 questions de plus sur mode, vélos, jardinerie et sport, réponses calculées depuis les catalogues ; `eval-prod.mts` donne le score et les temps par démo.
+- Pas fait : la comparaison des profils, et l'essai de Précis avec des outils actifs. Suite dans `docs/etapes-de-reponse.md`. J138, J139.
+
 ### 2026-12-31 : les six manques du point sur les liens (P6.49)
 
 - Migration 0085 appliquée (`ignored_questions`) : une question sans réponse peut être ignorée puis rétablie. Seule son empreinte est enregistrée, par corpus. Droits vérifiés en base dans une transaction annulée : un membre écrit et lit, un étranger ne voit et ne supprime rien.

@@ -19,10 +19,12 @@ vi.mock('@/lib/catalog/catalogFields', async (original) => ({
   ...(await original<typeof import('@/lib/catalog/catalogFields')>()),
   loadCatalogFields: vi.fn(),
 }));
+vi.mock('@/lib/chat/answerSteps', () => ({ loadAnswerSteps: vi.fn() }));
 vi.mock('@/lib/logger', () => ({ logWarn: vi.fn() }));
 
 const { rewriteQuery, rerankChunks } = await import('@/lib/ai/openai');
 const { hybridSearch, facetSearch, referenceSearch } = await import('@/lib/rag/elasticsearch');
+const { loadAnswerSteps } = await import('@/lib/chat/answerSteps');
 const { loadCatalogFields } = await import('@/lib/catalog/catalogFields');
 const { retrieveForQuestion, catalogNote, interleave, citedReferences, unitText, retrievalNote, byProximity, rankedCriteria, answerSources, earlyCardSources, namesCard } = await import('@/lib/rag/retrieve');
 
@@ -51,7 +53,48 @@ beforeEach(() => {
   vi.mocked(facetSearch).mockReset();
   vi.mocked(referenceSearch).mockReset().mockResolvedValue([]);
   vi.mocked(rewriteQuery).mockReset();
+  vi.mocked(loadAnswerSteps).mockReset().mockResolvedValue({ sort: 'always', think: 'auto' });
   vi.mocked(loadCatalogFields).mockReset().mockResolvedValue(VOYAGE);
+});
+
+describe('étape de tri réglée par corpus (P3.36)', () => {
+  const guide = chunk('guide', 1);
+  beforeEach(() => {
+    vi.mocked(rerankChunks).mockClear();
+    vi.mocked(facetSearch).mockResolvedValue({ total: 2, hits: [card('b', 279), card('c', 341)] });
+    vi.mocked(hybridSearch).mockImplementation(async ({ criteriaFilter }) => (JSON.stringify(criteriaFilter ?? {}).includes('must_not":{"term":{"facet_indexed') ? [guide] : [chunk('a', 2)]));
+  });
+
+  it('« si nécessaire » : sautée quand les critères ont trouvé les produits, guides gardés', async () => {
+    vi.mocked(loadAnswerSteps).mockResolvedValue({ sort: 'auto', think: 'off' });
+    rewritten(ask({ filters: [maroc] }));
+    const result = await retrieveForQuestion({ ...scope, question: 'Un séjour au Maroc ?' });
+    expect(rerankChunks).not.toHaveBeenCalled();
+    expect(result.timings.sort).toBeNull();
+    expect(result.steps.think).toBe('off');
+    expect(result.chunks.map((c) => c.document_id)).toEqual(['b', 'c', 'a', 'guide']);
+    expect(answerSources(result.chunks, [], 'Rien à voir.')).not.toContain('guide.md');
+    expect(answerSources(result.chunks, [], null)).not.toContain('guide.md');
+  });
+
+  it('« si nécessaire » : a lieu pour une question sans critère ou des critères élargis', async () => {
+    vi.mocked(loadAnswerSteps).mockResolvedValue({ sort: 'auto', think: 'off' });
+    rewritten(undefined);
+    expect((await retrieveForQuestion({ ...scope, question: 'Comment annuler ?' })).timings.sort).not.toBeNull();
+    expect(rerankChunks).toHaveBeenCalledTimes(1);
+    rewritten(ask({ filters: [maroc, { field: 'formule', values: ['tout compris'], min: null, max: null }] }));
+    vi.mocked(facetSearch).mockResolvedValueOnce({ total: 0, hits: [] });
+    await retrieveForQuestion({ ...scope, question: 'Maroc tout compris' });
+    expect(rerankChunks).toHaveBeenCalledTimes(3);
+  });
+
+  it('« jamais » : aucun appel, même pour des critères élargis', async () => {
+    vi.mocked(loadAnswerSteps).mockResolvedValue({ sort: 'never', think: 'off' });
+    rewritten(ask({ filters: [maroc, { field: 'formule', values: ['tout compris'], min: null, max: null }] }));
+    vi.mocked(facetSearch).mockResolvedValueOnce({ total: 0, hits: [] });
+    await retrieveForQuestion({ ...scope, question: 'Maroc tout compris' });
+    expect(rerankChunks).not.toHaveBeenCalled();
+  });
 });
 
 describe('retrieveForQuestion', () => {

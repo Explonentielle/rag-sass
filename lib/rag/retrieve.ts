@@ -7,6 +7,8 @@ import { criteriaClauses, describeCriteria, EMPTY_CRITERIA, fieldValue, hasCrite
 import { departsWithin, requestedPeriod } from '@/lib/catalog/dates';
 import { continentsOf, isContinent, normalizeTerm, resolvePlace } from '@/lib/rag/geo';
 import { loadCatalogFields, type CatalogField } from '@/lib/catalog/catalogFields';
+import { loadAnswerSteps, type AnswerSteps } from '@/lib/chat/answerSteps';
+import type { SearchTimings } from '@/lib/chat/answerTimings';
 import { logWarn } from '@/lib/logger';
 import { availabilityField, availableFirst } from '@/lib/catalog/stock';
 
@@ -26,6 +28,9 @@ const STOCK_SCAN = 64;
 const MAX_CHUNKS_PER_DOCUMENT = 2;
 const SUB_QUERY_CHUNKS = 4;
 const RERANK_CHUNKS_COMPOSED = 8;
+// Extraits gardés quand l'étape de tri est sautée, guides compris.
+const UNSORTED_CHUNKS = 5;
+const UNSORTED_GUIDES = 2;
 const MAX_REFERENCES = 20;
 const REFERENCE_CARDS = 14;
 // Extraits de guides cherchés à part dans un corpus à catalogue : sans eux, les fiches prenaient toutes les places.
@@ -61,6 +66,9 @@ export interface Retrieval {
   referenced: string[];
   /** Documents de ces fiches : listés en sources seulement si la réponse s'en sert (answerSources). */
   referencedIds: string[];
+  timings: SearchTimings;
+  /** Étapes d'IA réglées pour ce corpus. */
+  steps: AnswerSteps;
 }
 
 interface Scope {
@@ -193,8 +201,18 @@ export async function retrieveForQuestion(params: {
   const { client, organizationId, chatbotId, question, history = [], onSearching } = params;
   const scope = { organizationId, chatbotId };
 
-  const fields = await loadCatalogFields(client, chatbotId);
+  const startedAt = performance.now();
+  const [fields, steps] = await Promise.all([loadCatalogFields(client, chatbotId), loadAnswerSteps(client, chatbotId)]);
+  const rewriteAt = performance.now();
   const rewritten = await rewriteQuery(question, history, fields);
+  const understand = performance.now() - rewriteAt;
+  let sort = 0;
+  const timedRerank = async (chunks: RetrievedChunk[], max?: number) => {
+    const sortAt = performance.now();
+    const kept = await rerankChunks(question, chunks, max);
+    sort += performance.now() - sortAt;
+    return kept;
+  };
   onSearching?.(rewritten.keywordQuery);
 
   const subQueries = rewritten.subQueries ?? [];
@@ -214,8 +232,8 @@ export async function retrieveForQuestion(params: {
   // Alternatives (critères relâchés) : un massage n'est pas une alternative à
   // une croisière (roadmap V2 P3.13). Le tri par pertinence écarte celles sans
   // rapport, l'ordre du classement est gardé.
-  if (catalog && catalog.relaxed.length > 0 && catalog.cards.length > 0) {
-    const relevant = new Set((await rerankChunks(question, catalog.cards, CATALOG_CARDS)).map((c) => c.document_id));
+  if (catalog && catalog.relaxed.length > 0 && catalog.cards.length > 0 && steps.sort !== 'never') {
+    const relevant = new Set((await timedRerank(catalog.cards, CATALOG_CARDS)).map((c) => c.document_id));
     const before = catalog.cards.length;
     catalog.cards = catalog.cards.filter((c) => relevant.has(c.document_id));
     // Des alternatives écartées : le reste du compte n'est plus fiable, seules celles données comptent.
@@ -268,7 +286,10 @@ export async function retrieveForQuestion(params: {
   const searched = subs.length > 0 ? interleave([main, ...subs]) : main;
   const known = new Set(searched.map((c) => `${c.document_id}:${c.chunk_index}`));
   const candidates = [...searched, ...guides.filter((c) => !known.has(`${c.document_id}:${c.chunk_index}`))];
-  const reranked = await rerankChunks(question, candidates, subs.length > 0 ? RERANK_CHUNKS_COMPOSED : undefined);
+  const skipSort = steps.sort === 'never' || (steps.sort === 'auto' && earlyCardSources({ catalog, rewritten }).length > 0);
+  const reranked = skipSort
+    ? unsortedChunks(searched, candidates.slice(searched.length), subs.length > 0 ? RERANK_CHUNKS_COMPOSED : UNSORTED_CHUNKS)
+    : await timedRerank(candidates, subs.length > 0 ? RERANK_CHUNKS_COMPOSED : undefined);
 
   const cards = [...(catalog?.cards ?? []), ...(catalog?.named ?? [])];
   const carded = new Set(cards.map((c) => c.document_id));
@@ -284,7 +305,15 @@ export async function retrieveForQuestion(params: {
     catalog,
     referenced: referencedChunks.map((c) => documentTitle(c.document_filename)),
     referencedIds: referencedChunks.map((c) => c.document_id),
+    timings: { understand, search: performance.now() - startedAt - understand - sort, sort: skipSort ? null : sort },
+    steps,
   };
+}
+
+/** Extraits gardés sans le tri de l'IA : l'ordre de la recherche, avec une place pour les guides. */
+function unsortedChunks(searched: RetrievedChunk[], guides: RetrievedChunk[], max: number): RetrievedChunk[] {
+  const kept = guides.slice(0, UNSORTED_GUIDES).map((c) => ({ ...c, unsorted: true }));
+  return [...searched.slice(0, max - kept.length), ...kept];
 }
 
 const stem = (word: string) => word.replace(/[sx]$/, '');
@@ -347,7 +376,7 @@ export function answerSources(chunks: RetrievedChunk[], referencedIds: string[],
   const cited = (chunk: RetrievedChunk) =>
     answer !== null &&
     (citedReferences([chunk.content]).some((ref) => answer.includes(ref)) || citesTitle(answerWords, chunk.document_filename));
-  const kept = chunks.filter((c) => (answer === null ? !referenced.has(c.document_id) : !c.card || cited(c)));
+  const kept = chunks.filter((c) => (answer === null ? !referenced.has(c.document_id) && !c.unsorted : !(c.card || c.unsorted) || cited(c)));
   return Array.from(new Map(kept.map((c) => [c.document_id, c.document_filename])).values());
 }
 

@@ -1,5 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import SystemPromptEditor from '@/components/SystemPromptEditor';
+import AnswerStepsForm from '@/components/AnswerStepsForm';
+import { DEFAULT_ANSWER_STEPS, parseAnswerSteps } from '@/lib/chat/answerSteps';
 import EmailToolToggle from '@/components/EmailToolToggle';
 import LoadingMessagesForm from '@/components/LoadingMessagesForm';
 import WidgetAppearanceForm from '@/components/WidgetAppearanceForm';
@@ -37,6 +39,17 @@ export default async function BehaviorTab({ chatbot }: TabProps) {
           initialValue={chatbot.system_prompt_template}
           initialUseDocuments={chatbot.use_documents}
           customTemplates={customTemplates}
+        />
+      </TabSection>
+
+      <TabSection
+        title="Étapes de réponse"
+        description="Ce que l’IA fait entre la question et la réponse. Moins d’étapes : une réponse plus rapide, mais moins vérifiée."
+      >
+        <AnswerStepsForm
+          chatbotId={chatbot.id}
+          initialSteps={parseAnswerSteps(chatbot.answer_steps) ?? DEFAULT_ANSWER_STEPS}
+          testLabel={isAssistant ? 'Poser une question' : 'Voir la durée de chaque étape dans Tester'}
         />
       </TabSection>
 

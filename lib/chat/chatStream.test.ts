@@ -86,6 +86,11 @@ describe('applyAnswerEvent', () => {
     expect(applyAnswerEvent(empty, 'status', { step: 'writing' })).toBe(empty);
   });
 
+  it('garde la durée des étapes', () => {
+    const timings = { prepare: 1, retrieval: null, firstWord: 2, write: 3, thinks: true, toolCalls: 0 };
+    expect(applyAnswerEvent({ content: 'a' }, 'timings', timings)).toEqual({ content: 'a', timings });
+  });
+
   it('keeps extra fields of the caller type', () => {
     const turn = { question: 'isolant', content: '' };
     expect(applyAnswerEvent(turn, 'token', { text: 'Oui' })).toEqual({ question: 'isolant', content: 'Oui' });

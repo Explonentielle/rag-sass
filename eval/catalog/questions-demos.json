@@ -28,6 +28,49 @@
         "demo/materiaux/fiches-techniques/fiche-verdalis-flex.md"
       ],
       "template": "catalogue-materiaux"
+    },
+    "demo-mode": {
+      "files": [
+        "demo/mode/catalogue.csv"
+      ],
+      "guides": [
+        "demo/mode/guides/guide-des-tailles.md",
+        "demo/mode/guides/livraison-retours-et-entretien.md"
+      ],
+      "template": "catalogue-mode"
+    },
+    "demo-cycles": {
+      "files": [
+        "demo/cycles/catalogue.csv"
+      ],
+      "guides": [
+        "demo/cycles/guides/atelier-garantie-livraison.md",
+        "demo/cycles/guides/guide-des-tailles-velo.md",
+        "demo/cycles/guides/velos-electriques.md"
+      ],
+      "template": "catalogue-cycles"
+    },
+    "demo-jardinerie": {
+      "files": [
+        "demo/jardinerie/catalogue.csv"
+      ],
+      "guides": [
+        "demo/jardinerie/guides/calendrier-de-plantation.md",
+        "demo/jardinerie/guides/guide-exposition-et-arrosage.md",
+        "demo/jardinerie/guides/livraison-et-garantie.md"
+      ],
+      "template": "catalogue-jardinerie"
+    },
+    "demo-sport": {
+      "files": [
+        "demo/sport/catalogue.csv"
+      ],
+      "guides": [
+        "demo/sport/guides/chaussures-et-tailles.md",
+        "demo/sport/guides/conditions-de-vente-et-location.md",
+        "demo/sport/guides/guide-couchage-et-bivouac.md"
+      ],
+      "template": "catalogue-sport"
     }
   },
   "questions": [
@@ -838,6 +881,481 @@
         18.4
       ],
       "notes": "Le produit est repris de la question précédente."
+    },
+    {
+      "id": "demo-mode-robe-moins-chere",
+      "dataset": "demo-mode",
+      "category": "tri",
+      "question": "Votre robe la moins chère ?",
+      "all": [
+        "bretelles"
+      ],
+      "numbers": [
+        55
+      ],
+      "notes": "Robe d’été à bretelles Sillage"
+    },
+    {
+      "id": "demo-mode-robe-70-m",
+      "dataset": "demo-mode",
+      "category": "filtre",
+      "question": "Une robe à moins de 70 € en taille M ?",
+      "all": [
+        "bretelles"
+      ],
+      "numbers": [
+        55
+      ],
+      "notes": "Robe d’été à bretelles Sillage"
+    },
+    {
+      "id": "demo-mode-cachemire",
+      "dataset": "demo-mode",
+      "category": "filtre",
+      "question": "Vous avez un pull en cachemire ?",
+      "any": [
+        [
+          "rupture",
+          "indisponible",
+          "pas disponible",
+          "plus disponible",
+          "épuisé"
+        ]
+      ],
+      "numbers": [
+        169
+      ],
+      "notes": "En rupture, à dire."
+    },
+    {
+      "id": "demo-mode-manteau-noir",
+      "dataset": "demo-mode",
+      "category": "filtre",
+      "question": "Je cherche un manteau noir",
+      "all": [
+        "parka"
+      ],
+      "numbers": [
+        179
+      ],
+      "notes": "Parka imperméable Sillage"
+    },
+    {
+      "id": "demo-mode-nombre-jeans-femme",
+      "dataset": "demo-mode",
+      "category": "décompte",
+      "question": "Vous avez combien de jeans pour femme ?",
+      "numbers": [
+        3
+      ],
+      "notes": "Jean droit Linnéa femme, Jean large Sillage, Jean mom Brume"
+    },
+    {
+      "id": "demo-mode-naif-jean-homme",
+      "dataset": "demo-mode",
+      "category": "langage naïf",
+      "question": "jean homme noir en 44 svp",
+      "all": [
+        "regular"
+      ],
+      "numbers": [
+        89
+      ],
+      "notes": "Jean regular Halcyne homme"
+    },
+    {
+      "id": "demo-mode-livraison-offerte",
+      "dataset": "demo-mode",
+      "category": "conditions",
+      "question": "La livraison à domicile est gratuite à partir de combien ?",
+      "numbers": [
+        80
+      ],
+      "notes": "Offerte dès 80 €."
+    },
+    {
+      "id": "demo-mode-delai-echange",
+      "dataset": "demo-mode",
+      "category": "conditions",
+      "question": "J’ai combien de temps pour échanger si la taille ne va pas ?",
+      "numbers": [
+        30
+      ],
+      "notes": "30 jours."
+    },
+    {
+      "id": "demo-mode-suite-noir",
+      "dataset": "demo-mode",
+      "category": "conversation",
+      "question": "Et en noir ?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Le t-shirt col rond blanc est à combien ?"
+        },
+        {
+          "role": "assistant",
+          "content": ""
+        }
+      ],
+      "any": [
+        [
+          "noir"
+        ]
+      ],
+      "numbers": [
+        25
+      ],
+      "notes": "Le t-shirt est repris de la question précédente."
+    },
+    {
+      "id": "demo-mode-maillot-absent",
+      "dataset": "demo-mode",
+      "category": "absent",
+      "question": "Vous vendez des maillots de bain ?",
+      "any": [
+        [
+          "pas",
+          "aucun",
+          "aucune",
+          "n'avons",
+          "ne propos",
+          "ne figure"
+        ]
+      ],
+      "notes": "Aucun maillot."
+    },
+    {
+      "id": "demo-cycles-vtt-moins-cher",
+      "dataset": "demo-cycles",
+      "category": "tri",
+      "question": "Quel est votre VTT le moins cher ?",
+      "all": [
+        "27,5"
+      ],
+      "numbers": [
+        799
+      ],
+      "notes": "VTT Kerval Trail 27,5 taille S"
+    },
+    {
+      "id": "demo-cycles-autonomie-etrek",
+      "dataset": "demo-cycles",
+      "category": "filtre",
+      "question": "Le Marlo E-Trek a combien d’autonomie ?",
+      "numbers": [
+        110
+      ],
+      "notes": "110 km"
+    },
+    {
+      "id": "demo-cycles-casque-enfant",
+      "dataset": "demo-cycles",
+      "category": "filtre",
+      "question": "Il me faut un casque pour mon fils de 6 ans",
+      "all": [
+        "Kids"
+      ],
+      "numbers": [
+        35
+      ],
+      "notes": "Casque enfant Marlo Kids"
+    },
+    {
+      "id": "demo-cycles-antivol-65",
+      "dataset": "demo-cycles",
+      "category": "filtre",
+      "question": "Un antivol à moins de 65 € ?",
+      "all": [
+        "chaîne"
+      ],
+      "numbers": [
+        59
+      ],
+      "notes": "Chaîne antivol Fortis 110 cm"
+    },
+    {
+      "id": "demo-cycles-velo-5-ans",
+      "dataset": "demo-cycles",
+      "category": "conseil",
+      "question": "Quel vélo pour une petite fille de 5 ans ?",
+      "all": [
+        "Junior 16"
+      ],
+      "numbers": [
+        219
+      ],
+      "notes": "Vélo enfant Marlo Junior 16"
+    },
+    {
+      "id": "demo-cycles-revision-electrique",
+      "dataset": "demo-cycles",
+      "category": "conditions",
+      "question": "La révision d’un vélo électrique coûte combien ?",
+      "numbers": [
+        99
+      ],
+      "notes": "Révision vélo électrique en atelier"
+    },
+    {
+      "id": "demo-cycles-suite-taille-l",
+      "dataset": "demo-cycles",
+      "category": "conversation",
+      "question": "Et en taille L, vous l’avez en stock ?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Le Marlo City 7 en taille S est à combien ?"
+        },
+        {
+          "role": "assistant",
+          "content": ""
+        }
+      ],
+      "any": [
+        [
+          "commande"
+        ]
+      ],
+      "notes": "Taille L sur commande."
+    },
+    {
+      "id": "demo-cycles-trottinette-absente",
+      "dataset": "demo-cycles",
+      "category": "absent",
+      "question": "Vous avez des trottinettes électriques ?",
+      "any": [
+        [
+          "pas",
+          "aucun",
+          "aucune",
+          "n'avons",
+          "ne propos",
+          "ne figure"
+        ]
+      ],
+      "notes": "Aucune trottinette."
+    },
+    {
+      "id": "demo-jardinerie-interieur-chat",
+      "dataset": "demo-jardinerie",
+      "category": "tri",
+      "question": "La plante d’intérieur la moins chère sans danger pour les chats ?",
+      "all": [
+        "Pilea"
+      ],
+      "numbers": [
+        12.9
+      ],
+      "notes": "Pilea peperomioides"
+    },
+    {
+      "id": "demo-jardinerie-monstera-chat",
+      "dataset": "demo-jardinerie",
+      "category": "filtre",
+      "question": "J’ai un chat, je peux prendre un monstera ?",
+      "any": [
+        [
+          "toxique"
+        ]
+      ],
+      "notes": "Toxique pour chats et chiens"
+    },
+    {
+      "id": "demo-jardinerie-prix-olivier",
+      "dataset": "demo-jardinerie",
+      "category": "filtre",
+      "question": "Il est à combien l’olivier ?",
+      "numbers": [
+        89
+      ],
+      "notes": "Olivier"
+    },
+    {
+      "id": "demo-jardinerie-rosier-moins-cher",
+      "dataset": "demo-jardinerie",
+      "category": "tri",
+      "question": "Votre rosier le moins cher ?",
+      "all": [
+        "parfumé"
+      ],
+      "numbers": [
+        19.9
+      ],
+      "notes": "Rosier buisson parfumé"
+    },
+    {
+      "id": "demo-jardinerie-terreau-arrosoir",
+      "dataset": "demo-jardinerie",
+      "category": "calcul",
+      "question": "Deux sacs de terreau universel et un arrosoir, ça fait combien ?",
+      "numbers": [
+        40.7
+      ],
+      "notes": "2 sacs et un arrosoir."
+    },
+    {
+      "id": "demo-jardinerie-naif-secateur",
+      "dataset": "demo-jardinerie",
+      "category": "langage naïf",
+      "question": "vs avez un secateur ? prix ?",
+      "all": [
+        "sécateur"
+      ],
+      "numbers": [
+        29.9
+      ],
+      "notes": "Sécateur à lames franches"
+    },
+    {
+      "id": "demo-jardinerie-suite-menthe",
+      "dataset": "demo-jardinerie",
+      "category": "conversation",
+      "question": "Et la menthe ?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Le thym est à combien ?"
+        },
+        {
+          "role": "assistant",
+          "content": ""
+        }
+      ],
+      "numbers": [
+        3.5
+      ],
+      "notes": "Menthe verte"
+    },
+    {
+      "id": "demo-jardinerie-tondeuse-absente",
+      "dataset": "demo-jardinerie",
+      "category": "absent",
+      "question": "Vous vendez des tondeuses ?",
+      "any": [
+        [
+          "pas",
+          "aucun",
+          "aucune",
+          "n'avons",
+          "ne propos",
+          "ne figure"
+        ]
+      ],
+      "notes": "Aucune tondeuse."
+    },
+    {
+      "id": "demo-sport-tente-moins-chere",
+      "dataset": "demo-sport",
+      "category": "tri",
+      "question": "Votre tente la moins chère à l’achat ?",
+      "all": [
+        "Dôme"
+      ],
+      "numbers": [
+        189
+      ],
+      "notes": "Tente Dôme Trek 2"
+    },
+    {
+      "id": "demo-sport-tente-4-places",
+      "dataset": "demo-sport",
+      "category": "filtre",
+      "question": "Une tente pour 4 personnes ?",
+      "all": [
+        "Cabane"
+      ],
+      "numbers": [
+        299
+      ],
+      "notes": "Tente familiale Cabane 4"
+    },
+    {
+      "id": "demo-sport-couchage-moins-5",
+      "dataset": "demo-sport",
+      "category": "conseil",
+      "question": "Quel sac de couchage pour dormir confortablement à -5 °C ?",
+      "all": [
+        "Hiver"
+      ],
+      "numbers": [
+        299
+      ],
+      "notes": "Sac de couchage Hiver -5"
+    },
+    {
+      "id": "demo-sport-chaussures-femme-38",
+      "dataset": "demo-sport",
+      "category": "filtre",
+      "question": "Des chaussures de randonnée imperméables pour femme en 38 ?",
+      "all": [
+        "Sentier"
+      ],
+      "numbers": [
+        119
+      ],
+      "notes": "Chaussures de randonnée Sentier Mid femme"
+    },
+    {
+      "id": "demo-sport-rechaud-cartouches",
+      "dataset": "demo-sport",
+      "category": "calcul",
+      "question": "Le réchaud et deux cartouches de gaz, ça fait combien ?",
+      "numbers": [
+        54.8
+      ],
+      "notes": "Un réchaud et deux cartouches."
+    },
+    {
+      "id": "demo-sport-location-tente",
+      "dataset": "demo-sport",
+      "category": "conditions",
+      "question": "Louer une tente 2 places pour un week-end, c’est combien ?",
+      "numbers": [
+        35
+      ],
+      "notes": "Location tente Dôme Trek 2 (week-end)"
+    },
+    {
+      "id": "demo-sport-suite-orage-femme",
+      "dataset": "demo-sport",
+      "category": "conversation",
+      "question": "Vous l’avez pour femme ?",
+      "history": [
+        {
+          "role": "user",
+          "content": "La veste imperméable Orage homme est à combien ?"
+        },
+        {
+          "role": "assistant",
+          "content": ""
+        }
+      ],
+      "all": [
+        "Orage",
+        "femme"
+      ],
+      "numbers": [
+        159
+      ],
+      "notes": "Veste imperméable Orage femme"
+    },
+    {
+      "id": "demo-sport-ski-absent",
+      "dataset": "demo-sport",
+      "category": "absent",
+      "question": "Vous vendez des skis ?",
+      "any": [
+        [
+          "pas",
+          "aucun",
+          "aucune",
+          "n'avons",
+          "ne propos",
+          "ne figure"
+        ]
+      ],
+      "notes": "Aucun ski."
     }
   ]
 }

@@ -517,6 +517,19 @@ describe('streamAnswer', () => {
     expect(createMock.mock.calls[0][0].reasoning).toBeUndefined();
   });
 
+  it('suit la réflexion réglée pour le corpus, avec ou sans outil (P3.36)', async () => {
+    const tools = [{ name: 'send_follow_up_email', description: '...', parameters: {}, execute: vi.fn() }];
+    for (const [params, expected] of [
+      [{ think: 'on' as const, tools }, undefined],
+      [{ think: 'off' as const }, { effort: 'none' }],
+    ] as const) {
+      createMock.mockReset();
+      createMock.mockResolvedValueOnce(fakeStream([{ content: 'ok' }, { finishReason: 'stop' }]));
+      await drain(streamAnswer({ ...baseParams, ...params, tools: 'tools' in params ? [...params.tools] : undefined }));
+      expect(createMock.mock.calls[0][0].reasoning).toEqual(expected);
+    }
+  });
+
   // API Responses (item 90) : le résultat d'un outil revient au modèle sous
   // forme d'élément `function_call_output` lié à l'appel par son `call_id`,
   // après les éléments produits par le modèle (l'appel lui-même).

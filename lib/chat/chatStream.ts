@@ -1,4 +1,5 @@
 import type { ProductCard } from '@/lib/chat/productCards';
+import type { AnswerTimings } from '@/lib/chat/answerTimings';
 import { GENERIC_ERROR_MESSAGE } from '@/lib/userErrors';
 
 // Lecture du flux SSE des routes de chat, partagée par le chat (components/ChatWidget.tsx) et la barre de recherche (roadmap V2 G2).
@@ -14,6 +15,8 @@ export interface StreamedAnswer {
   products?: ProductCard[];
   /** Données lues par les outils de l'assistant pour cette réponse (item 86). */
   workingNotes?: string | null;
+  /** Durée de chaque étape, envoyée par le chat du tableau de bord seulement. */
+  timings?: AnswerTimings;
   error?: string;
   truncated?: boolean;
 }
@@ -65,6 +68,8 @@ export function applyAnswerEvent<T extends StreamedAnswer>(message: T, event: st
       return Array.isArray(data.products) ? { ...message, products: data.products } : message;
     case 'notes':
       return typeof data.notes === 'string' ? { ...message, workingNotes: data.notes } : message;
+    case 'timings':
+      return { ...message, timings: data };
     case 'token':
       return { ...message, content: message.content + data.text };
     case 'error':

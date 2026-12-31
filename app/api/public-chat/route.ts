@@ -1,5 +1,6 @@
 import { getAdminClient } from '@/lib/supabase/admin';
 import { streamAnswer } from '@/lib/ai/openai';
+import { loadAnswerSteps, type ThinkStep } from '@/lib/chat/answerSteps';
 import { answerSources, earlyCardSources, retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
 import {
   createNotifyOwnerOfLeadTool,
@@ -309,6 +310,7 @@ export async function POST(request: Request) {
           let note: string | null = null;
           let referencedIds: string[] = [];
           let earlyCards: string[] = [];
+          let think: ThinkStep;
           if (chatbot.use_documents) {
             const retrieval = await retrieveForQuestion({
               client: admin,
@@ -326,6 +328,9 @@ export async function POST(request: Request) {
             note = retrievalNote(retrieval);
             referencedIds = retrieval.referencedIds;
             earlyCards = earlyCardSources(retrieval);
+            think = retrieval.steps.think;
+          } else {
+            think = (await loadAnswerSteps(admin, chatbot.id)).think;
           }
 
           let sources = answerSources(chunks, referencedIds, null);
@@ -479,6 +484,7 @@ export async function POST(request: Request) {
             tools,
             ...(forceQualification ? { forceToolFirst: 'score_and_route_lead' } : {}),
             cacheKey: `chatbot:${chatbot.id}`,
+            think,
           });
           let step = await gen.next();
           while (!step.done) {

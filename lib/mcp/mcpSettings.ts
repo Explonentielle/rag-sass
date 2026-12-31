@@ -21,6 +21,7 @@ export const MCP_SETTINGS = [
   ['notification_email', 'notificationEmail', 'notification_email', 'Adresse prévenue des prospects'],
   ['meeting_link', 'meetingLink', 'meeting_link', 'Lien de prise de rendez-vous'],
   ['use_documents', 'useDocuments', 'use_documents', 'Répond à partir de ses documents'],
+  ['answer_steps', 'answerSteps', 'answer_steps', "Étapes d'IA d'une réponse, null = Équilibré ; Rapide = {sort: auto, think: off}, Précis = {sort: always, think: on}"],
   ['source_refresh', 'sourceRefresh', 'source_refresh', 'Mise à jour automatique des pages web (off, daily, weekly)'],
   ['corpus_type', 'corpusType', 'corpus_type', 'Type de corpus (catalogue, site, equipe)'],
 ] as const;

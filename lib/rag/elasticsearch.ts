@@ -219,6 +219,8 @@ export interface RetrievedChunk {
   score: number;
   /** Fiche d'un catalogue (document à critères), par opposition à un guide ou une page libre. */
   card?: boolean;
+  /** Guide donné sans avoir été trié : listé en source seulement si la réponse le cite. */
+  unsorted?: boolean;
 }
 
 const RRF_RANK_CONSTANT = 60;

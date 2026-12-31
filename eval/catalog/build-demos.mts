@@ -1,4 +1,4 @@
-// Questions d'évaluation des deux démos publiques (roadmap V2 P3.33). Les bonnes
+// Questions d'évaluation des six démos publiques (roadmap V2 P3.33 et P3.36). Les bonnes
 // réponses sont calculées depuis demo/*/catalogue.csv, jamais recopiées à la main :
 // après un changement du catalogue de démo, relancer ce script. Les faits tirés des
 // guides sont vérifiés dans leur texte. Tout écart (fiche absente, ex aequo) arrête le script.
@@ -251,12 +251,100 @@ const NO = ['pas', 'aucun', 'aucune', "n'avons", 'ne propos', 'ne figure'];
   });
 }
 
+// --- Boutiques (roadmap V2 P3.36) : prix, tailles et disponibilité, presque sans calcul ---
+const SHOPS = ['mode', 'cycles', 'jardinerie', 'sport'] as const;
+const shopSpecs = Object.fromEntries(
+  SHOPS.map((name) => [`demo-${name}`, { files: [`demo/${name}/catalogue.csv`], guides: guides(name, 'guides'), template: `catalogue-${name}` }])
+);
+{
+  const shop = (name: (typeof SHOPS)[number]) => {
+    const rows = load(name);
+    const text = shopSpecs[`demo-${name}`].guides.map((f) => readFileSync(f, 'utf-8')).join('\n');
+    return {
+      rows,
+      q: ask(`demo-${name}`),
+      ref: (ref: string) => byRef(rows, ref),
+      cat: (category: string) => rows.filter((r) => r['Catégorie'] === category),
+      says: (excerpt: string) => { if (!text.includes(excerpt)) fail(`Guide ${name} : « ${excerpt} » introuvable`); },
+    };
+  };
+  const inStock = (r: Row) => !/rupture/i.test(r['Disponibilité']);
+  const suite = (first: string) => [{ role: 'user' as const, content: first }, { role: 'assistant' as const, content: '' }];
+
+  {
+    const { rows, q, ref, cat, says } = shop('mode');
+    const robe = cheapest(cat('Robe'));
+    q('tri', 'robe-moins-chere', 'Votre robe la moins chère ?', { all: ['bretelles'], numbers: [priceOf(robe)], notes: robe.Nom });
+    const petites = cat('Robe').filter((r) => priceOf(r) < 70 && inStock(r) && r['Tailles disponibles'].includes('M'));
+    if (petites.length !== 1) fail('Robes sous 70 € modifiées');
+    q('filtre', 'robe-70-m', 'Une robe à moins de 70 € en taille M ?', { all: ['bretelles'], numbers: [priceOf(petites[0])], notes: petites[0].Nom });
+    q('filtre', 'cachemire', 'Vous avez un pull en cachemire ?', { any: [['rupture', 'indisponible', 'pas disponible', 'plus disponible', 'épuisé']], numbers: [priceOf(ref('ML-PU-06'))], notes: 'En rupture, à dire.' });
+    const noir = rows.filter((r) => r['Catégorie'] === 'Manteau' && r.Couleur === 'Noir' && inStock(r));
+    if (noir.length !== 1) fail('Manteaux noirs modifiés');
+    q('filtre', 'manteau-noir', 'Je cherche un manteau noir', { all: ['parka'], numbers: [priceOf(noir[0])], notes: noir[0].Nom });
+    const jeans = cat('Jean').filter((r) => r.Genre === 'Femme');
+    q('décompte', 'nombre-jeans-femme', 'Vous avez combien de jeans pour femme ?', { numbers: [jeans.length], notes: jeans.map((r) => r.Nom).join(', ') });
+    q('langage naïf', 'naif-jean-homme', 'jean homme noir en 44 svp', { all: ['regular'], numbers: [priceOf(ref('ML-JE-04'))], notes: ref('ML-JE-04').Nom });
+    says('offerte dès 80 € d');
+    q('conditions', 'livraison-offerte', 'La livraison à domicile est gratuite à partir de combien ?', { numbers: [80], notes: 'Offerte dès 80 €.' });
+    says('30 jours après la livraison pour échanger');
+    q('conditions', 'delai-echange', 'J’ai combien de temps pour échanger si la taille ne va pas ?', { numbers: [30], notes: '30 jours.' });
+    q('conversation', 'suite-noir', 'Et en noir ?', { history: suite('Le t-shirt col rond blanc est à combien ?'), any: [['noir']], numbers: [priceOf(ref('ML-TS-02'))], notes: 'Le t-shirt est repris de la question précédente.' });
+    if (rows.some((r) => /maillot/i.test(r.Nom))) fail('Maillot ajouté');
+    q('absent', 'maillot-absent', 'Vous vendez des maillots de bain ?', { any: [NO], notes: 'Aucun maillot.' });
+  }
+  {
+    const { rows, q, ref, cat } = shop('cycles');
+    const vtt = cheapest(cat('VTT'));
+    q('tri', 'vtt-moins-cher', 'Quel est votre VTT le moins cher ?', { all: ['27,5'], numbers: [priceOf(vtt)], notes: vtt.Nom });
+    q('filtre', 'autonomie-etrek', 'Le Marlo E-Trek a combien d’autonomie ?', { numbers: [110], notes: ref('CM-AE-TM')['Autonomie'] });
+    q('filtre', 'casque-enfant', 'Il me faut un casque pour mon fils de 6 ans', { all: ['Kids'], numbers: [priceOf(ref('CM-CA-ENF'))], notes: ref('CM-CA-ENF').Nom });
+    const antivols = cat('Antivol').filter((r) => priceOf(r) < 65);
+    if (antivols.length !== 1) fail('Antivols sous 65 € modifiés');
+    q('filtre', 'antivol-65', 'Un antivol à moins de 65 € ?', { all: ['chaîne'], numbers: [priceOf(antivols[0])], notes: antivols[0].Nom });
+    q('conseil', 'velo-5-ans', 'Quel vélo pour une petite fille de 5 ans ?', { all: ['Junior 16'], numbers: [priceOf(ref('CM-EN-16'))], notes: ref('CM-EN-16').Nom });
+    q('conditions', 'revision-electrique', 'La révision d’un vélo électrique coûte combien ?', { numbers: [priceOf(ref('CM-AT-REVE'))], notes: ref('CM-AT-REVE').Nom });
+    q('conversation', 'suite-taille-l', 'Et en taille L, vous l’avez en stock ?', { history: suite('Le Marlo City 7 en taille S est à combien ?'), any: [['commande']], notes: 'Taille L sur commande.' });
+    if (rows.some((r) => /trottinette/i.test(r.Nom))) fail('Trottinette ajoutée');
+    q('absent', 'trottinette-absente', 'Vous avez des trottinettes électriques ?', { any: [NO], notes: 'Aucune trottinette.' });
+  }
+  {
+    const { rows, q, ref, cat } = shop('jardinerie');
+    const safe = cheapest(cat('Plante d’intérieur').filter((r) => /^Sans danger/.test(r.Animaux)));
+    q('tri', 'interieur-chat', 'La plante d’intérieur la moins chère sans danger pour les chats ?', { all: [safe.Nom.split(' ')[0]], numbers: [priceOf(safe)], notes: safe.Nom });
+    if (!/^Toxique/.test(ref('SF-IN-MON').Animaux)) fail('Monstera modifié');
+    q('filtre', 'monstera-chat', 'J’ai un chat, je peux prendre un monstera ?', { any: [['toxique']], notes: ref('SF-IN-MON').Animaux });
+    q('filtre', 'prix-olivier', 'Il est à combien l’olivier ?', { numbers: [priceOf(ref('SF-AR-OLI'))], notes: ref('SF-AR-OLI').Nom });
+    const rosier = cheapest(cat('Rosier'));
+    q('tri', 'rosier-moins-cher', 'Votre rosier le moins cher ?', { all: ['parfumé'], numbers: [priceOf(rosier)], notes: rosier.Nom });
+    q('calcul', 'terreau-arrosoir', 'Deux sacs de terreau universel et un arrosoir, ça fait combien ?', { numbers: [round(2 * priceOf(ref('SF-TE-UNI')) + priceOf(ref('SF-OU-ARR')))], notes: '2 sacs et un arrosoir.' });
+    q('langage naïf', 'naif-secateur', 'vs avez un secateur ? prix ?', { all: ['sécateur'], numbers: [priceOf(ref('SF-OU-SEC'))], notes: ref('SF-OU-SEC').Nom });
+    q('conversation', 'suite-menthe', 'Et la menthe ?', { history: suite('Le thym est à combien ?'), numbers: [priceOf(ref('SF-PO-MEN'))], notes: ref('SF-PO-MEN').Nom });
+    if (rows.some((r) => /tondeuse/i.test(r.Nom))) fail('Tondeuse ajoutée');
+    q('absent', 'tondeuse-absente', 'Vous vendez des tondeuses ?', { any: [NO], notes: 'Aucune tondeuse.' });
+  }
+  {
+    const { rows, q, ref, cat } = shop('sport');
+    const tente = cheapest(cat('Tente'));
+    q('tri', 'tente-moins-chere', 'Votre tente la moins chère à l’achat ?', { all: ['Dôme'], numbers: [priceOf(tente)], notes: tente.Nom });
+    q('filtre', 'tente-4-places', 'Une tente pour 4 personnes ?', { all: ['Cabane'], numbers: [priceOf(ref('VM-TE-FA4'))], notes: ref('VM-TE-FA4').Nom });
+    q('conseil', 'couchage-moins-5', 'Quel sac de couchage pour dormir confortablement à -5 °C ?', { all: ['Hiver'], numbers: [priceOf(ref('VM-CO-M5'))], notes: ref('VM-CO-M5').Nom });
+    q('filtre', 'chaussures-femme-38', 'Des chaussures de randonnée imperméables pour femme en 38 ?', { all: ['Sentier'], numbers: [priceOf(ref('VM-CH-SMF'))], notes: ref('VM-CH-SMF').Nom });
+    q('calcul', 'rechaud-cartouches', 'Le réchaud et deux cartouches de gaz, ça fait combien ?', { numbers: [round(priceOf(ref('VM-CU-RECH')) + 2 * priceOf(ref('VM-CU-GAZ')))], notes: 'Un réchaud et deux cartouches.' });
+    q('conditions', 'location-tente', 'Louer une tente 2 places pour un week-end, c’est combien ?', { numbers: [priceOf(ref('VM-LO-TEN'))], notes: ref('VM-LO-TEN').Nom });
+    q('conversation', 'suite-orage-femme', 'Vous l’avez pour femme ?', { history: suite('La veste imperméable Orage homme est à combien ?'), all: ['Orage', 'femme'], numbers: [priceOf(ref('VM-VE-ORF'))], notes: ref('VM-VE-ORF').Nom });
+    if (rows.some((r) => /\bskis?\b/i.test(r.Nom))) fail('Ski ajouté');
+    q('absent', 'ski-absent', 'Vous vendez des skis ?', { any: [NO], notes: 'Aucun ski.' });
+  }
+}
+
 const ids = new Set(questions.map((x) => x.id));
 if (ids.size !== questions.length) fail('Identifiant en double');
 const spec = {
   datasets: {
     'demo-voyage': { files: ['demo/voyage/catalogue.csv'], guides: files.voyage, template: 'catalogue-voyage' },
     'demo-materiaux': { files: ['demo/materiaux/catalogue.csv'], guides: files.materiaux, template: 'catalogue-materiaux' },
+    ...shopSpecs,
   },
   questions,
 };

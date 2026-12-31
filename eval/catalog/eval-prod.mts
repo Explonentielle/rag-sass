@@ -4,7 +4,7 @@
 // Rythme : une question toutes les 4 s par corpus, sous la limite de 20 par
 // minute (la dépasser deux fois bloque l'adresse 24 h) ; arrêt au premier refus.
 //
-// Usage : npx tsx eval/catalog/eval-prod.mts [demo-voyage|demo-materiaux]
+// Usage : npx tsx eval/catalog/eval-prod.mts [démo ou « tout »] [nom de la mesure, par exemple rapide]
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { failuresOf, printScores, type Expected } from './score';
@@ -14,6 +14,10 @@ const PACE_MS = 4000;
 const CORPORA: Record<string, string> = {
   'demo-voyage': '439ad56f-0697-48dc-b764-6a2c128a61b3',
   'demo-materiaux': '61c91475-e40f-407a-bf0e-4cb755c1da1f',
+  'demo-mode': '2103530a-c17c-4085-a3c8-ca03dace5dc5',
+  'demo-cycles': 'cee013fa-025a-40d9-b60e-ea8ffeb8b993',
+  'demo-jardinerie': 'c431e139-b47a-45a6-86b1-cc23e150221d',
+  'demo-sport': 'f2e1ac73-3ded-4ab2-a613-6d4ca04f1511',
 };
 
 interface Question extends Expected {
@@ -27,7 +31,8 @@ interface Question extends Expected {
   known_issue?: string;
 }
 
-const only = process.argv[2];
+const only = process.argv[2] === 'tout' ? undefined : process.argv[2];
+const label = (process.argv[3] ?? 'prod').replace(/[^a-z0-9-]/gi, '');
 if (only && !CORPORA[only]) {
   console.error(`Jeu inconnu. Jeux : ${Object.keys(CORPORA).join(', ')}.`);
   process.exit(1);
@@ -118,8 +123,14 @@ for (const r of results.filter((x) => !x.ok)) {
 }
 printScores(results);
 mkdirSync('backups/eval', { recursive: true });
-const target = `backups/eval/prod-${new Date().toISOString().slice(0, 16).replace(':', 'h')}.json`;
+const target = `backups/eval/${label}-${new Date().toISOString().slice(0, 16).replace(':', 'h')}.json`;
 writeFileSync(target, JSON.stringify(results, null, 2));
+for (const dataset of new Set(results.map((r) => r.dataset))) {
+  const own = results.filter((r) => r.dataset === dataset);
+  const median = (values: number[]) => ((values.sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0) / 1000).toFixed(1);
+  const answered = own.filter((r) => r.firstTokenMs !== null);
+  console.log(`${dataset} : ${own.filter((r) => r.ok).length}/${own.length}, premier mot ${median(answered.map((r) => r.firstTokenMs!))} s, réponse complète ${median(answered.map((r) => r.ms))} s`);
+}
 const times = results.flatMap((r) => (r.firstTokenMs === null ? [] : [r.firstTokenMs])).sort((a, b) => a - b);
 const at = (share: number) => ((times[Math.floor(times.length * share)] ?? 0) / 1000).toFixed(1);
 console.log(`\nScore : ${results.filter((r) => r.ok).length}/${results.length} ; premier mot en ${at(0.5)} s (médiane), ${at(0.9)} s (9 fois sur 10).`);

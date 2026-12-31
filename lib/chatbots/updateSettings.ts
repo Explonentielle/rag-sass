@@ -23,6 +23,7 @@ import { WIDGET_TEASER_MAX_CHARS } from '@/lib/chat/widgetTeaser';
 import { invalidateWidgetConfig } from '@/lib/chat/cachedWidgetConfig';
 import { isAgentToolId } from '@/lib/agent/agentTools';
 import { parseSections, type KnowledgeSection } from '@/lib/ai/corpusModels';
+import { parseAnswerSteps, type AnswerSteps } from '@/lib/chat/answerSteps';
 import { CATALOG_PLAN_ERROR, catalogAllowedFor } from '@/lib/catalog/catalogAccess';
 
 // Réglages d'un corpus, partagés par l'onglet du tableau de bord (PATCH
@@ -446,6 +447,15 @@ export async function updateCorpusSettings(
     }
   }
 
+  // Étapes d'IA d'une réponse (migration 0086) ; null = profil Équilibré.
+  let answerSteps: AnswerSteps | null | undefined;
+  if (body?.answerSteps !== undefined) {
+    answerSteps = body.answerSteps === null ? null : parseAnswerSteps(body.answerSteps);
+    if (body.answerSteps !== null && answerSteps === null) {
+      return { ok: false, status: 400, error: 'Étapes de réponse invalides.' };
+    }
+  }
+
   // RLS (chatbots_update: is_org_member) enforces tenant scoping.
   // Ce qui est réellement écrit : un réglage oublié dans une liste à part ne peut plus être refusé.
   const update = {
@@ -487,6 +497,7 @@ export async function updateCorpusSettings(
     ...(sourceRefresh !== undefined ? { source_refresh: sourceRefresh } : {}),
     ...(corpusType !== undefined ? { corpus_type: corpusType } : {}),
     ...(sections !== undefined ? { sections } : {}),
+    ...(answerSteps !== undefined ? { answer_steps: answerSteps } : {}),
     ...webhookChange.update,
     // En dernier : un changement de visibilité impose is_public.
     ...(visibilityUpdate ?? {}),

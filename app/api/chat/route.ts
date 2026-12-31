@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { isUuid, parseFeedbackValue, setAssistantMessageFeedback } from '@/lib/chat/feedback';
-import { streamAnswer, type AgentIntent } from '@/lib/ai/openai';
+import { streamAnswer, thinksBeforeWriting, type AgentIntent } from '@/lib/ai/openai';
 import { answerSources, earlyCardSources, retrievalNote, retrieveForQuestion } from '@/lib/rag/retrieve';
 import {
   createNotifyOwnerOfLeadTool,
@@ -41,6 +41,8 @@ import { enabledAgentTools, intentNeedsTool, type AgentToolId } from '@/lib/agen
 import { corpusKind } from '@/lib/ai/corpusModels';
 import { reminderInstant } from '@/lib/tasks/taskDates';
 import { currentUsage, withUsageMeter } from '@/lib/ai/usageMeter';
+import { loadAnswerSteps, type ThinkStep } from '@/lib/chat/answerSteps';
+import { answerTimings, type SearchTimings } from '@/lib/chat/answerTimings';
 import {
   createConversation,
   listConversations,
@@ -186,6 +188,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const startedAt = performance.now();
   const supabase = await createClient();
   const {
     data: { user },
@@ -294,6 +297,8 @@ export async function POST(request: Request) {
           let note: string | null = null;
           let referencedIds: string[] = [];
           let earlyCards: string[] = [];
+          let searchTimings: SearchTimings | null = null;
+          let think: ThinkStep;
           if (useDocuments) {
             const retrieval = await retrieveForQuestion({
               client: supabase,
@@ -312,6 +317,10 @@ export async function POST(request: Request) {
             note = retrievalNote(retrieval);
             referencedIds = retrieval.referencedIds;
             earlyCards = earlyCardSources(retrieval);
+            searchTimings = retrieval.timings;
+            think = retrieval.steps.think;
+          } else {
+            think = (await loadAnswerSteps(supabase, chatbot.id)).think;
           }
 
           let sources = answerSources(chunks, referencedIds, null);
@@ -522,6 +531,9 @@ export async function POST(request: Request) {
           });
 
           controller.enqueue(encoder.encode(sseEvent('status', { step: 'writing' })));
+          const writingAt = performance.now();
+          let firstWordAt: number | null = null;
+          let toolCalls = 0;
           let answer = '';
           // Données lues par les outils de l'agent (item 86) : gardées avec la
           // réponse pour les tours suivants et affichées en détail sous elle.
@@ -534,21 +546,30 @@ export async function POST(request: Request) {
             question: userMessage,
             tools,
             cacheKey: `chatbot:${chatbot.id}`,
+            think,
             maxToolRounds: documentAgent ? AGENT_TOOL_ROUNDS : 1,
             // Item 87 : la demande a été classée à part ; si elle appelle un outil
             // actif, le modèle doit en utiliser un au lieu de répondre de tête.
             requireToolFirst: documentAgent && intentNeedsTool(agentIntent, agentTools),
             onToolResult: (name, _args, result) => {
+              toolCalls += 1;
               if (AGENT_NOTED_TOOLS.has(name)) workingNotes.push(`▸ ${name}\n${result}`);
             },
           });
           let step = await gen.next();
           while (!step.done) {
+            firstWordAt ??= performance.now();
             answer += step.value;
             controller.enqueue(encoder.encode(sseEvent('token', { text: step.value })));
             step = await gen.next();
           }
           const { truncated } = step.value;
+          const timings = answerTimings(
+            { start: startedAt, writing: writingAt, firstWord: firstWordAt, end: performance.now() },
+            searchTimings,
+            { thinks: thinksBeforeWriting(tools, think), toolCalls }
+          );
+          controller.enqueue(encoder.encode(sseEvent('timings', timings)));
           // Fiches des références d'un guide : listées seulement si la réponse les cite (roadmap V2 P3.7).
           const cited = answerSources(chunks, referencedIds, answer);
           if (agentSources.size > 0 || cited.length !== sources.length) {

@@ -742,6 +742,11 @@ export function buildMcpServer(admin: SupabaseClient<Database>, key: McpKeyConte
           notification_email: z.string().max(254).nullable().optional(),
           meeting_link: z.string().max(500).nullable().optional(),
           use_documents: z.boolean().optional(),
+          answer_steps: z
+            .object({ sort: z.enum(['always', 'auto', 'never']), think: z.enum(['auto', 'on', 'off']) })
+            .nullable()
+            .optional()
+            .describe('sort : tri des résultats par l’IA (auto = sauté quand les critères ont trouvé les produits). think : réflexion avant de rédiger.'),
           source_refresh: z.enum(['off', 'daily', 'weekly']).optional(),
           corpus_type: z.enum(['catalogue', 'site', 'equipe']).optional(),
         }),

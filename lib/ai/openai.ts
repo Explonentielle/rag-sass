@@ -1,6 +1,7 @@
 import { quotedFieldList } from '@/lib/documents/documentFormatFields';
 import OpenAI, { toFile } from 'openai';
 import { createHash } from 'node:crypto';
+import type { ThinkStep } from '@/lib/chat/answerSteps';
 import { logWarn } from '@/lib/logger';
 import { recordAudioSeconds, recordTokenUsage } from '@/lib/ai/usageMeter';
 import type { DocumentFormat } from '@/types/database';
@@ -170,6 +171,11 @@ export function createRepeatGuard(shown: string): { push: (delta: string) => str
   };
 }
 
+/** Le modèle réfléchit avant d'écrire : selon le réglage du corpus, en « auto » seulement sans outil (voir `reasoning` dans streamAnswer). */
+export function thinksBeforeWriting(tools: ChatTool[] | undefined, think: ThinkStep = 'auto'): boolean {
+  return think === 'auto' ? !tools : think === 'on';
+}
+
 export async function* streamAnswer(params: {
   systemPrompt: string;
   history: ChatTurn[];
@@ -190,8 +196,10 @@ export async function* streamAnswer(params: {
   forceToolFirst?: string;
   /** Regroupe les requêtes d'un même corpus sur le même cache de prompt d'OpenAI (item 92), par exemple `chatbot:<id>`. */
   cacheKey?: string;
+  /** Réflexion avant d'écrire, réglée par corpus (roadmap V2 P3.36). */
+  think?: ThinkStep;
 }): AsyncGenerator<string, { truncated: boolean }, void> {
-  const { systemPrompt, history, question, model, tools, maxToolRounds = 1, onToolResult, requireToolFirst = false, forceToolFirst, cacheKey } = params;
+  const { systemPrompt, history, question, model, tools, maxToolRounds = 1, onToolResult, requireToolFirst = false, forceToolFirst, cacheKey, think = 'auto' } = params;
   const openai = getOpenAiClient();
 
   // Cache de prompt en mode explicite : seuls les blocs marqués sont écrits
@@ -253,7 +261,7 @@ export async function* streamAnswer(params: {
       // measured (item 90, step 3). Scoped to tool-enabled calls only, so a
       // normal grounded Q&A answer (the large majority of requests) keeps the
       // model's default reasoning.
-      ...(tools ? { reasoning: { effort: 'none' as const } } : {}),
+      ...(thinksBeforeWriting(tools, think) ? {} : { reasoning: { effort: 'none' as const } }),
       // Sans stockage chez OpenAI, un éventuel raisonnement doit être rendu
       // chiffré au tour suivant, avec les appels d'outils.
       ...(tools ? { include: ['reasoning.encrypted_content' as const] } : {}),

@@ -128,7 +128,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 2.
 | P3.33 | Évaluation élargie : 62 questions sur les deux démos publiques, réponses calculées depuis les catalogues (`eval/catalog/build-demos.mts`), puis un grand catalogue réel | 🛠️ 2026-12-28 : mesure de départ des démos en prod **57/62** (`eval/catalog/eval-prod.mts`, sans le VPS). Grand catalogue : une quarantaine de questions à écrire, attend l'export des fiches sur le VPS |
 | P3.34 | Description d'une fiche ignorée par le bot : location du lève-plaque à 18 € la journée et retour de la BA13 2,70 m sous 10 jours, écrits sur la fiche, répondus « non indiqué » ; la BA13 2,70 m n'est même pas trouvée | 📝 trouvé le 2026-12-28 par P3.33, cause à chercher, attend le feu vert |
 | P3.35 | Fiches produit absentes alors que la réponse cite les produits | 💡 constaté le 2026-12-28 sur la démo matériaux : même question posée quatre fois, total toujours juste (143,00 € HT), mais 2, 2, 1 et 0 fiches. À chaque fois qu'il en manque, l'assistant avait raccourci les noms (« Plaques BA13 » au lieu du titre exact) ; cause à confirmer dans le code. Piste : rattacher la fiche aussi par son prix et ses mots principaux. Attend le feu vert |
-| P3.36 | Étapes IA d'une réponse visibles et réglables par corpus, pour répondre plus vite quand un catalogue n'a pas besoin de calcul | 💡 demandé le 2026-12-31, attend le feu vert. Proposition : 1. mesurer la durée de chaque étape et l'afficher dans Tester ; 2. écran « Étapes de réponse » dans Comportement, trois profils (Rapide, Équilibré, Précis) et le détail en réglages avancés : tri par l'IA (toujours, si nécessaire, jamais), réflexion avant de rédiger, compréhension de la question (jamais coupée pour un catalogue, elle lit les critères) ; 3. comparer les profils sur l'évaluation avant de choisir celui de chaque type de catalogue. Reprend l'essai restant de P3.31 |
+| P3.36 | Étapes IA d'une réponse visibles et réglables par corpus, pour répondre plus vite quand un catalogue n'a pas besoin de calcul | 🚧 2026-12-31 : durée de chaque étape dans Tester, écran « Étapes de réponse » (Rapide, Équilibré, Précis, détail), migration 0086 appliquée, 34 questions de test de plus ; J138, J139. **Reste la comparaison des profils**, puis le choix par type de catalogue : `docs/etapes-de-reponse.md`. Reprend l'essai restant de P3.31 |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 3.
 
@@ -258,6 +258,8 @@ sur un premier ERP choisi avec un client pilote.
 
 ## À reprendre
 
+**Passation du 2026-12-31, étapes de réponse (P3.36)** : tout est poussé, tests au vert. Prochaine action : comparer Rapide, Équilibré et Précis sur les six démos (accord déjà donné), en suivant `docs/etapes-de-reponse.md`. Commencer par vérifier Précis sur une démo : réflexion et outils ensemble, jamais essayés en vrai. Ne pas mettre un site client en Précis avant.
+
 Points ouverts qui attendent quelqu'un (le fondateur ou la prochaine session).
 Une note de passation s'écrit ici ; son récit daté va au journal.
 
@@ -311,8 +313,8 @@ cochée est retirée à la session suivante.
 - [ ] Vercel : régler la conservation des déploiements.
 
 **3. À décider**
-- [ ] P3.31 essai sur une version à part : sauter le tri par l'IA quand les critères
-  ont déjà trouvé les produits (réponses plus rapides).
+- [ ] P3.36 profils de réponse (remplace l'essai P3.31) : choisir celui de chaque type de catalogue après la comparaison,
+  sauter le tri par l'IA quand les critères ont déjà trouvé les produits.
 - [ ] P6.36 relance de panier : à partir de quelle offre (ouverte à toutes pendant le test,
   PME conseillé), accord du client e-commerce pour l'essayer, et avec quoi sa boutique est
   faite (Shopify, WooCommerce, PrestaShop…).
