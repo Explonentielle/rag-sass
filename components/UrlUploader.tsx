@@ -95,6 +95,7 @@ export default function UrlUploader({
 
     setSubmitting(true);
     setError(null);
+    setNotice(null);
 
     if (!wholeSite) {
       const addError = await addOneUrl(url.trim());
@@ -104,6 +105,7 @@ export default function UrlUploader({
         return;
       }
       setUrl('');
+      setNotice('Page importée. Sa lecture est en cours, suivez-la dans la liste des documents.');
       router.refresh();
       return;
     }
@@ -278,14 +280,20 @@ export default function UrlUploader({
         </label>
         <Button
           type="submit"
-          variant="secondary"
           size="sm"
           disabled={busy || pages !== null || !url.trim()}
           className="flex-shrink-0 whitespace-nowrap"
         >
-          {submitting ? (wholeSite ? 'Recherche des pages...' : 'Ajout...') : '+ Ajouter une URL'}
+          {submitting ? (wholeSite ? 'Recherche des pages…' : 'Import…') : wholeSite ? 'Chercher les pages' : 'Importer cette page'}
         </Button>
       </form>
+      {pages === null && (
+        <p className="text-xs text-slate-500">
+          {wholeSite
+            ? 'Vous choisirez ensuite les pages à garder : rien n’est importé avant.'
+            : 'La page est importée et lue tout de suite, sans autre validation.'}
+        </p>
+      )}
 
       {wholeSite && pages === null && (
         <label className="flex w-full max-w-xl flex-wrap items-center gap-2 text-xs text-slate-600">
@@ -380,8 +388,8 @@ export default function UrlUploader({
         </div>
       )}
 
-      {notice && <p className="max-w-md text-right text-sm text-slate-600">{notice}</p>}
-      {error && <p className="max-w-md text-right text-sm text-danger-600">{error}</p>}
+      {notice && <p role="status" className="max-w-md text-sm text-slate-600">{notice}</p>}
+      {error && <p role="alert" className="max-w-md text-sm text-danger-600">{error}</p>}
     </div>
   );
 }

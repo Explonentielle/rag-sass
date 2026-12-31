@@ -2239,6 +2239,12 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : ajout d'une page web plus clair, valeurs écrites en dur (P6.49)
+
+- Bulles « i » : dans une étiquette sans retour à la ligne, le texte sortait coupé ; corrigé dans le composant commun. Bouton « + Ajouter une URL » remplacé par « Importer cette page » ou « Chercher les pages », avec une phrase dessous et une confirmation. J129.
+- Revue du code (identifiants, emails, domaines, téléphones, prix, noms de clients) : email, téléphone, liens WhatsApp et adresse du site, répétés dans trois pages, réunis dans `lib/siteIdentity.ts` ; nom d'un vrai client retiré d'un exemple de champ.
+- Restent dans le code : `demoPhoto` (à retirer dès la migration 0084 appliquée et les photos des démos enregistrées en base), la liste des six démos et leurs textes de l'accueil public (`lib/landing/demos.ts`, `shops.ts`), l'expéditeur provisoire des emails (`lib/email.ts`, remplaçable par RESEND_FROM_EMAIL, P0.2), les prix affichés (`lib/billing/plans.ts`, à garder égaux à Stripe).
+
 ### 2026-12-31 : photo d'un corpus et accueil de MonAcompagnateur (P6.49)
 
 - La photo des cartes était écrite en dur pour les six démos (`demoPhoto`). Elle devient un réglage : Réglages, Général, Identité, « Photo du corpus » (`CorpusCoverForm`), dix photos proposées ou une photo envoyée, réduite dans le navigateur (1 200 px, moins de 512 Ko) et rangée dans le bucket des logos. `demoPhoto` reste la photo par défaut des démos.

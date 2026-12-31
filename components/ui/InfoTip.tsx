@@ -83,7 +83,7 @@ export function InfoTip({ label, children }: { label: string; children: React.Re
         role="tooltip"
         // Coordonnées calculées à l'ouverture : seule valeur qui ne peut pas passer par une classe Tailwind.
         style={position ? { top: position.top, left: position.left, width: position.width } : undefined}
-        className={`fixed z-50 rounded-lg bg-slate-900 p-3 text-left text-xs font-normal normal-case leading-relaxed tracking-normal text-white shadow-float ${
+        className={`fixed z-50 rounded-lg bg-slate-900 p-3 text-left whitespace-normal text-xs font-normal normal-case leading-relaxed tracking-normal text-white shadow-float ${
           open && position ? 'block' : 'hidden'
         }`}
       >

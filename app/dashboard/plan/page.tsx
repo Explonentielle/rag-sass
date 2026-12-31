@@ -23,8 +23,9 @@ import {
 import { logQueryError } from '@/lib/supabaseResult';
 import type { OrgPlan } from '@/types/database';
 import { Eyebrow } from '@/components/ui/Page';
+import { CONTACT_WHATSAPP } from '@/lib/siteIdentity';
 
-const CONTACT_URL = 'https://wa.me/33744847992';
+const CONTACT_URL = CONTACT_WHATSAPP;
 
 function PlanAction({
   plan,

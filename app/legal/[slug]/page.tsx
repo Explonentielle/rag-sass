@@ -3,11 +3,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Container, Card } from '@/components/ui/Card';
 import { Logo } from '@/components/ui/Logo';
+import { CONTACT_EMAIL, CONTACT_PHONE, SITE_URL } from '@/lib/siteIdentity';
 
 const LAST_UPDATED = '29 décembre 2026';
-const CONTACT_EMAIL = 'adv.dev.france@gmail.com';
-const CONTACT_PHONE = '07 44 84 79 92';
-const APP_URL = 'https://rag-sass-seven.vercel.app';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -100,7 +98,7 @@ function CGU() {
 
       <Section title="2. Acceptation">
         <p>
-          La création d'un compte sur {APP_URL} vaut acceptation pleine et entière des présentes
+          La création d'un compte sur {SITE_URL} vaut acceptation pleine et entière des présentes
           CGU. Le Client s'engage à fournir des informations exactes et à utiliser le Service
           conformément à sa destination et à la réglementation en vigueur.
         </p>

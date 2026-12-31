@@ -180,7 +180,7 @@ export default function WidgetAppearanceForm({
             markDirty();
           }}
           maxLength={MAX_BOT_NAME_CHARS}
-          placeholder={team ? 'Ex. Assistant juridique' : 'Ex. Léa, conseillère Votre Accompagnateur'}
+          placeholder={team ? 'Ex. Assistant juridique' : 'Ex. Léa, votre conseillère'}
         />
         {!botName.trim() && inherited?.botName && (
           <p className="text-xs text-slate-500">Vide : « {inherited.botName} », le nom réglé dans Paramètres.</p>

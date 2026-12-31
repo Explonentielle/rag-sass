@@ -7,6 +7,7 @@ import { loadCachedPublicWidgetConfig } from '@/lib/chat/cachedWidgetConfig';
 import { demoProductCard } from '@/lib/landing/demoCatalogs';
 import { PUBLIC_DEMOS } from '@/lib/landing/demos';
 import { LANDING_SHOPS } from '@/lib/landing/shops';
+import { CONTACT_PHONE, CONTACT_PHONE_HREF, CONTACT_WHATSAPP } from '@/lib/siteIdentity';
 import { logWarn } from '@/lib/logger';
 import SetupOffer from '@/components/SetupOffer';
 import { landingFont } from '@/components/landing/font';
@@ -30,7 +31,7 @@ import {
 // Versions d'avant : étiquettes git accueil-avant-photos-2026-12-29 (cube) et accueil-avant-cube-2026-12-28.
 
 const SHOW_PLACEHOLDERS = process.env.NODE_ENV !== 'production';
-const WHATSAPP = 'https://wa.me/33744847992';
+const WHATSAPP = CONTACT_WHATSAPP;
 
 const wrap = 'mx-auto w-full max-w-[75rem] px-5 sm:px-8';
 const btn =
@@ -450,8 +451,8 @@ function Faq() {
             <p className="font-display font-bold">Une autre question ?</p>
             <p className="mt-1 text-[15px] text-slate-600">Écrivez-nous, on vous répond rapidement.</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <a href="tel:+33744847992" className={`${btnPrimary} h-11 px-4 text-[15px]`}>
-                07 44 84 79 92
+              <a href={CONTACT_PHONE_HREF} className={`${btnPrimary} h-11 px-4 text-[15px]`}>
+                {CONTACT_PHONE}
               </a>
               <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={`${btn} h-11 bg-white px-4 text-[15px] text-slate-900 hover:bg-slate-200 focus-visible:outline-brand-500`}>
                 WhatsApp
