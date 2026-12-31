@@ -11,7 +11,7 @@ const TOOLS_FROM = 7;
 /** Cartes de la page Corpus, avec recherche et tri quand elles sont nombreuses. */
 export default function CorpusGrid({ corpora }: { corpora: CorpusCardData[] }) {
   const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<CorpusSort>('recent');
+  const [sort, setSort] = useState<CorpusSort>('questions');
   const shown = useMemo(() => sortCorpora(corpora.filter((c) => matchesName(c.name, query)), sort), [corpora, query, sort]);
 
   return (
@@ -20,8 +20,8 @@ export default function CorpusGrid({ corpora }: { corpora: CorpusCardData[] }) {
         <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
           <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher un corpus" aria-label="Rechercher un corpus" />
           <Select value={sort} onChange={(e) => setSort(e.target.value as CorpusSort)} aria-label="Trier les corpus">
-            <option value="recent">Les plus récents</option>
             <option value="questions">Les plus sollicités</option>
+            <option value="recent">Les plus récents</option>
             <option value="unanswered">Le plus de questions sans réponse</option>
           </Select>
         </div>

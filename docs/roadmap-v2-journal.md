@@ -2239,6 +2239,11 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : tri de la page Corpus, maquette de la page d'un corpus (P6.49)
+
+- Page Corpus triée par défaut par questions des 7 derniers jours. J130.
+- 💡 Maquette de la page d'un corpus, attend le feu vert : nouvel onglet « Aperçu » ouvert en premier (en-tête avec photo, chiffres de la semaine, questions sans réponse, prospects) ; avant la mise en ligne, les étapes restantes à la place des chiffres ; en-tête réduit dans les autres onglets ; « Prospects » dans Suivi, emails et CRM restant dans Réglages.
+
 ### 2026-12-31 : ajout d'une page web plus clair, valeurs écrites en dur (P6.49)
 
 - Bulles « i » : dans une étiquette sans retour à la ligne, le texte sortait coupé ; corrigé dans le composant commun. Bouton « + Ajouter une URL » remplacé par « Importer cette page » ou « Chercher les pages », avec une phrase dessous et une confirmation. J129.
