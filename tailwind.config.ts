@@ -124,10 +124,9 @@ const config: Config = {
         caret: { '50%': { opacity: '0' } },
         // Cartes de l'accueil (ShopDeck) : celle du dessus sort par la droite, puis se glisse dessous. Le demi-tour se fait à l'arrêt, hors de l'autre carte.
         'deck-out': {
-          '0%': { transform: 'none', opacity: '1' },
-          '45%': { transform: 'translateX(5%)', opacity: '0' },
-          '46%': { transform: 'translateY(var(--deck-y))', opacity: '0' },
-          '100%': { transform: 'translateY(var(--deck-y))', opacity: '1' },
+          '0%': { transform: 'none', animationTimingFunction: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+          '46%': { transform: 'translate(106%, 6px) rotate(3deg)', animationTimingFunction: 'cubic-bezier(0.45, 0, 0.2, 1)' },
+          '100%': { transform: 'translateY(var(--deck-y))' },
         },
         // À part : mêlé au mouvement, le z-index empêcherait le navigateur de le confier à la carte graphique.
         'deck-under': { '0%, 46%': { zIndex: '30' }, '46.1%, 100%': { zIndex: '10' } },
@@ -143,9 +142,9 @@ const config: Config = {
         breathe: 'breathe 6s ease-in-out infinite',
         caret: 'caret 1.4s steps(2) infinite',
         fade: 'fade 220ms ease-out',
-        'deck-out': 'deck-out 380ms ease-out, deck-under 380ms step-end',
+        'deck-out': 'deck-out 900ms linear, deck-under 900ms step-end',
         'deck-sheet': 'deck-sheet 360ms cubic-bezier(0.2, 0.8, 0.2, 1)',
-        'deck-in': 'deck-in 280ms cubic-bezier(0.2, 0, 0, 1)',
+        'deck-in': 'deck-in 540ms cubic-bezier(0.3, 0, 0.2, 1) 108ms backwards',
       },
     },
   },

@@ -165,7 +165,7 @@ export default function ShopDeck({
               onAnimationEnd={(e) => {
                 if (e.animationName === 'deck-out' || e.animationName === 'deck-sheet') onMoveEnd();
               }}
-              className={`absolute bottom-2.5 left-0 top-0 [container-type:size] [transform:translateY(var(--deck-y))] sm:motion-safe:transition-transform sm:motion-safe:duration-300 ${DEPTHS[depth]} ${
+              className={`absolute bottom-2.5 left-0 top-0 [container-type:size] [transform:translateY(var(--deck-y))] sm:motion-safe:transition-transform sm:motion-safe:duration-500 ${DEPTHS[depth]} ${
                 previous === null ? '' : active ? 'sm:animate-deck-in' : shop.id === previous ? 'sm:animate-deck-out' : ''
               }`}
             >
