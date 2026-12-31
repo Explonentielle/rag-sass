@@ -28,14 +28,14 @@ const TAB_WIDTH = 'w-14 sm:w-[6.25rem] xl:w-[7.75rem]';
 // Zone cliquable limitée au pas : deux onglets ne se disputent jamais un clic.
 const TAB_HIT = 'w-11 sm:w-[5.25rem] xl:w-[6.5rem]';
 // Rang derrière la carte ouverte : chaque carte dépasse un peu plus en haut et à droite ; les bords gauches restent alignés, sous l'onglet.
-// Téléphone : toutes les cartes gardent la même largeur et se décalent ; la changer remettait en page les six chats en plein mouvement.
+// Téléphone : cartes de même largeur, elles ne dépassent qu'en haut.
 const DEPTHS = [
-  'z-20 right-4 [--deck-y:0px]',
-  'z-[15] right-4 [--deck-y:-3px] max-sm:[--deck-x:2px] sm:right-3.5',
-  'z-[14] right-4 [--deck-y:-6px] max-sm:[--deck-x:4px] sm:right-3',
-  'z-[13] right-4 [--deck-y:-9px] max-sm:[--deck-x:6px] sm:right-2.5',
-  'z-[12] right-4 [--deck-y:-12px] max-sm:[--deck-x:8px] sm:right-2',
-  'z-[11] right-4 [--deck-y:-15px] max-sm:[--deck-x:10px] sm:right-1.5',
+  'z-20 right-0 sm:right-4 [--deck-y:0px]',
+  'z-[15] right-0 sm:right-3.5 [--deck-y:-3px]',
+  'z-[14] right-0 sm:right-3 [--deck-y:-6px]',
+  'z-[13] right-0 sm:right-2.5 [--deck-y:-9px]',
+  'z-[12] right-0 sm:right-2 [--deck-y:-12px]',
+  'z-[11] right-0 sm:right-1.5 [--deck-y:-15px]',
 ];
 
 /** Photo aux dimensions de l'ensemble onglets + carte : l'onglet et la carte en montrent chacun leur morceau, sans raccord visible. */
@@ -163,10 +163,10 @@ export default function ShopDeck({
             <div
               key={shop.id}
               onAnimationEnd={(e) => {
-                if (e.animationName === 'deck-out' || e.animationName === 'deck-tuck') onMoveEnd();
+                if (e.animationName === 'deck-out' || e.animationName === 'deck-sheet') onMoveEnd();
               }}
-              className={`absolute bottom-2.5 left-0 top-0 [container-type:size] [transform:translate(var(--deck-x,0px),var(--deck-y))] motion-safe:transition-transform motion-safe:duration-300 ${DEPTHS[depth]} ${
-                previous === null ? '' : active ? 'animate-deck-in' : shop.id === previous ? 'animate-deck-tuck sm:animate-deck-out' : ''
+              className={`absolute bottom-2.5 left-0 top-0 [container-type:size] [transform:translateY(var(--deck-y))] sm:motion-safe:transition-transform sm:motion-safe:duration-300 ${DEPTHS[depth]} ${
+                previous === null ? '' : active ? 'sm:animate-deck-in' : shop.id === previous ? 'sm:animate-deck-out' : ''
               }`}
             >
               <div aria-hidden className={`absolute top-0 h-[3.25rem] ${TAB_WIDTH} overflow-hidden rounded-t-xl text-xs xl:text-sm font-semibold text-white shadow-divider ${TABS[i].tab}`}>
@@ -189,13 +189,17 @@ export default function ShopDeck({
                 {/* Le voile de l'onglet se fond dans le haut de la photo : pas de coupure entre les deux. */}
                 <div aria-hidden className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-slate-950/65 to-transparent" />
                 {opened.has(shop.id) && (
-                  <div className="relative flex h-[34rem] w-full flex-col overflow-hidden rounded-xl bg-white shadow-lifted sm:h-full sm:max-w-[25rem]">
+                  <div
+                    className={`relative flex h-[34rem] w-full flex-col overflow-hidden rounded-xl bg-white shadow-lifted sm:h-full sm:max-w-[25rem] ${
+                      active && previous !== null ? 'max-sm:animate-deck-sheet' : ''
+                    }`}
+                  >
                     {demo?.config.appearance ? (
                       <ChatWidget
                         chatbotId={demo.corpusId}
                         apiEndpoint="/api/public-chat"
                         placeholder="Posez votre question…"
-                        className={`min-h-0 ${active && previous !== null ? 'max-sm:animate-deck-text' : ''}`}
+                        className="min-h-0"
                         accentColor={LANDING_ACCENT}
                         loadingMessages={demo.config.loadingMessages}
                         allowUploads={false}

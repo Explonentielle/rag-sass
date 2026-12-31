@@ -2294,7 +2294,7 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Le nom commence après la partie recouverte et l'onglet ne se décale pas avec sa carte : aucun nom caché. « Matériaux », coupé sur tablette, est maintenant entier. Zone cliquable limitée au pas entre deux onglets.
 - Contrôlé avec le vrai composant dans un navigateur, clics compris, à trois largeurs. J126.
 - Retouches du même jour : coin cassé à gauche quand Voyages passait au fond, d'où des bords gauches alignés (les cartes du fond dépassent en haut et à droite seulement) ; animation jugée longue et ample, 380 ms au lieu de 900, la carte s'efface en glissant de 5 % au lieu de sortir du paquet.
-- Téléphone (sous 640 px), signalé par le fondateur : le chat y couvre toute la carte, le fondu mélangeait donc les textes des deux chats et l'onglet quitté disparaissait un instant. La nouvelle carte recouvre l'ancienne sans transparence (`deck-tuck`), son texte apparaît en 200 ms (`deck-text`). Les cartes du fond se décalent au lieu de changer de largeur. Ordinateur et tablette inchangés. J140.
+- Téléphone (sous 640 px), signalé par le fondateur : le chat y couvre toute la carte, le mouvement d'ordinateur mélangeait les deux chats. Premier correctif (carte qui recouvre l'autre, texte en fondu) refusé et annulé. À la place : la photo change d'un coup et le chat monte du bas (`deck-sheet`, 360 ms), aucune carte ne bouge ; les cartes ont la même largeur et ne dépassent plus à droite. Ordinateur et tablette : code d'origine. J140.
 
 ### 2026-12-31 : fiche prospect, envoi au CRM, tiède et froid retirés de l'affichage (P6.38)
 
