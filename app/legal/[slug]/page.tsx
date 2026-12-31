@@ -356,7 +356,12 @@ function Confidentialite() {
           </li>
           <li>Compte utilisateur : pendant toute la durée de vie du compte.</li>
           <li>Conversations : 90 jours après la dernière activité, purgées automatiquement ; une conversation supprimée reste 30 jours dans la corbeille, sauf suppression définitive immédiate.</li>
-          <li>Prospects et fichiers envoyés par les visiteurs : supprimés avec leur conversation.</li>
+          <li>Fichiers envoyés par les visiteurs : supprimés avec leur conversation.</li>
+          <li>
+            Prospects (coordonnées et besoin d&apos;un visiteur) : supprimés avec leur conversation. Ceux que le Client a marqués
+            « Contacté » ou « Client » sont conservés au-delà des 90 jours, et supprimés 3 ans après la dernière modification de leur
+            fiche. Le Client peut les supprimer à tout moment.
+          </li>
           <li>Documents déposés : pendant toute la durée de vie du corpus auquel ils sont rattachés ; un document supprimé reste 30 jours dans la corbeille, sauf suppression définitive immédiate.</li>
           <li>Fichiers de catalogue importés : supprimés à la fin de l&apos;import (au plus tard 7 jours après un import abandonné).</li>
           <li>Journal des modifications faites par les outils d&apos;intelligence artificielle branchés par clé d&apos;accès : 90 jours.</li>

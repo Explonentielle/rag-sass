@@ -20,6 +20,7 @@ export interface Lead {
   summary: string;
   contact: string;
   createdAt: string;
+  conversationId: string | null;
   /** Fiche remplie par l'équipe ; null si elle ne l'a jamais été. */
   card: LeadCard | null;
   status: LeadStatus;
@@ -36,6 +37,7 @@ function toLead(row: LeadRow): Lead {
     summary: decryptText(row.summary),
     contact: decryptText(row.contact),
     createdAt: row.created_at,
+    conversationId: row.conversation_id,
     card: row.card ? readCard(decryptText(row.card)) : null,
     status: row.status ?? 'nouveau',
     crmSentAt: row.crm_sent_at ?? null,

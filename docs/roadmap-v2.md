@@ -320,7 +320,6 @@ cochée est retirée à la session suivante.
 - [ ] P6.46 bouton « Ajouter au panier » dans le widget : feu vert, et avec quoi est faite
   la première boutique (Shopify, WooCommerce, autre).
 - [ ] Migration `0083_lead_card.sql` (P6.38, fiche prospect) : dire oui, Claude l'applique ; puis aide 06 et 09 à compléter.
-- [ ] P6.38 durée de vie d'une fiche : elle s'efface avec sa conversation, 90 jours après la dernière activité (engagement de la page Confidentialité). La garder plus longtemps pour un client en cours, ou non.
 - [ ] P6.34 suites : ajouts au panier et achats, résumé hebdomadaire des demandes
   sans coordonnées.
 - [ ] P6.32 essai du catalogue sur Gratuit et Solo : principe et limites d'accord le 2026-12-28,

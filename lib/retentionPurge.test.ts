@@ -10,7 +10,7 @@ vi.mock('@/lib/chat/conversationFiles', () => ({
   removeConversationFiles: (...args: unknown[]) => removeConversationFilesMock(...args),
 }));
 
-const { purgeExpiredConversations, purgeOldUsage } = await import('./retentionPurge');
+const { purgeExpiredConversations, purgeOldLeadCards, purgeOldUsage } = await import('./retentionPurge');
 
 // Fausse chaîne Supabase : `.from('conversations').select('id').lt(...)`
 // pour trouver les conversations expirées, puis `.delete().in('id', ...)`
@@ -21,6 +21,7 @@ function fakeSupabase(selectResult: { data: unknown; error: unknown }, deleteErr
   const client = {
     from: () => ({
       select: () => ({ or: () => ({ limit: async () => selectResult }) }),
+      update: () => ({ in: () => ({ in: async () => ({ error: null }) }) }),
       delete: () => ({
         in: async (_col: string, ids: string[]) => {
           deleteCalls.push(ids);
@@ -94,6 +95,44 @@ describe('trash purge (roadmap V2 P6.7)', () => {
     };
     await purgeExpiredConversations(client as never);
     expect(filter).toMatch(/^updated_at\.lt\..+,deleted_at\.lt\..+$/);
+  });
+});
+
+describe('followed leads (roadmap V2 P6.38)', () => {
+  const rows = [{ id: 'conv-1', deleted_at: null }, { id: 'conv-2', deleted_at: '2026-01-01T00:00:00Z' }];
+  function client(keepError: { code: string; message: string } | null) {
+    const calls: unknown[][] = [];
+    const db = {
+      from: (table: string) => ({
+        select: () => ({ or: () => ({ limit: async () => ({ data: rows, error: null }) }) }),
+        update: (values: unknown) => ({ in: (_c: string, ids: string[]) => ({ in: async (_s: string, statuses: string[]) => (calls.push(['keep', table, values, ids, statuses]), { error: keepError }) }) }),
+        delete: () => ({ in: async (_c: string, ids: string[]) => (calls.push(['delete', table, ids]), { error: null }) }),
+      }),
+    };
+    return { db: db as never, calls };
+  }
+
+  it('detaches the followed leads before deleting, not those a member put in the trash', async () => {
+    const { db, calls } = client(null);
+    await purgeExpiredConversations(db);
+    expect(calls).toEqual([
+      ['keep', 'leads', { conversation_id: null }, ['conv-1'], ['contacte', 'client']],
+      ['delete', 'conversations', ['conv-1', 'conv-2']],
+    ]);
+  });
+
+  it('deletes nothing when the leads could not be kept, but goes on without the migration', async () => {
+    const down = client({ code: '08006', message: 'down' });
+    await expect(purgeExpiredConversations(down.db)).rejects.toThrow('fiches');
+    expect(down.calls.some((c) => c[0] === 'delete')).toBe(false);
+    expect(await purgeExpiredConversations(client({ code: 'PGRST204', message: 'status' }).db)).toEqual({ purged: 2 });
+  });
+
+  it('erases a kept card three years after its last change', async () => {
+    const calls: unknown[] = [];
+    const db = { from: () => ({ delete: () => ({ is: (...a: unknown[]) => (calls.push(a), { lt: async (...b: unknown[]) => (calls.push(b), { error: null }) }) }) }) };
+    await purgeOldLeadCards(db as never, new Date('2029-12-31T00:00:00Z'));
+    expect(calls).toEqual([['conversation_id', null], ['card_updated_at', '2026-12-31T00:00:00.000Z']]);
   });
 });
 

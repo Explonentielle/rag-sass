@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { purgeExpiredConversations, purgeOldProductStats, purgeOldUsage } from '@/lib/retentionPurge';
+import { purgeExpiredConversations, purgeOldLeadCards, purgeOldProductStats, purgeOldUsage } from '@/lib/retentionPurge';
 import { purgeExpiredDocumentTrash } from '@/lib/documents/documentTrash';
 import { purgeMcpJournal } from '@/lib/mcp/writeJournal';
 import { sweepOrphans } from '@/lib/maintenance/orphanSweep';
@@ -52,6 +52,7 @@ export async function GET(request: Request) {
   await step('journal', () => purgeMcpJournal(admin));
   await step('consommation', () => purgeOldUsage(admin));
   await step('produits', () => purgeOldProductStats(admin));
+  await step('fiches', () => purgeOldLeadCards(admin));
   // Fichiers des imports finis ou abandonnés (migration 0068).
   const importFiles = await step('imports', () => purgeImportFiles(admin));
   // Envois directs MCP (get_upload_url) jamais terminés par finish_upload.

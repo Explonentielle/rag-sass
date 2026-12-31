@@ -2247,6 +2247,8 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - « Envoyer au CRM » : webhook déjà réglé du corpus, évènement `lead.transferred`, palier PME.
 - Clés d'accès (page Connecteurs) : actives seulement, révoquées repliées dans leur propre bloc ; le bouton restait « Voir » au milieu de la liste une fois ouvert.
 - Limite : la fiche s'efface avec sa conversation (90 jours). Dit sur la fiche ; décision dans la Liste du fondateur. Essais J122 et J123.
+- Retour du fondateur : « voir les conversations » menait à toute la liste du corpus. La conversation du prospect s'affiche maintenant dans sa fiche, « Voir la conversation » y mène (`ConversationDetail` partagé avec l'onglet Conversations). J124.
+- Conservation, décidée par le fondateur le même jour : la purge des 90 jours détache d'abord les fiches « Contacté » et « Client » (`keepFollowedLeads`), effacées ensuite 3 ans après leur dernière modification (`purgeOldLeadCards`). Si le détachement échoue, rien n'est supprimé ce jour-là. Une conversation mise à la corbeille par un membre emporte toujours sa fiche (demande d'effacement). Page Confidentialité, fiche et aide mises à jour. J125.
 
 ### 2026-12-31 : page Corpus, accueil plus court, « Actions » hors du menu (P6.49)
 

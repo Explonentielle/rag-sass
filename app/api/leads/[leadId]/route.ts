@@ -20,7 +20,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ le
 
   const { data, error } = await supabase
     .from('leads')
-    .update({ card: encryptText(JSON.stringify(parsed.card)), status: body.status })
+    .update({ card: encryptText(JSON.stringify(parsed.card)), status: body.status, card_updated_at: new Date().toISOString() })
     .eq('id', leadId)
     .select('id')
     .maybeSingle();

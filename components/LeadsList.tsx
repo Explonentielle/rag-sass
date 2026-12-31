@@ -129,6 +129,11 @@ export default function LeadsList({
             <Link href={`/dashboard/prospects/${lead.id}`} prefetch={false} className="font-semibold text-brand-700 hover:text-brand-800">
               Ouvrir la fiche
             </Link>
+            {lead.hasConversation && (
+              <Link href={`/dashboard/prospects/${lead.id}#conversation`} prefetch={false} className="font-semibold text-brand-700 hover:text-brand-800">
+                Voir la conversation
+              </Link>
+            )}
             {corpusNames.get(lead.chatbotId)}
           </p>
           </div>

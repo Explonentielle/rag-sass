@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
+import { KEPT_STATUSES } from '@/lib/agent/leadCard';
 import { removeConversationFiles } from '@/lib/chat/conversationFiles';
 import { logInfo, logError } from '@/lib/logger';
 
@@ -36,7 +37,7 @@ export async function purgeExpiredConversations(
     // Inactives depuis 90 jours, ou à la corbeille depuis 30 jours.
     const { data: expired, error } = await admin
       .from('conversations')
-      .select('id')
+      .select('id, deleted_at')
       .or(`updated_at.lt.${cutoff},deleted_at.lt.${trashCutoff}`)
       .limit(PURGE_BATCH);
 
@@ -47,6 +48,10 @@ export async function purgeExpiredConversations(
 
     const ids = (expired ?? []).map((c) => c.id);
     if (ids.length === 0) break;
+
+    // Fiches « Contacté » et « Client » détachées avant la suppression, sinon elles partiraient avec la conversation.
+    // Une conversation mise à la corbeille par un membre emporte toujours sa fiche.
+    await keepFollowedLeads(admin, (expired ?? []).filter((c) => !c.deleted_at).map((c) => c.id));
 
     // Storage first: once the conversations below are deleted, the
     // conversation_files rows (and the storage_path they hold) cascade away
@@ -64,6 +69,28 @@ export async function purgeExpiredConversations(
 
   logInfo('retention_purge.done', { purged });
   return { purged };
+}
+
+/** Durée d'une fiche suivie après sa dernière modification (page Confidentialité). */
+export const LEAD_CARD_RETENTION_YEARS = 3;
+// Colonne inconnue (Postgres, PostgREST) : migration 0083 absente, donc aucune fiche suivie.
+const MISSING_COLUMN = ['42703', 'PGRST204'];
+
+/** Un échec arrête la purge du jour : mieux vaut une conversation supprimée le lendemain qu'une fiche client perdue. */
+async function keepFollowedLeads(admin: SupabaseClient<Database>, conversationIds: string[]): Promise<void> {
+  if (conversationIds.length === 0) return;
+  const { error } = await admin.from('leads').update({ conversation_id: null }).in('conversation_id', conversationIds).in('status', KEPT_STATUSES);
+  if (!error || MISSING_COLUMN.includes(error.code)) return;
+  logError('retention_purge.keep_leads_failed', { error: error.message, count: conversationIds.length });
+  throw new Error(`Échec de la conservation des fiches : ${error.message}`);
+}
+
+/** Fiches gardées après leur conversation : effacées 3 ans après leur dernière modification. */
+export async function purgeOldLeadCards(admin: SupabaseClient<Database>, now: Date = new Date()): Promise<void> {
+  const cutoff = new Date(now);
+  cutoff.setUTCFullYear(cutoff.getUTCFullYear() - LEAD_CARD_RETENTION_YEARS);
+  const { error } = await admin.from('leads').delete().is('conversation_id', null).lt('card_updated_at', cutoff.toISOString());
+  if (error && !MISSING_COLUMN.includes(error.code)) throw new Error(`Échec de la purge des fiches : ${error.message}`);
 }
 
 /** Relevé de consommation : 13 mois, pour comparer un mois à celui de l'année d'avant (roadmap V2 P6.29). */

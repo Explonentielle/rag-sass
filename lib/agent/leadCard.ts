@@ -5,6 +5,9 @@ import { contactDetailsIn } from '@/lib/agent/toolGuards';
 export const LEAD_STATUSES = ['nouveau', 'contacte', 'client', 'sans_suite'] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
+/** Prospects suivis par l'équipe : gardés quand leur conversation arrive au bout de ses 90 jours. */
+export const KEPT_STATUSES: LeadStatus[] = ['contacte', 'client'];
+
 export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
   nouveau: 'À contacter',
   contacte: 'Contacté',

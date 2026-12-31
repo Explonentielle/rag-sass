@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Lead } from '@/lib/agent/leadRecords';
 import { idsByCorpus, isToContact, toLeadItem } from './leadItems';
 
-const lead = (over: Partial<Lead>): Lead => ({ id: 'l1', kind: 'qualified', score: 'chaud', summary: 'Vélo', contact: '', createdAt: '2026-12-30T10:00:00Z', card: null, status: 'nouveau', crmSentAt: null, editable: true, ...over });
+const lead = (over: Partial<Lead>): Lead => ({ id: 'l1', kind: 'qualified', score: 'chaud', summary: 'Vélo', contact: '', createdAt: '2026-12-30T10:00:00Z', conversationId: 'v1', card: null, status: 'nouveau', crmSentAt: null, editable: true, ...over });
 
 describe('toLeadItem', () => {
   it('is reachable with contact details or a callback request, not otherwise', () => {

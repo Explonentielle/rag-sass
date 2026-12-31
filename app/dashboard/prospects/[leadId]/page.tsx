@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import ConversationDetail from '@/components/ConversationDetail';
 import LeadCardForm from '@/components/LeadCardForm';
 import { cardFromContact } from '@/lib/agent/leadCard';
 import { getLead } from '@/lib/agent/leadRecords';
@@ -61,14 +62,29 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
           <p className="mt-4 break-words text-sm text-slate-600">
             Coordonnées données : <strong className="font-semibold text-slate-900">{lead.contact || 'aucune'}</strong>
           </p>
-          <Link href={`/dashboard/chatbots/${chatbot.id}?tab=conversations`} className="mt-4 inline-block text-sm font-semibold text-brand-700 hover:text-brand-800">
-            Voir les conversations de ce corpus
-          </Link>
+          {lead.conversationId && (
+            <a href="#conversation" className="mt-4 inline-block text-sm font-semibold text-brand-700 hover:text-brand-800">
+              Lire la conversation
+            </a>
+          )}
           <p className="mt-6 border-t border-slate-300 pt-4 text-sm text-slate-600">
-            Cette fiche est effacée en même temps que sa conversation. Pour la garder plus longtemps, envoyez-la dans votre CRM.
+            {lead.conversationId
+              ? 'La conversation est effacée 90 jours après sa dernière activité, et la fiche avec elle, sauf si vous la passez en « Contacté » ou « Client ». Supprimer la conversation vous-même efface toujours la fiche.'
+              : 'La conversation a été effacée au bout de 90 jours. La fiche est gardée 3 ans après sa dernière modification.'}
           </p>
         </section>
       </div>
+
+      {lead.conversationId && (
+        <section id="conversation" aria-labelledby="conversation-titre" className="scroll-mt-8 pt-6">
+          <h2 id="conversation-titre" className="font-display text-[1.625rem] font-semibold leading-[1.15] tracking-[-0.02em] text-slate-900 sm:text-[2rem]">
+            La conversation
+          </h2>
+          <div className="mt-5 overflow-hidden rounded-2xl bg-slate-50 py-3">
+            <ConversationDetail chatbotId={chatbot.id} conversationId={lead.conversationId} />
+          </div>
+        </section>
+      )}
     </div>
   );
 }

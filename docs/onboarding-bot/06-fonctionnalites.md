@@ -26,9 +26,13 @@ Corpus.ai ne fait pas de dimensionnement technique (charge, portée, épaisseur 
 
 ## Comment Corpus.ai qualifie-t-il les prospects ?
 
-Dans Corpus.ai, la qualification des prospects s'active dans l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations », section « Visiteurs intéressés » : cochez « Repérer les visiteurs intéressés ». Le corpus pose alors quelques questions aux visiteurs intéressés, évalue leur maturité (chaud, tiède ou froid) et lui propose d'être recontacté. Vous recevez un email dès qu'il laisse un email ou un téléphone.
+Dans Corpus.ai, la qualification des prospects s'active dans l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations », section « Visiteurs intéressés » : cochez « Repérer les visiteurs intéressés ». Le corpus pose alors quelques questions aux visiteurs intéressés, repère ceux qui sont prêts à avancer (« Prioritaire ») et leur propose d'être recontactés. Vous recevez un email dès qu'il laisse un email ou un téléphone.
 
-Les prospects qualifiés et les demandes de rappel des visiteurs sont aussi listés en tête de ce sous-onglet, section « Prospects à recontacter », du plus récent au plus ancien, avec leurs coordonnées et un résumé. Le menu « À recontacter » donne aussi accès aux visiteurs intéressés « Sans coordonnées », pour lesquels aucun email n'est envoyé. Une recherche et un filtre par niveau (rappel demandé, chaud, tiède, froid) aident à s'y retrouver ; cochez des prospects puis « Supprimer la sélection » pour les effacer. Sinon, ils sont supprimés avec leur conversation.
+Les prospects qualifiés et les demandes de rappel des visiteurs sont aussi listés en tête de ce sous-onglet, section « Prospects à recontacter », et réunis pour tous vos corpus dans la page « Prospects » du menu. La liste s'ouvre sur « À contacter » : ceux qui ont laissé un email, un téléphone ou demandé un rappel. Le même menu donne accès aux visiteurs intéressés « Sans coordonnées », pour lesquels aucun email n'est envoyé, et aux prospects déjà suivis (« Contacté », « Client », « Sans suite »).
+
+« Ouvrir la fiche » d'un prospect permet de noter son nom, son entreprise, son email, son téléphone et une note, de changer son suivi et de relire sa conversation. À partir du palier PME, « Envoyer au CRM » transmet la fiche à l'outil branché sur le corpus.
+
+Un prospect est supprimé avec sa conversation, 90 jours après la dernière activité. Ceux passés en « Contacté » ou « Client » sont gardés, puis supprimés 3 ans après la dernière modification de leur fiche. Vous pouvez en supprimer à tout moment : cochez-les, puis « Supprimer la sélection ».
 
 Vous pouvez préciser ce qui fait un bon prospect pour vous (« Ce qui fait un bon prospect pour vous »), par exemple « budget minimum 5 000 €, zone Île-de-France, projet sous un mois ». Laissés vides, les critères sont génériques : besoin, budget, délai.
 

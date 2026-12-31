@@ -16,6 +16,7 @@ export interface LeadItem {
   /** Nom saisi dans la fiche, vide sinon. */
   name: string;
   status: LeadStatus;
+  hasConversation: boolean;
 }
 
 /** Étiquette seulement pour ce qui change l'ordre des rappels : tiède et froid n'aidaient à rien (17 tièdes sur 29, aucun joignable, 2026-12-31). */
@@ -42,6 +43,7 @@ export function toLeadItem(lead: Lead, chatbotId: string): LeadItem {
     createdAt: lead.createdAt,
     name: card ? [card.name, card.company].filter(Boolean).join(', ') : '',
     status: lead.status,
+    hasConversation: lead.conversationId !== null,
   };
 }
 

@@ -250,15 +250,15 @@ Au palier PME, le widget peut aussi proposer lui-même des créneaux libres. Les
 
 ## Le chatbot Corpus.ai peut-il récupérer les coordonnées des prospects ?
 
-Oui. La qualification des prospects de Corpus.ai, disponible dans tous les paliers, s'active dans l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations ». Le corpus pose alors quelques questions aux visiteurs intéressés, évalue leur maturité (chaud, tiède ou froid) et vous prévient par email dès qu'ils laissent un email ou un téléphone.
+Oui. La qualification des prospects de Corpus.ai, disponible dans tous les paliers, s'active dans l'onglet Réglages d'un corpus public, sous-onglet « Prospects et intégrations ». Le corpus pose alors quelques questions aux visiteurs intéressés, repère ceux qui sont prêts à avancer et vous prévient par email dès qu'ils laissent un email ou un téléphone.
 
 Vous pouvez préciser vos critères, par exemple un budget minimum, une zone d'intervention ou un délai. Vous pouvez aussi ajouter un lien de prise de rendez-vous, proposé aux visiteurs dont le projet est concret.
 
-Une adresse de notification doit être enregistrée dans le même sous-onglet pour recevoir les prospects par email. Sans elle, ils restent visibles dans la liste « Prospects à recontacter » du corpus. La page « Prospects » du menu réunit les prospects de tous vos corpus : recherche, filtres par corpus, par intérêt ou par coordonnées, et suppression.
+Une adresse de notification doit être enregistrée dans le même sous-onglet pour recevoir les prospects par email. Sans elle, ils restent visibles dans la liste « Prospects à recontacter » du corpus. La page « Prospects » du menu réunit les prospects de tous vos corpus : recherche, filtres par corpus et par suivi, fiche à compléter pour chacun, et suppression.
 
 ## Corpus.ai se connecte-t-il à mon CRM ?
 
-À partir du palier PME, Corpus.ai envoie automatiquement chaque prospect qualifié et chaque demande de rappel à une adresse de réception de votre choix : celle de votre CRM s'il en propose une, ou un outil d'automatisation comme Zapier ou Make qui fait le lien avec votre CRM. Le réglage se trouve dans l'onglet Réglages, sous-onglet « Prospects et intégrations », section « Envoi vers vos outils », avec un bouton pour envoyer un test.
+À partir du palier PME, Corpus.ai envoie automatiquement chaque prospect qualifié et chaque demande de rappel à une adresse de réception de votre choix : celle de votre CRM s'il en propose une, ou un outil d'automatisation comme Zapier ou Make qui fait le lien avec votre CRM. Le réglage se trouve dans l'onglet Réglages, sous-onglet « Prospects et intégrations », section « Envoi vers vos outils », avec un bouton pour envoyer un test. Vous pouvez aussi envoyer une fiche à la main, complétée par vos soins, avec « Envoyer au CRM » dans la fiche du prospect.
 
 Il n'existe pas encore de connexion directe à un CRM particulier. La connexion à HubSpot figure parmi les connecteurs prévus, sans date annoncée.
 

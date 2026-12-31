@@ -606,6 +606,7 @@ export interface Database {
           card?: string | null;
           status?: 'nouveau' | 'contacte' | 'client' | 'sans_suite';
           crm_sent_at?: string | null;
+          card_updated_at?: string | null;
         };
         Insert: {
           id?: string;
@@ -617,7 +618,7 @@ export interface Database {
           contact: string;
           created_at?: string;
         };
-        Update: { card?: string; status?: 'nouveau' | 'contacte' | 'client' | 'sans_suite'; crm_sent_at?: string };
+        Update: { card?: string; status?: 'nouveau' | 'contacte' | 'client' | 'sans_suite'; crm_sent_at?: string; card_updated_at?: string; conversation_id?: null };
       };
       document_trash: {
         Row: {
