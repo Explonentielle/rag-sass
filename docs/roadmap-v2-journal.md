@@ -2239,6 +2239,13 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : page Prospects (P6.38, premier point)
+
+- Demandée par le fondateur en voyant « 20 prospects » sur l'accueil sans endroit où les lire tous.
+- `app/dashboard/prospects/page.tsx` : les 1 000 plus récents de l'organisation, avec le total. La liste de l'onglet d'un corpus (`LeadsList`) sert aux deux ; `lib/agent/leadItems.ts` prépare les lignes et répartit une sélection par corpus, la route de suppression travaillant sur un corpus à la fois. Aucune migration, lecture et suppression soumises à la RLS.
+- Limite : aucune adresse n'ouvre une conversation précise, le lien mène aux conversations du corpus.
+- Tests : `leadItems.test.ts`. Aide 09 complétée et rechargée. Essai J120.
+
 ### 2026-12-31 : nouvel accueil du tableau de bord (P6.49, deuxième lot)
 
 - Retour du fondateur sur le premier lot : « je vois aucune modif ». Maquette montrée, validée avec « un peu vide, étoffe ».

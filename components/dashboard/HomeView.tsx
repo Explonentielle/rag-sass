@@ -82,10 +82,18 @@ function shortDay(iso: string) {
   return new Date(iso).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' });
 }
 
-function Metric({ value, label, detail, warn = false }: { value: string; label: string; detail: string; warn?: boolean }) {
+function Metric({ value, label, detail, warn = false, href }: { value: string; label: string; detail: string; warn?: boolean; href?: string }) {
   return (
-    <div className="bg-slate-900 p-5 sm:p-6">
-      <dt className="text-sm text-slate-300">{label}</dt>
+    <div className={`relative bg-slate-900 p-5 sm:p-6 ${href ? 'transition-colors hover:bg-slate-800' : ''}`}>
+      <dt className="text-sm text-slate-300">
+        {href ? (
+          <Link href={href} className="underline decoration-night-500 underline-offset-4 after:absolute after:inset-0">
+            {label}
+          </Link>
+        ) : (
+          label
+        )}
+      </dt>
       <dd className="mt-1.5">
         <span className={`block font-display text-[2.5rem] font-semibold leading-none tracking-[-0.03em] sm:text-[3.25rem] ${warn ? 'text-brass-300' : 'text-white'}`}>{value}</span>
         <span className="mt-2 block text-xs text-night-300">{detail}</span>
@@ -111,10 +119,11 @@ function Week({ week, corpora }: { week: HomeWeek; corpora: HomeCorpus[] }) {
         <Metric
           value={fr(week.unanswered)}
           label="Restées sans réponse"
+          href={week.unanswered > 0 ? '#questions-title' : undefined}
           warn={week.unanswered > 0}
           detail={answered === null ? 'aucune question cette semaine' : `${answered} % ont eu une réponse`}
         />
-        <Metric value={week.leads === null ? '…' : fr(week.leads)} label="Prospects" detail="coordonnées ou besoin notés" />
+        <Metric value={week.leads === null ? '…' : fr(week.leads)} label="Prospects" detail="coordonnées ou besoin notés" href="/dashboard/prospects" />
         <Metric
           value={fr(week.thumbsDown)}
           label="Avis négatifs"
@@ -335,7 +344,7 @@ export default function HomeView({
       {corpora.length > 0 && (
         <div className="grid gap-6 xl:grid-cols-2">
           <section aria-labelledby="questions-title" className="rounded-2xl bg-slate-50 p-6 sm:p-8">
-            <h2 id="questions-title" className={sectionTitle}>
+            <h2 id="questions-title" className={`scroll-mt-8 ${sectionTitle}`}>
               Ce qu’il manque à vos corpus
             </h2>
             <p className="mt-2 text-slate-600">Les questions de vos clients restées sans réponse ces 7 derniers jours.</p>
@@ -359,9 +368,14 @@ export default function HomeView({
           </section>
 
           <section aria-labelledby="leads-title" className="rounded-2xl bg-slate-50 p-6 sm:p-8">
-            <h2 id="leads-title" className={sectionTitle}>
-              Derniers prospects
-            </h2>
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 id="leads-title" className={sectionTitle}>
+                Derniers prospects
+              </h2>
+              <Link href="/dashboard/prospects" className={quietLink}>
+                Tous
+              </Link>
+            </div>
             <p className="mt-2 text-slate-600">Les visiteurs intéressés repérés par vos corpus.</p>
             {leads === null ? (
               <p className="mt-6 border-t border-slate-300 pt-5 text-slate-600">La liste n’a pas pu être lue. Rechargez la page.</p>
@@ -371,7 +385,7 @@ export default function HomeView({
               <ul className="mt-6">
                 {leads.map((l) => (
                   <li key={l.id} className="border-t border-slate-300">
-                    <Link href={`/dashboard/chatbots/${l.corpusId}?tab=leads`} className="group flex items-start justify-between gap-4 py-3.5">
+                    <Link href={`/dashboard/prospects?corpus=${l.corpusId}`} className="group flex items-start justify-between gap-4 py-3.5">
                       <span className="min-w-0">
                         <span className="line-clamp-2 break-words font-medium text-slate-900 group-hover:text-brand-700">{l.summary || 'Demande de rappel'}</span>
                         <span className="block break-words text-sm text-slate-600">{l.contact || 'Sans coordonnées'}</span>

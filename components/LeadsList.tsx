@@ -1,23 +1,14 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Card, Input, Select } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { ListSelectionBar, ShowMore, useListTools } from '@/components/ListTools';
-import { postBatch, runInBatches } from '@/lib/lists/batches';
-
-export interface LeadItem {
-  id: string;
-  /** « Rappel demandé », ou l'intérêt évalué. */
-  level: 'callback' | 'chaud' | 'tiede' | 'froid';
-  /** Coordonnées laissées, ou rappel demandé (roadmap V2 P6.33). */
-  reachable: boolean;
-  summary: string;
-  contact: string;
-  createdAt: string;
-}
+import { idsByCorpus, type LeadItem } from '@/lib/agent/leadItems';
+import { postBatch, runInBatches, type BatchResult } from '@/lib/lists/batches';
 
 const LEVELS: Record<LeadItem['level'], { label: string; className: string }> = {
   callback: { label: 'Rappel demandé', className: 'border-brand-200 bg-brand-50 text-brand-700' },
@@ -30,33 +21,51 @@ function formatLeadDate(iso: string): string {
   return new Date(iso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 }
 
-export default function LeadsList({ chatbotId, leads }: { chatbotId: string; leads: LeadItem[] }) {
+export default function LeadsList({
+  leads,
+  corpora,
+  initialCorpus = 'all',
+}: {
+  leads: LeadItem[];
+  /** Page Prospects : corpus à nommer et à filtrer ; absent dans l'onglet d'un corpus. */
+  corpora?: { id: string; name: string }[];
+  initialCorpus?: string;
+}) {
   const confirm = useConfirm();
   const router = useRouter();
-  const [group, setGroup] = useState<'reachable' | 'anonymous'>('reachable');
+  const [group, setGroup] = useState<'all' | 'reachable' | 'anonymous'>(corpora ? 'all' : 'reachable');
+  const [corpus, setCorpus] = useState(initialCorpus);
   const [level, setLevel] = useState<'all' | LeadItem['level']>('all');
   const [query, setQuery] = useState('');
   const [deleted, setDeleted] = useState<ReadonlySet<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
 
-  const kept = useMemo(() => leads.filter((l) => !deleted.has(l.id)), [leads, deleted]);
+  const corpusNames = useMemo(() => new Map(corpora?.map((c) => [c.id, c.name])), [corpora]);
+  const kept = useMemo(() => leads.filter((l) => !deleted.has(l.id) && (corpus === 'all' || l.chatbotId === corpus)), [leads, deleted, corpus]);
   const reachableCount = kept.filter((l) => l.reachable).length;
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return kept.filter(
-      (l) => l.reachable === (group === 'reachable') && (level === 'all' || l.level === level) && (!q || `${l.contact} ${l.summary}`.toLowerCase().includes(q))
+      (l) => (group === 'all' || l.reachable === (group === 'reachable')) && (level === 'all' || l.level === level) && (!q || `${l.contact} ${l.summary}`.toLowerCase().includes(q))
     );
   }, [kept, group, level, query]);
   const ids = useMemo(() => filtered.map((l) => l.id), [filtered]);
-  const tools = useListTools(ids, JSON.stringify([group, level, query]));
+  const tools = useListTools(ids, JSON.stringify([group, level, query, corpus]));
 
   async function remove(selection: string[]) {
     const s = selection.length > 1 ? 's' : '';
-    if (!(await confirm({ title: `Supprimer ${selection.length.toLocaleString('fr-FR')} prospect${s} ?`, message: 'La suppression est définitive. Les conversations restent dans l’onglet Suivi.', confirmLabel: 'Supprimer', tone: 'danger' }))) return;
+    if (!(await confirm({ title: `Supprimer ${selection.length.toLocaleString('fr-FR')} prospect${s} ?`, message: 'La suppression est définitive. Les conversations restent dans leur corpus, onglet Suivi.', confirmLabel: 'Supprimer', tone: 'danger' }))) return;
     setBusy(true);
     setMessage(null);
-    const result = await runInBatches(selection, (batch) => postBatch(`/api/chatbots/${chatbotId}/leads`, { action: 'delete', ids: batch }));
+    const result: Pick<BatchResult, 'doneIds' | 'count' | 'error'> = { doneIds: [], count: 0, error: null };
+    for (const [chatbotId, corpusIds] of idsByCorpus(leads, selection)) {
+      const part = await runInBatches(corpusIds, (batch) => postBatch(`/api/chatbots/${chatbotId}/leads`, { action: 'delete', ids: batch }));
+      result.doneIds.push(...part.doneIds);
+      result.count += part.count;
+      result.error = part.error;
+      if (part.error) break;
+    }
     setBusy(false);
     setDeleted((prev) => new Set([...prev, ...result.doneIds]));
     tools.clear();
@@ -67,9 +76,20 @@ export default function LeadsList({ chatbotId, leads }: { chatbotId: string; lea
 
   return (
     <div className="space-y-3">
-      <div className="grid gap-2 sm:grid-cols-[minmax(14rem,2fr)_auto_auto]">
-        <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher : email, téléphone, besoin…" aria-label="Rechercher un prospect" />
+      <div className={`grid gap-2 ${corpora ? 'sm:grid-cols-3 lg:grid-cols-[minmax(14rem,2fr)_minmax(0,1fr)_auto_auto]' : 'sm:grid-cols-[minmax(14rem,2fr)_auto_auto]'}`}>
+        <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher : email, téléphone, besoin…" aria-label="Rechercher un prospect" className={corpora ? 'sm:col-span-3 lg:col-span-1' : ''} />
+        {corpora && (
+          <Select value={corpus} onChange={(e) => setCorpus(e.target.value)} aria-label="Filtrer par corpus">
+            <option value="all">Tous les corpus</option>
+            {corpora.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </Select>
+        )}
         <Select value={group} onChange={(e) => setGroup(e.target.value as typeof group)} aria-label="Filtrer par coordonnées">
+          {corpora && <option value="all">Avec ou sans coordonnées ({kept.length.toLocaleString('fr-FR')})</option>}
           <option value="reachable">À recontacter ({reachableCount.toLocaleString('fr-FR')})</option>
           <option value="anonymous">Sans coordonnées ({(kept.length - reachableCount).toLocaleString('fr-FR')})</option>
         </Select>
@@ -86,7 +106,7 @@ export default function LeadsList({ chatbotId, leads }: { chatbotId: string; lea
       <Card className="divide-y divide-slate-100 overflow-hidden">
         {filtered.length === 0 ? (
           <p className="px-5 py-8 text-center text-sm text-slate-500">
-            {query || level !== 'all' ? 'Aucun prospect ne correspond à ces filtres.' : group === 'reachable' ? 'Personne à recontacter pour l’instant.' : 'Aucun visiteur sans coordonnées.'}
+            {query || level !== 'all' || corpora ? 'Aucun prospect ne correspond à ces filtres.' : group === 'reachable' ? 'Personne à recontacter pour l’instant.' : 'Aucun visiteur sans coordonnées.'}
           </p>
         ) : (
           <ListSelectionBar tools={tools} matchingIds={ids} noun="prospect" busy={busy}>
@@ -96,7 +116,8 @@ export default function LeadsList({ chatbotId, leads }: { chatbotId: string; lea
           </ListSelectionBar>
         )}
         {filtered.slice(0, tools.visibleIds.length).map((lead) => (
-          <label key={lead.id} className="flex cursor-pointer items-start gap-3 px-5 py-4 text-sm">
+          <div key={lead.id} className="px-5 py-4 text-sm">
+          <label className="flex cursor-pointer items-start gap-3">
             <input
               type="checkbox"
               checked={tools.isSelected(lead.id)}
@@ -113,6 +134,12 @@ export default function LeadsList({ chatbotId, leads }: { chatbotId: string; lea
               {lead.summary && <span className="mt-1.5 block whitespace-pre-line text-slate-600">{lead.summary}</span>}
             </span>
           </label>
+          {corpora && (
+            <Link href={`/dashboard/chatbots/${lead.chatbotId}?tab=conversations`} className="ml-8 mt-1.5 inline-block font-medium text-brand-700 hover:text-brand-800">
+              {corpusNames.get(lead.chatbotId)} : voir les conversations
+            </Link>
+          )}
+          </div>
         ))}
         <ShowMore tools={tools} total={filtered.length} />
       </Card>

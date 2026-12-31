@@ -223,6 +223,13 @@ export const ICONS = {
       <circle cx="12" cy="17" r="0.6" fill="currentColor" stroke="none" />
     </>
   ),
+  contact: (
+    <>
+      <circle cx="10" cy="8" r="3.5" />
+      <path d="M3.5 20a6.5 6.5 0 0 1 13 0" />
+      <path d="M17 8.5l1.6 1.6L21.5 7" />
+    </>
+  ),
   sidebar: (
     <>
       <rect x="3" y="4" width="18" height="16" rx="2" />

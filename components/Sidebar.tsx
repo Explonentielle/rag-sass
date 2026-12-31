@@ -68,6 +68,7 @@ function storeGroups(state: GroupState) {
 const MAIN_ITEMS = (overdueTasks: number): NavItem[] => [
   { id: 'accueil', label: 'Accueil', icon: ICONS.grid, href: '/dashboard', exact: true },
   { id: 'corpus', label: 'Corpus', icon: ICONS.index, href: '/dashboard/chatbots' },
+  { id: 'prospects', label: 'Prospects', icon: ICONS.contact, href: '/dashboard/prospects' },
   { id: 'taches', label: 'Actions', icon: ICONS.checkCircle, href: '/dashboard/tasks', badge: overdueTasks },
   // Documents générés retirés du menu le 2026-12-22 (aucun en prod) : la page reste, ouverte depuis le chat.
   { id: 'bibliotheque', label: 'Bibliothèque', icon: ICONS.document, href: '/dashboard/documents' },

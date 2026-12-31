@@ -254,7 +254,7 @@ Oui. La qualification des prospects de Corpus.ai, disponible dans tous les palie
 
 Vous pouvez préciser vos critères, par exemple un budget minimum, une zone d'intervention ou un délai. Vous pouvez aussi ajouter un lien de prise de rendez-vous, proposé aux visiteurs dont le projet est concret.
 
-Une adresse de notification doit être enregistrée dans le même sous-onglet pour recevoir les prospects par email. Sans elle, ils restent visibles dans la liste « Prospects à recontacter ».
+Une adresse de notification doit être enregistrée dans le même sous-onglet pour recevoir les prospects par email. Sans elle, ils restent visibles dans la liste « Prospects à recontacter » du corpus. La page « Prospects » du menu réunit les prospects de tous vos corpus : recherche, filtres par corpus, par intérêt ou par coordonnées, et suppression.
 
 ## Corpus.ai se connecte-t-il à mon CRM ?
 
