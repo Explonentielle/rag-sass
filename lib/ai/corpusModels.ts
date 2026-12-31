@@ -26,7 +26,7 @@ export const ALL_KNOWLEDGE_SECTIONS: KnowledgeSection[] = ['catalogue', 'pages',
 
 /** Déclinaison d'un catalogue, choisie à la création : modèle de champs et comportement de départ. */
 export interface CatalogVariant {
-  id: 'voyage' | 'materiaux' | 'catalogue';
+  id: 'voyage' | 'materiaux' | 'mode' | 'cycles' | 'jardinerie' | 'sport' | 'catalogue';
   label: string;
   templateId: string;
 }
@@ -67,6 +67,10 @@ export const CORPUS_MODELS: CorpusModel[] = [
     variants: [
       { id: 'voyage', label: 'Voyage (séjours, circuits, croisières)', templateId: 'catalogue-voyage' },
       { id: 'materiaux', label: 'Matériaux et produits techniques', templateId: 'catalogue-materiaux' },
+      { id: 'mode', label: 'Mode (vêtements, chaussures, accessoires)', templateId: 'catalogue-mode' },
+      { id: 'cycles', label: 'Vélos et accessoires', templateId: 'catalogue-cycles' },
+      { id: 'jardinerie', label: 'Jardinerie (plantes, jardin)', templateId: 'catalogue-jardinerie' },
+      { id: 'sport', label: 'Sport et plein air', templateId: 'catalogue-sport' },
       { id: 'catalogue', label: 'Autre catalogue', templateId: 'catalogue-conseil' },
     ],
   },
