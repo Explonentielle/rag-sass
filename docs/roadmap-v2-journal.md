@@ -2239,6 +2239,12 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : accès du support activé pour « Lire et créer » (P6.25)
+
+- Activé par Claude en base (`organizations.support_access = true`), à la demande du fondateur, avec l'accord oral du propriétaire de l'organisation, présent à ses côtés. Pour revenir en arrière, le propriétaire décoche « Accès du support » dans ses Paramètres.
+- Effet : la page d'administration affiche le texte des questions sans réponse de ses corpus (conversations de visiteurs, hors corbeille, 30 derniers jours) ; chaque lecture est inscrite dans `admin_access_log`.
+- Relevé en base avant l'activation (chiffres seulement, textes chiffrés) : Catalogue 2 conversations actives (4 questions, 1 réponse sans source) et 7 à la corbeille (10 questions, 1 sans source) ; Association 1 conversation à la corbeille (2 questions, 1 sans source).
+
 ### 2026-12-31 : quatre démos de plus et consignes de métier (P6.40)
 
 - Demandé par le fondateur, qui a créé les corpus vides « Démo Mode », « Démo Cycles », « Démo Jardinerie » et « Démo sport ». Claude a tout rempli et réglé par MCP.
