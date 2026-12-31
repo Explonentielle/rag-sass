@@ -61,6 +61,13 @@ export default function UsageGauge({
     </InfoTip>
   );
 
+  const audioHelp = (
+    <InfoTip label="Audio transcrit">
+      Vos réunions et notes vocales, transformées en texte pour que vos corpus Documents internes puissent y répondre. Elles s’ajoutent dans
+      l’onglet Connaissances du corpus. Le compteur, en minutes d’enregistrement, repart à zéro chaque mois.
+    </InfoTip>
+  );
+
   const notes = (
     <>
         {over && (
@@ -94,10 +101,10 @@ export default function UsageGauge({
             {limit !== null && <> sur {limit.toLocaleString('fr-FR')}</>}
           </p>
           <div className="order-last w-full [&>div]:mt-0 md:order-none md:w-auto md:flex-1">{percent !== null && <Bar percent={percent} over={over} />}</div>
-          {/* Rien d'utilisé, rien à surveiller : le quota complet reste dans Paramètres. */}
-          {minutesIncluded !== 0 && transcriptionMinutes > 0 && (
+          {minutesIncluded !== 0 && (
             <p className="text-sm text-slate-600">
-              Audio transcrit <strong className="font-semibold text-slate-900">{transcriptionMinutes}</strong>
+              Audio transcrit{audioHelp}
+              <strong className="ml-2 font-semibold text-slate-900">{transcriptionMinutes}</strong>
               {minutesIncluded !== null ? ` sur ${minutesIncluded}` : ''} min
             </p>
           )}
@@ -144,7 +151,7 @@ export default function UsageGauge({
         {minutesIncluded !== 0 && (
           <div className="mt-4 border-t border-slate-200 pt-4">
             <div className="flex items-baseline justify-between gap-2 text-sm">
-              <span className="text-slate-600">Transcription audio</span>
+              <span className="text-slate-600">Audio transcrit{audioHelp}</span>
               <span className="tabular-nums text-slate-900">
                 {transcriptionMinutes} min{minutesIncluded !== null ? ` / ${minutesIncluded}` : ''}
               </span>
