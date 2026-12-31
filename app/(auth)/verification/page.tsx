@@ -51,7 +51,7 @@ export default function VerificationPage() {
           <Logo />
         </div>
         <Card className="p-8">
-          <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-slate-900">Votre code</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-[-0.03em] text-slate-900">Votre code</h1>
           <p className="mt-1 text-sm text-slate-500">Ouvrez votre application de codes et saisissez les 6 chiffres affichés pour Corpus.ai.</p>
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="space-y-1.5">

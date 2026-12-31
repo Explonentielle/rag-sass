@@ -40,7 +40,7 @@ export function Wordmark({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
 
 export function Logo({ className = '' }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 font-display text-[17px] font-extrabold tracking-[-0.03em] ${className}`}>
+    <span className={`inline-flex items-center gap-2.5 font-display text-[17px] font-bold tracking-[-0.03em] ${className}`}>
       <LogoMark />
       <Wordmark />
     </span>

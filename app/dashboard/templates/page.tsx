@@ -57,7 +57,7 @@ export default async function TemplatesPage() {
     <div className="space-y-10">
       <div>
         <Eyebrow>Paramètres</Eyebrow>
-        <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">Modèles</h1>
+        <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.1] tracking-[-0.025em] text-slate-900 sm:text-[2.5rem]">Modèles</h1>
         <p className="mt-1 text-sm text-slate-500">
           Points de départ réutilisables d'un corpus à l'autre : son comportement
           {catalogAllowed ? ', et pour un catalogue produits, ses critères de recherche' : ''}.

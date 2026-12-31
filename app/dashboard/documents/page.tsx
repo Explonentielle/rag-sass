@@ -114,7 +114,7 @@ export default async function DocumentsPage({
     <div className="space-y-6">
       <div>
         <Eyebrow>Bibliothèque</Eyebrow>
-        <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">Documents importés</h1>
+        <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.1] tracking-[-0.025em] text-slate-900 sm:text-[2.5rem]">Documents importés</h1>
         <p className="mt-1 text-sm text-slate-600">
           {plural(total, 'document')} sur tous vos corpus · originaux : {formatBytes(storageUsed)}
           {storageLimit !== null ? ` sur ${formatBytes(storageLimit)}` : ''}

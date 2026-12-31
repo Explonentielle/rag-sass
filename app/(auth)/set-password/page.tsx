@@ -57,7 +57,7 @@ export default function SetPasswordPage() {
         </div>
 
         <Card className="p-8">
-          <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-slate-900">
+          <h1 className="font-display text-3xl font-semibold tracking-[-0.03em] text-slate-900">
             {reset ? 'Nouveau mot de passe' : 'Bienvenue sur Corpus.ai'}
           </h1>
           <p className="mt-1 text-sm text-slate-500">

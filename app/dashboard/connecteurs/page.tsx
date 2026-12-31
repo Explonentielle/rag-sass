@@ -76,7 +76,7 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
     <div className="space-y-8">
       <div className="max-w-2xl">
         <Eyebrow>Intégrations</Eyebrow>
-        <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">Connecteurs</h1>
+        <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.1] tracking-[-0.025em] text-slate-900 sm:text-[2.5rem]">Connecteurs</h1>
         <p className="mt-1 text-sm text-slate-500">
           Branchez vos outils pour que vos corpus travaillent avec vos fichiers et votre agenda. Pour chaque compte, vous
           choisissez ce qu&apos;il permet : importer, enregistrer, consulter l&apos;agenda ou y créer des rendez-vous. Un
@@ -106,7 +106,7 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
 
       {groups.map((group) => (
         <section key={group.title} className="space-y-3">
-          <h2 className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-brand-700">{group.title}</h2>
+          <h2 className="text-sm font-semibold text-brand-700">{group.title}</h2>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {group.items.map((c) => {
               const connection = c.provider ? byProvider.get(c.provider) : undefined;

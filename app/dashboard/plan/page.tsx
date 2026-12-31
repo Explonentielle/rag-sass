@@ -75,7 +75,7 @@ export default async function PlanPage({ searchParams: searchParamsPromise }: { 
     <div className="space-y-8">
       <div className="max-w-2xl">
         <Eyebrow>Paramètres</Eyebrow>
-        <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">Abonnement</h1>
+        <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.1] tracking-[-0.025em] text-slate-900 sm:text-[2.5rem]">Abonnement</h1>
         <p className="mt-1 text-sm text-slate-500">
           Chaque palier inclut un nombre de crédits par mois. 1 crédit couvre environ 2,5 questions courantes ; les
           questions sur de longs documents et l&apos;analyse de documents en consomment davantage. Le
@@ -113,11 +113,11 @@ export default async function PlanPage({ searchParams: searchParamsPromise }: { 
                 </span>
               )}
               <div>
-                <h2 className="font-display text-lg font-extrabold tracking-[-0.02em]">{PLAN_LABELS[p]}</h2>
+                <h2 className="font-display text-lg font-semibold tracking-[-0.02em]">{PLAN_LABELS[p]}</h2>
                 <p className={`mt-0.5 text-sm ${isCurrent ? 'text-night-300' : 'text-slate-500'}`}>{PLAN_TAGLINES[p]}</p>
               </div>
               <div>
-                <p className="font-display text-3xl font-extrabold tracking-[-0.03em]">
+                <p className="font-display text-3xl font-semibold tracking-[-0.03em]">
                   {PLAN_PRICE_FROM.includes(p) && (
                     <span className={`text-xs font-semibold tracking-normal ${isCurrent ? 'text-night-300' : 'text-slate-500'}`}>Dès </span>
                   )}

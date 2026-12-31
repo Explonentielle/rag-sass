@@ -98,7 +98,7 @@ export default async function TasksPage({ searchParams: searchParamsPromise }: {
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-xl">
           <Eyebrow>Suivi</Eyebrow>
-          <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">Actions</h1>
+          <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.1] tracking-[-0.025em] text-slate-900 sm:text-[2.5rem]">Actions</h1>
           <p className="mt-1 text-sm text-slate-500">
             Rendez-vous à planifier, relances, livrables : notez ce qui doit être fait, à l&apos;écrit ou à la voix. Les échéances déclenchent un rappel
             par email{user?.email ? <> à <span className="font-medium text-slate-700">{user.email}</span></> : ''}.

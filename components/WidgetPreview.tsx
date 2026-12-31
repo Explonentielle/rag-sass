@@ -73,7 +73,7 @@ export function WidgetPreview({
 
   return (
     <div className="space-y-3">
-      <p className="font-mono text-xs uppercase tracking-[0.1em] text-slate-500">Aperçu</p>
+      <p className="text-xs font-medium text-slate-500">Aperçu</p>
       <div className="h-[30rem] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-float">
         <ChatWidget
           chatbotId={chatbotId}

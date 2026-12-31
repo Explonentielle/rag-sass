@@ -43,7 +43,7 @@ export default function OrgSwitcher({ orgs, currentOrgId }: { orgs: Org[]; curre
 
   return (
     <div ref={menuRef} className="relative px-3 pb-3">
-      <p className="mb-1.5 px-1 font-mono text-xs uppercase tracking-[0.08em] text-slate-500">Organisation</p>
+      <p className="mb-1.5 px-1 text-xs font-medium text-slate-500">Organisation</p>
       <button
         ref={triggerRef}
         type="button"

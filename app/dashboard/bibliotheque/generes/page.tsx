@@ -71,7 +71,7 @@ export default async function GeneratedDocumentsPage({
     <div className="space-y-8">
       <div className="max-w-2xl">
         <Eyebrow>Bibliothèque</Eyebrow>
-        <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">Documents générés</h1>
+        <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.1] tracking-[-0.025em] text-slate-900 sm:text-[2.5rem]">Documents générés</h1>
         <p className="mt-1 text-sm text-slate-600">
           Comptes rendus, courriers, synthèses ou plans d’actions rédigés par vos corpus. Téléchargez-les en PDF
           ou en Word, envoyez-les par email, enregistrez-les dans Drive, OneDrive, Dropbox ou Notion, ou ajoutez-les à la

@@ -36,7 +36,7 @@ export default async function DemoProductPage({ params }: { params: Promise<{ sh
         <img src={row['Image']} alt="" className="w-full rounded-2xl border border-slate-200 bg-white" />
         <div>
           <p className="font-mono text-[13px] tracking-[0.1em] text-brand-700">{found.shop.name.toUpperCase()}</p>
-          <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em]">{row['Nom']}</h1>
+          <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em]">{row['Nom']}</h1>
           <p className="mt-3 leading-relaxed text-slate-600">{row['Description']}</p>
           <dl className="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white text-sm">
             {details.map(([k, v]) => (

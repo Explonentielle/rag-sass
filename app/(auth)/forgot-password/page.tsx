@@ -42,7 +42,7 @@ export default function ForgotPasswordPage() {
         </div>
 
         <Card className="p-8">
-          <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-slate-900">Mot de passe oublié</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-[-0.03em] text-slate-900">Mot de passe oublié</h1>
           {sent ? (
             <div className="mt-4 space-y-3 text-sm text-slate-600">
               <p>

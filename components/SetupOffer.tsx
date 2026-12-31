@@ -17,7 +17,7 @@ export default function SetupOffer({
         En option
       </span>
       <div className="min-w-0">
-        <Heading className="font-display text-xl font-extrabold tracking-[-0.02em] text-slate-900 sm:text-2xl">{SETUP_FEE_TITLE}</Heading>
+        <Heading className="font-display text-xl font-semibold tracking-[-0.02em] text-slate-900 sm:text-2xl">{SETUP_FEE_TITLE}</Heading>
         <p className="mt-1 text-[15px] leading-6 text-slate-600">
           S’ajoute à votre abonnement si vous préférez ne rien configurer vous-même.
         </p>
@@ -33,7 +33,7 @@ export default function SetupOffer({
         </ul>
       </div>
       <div className="flex flex-shrink-0 flex-col gap-4 border-t border-slate-200 pt-5 md:w-60 md:border-l md:border-t-0 md:pl-10 md:pt-0">
-        <p className="font-display text-[40px] font-extrabold leading-none tracking-[-0.03em] text-slate-900">
+        <p className="font-display text-[40px] font-semibold leading-none tracking-[-0.03em] text-slate-900">
           {SETUP_FEE}
           <span className="mt-1.5 block text-sm font-semibold tracking-normal text-slate-500">payés une seule fois</span>
         </p>

@@ -2239,6 +2239,12 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : style de l'application aligné sur l'accueil, premier lot (P6.49)
+
+- Demandé par le fondateur. Écarts relevés : l'accueil est en Instrument Sans, titres semi-gras ; l'application était en Work Sans pour le texte et Plus Jakarta Sans extra-gras pour les titres, avec des repères en capitales à chasse fixe (« 01 · À TRAITER »). Couleurs, boutons noirs et cartes étaient déjà communs.
+- Fait sur les composants partagés et les classes en dur : police Instrument Sans pour le texte et les titres (`app/layout.tsx`) ; `font-extrabold` devient `font-semibold` (le logo passe en `font-bold`, rendu inchangé puisque la police n'a pas de 800) ; interlettrage des grands titres -0,025 em au lieu de -0,035 em ; repère de section (`Eyebrow`) et six libellés en texte simple ; boutons `rounded-lg` comme ceux de l'accueil.
+- Non vérifié par Claude à l'écran pour le tableau de bord (connexion nécessaire) : test J117 ; pages publiques capturées après le déploiement.
+
 ### 2026-12-31 : audit de cohérence du produit et corrections (P6.48)
 
 - Audit en lecture seule par un agent : promesses de l'accueil, des paliers, des CGU, des pages d'aide et de l'interface comparées au code. Cohérents : prix, crédits, équivalent en questions, dépassement, mise en route, plafonds, contrôles de palier côté serveur, vouvoiement, hébergement.

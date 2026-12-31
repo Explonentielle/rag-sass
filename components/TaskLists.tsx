@@ -109,7 +109,7 @@ export default function TaskLists({ groups, calendarLabel, done }: { groups: Tas
         return (
           <section key={group.title} aria-label={group.title} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
             <h2
-              className={`flex items-center gap-2 border-b border-slate-100 px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.1em] ${
+              className={`flex items-center gap-2 border-b border-slate-100 px-5 py-3 text-sm font-semibold ${
                 group.tone === 'danger' ? 'text-danger-700' : 'text-brand-700'
               }`}
             >

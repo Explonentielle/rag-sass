@@ -16,7 +16,7 @@ export function Eyebrow({
   className?: string;
 }) {
   return (
-    <Tag id={id} className={`font-mono text-xs font-medium uppercase tracking-[0.1em] text-brand-700 ${className}`}>
+    <Tag id={id} className={`text-sm font-semibold text-brand-700 ${className}`}>
       {index !== undefined && <span className="text-slate-500">{String(index).padStart(2, '0')} · </span>}
       {children}
     </Tag>
@@ -43,7 +43,7 @@ export function PageHeader({
       <div className="min-w-0 max-w-4xl">
         {back}
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">
+        <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.1] tracking-[-0.025em] text-slate-900 sm:text-[2.5rem]">
           {title}
         </h1>
         {description && <div className="mt-2 max-w-2xl text-sm text-slate-600">{description}</div>}
@@ -99,7 +99,7 @@ export function Stat({
     <div className={`flex flex-col gap-2.5 rounded-2xl border p-5 ${brass ? 'border-brass-300 bg-brass-50' : 'border-slate-200 bg-white'}`}>
       <dt className={`text-xs font-semibold ${brass ? 'text-brass-700' : 'text-slate-600'}`}>{label}</dt>
       <dd className="flex items-end justify-between gap-3">
-        <span className={`font-display text-4xl font-extrabold leading-none tracking-[-0.035em] tabular-nums ${brass ? 'text-brass-700' : 'text-slate-900'}`}>
+        <span className={`font-display text-4xl font-semibold leading-none tracking-[-0.025em] tabular-nums ${brass ? 'text-brass-700' : 'text-slate-900'}`}>
           {value}
           {unit && <span className="ml-1 text-lg font-semibold tracking-normal text-slate-500">{unit}</span>}
         </span>

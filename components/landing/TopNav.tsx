@@ -17,7 +17,7 @@ export default function TopNav({ isLoggedIn, onLanding = false, active }: { isLo
   return (
     <div className="sticky top-0 z-30 border-b border-brand-100 bg-white/95 text-brand-950 backdrop-blur">
       <nav aria-label="Navigation principale" className="mx-auto flex h-[72px] w-full max-w-[75rem] items-center gap-8 px-5 sm:px-8">
-        <Link href="/" className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-[-0.03em]">
+        <Link href="/" className="flex items-center gap-2.5 font-display text-xl font-bold tracking-[-0.03em]">
           <LogoMark className="h-[30px] w-[30px]" />
           <Wordmark />
         </Link>

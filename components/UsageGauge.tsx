@@ -51,7 +51,7 @@ export default function UsageGauge({
   const minutesPercent = usagePercent(transcriptionMinutes, minutesIncluded);
 
   const planBadge = (
-    <span className="flex-shrink-0 font-mono text-xs uppercase tracking-[0.08em] text-slate-500">Palier {PLAN_LABELS[plan]}</span>
+    <span className="flex-shrink-0 text-xs font-medium text-slate-500">Palier {PLAN_LABELS[plan]}</span>
   );
 
   const creditHelp = (
@@ -87,7 +87,7 @@ export default function UsageGauge({
         {!compact && header}
 
         <div className={`${compact ? '' : 'mt-2'} flex items-baseline justify-between gap-3`}>
-          <p className="font-display text-4xl font-extrabold leading-none tracking-[-0.035em] tabular-nums text-slate-900">
+          <p className="font-display text-4xl font-semibold leading-none tracking-[-0.025em] tabular-nums text-slate-900">
             {formatCredits(credits)}
             {limit !== null && (
               <span className="ml-1 text-xl font-semibold tracking-normal text-slate-500">/ {limit.toLocaleString('fr-FR')}</span>

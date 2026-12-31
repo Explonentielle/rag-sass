@@ -102,7 +102,7 @@ export default async function SettingsPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Eyebrow>Organisation</Eyebrow>
-          <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">Paramètres</h1>
+          <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.1] tracking-[-0.025em] text-slate-900 sm:text-[2.5rem]">Paramètres</h1>
           <p className="mt-1 text-sm text-slate-500">
             {org.name} · palier {PLAN_LABELS[org.plan]} · vous êtes {ROLE_LABELS[org.role].toLowerCase()}
           </p>

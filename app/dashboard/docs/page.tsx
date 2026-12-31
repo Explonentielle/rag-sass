@@ -82,7 +82,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-3xl">
           <Eyebrow>Aide</Eyebrow>
-          <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-slate-900 sm:text-[2.5rem]">Documentation</h1>
+          <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.1] tracking-[-0.025em] text-slate-900 sm:text-[2.5rem]">Documentation</h1>
           <p className="mt-1 text-sm leading-relaxed text-slate-500">
             Tout ce qu&apos;il faut savoir pour créer vos corpus, les nourrir, les publier sur votre site et faire
             travailler vos documents, vos notes vocales et vos actions à mener.
@@ -125,7 +125,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
                 },
               ].map((s) => (
                 <Card key={s.n} className="p-5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-slate-900 font-display text-sm font-extrabold text-signal-400">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-slate-900 font-display text-sm font-bold text-signal-400">
                     {s.n}
                   </span>
                   <h3 className="mt-3 font-display font-bold text-slate-900">{s.t}</h3>

@@ -65,7 +65,7 @@ export default function CartDemo({ products }: { products: CartDemoProduct[] }) 
         15 secondes : l’assistant vous propose son aide. Sur un vrai site, le délai est de 4 minutes. La relance vient une seule fois par
         panier : passez la commande ou videz le panier pour recommencer. Rien n’est vendu ici.
       </p>
-      <h1 className="mt-8 font-display text-3xl font-extrabold tracking-[-0.03em]">Comptoir Verdel</h1>
+      <h1 className="mt-8 font-display text-3xl font-semibold tracking-[-0.03em]">Comptoir Verdel</h1>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {products.map((p) => {
           const inCart = cart.includes(p.ref);
