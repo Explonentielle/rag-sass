@@ -56,7 +56,7 @@ export default function UsageGauge({
 
   const creditHelp = (
     <InfoTip label="Crédits">
-      Chaque réponse de vos assistants consomme des crédits : 1 crédit pour 2 à 3 questions courantes. Les questions sur de longs
+      Chaque réponse de vos assistants consomme des crédits : 1 crédit pour environ 2,5 questions courantes. Les questions sur de longs
       documents, l’analyse et la lecture approfondie en consomment davantage. Le compteur repart à zéro chaque mois.
     </InfoTip>
   );
@@ -97,12 +97,14 @@ export default function UsageGauge({
         </div>
         {percent !== null ? <Bar percent={percent} over={over} /> : null}
 
-        {!compact && <p className="mt-2 text-xs text-slate-500">1 crédit couvre environ 2 à 3 questions courantes.</p>}
+        {!compact && <p className="mt-2 text-xs text-slate-500">1 crédit couvre environ 2,5 questions courantes.</p>}
 
         {over && (
           <p className="mt-2 text-xs font-medium text-danger-700">
             {overageMode === 'block'
-              ? "Quota atteint : vos corpus ne répondent plus jusqu'au mois prochain. Changez de palier ou activez le débit automatique."
+              ? plan === 'free'
+                ? "Quota atteint : vos corpus ne répondent plus jusqu'au mois prochain. Passez à un palier payant pour continuer."
+                : "Quota atteint : vos corpus ne répondent plus jusqu'au mois prochain. Changez de palier ou activez le débit automatique."
               : `Quota dépassé : vos corpus continuent, les crédits supplémentaires sont facturés ${OVERAGE_PRICE} les 100.`}
           </p>
         )}

@@ -20,8 +20,7 @@ const SECTIONS = [
   { id: 'widget', label: 'Intégrer le widget' },
   { id: 'prospects', label: 'Prospects et rendez-vous' },
   { id: 'taches', label: 'Actions et rappels' },
-  { id: 'documents-generes', label: 'Documents générés' },
-  { id: 'connecteurs', label: 'Connecteurs' },
+  { id: 'connecteurs', label: 'Connecteurs (bientôt)' },
   { id: 'credits', label: 'Crédits et paliers' },
   { id: 'donnees', label: 'Sécurité et données' },
   { id: 'depannage', label: 'Dépannage' },
@@ -117,7 +116,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
                 {
                   n: '2',
                   t: 'Ajouter des connaissances',
-                  b: 'Onglet Connaissances : fichiers, pages de votre site, enregistrements vocaux ou import depuis un connecteur. L’indexation prend quelques minutes.',
+                  b: 'Onglet Connaissances : fichiers, pages de votre site, enregistrements vocaux ou, bientôt, import depuis un connecteur. L’indexation prend quelques minutes.',
                 },
                 {
                   n: '3',
@@ -146,7 +145,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
                 <p>Répond à vos clients à partir de votre catalogue (CSV, Excel, JSON, ou flux produits XML au format Google Merchant, en fichier ou par son adresse) : prix, caractéristiques, disponibilité, recherche par critères. À partir du palier Pro. Public, avec son widget pour votre site.</p>
               </Item>
               <Item title="Site et FAQ">
-                <p>Répond aux visiteurs de votre site à partir de ses pages et de vos documents, qualifie les prospects, peut consulter votre agenda pour les demandes de rendez-vous. Public : ses documents sont consultables par vos visiteurs.</p>
+                <p>Répond aux visiteurs de votre site à partir de ses pages et de vos documents, qualifie les prospects, et, bientôt, consultera votre agenda pour les demandes de rendez-vous. Public : ses documents sont consultables par vos visiteurs.</p>
               </Item>
               <Item title="Documents internes">
                 <p>Pour vous ou votre équipe : documents internes, notes vocales, procédures. Peut relever les actions à mener dans vos enregistrements et rédiger des documents. Privé.</p>
@@ -272,7 +271,7 @@ export default async function DocsPage({ searchParams: searchParamsPromise }: { 
               <Item title="Qualification">
                 <p>Onglet Réglages, puis Prospects et intégrations, « Repérer les visiteurs intéressés » : le widget pose quelques questions aux visiteurs intéressés, note le prospect (chaud, tiède, froid) et vous prévient par email. Lien de prise de rendez-vous facultatif.</p>
               </Item>
-              <Item title="Rendez-vous avec votre agenda">
+              <Item title="Rendez-vous avec votre agenda (bientôt)">
                 <p>Onglet Réglages, puis Capacités, une fois Google Agenda ou Outlook connecté : le widget vérifie qu’un créneau est libre, puis vous transmet la demande (par email et dans vos actions) ou, si vous l’avez choisi et que le compte l’autorise, réserve directement dans votre agenda et invite le visiteur. Il propose lui-même des créneaux seulement si l’option est activée (palier PME). En semaine, de 9h à 18h.</p>
               </Item>
             </div>
@@ -316,24 +315,7 @@ function isValid(secret, timestamp, rawBody, header) {
             </div>
           </Section>
 
-          <Section id="documents-generes" title="Documents générés" intro="Depuis le chat d’un corpus Documents internes : le lien du document enregistré est donné dans la réponse.">
-            <div className="grid gap-4 md:grid-cols-2">
-              <Item title="Créer un document">
-                <p>Décrivez-le (avec un corpus comme source si besoin), partez de vos actions en cours, ou demandez-le dans le chat d’un corpus Documents internes : il rédige d’abord le texte, puis propose de l’enregistrer. Avec Notion connecté, choisissez une page comme modèle : le document en reprend les sections.</p>
-              </Item>
-              <Item title="Exporter et envoyer">
-                <p>Téléchargement en PDF ou Word ; envoi par email maintenant ou à une date planifiée, à 5 destinataires au plus ; enregistrement dans Google Drive, OneDrive ou Dropbox (dossier « Corpus.ai »), ou en page Notion.</p>
-              </Item>
-              <Item title="Mémoire d’un corpus">
-                <p>Ajouté à la mémoire, le document devient une source du corpus, mise à jour quand vous le modifiez.</p>
-              </Item>
-              <Item title="Automatismes">
-                <p>Réglages, puis Capacités : activer ou couper la création de documents, ajout automatique à la mémoire, envoi automatique à une adresse.</p>
-              </Item>
-            </div>
-          </Section>
-
-          <Section id="connecteurs" title="Connecteurs" intro="Page Connecteurs, à partir du palier Solo. Un compte connecté sert à toute l’organisation ; pour chacun, un administrateur choisit ses droits.">
+          <Section id="connecteurs" title="Connecteurs (bientôt)" intro="Bientôt disponibles : les comptes Google, Microsoft, Notion et Dropbox ne sont pas encore ouverts. Page Connecteurs, à partir du palier Solo. Un compte connecté sert à toute l’organisation ; pour chacun, un administrateur choisit ses droits.">
             <div className="grid gap-4 md:grid-cols-2">
               <Item title="Fichiers">
                 <p>Google Drive, OneDrive, Dropbox et pages Notion : importez depuis l’onglet Connaissances. Les originaux sont relus chaque jour et ré-indexés quand ils changent. Seuls les fichiers ou pages que vous choisissez sont accessibles.</p>

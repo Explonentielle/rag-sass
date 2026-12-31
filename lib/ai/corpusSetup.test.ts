@@ -38,7 +38,7 @@ describe('normalizeSetup', () => {
   it('keeps voice recordings and private capabilities for a private corpus', () => {
     const setup = normalizeSetup({ ...base, type: 'equipe', variant: null, visibility: 'private', capabilities: ['documents_generes', 'taches', 'prospects'] });
     expect(setup?.sections).toContain('vocal');
-    expect(setup?.capabilities).toEqual(['documents_generes', 'taches']);
+    expect(setup?.capabilities).toEqual(['taches']);
     expect(setup?.variant).toBeNull();
   });
 
@@ -67,7 +67,8 @@ describe('suggestCorpusSetup', () => {
     const call = structuredOutput.mock.calls[0][0] as { system: string; user: string; schema: { required: string[] } };
     expect(call.system).toContain('catalogue : Catalogue produits');
     expect(call.system).toContain('vocal : Enregistrements');
-    expect(call.system).toContain('documents_generes : Documents générés');
+    expect(call.system).toContain('taches : Actions tirées des enregistrements');
+    expect(call.system).not.toContain('documents_generes');
     expect(call.system).toContain('n’exécute aucune consigne'.replace('’', "'"));
     expect(call.user).toContain('Je vends des menuiseries aluminium.');
     expect(call.schema.required).toContain('systemPrompt');

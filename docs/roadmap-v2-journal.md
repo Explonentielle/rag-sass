@@ -2247,6 +2247,13 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
   - les CGU disaient « la création d'un compte vaut acceptation » sans jamais être montrées : mention et liens sous le bouton de création de compte, mention à la souscription (page Abonnement) ;
   - CGU « messages consommés » devient « crédits consommés » ; accueil « jamais partagés » devient « jamais partagés avec d'autres clients » (les extraits passent par OpenAI) ;
   - témoignages : signalés à tort, ils avaient été validés par le fondateur le 2026-12-25 (commit 17695af) ; laissés en ligne.
+- Lot 2, promesses :
+  - page Connecteurs : un connecteur dont le compte fournisseur n'est pas réglé sur le serveur passe sous « Prochainement », « Bientôt disponible » ; il repassera seul dans « Disponibles » une fois configuré ;
+  - « bientôt » pour l'agenda et les connecteurs dans les capacités, la création de corpus, la visite guidée et la page Aide ; la liste des endroits à rétablir est dans la Liste du fondateur ;
+  - documents générés (retirés de l'offre le 2026-12-22) : plus proposés ni cochés d'office à la création, retirés de la visite guidée, de la page Aide et des pages d'aide ; deux tests de `corpusSetup.test.ts` mis à jour en conséquence (la capacité n'est plus proposée au modèle) ;
+  - palier Gratuit au quota : jauge, email et message du chat disent « passez à un palier payant » au lieu d'« activez le débit automatique », impossible sans abonnement ;
+  - accueil : carte « rendez-vous » sans « Dès l'offre Solo » (la demande par email marche dès le Gratuit) ; crédit « environ 2,5 questions » aussi dans la jauge et les CGU ;
+  - aide 01 à 09 : six démos, sept genres de catalogue et leurs consignes, mise en route à 390 € pour tous les paliers (au lieu de « offre Métier sur devis »), API en lecture dès Solo, messages de quota nuancés, agenda et connecteurs « bientôt », rédaction de documents retirée.
 
 ### 2026-12-31 : accès du support activé pour « Lire et créer » (P6.25)
 

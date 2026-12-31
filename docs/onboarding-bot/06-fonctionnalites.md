@@ -61,7 +61,9 @@ Il n'existe pas encore de connexion directe à un CRM particulier : passez par Z
 
 ## Corpus.ai peut-il prendre des rendez-vous avec mon agenda ?
 
-Oui, à partir du palier Solo. Dans Corpus.ai, connectez d'abord votre agenda Google ou Outlook dans le menu Connecteurs, puis réglez la capacité Agenda dans l'onglet Réglages du corpus, sous-onglet Capacités.
+Bientôt. La connexion d'un agenda Google ou Outlook n'est pas encore ouverte dans Corpus.ai. En attendant, la qualification des prospects, disponible dès le palier Gratuit, recueille les demandes de rappel ou de rendez-vous des visiteurs et vous les envoie par email.
+
+À son ouverture, à partir du palier Solo, vous connecterez votre agenda dans le menu Connecteurs, puis réglerez la capacité Agenda dans l'onglet Réglages du corpus, sous-onglet Capacités.
 
 Pour un corpus public, deux modes existent :
 - **demande de rendez-vous** : le widget vérifie que le créneau demandé est libre, puis vous transmet la demande par email et dans vos Actions, et vous confirmez ;
@@ -120,15 +122,7 @@ Une question de ce type consomme plusieurs crédits, car chaque document est rel
 
 ## Corpus.ai peut-il rédiger des documents ?
 
-Oui. Demandez le document voulu (compte rendu, courrier, synthèse) dans le chat d'un corpus Documents internes. Corpus.ai rédige le texte, puis propose de l'enregistrer ; la réponse donne le lien du document enregistré.
-
-Un document généré peut être :
-- téléchargé en PDF ou en Word ;
-- envoyé par email, tout de suite ou à une date planifiée, à 5 destinataires au plus ;
-- enregistré dans Google Drive, OneDrive ou Dropbox (dossier « Corpus.ai ») ou en page Notion, si le connecteur est branché avec le droit d'enregistrer ;
-- ajouté à la mémoire d'un corpus, pour devenir une de ses sources.
-
-La rédaction de documents est disponible à partir du palier Solo.
+Plus dans les offres actuelles : la rédaction de documents enregistrés (comptes rendus, courriers, synthèses en PDF ou Word) a été retirée des offres de Corpus.ai en décembre 2026. Dans le chat, Corpus.ai peut toujours résumer, comparer ou reformuler vos documents dans sa réponse.
 
 ## Comment fonctionnent les Actions et les rappels dans Corpus.ai ?
 

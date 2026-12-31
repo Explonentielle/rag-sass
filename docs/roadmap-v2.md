@@ -209,7 +209,7 @@ Détail daté : `docs/roadmap-v2-journal.md`, section Phase 5.
 | P6.45 | Widget bloqué (rond gris) quand le site s'ouvre avec « www » | ✅ 2026-12-29 : une adresse autorisée vaut pour ses deux formes, avec et sans « www », même réglée hors de l'onglet Installer ; un widget bloqué reste invisible au lieu d'un rond gris. Aucune migration, aucun réglage client modifié. Test J109 |
 | P6.46 | Bouton « Ajouter au panier » sur les fiches produits du widget | 💡 2026-12-30 : le fondateur croyait la fonction présente ; elle n'existe pas (le widget montre la fiche avec un lien, chiffre un total et relance un panier rempli, P6.36). Proposition : un bouton sur la fiche, que `public/widget.js` transmet à la boutique, d'abord WooCommerce et Shopify, puis une ligne de code pour les autres sites. Attend le feu vert |
 | P6.47 | Groupes de corpus dans la liste (démos, clients, internes) | 💡 2026-12-31 : avis donné au fondateur, attend le feu vert |
-| P6.48 | Audit de cohérence du produit (promesses, paliers, textes, aide) | 🚧 2026-12-31 : audit fait ; lot 1 argent et légal corrigé (débit coupé au retour au palier Gratuit, conditions d'utilisation acceptées à l'inscription et à la souscription, « crédits » dans les CGU, « jamais partagés avec d'autres clients »), J114 |
+| P6.48 | Audit de cohérence du produit (promesses, paliers, textes, aide) | 🚧 2026-12-31 : audit fait ; lot 1 argent et légal corrigé (débit coupé au retour au palier Gratuit, conditions d'utilisation acceptées à l'inscription et à la souscription, « crédits » dans les CGU, « jamais partagés avec d'autres clients »), J114 ; lot 2 promesses corrigé (connecteurs « Prochainement » tant que leur compte n'est pas réglé, agenda et connecteurs « bientôt » dans l'app, la visite guidée, la documentation et l'aide, documents générés plus proposés, messages de quota du palier Gratuit, carte rendez-vous sans palier, aide : mise en route à 390 €, API, six démos, sept genres de catalogue, messages de quota), J115 |
 
 Détail daté : `docs/roadmap-v2-journal.md`, section Phase 6.
 
@@ -370,6 +370,9 @@ toi en priorité »), dans cet ordre :
   sections B à J.
 
 **5. Plus tard**
+- [ ] À l'ouverture des connecteurs, retirer « bientôt » : `lib/billing/plans.ts`, `lib/ai/corpusModels.ts`,
+  `lib/chat/corpusCapabilities.ts`, `components/OnboardingTour.tsx`, `app/dashboard/docs/page.tsx`, aide 02, 04, 06,
+  08 et 09 (la page Connecteurs, elle, suit d'elle-même la configuration).
 - [ ] Connecteurs (« on verra plus tard ») : comptes Google Cloud, Microsoft, Notion,
   Dropbox et leurs variables (`docs/deployment.md`, sections 8 à 11).
 - [ ] Lire et Créer : quand votre ami aura créé son compte, l'organisation passe en

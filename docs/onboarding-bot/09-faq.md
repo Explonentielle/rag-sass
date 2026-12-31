@@ -80,7 +80,7 @@ Les questions sur de longs documents, ou qui relisent toute une série de docume
 ## Que se passe-t-il quand mon quota de crédits Corpus.ai est épuisé ?
 
 Quand le quota mensuel de Corpus.ai est atteint, deux comportements sont possibles, à choisir dans Paramètres, section Organisation :
-- « Bloquer au quota » : vos corpus s'arrêtent de répondre jusqu'au mois suivant, et le widget n'est plus affiché sur votre site (vos visiteurs ne voient aucun message de quota) ;
+- « Bloquer au quota » : vos corpus s'arrêtent de répondre jusqu'au mois suivant, et le widget n'est plus affiché sur votre site (vos visiteurs ne voient en principe pas de message de quota) ;
 - « Débit automatique » : vos corpus continuent de répondre, et les crédits supplémentaires sont facturés 3 € par tranche de 100 crédits.
 
 Le débit automatique demande un moyen de paiement déjà enregistré. Pour éviter les surprises, Corpus.ai envoie des emails d'alerte à 80 % et à 100 % du quota, et une jauge montre la consommation en continu.
@@ -91,7 +91,7 @@ Corpus.ai se met en place en libre-service, sans développement. Les étapes son
 
 La lecture des contenus par Corpus.ai prend en général quelques minutes, selon le volume. Un gros catalogue est traité en arrière-plan, avec l'avancement affiché à l'écran.
 
-Le temps total dépend surtout de vos contenus : un indépendant avec une page de services démarre plus vite qu'un négoce avec des milliers de références. L'offre Métier, sur devis, prévoit un accompagnement à la mise en place.
+Le temps total dépend surtout de vos contenus : un indépendant avec une page de services démarre plus vite qu'un négoce avec des milliers de références. Pour ne rien configurer vous-même, la mise en route à 390 €, payée une seule fois et valable pour tous les paliers, comprend l'import de votre catalogue, le réglage de l'assistant et son installation sur votre site.
 
 ## Faut-il des compétences techniques pour utiliser Corpus.ai ?
 
@@ -113,7 +113,7 @@ Corpus.ai accepte :
 - à partir du palier Pro, les catalogues en CSV, TSV, JSON, JSON Lines ou Excel, les flux produits XML au format Google Merchant, en fichier ou par leur adresse, et le catalogue d'une boutique Shopify ou WooCommerce par l'adresse de la boutique ;
 - à partir du palier PME, les enregistrements vocaux faits depuis le navigateur.
 
-Les anciens fichiers Word au format .doc et les PDF protégés par mot de passe ne sont pas lus. À partir du palier Solo, Corpus.ai importe aussi des fichiers depuis Google Drive, OneDrive, Dropbox et Notion.
+Les anciens fichiers Word au format .doc et les PDF protégés par mot de passe ne sont pas lus. Bientôt, à partir du palier Solo, Corpus.ai importera aussi des fichiers depuis Google Drive, OneDrive, Dropbox et Notion.
 
 ## Mon catalogue change souvent : faut-il tout refaire dans Corpus.ai ?
 
@@ -242,7 +242,7 @@ Les crédits sont partagés par toute l'organisation. Les corpus privés sont ac
 
 ## Le chat Corpus.ai peut-il prendre des rendez-vous ?
 
-Oui, à partir du palier Solo, avec un agenda Google ou Outlook connecté dans le menu Connecteurs. Deux modes existent pour le widget Corpus.ai :
+Bientôt : la connexion d'un agenda Google ou Outlook n'est pas encore ouverte. En attendant, la qualification des prospects, dès le palier Gratuit, recueille les demandes de rappel ou de rendez-vous et vous les envoie par email. À son ouverture, à partir du palier Solo, deux modes existeront pour le widget Corpus.ai :
 - demande de rendez-vous : le widget vérifie que le créneau demandé est libre, puis vous transmet la demande, que vous confirmez ;
 - réservation directe : si vous l'avez choisi et que le compte connecté l'autorise, le widget réserve dans votre agenda et invite le visiteur.
 
@@ -323,7 +323,6 @@ Par défaut, les fichiers sont seulement enregistrés avec la conversation et jo
 Oui. Le type de corpus « Documents internes » de Corpus.ai est privé : il n'est accessible qu'aux membres de votre organisation, jamais depuis l'extérieur. Il aide votre équipe à retrouver une procédure, un contrat, une note ou le contenu d'une réunion enregistrée.
 
 Un corpus Documents internes peut aussi :
-- rédiger des comptes rendus, des courriers ou des synthèses ;
 - relever les actions à mener dans vos enregistrements, avec rappel par email ;
 - à partir du palier Solo, répondre sur un ensemble de documents (totaux, décomptes, comparaisons).
 
@@ -374,9 +373,9 @@ Corpus.ai ne propose pas de prise de rendez-vous en ligne : écrivez ou appelez 
 
 ## Corpus.ai propose-t-il un accompagnement à la mise en place ?
 
-L'offre Métier de Corpus.ai, sur devis, comprend un accompagnement à la mise en place, ainsi qu'un volume et des intégrations sur mesure. Pour en parler, contactez l'équipe Corpus.ai par email à adv.dev.france@gmail.com, par téléphone au 07 44 84 79 92 ou par WhatsApp.
+Oui, pour tous les paliers : la mise en route de Corpus.ai, à 390 € payés une seule fois, comprend l'import de votre catalogue, le réglage des critères de recherche et du ton de l'assistant, et son installation sur votre site. Elle se demande par le bouton « Nous contacter » de la page Tarifs. L'offre Métier, sur devis, ajoute un volume et des intégrations sur mesure. Pour en parler, contactez l'équipe Corpus.ai par email à adv.dev.france@gmail.com, par téléphone au 07 44 84 79 92 ou par WhatsApp.
 
-Les paliers Gratuit, Solo, Pro et PME fonctionnent en libre-service. L'application propose une visite guidée à la première connexion, que vous pouvez revoir à tout moment, et une documentation complète dans le menu Aide. La création assistée « Décrire mon besoin » propose aussi une configuration de départ à partir de quelques phrases.
+Sans mise en route, les paliers Gratuit, Solo, Pro et PME fonctionnent en libre-service. L'application propose une visite guidée à la première connexion, que vous pouvez revoir à tout moment, et une documentation complète dans le menu Aide. La création assistée « Décrire mon besoin » propose aussi une configuration de départ à partir de quelques phrases.
 
 ## Corpus.ai est-il disponible sur WhatsApp ?
 
@@ -414,6 +413,6 @@ Un cabinet de santé peut donc utiliser Corpus.ai pour les horaires, les démarc
 
 ## Corpus.ai peut-il répondre à partir de Google Drive ou Notion ?
 
-Oui, à partir du palier Solo. Corpus.ai importe des fichiers de Google Drive, OneDrive et Dropbox, ainsi que des pages Notion. Connectez d'abord le compte dans le menu Connecteurs, puis choisissez les fichiers ou les pages à importer depuis l'onglet Connaissances du corpus.
+Bientôt : les connecteurs ne sont pas encore ouverts. À leur ouverture, à partir du palier Solo, Corpus.ai importera des fichiers de Google Drive, OneDrive et Dropbox, ainsi que des pages Notion. Il faudra connecter le compte dans le menu Connecteurs, puis choisir les fichiers ou les pages à importer depuis l'onglet Connaissances du corpus.
 
 Seuls les fichiers et les pages que vous choisissez sont accessibles à Corpus.ai. Les originaux sont relus chaque jour et mis à jour dans le corpus quand ils changent. Un fichier de plus de 25 Mo n'est pas importé. Déconnecter un compte coupe l'accès, mais les documents déjà importés restent dans le corpus.

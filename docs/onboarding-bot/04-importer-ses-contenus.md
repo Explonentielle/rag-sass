@@ -6,7 +6,7 @@ Dans Corpus.ai, les contenus s'ajoutent depuis l'onglet Connaissances de chaque 
 - **des fichiers** : PDF, Word, tableurs, textes ou images ;
 - **des pages web** : une page précise ou plusieurs pages d'un site ;
 - **un catalogue produits** : un fichier avec un produit par ligne, ou le flux produits de votre boutique, à partir du palier Pro ;
-- **des connecteurs** : fichiers de Google Drive, OneDrive, Dropbox ou pages Notion, à partir du palier Solo ;
+- **des connecteurs** (bientôt disponibles) : fichiers de Google Drive, OneDrive, Dropbox ou pages Notion, à partir du palier Solo ;
 - **des enregistrements** : réunions et notes vocales, transcrits, pour les corpus privés, à partir du palier PME.
 
 Tout ce que vous ajoutez sert de base aux réponses du corpus, qui citent leur source. Par exemple, une agence de voyage peut combiner son catalogue de séjours, ses conditions générales en PDF et la page « Infos pratiques » de son site dans un même corpus.
@@ -178,7 +178,7 @@ Exemples : une boutique en ligne de 800 articles ou un négoce de 6 000 référe
 
 ## Comment importer depuis Google Drive, OneDrive, Dropbox ou Notion dans Corpus.ai ?
 
-Les connecteurs de Corpus.ai sont disponibles à partir du palier Solo. Ils sont récents et marqués « Nouveau » dans l'application.
+Les connecteurs de Corpus.ai seront disponibles à partir du palier Solo. Ils ne sont pas encore ouverts : dans le menu Connecteurs, ils apparaissent sous « Prochainement ». Voici comment ils fonctionneront.
 
 1. Dans le menu Connecteurs, connectez le compte voulu : Google (Drive et Agenda), Microsoft 365 (OneDrive et Outlook), Dropbox ou Notion. Un compte connecté sert à toute l'organisation, et un administrateur choisit ses droits.
 2. Dans l'onglet Connaissances d'un corpus, section Connecteurs, choisissez les fichiers ou les pages à importer.
@@ -219,7 +219,7 @@ Pour un catalogue, la liste des produits a sa propre recherche par nom.
 
 ## Comment retrouver ou supprimer plusieurs documents d'un corpus Corpus.ai ?
 
-Dans l'onglet Connaissances d'un corpus, les listes « Produits du catalogue », « Autres documents » (ou « Documents ») et « Corbeille » ont chacune une recherche par nom : tapez une partie du nom, puis « Chercher » ; « Effacer » revient à la liste complète. Elles affichent 25 lignes par page par défaut ; « Afficher 25, 50, 100, 200 ou 1000 par page » change ce nombre, et « Suivants » passe à la page d'après. La Bibliothèque (documents importés et documents générés) et la liste des conversations ont le même choix.
+Dans l'onglet Connaissances d'un corpus, les listes « Produits du catalogue », « Autres documents » (ou « Documents ») et « Corbeille » ont chacune une recherche par nom : tapez une partie du nom, puis « Chercher » ; « Effacer » revient à la liste complète. Elles affichent 25 lignes par page par défaut ; « Afficher 25, 50, 100, 200 ou 1000 par page » change ce nombre, et « Suivants » passe à la page d'après. La Bibliothèque et la liste des conversations ont le même choix.
 
 Pour supprimer plusieurs documents d'un coup, cherchez-les d'abord, puis « Tout sélectionner » : seuls les documents affichés sont sélectionnés. Par exemple, cherchez « categories » pour retrouver les pages de catégories ajoutées par erreur avec « Tout le site », affichez-en 1000 par page, sélectionnez tout et supprimez. Les documents supprimés vont à la corbeille, restaurables 30 jours.
 

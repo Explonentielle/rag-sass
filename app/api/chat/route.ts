@@ -240,7 +240,9 @@ export async function POST(request: Request) {
   if (blocked) {
     logWarn('chat.quota_blocked', { userId: user.id, chatbotId: chatbot.id });
     return new Response(
-      'Quota de crédits atteint pour ce mois. Passez à un palier supérieur ou activez le débit automatique dans Paramètres > Organisation.',
+      org.plan === 'free'
+        ? 'Quota de crédits atteint pour ce mois. Passez à un palier payant pour continuer (page Abonnement).'
+        : 'Quota de crédits atteint pour ce mois. Passez à un palier supérieur ou activez le débit automatique dans Paramètres > Organisation.',
       { status: 402 }
     );
   }

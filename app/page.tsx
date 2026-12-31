@@ -186,7 +186,7 @@ function Vendeur() {
     { title: 'Il montre vos produits', body: 'Photo, prix, disponibilité et bouton vers la fiche, directement dans la conversation.', note: `Dès l’offre ${PLAN_LABELS.pme}` },
     { title: 'Il calcule le total', body: 'Douze plaques et deux sacs d’enduit ? Il fait le compte avec vos prix, avant même la commande.' },
     { title: 'Il rattrape les paniers oubliés', body: 'Un panier rempli, puis plus rien ? Il propose son aide avant que le client s’en aille.', note: 'Sur demande, selon votre boutique' },
-    { title: 'Il prend les demandes de rendez-vous', body: 'Le client indique quand le rappeler : vous recevez la demande par email.', note: `Dès l’offre ${PLAN_LABELS.solo}` },
+    { title: 'Il prend les demandes de rendez-vous', body: 'Le client indique quand le rappeler : vous recevez la demande par email.' },
     { title: 'Il parle la langue du client', body: 'On lui écrit en anglais ou en espagnol ? Il répond dans la même langue, sans que vous ayez rien à traduire.' },
   ];
   return (

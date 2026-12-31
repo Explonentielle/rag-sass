@@ -244,8 +244,8 @@ export default function OnboardingTour({
             <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-slate-900">Ajoutez un document</h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
               Une brochure, une FAQ, une grille tarifaire : vos visiteurs pourront poser des questions dessus.
-              Étape facultative ; vous pourrez ajouter d'autres fichiers, des pages de votre site ou importer
-              depuis Google Drive, OneDrive, Dropbox ou Notion dans l'onglet Connaissances.
+              Étape facultative ; vous pourrez ajouter d'autres fichiers ou des pages de votre site dans
+              l'onglet Connaissances.
             </p>
             <div className="mt-4">
               <Button
@@ -328,20 +328,16 @@ export default function OnboardingTour({
             <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-600">
               <li>
                 <span className="font-medium text-slate-900">Capacités</span> : sur la page de chaque corpus,
-                activez la qualification des prospects, l'agenda pour les rendez-vous, le relevé des actions ou les documents
-                générés.
+                activez la qualification des prospects, le relevé des actions ou la lecture des fichiers
+                des visiteurs.
               </li>
               <li>
                 <span className="font-medium text-slate-900">Actions</span> : notez à l'écrit ou à la voix ce
                 qu'il y a à faire, avec rappel par email.
               </li>
               <li>
-                <span className="font-medium text-slate-900">Bibliothèque</span> : faites rédiger comptes rendus,
-                courriers ou synthèses, en PDF ou Word.
-              </li>
-              <li>
-                <span className="font-medium text-slate-900">Connecteurs</span> : branchez vos fichiers et votre
-                agenda.
+                <span className="font-medium text-slate-900">Connecteurs</span> : bientôt, vos fichiers et votre
+                agenda branchés directement.
               </li>
             </ul>
             <p className="mt-3 text-xs text-slate-500">

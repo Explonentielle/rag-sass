@@ -96,8 +96,8 @@ export const CORPUS_MODELS: CorpusModel[] = [
     label: 'Documents internes',
     tagline: 'Retrouve vos procédures, contrats et notes, pour vous ou votre équipe.',
     features: [
-      'Documents, Google Drive, OneDrive, Notion, Dropbox',
-      'Enregistrements de réunions transcrits, actions avec rappel',
+      'Documents, et bientôt Google Drive, OneDrive, Notion, Dropbox',
+      'Enregistrements de réunions transcrits (palier PME), actions avec rappel',
       "Jamais accessible depuis l'extérieur",
     ],
     allowedPlans: null,
@@ -152,7 +152,7 @@ export const SECTION_LABELS: Record<KnowledgeSection, string> = {
   catalogue: 'Catalogue produits (import, critères de recherche)',
   pages: 'Pages web',
   documents: 'Documents (PDF, Word, tableurs…)',
-  connecteurs: 'Connecteurs (Google Drive, OneDrive, Notion, Dropbox)',
+  connecteurs: 'Connecteurs (Google Drive, OneDrive, Notion, Dropbox), bientôt',
   vocal: 'Enregistrements de réunions et notes vocales',
   indexation_ia: 'Lecture approfondie par l’IA',
 };
@@ -165,15 +165,10 @@ export function parseSections(raw: unknown): KnowledgeSection[] | null {
 
 // Capacités proposées dès la création (roadmap V2 P6.3) : les autres se règlent
 // ensuite dans l'onglet Capacités. Chacune ne vaut que pour une visibilité.
+// Documents générés plus proposés depuis le retrait de l'offre (2026-12-22, audit P6.48) : le type les garde pour les corpus existants.
 export type CreationCapability = 'documents_generes' | 'taches' | 'prospects' | 'fichiers_visiteurs';
 
 export const CREATION_CAPABILITIES: { id: CreationCapability; label: string; description: string; visibility: 'public' | 'private' }[] = [
-  {
-    id: 'documents_generes',
-    label: 'Documents générés',
-    description: 'Compte rendu, courrier ou synthèse rédigés depuis le chat, gardés dans la Bibliothèque.',
-    visibility: 'private',
-  },
   {
     id: 'taches',
     label: 'Actions tirées des enregistrements',
@@ -183,7 +178,7 @@ export const CREATION_CAPABILITIES: { id: CreationCapability; label: string; des
   {
     id: 'prospects',
     label: 'Qualification des prospects',
-    description: 'Le bot recueille les coordonnées des visiteurs intéressés (onglet Leads).',
+    description: 'L’assistant recueille les coordonnées des visiteurs intéressés (onglet Prospects et intégrations).',
     visibility: 'public',
   },
   {
@@ -197,7 +192,7 @@ export const CREATION_CAPABILITIES: { id: CreationCapability; label: string; des
 export const DEFAULT_CAPABILITIES: Record<CorpusTypeId, CreationCapability[]> = {
   catalogue: ['prospects'],
   site: ['prospects'],
-  equipe: ['documents_generes', 'taches'],
+  equipe: ['taches'],
   analyse: [],
 };
 

@@ -38,11 +38,11 @@ Corpus.ai propose alors un type de corpus, un nom, un comportement, une visibili
 - **le comportement de départ** : le ton et les règles de réponse, choisis parmi des modèles adaptés au type ;
 - **la visibilité** : public (répond aux visiteurs de votre site par un widget) ou privé (réservé à votre équipe) ;
 - **les sections affichées** : catalogue, pages web, documents, connecteurs, enregistrements, lecture approfondie par l'IA ;
-- **les capacités** : par exemple la qualification des prospects pour un corpus public, ou les documents générés pour un corpus privé.
+- **les capacités** : par exemple la qualification des prospects pour un corpus public, ou le relevé des actions dans les enregistrements pour un corpus privé.
 
 Partout dans les réglages, une petite icône « i » à côté d'un réglage explique ce qu'il fait, avec un exemple : survolez-la, ou touchez-la sur téléphone.
 
-Pour un corpus Catalogue produits, Corpus.ai demande aussi le genre de catalogue : voyage, matériaux et produits techniques, ou autre catalogue. Pour une Analyse de documents, il demande le type de pièces à analyser, qui ne pourra plus être changé ensuite.
+Pour un corpus Catalogue produits, Corpus.ai demande aussi le genre de catalogue : voyage, matériaux et produits techniques, mode, vélos et accessoires, jardinerie, sport et plein air, ou autre catalogue. Pour une Analyse de documents, il demande le type de pièces à analyser, qui ne pourra plus être changé ensuite.
 
 ## Quels modèles de comportement Corpus.ai propose-t-il ?
 
@@ -50,6 +50,10 @@ Corpus.ai propose des modèles de comportement adaptés au type de corpus :
 - **Conseiller catalogue** : aide le client à trouver le bon produit selon ses critères, avec prix et lien ;
 - **Conseiller voyage** : séjours, circuits, croisières, avec destination, départ, durée, formule, prix et lien de réservation ;
 - **Conseiller matériaux** : caractéristiques, performances et certifications, renvoi au comptoir pour le prix ;
+- **Conseiller mode** : taille d'après le guide des tailles, matière, coupe, tenue complète ;
+- **Conseiller vélo** : taille du vélo selon la taille du cycliste, usage, équipement à prévoir ;
+- **Conseiller jardinerie** : exposition, arrosage, rusticité, plantes sans danger pour les animaux ;
+- **Conseiller sport et plein air** : activité, saison, températures, poids, équipement d'une sortie ;
 - **Accueil et informations** : services, horaires, tarifs et démarches ;
 - **Conseil et vente** : aide à choisir une offre et oriente vers un échange ou un rendez-vous ;
 - **Support client** : réponses à partir de vos FAQ, guides et procédures ;
@@ -89,7 +93,7 @@ La mise en place de Corpus.ai se fait en libre-service et ne demande aucun déve
 
 La lecture des contenus par Corpus.ai prend en général quelques minutes, selon le volume. Un gros catalogue est traité en arrière-plan, avec un suivi de l'avancement à l'écran.
 
-Le temps total dépend surtout de vos contenus : un indépendant avec une page de services et une FAQ démarre plus vite qu'un négoce avec des milliers de références. Pour un accompagnement à la mise en place, l'offre Métier le prévoit sur devis.
+Le temps total dépend surtout de vos contenus : un indépendant avec une page de services et une FAQ démarre plus vite qu'un négoce avec des milliers de références. Pour ne rien configurer vous-même, la mise en route proposée à 390 €, payée une seule fois et valable pour tous les paliers, comprend l'import de votre catalogue, le réglage de l'assistant et son installation sur votre site.
 
 ## Comment inviter mon équipe dans Corpus.ai ?
 

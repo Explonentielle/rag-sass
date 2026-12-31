@@ -64,9 +64,12 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
   const noticeDef = searchParams.connexion ? NOTICES[searchParams.connexion] : undefined;
   const noticeLabel = isConnectionProvider(searchParams.fournisseur) ? providerLabel(searchParams.fournisseur) : 'ce service';
 
+  // Un connecteur dont le compte fournisseur n'est pas réglé sur le serveur reste « Prochainement » : rien n'est promis avant.
+  const ready = (c: ConnectorDef) => !c.provider || getProviderConfig(c.provider) !== null;
+  const shownStatus = (c: ConnectorDef): ConnectorDef['status'] => (ready(c) ? c.status : 'planned');
   const groups: { title: string; items: ConnectorDef[] }[] = [
-    { title: 'Disponibles', items: CONNECTORS.filter((c) => c.status === 'available' || c.status === 'beta') },
-    { title: 'Prochainement', items: CONNECTORS.filter((c) => c.status === 'development' || c.status === 'planned') },
+    { title: 'Disponibles', items: CONNECTORS.filter((c) => shownStatus(c) === 'available' || shownStatus(c) === 'beta') },
+    { title: 'Prochainement', items: CONNECTORS.filter((c) => shownStatus(c) === 'development' || shownStatus(c) === 'planned') },
   ];
 
   return (
@@ -115,8 +118,8 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
                       <p className="text-xs font-medium uppercase tracking-wider text-slate-500">{c.category}</p>
                       <h3 className="mt-0.5 font-semibold text-slate-900">{c.name}</h3>
                     </div>
-                    <span className={`flex-shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[c.status]}`}>
-                      {CONNECTOR_STATUS_LABELS[c.status]}
+                    <span className={`flex-shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[shownStatus(c)]}`}>
+                      {CONNECTOR_STATUS_LABELS[shownStatus(c)]}
                     </span>
                   </div>
                   <p className="mt-2 text-sm text-slate-500">{c.description}</p>
@@ -133,7 +136,7 @@ export default async function ConnectorsPage({ searchParams: searchParamsPromise
                           canManage={canManage}
                         />
                       ) : (
-                        <p className="text-xs text-slate-500">Activation en cours sur cette installation.</p>
+                        <p className="text-xs text-slate-500">Bientôt disponible.</p>
                       )
                     ) : c.id === 'webhook' ? (
                       <Link href="/dashboard/chatbots?type=site" className="text-sm font-medium text-brand-700 hover:text-brand-800">

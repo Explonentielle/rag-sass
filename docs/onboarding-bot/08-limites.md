@@ -63,7 +63,7 @@ L'application de gestion reste à l'image de Corpus.ai. Pour un besoin d'agence 
 
 ## Corpus.ai propose-t-il une API, une connexion unique (SSO) ou un journal d'activité ?
 
-Corpus.ai ne propose pas d'API publique classique pour développeurs. L'accès programmé passe par le serveur compatible MCP, à partir du palier Solo, pensé pour les outils d'intelligence artificielle et d'automatisation (Claude Code, Claude Desktop, Cursor, n8n).
+Oui pour l'API : à partir du palier Solo, une API en lecture (liste des corpus, recherche, réponse) s'utilise avec une clé créée dans la page Connecteurs. Le serveur compatible MCP, aussi à partir du palier Solo, est pensé pour les outils d'intelligence artificielle et d'automatisation (Claude Code, Claude Desktop, Cursor, n8n).
 
 Corpus.ai ne propose pas de connexion unique d'entreprise (SSO). La connexion se fait par email et mot de passe, ou avec un compte Google.
 
@@ -84,7 +84,7 @@ Pour un site de plusieurs centaines de pages, ajoutez d'abord les pages qui rép
 Quelques limites à connaître sur les fichiers dans Corpus.ai :
 - les anciens fichiers Word en .doc ne sont pas acceptés : convertissez-les en .docx ;
 - les PDF protégés par mot de passe ne sont pas lus ;
-- un fichier importé par un connecteur (Drive, OneDrive, Dropbox) ne doit pas dépasser 25 Mo ;
+- un fichier importé par un connecteur (Drive, OneDrive, Dropbox), une fois les connecteurs ouverts, ne doit pas dépasser 25 Mo ;
 - un fichier envoyé par un visiteur ne doit pas dépasser 4 Mo, avec 5 fichiers au plus par conversation ;
 - un enregistrement vocal dure 90 minutes au plus, et la transcription est réservée aux paliers PME et Métier ;
 - un import de catalogue accepte 100 000 produits et 200 Mo au plus, et 50 Mo pour un flux importé par son adresse ;
@@ -94,7 +94,7 @@ Quelques limites à connaître sur les fichiers dans Corpus.ai :
 
 ## Quelles limites pour les rendez-vous pris par Corpus.ai ?
 
-Dans Corpus.ai, les rendez-vous pris par le widget suivent des règles fixes :
+La connexion d'un agenda n'est pas encore ouverte dans Corpus.ai. À son ouverture, les rendez-vous pris par le widget suivront des règles fixes :
 - ils se prennent en semaine uniquement, de 9 h à 18 h, heure de Paris ;
 - ces horaires ne sont pas réglables pour l'instant ;
 - seuls les agendas Google et Outlook sont pris en charge ;

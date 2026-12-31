@@ -23,8 +23,7 @@ Certaines actions consomment davantage de crédits :
 - une question qui s'appuie sur de longs documents ou sur un long historique de conversation ;
 - une question qui demande de relire toute une série de documents ;
 - l'analyse d'un document ;
-- la lecture approfondie par l'IA ;
-- la rédaction d'un document.
+- la lecture approfondie par l'IA.
 
 Ordres de grandeur, pour des questions courantes uniquement : les 400 crédits du palier Solo couvrent environ 1 000 questions par mois, les 1 000 crédits du palier Pro environ 2 500, les 3 000 crédits du palier PME environ 7 500.
 
@@ -129,7 +128,7 @@ Dans Corpus.ai, vous choisissez à l'avance ce qui se passe au-delà du quota me
 - **Bloquer au quota** : vos corpus s'arrêtent de répondre jusqu'au mois suivant ;
 - **Débit automatique** : vos corpus continuent de répondre, et les crédits supplémentaires sont facturés 3 € par tranche de 100 crédits.
 
-Avec « Bloquer au quota », le widget disparaît de votre site jusqu'au mois suivant (la bulle, la barre de recherche, et un message neutre « Cet assistant n'est pas disponible pour le moment » dans un cadre intégré à la main) : vos visiteurs ne voient jamais de message de quota. Il réapparaît de lui-même au début du mois suivant, ou une à deux minutes après un changement de palier ou le passage au débit automatique.
+Avec « Bloquer au quota », le widget disparaît de votre site jusqu'au mois suivant (la bulle, la barre de recherche, et un message neutre « Cet assistant n'est pas disponible pour le moment » dans un cadre intégré à la main) : vos visiteurs ne voient en principe pas de message de quota. Un visiteur qui avait déjà ouvert le widget à ce moment peut voir une fois « Cet assistant a atteint son quota pour ce mois ». Au palier Gratuit, le widget répond aussi à 5 crédits par jour au plus (environ 12 questions) ; au-delà, le visiteur voit « Cet assistant a atteint son nombre de réponses pour aujourd'hui ». Il réapparaît de lui-même au début du mois suivant, ou une à deux minutes après un changement de palier ou le passage au débit automatique.
 
 Le débit automatique nécessite un moyen de paiement déjà enregistré, donc un abonnement payant.
 

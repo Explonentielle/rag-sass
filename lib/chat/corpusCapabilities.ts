@@ -168,7 +168,7 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
       },
       {
         id: 'calendar',
-        label: 'Agenda',
+        label: 'Agenda (bientôt)',
         description:
           'Le corpus consulte vos disponibilités et, si le compte l’autorise, crée des rendez-vous à votre demande, après confirmation.',
         ...gated(plan, CONNECTORS_ALLOWED_PLANS, !!c.calendar_provider),
@@ -195,7 +195,7 @@ export function listCapabilities(c: CapabilityInput, plan: OrgPlan | null): Capa
       },
       {
         id: 'calendar',
-        label: 'Agenda et rendez-vous',
+        label: 'Agenda et rendez-vous (bientôt)',
         description:
           c.calendar_booking === 'book'
             ? 'Le widget vérifie vos disponibilités et réserve les rendez-vous directement dans votre agenda.'
