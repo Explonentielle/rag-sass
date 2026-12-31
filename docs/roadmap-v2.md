@@ -259,7 +259,7 @@ sur un premier ERP choisi avec un client pilote.
 Points ouverts qui attendent quelqu'un (le fondateur ou la prochaine session).
 Une note de passation s'écrit ici ; son récit daté va au journal.
 
-### Liste du fondateur (tenue à jour par Claude, dernière mise à jour 2026-12-29)
+### Liste du fondateur (tenue à jour par Claude, dernière mise à jour 2026-12-31)
 
 Tout ce qui attend une action du fondateur, dans l'ordre conseillé. Une ligne
 cochée est retirée à la session suivante.
@@ -271,28 +271,13 @@ cochée est retirée à la session suivante.
   « domaine public » (liens au journal, « maquette M, de vraies photos et des mots simples » et
   « quatre démos de plus et consignes de métier »).
   Claude ne peut pas le faire, ces sites refusent la lecture automatique. Puis essai J104.
-- [x] Stripe, nouveaux prix en mode test (P1.1) : variables Vercel posées par le fondateur,
-  19, 79 et 199 € vus à l'écran le 2026-12-28.
-- [x] Stripe (mode test) : portail client avec les nouveaux prix, anciens prix archivés
-  (fondateur, 2026-12-28).
-- [x] Sauvegardes (P6.17) mises en service par le fondateur le 2026-12-28 : première
-  sauvegarde réussie, contrôlée par Claude. Reste la copie hors du VPS (bloc 2).
 - [ ] Évaluation élargie (P3.33) : sur le VPS, exporter le grand catalogue Lire et Créer, puis copier
   `eval-donnees` sur le PC (commandes : `eval/README.md`, « Sur le VPS »). Les démos sont mesurées sans le VPS.
-- [x] Worker reconstruit par le fondateur le 2026-12-28, contrôlé par Claude (battement
-  `site-imports` présent). Tests J41 et J75 possibles.
-- [x] Service OCR recréé en Node 24 par le fondateur le 2026-12-28. Reste l'essai d'un
-  PDF scanné ou d'une photo (batterie A3).
-- [x] Migration `0082_product_stats.sql` (P6.34, suivi des clics) appliquée par
-  Claude le 2026-12-28.
 - [ ] « Démo matériaux » et « Association » n'ont pas d'adresse de notification : les
   prospects vont dans la liste, sans email (P6.35). Pour être prévenu, la renseigner dans Réglages, Prospects et
   intégrations, « Notifications par email ».
 
 **2. Avant le lancement**
-- [x] Accueil, témoignages (P6.43) : déjà validés par le fondateur le 2026-12-25 (commit 17695af),
-  signalés à tort le 2026-12-31. Reste à décider : ils parlent de l'ancien positionnement
-  (notes, patients, contrats), pas de la vente.
 - [ ] P0.2 acheter le nom de domaine, puis P0.3 le vérifier chez Resend et changer
   l'expéditeur SMTP de Supabase.
 - [ ] Comptes professionnels sur la seconde adresse email, l'adresse privée gardée pour le
@@ -312,24 +297,16 @@ cochée est retirée à la session suivante.
 - [ ] Sauvegardes hors du VPS : compartiment privé chez un fournisseur S3 en France
   (OVH Object Storage ou Scaleway) et clé limitée à ce compartiment, puis relancer
   `setup-backup.sh`. Sans cela, perdre le VPS fait perdre l'index et les sauvegardes.
-- [x] Copie de `.env.prod` du VPS gardée par le fondateur (2026-12-28). À refaire si une
-  variable change.
 - [ ] ⏸️ UptimeRobot, reporté par le fondateur le 2026-12-28 (pas urgent ; d'ici là, seul
   l'email quotidien prévient d'une panne) : moniteur sur
   `https://rag-sass-seven.vercel.app/api/health`, toutes les 5 minutes
   (`docs/deployment.md`, section 13).
 - [ ] P6.27 double authentification : l'activer sur votre compte administrateur
   (Paramètres, Mon compte) et garder la clé affichée.
-- [x] Supabase : SMTP Resend, modèles d'email « Reset Password » et « Invite user », mot de
-  passe oublié testé vers une autre adresse (fondateur, 2026-12-22).
 - [ ] Supabase : essai d'une invitation vers une adresse sans compte (P0.6) ; protection
   contre les mots de passe compromis (P0.7), encore signalée désactivée par Supabase le
   2026-12-28 (à enregistrer, ou réservée à l'offre payante).
-- [x] Vercel : `PRODUCT_OWNER_EMAIL` et `CRON_SECRET` posées depuis le 2026-11-29, confirmé
-  par le fondateur le 2026-12-28. Ne plus le redemander.
 - [ ] Vercel : régler la conservation des déploiements.
-- [x] Bot de support : les neuf pages d'aide de `docs/onboarding-bot/` rechargées par
-  Claude le 2026-12-28 (nouveaux prix, mise en route à 390 €, prospects compris).
 
 **3. À décider**
 - [ ] P3.31 essai sur une version à part : sauter le tri par l'IA quand les critères
@@ -361,6 +338,7 @@ toi en priorité »), dans cet ordre :
   J95 clics (migration 0082 appliquée le 2026-12-28), J96 page « Démos » ouverte en haut,
   J97 prospects sans adresse de notification, J98 relance de panier. Livré le 2026-12-28 :
   J99 encadré « Mise en route ».
+- [ ] Livrés du 2026-12-29 au 2026-12-31 : J104 accueil en photos, J105 votre démo, J106 à J108 listes, J109 widget avec et sans « www », J110 et J111 textes de l'accueil, J112 six démos, J113 consignes de métier, J114 à J116 corrections de l'audit.
 - [ ] Avant le lancement : J77 suppression d'un corpus par un membre, J78 et J79
   Stripe en mode test, J87 inscription dans deux onglets, J88 dictée.
 - [ ] Après les actions du VPS : J36 sauvegarde et restauration d'essai, J41 et J75.
