@@ -2243,7 +2243,7 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 
 - Demandé par le fondateur, avec un doute sur l'intérêt des prospects tièdes. Relevé en base sur son organisation : 29 prospects, dont 17 tièdes et 2 froids, aucun de ces 19 avec des coordonnées.
 - Affichage autour d'une question, peut-on recontacter la personne : « À contacter » (coordonnées ou rappel demandé, pas encore contactée) par défaut, « Sans coordonnées » à part. Seules étiquettes : « Prioritaire » (chaud) et « Rappel demandé ». Accueil : prospects à contacter sur le total des intéressés. La note chaud, tiède, froid reste enregistrée, dans l'email et dans le webhook : la conduite du bot en dépend.
-- Fiche `/dashboard/prospects/[leadId]` : informations de l'équipe chiffrées ensemble dans `leads.card`, suivi, date d'envoi (migration 0083, pas encore appliquée ; sans elle, fiche en lecture seule). Ce que le visiteur a dit n'est jamais modifiable.
+- Fiche `/dashboard/prospects/[leadId]` : informations de l'équipe chiffrées ensemble dans `leads.card`, suivi, date d'envoi (migration 0083, appliquée le même jour avec l'accord du fondateur ; droits vérifiés en base). Ce que le visiteur a dit n'est jamais modifiable.
 - « Envoyer au CRM » : webhook déjà réglé du corpus, évènement `lead.transferred`, palier PME.
 - Clés d'accès (page Connecteurs) : actives seulement, révoquées repliées dans leur propre bloc ; le bouton restait « Voir » au milieu de la liste une fois ouvert.
 - Limite : la fiche s'efface avec sa conversation (90 jours). Dit sur la fiche ; décision dans la Liste du fondateur. Essais J122 et J123.
