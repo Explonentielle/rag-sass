@@ -1,6 +1,5 @@
 import type { ChatbotStats } from '@/lib/chat/chatbotStats';
 import { corpusKind, corpusTypeOf, type CorpusKind } from '@/lib/ai/corpusModels';
-import { demoPhoto } from '@/lib/landing/shops';
 import type { CorpusTypeId } from '@/types/database';
 
 /** Corpus tel que ses cartes le montrent (accueil du tableau de bord et page Corpus). */
@@ -28,7 +27,7 @@ export function toCorpusCard(bot: CorpusRow, stats: ChatbotStats | null, covers:
     type: corpusTypeOf(bot),
     kind: corpusKind(bot.use_case),
     isPublic: bot.is_public,
-    photo: covers.get(bot.id) ?? demoPhoto(bot.id),
+    photo: covers.get(bot.id) ?? null,
     stats: stats && { questions: stats.questions, unanswered: stats.unansweredQuestions, daily: stats.daily.map((d) => d.questions) },
   };
 }

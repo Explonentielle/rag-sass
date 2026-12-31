@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { MAX_SUGGESTED_QUESTIONS, MAX_SUGGESTED_QUESTION_CHARS } from '@/lib/chat/widgetAppearance';
 import { demoProductCard } from './demoCatalogs';
 import { PUBLIC_DEMOS } from './demos';
-import { demoPhoto, LANDING_SHOPS } from './shops';
+import { LANDING_SHOPS } from './shops';
 
 const catalogOf = (demoId: string) => PUBLIC_DEMOS.find((d) => d.id === demoId)!.shop;
 
@@ -26,11 +26,6 @@ describe('cartes de la page d’accueil', () => {
       expect(card!.images, ref).toHaveLength(1);
       expect(card!.availability, ref).toBeTruthy();
     }
-  });
-
-  it('donne la photo d’un corpus de démonstration, aucune pour un autre', () => {
-    for (const d of PUBLIC_DEMOS) expect(demoPhoto(d.corpusId)).toMatch(/^\/landing\/photos\//);
-    expect(demoPhoto('00000000-0000-0000-0000-000000000000')).toBeNull();
   });
 
   it('n’emploie ni référence ni terme de métier dans les textes', () => {

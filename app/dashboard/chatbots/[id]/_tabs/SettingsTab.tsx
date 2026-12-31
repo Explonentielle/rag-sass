@@ -11,7 +11,6 @@ import { visibilityOf } from '@/lib/chat/corpusVisibility';
 import { InfoTip } from '@/components/ui/InfoTip';
 import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
 import { coverUrl } from '@/lib/dashboard/corpusCover';
-import { demoPhoto } from '@/lib/landing/shops';
 import { createClient } from '@/lib/supabase/server';
 import { TabSection, type TabProps } from './shared';
 
@@ -29,7 +28,7 @@ export default async function SettingsTab({ chatbot }: TabProps) {
           <CorpusCoverForm
             chatbotId={chatbot.id}
             type={type}
-            initialPhoto={coverUrl(chatbot.id, chatbot.cover, (path) => getLogoPublicUrl(supabase, path)) ?? demoPhoto(chatbot.id)}
+            initialPhoto={coverUrl(chatbot.id, chatbot.cover, (path) => getLogoPublicUrl(supabase, path))}
           />
         )}
         <Card className="divide-y divide-slate-100 text-sm">
