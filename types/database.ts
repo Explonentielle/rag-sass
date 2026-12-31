@@ -589,6 +589,13 @@ export interface Database {
         Update: { restored_at?: string | null; previous?: McpWritePrevious | null };
       };
       /** Migration 0082 : compteurs par produit et par jour, écrits par product_stats_hit. */
+      /** Migration 0085. */
+      ignored_questions: {
+        Row: { chatbot_id: string; question_key: string; created_at: string };
+        Insert: { chatbot_id: string; question_key: string; created_at?: string };
+        Update: never;
+        Relationships: [];
+      };
       product_stats: {
         Row: { chatbot_id: string; day: string; product: string; shown: number; clicks: number };
         Insert: never;

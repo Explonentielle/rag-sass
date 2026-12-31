@@ -12,6 +12,8 @@ import { logError } from '@/lib/logger';
 export const STATS_WINDOW_DAYS = 30;
 const MAX_ROWS = 6000;
 const MAX_LIST_ITEMS = 10;
+// Plus large que l'affichage : les questions traitées ou écartées en sont retirées ensuite.
+const MAX_UNANSWERED = 100;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export interface StatsMessageRow {
@@ -175,7 +177,7 @@ export function computeChatbotStats(
     topQuestions: groupByQuestion(questionRows.map((r) => ({ question: r.content, createdAt: r.created_at })))
       .filter((q) => q.count >= 2)
       .slice(0, MAX_LIST_ITEMS),
-    unanswered: groupByQuestion(unansweredEntries).slice(0, MAX_LIST_ITEMS),
+    unanswered: groupByQuestion(unansweredEntries).slice(0, MAX_UNANSWERED),
     downvoted,
     truncated: opts.truncated ?? false,
   };

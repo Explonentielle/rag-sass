@@ -24,11 +24,11 @@ function Cover({ corpus, sizes }: { corpus: CorpusHeaderData; sizes: string }) {
 }
 
 /** En-tête d'un corpus : grand avec sa photo dans l'onglet Aperçu, réduit dans les autres pour laisser la place au travail. */
-export default function CorpusHeader({ corpus, large }: { corpus: CorpusHeaderData; large: boolean }) {
+export default function CorpusHeader({ corpus, large, testing = false }: { corpus: CorpusHeaderData; large: boolean; /** Onglet du chat déjà ouvert : pas de bouton pour y aller. */ testing?: boolean }) {
   const { kind, isPublic } = corpus;
   const base = `/dashboard/chatbots/${corpus.id}`;
   const type = [CORPUS_TYPE_LABELS[corpus.type], corpus.format].filter(Boolean).join(', ');
-  const chat = { href: `${base}/chat`, label: kind === 'site' ? 'Tester le chat' : 'Ouvrir le chat' };
+  const chat = { href: `${base}?tab=utiliser`, label: kind === 'site' ? 'Tester' : 'Interroger' };
   const back = (
     <Link href="/dashboard/chatbots" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
       ← Corpus
@@ -92,7 +92,7 @@ export default function CorpusHeader({ corpus, large }: { corpus: CorpusHeaderDa
             Exporter en CSV
           </a>
         ) : (
-          <ButtonLink href={chat.href}>{chat.label}</ButtonLink>
+          !testing && <ButtonLink href={chat.href}>{chat.label}</ButtonLink>
         )}
       </header>
     </div>

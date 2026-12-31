@@ -1,5 +1,11 @@
+import AnswerQuestionForm from '@/components/AnswerQuestionForm';
+import RestoreQuestionButton from '@/components/RestoreQuestionButton';
 import { Card } from '@/components/ui/Card';
 import type { ChatbotStats, QuestionCount } from '@/lib/chat/chatbotStats';
+import { questionDetail } from '@/lib/dashboard/corpusOverview';
+import type { OpenQuestions } from '@/lib/dashboard/openQuestions';
+
+const OPEN_SHOWN = 10;
 
 function formatDay(isoDay: string): string {
   const [, month, day] = isoDay.split('-');
@@ -104,11 +110,59 @@ function QuestionList({
   );
 }
 
+/** Questions sans réponse à traiter sur place : y répondre, les écarter, ou rétablir une question écartée. */
+function OpenQuestionList({ chatbotId, isPublic, open }: { chatbotId: string; isPublic: boolean; open: OpenQuestions }) {
+  return (
+    <Card className="p-4">
+      <p id="sans-reponse" className="scroll-mt-8 text-sm font-medium text-slate-900">Questions sans réponse</p>
+      <p className="mt-0.5 text-xs text-slate-500">
+        Le corpus n’a rien trouvé dans vos contenus pour y répondre : écrivez la réponse, ou ignorez la question si elle est hors sujet. Les
+        salutations et remerciements ne sont pas comptés.
+      </p>
+      {open.list.length === 0 ? (
+        <p className="mt-3 text-sm text-slate-500">Aucune question à traiter sur la période.</p>
+      ) : (
+        <ul className="mt-3">
+          {open.list.slice(0, OPEN_SHOWN).map((q) => (
+            <AnswerQuestionForm key={q.question} chatbotId={chatbotId} question={q.question} isPublic={isPublic} detail={questionDetail(q)} />
+          ))}
+        </ul>
+      )}
+      {open.list.length > OPEN_SHOWN && (
+        <p className="border-t border-slate-300 pt-3 text-sm text-slate-600">
+          Les {OPEN_SHOWN} plus posées sur {open.list.length}. Les suivantes apparaissent quand celles-ci sont traitées.
+        </p>
+      )}
+      {open.ignored.length > 0 && (
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer font-medium text-slate-700">
+            {open.ignored.length} question{open.ignored.length > 1 ? 's ignorées' : ' ignorée'}
+          </summary>
+          <ul className="mt-2 divide-y divide-slate-100">
+            {open.ignored.map((q) => (
+              <li key={q.question} className="flex items-center justify-between gap-3 py-2">
+                <span className="min-w-0 break-words text-slate-700">{excerpt(q.question, 160)}</span>
+                <RestoreQuestionButton chatbotId={chatbotId} question={q.question} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </Card>
+  );
+}
+
 export default function ChatbotStatsPanel({
   stats,
+  open,
+  chatbotId,
+  isPublic,
   useDocuments,
 }: {
   stats: ChatbotStats;
+  open: OpenQuestions;
+  chatbotId: string;
+  isPublic: boolean;
   useDocuments: boolean;
 }) {
   if (stats.questions === 0) {
@@ -145,12 +199,7 @@ export default function ChatbotStatsPanel({
 
       <div className="grid gap-4 lg:grid-cols-2">
         {useDocuments && (
-          <QuestionList
-            title="Questions sans réponse"
-            description="Vraies questions pour lesquelles le corpus n'a trouvé aucun passage dans vos documents : ajoutez ces informations pour qu'il puisse y répondre. Les salutations, remerciements et remarques sur le chat ne sont pas comptés."
-            empty="Aucune question sans réponse sur la période."
-            items={stats.unanswered}
-          />
+          <OpenQuestionList chatbotId={chatbotId} isPublic={isPublic} open={open} />
         )}
         <QuestionList
           title="Questions les plus posées"
@@ -161,7 +210,7 @@ export default function ChatbotStatsPanel({
       </div>
 
       <Card className="p-4">
-        <p className="text-sm font-medium text-slate-900">Réponses jugées pas utiles</p>
+        <p id="pas-utiles" className="scroll-mt-8 text-sm font-medium text-slate-900">Réponses jugées pas utiles</p>
         <p className="mt-0.5 text-xs text-slate-500">
           Les visiteurs ont cliqué sur « pas utile » : ce sont les réponses à améliorer, en précisant vos documents ou le prompt.
         </p>

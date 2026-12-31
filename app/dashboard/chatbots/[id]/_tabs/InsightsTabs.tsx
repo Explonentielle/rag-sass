@@ -6,6 +6,7 @@ import ConversationsPanel from '@/components/ConversationsPanel';
 import { Card } from '@/components/ui/Card';
 import { listAllConversationsForChatbot } from '@/lib/chat/conversations';
 import { loadChatbotStats } from '@/lib/chat/chatbotStats';
+import { loadOpenQuestions } from '@/lib/dashboard/openQuestions';
 import { TabSection, type TabProps } from './shared';
 
 export async function StatsTab({ chatbot }: TabProps) {
@@ -17,6 +18,7 @@ export async function StatsTab({ chatbot }: TabProps) {
     loadChatbotStats(supabase, chatbot.id, { visitorsOnly: chatbot.is_public }).catch(() => null),
     chatbot.is_public ? loadSalesResults(supabase, chatbot.id) : null,
   ]);
+  const [open] = await loadOpenQuestions(supabase, [{ id: chatbot.id, stats }]);
 
   return (
     <div className="space-y-10">
@@ -33,8 +35,8 @@ export async function StatsTab({ chatbot }: TabProps) {
             : 'Activité sur les 30 derniers jours.'
         }
       >
-        {stats ? (
-          <ChatbotStatsPanel stats={stats} useDocuments={chatbot.use_documents} />
+        {stats && open ? (
+          <ChatbotStatsPanel stats={stats} open={open} chatbotId={chatbot.id} isPublic={chatbot.is_public} useDocuments={chatbot.use_documents} />
         ) : (
           <Card className="px-5 py-6 text-center text-sm text-slate-500">Statistiques indisponibles pour le moment.</Card>
         )}

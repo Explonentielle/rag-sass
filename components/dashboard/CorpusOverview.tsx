@@ -4,13 +4,15 @@ import { barHeight } from '@/components/dashboard/barHeight';
 import { ButtonLink } from '@/components/ui/Button';
 import type { LeadItem } from '@/lib/agent/leadItems';
 import type { ChatbotStats, QuestionCount } from '@/lib/chat/chatbotStats';
-import { stepsTitle, type CorpusStep } from '@/lib/dashboard/corpusOverview';
+import { questionDetail, stepsTitle, type CorpusStep } from '@/lib/dashboard/corpusOverview';
 
 // Onglet « Aperçu » d'un corpus (roadmap V2 P6.49) : affichage seul, données lues par ApercuTab.
 
 const sectionTitle = 'font-display text-[1.625rem] font-semibold leading-[1.15] tracking-[-0.02em] text-slate-900';
 const quietLink = 'flex-shrink-0 text-sm font-semibold text-brand-700 hover:text-brand-800';
 const empty = 'mt-5 border-t border-slate-300 pt-5 text-slate-600';
+
+const MISSING_SHOWN = 10;
 
 function fr(n: number) {
   return n.toLocaleString('fr-FR');
@@ -71,7 +73,7 @@ export interface CorpusOverviewData {
   statsTab: 'statistiques' | 'historique';
   /** null : chiffres non lus. */
   stats: Pick<ChatbotStats, 'conversations' | 'questions' | 'unansweredQuestions' | 'daily'> | null;
-  /** Questions sans réponse, sans celles déjà complétées ; null si le corpus ne lit pas de documents. */
+  /** Questions sans réponse, sans celles déjà complétées ou ignorées ; null si le corpus ne lit pas de documents. */
   missing: QuestionCount[] | null;
   /** Absent pour un corpus d'équipe ; null : prospects non lus. */
   leads?: { toContactThisWeek: number; thisWeek: number; toContact: LeadItem[] } | null;
@@ -134,11 +136,11 @@ export default function CorpusOverview({ corpusId, isPublic, statsTab, stats, mi
             <h2 id="manque-titre" className={`scroll-mt-8 ${sectionTitle}`}>Ce qu’il manque</h2>
             <p className="mt-2 text-slate-600">On le lui a demandé, vos contenus ne le disent pas.</p>
             {missing.length === 0 ? (
-              <p className={empty}>{stats.unansweredQuestions > 0 ? 'Vous avez répondu à toutes les questions manquées de la semaine.' : 'Rien cette semaine.'}</p>
+              <p className={empty}>{stats.unansweredQuestions > 0 ? 'Vous avez traité toutes les questions manquées de la semaine.' : 'Rien cette semaine.'}</p>
             ) : (
               <ul className="mt-5">
-                {missing.map((q) => (
-                  <AnswerQuestionForm key={q.question} chatbotId={corpusId} question={q.question} isPublic={isPublic} detail={q.count > 1 ? `${fr(q.count)} fois, dernière le ${shortDay(q.lastAskedAt)}` : shortDay(q.lastAskedAt)} />
+                {missing.slice(0, MISSING_SHOWN).map((q) => (
+                  <AnswerQuestionForm key={q.question} chatbotId={corpusId} question={q.question} isPublic={isPublic} detail={questionDetail(q)} />
                 ))}
               </ul>
             )}
@@ -165,7 +167,7 @@ export default function CorpusOverview({ corpusId, isPublic, statsTab, stats, mi
                       <span className="line-clamp-2 break-words font-medium text-slate-900">{l.summary || 'Demande de rappel'}</span>
                       <span className="block break-words text-sm text-slate-600">{[l.name, l.contact, shortDay(l.createdAt)].filter(Boolean).join(', ')}</span>
                     </span>
-                    <ButtonLink href={`/dashboard/prospects/${l.id}`} variant="secondary" size="sm" className="flex-shrink-0">
+                    <ButtonLink href={`/dashboard/prospects/${l.id}?de=corpus`} variant="secondary" size="sm" className="flex-shrink-0">
                       Ouvrir la fiche
                     </ButtonLink>
                   </li>

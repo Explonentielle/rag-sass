@@ -36,6 +36,8 @@ export interface HomeWeek {
   unanswered: number;
   thumbsUp: number;
   thumbsDown: number;
+  /** Corpus qui ont reçu des avis négatifs, les plus nombreux d'abord. */
+  downvoted: { id: string; name: string; count: number; href: string }[];
   /** null : prospects non lus. */
   leads: { toContact: number; total: number } | null;
   daily: { date: string; questions: number }[];
@@ -61,7 +63,7 @@ function shortDay(iso: string) {
   return new Date(iso).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' });
 }
 
-function Metric({ value, label, detail, warn = false, href }: { value: string; label: string; detail: string; warn?: boolean; href?: string }) {
+function Metric({ value, label, detail, warn = false, href, links }: { value: string; label: string; detail: string; warn?: boolean; href?: string; links?: { href: string; label: string }[] }) {
   return (
     <div className={`relative bg-slate-900 p-5 sm:p-6 ${href ? 'transition-colors hover:bg-slate-800' : ''}`}>
       <dt className="text-sm text-slate-300">
@@ -76,6 +78,15 @@ function Metric({ value, label, detail, warn = false, href }: { value: string; l
       <dd className="mt-1.5">
         <span className={`block font-display text-[2.5rem] font-semibold leading-none tracking-[-0.03em] sm:text-[3.25rem] ${warn ? 'text-brass-300' : 'text-white'}`}>{value}</span>
         <span className="mt-2 block text-xs text-night-300">{detail}</span>
+        {links && (
+          <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} className="break-words text-white underline decoration-night-500 underline-offset-4 hover:decoration-white">
+                {l.label}
+              </Link>
+            ))}
+          </span>
+        )}
       </dd>
     </div>
   );
@@ -106,6 +117,8 @@ function Week({ week, corpora }: { week: HomeWeek; corpora: CorpusCardData[] }) 
         <Metric
           value={fr(week.thumbsDown)}
           label="Avis négatifs"
+          href={week.downvoted.length === 1 ? week.downvoted[0].href : undefined}
+          links={week.downvoted.length > 1 ? week.downvoted.map((c) => ({ href: c.href, label: `${c.name} (${fr(c.count)})` })) : undefined}
           warn={week.thumbsDown > 0}
           detail={rated === 0 ? 'aucun avis laissé cette semaine' : `${fr(week.thumbsUp)} avis positif${week.thumbsUp > 1 ? 's' : ''}`}
         />

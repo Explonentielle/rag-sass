@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/Card';
 import { answerContent, answerFilename } from '@/lib/dashboard/corpusOverview';
+import { setQuestionIgnored } from '@/lib/dashboard/ignoreQuestion';
 import { DOCUMENT_POLL_TIMEOUT_MS, pollDocumentUntilDone, uploadDocumentFile } from '@/lib/documents/clientDocumentUpload';
 
 const MAX_ANSWER = 5000;
@@ -13,9 +14,19 @@ const MAX_ANSWER = 5000;
 export default function AnswerQuestionForm({ chatbotId, question, detail, isPublic }: { chatbotId: string; question: string; detail: string; isPublic: boolean }) {
   const router = useRouter();
   const fieldId = useId();
-  const [state, setState] = useState<'closed' | 'open' | 'sending' | 'added'>('closed');
+  const [state, setState] = useState<'closed' | 'open' | 'sending' | 'added' | 'ignored'>('closed');
   const [answer, setAnswer] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  // Pas de rechargement : la question reste affichée le temps de pouvoir annuler.
+  async function setIgnored(ignored: boolean) {
+    setSaving(true);
+    const failure = await setQuestionIgnored(chatbotId, question, ignored);
+    setSaving(false);
+    setError(failure);
+    if (!failure) setState(ignored ? 'ignored' : 'closed');
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -35,17 +46,31 @@ export default function AnswerQuestionForm({ chatbotId, question, detail, isPubl
 
   return (
     <li className="border-t border-slate-300 py-4">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+        <div className="min-w-0 flex-1 basis-56">
           <p className="line-clamp-3 break-words font-medium text-slate-900">« {question} »</p>
           <p className="text-sm text-slate-600">{detail}</p>
         </div>
         {state === 'closed' && (
-          <Button variant="secondary" size="sm" className="flex-shrink-0" onClick={() => setState('open')}>
-            Ajouter la réponse
-          </Button>
+          <div className="flex flex-shrink-0 gap-2">
+            <Button variant="secondary" size="sm" disabled={saving} onClick={() => setState('open')}>
+              Ajouter la réponse
+            </Button>
+            <Button variant="ghost" size="sm" disabled={saving} onClick={() => setIgnored(true)} aria-label={`Ignorer la question « ${question} »`}>
+              Ignorer
+            </Button>
+          </div>
         )}
       </div>
+      {state === 'ignored' && (
+        <p role="status" className="mt-2 text-sm text-slate-600">
+          Question ignorée, elle ne vous sera plus proposée.{' '}
+          <button type="button" disabled={saving} onClick={() => setIgnored(false)} className="font-semibold text-brand-700 hover:text-brand-800">
+            Annuler
+          </button>
+        </p>
+      )}
+      {error && (state === 'closed' || state === 'ignored') && <p role="alert" className="mt-2 text-sm text-danger-600">{error}</p>}
       {state === 'added' && (
         <p role="status" className="mt-2 text-sm font-semibold text-success-700">Réponse ajoutée. Le corpus la lit, puis il s’en servira.</p>
       )}

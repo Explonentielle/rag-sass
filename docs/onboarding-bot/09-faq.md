@@ -148,7 +148,7 @@ Un catalogue de 5 000 références tient donc dans le palier Pro, et un catalogu
 
 Un corpus Corpus.ai répond uniquement à partir de vos contenus. Si l'information n'y figure pas, il le dit clairement au lieu d'inventer. Selon le comportement que vous avez réglé, il peut aussi indiquer comment vous joindre, ou proposer au visiteur d'être recontacté.
 
-Les questions restées sans réponse apparaissent dans l'onglet Suivi du corpus, sous-onglet Statistiques. Vous savez ainsi quoi ajouter à vos documents ou à votre catalogue. Celles des 7 derniers jours sont aussi dans l'onglet Aperçu, rubrique « Ce qu'il manque » : « Ajouter la réponse » permet de l'écrire sur place, elle devient un document du corpus.
+Les questions restées sans réponse apparaissent dans l'onglet Suivi du corpus, sous-onglet Statistiques. Vous savez ainsi quoi ajouter à vos documents ou à votre catalogue. Celles des 7 derniers jours sont aussi dans l'onglet Aperçu, rubrique « Ce qu'il manque » : « Ajouter la réponse » permet de l'écrire sur place, elle devient un document du corpus. « Ignorer » écarte une question hors sujet ; elle peut être rétablie dans Statistiques.
 
 Exemple : un cabinet de santé voit revenir « Acceptez-vous les nouveaux patients ? » et ajoute la réponse à sa page d'informations pratiques.
 

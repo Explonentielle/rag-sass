@@ -10,8 +10,9 @@ import { getCurrentOrg } from '@/lib/org';
 import { createClient } from '@/lib/supabase/server';
 
 // Fiche d'un prospect (roadmap V2 P6.38) : ce que le visiteur a dit, ce que l'équipe ajoute, l'envoi au CRM.
-export default async function LeadPage({ params }: { params: Promise<{ leadId: string }> }) {
+export default async function LeadPage({ params, searchParams }: { params: Promise<{ leadId: string }>; searchParams: Promise<{ de?: string | string[] }> }) {
   const { leadId } = await params;
+  const fromCorpus = (await searchParams).de === 'corpus';
   const org = await getCurrentOrg();
   if (!org || !/^[0-9a-f-]{36}$/i.test(leadId)) notFound();
 
@@ -32,15 +33,20 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
   return (
     <div className="mx-auto max-w-[84rem] space-y-8">
       <header>
-        <Link href="/dashboard/prospects" className="text-sm font-medium text-brand-700 hover:text-brand-800">
-          ← Prospects
+        <Link href={fromCorpus ? `/dashboard/chatbots/${chatbot.id}?tab=prospects` : '/dashboard/prospects'} className="text-sm font-medium text-brand-700 hover:text-brand-800">
+          {fromCorpus ? `← Prospects de ${chatbot.name}` : '← Prospects'}
         </Link>
         <h1 className="mt-2 break-words font-display text-[2.25rem] font-semibold leading-[1.08] tracking-[-0.025em] text-slate-900 sm:text-[2.75rem]">
           {card.name || card.company || card.email || card.phone || 'Visiteur sans coordonnées'}
         </h1>
         <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-slate-600">
           {level && <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${level.className}`}>{level.label}</span>}
-          {chatbot.name}, le {new Date(lead.createdAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+          <span>
+            <Link href={`/dashboard/chatbots/${chatbot.id}`} className="font-semibold text-brand-700 hover:text-brand-800">
+              {chatbot.name}
+            </Link>
+            , le {new Date(lead.createdAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+          </span>
         </p>
       </header>
 

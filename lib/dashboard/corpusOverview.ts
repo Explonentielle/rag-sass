@@ -1,6 +1,7 @@
 // Onglet « Aperçu » d'un corpus (roadmap V2 P6.49) : règles d'affichage, sans accès aux données.
 
 import type { CorpusKind } from '@/lib/ai/corpusModels';
+import type { QuestionCount } from '@/lib/chat/chatbotStats';
 
 export interface CorpusStep {
   tab: 'connaissances' | 'utiliser' | 'apparence' | 'widget';
@@ -59,18 +60,31 @@ export function onlineLabel(origins: string[] | null): string {
   return hosts.size === 1 ? `En ligne sur ${first}` : `En ligne sur ${first} et ${plural(hosts.size - 1, 'autre site', 'autres sites')}`;
 }
 
-/** Où traiter les questions sans réponse : l'aperçu permet d'y répondre, sauf pour les corpus où il ne les montre pas. */
+/** « 10 fois, dernière le 28 déc. », ou la date seule. */
+export function questionDetail(q: QuestionCount): string {
+  const day = new Date(q.lastAskedAt).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' });
+  return q.count > 1 ? `${q.count.toLocaleString('fr-FR')} fois, dernière le ${day}` : day;
+}
+
+/** Où traiter les questions sans réponse : l'aperçu, ou les statistiques tant qu'un corpus public n'est pas en ligne ; une analyse n'a ni l'un ni l'autre. */
 export function unansweredLink(corpus: { id: string; kind: CorpusKind; isPublic: boolean }): { href: string; canAnswer: boolean } {
   const base = `/dashboard/chatbots/${corpus.id}`;
   if (corpus.kind === 'analyse') return { href: `${base}?tab=conversations`, canAnswer: false };
-  if (corpus.kind === 'site' && !corpus.isPublic) return { href: `${base}?tab=statistiques`, canAnswer: false };
+  if (corpus.kind === 'site' && !corpus.isPublic) return { href: `${base}?tab=statistiques#sans-reponse`, canAnswer: true };
   return { href: `${base}?tab=apercu#manque-titre`, canAnswer: true };
 }
+
+/** Où lire les réponses jugées pas utiles. */
+export function downvotedLink(corpus: { id: string; kind: CorpusKind }): string {
+  return `/dashboard/chatbots/${corpus.id}?tab=${corpus.kind === 'analyse' ? 'conversations' : 'statistiques#pas-utiles'}`;
+}
+
+export const ANSWER_PREFIX = 'Réponse - ';
 
 /** Nom du document créé en répondant à une question : le même pour une même question, ce qui permet de la retirer de la liste. */
 export function answerFilename(question: string): string {
   const clean = question.replace(/[\\/:*?"<>|«»\s]+/g, ' ').trim().slice(0, 90).trim();
-  return `Réponse - ${clean}.md`;
+  return `${ANSWER_PREFIX}${clean}.md`;
 }
 
 export function answerContent(question: string, answer: string): string {

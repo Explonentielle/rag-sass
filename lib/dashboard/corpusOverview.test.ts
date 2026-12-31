@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answerContent, answerFilename, corpusSteps, onlineLabel, stepsTitle, unansweredLink } from './corpusOverview';
+import { answerContent, answerFilename, corpusSteps, onlineLabel, stepsTitle, unansweredLink, downvotedLink } from './corpusOverview';
 
 describe('corpusSteps', () => {
   it('garde l’installation à faire et compte les étapes restantes', () => {
@@ -27,8 +27,15 @@ describe('unansweredLink', () => {
     const link = (kind: 'site' | 'equipe' | 'analyse', isPublic: boolean) => unansweredLink({ id: 'c', kind, isPublic });
     expect(link('site', true)).toEqual({ href: '/dashboard/chatbots/c?tab=apercu#manque-titre', canAnswer: true });
     expect(link('equipe', false).canAnswer).toBe(true);
-    expect(link('site', false)).toEqual({ href: '/dashboard/chatbots/c?tab=statistiques', canAnswer: false });
+    expect(link('site', false)).toEqual({ href: '/dashboard/chatbots/c?tab=statistiques#sans-reponse', canAnswer: true });
     expect(link('analyse', false)).toEqual({ href: '/dashboard/chatbots/c?tab=conversations', canAnswer: false });
+  });
+});
+
+describe('downvotedLink', () => {
+  it('mène aux réponses mal notées, ou aux conversations pour une analyse', () => {
+    expect(downvotedLink({ id: 'c', kind: 'site' })).toBe('/dashboard/chatbots/c?tab=statistiques#pas-utiles');
+    expect(downvotedLink({ id: 'c', kind: 'analyse' })).toBe('/dashboard/chatbots/c?tab=conversations');
   });
 });
 

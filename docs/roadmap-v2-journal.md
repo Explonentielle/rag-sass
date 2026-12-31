@@ -2239,11 +2239,19 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : les six manques du point sur les liens (P6.49)
+
+- Migration 0085 appliquée (`ignored_questions`) : une question sans réponse peut être ignorée puis rétablie. Seule son empreinte est enregistrée, par corpus. Droits vérifiés en base dans une transaction annulée : un membre écrit et lit, un étranger ne voit et ne supprime rien.
+- Suivi, Statistiques : « Ajouter la réponse » et « Ignorer » sur place, questions ignorées à rétablir. Un corpus public pas en ligne y mène aussi avec « Y répondre ».
+- Accueil : « documents illisibles » ouvre la bibliothèque filtrée, « Avis négatifs » mène aux réponses mal notées. « Tester » de l'en-tête ouvre l'onglet, le plein écran reste accessible depuis celui-ci. Fiche prospect : nom du corpus cliquable, retour selon la provenance.
+- Ancre d'un onglet chargé en différé : `ScrollToHash` y descend une fois le contenu affiché. J135 à J137.
+- Test modifié : `unansweredLink`, corpus public pas en ligne, attend « Y répondre » et l'ancre des statistiques, puisqu'on peut désormais y répondre.
+
 ### 2026-12-31 : de l'accueil à la réponse, point sur les liens (P6.49)
 
 - « Les voir » et la liste des questions de l'accueil menaient aux statistiques, sans moyen de répondre : ils ouvrent l'aperçu, « Ce qu'il manque » (`unansweredLink`). Exceptions : corpus public pas en ligne (statistiques) et analyse de documents (conversations).
 - Une question complétée sort aussi de l'accueil (`lib/dashboard/openQuestions.ts`) ; l'aperçu montre jusqu'à 10 questions au lieu de 4. J134.
-- 💡 Revue de tous les liens internes, attend le feu vert : « documents illisibles » ouvre la bibliothèque sans son filtre ; Suivi, Statistiques liste les questions sans réponse sans bouton pour répondre ; impossible d'écarter une question hors sujet ; « Tester le chat » et « Tester » ouvrent deux écrans différents ; dans une fiche prospect, le nom du corpus n'est pas cliquable et le retour mène toujours à la liste générale ; « Avis négatifs » de l'accueil n'est pas cliquable.
+- Revue de tous les liens internes, corrigée le jour même (ci-dessus) : « documents illisibles » ouvre la bibliothèque sans son filtre ; Suivi, Statistiques liste les questions sans réponse sans bouton pour répondre ; impossible d'écarter une question hors sujet ; « Tester le chat » et « Tester » ouvrent deux écrans différents ; dans une fiche prospect, le nom du corpus n'est pas cliquable et le retour mène toujours à la liste générale ; « Avis négatifs » de l'accueil n'est pas cliquable.
 
 ### 2026-12-31 : page d'un corpus (P6.49)
 

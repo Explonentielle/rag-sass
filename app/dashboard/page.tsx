@@ -11,7 +11,7 @@ import { isToContact, toLeadItem } from '@/lib/agent/leadItems';
 import { listRecentLeads } from '@/lib/agent/leadRecords';
 import { mergeUnanswered } from '@/lib/dashboard/homeFeed';
 import { toCorpusCard } from '@/lib/dashboard/corpusCards';
-import { unansweredLink } from '@/lib/dashboard/corpusOverview';
+import { downvotedLink, unansweredLink } from '@/lib/dashboard/corpusOverview';
 import { loadOpenQuestions } from '@/lib/dashboard/openQuestions';
 import { loadCoverUrls } from '@/lib/dashboard/corpusCoverStore';
 import { loadChatbotStats, type ChatbotStats } from '@/lib/chat/chatbotStats';
@@ -134,7 +134,7 @@ export default async function DashboardPage() {
   if (documentErrors > 0) {
     todo.push({
       key: 'errors',
-      href: '/dashboard/documents',
+      href: '/dashboard/documents?etat=illisibles',
       title: plural(documentErrors, 'document illisible', 'documents illisibles'),
       detail: 'Vos corpus ne peuvent pas s’en servir',
       action: 'Voir',
@@ -162,6 +162,10 @@ export default async function DashboardPage() {
                 unanswered: sum((st) => st.unansweredQuestions),
                 thumbsUp: sum((st) => st.thumbsUp),
                 thumbsDown: sum((st) => st.thumbsDown),
+                downvoted: shown
+                  .map((bot, i) => ({ id: bot.id, name: bot.name, count: stats[i]?.thumbsDown ?? 0, href: downvotedLink({ id: bot.id, kind: corpusKind(bot.use_case) }) }))
+                  .filter((c) => c.count > 0)
+                  .sort((a, b) => b.count - a.count),
                 leads: leadItems && { toContact: leadItems.filter((l) => isToContact(l) && Date.parse(l.createdAt) >= Date.parse(since)).length, total: recentLeads!.countSince },
                 daily: days.map((date, i) => ({ date, questions: sum((st) => st.daily[i]?.questions ?? 0) })),
               }

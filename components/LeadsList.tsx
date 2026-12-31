@@ -25,6 +25,8 @@ export default function LeadsList({
   corpora?: { id: string; name: string }[];
   initialCorpus?: string;
 }) {
+  // Le retour de la fiche ramène là d'où l'on vient.
+  const from = corpora ? '' : '?de=corpus';
   const confirm = useConfirm();
   const router = useRouter();
   const [group, setGroup] = useState<'all' | 'anonymous' | LeadStatus>('nouveau');
@@ -126,11 +128,11 @@ export default function LeadsList({
             </span>
           </label>
           <p className="ml-8 mt-1.5 flex flex-wrap items-center gap-x-4 text-slate-600">
-            <Link href={`/dashboard/prospects/${lead.id}`} prefetch={false} className="font-semibold text-brand-700 hover:text-brand-800">
+            <Link href={`/dashboard/prospects/${lead.id}${from}`} prefetch={false} className="font-semibold text-brand-700 hover:text-brand-800">
               Ouvrir la fiche
             </Link>
             {lead.hasConversation && (
-              <Link href={`/dashboard/prospects/${lead.id}#conversation`} prefetch={false} className="font-semibold text-brand-700 hover:text-brand-800">
+              <Link href={`/dashboard/prospects/${lead.id}${from}#conversation`} prefetch={false} className="font-semibold text-brand-700 hover:text-brand-800">
                 Voir la conversation
               </Link>
             )}

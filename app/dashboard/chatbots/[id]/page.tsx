@@ -4,6 +4,7 @@ import { ContentSkeleton } from '@/components/ui/Skeleton';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import PageSections from '@/components/PageSections';
+import ScrollToHash from '@/components/ScrollToHash';
 import CorpusHeader from '@/components/dashboard/CorpusHeader';
 import { getLogoPublicUrl } from '@/lib/chat/chatbotLogo';
 import { coverUrl } from '@/lib/dashboard/corpusCover';
@@ -118,6 +119,7 @@ export default async function CorpusPage({ params: paramsPromise, searchParams: 
 
       <CorpusHeader
         large={tab === 'apercu'}
+        testing={tab === 'utiliser'}
         corpus={{
           id: chatbot.id,
           name: chatbot.name,
@@ -152,6 +154,7 @@ export default async function CorpusPage({ params: paramsPromise, searchParams: 
               },
             }}
           />
+          <ScrollToHash />
         </Suspense>
       </div>
     </div>
