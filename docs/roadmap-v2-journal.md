@@ -2239,6 +2239,12 @@ Appliquée par MCP avec l'accord du fondateur, après relecture de la migration 
 - Mesuré : aucune image sur la page, 14 textes en police de code (JetBrains Mono), contrastes suffisants hors deux éléments décoratifs.
 - À garder : grille, hiérarchie, titre, démonstration chiffrée, tarifs. À changer d'abord : haut de page (schéma), photos de produits et de métiers, police de code, part de noir, interlettrage serré des titres. Essai du rose abandonné le 26/12 : ne pas repartir sur un simple changement de couleur.
 
+### 2026-12-31 : onglets de l'accueil en intercalaires (P6.40)
+
+- Retour du fondateur : les six onglets collés bout à bout ne ressemblaient pas à des intercalaires. Chaque onglet passe d'environ un rem sous son voisin de gauche, et chaque carte derrière dépasse de 2 px à droite et 3 px en haut de plus que la précédente (`DEPTHS` dans `ShopDeck.tsx`).
+- Le nom commence après la partie recouverte et l'onglet ne se décale pas avec sa carte : aucun nom caché. « Matériaux », coupé sur tablette, est maintenant entier. Zone cliquable limitée au pas entre deux onglets.
+- Contrôlé avec le vrai composant dans un navigateur, clics compris, à trois largeurs. J126.
+
 ### 2026-12-31 : fiche prospect, envoi au CRM, tiède et froid retirés de l'affichage (P6.38)
 
 - Demandé par le fondateur, avec un doute sur l'intérêt des prospects tièdes. Relevé en base sur son organisation : 29 prospects, dont 17 tièdes et 2 froids, aucun de ces 19 avec des coordonnées.

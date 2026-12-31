@@ -14,16 +14,28 @@ export interface LiveDemo {
   config: PublicWidgetConfig;
 }
 
-// Place de chaque onglet (3 rem sur téléphone, 5,5 rem dès sm, 6,875 rem dès xl) : la photo de la carte s'y prolonge.
+// Place de chaque onglet, tous les 2,75 rem sur téléphone, 5,25 rem dès sm, 6,5 rem dès xl : la photo de la carte s'y prolonge.
 const TABS = [
   { tab: 'left-4', photo: '-left-4' },
-  { tab: 'left-16 sm:left-[6.5rem] xl:left-[7.875rem]', photo: '-left-16 sm:-left-[6.5rem] xl:-left-[7.875rem]' },
-  { tab: 'left-28 sm:left-48 xl:left-[14.75rem]', photo: '-left-28 sm:-left-48 xl:-left-[14.75rem]' },
-  { tab: 'left-40 sm:left-[17.5rem] xl:left-[21.625rem]', photo: '-left-40 sm:-left-[17.5rem] xl:-left-[21.625rem]' },
-  { tab: 'left-52 sm:left-[23rem] xl:left-[28.5rem]', photo: '-left-52 sm:-left-[23rem] xl:-left-[28.5rem]' },
-  { tab: 'left-64 sm:left-[28.5rem] xl:left-[35.375rem]', photo: '-left-64 sm:-left-[28.5rem] xl:-left-[35.375rem]' },
+  { tab: 'left-[3.75rem] sm:left-[6.25rem] xl:left-[7.5rem]', photo: '-left-[3.75rem] sm:-left-[6.25rem] xl:-left-[7.5rem]' },
+  { tab: 'left-[6.5rem] sm:left-[11.5rem] xl:left-56', photo: '-left-[6.5rem] sm:-left-[11.5rem] xl:-left-56' },
+  { tab: 'left-[9.25rem] sm:left-[16.75rem] xl:left-[20.5rem]', photo: '-left-[9.25rem] sm:-left-[16.75rem] xl:-left-[20.5rem]' },
+  { tab: 'left-48 sm:left-[22rem] xl:left-[27rem]', photo: '-left-48 sm:-left-[22rem] xl:-left-[27rem]' },
+  { tab: 'left-[14.75rem] sm:left-[27.25rem] xl:left-[33.5rem]', photo: '-left-[14.75rem] sm:-left-[27.25rem] xl:-left-[33.5rem]' },
 ];
-const TAB_WIDTH = 'w-12 sm:w-[5.5rem] xl:w-[6.875rem]';
+// Plus large que le pas : chaque onglet passe d'environ un rem sous son voisin de gauche, comme un intercalaire.
+const TAB_WIDTH = 'w-14 sm:w-[6.25rem] xl:w-[7.75rem]';
+// Zone cliquable limitée au pas : deux onglets ne se disputent jamais un clic.
+const TAB_HIT = 'w-11 sm:w-[5.25rem] xl:w-[6.5rem]';
+// Rang derrière la carte ouverte : chaque carte dépasse un peu plus à droite et en haut que la précédente.
+const DEPTHS = [
+  'z-20 [--deck-x:0px] [--deck-y:0px]',
+  'z-[15] [--deck-x:2px] [--deck-y:-3px]',
+  'z-[14] [--deck-x:4px] [--deck-y:-6px]',
+  'z-[13] [--deck-x:6px] [--deck-y:-9px]',
+  'z-[12] [--deck-x:8px] [--deck-y:-12px]',
+  'z-[11] [--deck-x:10px] [--deck-y:-15px]',
+];
 
 /** Photo aux dimensions de l'ensemble onglets + carte : l'onglet et la carte en montrent chacun leur morceau, sans raccord visible. */
 function DeckPhoto({ shop, className, eager, alt = '' }: { shop: LandingShop; className: string; eager: boolean; alt?: string }) {
@@ -113,10 +125,12 @@ export default function ShopDeck({
     tabRefs.current[next]?.focus();
   }
 
+  const frontIndex = LANDING_SHOPS.findIndex((s) => s.id === front);
+
   return (
     // isolate : l'ordre des éléments reste interne, le menu collé en haut passe toujours devant.
     <div className="isolate">
-      <h2 id="essai-titre" className="mb-3 text-lg font-semibold leading-7">
+      <h2 id="essai-titre" className="mb-7 text-lg font-semibold leading-7">
         Essayez-le, posez une question
       </h2>
       <div className="relative h-[46.875rem] sm:h-[39.375rem]">
@@ -136,12 +150,13 @@ export default function ShopDeck({
               tabIndex={shop.id === front ? 0 : -1}
               onClick={() => select(shop.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
-              className={`absolute bottom-0 h-full ${TAB_WIDTH} rounded-t-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${TABS[i].tab}`}
+              className={`absolute bottom-0 h-full ${TAB_HIT} rounded-t-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${TABS[i].tab}`}
             />
           ))}
         </div>
         {LANDING_SHOPS.map((shop, i) => {
           const active = shop.id === front;
+          const depth = (i - frontIndex + LANDING_SHOPS.length) % LANDING_SHOPS.length;
           const demo = live[shop.demoId];
           return (
             <div
@@ -149,15 +164,17 @@ export default function ShopDeck({
               onAnimationEnd={(e) => {
                 if (e.animationName === 'deck-out') onMoveEnd();
               }}
-              className={`absolute bottom-2.5 left-0 right-4 top-0 [container-type:size] ${active ? 'z-20' : 'z-10 translate-x-3.5 translate-y-2.5'} ${
+              className={`absolute bottom-2.5 left-0 right-4 top-0 [container-type:size] [transform:translate(var(--deck-x),var(--deck-y))] motion-safe:transition-transform motion-safe:duration-500 ${DEPTHS[depth]} ${
                 previous === null ? '' : active ? 'animate-deck-in' : shop.id === previous ? 'animate-deck-out' : ''
               }`}
             >
-              <div aria-hidden className={`absolute top-0 h-[3.25rem] ${TAB_WIDTH} overflow-hidden rounded-t-xl text-sm font-semibold text-white ${TABS[i].tab}`}>
+              {/* L'onglet garde sa place quand sa carte se décale : sinon l'onglet ouvert mordrait sur le nom voisin. */}
+              <div aria-hidden className={`absolute top-0 h-[3.25rem] [translate:calc(var(--deck-x)*-1)] ${TAB_WIDTH} overflow-hidden rounded-t-xl text-xs xl:text-sm font-semibold text-white shadow-divider ${TABS[i].tab}`}>
                 <DeckPhoto shop={shop} className={`top-0 ${TABS[i].photo}`} eager={i === 0} />
-                <div className="absolute inset-0 bg-slate-950/65" />
-                <div className="absolute inset-x-0 bottom-0 flex h-11 items-center justify-center sm:justify-start sm:px-3">
-                  <Image src={shop.photo} alt="" width={64} height={64} className="h-8 w-8 rounded-lg object-cover sm:hidden" />
+                <div className={`absolute inset-0 rounded-t-xl border-x border-t border-white/25 ${active ? 'bg-slate-950/65' : 'bg-slate-950/55'}`} />
+                {/* Le début de l'onglet est sous son voisin : le nom commence après. */}
+                <div className="absolute inset-x-0 bottom-0 flex h-11 items-center pl-[1.125rem] sm:pl-[1.375rem] xl:pl-7">
+                  <Image src={shop.photo} alt="" width={64} height={64} className="h-7 w-7 rounded-md object-cover sm:hidden" />
                   <span className="hidden truncate sm:inline">{shop.label}</span>
                 </div>
               </div>
@@ -166,7 +183,7 @@ export default function ShopDeck({
                 id={`${baseId}-panel-${shop.id}`}
                 aria-labelledby={`${baseId}-tab-${shop.id}`}
                 inert={!active}
-                className="absolute inset-x-0 bottom-0 top-[3.25rem] flex flex-col justify-end overflow-hidden rounded-2xl p-3 shadow-float sm:flex-row sm:p-4"
+                className="absolute inset-x-0 bottom-0 top-[3.25rem] flex flex-col justify-end overflow-hidden rounded-2xl p-3 shadow-divider sm:flex-row sm:p-4"
               >
                 <DeckPhoto shop={shop} className="-top-[3.25rem] left-0" eager={i === 0} alt={shop.photoAlt} />
                 {/* Le voile de l'onglet se fond dans le haut de la photo : pas de coupure entre les deux. */}

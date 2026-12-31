@@ -109,6 +109,8 @@ const config: Config = {
       // Une seule élévation, pour ce qui flotte (menus, fenêtres, bandeaux) ; le reste est posé sur un filet.
       boxShadow: {
         float: '0 1px 2px rgb(15 23 42 / 0.06), 0 12px 32px -12px rgb(15 23 42 / 0.22)',
+        // Intercalaires de la page d'accueil : chacun se détache de celui qu'il recouvre.
+        divider: '1px 0 6px -1px rgb(7 11 26 / 0.3), 0 14px 28px -18px rgb(7 11 26 / 0.3)',
         lifted: '0 30px 60px -20px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.06)',
       },
       // Animations de la page d'accueil (désactivées par motion-safe: si l'utilisateur réduit les animations).
@@ -124,11 +126,11 @@ const config: Config = {
         'deck-out': {
           '0%': { transform: 'none', animationTimingFunction: 'cubic-bezier(0.45, 0, 0.55, 1)' },
           '46%': { transform: 'translate(106%, 6px) rotate(3deg)', animationTimingFunction: 'cubic-bezier(0.45, 0, 0.2, 1)' },
-          '100%': { transform: 'translate(14px, 10px)' },
+          '100%': { transform: 'translate(var(--deck-x), var(--deck-y))' },
         },
         // À part : mêlé au mouvement, le z-index empêcherait le navigateur de le confier à la carte graphique.
         'deck-under': { '0%, 46%': { zIndex: '30' }, '46.1%, 100%': { zIndex: '10' } },
-        'deck-in': { from: { transform: 'translate(14px, 10px)' }, to: { transform: 'none' } },
+        'deck-in': { from: { transform: 'translate(6px, -9px)' }, to: { transform: 'none' } },
         // Apparition des messages et des suggestions du chat.
         fade: { from: { opacity: '0', transform: 'translateY(4px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
       },
